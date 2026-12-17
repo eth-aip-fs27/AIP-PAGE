@@ -66,8 +66,8 @@ LA_PAGES="01_products/01_products_1_inner.html
 copy "$TMP/cx" "$DEST/linear-algebra" $LA_PAGES
 echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -d ' ') files to public/viz/we1/linear-algebra/"
 
-# 2. The Babylonian square root page: index.html, css/, js/ and fonts/ with the licences beside the fonts.
+# 2. The Babylonian square root page: index.html, css/, js/, fonts/ with the licences beside the fonts, and img/.
 BABYLONIAN="$TMP/lecture/babylonian-square-root"
-BAB_FILES="index.html $(cd "$BABYLONIAN" && find css js fonts -type f ! -name '.*' | sort)"
+BAB_FILES="index.html $(cd "$BABYLONIAN" && find css js fonts img -type f ! -name '.*' | sort)"
 copy "$BABYLONIAN" "$DEST/babylonian-square-root" $BAB_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"

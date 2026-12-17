@@ -1,10 +1,9 @@
 /* numbers.js: the exact arithmetic of the page.
 
-   Names: y is the area of the square (a positive integer), theta a guess of its side (a positive decimal), an
-   update the number added to theta (a decimal with a sign). A decimal is an object { m: BigInt, e: Number }, the
-   value m / 10^e. Every function returns it normalized
-   (no trailing zeros after the point), so 6.857 x 6.857 is 47.018449 exactly. No floating-point number enters a
-   result; toNumber() exists only for the drawing.
+   Names: y is the area of the square (a positive integer), theta a guess of its side (a positive decimal). A
+   decimal is an object { m: BigInt, e: Number }, the value m / 10^e. Every function returns it normalized (no
+   trailing zeros after the point), so 6.857 x 6.857 is 47.018449 exactly. No floating-point number enters a result;
+   toNumber() exists only for the drawing.
 
    Loads as a classic script in the browser (window.Babylon.num) and in node (module.exports). */
 (function (root, factory) {
@@ -31,7 +30,6 @@
   function add(a, b) { var e = Math.max(a.e, b.e); return norm(scaled(a, e) + scaled(b, e), e); }
   function sub(a, b) { var e = Math.max(a.e, b.e); return norm(scaled(a, e) - scaled(b, e), e); }
   function mul(a, b) { return norm(a.m * b.m, a.e + b.e); }
-  function half(a) { return norm(a.m * 5n, a.e + 1); }
   function abs(a) { return { m: absBig(a.m), e: a.e }; }
   function cmp(a, b) {
     var e = Math.max(a.e, b.e), x = scaled(a, e), z = scaled(b, e);
@@ -50,7 +48,7 @@
   }
   function toNumber(a) { return parseFloat(toString(a)); }
 
-  /* units (a BigInt counting 10^-k) with exactly k decimals: fixed(9950n, 3) is "9.950". */
+  /* units (a BigInt counting 10^-k) with exactly k decimals: fixed(68560n, 4) is "6.8560". */
   function fixed(units, k) {
     var s = absBig(units).toString();
     if (k > 0) {
@@ -87,21 +85,6 @@
     return { ok: true, value: v, text: toString(v) };
   }
 
-  /* parseSigned(text): an update as typed, a number with or without a sign. Accepts "-0.5", "0,25", "+1", "0",
-     the minus sign U+2212 as "-", and spaces around the number and after its sign. Gives { ok: true, value, text }
-     (text canonical, without "+": "-0.5", "0.25", "1", "0") or { ok: false, reason }, reason "empty" or
-     "format" (no number). */
-  function parseSigned(text) {
-    var t = String(text === undefined || text === null ? "" : text).trim();
-    if (t === "") return { ok: false, reason: "empty" };
-    var c = t.charAt(0), neg = c === "-" || c === "\u2212";
-    if (neg || c === "+") t = t.slice(1).trim();
-    var v = digits(t);
-    if (!v) return { ok: false, reason: "format" };
-    if (neg) v = norm(-v.m, v.e);
-    return { ok: true, value: v, text: toString(v) };
-  }
-
   /* sign(a): -1, 0 or 1. toSigned(a): the text with its sign, "+5", "-0.04", "0". */
   function sign(a) { return a.m > 0n ? 1 : (a.m < 0n ? -1 : 0); }
   function toSigned(a) { return (a.m > 0n ? "+" : "") + toString(a); }
@@ -131,12 +114,6 @@
   }
   function isSquare(y) { var Y = BigInt(y), r = isqrt(Y); return r * r === Y; }
 
-  /* roundUnits(a, k): a >= 0 rounded half-up to k decimals, in units of 10^-k (a BigInt). */
-  function roundUnits(a, k) {
-    if (a.e <= k) return a.m * pow10(k - a.e);
-    var d = pow10(a.e - k), q = a.m / d, r = a.m - q * d;
-    return 2n * r >= d ? q + 1n : q;
-  }
   /* sqrtUnits(y, k): the square root of the integer y rounded half-up to k decimals, in units of 10^-k.
      With N = y 10^(2k) and r = isqrt(N): the root is r + 1/2 or more exactly when N - r^2 > r. */
   function sqrtUnits(y, k) {
@@ -145,45 +122,76 @@
   }
   function sqrtRounded(y, k) { return fixed(sqrtUnits(y, k), k); }                       /* "6.856" */
   function sqrtTruncated(y, k) { return fixed(isqrt(BigInt(y) * pow10(2 * k)), k); }     /* "6.8556546004" */
-  function rounded(a, k) { return fixed(roundUnits(a, k), k); }
 
-  /* isDone(y, theta, k): the stopping rule. y a perfect square: theta x theta equals y exactly. Otherwise:
-     theta and the square root of y, both rounded half-up to k decimals, are equal. */
-  function isDone(y, theta, k) {
-    if (isSquare(y)) return cmp(square(theta), fromInt(y)) === 0;
-    return roundUnits(theta, k) === sqrtUnits(y, k);
-  }
-
-  /* check(y, theta, k): one guess against y.
+  /* check(y, theta): one guess against y.
        square  theta x theta
        sign    -1 below y, 0 equal to y, 1 above y
-       diff    the difference of the two areas, |y - theta x theta|
-       strip   the area of one of the two strips, diff / 2
-       done    the stopping rule */
-  function check(y, theta, k) {
-    var Y = fromInt(y), sq = square(theta), diff = abs(sub(Y, sq));
-    return { square: sq, sign: cmp(sq, Y), diff: diff, strip: half(diff), done: isDone(y, theta, k) };
+       diff    the difference of the two areas, |y - theta x theta| */
+  function check(y, theta) {
+    var Y = fromInt(y), sq = square(theta);
+    return { square: sq, sign: cmp(sq, Y), diff: abs(sub(Y, sq)) };
   }
 
   /* difference(y, theta): y - theta x theta with its sign: positive for a guess below y, negative above. */
   function difference(y, theta) { return sub(fromInt(y), square(theta)); }
 
-  /* stripWidth(y, theta, places): the width of one strip, diff / (2 theta), rounded half-up to `places`
-     decimals, as text with exactly that many decimals. */
-  function stripWidth(y, theta, places) {
-    var d = abs(sub(fromInt(y), square(theta)));
-    var num = d.m * pow10(theta.e + places), den = 2n * theta.m * pow10(d.e);
-    var q = num / den, r = num - q * den;
-    return fixed(2n * r >= den ? q + 1n : q, places);
+  /* stepUnits(y, theta, places): the Babylonian step from theta, theta + (y - theta x theta) / (2 theta), which is
+     (theta x theta + y) / (2 theta), rounded half-up to `places` decimals, in units of 10^-places (a BigInt).
+     With theta = m / 10^e: (m^2 + y 10^(2e)) / (2 m 10^e). */
+  function stepUnits(y, theta, places) {
+    var Y = BigInt(y), m = theta.m, e = theta.e;
+    var num = (m * m + Y * pow10(2 * e)) * pow10(places), den = 2n * m * pow10(e);
+    return (2n * num + den) / (2n * den);
+  }
+
+  /* steps(y, theta, count): up to `count` further guesses after theta, each the step from the one before rounded
+     to one decimal more than it: [{ value, text }], text with exactly that many decimals ("6.8560"). None after a
+     guess whose square equals y; the list stops at such a guess. */
+  function steps(y, theta, count) {
+    var out = [], prev = theta, d = theta.e, Y = fromInt(y);
+    if (cmp(square(theta), Y) === 0) return out;
+    for (var k = 0; k < count; k++) {
+      d += 1;
+      var u = stepUnits(y, prev, d), v = ofUnits(u, d);
+      out.push({ value: v, text: fixed(u, d) });
+      prev = v;
+      if (cmp(square(v), Y) === 0) break;
+    }
+    return out;
+  }
+
+  /* roundSig(a, digits): a rounded half away from zero to `digits` significant digits. */
+  function roundSig(a, digits) {
+    if (a.m === 0n) return { m: 0n, e: 0 };
+    var m = absBig(a.m), drop = m.toString().length - digits;
+    if (drop > 0) {
+      var d = pow10(drop), q = m / d;
+      if (2n * (m - q * d) >= d) q += 1n;
+      m = q * d;
+    }
+    return norm(a.m < 0n ? -m : m, a.e);
+  }
+
+  /* sqrtMinus(y, theta, digits): the square root of y minus theta, rounded half away from zero to `digits`
+     significant digits: the update that takes theta to the root. Exact: the root lies between r and r + 1 units
+     of 10^-k (r = isqrt(y 10^(2k))); k grows until both ends round alike. For a perfect square y the root is r. */
+  function sqrtMinus(y, theta, digits) {
+    var Y = BigInt(y);
+    if (isSquare(Y)) return roundSig(sub(fromInt(isqrt(Y)), theta), digits);
+    for (var k = 24; k <= 3072; k *= 2) {
+      var r = isqrt(Y * pow10(2 * k));
+      var lo = roundSig(sub(ofUnits(r, k), theta), digits), hi = roundSig(sub(ofUnits(r + 1n, k), theta), digits);
+      if (cmp(lo, hi) === 0) return lo;
+    }
+    throw new RangeError("sqrtMinus: no rounding found");
   }
 
   return {
-    fromInt: fromInt, ofUnits: ofUnits, add: add, sub: sub, mul: mul, half: half, abs: abs, cmp: cmp,
+    fromInt: fromInt, ofUnits: ofUnits, add: add, sub: sub, mul: mul, abs: abs, cmp: cmp,
     square: square, sign: sign,
     toString: toString, toSigned: toSigned, toNumber: toNumber, fixed: fixed,
-    parse: parse, parseSigned: parseSigned, parseArea: parseArea,
-    isqrt: isqrt, isSquare: isSquare,
-    roundUnits: roundUnits, sqrtUnits: sqrtUnits, sqrtRounded: sqrtRounded, sqrtTruncated: sqrtTruncated,
-    rounded: rounded, isDone: isDone, check: check, difference: difference, stripWidth: stripWidth
+    parse: parse, parseArea: parseArea,
+    isqrt: isqrt, isSquare: isSquare, sqrtUnits: sqrtUnits, sqrtRounded: sqrtRounded, sqrtTruncated: sqrtTruncated,
+    check: check, difference: difference, stepUnits: stepUnits, steps: steps, roundSig: roundSig, sqrtMinus: sqrtMinus
   };
 }));

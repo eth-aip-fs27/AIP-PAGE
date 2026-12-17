@@ -5,10 +5,14 @@
    beats; when it has no beat left in a direction, Next and Back move to the neighbouring scene, as in the AINIT
    pages. Keys: Enter, Space, Right arrow and Page Down are Next; Left arrow and Page Up are Back.
 
-   Settings in the address, read once: y (the area, a positive integer, default 47; n is read as y too),
-   decimals (1 to 8, default 3), people (5 or 10, default 5: the people of scene 2), motion=0 or instant (no
-   motion). The engine writes the current scene and beat
-   back into the address (history.replaceState), so a reload or a copied link shows the same screen. */
+   The parts: one number per scene in the middle of the bar (#parts), the current one marked (aria-current). A number
+   opens its scene: where it was left, if it was shown before (the engine keeps the scene's own address parameters
+   when the scene is left and gives them back through enter, as for a link), else at its start.
+
+   Settings in the address, read once: y (the area, a positive integer, default 47; n is read as y too), people
+   (5 or 10, default 5: the people of scene 2 and the lecture), motion=0 or instant (no motion). The engine writes
+   the current scene and beat back into the address (history.replaceState), so a reload or a copied link shows the
+   same screen. */
 (function (root) {
   "use strict";
 
@@ -17,16 +21,14 @@
   var query = new URLSearchParams(root.location.search);
   var REDUCED = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var STILL = REDUCED || query.get("motion") === "0" || query.has("instant");
-  var SETTINGS = ["y", "n", "decimals", "people", "motion", "instant"];
+  var SETTINGS = ["y", "n", "people", "motion", "instant"];
 
   var y = B.num.parseArea(query.has("y") ? query.get("y") : query.get("n")) || 47n;
-  var decimals = parseInt(query.get("decimals"), 10);
-  if (!(decimals >= 1 && decimals <= 8)) decimals = 3;
   var people = query.get("people") === "10" ? 10 : 5;
-  B.settings = { y: y, decimals: decimals, people: people, still: STILL };
+  B.settings = { y: y, people: people, still: STILL };
 
   var REG = [], scenes = [], cur = -1;
-  var stage, btnBack, btnNext, btnRestart;
+  var stage, btnBack, btnNext, btnRestart, partBtns = [];
 
   /* Babylon.scene(spec): register a scene. See README.md, "Adding a scene". */
   B.scene = function (spec) {
@@ -84,8 +86,10 @@
     var s = scenes[i];
     if (!s) return;
     if (cur >= 0 && cur !== i) {
-      call(scenes[cur], "leave", scenes[cur].api);
-      scenes[cur].section.hidden = true;
+      var old = scenes[cur];
+      old.saved = (typeof old.params === "function" && call(old, "params")) || {};   /* for jump() */
+      call(old, "leave", old.api);
+      old.section.hidden = true;
     }
     s.section.hidden = false;
     if (!s.built) {
@@ -116,6 +120,20 @@
     if (cur > 0) go(cur - 1, { from: "back", params: null });
   }
 
+  /* jump(i): the scene i, from its number in the bar: where it was left, else at its start */
+  function jump(i) {
+    var s = scenes[i];
+    if (!s || i === cur) return;
+    if (s.saved) {
+      var p = new URLSearchParams();
+      Object.keys(s.saved).forEach(function (k) {
+        var v = s.saved[k];
+        if (v !== null && v !== undefined && v !== "") p.set(k, String(v));
+      });
+      go(i, { from: "link", params: p });
+    } else go(i, { from: "jump", params: null });
+  }
+
   function restart() {
     var s = scenes[cur];
     if (s) { call(s, "restart", s.api); refresh(); }
@@ -129,6 +147,9 @@
     btnNext.hidden = st.nextHidden || (st.atEnd && cur === scenes.length - 1);
     btnNext.textContent = st.nextLabel;
     btnRestart.hidden = !st.restart;
+    partBtns.forEach(function (b, j) {
+      if (j === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
     writeAddress();
   }
 
@@ -187,6 +208,18 @@
     button(btnBack, back);
     button(btnNext, next);
     button(btnRestart, restart);
+    var parts = doc.getElementById("parts");
+    if (parts && scenes.length > 1) scenes.forEach(function (s, j) {
+      var b = doc.createElement("button"), name = "Part " + (j + 1) + (s.title ? ": " + s.title : "");
+      b.type = "button";
+      b.className = "part";
+      b.textContent = String(j + 1);
+      b.setAttribute("aria-label", name);
+      b.title = name;
+      button(b, function () { jump(j); });
+      parts.appendChild(b);
+      partBtns.push(b);
+    });
     doc.addEventListener("keydown", onKey);
     var key = query.get("scene"), i = 0;
     scenes.forEach(function (s, j) { if (s.key === key) i = j; });
@@ -197,6 +230,7 @@
   B.next = next;
   B.back = back;
   B.restart = restart;
+  B.jump = jump;
   B.state = function () {
     var s = scenes[cur];
     return { scene: s ? s.key : null, params: s && typeof s.params === "function" ? s.params() : {}, status: status() };

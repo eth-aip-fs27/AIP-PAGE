@@ -1,9 +1,9 @@
 /* board.js: the drawing of scene 1 (Babylon.Board). One SVG: the square of area y, a guess square of side theta
-   from the same corner, the band between the two, the two strips, their labels, the zoom into the corner.
+   from the same corner, the band between the two, their labels, the zoom into the corner.
 
    The SVG's markup is in index.html (template tpl-guess). This file sets only geometry, texts and the classes
-   is-off (hidden), is-muted, is-below and is-above; colours, fonts, strokes and the durations of the motion
-   come from css/theme.css.
+   is-off (hidden), is-below and is-above; colours, fonts, strokes and the durations of the motion come from
+   css/theme.css.
 
    Data coordinates: x to the right, y up; the squares share the corner (0, 0). A view maps them to pixels,
    px = ox + x k and py = oy - y k. The viewBox is the SVG's own size in CSS pixels, so words keep their CSS size.
@@ -11,26 +11,23 @@
    precision, and a zoom of x 1000000 would otherwise blur the edges.
 
    The spec of a beat, from the scene:
-     { beat: "start" | "ask" | "square" | "diff" | "strips" | "answer",
+     { beat: "start" | "ask" | "square" | "compare" | "diff" | "field",
        s: the side of the square of area y (a float, for drawing only),
-       areaSym: "y", areaText: "47", sideText: "?" or the answer, desc: words for screen readers,
-       guess: null or { theta, t: |theta - s|, w: the width of one strip, sign: -1 below y, 0 equal, 1 above,
-                        sym, text, bandText: "area 2", stripLines: ["length 7", "area 1"] } } */
+       areaText: "47", sideText: "?", desc: words for screen readers,
+       guess: null or { theta, t: |theta - s|, sign: -1 below y, 0 equal, 1 above, text: "7", bandText: "2" } }
+   The guess square shows from the beat square on, the band on the beats diff and field. */
 (function (root) {
   "use strict";
 
   var B = root.Babylon = root.Babylon || {};
-  var doc = root.document;
-  var SVGNS = "http://www.w3.org/2000/svg";
-
   var CORNER = 0.78;      /* zoomed: the corner of the larger square sits at 78% of the plot, from its lower left */
   var ZOOM_AT = 0.012;    /* zoom when the band is thinner than 1.2% of the larger square's side */
   var ZOOM_FILL = 0.05;   /* the zoom is a power of 10 that makes the band fill 5% to 50% of the plot */
   var ZOOM_MAX = 1e9;
-  var STRIP_SPAN = 2;     /* strips added outside widen the view up to twice the larger square; beyond, they are cut */
   var PAD = 6;            /* room around a label inside a region, px */
   var GAP = 8;            /* between a callout and its region, px */
-  var GUESS_BEATS = { square: true, diff: true, strips: true };
+  var GUESS_BEATS = { square: true, compare: true, diff: true, field: true };
+  var BAND_BEATS = { diff: true, field: true };
 
   function zoomFor(t, M) {
     if (!(t > 0) || !(M > 0)) return 1;
@@ -38,10 +35,11 @@
     if (f >= ZOOM_AT) return 1;
     return Math.min(ZOOM_MAX, Math.max(10, Math.pow(10, Math.ceil(Math.log10(ZOOM_FILL / f) - 1e-9))));
   }
+  /* "x 1000" with the times sign, digits in groups of three (thin spaces) from five digits on */
   function zoomText(z) {
     var s = String(Math.round(z));
-    if (s.length > 4) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-    return "x " + s;
+    if (s.length > 4) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, "\u2009");
+    return "\u00D7\u2009" + s;
   }
   function f2(v) { return String(Math.round(v * 100) / 100); }
   function ms(v, dflt) {
@@ -68,17 +66,6 @@
     return list.some(function (o) { return b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h; });
   }
   function mid(r) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
-  /* A <text> or <tspan>: the symbol in italics (class sym), then the rest. */
-  function symText(el, sym, rest) {
-    while (el.firstChild) el.removeChild(el.firstChild);
-    if (sym) {
-      var t = doc.createElementNS(SVGNS, "tspan");
-      t.setAttribute("class", "sym");
-      t.textContent = sym;
-      el.appendChild(t);
-    }
-    el.appendChild(doc.createTextNode(rest));
-  }
 
   /* A view: px = ox + x k, py = oy - y k; z the zoom, M the corner of the larger square. Between two views the
      scale changes geometrically; the point F keeps a straight path: the shared corner (0, 0) when neither view
@@ -101,15 +88,13 @@
       return { g: g, line: g.querySelector(".dim-line"), a: g.querySelector(".dim-tick-a"),
         b: g.querySelector(".dim-tick-b"), text: g.querySelector(".dim-text") };
     }
-    function callout(g) { return { g: g, leader: g.querySelector(".leader"), text: g.querySelector(".lbl") }; }
     this.svg = svg;
     this.e = {
       clip: q(".clip-rect"), frame: q(".zoom-frame"), zoom: q(".lbl-zoom"), desc: q("desc"),
-      target: q(".sq-target"), guess: q(".sq-guess"), band: q(".band"),
-      stripR: q(".strip-r"), stripT: q(".strip-t"), angle: q(".right-angle"),
-      area: q(".lbl-area"), areaValue: q(".lbl-area-value"), areaLeader: q(".leader-area"),
+      target: q(".sq-target"), guess: q(".sq-guess"), band: q(".band"), angle: q(".right-angle"),
+      area: q(".lbl-area"), areaLeader: q(".leader-area"),
       dimT: dim(q(".dim-target")), dimG: dim(q(".dim-guess")),
-      cBand: callout(q(".callout-band")), cR: callout(q(".callout-strip-r")), cT: callout(q(".callout-strip-t"))
+      cBand: { g: q(".callout-band"), leader: q(".callout-band .leader"), text: q(".lbl-band") }
     };
     var cs = root.getComputedStyle(svg);
     this.dur = {
@@ -125,6 +110,10 @@
     this.clipPad = PAD;
     if (root.ResizeObserver) new root.ResizeObserver(function () { self.resize(); }).observe(svg);
     else root.addEventListener("resize", function () { self.resize(); });
+    /* The labels are measured: once a font has loaded, measured again (after a running animation) */
+    function relayout() { if (self.jobs.length) root.setTimeout(relayout, 200); else self.resize(); }
+    var fonts = root.document.fonts;
+    if (fonts && fonts.addEventListener) fonts.addEventListener("loadingdone", relayout);
   }
 
   /* The plot: the square where the data is drawn, with room below it for two rows of side lengths. */
@@ -146,14 +135,12 @@
 
   Board.prototype.viewFor = function (spec, flat) {
     var P = this.P, s = spec.s, g = GUESS_BEATS[spec.beat] ? spec.guess : null;
-    var M = s, Mx = s, z = 1;
+    var M = s, z = 1;
     if (g) {
       M = Math.max(s, g.theta);
-      Mx = M;
-      if (spec.beat === "strips" && g.sign < 0) Mx = Math.max(M, Math.min(g.theta + g.w, STRIP_SPAN * M));
       z = flat ? 1 : zoomFor(g.t, M);
     }
-    if (z === 1) return { k: P.S / Mx, ox: P.L, oy: P.B, z: 1, M: M };
+    if (z === 1) return { k: P.S / M, ox: P.L, oy: P.B, z: 1, M: M };
     var k = z * P.S / M;
     return { k: k, ox: P.L + CORNER * P.S - M * k, oy: P.B - CORNER * P.S + M * k, z: z, M: M };
   };
@@ -244,41 +231,34 @@
 
   Board.prototype.texts = function (spec) {
     var e = this.e, g = spec.guess || this.last;
-    symText(e.areaValue, spec.areaSym, " = " + spec.areaText);
+    e.area.textContent = spec.areaText;
     e.dimT.text.textContent = spec.sideText;
     if (g) {
-      symText(e.dimG.text, g.sym, " = " + g.text);
+      e.dimG.text.textContent = g.text;
       e.cBand.text.textContent = g.bandText;
-      [e.cR.text, e.cT.text].forEach(function (t) {
-        t.querySelector(".lbl-strip-length").textContent = g.stripLines[0];
-        t.querySelector(".lbl-strip-area").textContent = g.stripLines[1];
-      });
     }
   };
 
   Board.prototype.zoomLabel = function (spec, view) {
     this.e.zoom.textContent = view.z > 1 ? zoomText(view.z) : "";
-    this.e.desc.textContent = spec.desc + (view.z > 1 ? " Shown " + zoomText(view.z) + " around the corner." : "");
+    this.e.desc.textContent = spec.desc + (view.z > 1 ? " Shown " + Math.round(view.z) + " times larger around the corner." : "");
   };
 
   /* Which parts show on a beat. Without motion the classes change with no transition. */
   Board.prototype.classes = function (spec, zoomed, motion) {
     var e = this.e, beat = spec.beat, g = spec.guess || this.last;
-    var guessOn = !!(GUESS_BEATS[beat] && spec.guess);
-    var bandOn = guessOn && (beat === "diff" || beat === "strips"), stripsOn = guessOn && beat === "strips";
+    var guessOn = !!(GUESS_BEATS[beat] && spec.guess), bandOn = guessOn && !!BAND_BEATS[beat];
     if (!motion) this.svg.classList.add("is-still");
     on(e.angle, !zoomed);
     on(e.dimT.g, !zoomed);
     on(e.guess, guessOn);
     on(e.dimG.g, guessOn && !zoomed);
     on(e.band, bandOn);
-    e.band.classList.toggle("is-muted", stripsOn);
-    on(e.cBand.g, guessOn && beat === "diff");
-    [e.stripR, e.stripT, e.cR.g, e.cT.g].forEach(function (el) { on(el, stripsOn); });
+    on(e.cBand.g, bandOn);
     on(e.frame, guessOn && zoomed);
     on(e.zoom, guessOn && zoomed);
     if (g) {
-      [e.band, e.stripR, e.stripT, e.guess].forEach(function (el) {
+      [e.band, e.guess].forEach(function (el) {
         el.classList.toggle("is-below", g.sign < 0);
         el.classList.toggle("is-above", g.sign > 0);
       });
@@ -370,39 +350,30 @@
       placed.push(put(e.zoom, mz, P.L + 10 + mz.w / 2, P.T + 8 + mz.h / 2));
     }
 
-    var m = s;
+    var m = s, lo2 = s, hi2 = s;
     if (g) {
-      var th = g.theta, below = g.sign < 0, w = g.w;
-      var lo2 = Math.min(s, th), hi2 = Math.max(s, th);
+      var th = g.theta;
+      lo2 = Math.min(s, th);
+      hi2 = Math.max(s, th);
       rect(e.guess, 0, 0, th * this.grow, th * this.grow);
       this.dim(e.dimG, X(0), X(th * this.grow), P.B + P.row * 1.85);
       var pts = [[lo2, 0], [hi2, 0], [hi2, hi2], [0, hi2], [0, lo2], [lo2, lo2]];
       e.band.setAttribute("d", "M" + pts.map(function (p) { return f2(X(p[0])) + " " + f2(Y(p[1])); }).join("L") + "Z");
-      /* the strips: along the right and the top side of the guess square, added outside or cut away inside */
-      var inner = below ? th : th - w, outer = below ? th + w : th;
-      rect(e.stripR, inner, 0, outer, th);
-      rect(e.stripT, 0, inner, th, outer);
       if (guessOn) m = lo2;
     }
 
     /* The area of the square of area y first: inside the square both squares share; else inside the square of
-       area y; else beside it with a leader. The labels of the band and the strips then stand clear of it. */
+       area y; else beside it with a leader. The label of the band then stands clear of it. */
     var ma = bbox(e.area), spot = freeSpot(ma, vis(0, 0, m, m));
     if (spot) { placed.push(put(e.area, ma, spot.x, spot.y)); setLine(e.areaLeader, 0, 0, 0, 0); }
     else label(e.area, e.areaLeader, vis(0, 0, s, s));
 
-    if (g && guessOn && beat === "diff") {
+    if (g && guessOn && BAND_BEATS[beat]) {
       /* the band: its top arm, its right arm or its corner, the first that holds the label */
       var arms = [vis(0, lo2, lo2, hi2), vis(lo2, 0, hi2, lo2), vis(lo2, lo2, hi2, hi2)], mb = bbox(e.cBand.text);
       var arm = arms.filter(function (r) { return fits(mb, r); })[0] || arms[0] || arms[2] || arms[1];
       label(e.cBand.text, e.cBand.leader, arm);
     }
-    if (g && guessOn && beat === "strips") {
-      /* each strip without the corner it shares with the other (cut away) */
-      label(e.cT.text, e.cT.leader, below ? vis(0, th, th, th + w) : vis(0, th - w, th - w, th));
-      label(e.cR.text, e.cR.leader, below ? vis(th, 0, th + w, th) : vis(th - w, 0, th, th - w));
-    }
-
   };
 
   /* A side length under the plot: a line from xa to xb with a tick at each end and its words on the line, or

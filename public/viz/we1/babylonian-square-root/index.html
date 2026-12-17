@@ -39,10 +39,15 @@
 <main class="app">
   <div class="stage" id="stage"></div>
   <nav class="controls" aria-label="Steps">
-    <button type="button" class="btn btn-restart" id="btn-restart" hidden>Start again</button>
-    <span class="spacer"></span>
-    <button type="button" class="btn btn-back" id="btn-back">Back</button>
-    <button type="button" class="btn btn-next" id="btn-next">Next</button>
+    <div class="controls-start">
+      <button type="button" class="btn btn-restart" id="btn-restart" hidden>Start again</button>
+    </div>
+    <!-- The parts: one number per scene (js/engine.js) -->
+    <div class="parts" id="parts" role="group" aria-label="Parts"></div>
+    <div class="controls-end">
+      <button type="button" class="btn btn-back" id="btn-back">Back</button>
+      <button type="button" class="btn btn-next" id="btn-next">Next</button>
+    </div>
   </nav>
 </main>
 
@@ -55,11 +60,6 @@
         <clipPath id="clip-plot"><rect class="clip-rect" x="0" y="0" width="0" height="0"/></clipPath>
         <!-- Band cut away (a guess above y): the stippled surface of a break (version Clay) -->
         <pattern id="hatch-band" patternUnits="userSpaceOnUse" width="24" height="24">
-          <rect class="hatch-ground" width="24" height="24"/>
-          <g class="hatch-specks"><circle cx="3" cy="4" r="1.3"/><circle cx="11" cy="2.5" r="0.9"/><circle cx="18.5" cy="6" r="1.5"/><circle cx="7" cy="11.5" r="1"/><circle cx="15" cy="13" r="1.25"/><circle cx="22" cy="11.5" r="0.85"/><circle cx="2.5" cy="18.5" r="1.1"/><circle cx="10.5" cy="20" r="1.4"/><circle cx="19" cy="20.5" r="1"/></g>
-        </pattern>
-        <!-- Strips cut away (a guess above y): the same stipple -->
-        <pattern id="hatch-strip" patternUnits="userSpaceOnUse" width="24" height="24">
           <rect class="hatch-ground" width="24" height="24"/>
           <g class="hatch-specks"><circle cx="3" cy="4" r="1.3"/><circle cx="11" cy="2.5" r="0.9"/><circle cx="18.5" cy="6" r="1.5"/><circle cx="7" cy="11.5" r="1"/><circle cx="15" cy="13" r="1.25"/><circle cx="22" cy="11.5" r="0.85"/><circle cx="2.5" cy="18.5" r="1.1"/><circle cx="10.5" cy="20" r="1.4"/><circle cx="19" cy="20.5" r="1"/></g>
         </pattern>
@@ -81,8 +81,6 @@
       <g class="plot" clip-path="url(#clip-plot)">
         <rect class="sq-target"/>
         <path class="band is-off"/>
-        <rect class="strip strip-r is-off"/>
-        <rect class="strip strip-t is-off"/>
         <rect class="sq-guess is-off"/>
         <path class="right-angle"/>
       </g>
@@ -96,10 +94,8 @@
         <text class="dim-text"></text>
       </g>
       <line class="leader leader-area"/>
-      <text class="lbl lbl-area"><tspan class="lbl-area-word" x="0">area</tspan><tspan class="lbl-area-value" x="0" dy="1.05em"></tspan></text>
+      <text class="lbl lbl-area"></text>
       <g class="callout callout-band is-off"><line class="leader"/><text class="lbl lbl-band"></text></g>
-      <g class="callout callout-strip-r is-off"><line class="leader"/><text class="lbl lbl-strip"><tspan class="lbl-strip-length" x="0"></tspan><tspan class="lbl-strip-area" x="0" dy="1.2em"></tspan></text></g>
-      <g class="callout callout-strip-t is-off"><line class="leader"/><text class="lbl lbl-strip"><tspan class="lbl-strip-length" x="0"></tspan><tspan class="lbl-strip-area" x="0" dy="1.2em"></tspan></text></g>
       <text class="lbl lbl-zoom is-off"></text>
     </svg>
   </figure>
@@ -109,30 +105,23 @@
     <p class="p-guess" data-part="guess" hidden></p>
     <p class="p-question" data-part="question" hidden>How can we check if this is good or bad?</p>
     <p class="p-calc" data-part="calc" hidden></p>
-    <p class="p-verdict" data-part="verdict" hidden></p>
-    <p class="p-diff" data-part="diff" hidden></p>
-    <p class="p-strips" data-part="strips" hidden></p>
+    <p class="p-compare" data-part="compare" hidden></p>
     <form class="p-form" data-part="form" novalidate autocomplete="off">
-      <p class="p-form-lead" data-part="formLead" hidden>Next guess</p>
       <div class="p-form-row">
-        <label class="p-form-label" for="guess-input"><span class="sym">&theta;</span> =</label>
-        <input class="p-input" id="guess-input" name="theta" type="text" inputmode="decimal" autocomplete="off"
+        <label class="p-form-label visually-hidden" for="guess-input">Guess 1:</label>
+        <input class="p-input" id="guess-input" name="guess" type="text" inputmode="decimal" autocomplete="off"
                autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="24" enterkeyhint="go">
         <button class="btn btn-try" type="submit">Try</button>
       </div>
       <p class="p-hint" data-part="hint" role="status" hidden>Type a positive number, such as 6.5.</p>
     </form>
-    <div class="p-answer" data-part="answer" hidden>
-      <p class="p-answer-lead"></p>
-      <p class="p-answer-value num"></p>
-      <p class="p-answer-count"></p>
-      <table class="p-log">
+    <div class="p-table" data-part="table" hidden>
+      <table class="g-table">
         <thead>
           <tr>
-            <th scope="col"><span class="visually-hidden">Guess</span></th>
-            <th scope="col"><span class="sym">&theta;</span></th>
-            <th scope="col"><span class="sym">&theta;</span> x <span class="sym">&theta;</span></th>
-            <th scope="col"><span class="visually-hidden">Above or below <span class="sym">y</span></span></th>
+            <th scope="col" class="g-h-n"><span class="visually-hidden">Guess number</span></th>
+            <th scope="col" class="g-h-guess"><span class="h">guess</span></th>
+            <th scope="col" class="g-h-square"><span class="h">square</span></th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -141,69 +130,58 @@
   </div>
 </template>
 
-<!-- Scene 2, "The update" (js/scenes/20-update.js). The rows, the people and the marks are drawn by
-     js/people.js; the field moves into the row of the person asked. -->
+<!-- Scene 2, "The update" (js/scenes/20-update.js): the people one by one, then the ideal update of each. -->
 <template id="tpl-update">
-  <div class="u-head">
-    <p class="u-title" data-part="title"></p>
-    <p class="u-rule" data-part="rule">new guess = <span class="u-expr"><span class="sym">&theta;</span> + update</span></p>
-  </div>
+  <div class="u-block">
+  <p class="u-title">What is the update for each?</p>
   <div class="u-scroll">
     <table class="u-table">
-      <colgroup><col class="col-person"><col class="col-theta"><col class="col-square"><col class="col-update"></colgroup>
-      <colgroup><col class="col-new"><col class="col-new-square"></colgroup>
+      <colgroup><col class="col-person"><col class="col-theta"><col class="col-update"></colgroup>
       <thead>
-        <tr class="u-group-row">
-          <td colspan="4"></td>
-          <th scope="colgroup" colspan="2" class="u-group" data-col="new">new guess</th>
-        </tr>
         <tr class="u-head-row">
           <th scope="col" class="u-h-person"><span class="visually-hidden">Person</span></th>
-          <th scope="col" class="u-h-theta"><span class="sym">&theta;</span></th>
-          <th scope="col" class="u-h-square" data-col="square"><span class="sym">&theta;</span> x <span class="sym">&theta;</span></th>
-          <th scope="col" class="u-h-update" data-col="update">update</th>
-          <th scope="col" class="u-h-new" data-col="new"><span class="u-new-word">new </span><span class="sym">&theta;</span></th>
-          <th scope="col" class="u-h-new-square" data-col="new"><span class="sym">&theta;</span> x <span class="sym">&theta;</span></th>
+          <th scope="col" class="u-h-theta"><span class="h">guess</span></th>
+          <th scope="col" class="u-h-update" data-col="update"><span class="h">ideal update</span></th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
   </div>
-  <p class="u-hint" data-part="hint" role="status" hidden></p>
-  <form class="u-form" id="update-form" novalidate autocomplete="off"></form>
-  <input class="u-input" id="update-input" form="update-form" name="update" type="text" autocomplete="off"
-         autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="24" enterkeyhint="go">
+  </div>
 </template>
 
-<!-- The lecture after scene 2, "Can the update be automated?" (js/scenes/30-rule.js). -->
+<!-- The lecture after scene 2, "Can the update be automated?" (js/scenes/30-rule.js). Math (y, theta, the
+     formulas) in the class math, the italic letters at their math code points: y U+1D466, theta U+1D703; spaced as
+     LaTeX spaces them: U+205F (4/18 em) around minus and times, U+2005 (1/4 em) around the equals sign. -->
 <template id="tpl-rule">
   <div class="r-top" data-part="top">
     <p class="u-title r-question">Can the update be automated?</p>
     <div class="u-scroll" data-part="table">
       <table class="u-table r-table">
-        <colgroup><col class="col-person"><col class="col-theta"><col class="col-square"><col class="col-update"><col class="col-diff"></colgroup>
+        <colgroup><col class="col-person"><col class="col-theta"><col class="col-update"><col class="col-diff"></colgroup>
         <thead>
+          <tr class="u-given-row">
+            <td colspan="3"></td>
+            <th scope="col" class="u-given" data-col="diff"><span class="h"><span class="math">&#x1D466;&#x2005;=&#x2005;<span data-fill="y">47</span></span></span></th>
+          </tr>
           <tr class="u-head-row">
             <th scope="col" class="u-h-person"><span class="visually-hidden">Person</span></th>
-            <th scope="col" class="u-h-theta"><span class="sym">&theta;</span></th>
-            <th scope="col" class="u-h-square"><span class="sym">&theta;</span> x <span class="sym">&theta;</span></th>
-            <th scope="col" class="u-h-update">update</th>
-            <th scope="col" class="u-h-diff"><span class="sym">y</span> - <span class="sym">&theta;</span> x <span class="sym">&theta;</span></th>
+            <th scope="col" class="u-h-theta"><span class="h">guess <span class="math">&#x1D703;</span></span></th>
+            <th scope="col" class="u-h-update"><span class="h">ideal update</span></th>
+            <th scope="col" class="u-h-diff" data-col="diff"><span class="h"><span class="math">&#x1D466;&#x205F;&#x2212;&#x205F;&#x1D703;&#x205F;&#xD7;&#x205F;&#x1D703;</span></span></th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="r-claim" data-part="claim">The update should be proportional to the difference
-      <span class="u-expr"><span class="sym">y</span> - <span class="sym">&theta;</span> x <span class="sym">&theta;</span>.</span></p>
+    <p class="r-claim" data-part="claim">The update should be proportional to
+      <span class="math">&#x1D466;&#x205F;&#x2212;&#x205F;&#x1D703;&#x205F;&#xD7;&#x205F;&#x1D703;</span>.</p>
   </div>
   <div class="r-rule" data-part="formula">
-    <p class="r-formula">update = <span class="sym">y</span> - <span class="sym">&theta;</span> x <span class="sym">&theta;</span></p>
+    <p class="r-formula">update<span class="math">&#x2005;=&#x2005;&#x1D466;&#x205F;&#x2212;&#x205F;&#x1D703;&#x205F;&#xD7;&#x205F;&#x1D703;</span></p>
     <div class="r-sign" data-part="sign">
-      <p class="r-sign-lead"><span class="u-expr"><span class="sym">y</span> - <span class="sym">&theta;</span> x <span class="sym">&theta;</span></span> also gives
-        the sign of the update.</p>
-      <p class="r-sign-row is-plus"><span class="r-sign-word">positive</span>: increase <span class="sym">&theta;</span></p>
-      <p class="r-sign-row is-minus"><span class="r-sign-word">negative</span>: decrease <span class="sym">&theta;</span></p>
+      <p class="r-sign-row is-plus"><span class="r-sign-word">positive</span>: increase <span class="math">&#x1D703;</span></p>
+      <p class="r-sign-row is-minus"><span class="r-sign-word">negative</span>: decrease <span class="math">&#x1D703;</span></p>
       <p class="r-later">More on this later.</p>
     </div>
   </div>

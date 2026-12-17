@@ -50,7 +50,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html` | `w1-cx-private`, `01_products/` | `7d53767` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `7d53767` |
 | `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html` | `w1-cx-private`, `03_exercises/` | `7d53767` |
-| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts) | `w1-lecture-material`, `babylonian-square-root/` | `61ad86f` |
+| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `dc90f80` |
 
 - The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
   `../02_live_coding/` and `../03_exercises/`. The live coding page opens a session at `#session-1` to `#session-3`.
@@ -88,3 +88,5 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - 2026-12-17: the site built and published (AIP-PAGE `039cf94`), the module at w1-cx-private `ab76c6b`.
 - 2026-12-17: round 2 of the module copied, w1-cx-private `7d53767`: Full screen on the visualization, the
   prompt in the live coding, the numeral whole, Out shows only what the code prints, matrices one row per line.
+- 2026-12-17: the Babylonian square root page recopied, w1-lecture-material `dc90f80`: part numbers in its
+  bar to jump between its three parts, the minimal look, new fonts and the Rosetta background (`img/`).

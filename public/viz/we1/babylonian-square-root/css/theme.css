@@ -5,70 +5,80 @@
    stippled, with dashed lines.
    Scene 2 and the lecture: the tablet ruled in rows, each line incised (a dark line over a lit one); each person a
    round seal impression, the figure raised from a pressed field (the filters #seal-field, #seal-relief, painted in
-   earth pigments). Two colours tell the sides apart, each with its word, its sign and its drawing: lapis for a
-   square below y and a positive number, red ochre for a square above y and a negative number.
-   Type: Alegreya (OFL, fonts/), lining figures; labels in its small capitals; the symbols theta and y in EB Garamond
-   Italic (OFL), whose theta is the closed form of the lecture.
+   earth pigments). Signed numbers: lapis for + and red ochre for -, the sign written each time.
+   Type: STIX Two Text (OFL, fonts/), a Times, then Times New Roman; its figures lining and tabular by default;
+   labels in its small capitals; numbers in labels and tables, signed ones included, in it. Math, as LaTeX sets it in
+   math mode (y, theta, the square of a guess, the formulas of the lecture), in Latin Modern Math (GUST Font License,
+   fonts/), the Computer Modern of LaTeX, then CMU Serif: y and theta in its math italic (U+1D466, U+1D703), the
+   signs minus (U+2212) and times (U+00D7), spaced as LaTeX spaces them (U+205F around minus and times, U+2005
+   around the equals sign). Math stands at --fs-math, 1.1 times the words around it: Latin Modern's x-height is
+   0.431 em, STIX Two Text's 0.473 em.
+   Background: a stele in three registers, as the Rosetta Stone (img/inscription-rosetta.svg, drawn by
+   design/background/tools/inscribe.py): one text, the squares of 1 to 29, the cubes of 1 to 9 and the
+   multiplication tables of 2 to 17, in cuneiform numerals (base 60), in Egyptian hieroglyphic numerals and in
+   Greek alphabetic numerals, cut into the clay under its grain. A tile of 64 x 33.33 rem, one screen high.
 
    For the projector (a lit hall): inks darker than in the first Clay, washes lighter behind words, lines thicker,
-   the shading of the page's edges halved. Contrast (WCAG 2.2) on the clay (#dcc6a2), plain and after the lit-hall
-   lift (x 0.84 + 16 %): umber words 10.3 (6.8), soft words 8.2 (5.4), red ochre words 7.5 (5.2), lapis words 7.4
-   (5.0); red ochre marks 5.3 (3.9), lapis marks 5.2 (3.7). On the square (#d0b894): umber 8.9, soft 7.1, red ochre
-   marks 4.6. Umber words on the wash of the band and the strips 7.0; red ochre lines against that wash 3.6 (2.8).
-   Cream on the red ochre buttons 10.5. Measured on the screens (1280 x 720, grain and shading included): words 7.1 at
-   least (4.9 lifted), marks 4.2 (3.2).
-   The two colours of the sides, in OKLab (x 100), normal / protanopia / deuteranopia / tritanopia (Machado 2009):
-   words 15.7 / 12.3 / 13.6 / 17.9, marks 19.7 / 15.8 / 17.3 / 22.1. */
+   the shading of the page's edges halved. Contrast (WCAG 2.2) of the colours on the clay (#dcc6a2), plain and after
+   the lit-hall lift (x 0.84 + 16 %): umber words 10.3 (6.8), soft words 8.2 (5.4), red ochre words 7.5 (5.2), lapis
+   words 7.4 (5.0); red ochre marks 5.3 (3.9). On the square (#d0b894): umber 8.9, soft 7.1, red ochre marks 4.6.
+   Umber words on the wash of the band 7.0; red ochre lines against that wash 3.6 (2.8). Cream on the red ochre
+   buttons 10.5.
+   On the screens (1280 x 720; the darkest 2 % of the pixels of a word against the median of its box): umber words
+   10.2 to 11.2 (6.7 to 7.3), math 10.1 to 10.5 (6.7 to 6.9), its strokes reaching the full ink; red ochre words 7.3
+   (5.1); lapis numbers 7.4 to 7.9 (5.0 to 5.2).
+   The two colours of the signs, in OKLab (x 100), normal / protanopia / deuteranopia / tritanopia (Machado 2009):
+   15.7 / 12.3 / 13.6 / 17.9. */
 
-@font-face { font-family: "Alegreya"; font-weight: 400; src: url("../fonts/Alegreya-Regular.otf") format("opentype"); font-display: block; }
-@font-face { font-family: "Alegreya"; font-weight: 400; font-style: italic; src: url("../fonts/Alegreya-Italic.otf") format("opentype"); font-display: block; }
-@font-face { font-family: "Alegreya"; font-weight: 700; src: url("../fonts/Alegreya-Bold.otf") format("opentype"); font-display: block; }
-@font-face { font-family: "EB Garamond"; font-style: italic; src: url("../fonts/EBGaramond-Italic.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400; src: url("../fonts/STIXTwoText-Regular.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400; font-style: italic; src: url("../fonts/STIXTwoText-Italic.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "Latin Modern Math"; src: url("../fonts/latinmodern-math.otf") format("opentype"); font-display: block; }
 
 :root {
   /* Type */
-  --font-text: "Alegreya", "Palatino", Georgia, serif;
+  --font-text: "STIX Two Text", "Times New Roman", Times, serif;
   --font-num: var(--font-text);
-  --font-sym: "EB Garamond", "Palatino", Georgia, serif;
+  --font-math: "Latin Modern Math", "CMU Serif", "STIX Two Math", "Cambria Math", serif;
   --fw-text: 400;
-  --fw-strong: 700;
+  --fs-math: 1.1em;            /* math among words, at the x-height of the words */
   --fs-root: clamp(15px, min(3vh, 4.6vw), 40px);
   --fs-prompt: 1.85rem;
   --fs-guess: 1.5rem;
   --fs-question: 1.7rem;
   --fs-calc: 2.2rem;
+  --fs-compare: 1.55rem;
   --fs-text: 1.15rem;
-  --fs-small: 1.1rem;
-  --fs-answer: 4.6rem;
   --fs-input: 1.7rem;
   --fs-btn: 1.05rem;
-  --fs-area-word: 1rem;
+  --fs-part: 1.2rem;             /* the numbers of the parts in the bar */
   --fs-area: 2.7rem;
-  --fs-label: 1.1rem;
-  --fs-dim: 1.2rem;
-  --fs-zoom: 1.1rem;
-  --fs-dim-target: 1.5rem;     /* the side of the square of y: ? and the answer */
+  --fs-label: 1.35rem;         /* the area of the band */
+  --fs-dim: 1.25rem;
+  --fs-zoom: 1.15rem;
+  --fs-dim-target: 1.5rem;     /* the side of the square of y: ? */
+  --fs-g-table: 1.7rem;        /* the table of guesses at the end of scene 1 */
+  --fs-g-head: 0.62em;
 
-  /* Colours: clay, umber, red ochre (and lapis, for the sides in scene 2 and the lecture) */
+  /* Colours: clay, umber, red ochre (and lapis, for the positive numbers of scene 2 and the lecture) */
   --c-bg: #dcc6a2;
   --c-ink: #241a11;
   --c-ink-soft: #3b2b1b;
   --c-ochre: #82301a;                        /* the guess: marks */
   --c-ochre-ink: #5f1f0e;                    /* the guess: words */
+  --c-lapis: #1c3558;
   --c-accent: var(--c-ochre-ink);
   --c-on-accent: #f6ebd6;
   --c-focus: var(--c-ochre-ink);
   --c-line: #2a1e14;
   --c-guess: var(--c-ochre);
   --c-band-line: var(--c-ochre);
-  --c-strip-line: var(--c-ochre);
   --c-hatch: var(--c-ochre);
   --c-hatch-ground: rgba(163, 68, 31, 0.07);
   --c-dim: var(--c-line);
   --c-leader: var(--c-ink-soft);
   --c-halo: #d0b894;                         /* words beside a region stand on the square */
   --c-square: #d0b894;
-  --c-wash: #c69e7a;                         /* the band's and the strips' wash on the square */
+  --c-wash: #c69e7a;                         /* the band's wash on the square */
   --c-rule: #6f5a40;
   --c-input-bg: rgba(120, 85, 45, 0.1);
   --c-input-line: var(--c-line);
@@ -77,19 +87,14 @@
   --fill-target: rgba(120, 85, 45, 0.12);    /* the clay inside the square, a shade darker; the grain shows */
   --fill-band-below: rgba(163, 68, 31, 0.22);    /* added: a wash of red ochre */
   --fill-band-above: url(#hatch-band);           /* cut away: stippled */
-  --fill-strip-below: rgba(163, 68, 31, 0.22);
-  --fill-strip-above: url(#hatch-strip);
-  --band-muted: 0.4;
 
   /* Strokes */
   --w-target: 2.75px;
   --w-guess: 3.25px;
   --w-band: 2.5px;
-  --w-strip: 2.75px;
   --w-angle: 2.25px;
   --w-dim: 1.75px;
   --w-leader: 1.5px;
-  --w-hatch: 0;
   --w-frame: 1.75px;
   --w-halo: 6px;
   --w-btn: 1.75px;
@@ -101,44 +106,28 @@
   /* Textures: the grain of the clay, its uneven colour, the light on the tablet's face */
   --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.2 .98'/%3E%3CfeFuncG type='table' tableValues='.13 .94'/%3E%3CfeFuncB type='table' tableValues='.07 .86'/%3E%3CfeFuncA type='table' tableValues='.3 0 0 0 .28'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
   --tex-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .16 .2 0 0 0 -.08'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23m)'/%3E%3C/svg%3E");
+  --tex-inscription: url("../img/inscription-rosetta.svg");
   --tex-page:
     radial-gradient(ellipse 120% 115% at 45% 42%, transparent 58%, rgba(96, 64, 32, 0.11) 100%),
     radial-gradient(ellipse 60% 70% at 32% 38%, rgba(255, 251, 242, 0.32), transparent 72%),
-    var(--tex-grain), var(--tex-mottle);
+    var(--tex-grain), var(--tex-mottle), var(--tex-inscription);
   --tex-panel: none;
-
   /* Scene 2 and the lecture: type */
   --fs-u-title: 1.7rem;
-  --fs-u-rule: 1.3rem;
-  --fs-u-table: 1.32rem;
+  --fs-u-table: 1.45rem;
   --fs-u-table-many: 1.05rem;
   --fs-u-table-min: 13px;
-  --fs-u-table-phone: 0.94rem;
-  --fs-u-head: 0.92em;         /* column heads in small capitals */
-  --fs-u-group: 0.88em;
-  --fs-u-name: 0.9em;
-  --fs-u-side: 0.88em;         /* above and below, in small capitals */
+  --fs-u-head: 0.8em;          /* column heads in small capitals */
+  --fs-u-name: 0.86em;
   --fs-r-claim: 1.55rem;
   --fs-r-formula: 4rem;
   --fs-r-sign: 1.6rem;
   --fs-r-later: 1.2rem;
 
-  /* Scene 2 and the lecture: the sides and the signs. A square below y and a positive number share lapis, a square
-     above y and a negative number red ochre; the words above and below, the dot under or over the line, the signs
-     + and - and the arrows up and down go with each. Words in the darker shade, marks in the lighter. */
-  --c-below: #1c3558;
-  --c-above: var(--c-ochre-ink);
-  --c-below-mark: #2b4c7e;
-  --c-above-mark: var(--c-ochre);
-  --c-equal: var(--c-ink);
-  --c-plus: var(--c-below);
-  --c-minus: var(--c-above);
-  --c-plus-mark: var(--c-below-mark);
-  --c-minus-mark: var(--c-above-mark);
+  /* Scene 2 and the lecture: the signs. Lapis for +, red ochre for -; the sign itself is always written. */
+  --c-plus: var(--c-lapis);
+  --c-minus: var(--c-ochre-ink);
   --c-zero: var(--c-ink-soft);
-  --c-level: var(--c-ink-soft);
-  --c-row-now: #e8d8bd;            /* the row of the field: smoothed, lighter clay */
-  --c-row-mark: var(--c-line);
   --c-row-rule: #8c7353;           /* the ruling of the tablet */
   --c-row-light: rgba(255, 249, 236, 0.6);   /* the lit lower rim of each ruling */
 
@@ -164,29 +153,24 @@
   --c-cloth-5: #70495c;            /* caput mortuum */
   --c-cloth-6: #6f7f45;            /* olive earth */
   --c-glasses: #271c14;
-
-  /* Scene 2 and the lecture: strokes */
-  --w-mark: 2.4px;
-  --w-level: 1.75px;
   --w-glasses: 1.3px;
-  --w-row-mark: 5px;
 
   /* Motion, as built */
   --motion-grow: 900ms;
   --motion-zoom: 1400ms;
   --motion-glide: 1100ms;
   --motion-fade: 700ms;
+  --motion-row: 1100ms;            /* between two rows of the table of guesses, read by js/scenes/10-guess.js */
   --ease: cubic-bezier(0.45, 0, 0.25, 1);
 }
 
-/* Phones: the drawing is small and read from close by; the words of scene 1 take the sizes of the page's own theme, so
-   that the labels of the drawing find room inside their regions */
+/* Phones: the drawing is small and read from close by; the words of scene 1 smaller, so that the labels of the
+   drawing find room inside their regions */
 @media (max-width: 760px) {
   :root {
-    --fs-prompt: 1.45rem; --fs-guess: 1.35rem; --fs-question: 1.4rem; --fs-calc: 1.6rem; --fs-text: 1.05rem;
-    --fs-small: 0.95rem; --fs-answer: 3.4rem; --fs-input: 1.4rem; --fs-btn: 0.95rem; --fs-area-word: 0.85rem;
-    --fs-area: 2.1rem; --fs-label: 0.95rem; --fs-dim: 1rem; --fs-zoom: 0.95rem;
-    --fs-dim-target: 1.2rem;
+    --fs-prompt: 1.45rem; --fs-guess: 1.35rem; --fs-question: 1.4rem; --fs-calc: 1.6rem; --fs-compare: 1.3rem;
+    --fs-text: 1.05rem; --fs-input: 1.4rem; --fs-btn: 0.95rem; --fs-area: 2.1rem; --fs-label: 1.1rem; --fs-dim: 1rem;
+    --fs-zoom: 0.95rem; --fs-dim-target: 1.2rem; --fs-g-table: 1.3rem;
   }
   .btn { letter-spacing: 0.06em; }
   .btn-restart { white-space: nowrap; }
@@ -195,7 +179,7 @@
 /* Page and panel */
 html {
   background: var(--c-bg); background-image: var(--tex-page);
-  background-size: auto, auto, 260px 260px, cover; background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  background-size: auto, auto, 260px 260px, cover, 64rem 33.33rem; background-repeat: no-repeat, no-repeat, repeat, no-repeat, repeat;
   color: var(--c-ink); font-family: var(--font-text); font-weight: var(--fw-text); line-height: 1.32;
   font-variant-numeric: lining-nums;
 }
@@ -207,32 +191,34 @@ html {
   .controls { background: linear-gradient(rgba(220, 198, 162, 0), var(--c-bg) 0.7rem); }
 }
 .num { font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; }
-.sym { font-family: var(--font-sym); font-style: italic; font-variant-caps: normal; }
+/* Math: Latin Modern Math, upright figures and signs, the letters at their italic code points */
+.math { font-family: var(--font-math); font-size: var(--fs-math); font-style: normal; font-variant: normal; letter-spacing: 0; }
 .panel { background-image: var(--tex-panel); padding-top: 0.45rem; gap: 0.6rem; text-shadow: 0 1px 0 rgba(255, 248, 232, 0.45); }   /* pressed in */
 .p-prompt { font-size: var(--fs-prompt); line-height: 1.15; text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
-.p-guess { font-size: var(--fs-guess); color: var(--c-ochre-ink); font-variant-caps: all-small-caps; letter-spacing: 0.06em; }
-.p-guess .num, .p-guess .sym { font-variant-caps: normal; letter-spacing: 0; font-size: 1.15em; }
+.p-guess, .p-form-label { font-size: var(--fs-guess); color: var(--c-ochre-ink); }
+.p-guess-label, .p-form-label { font-variant-caps: all-small-caps; letter-spacing: 0.06em; }
+.p-guess .num { font-size: 1.15em; }
 .p-question { font-size: var(--fs-question); line-height: 1.2; font-style: italic; }
 .p-calc { font-size: var(--fs-calc); line-height: 1.1; }
-.p-calc .num:last-child { color: var(--c-ochre-ink); }
-.p-verdict, .p-diff, .p-strips, .p-hint, .p-answer-count { font-size: var(--fs-text); }
-.p-diff, .p-strips { color: var(--c-ink-soft); }
-.p-verdict .found { font-weight: var(--fw-strong); color: var(--c-ochre-ink); }
-.p-form-lead, .p-answer-lead { font-size: var(--fs-text); color: var(--c-ink-soft); font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
-.p-form-label { font-size: var(--fs-input); color: var(--c-ochre-ink); }
-/* A field: a hollow pressed into the clay over a ruled line, the line to write on (the line, for the projector) */
+.p-calc-result { color: var(--c-ochre-ink); }
+.p-compare { font-size: var(--fs-compare); line-height: 1.2; }
+.p-hint { font-size: var(--fs-text); }
+/* A field: a hollow pressed into the clay over a ruled line, the line to write on (the line, for the projector); smoothed:
+   the inscription stops at its rim */
 .p-input {
-  font: inherit; font-size: var(--fs-input); color: var(--c-ink); background: var(--c-input-bg);
+  font: inherit; font-size: var(--fs-input); color: var(--c-ink); background: linear-gradient(var(--c-input-bg), var(--c-input-bg)) var(--c-bg);
   border: 0; border-bottom: var(--w-input) solid var(--c-input-line); border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: inset 0 2px 3px rgba(70, 45, 20, 0.35), 0 1px 0 rgba(255, 250, 238, 0.75);
   caret-color: var(--c-ochre-ink);
 }
-.p-answer-value { font-size: var(--fs-answer); font-weight: var(--fw-strong); line-height: 1; letter-spacing: 0.01em;
-  text-shadow: 0 1px 0 rgba(255, 250, 238, 0.8), 0 -1px 0 rgba(70, 45, 20, 0.25); }
-.p-log { font-size: var(--fs-small); }
-.p-log th { font-weight: 400; color: var(--c-ink-soft); border-bottom: var(--w-rule) solid var(--c-rule); box-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
-.p-log td:nth-child(2) { color: var(--c-ochre-ink); }
-.p-log td:last-child { color: var(--c-ink-soft); font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+/* The table of guesses at the end of scene 1: ruled as the tablet; the guess in red ochre, as in the drawing */
+.g-table { font-size: var(--fs-g-table); }
+/* The heads: smaller, in a span, so that heads and cells keep one padding */
+.g-table thead .h { font-size: var(--fs-g-head); font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+.g-table thead th { font-weight: 400; line-height: 1; color: var(--c-ink-soft); border-bottom: 3px double var(--c-rule); }
+.g-table tbody tr + tr > * { border-top: var(--w-rule) solid var(--c-row-rule); box-shadow: inset 0 1px 0 var(--c-row-light); }
+.g-table .g-n { font-weight: 400; font-size: 0.72em; color: var(--c-ink-soft); }
+.g-guess { color: var(--c-ochre-ink); }
 
 /* Buttons: pressed from the clay; the step forward in red ochre */
 .btn {
@@ -244,6 +230,14 @@ html {
 .btn-restart { color: var(--c-ink-soft); background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
 .btn:disabled { opacity: 0.35; cursor: default; }
 .btn-back:disabled { visibility: hidden; }       /* the first screen shows only the square and the field */
+/* The parts: their numbers in the middle of the bar; the current one in ink, underlined */
+.part {
+  font: inherit; font-size: var(--fs-part); font-variant-numeric: lining-nums; cursor: pointer;
+  color: var(--c-ink-soft); background: transparent; border: 0; border-radius: var(--radius);
+  text-decoration: none; text-underline-offset: 0.28em;
+}
+.part:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.part[aria-current="step"] { color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 2px; cursor: default; }
 :focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
 
 /* Scene 1: the drawing */
@@ -253,13 +247,8 @@ html {
 .band { stroke: var(--c-band-line); stroke-width: var(--w-band); }
 .band.is-below { fill: var(--fill-band-below); }
 .band.is-above { fill: var(--fill-band-above); stroke-dasharray: var(--dash-cut); }
-.band.is-muted { opacity: var(--band-muted); }
-.strip { stroke: var(--c-strip-line); stroke-width: var(--w-strip); }
-.strip.is-below { fill: var(--fill-strip-below); }
-.strip.is-above { fill: var(--fill-strip-above); stroke-dasharray: var(--dash-cut); }
 .right-angle { fill: none; stroke: var(--c-line); stroke-width: var(--w-angle); filter: url(#incise); }
 .zoom-frame { fill: none; stroke: var(--c-ink-soft); stroke-width: var(--w-frame); filter: url(#incise); }
-.hatch-line { stroke: var(--c-hatch); stroke-width: var(--w-hatch); }
 .hatch-specks { fill: var(--c-hatch); }
 .hatch-ground { fill: var(--c-hatch-ground); }
 .incise-light { flood-color: #f7ecd6; flood-opacity: 0.85; }
@@ -267,11 +256,9 @@ html {
 .wedge-guess { fill: var(--c-ochre); }
 .lbl, .dim-text { fill: var(--c-ink); text-anchor: middle; }
 .lbl { paint-order: stroke; stroke: var(--c-halo); stroke-width: var(--w-halo); stroke-linejoin: round; }
-.lbl-area { stroke: var(--c-square); }
-.lbl-area-word { font-size: var(--fs-area-word); fill: var(--c-ink-soft); font-variant-caps: all-small-caps; letter-spacing: 0.12em; }
-.lbl-area-value { font-size: var(--fs-area); }
-.lbl-band, .lbl-strip { font-size: var(--fs-label); }
-.lbl-zoom { font-size: var(--fs-zoom); fill: var(--c-ochre-ink); stroke: var(--c-bg); }
+.lbl-area { font-size: var(--fs-area); stroke: var(--c-square); }
+.lbl-band { font-size: var(--fs-label); }
+.lbl-zoom { font-family: var(--font-math); font-size: calc(var(--fs-zoom) * 1.1); fill: var(--c-ochre-ink); stroke: var(--c-bg); }
 .dim-text { font-size: var(--fs-dim); }
 .dim-target .dim-text { font-size: var(--fs-dim-target); filter: url(#incise); }
 .dim-line, .dim-tick { fill: none; stroke: var(--c-dim); stroke-width: var(--w-dim); }
@@ -281,58 +268,32 @@ html {
 .dim-guess .dim-line, .dim-guess .dim-tick { stroke: var(--c-guess); }
 .dim-guess .dim-text { fill: var(--c-ochre-ink); }
 .leader { stroke: var(--c-leader); stroke-width: var(--w-leader); }
-.board .sym { font-family: var(--font-sym); font-style: italic; }
 
 /* The area of y: inside its square (the leader is empty) it is pressed into the clay, without a halo */
 .board:has(.leader-area[x2="0"][y2="0"]) .lbl-area { stroke: none; filter: url(#incise); }
 
-/* Under the strips of a guess below y the band keeps only its outline: the small square left in the corner */
-.board .plot > .band { transition: opacity var(--motion-fade) var(--ease), fill-opacity var(--motion-fade) var(--ease); }
-.band.is-below.is-muted { opacity: 1; fill-opacity: 0; }
-
-/* Words of the band and the strips. Beside their region (with a leader) they stand on the square: umber on a halo of
-   the square's clay. Inside a wash of red ochre the halo takes the wash; inside a stippled region the halo is the
-   bare clay, which clears the specks. */
+/* The area of the band. Beside the band (with a leader) it stands on the square: umber on a halo of the square's clay.
+   Inside a wash of red ochre the halo takes the wash; inside a stippled region the halo is the bare clay, which clears
+   the specks. */
 .board:has(.band.is-below) .callout-band:has(.leader[x2="0"][y2="0"]) .lbl-band { stroke: var(--c-wash); }
-.board:has(.strip.is-below) .callout-strip-r:has(.leader[x2="0"][y2="0"]) .lbl-strip,
-.board:has(.strip.is-below) .callout-strip-t:has(.leader[x2="0"][y2="0"]) .lbl-strip { stroke: var(--c-wash); }
-.board:has(.band.is-above) .callout-band:has(.leader[x2="0"][y2="0"]) .lbl-band,
-.board:has(.strip.is-above) .callout-strip-r:has(.leader[x2="0"][y2="0"]) .lbl-strip,
-.board:has(.strip.is-above) .callout-strip-t:has(.leader[x2="0"][y2="0"]) .lbl-strip { stroke: var(--c-bg); }
+.board:has(.band.is-above) .callout-band:has(.leader[x2="0"][y2="0"]) .lbl-band { stroke: var(--c-bg); }
 
 /* Scene 2 and the lecture: the tablet ruled in rows */
 .u-title { font-size: var(--fs-u-title); line-height: 1.15; text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
-.u-rule { font-size: var(--fs-u-rule); color: var(--c-ink-soft); }
-.u-hint { font-size: var(--fs-text); }
-.u-table thead th { font-size: var(--fs-u-head); font-weight: 400; color: var(--c-ink-soft); font-variant-caps: all-small-caps; letter-spacing: 0.06em; }
+.u-table thead .h { font-size: var(--fs-u-head); font-variant-caps: all-small-caps; letter-spacing: 0.06em; }
+.u-table thead th { font-weight: 400; line-height: 1.1; color: var(--c-ink-soft); }
 .u-head-row th { border-bottom: 3px double var(--c-rule); }   /* a double ruling under the heads */
-.u-group { font-size: var(--fs-u-group); box-shadow: inset 0 calc(-1 * var(--w-rule)) 0 var(--c-rule); }
+.u-table thead .math { color: var(--c-ink); }   /* the thin strokes of the math at full ink */
+.u-table .u-given { padding-bottom: 0.1em; }
 .u-table tbody tr + tr > * { border-top: var(--w-rule) solid var(--c-row-rule); box-shadow: inset 0 1px 0 var(--c-row-light); }
+/* A row or a column still to come shows no ruling (collapsed borders are painted with the table) */
+.u-table tbody tr.is-veiled > *, .g-table tbody tr.is-veiled > * { border-top-color: transparent; box-shadow: none; }
+.u-table:not(.show-update) [data-col="update"], .r-table:not(.show-diff) [data-col="diff"] { border-color: transparent; box-shadow: none; }
 .u-person { background: transparent; }
 .u-name { font-size: var(--fs-u-name); font-weight: var(--fw-text); color: var(--c-ink); }
-.u-row.is-now > * { background: var(--c-row-now); }
-.u-row.is-now > .u-person { box-shadow: inset var(--w-row-mark) 0 0 var(--c-row-mark), inset 0 1px 0 var(--c-row-light); }
-.u-side { font-size: var(--fs-u-side); font-variant-caps: all-small-caps; letter-spacing: 0.05em; }
-.u-table .is-below .u-side { color: var(--c-below); }
-.u-table .is-above .u-side { color: var(--c-above); }
-.u-table .is-equal .u-side { color: var(--c-equal); }
 .u-table .is-plus .n { color: var(--c-plus); }
 .u-table .is-minus .n { color: var(--c-minus); }
 .u-table .is-zero .n { color: var(--c-zero); }
-.u-input {
-  font: inherit; color: var(--c-ink); background: var(--c-input-bg);
-  border: 0; border-bottom: var(--w-input) solid var(--c-input-line); border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: inset 0 2px 3px rgba(70, 45, 20, 0.35), 0 1px 0 rgba(255, 250, 238, 0.75);
-  caret-color: var(--c-ochre-ink);
-}
-.mark-level { stroke: var(--c-level); stroke-width: var(--w-level); }
-.mark-side.is-below .mark-dot { fill: var(--c-below-mark); }
-.mark-side.is-above .mark-dot { fill: var(--c-above-mark); }
-.mark-side.is-equal .mark-dot { fill: var(--c-equal); }
-.mark-arrow { fill: none; stroke-width: var(--w-mark); stroke-linecap: round; stroke-linejoin: round; }
-.mark-sign.is-plus .mark-arrow { stroke: var(--c-plus-mark); }
-.mark-sign.is-minus .mark-arrow { stroke: var(--c-minus-mark); }
-.mark-sign.is-zero .mark-arrow { stroke: var(--c-zero); }
 
 /* The people: round seal impressions, the field pressed in, the figure raised from it */
 .person-disc { fill: var(--c-person-disc); filter: url(#seal-field); }
@@ -361,7 +322,6 @@ html {
 /* The lecture: the claim, the formula pressed in, its sign */
 .r-claim { font-size: var(--fs-r-claim); line-height: 1.25; }
 .r-formula { font-weight: 400; text-shadow: 0 2px 0 rgba(255, 250, 238, 0.75), 0 -1px 0 rgba(70, 45, 20, 0.3); }   /* its size, --fs-r-formula, shrinks to fit in css/base.css */
-.r-sign-lead { font-size: var(--fs-r-claim); }
 .r-sign-row { font-size: var(--fs-r-sign); }
 .r-sign-row.is-plus .r-sign-word { color: var(--c-plus); }
 .r-sign-row.is-minus .r-sign-word { color: var(--c-minus); }

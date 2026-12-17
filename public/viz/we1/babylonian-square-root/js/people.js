@@ -6,10 +6,12 @@
    above and one more in between. For y = 47: 12, 6.8, 2, 6.9, 5, then 6.86, 1, 10, 6.85, 8. Another y gets the
    same spread from the same rules.
 
-   Pure part, in the browser and in node (check.js): PEOPLE, guesses(y, count), newGuess(theta, update).
-   Browser part: icon(look), the drawing of a person; mark(kind, s), the small drawings beside a number;
-   numberHTML(text); store, the guesses and the updates shared by scene 2 and the lecture.
-   The JS sets classes only: colours and fonts come from css/theme.css. */
+   Each guess comes with its ideal update, the square root of y minus theta to three significant digits (12: -5.14,
+   2: +4.86), and with y - theta x theta (12: -97), which the lecture compares with it.
+
+   Pure part, in the browser and in node (check.js): PEOPLE, guesses(y, count).
+   Browser part: icon(look), the drawing of a person; numberHTML(text), signedHTML(value), alignColumn(cells); list,
+   the people of this page. The JS sets classes only: colours and fonts come from css/theme.css. */
 (function (root) {
   "use strict";
   var isNode = typeof module === "object" && module && module.exports;
@@ -32,6 +34,7 @@
     { name: "Amara", near: -1, digits: 3, look: { skin: 6, hair: "scarf", tone: "black", cloth: 2, scarf: 5 } },
     { name: "Yuki", f: 1.17, look: { skin: 2, hair: "ponytail", tone: "brown", cloth: 6 } }
   ];
+  var IDEAL_DIGITS = 3;   /* significant digits of the ideal update */
 
   function pow10(k) { return 10n ** BigInt(k); }
 
@@ -52,24 +55,20 @@
     return N.ofUnits(BigInt(Math.round(x / Math.pow(10, e - 1))), 1 - e);
   }
 
-  /* guesses(y, count): the first `count` people with their guesses: { name, look, value, text }. */
+  /* guesses(y, count): the first `count` people: { name, look, value, text, ideal, diff }, ideal the square root of
+     y minus theta (IDEAL_DIGITS significant digits), diff y - theta x theta. */
   function guesses(y, count) {
     return PEOPLE.slice(0, count).map(function (p) {
       var v = p.near ? near(y, p.near, p.digits) : far(y, p.f);
-      return { name: p.name, look: p.look, value: v, text: N.toString(v) };
+      return { name: p.name, look: p.look, value: v, text: N.toString(v),
+        ideal: N.sqrtMinus(y, v, IDEAL_DIGITS), diff: N.difference(y, v) };
     });
   }
 
-  /* newGuess(theta, update): theta + update, { ok, value }; ok only when it stays above 0. */
-  function newGuess(theta, update) {
-    var v = N.add(theta, update);
-    return { ok: N.sign(v) > 0, value: v };
-  }
-
-  var P = { PEOPLE: PEOPLE, guesses: guesses, newGuess: newGuess, near: near, far: far };
+  var P = { PEOPLE: PEOPLE, IDEAL_DIGITS: IDEAL_DIGITS, guesses: guesses, near: near, far: far };
   if (isNode) { module.exports = P; return; }
 
-  /* The browser part: drawings and the store. */
+  /* The browser part: drawings and the people of this page. */
   var B = root.Babylon, doc = root.document, SVGNS = "http://www.w3.org/2000/svg", uid = 0;
 
   function svgEl(name, attrs, cls) {
@@ -77,9 +76,6 @@
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
     if (cls) e.setAttribute("class", cls);
     return e;
-  }
-  function frame(cls, box) {
-    return svgEl("svg", { viewBox: box, "aria-hidden": "true", focusable: "false" }, cls);
   }
 
   /* A person, head and shoulders in a disc, on a 40 x 40 grid. Parts drawn back to front: hair behind the head,
@@ -103,7 +99,8 @@
   var SCARF = "M11 18.5C11 10.4 14.8 7.6 20 7.6C25.2 7.6 29 10.4 29 18.5C29 23.4 27.6 26.8 25.2 29.4H14.8C12.4 26.8 11 23.4 11 18.5Z";
 
   function icon(look) {
-    var id = "person-clip-" + (++uid), svg = frame("person", "0 0 40 40");
+    var id = "person-clip-" + (++uid);
+    var svg = svgEl("svg", { viewBox: "0 0 40 40", "aria-hidden": "true", focusable: "false" }, "person");
     var skin = "person-skin skin-" + look.skin, hair = "person-hair hair-" + look.tone;
     var clip = svgEl("clipPath", { id: id });
     clip.appendChild(svgEl("circle", { cx: 20, cy: 20, r: 20 }));
@@ -133,80 +130,52 @@
     return svg;
   }
 
-  /* mark("side", s): a level line with a dot above it (s 1, above y), below it (s -1) or on it (s 0).
-     mark("sign", s): an arrow up (s 1, positive: increase theta), down (s -1, negative: decrease) or a bar (0).
-     Words or signs stand beside every mark: the drawing never carries the meaning alone. */
-  var SIDE = { "1": "is-above", "-1": "is-below", "0": "is-equal" };
-  var SIGN = { "1": "is-plus", "-1": "is-minus", "0": "is-zero" };
-  function mark(kind, s) {
-    var svg;
-    if (kind === "side") {
-      svg = frame("mark mark-side " + SIDE[s], "0 0 16 16");
-      svg.appendChild(svgEl("line", { x1: 1, y1: 8, x2: 15, y2: 8 }, "mark-level"));
-      svg.appendChild(svgEl("circle", { cx: 8, cy: s > 0 ? 3.4 : (s < 0 ? 12.6 : 8), r: 3 }, "mark-dot"));
-    } else {
-      svg = frame("mark mark-sign " + SIGN[s], "0 0 16 16");
-      var d = s > 0 ? "M8 14.5V2.5M3.2 7.3L8 2.5L12.8 7.3" : (s < 0 ? "M8 1.5V13.5M3.2 8.7L8 13.5L12.8 8.7" : "M2.5 8H13.5");
-      svg.appendChild(svgEl("path", { d: d }, "mark-arrow"));
-    }
-    return svg;
-  }
-
   /* numberHTML(text): a number split at its point, so that a column lines up its points:
-     <span class="num n"><span class="n-int">-0</span><span class="n-frac">.61</span></span> */
+     <span class="num n"><span class="n-int">12</span><span class="n-frac">.5</span></span> */
   function numberHTML(text) {
     var t = String(text), dot = t.indexOf(".");
     var ip = dot < 0 ? t : t.slice(0, dot), fp = dot < 0 ? "" : t.slice(dot);
     return '<span class="num n"><span class="n-int">' + ip + '</span><span class="n-frac">' + fp + "</span></span>";
   }
 
-  /* The store: the people of this page (y and the number of people from the address) and their updates.
-     updates[i] is null or { value, text, guess (theta + update), square, sign (-1 below y, 0, 1 above) }.
-     Updates are entered in the order of the rows, so the rows with an update come first. */
-  var y = B.settings.y, Y = N.fromInt(y);
-  var list = P.guesses(y, B.settings.people).map(function (p) {
-    var sq = N.square(p.value);
-    return { name: p.name, look: p.look, value: p.value, text: p.text, square: sq, sign: N.cmp(sq, Y),
-      diff: N.difference(y, p.value) };
-  });
-  var store = {
-    list: list,
-    updates: list.map(function () { return null; }),
-    /* set(i, text): reads an update for row i; gives { ok: true } or { ok: false, reason: "format" | "empty" |
-       "positive" (theta + update would be 0 or less) } */
-    set: function (i, text) {
-      var p = N.parseSigned(text);
-      if (!p.ok) return p;
-      var g = P.newGuess(list[i].value, p.value);
-      if (!g.ok) return { ok: false, reason: "positive" };
-      var sq = N.square(g.value);
-      store.updates[i] = { value: p.value, text: p.text, guess: g.value, square: sq, sign: N.cmp(sq, Y) };
-      return { ok: true };
-    },
-    /* filled(): the number of rows, from the first, with an update */
-    filled: function () {
-      var k = 0;
-      while (k < list.length && store.updates[k]) k += 1;
-      return k;
-    },
-    /* param(n): the first n updates for the address, "-5,0.05,4.8" */
-    param: function (n) {
-      return store.updates.slice(0, n).map(function (u) { return u ? u.text : ""; }).join(",");
-    },
-    /* read(text): the updates of an address, in the order of the rows; stops at the first that does not read */
-    read: function (text) {
-      store.updates = list.map(function () { return null; });
-      if (!text) return;
-      String(text).split(",").slice(0, list.length).some(function (t, i) {
-        return t.length > 24 || !store.set(i, t).ok;
-      });
-    },
-    clear: function () { store.updates = list.map(function () { return null; }); }
-  };
+  /* signedHTML(value): a decimal with its sign, + or the minus sign U+2212 */
+  function signedHTML(value) {
+    return numberHTML(N.toSigned(value).replace("-", "\u2212"));
+  }
+
+  /* alignColumn(cells): the cells of one column line up at the point. The part before the point takes the width of
+     the longest: its digits in ch (the figures are tabular), its sign in em (+ and the minus sign are 0.72 em wide in
+     STIX Two Text; a narrower sign of another font leaves the column aligned). */
+  function alignColumn(cells) {
+    var digits = 0, signed = false;
+    cells.forEach(function (c) {
+      var ip = c.querySelector(".n-int"), t = ip ? ip.textContent : "", sg = /^[+\u2212-]/.test(t);
+      signed = signed || sg;
+      digits = Math.max(digits, t.length - (sg ? 1 : 0));
+    });
+    var w = signed ? "calc(" + digits + "ch + 0.72em)" : digits + "ch";
+    cells.forEach(function (c) { c.style.setProperty("--int", w); });
+  }
+
+  /* A person in a table cell: the drawing and the name */
+  function personCell(p) {
+    var th = doc.createElement("th"), who = doc.createElement("span"), name = doc.createElement("span");
+    th.className = "u-person";
+    th.setAttribute("scope", "row");
+    who.className = "u-who";
+    who.appendChild(icon(p.look));
+    name.className = "u-name";
+    name.textContent = p.name;
+    who.appendChild(name);
+    th.appendChild(who);
+    return th;
+  }
 
   P.icon = icon;
-  P.mark = mark;
   P.numberHTML = numberHTML;
-  P.store = store;
+  P.signedHTML = signedHTML;
+  P.personCell = personCell;
+  P.alignColumn = alignColumn;
+  P.list = P.guesses(B.settings.y, B.settings.people);
   B.people = P;
 }(typeof window !== "undefined" ? window : this));

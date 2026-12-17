@@ -24,7 +24,7 @@
   --dlBox: #1B2027;                          /* sign boxes, tubes, lamp housings */
   --dlUnlit: #2C333B;                        /* an unlit panel (a zero); the quarter marks of a tube; a switched-off band */
   --dlUnlitFig: #A0AAB4;                     /* the figure of an unlit panel */
-  --dlGhost: #76808B;                        /* the dashed outline of a missing partner or an undefined result */
+  --dlGhost: #717B86;                        /* what is not there yet: the dashed outline of a missing partner or an undefined result; code still to type (the prompt) */
   --dlInk: #15191E;                          /* words, figures on lit panels, edges of the heads */
   --dlGrey: #4A545E;                         /* secondary words, row numbers, units */
   --dlWhite: #FFFFFF;                        /* a result panel, a passed check, a lit lamp */
@@ -45,8 +45,8 @@
   --dlMintWord: #0B6E5C;                     /* words and figures of item colour 4 on the paper */
   --dlMintHalo: #277D70;                     /* the halo of a panel lit in item colour 4 */
   /* ==== type, px: Inter 400, 500, 700, 900; Inconsolata for code; KaTeX (pages) and Latin Modern Math (slides) for formulas */
-  --dlNumeral: 320px;                        /* the numeral of a scene or frame, Inter Black, cropped by the top edge */
-  --dlNumeralShell: 250px;                   /* the numeral of a step in the live coding shell */
+  --dlNumeral: 200px;                        /* the numeral of a scene or frame, Inter Black, whole */
+  --dlNumeralShell: 170px;                   /* the numeral of a step or a slide in the live coding shell, whole */
   --dlTitle: 62px;                           /* the title, Inter Black */
   --dlStatement: 32px;                       /* the numbered statements, Inter Medium, numbers in Inter Black; 7.6 pt on a slide */
   --dlRunHead: 28px;                         /* the running head, the foot, the buttons and tabs */
@@ -156,6 +156,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
 .btn.solid { background: var(--dlInk); color: var(--dlWhite); }
 .btn.off { opacity: 0.25; cursor: default; }
+.btn[hidden] { display: none; }
 .sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
 .sq.on { background: var(--dlInk); }
 
@@ -592,13 +593,14 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   var GRID = { left: T.Margin, right: 1920 - T.Margin, col: T.Col, gut: T.Gutter };
   function colX(c) { return GRID.left + c * (GRID.col + GRID.gut); }
 
-  /* the numeral of the page, cropped by the top edge as on a poster; the running head flush right: the emblem,
-     "AI Project" and the kicker (the weekend, the module) */
+  /* the numeral of the page, whole: its box on the running head's top (y 48), the ink of a 0 on the margin (Inter
+     Black's 0 starts 50/2048 em right of its origin); the running head flush right: the emblem, "AI Project" and the
+     kicker (the weekend, the module) */
   function chrome(S, num, kicker) {
     S.add('<div style="display:flex; align-items:center; gap:16px;">' + emblem(26) +
       txt("AI Project", T.RunHead, "bold") + (kicker ? txt(kicker, T.RunHead, "med grey") : "") + "</div>", 0, 48,
       { style: "left:auto; right:" + T.Margin + "px;" });
-    S.add('<div class="t num-big">' + num + "</div>", 66, -44);
+    S.add('<div class="t num-big">' + num + "</div>", T.Margin - Math.round(T.Numeral * 50 / 2048), 48);
   }
   /* the title and the numbered statements in the left column, in one flow. list: [{n, text, in, head}] */
   function statements(S, list, o) {
@@ -635,6 +637,19 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       '" style="fill:' + (on ? V("Ink") : "none") + ";stroke:" + V("Ink") + ';stroke-width:2.5"/></svg>';
   }
 
+  /* the ink of a line of words (a numeral) in stage px, [left, top, right, bottom]: the canvas metrics of its face and
+     text at the baseline of its line, on the stage st (scaled or not) */
+  function inkBox(el, st) {
+    var cs = global.getComputedStyle(el), rg = document.createRange(), cx = document.createElement("canvas").getContext("2d");
+    rg.selectNodeContents(el);
+    var rr = rg.getBoundingClientRect(), sr = st.getBoundingClientRect(), sc = sr.width / 1920;
+    cx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    if ("letterSpacing" in cx) cx.letterSpacing = cs.letterSpacing;
+    var mt = cx.measureText(el.textContent), x = (rr.left - sr.left) / sc, base = (rr.top - sr.top) / sc + mt.fontBoundingBoxAscent;
+    return [x - mt.actualBoundingBoxLeft, base - mt.actualBoundingBoxAscent, x + mt.actualBoundingBoxRight,
+      base + mt.actualBoundingBoxDescent].map(function (v) { return Math.round(v * 10) / 10; });
+  }
+
   /* ==== the stage in the window: a new stage, and the scale that fits it in the window */
   function newStage(left, top, scale) {
     var st = document.createElement("div");
@@ -665,7 +680,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
     values: values, lamp: lamp, check: check, svgBox: svgBox, txt: txt, tex: tex, m: m, tc: tc, Stage: Stage,
     sym: sym, symC: symC, words: words, chrome: chrome, statements: statements, square: square, colX: colX,
-    GRID: GRID, newStage: newStage, fit: fit };
+    GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox };
 })(window);
 
 </script>
@@ -676,8 +691,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    { title, build(S) }: build draws it on the Stage S with the functions of aip-kit.js and gives each element the
    click on which it appears (o.in); every element has its place from the scene's first click and fades in place
    (the no-jump rule). Next and Back step through the clicks, then the scenes: the buttons, the arrow keys, Space,
-   Enter, PageDown, PageUp, Backspace; Home and End. The foot shows one square per scene and "n of N". A deep link
-   per scene and click: #5 (scene 5), #5.2 (scene 5, click 2).
+   Enter, PageDown, PageUp, Backspace; Home and End. The foot shows one square per scene and "n of N", and the buttons
+   Full screen, Back and Next (DL.FOOT: their places). A deep link per scene and click: #5 (scene 5), #5.2 (scene 5,
+   click 2).
+   Full screen (AINIT's fullscreen.js): the Fullscreen API on the whole page. The button is left out where the browser
+   cannot (an iPhone, a frame without the permission) and hidden while the page is full screen; Escape or the
+   browser's own control leaves.
    o.first: the number of the page's first scene in its module (1); o.total: the scenes of the module (the page's
    last number); o.prev, o.next: the pages before and after (Back on the page's first click, Next on its last;
    Next on the module's last scene is drawn active with o.next, off without it); o.suffix: the end of the window's
@@ -685,15 +704,32 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    Address flags: ?static (no motion); ?grid (every scene at its last click, two columns at half size; &scale=1
    full size, &cols=, &from=, &to= scene numbers); ?beats (every click of every scene, half size, two columns, the
    clicks named in the window's title, for tools/check_nojump.py); ?audit (on every click, the place of every
-   element against the last click, the numbers each scene declares with S.fact, and the faces, as text in
-   pre#audit). */
+   element against the last click, the numbers each scene declares with S.fact, the ink of the numeral inside the
+   page, and the faces, as text in pre#audit). */
 (function (global) {
   "use strict";
-  var D = global.DL;
+  var D = global.DL, doc = document, root = doc.documentElement;
+
+  /* the places of the foot's buttons (top y, left x; Full screen with its width) */
+  D.FOOT = { y: 982, full: 1324, fullW: 204, back: 1544, next: 1692 };
+  /* full screen: possible in this browser and frame; the page is full screen; ask for it on a click */
+  D.canFull = function () {
+    return !!((root.requestFullscreen || root.webkitRequestFullscreen) && (doc.fullscreenEnabled || doc.webkitFullscreenEnabled));
+  };
+  D.isFull = function () { return !!(doc.fullscreenElement || doc.webkitFullscreenElement); };
+  D.full = function () {
+    var req = root.requestFullscreen || root.webkitRequestFullscreen, p = req ? req.call(root) : null;
+    if (p && typeof p.catch === "function") p.catch(function () { /* refused */ });
+  };
+  function syncFull() {
+    Array.prototype.forEach.call(doc.querySelectorAll(".btn.full"), function (b) { b.hidden = D.isFull(); });
+  }
+  doc.addEventListener("fullscreenchange", syncFull);
+  doc.addEventListener("webkitfullscreenchange", syncFull);
 
   D.run = function (SC, o) {
     o = o || {};
-    var T = D.T, N = SC.length, first = o.first || 1, total = o.total || first + N - 1;
+    var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, total = o.total || first + N - 1;
     var suffix = o.suffix || "AI Project";
     var q = new URLSearchParams(location.search);
 
@@ -704,8 +740,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       }
       S.add('<div style="position:relative; width:' + (total * 34) + 'px; height:24px">' + h + "</div>", T.Margin, 998);
       S.add(D.txt((k + 1) + " of " + total, T.RunHead, "bold tn"), T.Margin + total * 34 + 14, 998);
-      var back = S.add('<div class="btn' + (k === 0 ? " off" : "") + '" style="position:relative">Back</div>', 1544, 982);
-      var next = S.add('<div class="btn solid' + (k === total - 1 && !o.next ? " off" : "") + '" style="position:relative">Next</div>', 1692, 982);
+      if (D.canFull()) {
+        var full = S.add('<div class="btn full" style="position:relative; width:' + F.fullW + 'px"' + (D.isFull() ? " hidden" : "") +
+          ">Full screen</div>", F.full, F.y);
+        full.el.firstChild.addEventListener("click", D.full);
+      }
+      var back = S.add('<div class="btn' + (k === 0 ? " off" : "") + '" style="position:relative">Back</div>', F.back, F.y);
+      var next = S.add('<div class="btn solid' + (k === total - 1 && !o.next ? " off" : "") + '" style="position:relative">Next</div>', F.next, F.y);
       if (onBack) back.el.firstChild.addEventListener("click", onBack);
       if (onNext) next.el.firstChild.addEventListener("click", onNext);
     }
@@ -773,7 +814,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         }
         return rectOf(it.el).concat([it.el.style.transform]);
       }
-      var lines = [], moved = 0, gone = 0, count = 0, wrong = 0, facts = 0;
+      var lines = [], moved = 0, gone = 0, count = 0, wrong = 0, facts = 0, nums = 0, outside = 0;
       lines.push("fonts: " + FACES.map(function (f) {
         return f + ": " + (document.fonts.check(f) ? "loaded" : "MISSING");
       }).join("; "));
@@ -803,12 +844,20 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           facts += 1; wrong += ok ? 0 : 1;
           lines.push(name + " number " + f.what + ": " + f.shown + (ok ? " ok" : " WRONG, expected " + f.want));
         });
+        /* the numeral whole: its ink inside the page */
+        Array.prototype.forEach.call(sta.querySelectorAll(".num-big"), function (el) {
+          var b = D.inkBox(el, sta), ok = b[0] >= 0 && b[1] >= 0 && b[2] <= 1920 && b[3] <= 1080;
+          nums += 1; outside += ok ? 0 : 1;
+          lines.push(name + " numeral " + el.textContent + ": ink x " + b[0] + " to " + b[2] + ", y " + b[1] + " to " + b[3] +
+            (ok ? ", inside the page" : ", OUTSIDE the page"));
+        });
         lines.push(name + ": " + Ba + " clicks, " + cnt + " element-clicks compared, " + sm + " moved, " + sg + " hidden later");
         moved += sm; gone += sg; count += cnt;
         sta.remove();
       }
-      lines.push("AUDIT " + (moved === 0 && wrong === 0 ? "PASSED" : "FAILED") + ": " + count + " element-clicks, " + moved +
-        " moved, " + gone + " hidden later; " + facts + " numbers, " + wrong + " wrong");
+      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 ? "PASSED" : "FAILED") + ": " + count +
+        " element-clicks, " + moved + " moved, " + gone + " hidden later; " + facts + " numbers, " + wrong + " wrong; " + nums +
+        " numerals, " + outside + " outside the page");
       var pre = document.createElement("pre");
       pre.id = "audit";
       pre.textContent = lines.join("\n");
@@ -1011,11 +1060,11 @@ window.AIP_MODEL = {
   }
   function gloss(S, html, x, y, o) { return D.words(S, html, T.Gloss, "med grey mix", x, y, o); }
   function line(S, html, x, y, o) { return D.words(S, html, T.Gloss, "med mix", x, y, o); }
-  /* the button to the live coding session, left of Back */
+  /* the button to the live coding session, left of the foot's Full screen (DL.FOOT, aip-engine.js) */
   function session(S, n, inB) {
     S.add('<div style="position:absolute; right:0; top:0;"><a class="btn solid" href="' + SESSION + n + '" ' +
       'style="position:relative; white-space:nowrap; text-decoration:none;">Live coding, session ' + n + "</a></div>",
-      1544 - T.Gutter, 982, { in: inB });
+      D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB });
   }
   /* the numeral, the running head, the title and the statements of a scene */
   function head(S, sc, list, remark) {
@@ -1562,13 +1611,14 @@ window.AIP_MODEL = {
       });
       st.remove();
     });
-    /* the foot as the engine draws it: squares, "n of N", Back and Next */
+    /* the foot as the engine draws it: squares, "n of N", Full screen, Back and Next */
     var sf = D.newStage(0, 0, 1), F0 = new D.Stage(sf);
     F0.add('<div style="position:relative; width:68px; height:24px"><div class="sq on" style="left:0; top:0"></div>' +
       '<div class="sq" style="left:34px; top:0"></div></div>', T.Margin, 998);
     F0.add(D.txt("1 of 2", T.RunHead, "bold tn"), T.Margin + 82, 998);
-    F0.add('<div class="btn off" style="position:relative">Back</div>', 1544, 982);
-    F0.add('<div class="btn solid" style="position:relative">Next</div>', 1692, 982);
+    F0.add('<div class="btn full" style="position:relative; width:' + D.FOOT.fullW + 'px">Full screen</div>', D.FOOT.full, D.FOOT.y);
+    F0.add('<div class="btn off" style="position:relative">Back</div>', D.FOOT.back, D.FOOT.y);
+    F0.add('<div class="btn solid" style="position:relative">Next</div>', D.FOOT.next, D.FOOT.y);
     F0.apply(1, false);
     look(sf, "the foot", []);
     sf.remove();

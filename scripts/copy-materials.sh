@@ -1,8 +1,9 @@
 #!/bin/bash
 # Copies the materials of weekend 1 into public/viz/we1/, byte for byte, from the clones of their source
 # repositories, which sit beside this site's folder; then prints each repository's commit.
-# The copies and their sources: CLAUDE.md, "Materials". The script copies each clone's working tree and
-# reads the commit checked out from its .git folder.
+# The copies and their sources: CLAUDE.md, "Materials". The script copies what is committed at each clone's
+# HEAD (git archive), so that uncommitted work in a clone stays off the site; it names a clone whose copied
+# folders hold uncommitted changes.
 #
 #   bash scripts/copy-materials.sh
 set -eu
@@ -13,21 +14,20 @@ DEST="$SITE/public/viz/we1"
 CX="$PARENT/w1-cx-private"
 LECTURE="$PARENT/w1-lecture-material"
 
-# The commit checked out in a clone, from .git/HEAD and the branch's ref.
-commit() {
-  local git="$1/.git" head ref
-  head="$(cat "$git/HEAD")"
-  case "$head" in
-    "ref: "*)
-      ref="${head#ref: }"
-      if [ -f "$git/$ref" ]; then
-        cat "$git/$ref"
-      else
-        grep " $ref\$" "$git/packed-refs" | cut -d' ' -f1
-      fi
-      ;;
-    *) echo "$head" ;;
-  esac
+# The commit checked out in a clone.
+commit() { git -C "$1" rev-parse --short HEAD; }
+
+# snapshot REPO NAME FOLDER...: the folders as committed at the clone's HEAD, unpacked in $TMP/NAME.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+snapshot() {
+  local repo="$1" name="$2"
+  shift 2
+  mkdir -p "$TMP/$name"
+  git -C "$repo" archive HEAD "$@" | tar -x -C "$TMP/$name"
+  if [ -n "$(git -C "$repo" status --porcelain -- "$@")" ]; then
+    echo "$(basename "$repo"): uncommitted changes in $* stay off the site" >&2
+  fi
 }
 
 # copy FROM TO FILE...: each file from FROM to TO under the same relative path, then compared byte for byte.
@@ -51,6 +51,8 @@ for repo in "$CX" "$LECTURE"; do
   fi
 done
 
+snapshot "$CX" cx 01_products 02_live_coding 03_exercises
+snapshot "$LECTURE" lecture babylonian-square-root
 rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
 
 # 1. The linear algebra module: the built pages only, in three sibling folders, as the pages link each other.
@@ -61,11 +63,11 @@ LA_PAGES="01_products/01_products_1_inner.html
 03_exercises/03_exercises_1_inner.html
 03_exercises/03_exercises_2_matvec.html
 03_exercises/03_exercises_3_matmat.html"
-copy "$CX" "$DEST/linear-algebra" $LA_PAGES
+copy "$TMP/cx" "$DEST/linear-algebra" $LA_PAGES
 echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -d ' ') files to public/viz/we1/linear-algebra/"
 
 # 2. The Babylonian square root page: index.html, css/, js/ and fonts/ with the licences beside the fonts.
-BABYLONIAN="$LECTURE/babylonian-square-root"
+BABYLONIAN="$TMP/lecture/babylonian-square-root"
 BAB_FILES="index.html $(cd "$BABYLONIAN" && find css js fonts -type f ! -name '.*' | sort)"
 copy "$BABYLONIAN" "$DEST/babylonian-square-root" $BAB_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"

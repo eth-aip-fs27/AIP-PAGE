@@ -19,7 +19,7 @@
   --dlBox: #1B2027;                          /* sign boxes, tubes, lamp housings */
   --dlUnlit: #2C333B;                        /* an unlit panel (a zero); the quarter marks of a tube; a switched-off band */
   --dlUnlitFig: #A0AAB4;                     /* the figure of an unlit panel */
-  --dlGhost: #76808B;                        /* the dashed outline of a missing partner or an undefined result */
+  --dlGhost: #717B86;                        /* what is not there yet: the dashed outline of a missing partner or an undefined result; code still to type (the prompt) */
   --dlInk: #15191E;                          /* words, figures on lit panels, edges of the heads */
   --dlGrey: #4A545E;                         /* secondary words, row numbers, units */
   --dlWhite: #FFFFFF;                        /* a result panel, a passed check, a lit lamp */
@@ -40,8 +40,8 @@
   --dlMintWord: #0B6E5C;                     /* words and figures of item colour 4 on the paper */
   --dlMintHalo: #277D70;                     /* the halo of a panel lit in item colour 4 */
   /* ==== type, px: Inter 400, 500, 700, 900; Inconsolata for code; KaTeX (pages) and Latin Modern Math (slides) for formulas */
-  --dlNumeral: 320px;                        /* the numeral of a scene or frame, Inter Black, cropped by the top edge */
-  --dlNumeralShell: 250px;                   /* the numeral of a step in the live coding shell */
+  --dlNumeral: 200px;                        /* the numeral of a scene or frame, Inter Black, whole */
+  --dlNumeralShell: 170px;                   /* the numeral of a step or a slide in the live coding shell, whole */
   --dlTitle: 62px;                           /* the title, Inter Black */
   --dlStatement: 32px;                       /* the numbered statements, Inter Medium, numbers in Inter Black; 7.6 pt on a slide */
   --dlRunHead: 28px;                         /* the running head, the foot, the buttons and tabs */
@@ -150,6 +150,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
 .btn.solid { background: var(--dlInk); color: var(--dlWhite); }
 .btn.off { opacity: 0.25; cursor: default; }
+.btn[hidden] { display: none; }
 .sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
 .sq.on { background: var(--dlInk); }
 
@@ -175,9 +176,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .s-statement { font-size: var(--dlStatement); }
 .s-code { font-size: var(--dlCode); }
 
-/* ==== the head: the step's numeral cropped by the top edge, the kicker and the title beside it; the running head
-   and the tabs flush right */
-.sh-num { position: absolute; left: 62px; top: -20px; font-size: var(--dlNumeralShell); }
+/* ==== the head: the step's numeral whole (its box on the running head's top, the ink of a 0 on the margin), the
+   kicker and the title beside it; the running head and the tabs flush right */
+.sh-num { position: absolute; left: calc(var(--dlMargin) - 4px); top: 40px; font-size: var(--dlNumeralShell); }
 .sh-kicker { position: absolute; left: 440px; top: 58px; font-size: var(--dlRunHead); }
 .sh-title { position: absolute; left: 436px; top: 96px; margin: 0; }
 .sh-runhead { position: absolute; right: var(--dlMargin); top: 40px; display: flex; align-items: center; gap: 16px; }
@@ -241,9 +242,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </style>
 <style id="lc-shell">
 /* shell.css: what the live coding shell adds to the kit's skin (style/shell/aip-shell.css): the editor's rows over its
-   textarea, the code so far, the marks of an error and of the lit lines of a given step, the output's overflow, the
-   picture's parts, the separating slides, the card of full screen on an iPad. Every colour, size and timing is a
-   token of style/tokens/aip-tokens.css; build.py inlines this file after the kit's CSS. */
+   textarea, the code so far, the prompt (the code still to type, faint), the marks of an error and of the lit lines
+   of a given step, the output's overflow, the picture's parts, the separating slides, the card of full screen on an
+   iPad. Every colour, size and timing is a token of style/tokens/aip-tokens.css; build.py inlines this file after the
+   kit's CSS. */
 
 /* ==== the editor: its box scrolls, the textarea lies over the highlighted rows with the same metrics */
 .sh-editor { height: 432px; overflow: auto; scrollbar-width: none; cursor: text; }
@@ -265,17 +267,24 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .editor.reading .ed-hl .row.lit::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
   background: var(--dlInk); }
 .editor.reading .ed-hl .row:not(.lit) span { color: var(--dlGrey); }
+/* the prompt: the code still to type, faint, after the text (the kit's Ghost) */
+.editor .pr, .editor .row.pr { color: var(--dlGhost); }
 /* the line where Python stopped: the current line's ground and a wavy ink underline */
 .editor .row.err { background: var(--dlLine); }
 .editor .row.err::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--dlInk); }
 .editor .row.err .ln { color: var(--dlInk); font-weight: 700; }
 .editor .row.err { text-decoration: underline wavy var(--dlInk); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
-/* ==== the output: one line; a longer one (lc-app.js, out) two lines of 29 px in the box of 60 px, the error's line
-   whole on the second, the rest cut with an ellipsis (the whole text in its title) */
+/* ==== the output: what the cell printed, one line; a longer one (lc-app.js, out) two lines of 29 px in the box of
+   60 px, the error's line whole on the second, the rest cut with an ellipsis; two printed lines or more (class two):
+   the last two, a line each, the error's place whole (the whole text in its title) */
 .sh-out .val { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .sh-out .val.wrap { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 29px; display: -webkit-box;
   -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.sh-out .val.two { display: flex; flex-direction: column; justify-content: center; line-height: 29px; white-space: normal; }
+.sh-out .val.two .ol { display: flex; min-width: 0; white-space: pre; }
+.sh-out .val.two .m { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sh-out .val.two .at { flex: none; }
 .sh-out .val .at { white-space: nowrap; }
 .sh-out .tag { flex: 0 0 auto; }
 .sh-hint .say code { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
@@ -293,14 +302,21 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 /* ==== the foot: the squares go to their step; the tools */
 .sh-steps .sq { cursor: pointer; }
 .sh-tools .btn { white-space: nowrap; }
-.sh-tabs .btn.off, .sh-tools .btn.off { pointer-events: none; }
+.sh-tabs .btn.off, .sh-tools .btn.off, .sh-prompt .btn.off { pointer-events: none; }
 #lc-full { min-width: 0; }
+
+/* ==== the prompt's control (presenter): under the tabs, flush with their left end (lc-app.js sets left), clear of
+   the picture's heads; the open choice solid */
+.sh-prompt { position: absolute; top: 156px; display: flex; align-items: center; gap: 10px; }
+.sh-prompt[hidden] { display: none; }
+.sh-prompt .t { font-size: var(--dlRunHead); margin-right: 6px; }
+.sh-prompt .btn { position: relative; height: 48px; min-width: 96px; }
 
 /* ==== a separating slide (a part of a session begins) and the last slide of a session: over the head and the
    columns, under the running head, the tabs and the foot */
 .sh-runhead, .sh-tabs { z-index: 2; }
 .sh-slide { position: absolute; left: 0; top: 0; width: 1920px; height: 980px; background: var(--dlPaper); z-index: 1; }
-.sh-slide .sl-num { position: absolute; left: 62px; top: -20px; font-size: var(--dlNumeralShell); }
+.sh-slide .sl-num { position: absolute; left: calc(var(--dlMargin) - 4px); top: 40px; font-size: var(--dlNumeralShell); }
 .sh-slide .sl-kicker { position: absolute; left: var(--dlMargin); top: 300px; font-size: var(--dlRunHead); }
 .sh-slide .sl-title { position: absolute; left: var(--dlMargin); top: 346px; width: 706px; white-space: normal; margin: 0; }
 .sh-slide .sl-words { left: var(--dlMargin); top: 520px; width: 706px; }
@@ -330,6 +346,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     <h1 class="sh-title t title" id="lc-title"></h1>
     <div class="sh-runhead"><svg data-emblem="26"></svg><div class="t bold s-runhead">AI Project</div><div class="t med grey s-runhead">Weekend 1, live coding</div></div>
     <nav class="sh-tabs" id="lc-tabs" aria-label="Sessions"></nav>
+    <div class="sh-prompt" id="lc-prompt" role="group" aria-label="Prompt" hidden></div>
   </header>
   <section class="sh-code" aria-label="Code">
     <div class="stmts sh-words" id="lc-words"></div>
@@ -840,13 +857,14 @@ window.AIP_MODEL = {
   var GRID = { left: T.Margin, right: 1920 - T.Margin, col: T.Col, gut: T.Gutter };
   function colX(c) { return GRID.left + c * (GRID.col + GRID.gut); }
 
-  /* the numeral of the page, cropped by the top edge as on a poster; the running head flush right: the emblem,
-     "AI Project" and the kicker (the weekend, the module) */
+  /* the numeral of the page, whole: its box on the running head's top (y 48), the ink of a 0 on the margin (Inter
+     Black's 0 starts 50/2048 em right of its origin); the running head flush right: the emblem, "AI Project" and the
+     kicker (the weekend, the module) */
   function chrome(S, num, kicker) {
     S.add('<div style="display:flex; align-items:center; gap:16px;">' + emblem(26) +
       txt("AI Project", T.RunHead, "bold") + (kicker ? txt(kicker, T.RunHead, "med grey") : "") + "</div>", 0, 48,
       { style: "left:auto; right:" + T.Margin + "px;" });
-    S.add('<div class="t num-big">' + num + "</div>", 66, -44);
+    S.add('<div class="t num-big">' + num + "</div>", T.Margin - Math.round(T.Numeral * 50 / 2048), 48);
   }
   /* the title and the numbered statements in the left column, in one flow. list: [{n, text, in, head}] */
   function statements(S, list, o) {
@@ -883,6 +901,19 @@ window.AIP_MODEL = {
       '" style="fill:' + (on ? V("Ink") : "none") + ";stroke:" + V("Ink") + ';stroke-width:2.5"/></svg>';
   }
 
+  /* the ink of a line of words (a numeral) in stage px, [left, top, right, bottom]: the canvas metrics of its face and
+     text at the baseline of its line, on the stage st (scaled or not) */
+  function inkBox(el, st) {
+    var cs = global.getComputedStyle(el), rg = document.createRange(), cx = document.createElement("canvas").getContext("2d");
+    rg.selectNodeContents(el);
+    var rr = rg.getBoundingClientRect(), sr = st.getBoundingClientRect(), sc = sr.width / 1920;
+    cx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    if ("letterSpacing" in cx) cx.letterSpacing = cs.letterSpacing;
+    var mt = cx.measureText(el.textContent), x = (rr.left - sr.left) / sc, base = (rr.top - sr.top) / sc + mt.fontBoundingBoxAscent;
+    return [x - mt.actualBoundingBoxLeft, base - mt.actualBoundingBoxAscent, x + mt.actualBoundingBoxRight,
+      base + mt.actualBoundingBoxDescent].map(function (v) { return Math.round(v * 10) / 10; });
+  }
+
   /* ==== the stage in the window: a new stage, and the scale that fits it in the window */
   function newStage(left, top, scale) {
     var st = document.createElement("div");
@@ -913,11 +944,11 @@ window.AIP_MODEL = {
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
     values: values, lamp: lamp, check: check, svgBox: svgBox, txt: txt, tex: tex, m: m, tc: tc, Stage: Stage,
     sym: sym, symC: symC, words: words, chrome: chrome, statements: statements, square: square, colX: colX,
-    GRID: GRID, newStage: newStage, fit: fit };
+    GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox };
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed), echo (the repr of the cell's last expression, as in a\nnotebook; null for None or a statement), error (type, message, step, title, line, func, text), values {expr: {ok, v} or\n{ok: false, error}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same\npage.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 60, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell; returns the value of its last expression (None if it ends in a statement).\"\"\"\n    tree = ast.parse(code, \"<%s>\" % sid, \"exec\")\n    last = None\n    if tree.body and isinstance(tree.body[-1], ast.Expr):\n        last = tree.body.pop()\n    exec(compile(tree, \"<%s>\" % sid, \"exec\"), NS)\n    if last is None:\n        return None\n    return eval(compile(ast.Expression(last.value), \"<%s>\" % sid, \"eval\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"echo\": None, \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                v = _cell(job.get(\"code\") or \"\", sid)\n                if v is not None:\n                    res[\"echo\"] = repr(v)[:MAX_REPR]\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":{"href":"../01_products/01_products_2_matvec.html","label":"Visualization, part 2"},"parts":[{"note":"A cart and the prices of the shop as Python lists.","title":"Lists"},{"note":"What a cart costs: each count times its price, added up.","title":"The inner product"},{"note":"The inner product needs two lists of the same length.","title":"Lengths"}],"steps":[{"after":"Python numbers its entries 0, 1 and 2.","beats":[],"code":"cart = [4, 1, 1]\ncart\n","do":"Type the cart: the counts of Aqua, Kaffee and Game.","expect":null,"exprs":["cart","prices"],"facts":{"cart":"x1"},"given":false,"id":"s1-the-cart-as-a-list","n":1,"part":0,"picture":{"facts":{"cart":"x1"},"kind":"vector","u":"prices","x":["cart"]},"rec":{"checks":[],"echo":"[4, 1, 1]","error":null,"ok":true,"out":"","values":{"cart":{"ok":true,"v":[4,1,1]},"prices":{"error":"NameError: name 'prices' is not defined","ok":false}}},"title":"The cart as a list"},{"after":"`cart[0]` is the count of Aqua: 4.","beats":[],"code":"cart[0]\n","do":"Ask for entry 0 of the cart.","expect":null,"exprs":["cart","prices","cart[0]"],"facts":{"cart":"x1","cart[0]":"x_11"},"given":false,"id":"s1-an-entry","n":2,"part":null,"picture":{"facts":{"cart":"x1","cart[0]":"x_11"},"kind":"vector","u":"prices","x":["cart"]},"rec":{"checks":[],"echo":"4","error":null,"ok":true,"out":"","values":{"cart":{"ok":true,"v":[4,1,1]},"cart[0]":{"ok":true,"v":4},"prices":{"error":"NameError: name 'prices' is not defined","ok":false}}},"title":"An entry"},{"after":"Entry `i` of `cart` and entry `i` of `prices` belong to the same item.","beats":[[[1],"`prices` holds the price of each item, in the order of the cart."],[[2],"The last line shows the list."]],"code":"prices = [5, 15, 40]\nprices\n","do":"The prices are given: one per item, in CHF.","expect":null,"exprs":["cart","prices"],"facts":{"cart":"x1","prices":"u"},"given":true,"id":"s1-the-prices-as-a-list","n":3,"part":null,"picture":{"facts":{"cart":"x1","prices":"u"},"kind":"vector","u":"prices","x":["cart"]},"rec":{"checks":[],"echo":"[5, 15, 40]","error":null,"ok":true,"out":"","values":{"cart":{"ok":true,"v":[4,1,1]},"prices":{"ok":true,"v":[5,15,40]}}},"title":"The prices as a list"},{"after":"The cart costs CHF 75.","beats":[],"code":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ninner(cart, prices)\n","do":"Write `inner(x, u)`: the sum of the products `x[i] * u[i]`.","expect":null,"exprs":["cart","prices","inner(cart, prices)"],"facts":{"cart":"x1","inner(cart, prices)":"x1.u","prices":"u"},"given":false,"id":"s1-the-inner-product","n":4,"part":1,"picture":{"facts":{"cart":"x1","inner(cart, prices)":"x1.u","prices":"u"},"kind":"inner","result":"inner(cart, prices)","u":"prices","x":"cart"},"rec":{"checks":[],"echo":"75","error":null,"ok":true,"out":"","values":{"cart":{"ok":true,"v":[4,1,1]},"inner(cart, prices)":{"ok":true,"v":75},"prices":{"ok":true,"v":[5,15,40]}}},"title":"The inner product"},{"after":"`short` has no entry 2: Python stops at `u[2]` in `inner`.","beats":[],"code":"short = [5, 15]\ninner(cart, short)\n","do":"Try `inner` with `short`, two prices.","expect":"IndexError","exprs":["cart","short","inner(cart, short)"],"facts":{"cart":"x1","inner(cart, short)":"x1.u_short","short":"u_short"},"given":false,"id":"s1-lengths","n":5,"part":2,"picture":{"facts":{"cart":"x1","inner(cart, short)":"x1.u_short","short":"u_short"},"kind":"inner","result":"inner(cart, short)","u":"short","x":"cart"},"rec":{"checks":[],"echo":null,"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"cart":{"ok":true,"v":[4,1,1]},"inner(cart, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"title":"Lengths"}],"summary":{"points":["A cart and the prices are lists in the same order of items; `inner(cart, prices)` gives the cost: CHF 75.","With a shorter list, `inner` stops at the missing entry with an IndexError."],"title":"A cart and its cost"},"title":"Carts as lists; the inner product"},{"n":2,"next":{"href":"../01_products/01_products_3_matmat.html","label":"Visualization, part 3"},"parts":[{"note":"The carts as the rows of a matrix: a list of lists.","title":"Lists of lists"},{"note":"One inner product per row: the cost of each cart.","title":"The matrix-vector product"},{"note":"The product needs as many entries in `u` as columns in `X`.","title":"Columns and entries"}],"steps":[{"after":"`carts` holds two rows of three counts: a 2 x 3 matrix.","beats":[],"code":"carts = [[4, 1, 1], [2, 1, 0]]\ncarts\n","do":"Type both carts as one list of rows.","expect":null,"exprs":["carts"],"facts":{"carts":"X"},"given":false,"id":"s2-the-carts-as-a-matrix","n":1,"part":0,"picture":{"X":"carts","facts":{"carts":"X"},"kind":"matrix"},"rec":{"checks":[],"echo":"[[4, 1, 1], [2, 1, 0]]","error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]}}},"title":"The carts as a matrix"},{"after":"Cart 2 is row 1, Aqua is entry 0: both counted from 0.","beats":[],"code":"carts[1][0]\n","do":"Ask for the count of Aqua in cart 2.","expect":null,"exprs":["carts","carts[1][0]"],"facts":{"carts":"X","carts[1][0]":"x_21"},"given":false,"id":"s2-an-entry-of-the-matrix","n":2,"part":null,"picture":{"X":"carts","facts":{"carts":"X","carts[1][0]":"x_21"},"kind":"matrix"},"rec":{"checks":[],"echo":"2","error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"carts[1][0]":{"ok":true,"v":2}}},"title":"An entry of the matrix"},{"after":"Row 1 is cart 2: it costs CHF 25.","beats":[],"code":"inner(carts[1], prices)\n","do":"Take the inner product of row 1 with the prices.","expect":null,"exprs":["prices","carts","inner(carts[1], prices)"],"facts":{"carts":"X","inner(carts[1], prices)":"x2.u","prices":"u"},"given":false,"id":"s2-a-row-and-the-prices","n":3,"part":null,"picture":{"X":"carts","facts":{"carts":"X","inner(carts[1], prices)":"x2.u","prices":"u"},"kind":"matrix","u":"prices"},"rec":{"checks":[],"echo":"25","error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"inner(carts[1], prices)":{"ok":true,"v":25},"prices":{"ok":true,"v":[5,15,40]}}},"title":"A row and the prices"},{"after":"Cart 1 costs CHF 75, cart 2 CHF 25.","beats":[],"code":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nmatvec(carts, prices)\n","do":"Write `matvec(X, u)`: the inner product of each row with `u`.","expect":null,"exprs":["prices","carts","matvec(carts, prices)"],"facts":{"carts":"X","matvec(carts, prices)":"Xu","prices":"u"},"given":false,"id":"s2-the-matrix-vector-product","n":4,"part":1,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, prices)":"Xu","prices":"u"},"kind":"matvec","name":"p","result":"matvec(carts, prices)","u":"prices"},"rec":{"checks":[],"echo":"[75, 25]","error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[75,25]},"prices":{"ok":true,"v":[5,15,40]}}},"title":"The matrix-vector product"},{"after":"`short` has no entry for column 2: `inner` stops at `u[2]`.","beats":[],"code":"short = [5, 15]\nmatvec(carts, short)\n","do":"Try `matvec` with `short`, two prices.","expect":"IndexError","exprs":["short","carts","matvec(carts, short)"],"facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"given":false,"id":"s2-columns-and-entries","n":5,"part":2,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(carts, short)","u":"short"},"rec":{"checks":[],"echo":null,"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"title":"Columns and entries"}],"summary":{"points":["A matrix is a list of rows; `matvec(carts, prices)` gives the cost of each cart: CHF 75 and 25.","`u` needs one entry per column of `X`; with fewer, `inner` stops with an IndexError."],"title":"The cost of each cart"},"title":"Matrices as lists of lists; the matrix-vector product"},{"n":3,"next":{"href":"../03_exercises/03_exercises_1_inner.html","label":"Exercises"},"parts":[{"note":"The prices and the weights as the two columns of one matrix.","title":"Prices and weights"},{"note":"Each row of `X` with each column of `U`: one inner product per pair.","title":"The matrix-matrix product"},{"note":"The product `XU` needs as many rows in `U` as columns in `X`.","title":"Columns and rows"}],"steps":[{"after":"Column 0 of `U` holds the prices, column 1 the weights.","beats":[[[1],"A row per item, in the order Aqua, Kaffee, Game: its price in CHF, its weight in kg."],[[2],"The last line shows the matrix."]],"code":"U = [[5, 9], [15, 1], [40, 1]]\nU\n","do":"`U` is given: a row per item.","expect":null,"exprs":["carts","U"],"facts":{"U":"U","carts":"X"},"given":true,"id":"s3-prices-and-weights","n":1,"part":0,"picture":{"U":"U","X":"carts","facts":{"U":"U","carts":"X"},"kind":"matrix"},"rec":{"checks":[],"echo":"[[5, 9], [15, 1], [40, 1]]","error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[5,9],[15,1],[40,1]]},"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]}}},"title":"Prices and weights"},{"after":"Column 1 holds the weights: 9, 1 and 1 kg.","beats":[],"code":"def column(U, j):\n    col = []\n    for row in U:\n        col.append(row[j])\n    return col\n\ncolumn(U, 1)\n","do":"Write `column(U, j)`: entry `j` of each row of `U`.","expect":null,"exprs":["carts","U","column(U, 1)"],"facts":{"U":"U","carts":"X","column(U, 1)":"u2"},"given":false,"id":"s3-a-column-of-u","n":2,"part":null,"picture":{"U":"U","X":"carts","facts":{"U":"U","carts":"X","column(U, 1)":"u2"},"kind":"matrix"},"rec":{"checks":[],"echo":"[9, 1, 1]","error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[5,9],[15,1],[40,1]]},"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"column(U, 1)":{"ok":true,"v":[9,1,1]}}},"title":"A column of U"},{"after":"Cart 1 costs CHF 75 and weighs 38 kg; cart 2, CHF 25 and 19 kg.","beats":[],"code":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        for j in range(len(U[0])):\n            u = column(U, j)\n            new_row.append(inner(row, u))\n        XU.append(new_row)\n    return XU\n\nmatmat(carts, U)\n","do":"Write `matmat(X, U)`: each row of `X` with each column of `U`.","expect":null,"exprs":["carts","U","matmat(carts, U)"],"facts":{"U":"U","carts":"X","matmat(carts, U)":"XU"},"given":false,"id":"s3-the-matrix-matrix-product","n":3,"part":1,"picture":{"U":"U","X":"carts","facts":{"U":"U","carts":"X","matmat(carts, U)":"XU"},"kind":"matmat","name":"XU","result":"matmat(carts, U)"},"rec":{"checks":[],"echo":"[[75, 38], [25, 19]]","error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[5,9],[15,1],[40,1]]},"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matmat(carts, U)":{"ok":true,"v":[[75,38],[25,19]]}}},"title":"The matrix-matrix product"},{"after":"`short` has no row for column 2: `inner` stops at `u[2]`.","beats":[],"code":"short = [[5, 9], [15, 1]]\nmatmat(carts, short)\n","do":"Try `matmat` with `short`, two rows of `U`.","expect":"IndexError","exprs":["carts","short","matmat(carts, short)"],"facts":{"carts":"X","matmat(carts, short)":"XU_short","short":"U_short"},"given":false,"id":"s3-columns-and-rows","n":4,"part":2,"picture":{"U":"short","X":"carts","facts":{"carts":"X","matmat(carts, short)":"XU_short","short":"U_short"},"kind":"matmat","name":"XU","result":"matmat(carts, short)"},"rec":{"checks":[],"echo":null,"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matmat(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[[5,9],[15,1]]}}},"title":"Columns and rows"}],"summary":{"points":["`matmat(carts, U)` gives the cost and weight of each cart: CHF 75 and 38 kg, CHF 25 and 19 kg.","`U` needs one row per column of `X`; with fewer, `inner` stops with an IndexError."],"title":"The cost and weight of each cart"},"title":"The matrix-matrix product"}],"store":"aip-w1-lc-v1","tabs":[{"href":"#session-1","label":"Session 1"},{"href":"#session-2","label":"Session 2"},{"href":"#session-3","label":"Session 3"}]};
+window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 60, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":{"href":"../01_products/01_products_2_matvec.html","label":"Visualization, part 2"},"parts":[{"note":"A cart and the prices of the shop as Python lists.","title":"Lists"},{"note":"What a cart costs: each count times its price, added up.","title":"The inner product"},{"note":"The inner product needs two lists of the same length.","title":"Lengths"}],"steps":[{"after":"Python numbers its entries 0, 1 and 2.","beats":[],"code":"cart = [4, 1, 1]\nprint(cart)\n","do":"Type the cart, the counts of Aqua, Kaffee and Game, and print it.","expect":null,"exprs":["cart","prices"],"facts":{"cart":"x1"},"given":false,"id":"s1-the-cart-as-a-list","n":1,"part":0,"picture":{"facts":{"cart":"x1"},"kind":"vector","u":"prices","x":["cart"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[4, 1, 1]\n","values":{"cart":{"ok":true,"v":[4,1,1]},"prices":{"error":"NameError: name 'prices' is not defined","ok":false}}},"title":"The cart as a list"},{"after":"`cart[0]` is the count of Aqua: 4.","beats":[],"code":"print(cart[0])\n","do":"Print entry 0 of the cart.","expect":null,"exprs":["cart","prices","cart[0]"],"facts":{"cart":"x1","cart[0]":"x_11"},"given":false,"id":"s1-an-entry","n":2,"part":null,"picture":{"facts":{"cart":"x1","cart[0]":"x_11"},"kind":"vector","u":"prices","x":["cart"]},"rec":{"checks":[],"error":null,"ok":true,"out":"4\n","values":{"cart":{"ok":true,"v":[4,1,1]},"cart[0]":{"ok":true,"v":4},"prices":{"error":"NameError: name 'prices' is not defined","ok":false}}},"title":"An entry"},{"after":"Entry `i` of `cart` and entry `i` of `prices` belong to the same item.","beats":[[[1],"`prices` holds the price of each item, in the order of the cart."],[[2],"The last line prints the list."]],"code":"prices = [5, 15, 40]\nprint(prices)\n","do":"The prices are given: one per item, in CHF.","expect":null,"exprs":["cart","prices"],"facts":{"cart":"x1","prices":"u"},"given":true,"id":"s1-the-prices-as-a-list","n":3,"part":null,"picture":{"facts":{"cart":"x1","prices":"u"},"kind":"vector","u":"prices","x":["cart"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[5, 15, 40]\n","values":{"cart":{"ok":true,"v":[4,1,1]},"prices":{"ok":true,"v":[5,15,40]}}},"title":"The prices as a list"},{"after":"The cart costs CHF 75.","beats":[],"code":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\nprint(inner(cart, prices))\n","do":"Write `inner(x, u)`: the sum of the products `x[i] * u[i]`.","expect":null,"exprs":["cart","prices","inner(cart, prices)"],"facts":{"cart":"x1","inner(cart, prices)":"x1.u","prices":"u"},"given":false,"id":"s1-the-inner-product","n":4,"part":1,"picture":{"facts":{"cart":"x1","inner(cart, prices)":"x1.u","prices":"u"},"kind":"inner","result":"inner(cart, prices)","u":"prices","x":"cart"},"rec":{"checks":[],"error":null,"ok":true,"out":"75\n","values":{"cart":{"ok":true,"v":[4,1,1]},"inner(cart, prices)":{"ok":true,"v":75},"prices":{"ok":true,"v":[5,15,40]}}},"title":"The inner product"},{"after":"`short` has no entry 2: Python stops at `u[2]` in `inner`.","beats":[],"code":"short = [5, 15]\nprint(inner(cart, short))\n","do":"Print `inner` with `short`, two prices.","expect":"IndexError","exprs":["cart","short","inner(cart, short)"],"facts":{"cart":"x1","inner(cart, short)":"x1.u_short","short":"u_short"},"given":false,"id":"s1-lengths","n":5,"part":2,"picture":{"facts":{"cart":"x1","inner(cart, short)":"x1.u_short","short":"u_short"},"kind":"inner","result":"inner(cart, short)","u":"short","x":"cart"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"cart":{"ok":true,"v":[4,1,1]},"inner(cart, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"title":"Lengths"}],"summary":{"points":["A cart and the prices are lists in the same order of items; `inner(cart, prices)` gives the cost: CHF 75.","With a shorter list, `inner` stops at the missing entry with an IndexError."],"title":"A cart and its cost"},"title":"Carts as lists; the inner product"},{"n":2,"next":{"href":"../01_products/01_products_3_matmat.html","label":"Visualization, part 3"},"parts":[{"note":"The carts as the rows of a matrix: a list of lists.","title":"Lists of lists"},{"note":"One inner product per row: the cost of each cart.","title":"The matrix-vector product"},{"note":"The product needs as many entries in `u` as columns in `X`.","title":"Columns and entries"}],"steps":[{"after":"`carts` holds two rows of three counts: a 2 x 3 matrix. `print` writes it on one line.","beats":[],"code":"carts = [[4, 1, 1],\n         [2, 1, 0]]\nprint(carts)\n","do":"Type both carts, a row per line.","expect":null,"exprs":["carts"],"facts":{"carts":"X"},"given":false,"id":"s2-the-carts-as-a-matrix","n":1,"part":0,"picture":{"X":"carts","facts":{"carts":"X"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[4, 1, 1], [2, 1, 0]]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]}}},"title":"The carts as a matrix"},{"after":"Cart 2 is row 1, Aqua is entry 0: both counted from 0.","beats":[],"code":"print(carts[1][0])\n","do":"Print the count of Aqua in cart 2.","expect":null,"exprs":["carts","carts[1][0]"],"facts":{"carts":"X","carts[1][0]":"x_21"},"given":false,"id":"s2-an-entry-of-the-matrix","n":2,"part":null,"picture":{"X":"carts","facts":{"carts":"X","carts[1][0]":"x_21"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"2\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"carts[1][0]":{"ok":true,"v":2}}},"title":"An entry of the matrix"},{"after":"Row 1 is cart 2: it costs CHF 25.","beats":[],"code":"print(inner(carts[1], prices))\n","do":"Print the inner product of row 1 with the prices.","expect":null,"exprs":["prices","carts","inner(carts[1], prices)"],"facts":{"carts":"X","inner(carts[1], prices)":"x2.u","prices":"u"},"given":false,"id":"s2-a-row-and-the-prices","n":3,"part":null,"picture":{"X":"carts","facts":{"carts":"X","inner(carts[1], prices)":"x2.u","prices":"u"},"kind":"matrix","u":"prices"},"rec":{"checks":[],"error":null,"ok":true,"out":"25\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"inner(carts[1], prices)":{"ok":true,"v":25},"prices":{"ok":true,"v":[5,15,40]}}},"title":"A row and the prices"},{"after":"Cart 1 costs CHF 75, cart 2 CHF 25.","beats":[],"code":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nprint(matvec(carts, prices))\n","do":"Write `matvec(X, u)`: the inner product of each row with `u`.","expect":null,"exprs":["prices","carts","matvec(carts, prices)"],"facts":{"carts":"X","matvec(carts, prices)":"Xu","prices":"u"},"given":false,"id":"s2-the-matrix-vector-product","n":4,"part":1,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, prices)":"Xu","prices":"u"},"kind":"matvec","name":"p","result":"matvec(carts, prices)","u":"prices"},"rec":{"checks":[],"error":null,"ok":true,"out":"[75, 25]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[75,25]},"prices":{"ok":true,"v":[5,15,40]}}},"title":"The matrix-vector product"},{"after":"`short` has no entry for column 2: `inner` stops at `u[2]`.","beats":[],"code":"short = [5, 15]\nprint(matvec(carts, short))\n","do":"Print `matvec` with `short`, two prices.","expect":"IndexError","exprs":["short","carts","matvec(carts, short)"],"facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"given":false,"id":"s2-columns-and-entries","n":5,"part":2,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(carts, short)","u":"short"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"title":"Columns and entries"}],"summary":{"points":["A matrix is a list of rows; `matvec(carts, prices)` gives the cost of each cart: CHF 75 and 25.","`u` needs one entry per column of `X`; with fewer, `inner` stops with an IndexError."],"title":"The cost of each cart"},"title":"Matrices as lists of lists; the matrix-vector product"},{"n":3,"next":{"href":"../03_exercises/03_exercises_1_inner.html","label":"Exercises"},"parts":[{"note":"The prices and the weights as the two columns of one matrix.","title":"Prices and weights"},{"note":"Each row of `X` with each column of `U`: one inner product per pair.","title":"The matrix-matrix product"},{"note":"The product `XU` needs as many rows in `U` as columns in `X`.","title":"Columns and rows"}],"steps":[{"after":"Column 0 of `U` holds the prices, column 1 the weights.","beats":[[[1,2,3],"A row per item, in the order Aqua, Kaffee, Game: its price in CHF, its weight in kg."],[[4],"The last line prints the matrix."]],"code":"U = [[5, 9],\n     [15, 1],\n     [40, 1]]\nprint(U)\n","do":"`U` is given: a row per item.","expect":null,"exprs":["carts","U"],"facts":{"U":"U","carts":"X"},"given":true,"id":"s3-prices-and-weights","n":1,"part":0,"picture":{"U":"U","X":"carts","facts":{"U":"U","carts":"X"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[5, 9], [15, 1], [40, 1]]\n","values":{"U":{"ok":true,"v":[[5,9],[15,1],[40,1]]},"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]}}},"title":"Prices and weights"},{"after":"Column 1 holds the weights: 9, 1 and 1 kg.","beats":[],"code":"def column(U, j):\n    col = []\n    for row in U:\n        col.append(row[j])\n    return col\n\nprint(column(U, 1))\n","do":"Write `column(U, j)`: entry `j` of each row of `U`.","expect":null,"exprs":["carts","U","column(U, 1)"],"facts":{"U":"U","carts":"X","column(U, 1)":"u2"},"given":false,"id":"s3-a-column-of-u","n":2,"part":null,"picture":{"U":"U","X":"carts","facts":{"U":"U","carts":"X","column(U, 1)":"u2"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[9, 1, 1]\n","values":{"U":{"ok":true,"v":[[5,9],[15,1],[40,1]]},"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"column(U, 1)":{"ok":true,"v":[9,1,1]}}},"title":"A column of U"},{"after":"Cart 1 costs CHF 75 and weighs 38 kg; cart 2, CHF 25 and 19 kg.","beats":[],"code":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        for j in range(len(U[0])):\n            u = column(U, j)\n            new_row.append(inner(row, u))\n        XU.append(new_row)\n    return XU\n\nprint(matmat(carts, U))\n","do":"Write `matmat(X, U)`: each row of `X` with each column of `U`.","expect":null,"exprs":["carts","U","matmat(carts, U)"],"facts":{"U":"U","carts":"X","matmat(carts, U)":"XU"},"given":false,"id":"s3-the-matrix-matrix-product","n":3,"part":1,"picture":{"U":"U","X":"carts","facts":{"U":"U","carts":"X","matmat(carts, U)":"XU"},"kind":"matmat","name":"XU","result":"matmat(carts, U)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[75, 38], [25, 19]]\n","values":{"U":{"ok":true,"v":[[5,9],[15,1],[40,1]]},"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matmat(carts, U)":{"ok":true,"v":[[75,38],[25,19]]}}},"title":"The matrix-matrix product"},{"after":"`short` has no row for column 2: `inner` stops at `u[2]`.","beats":[],"code":"short = [[5, 9],\n         [15, 1]]\nprint(matmat(carts, short))\n","do":"Print `matmat` with `short`, two rows of `U`.","expect":"IndexError","exprs":["carts","short","matmat(carts, short)"],"facts":{"carts":"X","matmat(carts, short)":"XU_short","short":"U_short"},"given":false,"id":"s3-columns-and-rows","n":4,"part":2,"picture":{"U":"short","X":"carts","facts":{"carts":"X","matmat(carts, short)":"XU_short","short":"U_short"},"kind":"matmat","name":"XU","result":"matmat(carts, short)"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matmat(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[[5,9],[15,1]]}}},"title":"Columns and rows"}],"summary":{"points":["`matmat(carts, U)` gives the cost and weight of each cart: CHF 75 and 38 kg, CHF 25 and 19 kg.","`U` needs one row per column of `X`; with fewer, `inner` stops with an IndexError."],"title":"The cost and weight of each cart"},"title":"The matrix-matrix product"}],"store":"aip-w1-lc-v2","tabs":[{"href":"#session-1","label":"Session 1"},{"href":"#session-2","label":"Session 2"},{"href":"#session-3","label":"Session 3"}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -1008,7 +1039,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
           delete py.pending[m.id];
           if (!p) return;
           if (m.type === "done") p(JSON.parse(m.result));
-          else p({ ok: false, crash: true, out: "", echo: null, values: {}, checks: [],
+          else p({ ok: false, crash: true, out: "", values: {}, checks: [],
             error: { type: "Error", message: m.error, text: "Error: " + m.error, line: null } });
         }
       };
@@ -1054,13 +1085,19 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
    earlier steps of the session, grey, not editable); the line numbers go on from them.
 
    The script is the step's code (presenter mode). The editor counts the code lines typed against it, line by line
-   (blank and comment lines do not count, and a line of the presenter's own counts as typed, as AINIT's round 11
-   asked): progress() gives "line k of n" and whether the cell is complete. typeLine() (the Type button, PageDown)
-   types the rest of the line in progress, or the next line, with a typing animation, then Enter, the blank lines
-   that follow and the indentation of the next line; any key finishes the typing at once.
-   Keys: Tab inserts four spaces, Shift+Tab takes four away, Enter keeps the indentation (four more after a colon),
-   Backspace in an indentation goes back four spaces, Shift+Enter (or Ctrl or Cmd) runs (onrun), PageDown and PageUp go
-   to the app (onpage), Escape leaves the editor. Smart quotes, dashes and ellipses become plain ASCII as typed.
+   (blank and comment lines do not count, a line of the presenter's own counts as typed, as AINIT's round 11 asked,
+   and a line that continues a bracket, as the second row of a matrix, is a line of its own): progress() gives "line k
+   of n" and whether the cell is complete. typeLine() (the Type button, PageDown) types the rest of the line in
+   progress, or the next line, with a typing animation, then Enter, the blank lines that follow and the indentation
+   of the next line; any key finishes the typing at once.
+   The prompt (setPrompt; AINIT's teleprompter of lc-2editor.js, without its marks of slips): the code still to type,
+   faint (the kit's Ghost), after the text: "line", the rest of the line being typed and the line after it; "cell",
+   every line still to type; "off" (the default), nothing. Never in a given step or without a script (an exercise).
+   Keys: Tab inserts four spaces, Shift+Tab takes four away, Enter keeps the indentation of the statement (four more
+   after a colon; inside a bracket still open, the column after that bracket, so that the rows of a matrix line up;
+   after the bracket closes, the indentation of the statement's first line), Backspace in an indentation goes back
+   four spaces, Shift+Enter (or Ctrl or Cmd) runs (onrun), PageDown and PageUp go to the app (onpage), Escape leaves
+   the editor. Smart quotes, dashes and ellipses become plain ASCII as typed.
    A given step loads its whole code read-only; light(lines) lights lines of it (the beats). */
 (function () {
   "use strict";
@@ -1087,6 +1124,24 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
   function kind(line) { var t = line.trim(); return !t ? "blank" : t.charAt(0) === "#" ? "com" : "code"; }
   function indent(line) { return line.match(/^ */)[0].length; }
+  /* the column of the innermost bracket still open at the end of the text (strings and comments skipped), or -1 */
+  function openBracket(text) {
+    var stack = [], col = 0;
+    lex(text).forEach(function (k) {
+      if (k.t === "op" && "([{".indexOf(k.s) >= 0) stack.push(col);
+      else if (k.t === "op" && ")]}".indexOf(k.s) >= 0) stack.pop();
+      var nl = k.s.lastIndexOf("\n");
+      col = nl >= 0 ? k.s.length - nl - 1 : col + k.s.length;
+    });
+    return stack.length ? stack[stack.length - 1] : -1;
+  }
+  /* the indentation of the statement that the text v up to pos ends in: that of its first line (a line that begins
+     inside a bracket continues the line above it) */
+  function stmtIndent(v, pos) {
+    var start = v.lastIndexOf("\n", pos - 1) + 1;
+    while (start > 0 && openBracket(v.slice(0, start)) >= 0) start = v.lastIndexOf("\n", start - 2) + 1;
+    return indent(v.slice(start, pos));
+  }
   function norm(line) { return line.trim().replace(/\s+/g, " ").replace(/'/g, "\""); }
 
   /* The item of each figure: a list of exactly NI numbers (a cart, the prices, a row of carts) colours its figures by
@@ -1162,6 +1217,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     this.q = [];
     this.timer = null;
     this.first = 1;
+    this.prompt = "off";
+    this.ghosts = 0;
     this.size = CODE;
     this.NI = 3;
     this.onchange = null;
@@ -1261,8 +1318,38 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     return { k: a.k, n: a.n, complete: this.given ? true : a.complete, empty: !this.ta.value.trim() };
   };
 
+  /* the prompt: off, line or cell; it applies to a typed step with a script */
+  P.setPrompt = function (m) {
+    m = m === "line" || m === "cell" ? m : "off";
+    if (m === this.prompt) return;
+    this.prompt = m;
+    this.render();
+    this.reveal();
+  };
+  /* the code still to type: the rest of the last line, when that line is the start of the script's line, and the
+     script's lines after it, up to its next code line ("line") or to its end ("cell") */
+  P.promptOf = function () {
+    var pr = { rest: "", rows: [] };
+    if (this.given || this.prompt === "off" || !this.E.length) return pr;
+    var a = this.analysis(), E = this.E, L = a.L, from;
+    if (a.target < 0) return pr;
+    var e = E[a.target];
+    if (a.partial) {
+      if (e.indexOf(L) === 0) pr.rest = e.slice(L.length);
+      from = a.target + 1;
+    } else if (kind(L) === "blank") {
+      pr.rest = L.length <= indent(e) ? e.slice(L.length) : e.trim();
+      from = a.target + 1;
+    } else from = a.target;
+    for (var i = from; i < E.length; i += 1) {
+      pr.rows.push(E[i]);
+      if (this.prompt === "line" && kind(E[i]) === "code") break;
+    }
+    return pr;
+  };
+
   P.render = function () {
-    var ed = this, lines = rows(this.ta.value, true, this.NI), focused = D.activeElement === this.ta, cur = -1;
+    var ed = this, lines = rows(this.ta.value, true, this.NI), focused = D.activeElement === this.ta, cur = -1, pr = this.promptOf();
     if (!this.given) {
       cur = focused ? this.ta.value.slice(0, this.ta.selectionEnd).split("\n").length - 1 : lines.length - 1;
     }
@@ -1271,8 +1358,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       if (i === cur) cls += " cur";
       if (i === ed.err) cls += " err";
       if (ed.lit.indexOf(i + 1) >= 0) cls += " lit";
+      if (i === lines.length - 1 && pr.rest) h += '<span class="pr">' + esc(pr.rest) + "</span>";
       return '<div class="' + cls + '"><span class="ln">' + (ed.first + i) + "</span>" + h + "</div>";
     });
+    pr.rows.forEach(function (l) { html.push('<div class="row pr"><span class="ln"></span>' + esc(l) + "</div>"); });
+    this.ghosts = pr.rows.length;
     this.hl.innerHTML = html.join("");
     this.host.classList.toggle("reading", this.lit.length > 0);
     var longest = 0;
@@ -1286,7 +1376,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var focused = D.activeElement === this.ta, v = this.ta.value;
     var upto = focused ? v.slice(0, this.ta.selectionEnd) : v, parts = upto.split("\n"), line = parts.length - 1;
     var col = parts[line].length, box = this.host, base = this.padTop + this.cell.offsetTop, top = base + line * this.lineH;
-    var bot = base + Math.min(line + 2, v.split("\n").length) * this.lineH;
+    var bot = base + Math.min(line + 2, v.split("\n").length + this.ghosts) * this.lineH;
     if (bot > box.scrollTop + box.clientHeight) box.scrollTop = this.snap(bot - box.clientHeight);
     else if (top < box.scrollTop) box.scrollTop = this.snap(top);
     var x = GUTTER + col * this.size * CHAR;
@@ -1440,8 +1530,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (e.key === "Tab" && e.shiftKey) { e.preventDefault(); this.dedent(); return; }
     if (e.key === "Enter" && !e.altKey) {
       e.preventDefault();
-      var v = ta.value, pos = ta.selectionStart, line = v.slice(v.lastIndexOf("\n", pos - 1) + 1, pos);
-      var ind = indent(line) + (/:\s*(#.*)?$/.test(line) ? 4 : 0);
+      var v = ta.value, pos = ta.selectionStart, line = v.slice(v.lastIndexOf("\n", pos - 1) + 1, pos), open = openBracket(v.slice(0, pos));
+      var ind = open >= 0 ? open + 1 : stmtIndent(v, pos) + (/:\s*(#.*)?$/.test(line) ? 4 : 0);
       this.insert("\n" + new Array(ind + 1).join(" "), true);
       return;
     }
@@ -1768,9 +1858,10 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
    (# %% blocks of source/code/sessionN.py), each with the narrator's statements above the code and the picture;
    a separating slide where a part of the session begins and a last slide with its summary and a button to the next
    part, which PageDown and Next follow as a click does (an exercise's last slide alike); a typed step (Type and
-   PageDown type the script line by line) or a given step (read beat by beat, its lines lit); Run with Python in the
-   page (lc-python.js) or, without it, the build's recorded run; the picture of the step drawn after Run from the
-   values of the run (lc-picture.js); full screen; keys; progress kept for the browser session (sessionStorage).
+   PageDown type the script line by line; the prompt shows the code still to type, faint) or a given step (read beat
+   by beat, its lines lit); Run with Python in the page (lc-python.js) or, without it, the build's recorded run; Out
+   with what the cell printed; the picture of the step drawn after Run from the values of the run (lc-picture.js);
+   full screen; keys; progress kept for the browser session (sessionStorage).
    Exercise (03_exercises/03_exercises_N_name.html, #step-K): the participant types into the editor, which starts
    from the step's starting code; Run runs it with Python in the page, the picture draws the values, the step's
    checks run after each Run and light up, or the hint of the first that fails shows; progress kept in the browser
@@ -1818,7 +1909,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   function keep(s, rec) {
     var r = rec.r || {};
     s.last = { code: rec.code, ok: rec.ok, recorded: rec.recorded, same: rec.same, r: { ok: r.ok,
-      out: String(r.out || "").slice(-2000), echo: r.echo, error: r.error || null, values: r.values || {}, checks: r.checks || [] } };
+      out: String(r.out || "").slice(-2000), error: r.error || null, values: r.values || {}, checks: r.checks || [] } };
   }
 
   /* ==== words: code between backticks, on one line; a number on one line with its unit or with the word that it
@@ -1889,6 +1980,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var fr = frame();
     if (fr.t === "step") openStep(fr.i);
     else openSlide(fr);
+    promptBar();
     if (!AUDIT && !BEATS && window.history && window.history.replaceState) {
       var h = EX ? "#step-" + ((fr.i || 0) + 1) : "#session-" + S.ses.n + (fr.t === "step" ? "&step=" + (fr.i + 1) : "");
       try { window.history.replaceState(null, "", h); } catch (e) { /* file:// in some browsers */ }
@@ -1960,30 +2052,43 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
 
   /* ==== the output, the hint, the checks */
-  function out(r) {
-    var tag = $("lc-console").querySelector(".tag"), val = $("lc-console").querySelector(".val"), text = "", t = "Out",
-      loc = "";
-    if (r && r.offline) text = "Python needs the network.";
-    else if (r && r.stopped) text = "Stopped.";
-    else if (r && r.error) {
-      t = "Error";
+  /* Out: the lines the cell printed (print alone writes to Out: the value of a last line goes nowhere) and, when
+     Python stopped, the error with its place: (line N), (line N of <step>), (in <function>) */
+  function outOf(r) {
+    var o = { tag: "Out", lines: [], loc: "" };
+    if (!r) return o;
+    if (r.offline) { o.lines = ["Python needs the network."]; return o; }
+    if (r.stopped) { o.lines = ["Stopped."]; return o; }
+    o.lines = String(r.out || "").split("\n").filter(function (l) { return l.trim(); });
+    if (r.error) {
       var at = lineOf(r.error);
-      text = r.error.text;
-      loc = !at ? "" : at.fn ? "(in " + at.fn + ")" : "(line " + at.n + (at.of ? " of " + at.of : "") + ")";
-    } else if (r) {
-      var lines = (r.out || "").split("\n").filter(function (l) { return l.trim(); });
-      if (r.echo !== null && r.echo !== undefined) lines.push(r.echo);
-      text = lines.length ? lines[lines.length - 1] : "";
+      o.tag = "Error";
+      o.loc = !at ? "" : at.fn ? "(in " + at.fn + ")" : "(line " + at.n + (at.of ? " of " + at.of : "") + ")";
+      o.lines.push(r.error.text);
     }
-    tag.textContent = t;
-    /* one line, its size fitted from the code's size down to 28 px; still longer (an error that names its line, as
-       "(line 4 of The inner product)"): two lines of 28 px in the same box, the error's line kept whole on the
-       second, the rest cut with an ellipsis; the whole text in the title. Widths in fractions of a pixel: a text
-       1 px too long would end in an ellipsis */
-    val.innerHTML = '<span class="txt">' + esc(text) + (loc ? ' <span class="at">' + esc(loc) + "</span>" : "") + "</span>";
-    val.title = text + (loc ? " " + loc : "");
-    val.classList.remove("wrap");
+    return o;
+  }
+  /* one line: its size fitted from the code's size down to 28 px; still longer (an error that names its line, as
+     "(line 4 of The inner product)"): two lines of 28 px in the same box, the error's place kept whole on the
+     second, the rest cut with an ellipsis. Two lines or more: the last two, one a line at 28 px, each cut with an
+     ellipsis, the error's place kept whole. The whole text in the title. Widths in fractions of a pixel: a text
+     1 px too long would end in an ellipsis */
+  function out(r) {
+    var o = outOf(r), val = $("lc-console").querySelector(".val");
+    $("lc-console").querySelector(".tag").textContent = o.tag;
+    val.classList.remove("wrap", "two");
     val.style.fontSize = "";
+    val.title = o.lines.join("\n") + (o.loc ? " " + o.loc : "");
+    if (o.lines.length > 1) {
+      val.innerHTML = o.lines.slice(-2).map(function (l, k) {
+        return '<span class="ol"><span class="m">' + esc(l) + "</span>" + (k && o.loc ? '<span class="at"> ' + esc(o.loc) + "</span>" : "") +
+          "</span>";
+      }).join("\n");
+      val.style.fontSize = "28px";
+      val.classList.add("two");
+      return;
+    }
+    val.innerHTML = '<span class="txt">' + esc(o.lines[0] || "") + (o.loc ? ' <span class="at">' + esc(o.loc) + "</span>" : "") + "</span>";
     var f = T.Code, txt = val.firstChild;
     function over() { return txt.getBoundingClientRect().width > val.getBoundingClientRect().width; }
     while (over() && f > 28) { f -= 1; val.style.fontSize = f + "px"; }
@@ -2271,6 +2376,33 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     doc.addEventListener(ev, function () { var b = $("lc-full"); if (b) b.hidden = !canFull(); });
   });
 
+  /* ==== the prompt (presenter, AINIT's Prompt of lc-7app.js): the code still to type, faint in the cell
+     (lc-editor.js): Off, Line (the rest of the line being typed and the line after it) or Cell (every line still to
+     type); off at first, the choice kept for the browser session. On a typed step only: never on a given step, never
+     in an exercise (it would show the answers) */
+  var PROMPT = "aip-w1-lc-prompt", PROMPTS = [["off", "Off"], ["line", "Line"], ["cell", "Cell"]], prompt = "off";
+  if (!EX && !AUDIT && !BEATS) { try { prompt = window.sessionStorage.getItem(PROMPT) || "off"; } catch (e) { prompt = "off"; } }
+  if (!/^(off|line|cell)$/.test(prompt)) prompt = "off";
+  function promptBar() {
+    var bar = $("lc-prompt"), st = step(), on = !!(st && !st.given && !EX);
+    if (ed) ed.setPrompt(on ? prompt : "off");
+    bar.hidden = EX;
+    if (EX) { bar.innerHTML = ""; return; }
+    bar.style.left = $("lc-tabs").offsetLeft + "px";
+    bar.innerHTML = '<div class="t bold grey">Prompt</div>' + PROMPTS.map(function (p) {
+      return '<button type="button" class="btn' + (p[0] === prompt ? " solid" : "") + (on ? "" : " off") + '" data-p="' + p[0] + '"' +
+        (on ? "" : " disabled") + ">" + p[1] + "</button>";
+    }).join("");
+    each(bar.querySelectorAll("button"), function (b) {
+      b.onclick = function () {
+        b.blur();
+        prompt = b.getAttribute("data-p");
+        try { window.sessionStorage.setItem(PROMPT, prompt); } catch (e) { /* blocked */ }
+        promptBar();
+      };
+    });
+  }
+
   /* ==== Python's state in the foot */
   function pyState(s) {
     $("lc-py").classList.toggle("off", s !== "ready");
@@ -2311,7 +2443,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
   function Audit() {
     this.lines = []; this.bad = 0; this.cols = {}; this.words = [1e9, ""]; this.figs = [1e9, ""]; this.nfacts = 0;
-    this.scene = 0; this.geo = null;
+    this.scene = 0; this.geo = null; this.nums = 0; this.ink = null; this.gap = 1e9;
   }
   Audit.prototype.say = function (s) { this.lines.push(s); };
   Audit.prototype.fail = function (s) { this.lines.push(s); this.bad += 1; };
@@ -2344,6 +2476,33 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       else if (want !== f[1]) A.fail(where + ": WRONG " + f[0] + " shows " + f[1] + ", the model says " + want);
     });
   };
+  /* the numeral of a step or a slide whole: its ink inside the page (the kit's DL.inkBox) */
+  Audit.prototype.numeral = function (where, el) {
+    var b = D.inkBox(el, stage), ok = b[0] >= 0 && b[1] >= 0 && b[2] <= 1920 && b[3] <= 1080;
+    this.nums += 1;
+    if (!ok) this.fail(where + ": the numeral " + el.textContent + " OUTSIDE the page, ink " + b.join(", "));
+    if (!this.ink || b[1] < this.ink[1]) this.ink = b.concat([where + ", " + el.textContent]);
+  };
+  /* the prompt's control (presenter) clear of the picture: 8 px at least between its box and each mark of the picture
+     (the box of a word: its line) */
+  Audit.prototype.clear = function (where) {
+    var bar = $("lc-prompt"), A = this;
+    if (bar.hidden) return;
+    var sr = stage.getBoundingClientRect(), sc = sr.width / 1920;
+    function R(el) {
+      var b = el.getBoundingClientRect();
+      return [(b.left - sr.left) / sc, (b.top - sr.top) / sc, (b.right - sr.left) / sc, (b.bottom - sr.top) / sc];
+    }
+    var p = R(bar), near = 1e9;
+    each($("lc-stage").querySelectorAll("*"), function (el) {
+      if (!(el instanceof SVGGraphicsElement) || el.tagName === "g" || !visible(el)) return;
+      var b = R(el);
+      if (b[2] <= b[0] && b[3] <= b[1]) return;
+      near = Math.min(near, Math.max(p[0] - b[2], b[0] - p[2], p[1] - b[3], b[1] - p[3]));
+    });
+    A.gap = Math.min(A.gap, near);
+    if (near < 8) A.fail(where + ": the prompt's control " + Math.round(near) + " px from the picture");
+  };
   /* the parts of the picture keep their place on every step of a session (or exercise): the centre of each part's
      first mark (its sign box, its first panel, head, light or label) stays where it was first drawn */
   Audit.prototype.places = function (where) {
@@ -2371,10 +2530,12 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         show(f);
         var where = (EX ? "exercise " : "session ") + ses.n + (fr.t === "step" ? " step " + (fr.i + 1) : " " + fr.t + " slide");
         A.collect(where);
+        A.numeral(where, $(fr.t === "step" ? "lc-num" : "sl-num"));
         if (fr.t !== "step") return;
         var st = ses.steps[fr.i];
         A.places(where + " before its run");
         if (!EX) {
+          if (!st.given) { ed.setPrompt("cell"); A.collect(where + ", the prompt Cell"); ed.setPrompt("off"); }
           (st.beats || []).forEach(function (b, k) { beat(k); A.collect(where + " beat " + (k + 1)); });
           ed.ta.value = st.code;
           ed.input();
@@ -2385,6 +2546,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
           A.collect(where + " after its run");
           A.facts(where, S.pic);
           A.places(where + " after its run");
+          A.clear(where + " after its run");
         } else {
           ["start", "solution"].forEach(function (which) {
             var code = which === "start" ? st.start : st.solution;
@@ -2416,6 +2578,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (A.words[0] < 27.4) A.fail("ERROR words under the floor");
     if (A.figs[0] < 37.9) A.fail("ERROR figures under the floor");
     A.say(A.nfacts + " numbers checked against model.js");
+    if (A.ink) A.say(A.nums + " numerals inside the page; the highest ink: x " + A.ink[0] + " to " + A.ink[2] + ", y " + A.ink[1] +
+      " to " + A.ink[3] + " (" + A.ink[4] + ")");
+    if (A.gap < 1e9) A.say("the prompt's control at least " + Math.round(A.gap) + " px from the picture");
     A.say(A.bad ? "AUDIT FAILED: " + A.bad : "AUDIT PASSED");
     var pre = doc.createElement("pre");
     pre.id = "audit";

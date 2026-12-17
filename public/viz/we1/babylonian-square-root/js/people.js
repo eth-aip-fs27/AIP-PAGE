@@ -7,9 +7,13 @@
    same spread from the same rules.
 
    Each guess comes with its ideal update, the square root of y minus theta to three significant digits (12: -5.14,
-   2: +4.86), and with y - theta x theta (12: -97), which the lecture compares with it.
+   2: +4.86), with theta x theta (12: 144) and with y - theta x theta (12: -97), which the lecture compares with it.
 
-   Pure part, in the browser and in node (check.js): PEOPLE, guesses(y, count).
+   theta*, the ideal guess of the lecture: the square root of y with the fewest decimals with which theta* - theta, to
+   three significant digits, is the ideal update of every person shown. y = 47: 6.8557 for five people, 6.8556546 for
+   ten (with 5 or 6 decimals 6.9 or 6.85 would round otherwise).
+
+   Pure part, in the browser and in node (check.js): PEOPLE, guesses(y, count), thetaStar(y, list), table(y, count).
    Browser part: icon(look), the drawing of a person; numberHTML(text), signedHTML(value), alignColumn(cells); list,
    the people of this page. The JS sets classes only: colours and fonts come from css/theme.css. */
 (function (root) {
@@ -55,17 +59,39 @@
     return N.ofUnits(BigInt(Math.round(x / Math.pow(10, e - 1))), 1 - e);
   }
 
-  /* guesses(y, count): the first `count` people: { name, look, value, text, ideal, diff }, ideal the square root of
-     y minus theta (IDEAL_DIGITS significant digits), diff y - theta x theta. */
+  /* guesses(y, count): the first `count` people: { name, look, value, text, ideal, square, diff }, ideal the square
+     root of y minus theta (IDEAL_DIGITS significant digits), square theta x theta, diff y - theta x theta. */
   function guesses(y, count) {
     return PEOPLE.slice(0, count).map(function (p) {
       var v = p.near ? near(y, p.near, p.digits) : far(y, p.f);
       return { name: p.name, look: p.look, value: v, text: N.toString(v),
-        ideal: N.sqrtMinus(y, v, IDEAL_DIGITS), diff: N.difference(y, v) };
+        ideal: N.sqrtMinus(y, v, IDEAL_DIGITS), square: N.square(v), diff: N.difference(y, v) };
     });
   }
 
-  var P = { PEOPLE: PEOPLE, IDEAL_DIGITS: IDEAL_DIGITS, guesses: guesses, near: near, far: far };
+  /* thetaStar(y, list): the square root of y rounded half-up to the fewest decimals d with which theta* - theta,
+     rounded to IDEAL_DIGITS significant digits as the ideal update is, equals the ideal update of every person in
+     list: { value, text, decimals }. Exact; d from 0 up. */
+  var MAX_DECIMALS = 400;
+  function thetaStar(y, list) {
+    for (var d = 0; d <= MAX_DECIMALS; d++) {
+      var u = N.sqrtUnits(y, d), v = N.ofUnits(u, d);
+      if (list.every(function (p) { return N.cmp(N.roundSig(N.sub(v, p.value), IDEAL_DIGITS), p.ideal) === 0; })) {
+        return { value: v, text: N.fixed(u, d), decimals: d };
+      }
+    }
+    throw new RangeError("people.js: no theta* with at most " + MAX_DECIMALS + " decimals");
+  }
+
+  /* table(y, count): the table of the lecture: { star, rows }, star theta* (thetaStar), rows the first `count` people
+     sorted by their guess. */
+  function table(y, count) {
+    var list = guesses(y, count);
+    return { star: thetaStar(y, list), rows: list.slice().sort(function (a, b) { return N.cmp(a.value, b.value); }) };
+  }
+
+  var P = { PEOPLE: PEOPLE, IDEAL_DIGITS: IDEAL_DIGITS, guesses: guesses, near: near, far: far, thetaStar: thetaStar,
+    table: table };
   if (isNode) { module.exports = P; return; }
 
   /* The browser part: drawings and the people of this page. */

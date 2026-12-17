@@ -152,23 +152,23 @@
 
 <!-- The lecture after scene 2, "Can the update be automated?" (js/scenes/30-rule.js). Math (y, theta, the
      formulas) in the class math, the italic letters at their math code points: y U+1D466, theta U+1D703; spaced as
-     LaTeX spaces them: U+205F (4/18 em) around minus and times, U+2005 (1/4 em) around the equals sign. -->
+     LaTeX spaces them: U+205F (4/18 em) around minus and times, U+2005 (1/4 em) around the equals sign. theta*: the
+     asterisk operator U+2217 in a sup, as LaTeX sets \theta^*. -->
 <template id="tpl-rule">
   <div class="r-top" data-part="top">
     <p class="u-title r-question">Can the update be automated?</p>
+    <p class="r-given" data-part="given"><span class="math">&#x1D466;&#x2005;=&#x2005;<span data-fill="y">47</span></span>
+      <span class="math">&#x1D703;<sup>&#x2217;</sup>&#x2005;=&#x2005;<span data-fill="star"></span></span></p>
     <div class="u-scroll" data-part="table">
       <table class="u-table r-table">
-        <colgroup><col class="col-person"><col class="col-theta"><col class="col-update"><col class="col-diff"></colgroup>
         <thead>
-          <tr class="u-given-row">
-            <td colspan="3"></td>
-            <th scope="col" class="u-given" data-col="diff"><span class="h"><span class="math">&#x1D466;&#x2005;=&#x2005;<span data-fill="y">47</span></span></span></th>
-          </tr>
           <tr class="u-head-row">
             <th scope="col" class="u-h-person"><span class="visually-hidden">Person</span></th>
             <th scope="col" class="u-h-theta"><span class="h">guess <span class="math">&#x1D703;</span></span></th>
-            <th scope="col" class="u-h-update"><span class="h">ideal update</span></th>
+            <th scope="col" class="u-h-square" data-col="square"><span class="h"><span class="math">&#x1D703;&#x205F;&#xD7;&#x205F;&#x1D703;</span></span></th>
             <th scope="col" class="u-h-diff" data-col="diff"><span class="h"><span class="math">&#x1D466;&#x205F;&#x2212;&#x205F;&#x1D703;&#x205F;&#xD7;&#x205F;&#x1D703;</span></span></th>
+            <th scope="col" class="u-h-root" data-col="root"><span class="h"><span class="math">&#x1D703;<sup>&#x2217;</sup></span></span></th>
+            <th scope="col" class="u-h-update" data-col="update"><span class="h">ideal update</span></th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -187,6 +187,15 @@
   </div>
 </template>
 
+<!-- Part 4, "Python" (js/scenes/40-code.js): the code, typed line by line after the caret. The sizer holds the whole
+     code, unseen, so that the area keeps its size while the lines appear. -->
+<template id="tpl-code">
+  <div class="c-area">
+    <pre class="c-sizer" aria-hidden="true"></pre>
+    <pre class="c-code"><code class="c-text"></code><span class="c-caret" aria-hidden="true"></span></pre>
+  </div>
+</template>
+
 <script src="js/numbers.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/board.js"></script>
@@ -194,5 +203,6 @@
 <script src="js/scenes/10-guess.js"></script>
 <script src="js/scenes/20-update.js"></script>
 <script src="js/scenes/30-rule.js"></script>
+<script src="js/scenes/40-code.js"></script>
 </body>
 </html>

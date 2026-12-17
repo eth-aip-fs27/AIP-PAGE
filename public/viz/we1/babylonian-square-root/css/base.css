@@ -72,12 +72,13 @@ body { min-height: 100vh; min-height: 100dvh; }
   font-size: clamp(var(--fs-u-table-min, 13px), calc((100vw - 3rem) / var(--u-fit)), var(--fs-u-table, 1.2rem));
 }
 .u-table.is-many { font-size: clamp(var(--fs-u-table-min, 13px), calc((100vw - 3rem) / var(--u-fit)), var(--fs-u-table-many, 0.92rem)); }
-.r-table { --u-fit: 26; width: 25em; }
+/* The table of the lecture: as wide as its numbers; --u-fit, its width in em and 1 more, measured by js/engine.js
+   (Babylon.fit) */
+.r-table { --u-fit: 36; width: max-content; table-layout: auto; }
+.r-table th, .r-table td { white-space: nowrap; }
 .u-table .col-person { width: 6.4em; }
 .u-table .col-theta { width: 4em; }
 .u-table .col-update { width: 7em; }
-.r-table .col-theta { width: 4.8em; }
-.r-table .col-diff { width: 6.8em; }
 .u-table th, .u-table td { padding: 0.2em 0.4em; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
 .u-table.is-many th, .u-table.is-many td { padding-top: 0.1em; padding-bottom: 0.1em; }
 .u-person { position: sticky; left: 0; z-index: 1; }
@@ -92,14 +93,31 @@ body { min-height: 100vh; min-height: 100dvh; }
 .n-int { display: inline-block; min-width: var(--int, 0); text-align: right; }
 .u-update, .u-diff { white-space: nowrap; }
 .u-table:not(.show-update) [data-col="update"],
+.r-table:not(.show-square) [data-col="square"],
 .r-table:not(.show-diff) [data-col="diff"],
+.r-table:not(.show-root) [data-col="root"],
 .is-veiled { visibility: hidden; }
-.u-h-diff, .u-given { white-space: nowrap; }
+.u-h-diff { white-space: nowrap; }
+/* The lecture: y and theta* over the table, side by side */
+.r-given { display: flex; flex-wrap: wrap; gap: 0.2em 1.6em; white-space: nowrap; }
 /* The lecture: the formula high in the middle, the sign under it */
 .r-rule { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding-top: 9vh; }
 .r-formula { white-space: nowrap; font-size: min(var(--fs-r-formula, 3.4rem), calc((100vw - 3rem) / 9.5)); }
 .r-sign { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; }
 .scene-rule .r-later { margin-top: 0.5rem; }
+
+/* Part 4: the code area high in the middle. The sizer, the whole code unseen, and the code typed so far share one
+   cell, so that the area keeps its size; its words shrink to fit the window (--c-fit, its width in em and 1 more,
+   measured by js/engine.js). The caret takes no room. */
+.scene-code { display: flex; flex-direction: column; align-items: center; padding: 9vh 0.2rem 0.4rem; }
+.c-area {
+  --c-fit: 19;
+  display: grid; width: max-content; padding: 0.55em 1.1em;
+  font-size: min(var(--fs-code, 2rem), calc((100vw - 3rem) / var(--c-fit)));
+}
+.c-sizer, .c-code { grid-area: 1 / 1; margin: 0; white-space: pre; }
+.c-sizer { visibility: hidden; }
+.c-caret { display: inline-block; width: 0.1em; height: 1.14em; margin: 0 -0.13em 0 0.03em; vertical-align: -0.24em; }
 
 /* Showing and hiding. SVG parts fade; panel parts new on a beat appear; .is-still (one change) and
    .is-still-all (the address has motion=0, or the system asks for reduced motion) stop every motion. */
@@ -108,14 +126,19 @@ body { min-height: 100vh; min-height: 100dvh; }
   transition: opacity var(--motion-fade, 700ms) var(--ease, ease);
 }
 .panel .is-new, .scene-update .is-new, .scene-rule .is-new { animation: appear var(--motion-fade, 700ms) var(--ease, ease) both; }
+.c-area.is-typing .c-caret { animation: none; }   /* the caret stays while a line types, and blinks between lines */
 @keyframes appear { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
 .is-still *, .is-still-all * { transition: none !important; animation: none !important; }
 
-/* Phones: in the tables of scene 2 and of the lecture the name stands under the drawing */
+/* Phones: in the tables of scene 2 and of the lecture the name stands under the drawing; the lecture's columns
+   closer, its head "ideal update" on two lines */
 @media (max-width: 640px) {
   .u-table .col-person { width: 4.2em; }
   .u-table { --u-fit: 16.2; width: 15.2em; }
-  .r-table { --u-fit: 23.8; width: 22.8em; }
+  .r-table { --u-fit: 30; width: max-content; }
+  .r-table th, .r-table td { padding-left: 0.3em; padding-right: 0.3em; }
+  .r-table thead th { vertical-align: bottom; }
+  .r-table .u-h-update .h { display: inline-block; width: min-content; white-space: normal; overflow-wrap: normal; }
   .u-who { flex-direction: column; align-items: flex-start; gap: 0.1em; }
   .person, .u-table.is-many .person { width: 1.9em; height: 1.9em; }
 }
@@ -132,5 +155,5 @@ body { min-height: 100vh; min-height: 100dvh; }
   .p-input { flex: 1 1 0; width: 0; max-width: 8.5em; }
   .controls { position: sticky; bottom: 0; padding: 0.5rem 0 0.8rem; }
   .scene-update, .scene-rule { overflow: visible; padding-top: 0.4rem; }
-  .r-rule { padding-top: 4vh; }
+  .r-rule, .scene-code { padding-top: 4vh; }
 }

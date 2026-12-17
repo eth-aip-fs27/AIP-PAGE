@@ -50,7 +50,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html` | `w1-cx-private`, `01_products/` | `6db52cd` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `6db52cd` |
 | `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `6db52cd` |
-| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `dc90f80` |
+| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
   `../02_live_coding/` and `../03_exercises/`. The live coding page opens a session at `#session-1` to `#session-6`.
@@ -100,3 +100,5 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
   session 5, exercise 5; chips "Layer", "Live coding 5", "Exercise 5".
 - 2026-12-17: part 6 of the module, the neural network, copied, w1-cx-private `6db52cd`: page 6 (two layers),
   session 6, exercise 6; chips "Neural network", "Live coding 6", "Exercise 6".
+- 2026-12-17: the Babylonian square root page recopied, w1-lecture-material `aa181a7`: part 2 each guess then its
+  update, part 3 one column per Next, part 4 Python (`js/scenes/40-code.js`, `fonts/lmmono10-regular.otf`).

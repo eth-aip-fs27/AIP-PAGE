@@ -12,7 +12,8 @@
    fonts/), the Computer Modern of LaTeX, then CMU Serif: y and theta in its math italic (U+1D466, U+1D703), the
    signs minus (U+2212) and times (U+00D7), spaced as LaTeX spaces them (U+205F around minus and times, U+2005
    around the equals sign). Math stands at --fs-math, 1.1 times the words around it: Latin Modern's x-height is
-   0.431 em, STIX Two Text's 0.473 em.
+   0.431 em, STIX Two Text's 0.473 em. Code (part 4): Latin Modern Mono 10 (GUST Font License, fonts/), the
+   typewriter face of LaTeX; keywords in red ochre, numbers in lapis.
    Background: a stele in three registers, as the Rosetta Stone (img/inscription-rosetta.svg, drawn by
    design/background/tools/inscribe.py): one text, the squares of 1 to 29, the cubes of 1 to 9 and the
    multiplication tables of 2 to 17, in cuneiform numerals (base 60), in Egyptian hieroglyphic numerals and in
@@ -33,12 +34,14 @@
 @font-face { font-family: "STIX Two Text"; font-weight: 400; src: url("../fonts/STIXTwoText-Regular.otf") format("opentype"); font-display: block; }
 @font-face { font-family: "STIX Two Text"; font-weight: 400; font-style: italic; src: url("../fonts/STIXTwoText-Italic.otf") format("opentype"); font-display: block; }
 @font-face { font-family: "Latin Modern Math"; src: url("../fonts/latinmodern-math.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "Latin Modern Mono"; src: url("../fonts/lmmono10-regular.otf") format("opentype"); font-display: block; }
 
 :root {
   /* Type */
   --font-text: "STIX Two Text", "Times New Roman", Times, serif;
   --font-num: var(--font-text);
   --font-math: "Latin Modern Math", "CMU Serif", "STIX Two Math", "Cambria Math", serif;
+  --font-code: "Latin Modern Mono", "CMU Typewriter Text", "Courier New", monospace;
   --fw-text: 400;
   --fs-math: 1.1em;            /* math among words, at the x-height of the words */
   --fs-root: clamp(15px, min(3vh, 4.6vw), 40px);
@@ -119,10 +122,17 @@
   --fs-u-table-min: 13px;
   --fs-u-head: 0.8em;          /* column heads in small capitals */
   --fs-u-name: 0.86em;
+  --fs-r-given: 1.45rem;       /* y = 47 and theta* over the table */
   --fs-r-claim: 1.55rem;
   --fs-r-formula: 4rem;
   --fs-r-sign: 1.6rem;
   --fs-r-later: 1.2rem;
+  --fs-code: 2.1rem;           /* the code of part 4, at most: it shrinks to fit the window */
+
+  /* Part 4: keywords in red ochre, numbers in lapis; their words tell them apart as well */
+  --c-code-keyword: var(--c-ochre-ink);
+  --c-code-number: var(--c-lapis);
+  --c-caret: var(--c-ochre-ink);
 
   /* Scene 2 and the lecture: the signs. Lapis for +, red ochre for -; the sign itself is always written. */
   --c-plus: var(--c-lapis);
@@ -161,6 +171,9 @@
   --motion-glide: 1100ms;
   --motion-fade: 700ms;
   --motion-row: 1100ms;            /* between two rows of the table of guesses, read by js/scenes/10-guess.js */
+  --motion-type: 800ms;            /* a line of code typed, at most, read by js/scenes/40-code.js */
+  --motion-key: 55ms;              /* one character typed, at most, read by js/scenes/40-code.js */
+  --motion-caret: 1060ms;          /* one blink of the caret */
   --ease: cubic-bezier(0.45, 0, 0.25, 1);
 }
 
@@ -193,6 +206,8 @@ html {
 .num { font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; }
 /* Math: Latin Modern Math, upright figures and signs, the letters at their italic code points */
 .math { font-family: var(--font-math); font-size: var(--fs-math); font-style: normal; font-variant: normal; letter-spacing: 0; }
+/* A superscript, as LaTeX sets it with Latin Modern Math: 70 %, its baseline 0.363 em up (SuperscriptShiftUp) */
+.math sup { font-size: 70%; vertical-align: 0.519em; line-height: 0; }
 .panel { background-image: var(--tex-panel); padding-top: 0.45rem; gap: 0.6rem; text-shadow: 0 1px 0 rgba(255, 248, 232, 0.45); }   /* pressed in */
 .p-prompt { font-size: var(--fs-prompt); line-height: 1.15; text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
 .p-guess, .p-form-label { font-size: var(--fs-guess); color: var(--c-ochre-ink); }
@@ -284,11 +299,11 @@ html {
 .u-table thead th { font-weight: 400; line-height: 1.1; color: var(--c-ink-soft); }
 .u-head-row th { border-bottom: 3px double var(--c-rule); }   /* a double ruling under the heads */
 .u-table thead .math { color: var(--c-ink); }   /* the thin strokes of the math at full ink */
-.u-table .u-given { padding-bottom: 0.1em; }
 .u-table tbody tr + tr > * { border-top: var(--w-rule) solid var(--c-row-rule); box-shadow: inset 0 1px 0 var(--c-row-light); }
-/* A row or a column still to come shows no ruling (collapsed borders are painted with the table) */
-.u-table tbody tr.is-veiled > *, .g-table tbody tr.is-veiled > * { border-top-color: transparent; box-shadow: none; }
-.u-table:not(.show-update) [data-col="update"], .r-table:not(.show-diff) [data-col="diff"] { border-color: transparent; box-shadow: none; }
+/* A row, a cell or a column still to come shows no ruling (collapsed borders are painted with the table) */
+.u-table tbody tr.is-veiled > *, .u-table tbody td.is-veiled, .g-table tbody tr.is-veiled > * { border-top-color: transparent; box-shadow: none; }
+.u-table:not(.show-update) [data-col="update"], .r-table:not(.show-square) [data-col="square"],
+.r-table:not(.show-diff) [data-col="diff"], .r-table:not(.show-root) [data-col="root"] { border-color: transparent; box-shadow: none; }
 .u-person { background: transparent; }
 .u-name { font-size: var(--fs-u-name); font-weight: var(--fw-text); color: var(--c-ink); }
 .u-table .is-plus .n { color: var(--c-plus); }
@@ -319,10 +334,25 @@ html {
 .cloth-6 { fill: var(--c-cloth-6); }
 .person-glasses { fill: none; stroke: var(--c-glasses); stroke-width: var(--w-glasses); }
 
-/* The lecture: the claim, the formula pressed in, its sign */
+/* The lecture: y and theta* over the table, the claim, the formula pressed in, its sign */
+.r-given { font-size: var(--fs-r-given); line-height: 1.2; }
 .r-claim { font-size: var(--fs-r-claim); line-height: 1.25; }
 .r-formula { font-weight: 400; text-shadow: 0 2px 0 rgba(255, 250, 238, 0.75), 0 -1px 0 rgba(70, 45, 20, 0.3); }   /* its size, --fs-r-formula, shrinks to fit in css/base.css */
 .r-sign-row { font-size: var(--fs-r-sign); }
 .r-sign-row.is-plus .r-sign-word { color: var(--c-plus); }
 .r-sign-row.is-minus .r-sign-word { color: var(--c-minus); }
 .r-later { font-size: var(--fs-r-later); color: var(--c-ink-soft); font-style: italic; }
+
+/* Part 4: the code written in a hollow pressed into the clay, as the field of scene 1 (smoothed: the inscription stops
+   at its rim); Latin Modern Mono, the typewriter face of LaTeX; the caret in red ochre, blinking between lines */
+.c-area {
+  font-family: var(--font-code); line-height: 1.45; color: var(--c-ink);
+  background: linear-gradient(var(--c-input-bg), var(--c-input-bg)) var(--c-bg); border-radius: var(--radius);
+  box-shadow: inset 0 2px 3px rgba(70, 45, 20, 0.35), 0 1px 0 rgba(255, 250, 238, 0.75);
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.45);
+}
+.c-sizer, .c-code, .c-code code { font: inherit; }
+.c-kw { color: var(--c-code-keyword); }
+.c-num { color: var(--c-code-number); }
+.c-caret { background: var(--c-caret); animation: caret var(--motion-caret, 1060ms) steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }

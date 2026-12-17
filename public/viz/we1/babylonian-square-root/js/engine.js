@@ -12,7 +12,10 @@
    Settings in the address, read once: y (the area, a positive integer, default 47; n is read as y too), people
    (5 or 10, default 5: the people of scene 2 and the lecture), motion=0 or instant (no motion). The engine writes
    the current scene and beat back into the address (history.replaceState), so a reload or a copied link shows the
-   same screen. */
+   same screen.
+
+   Babylon.fit(el, prop): a part as wide as its content (the table of the lecture, the code of part 4) gets its width
+   in em measured, so that css/base.css can size its words to fit the window. */
 (function (root) {
   "use strict";
 
@@ -73,6 +76,18 @@
     catch (e) { console.error("Babylon scene " + s.key + " failed in " + name, e); return undefined; }
   }
 
+  /* Babylon.fit(el, prop): the width of el in em of its own font, plus 1, goes into the custom property prop, which
+     css/base.css uses to size the words of el so that it fits the window. Measured when a scene shows, when the
+     window changes and when a font has loaded; not while el is hidden. */
+  var FITS = [];
+  B.fit = function (el, prop) { FITS.push([el, prop]); measure(); };
+  function measure() {
+    FITS.forEach(function (f) {
+      var w = f[0].getBoundingClientRect().width, fs = parseFloat(root.getComputedStyle(f[0]).fontSize);
+      if (w > 0 && fs > 0) f[0].style.setProperty(f[1], (w / fs + 1).toFixed(3));
+    });
+  }
+
   function status() {
     var s = scenes[cur];
     var st = (s && typeof s.status === "function" && call(s, "status")) || {};
@@ -103,6 +118,7 @@
     }
     cur = i;
     call(s, "enter", s.api, how);
+    measure();
     refresh();
   }
 
@@ -221,6 +237,11 @@
       partBtns.push(b);
     });
     doc.addEventListener("keydown", onKey);
+    root.addEventListener("resize", measure);
+    if (doc.fonts) {
+      doc.fonts.addEventListener("loadingdone", measure);
+      if (doc.fonts.ready) doc.fonts.ready.then(measure);
+    }
     var key = query.get("scene"), i = 0;
     scenes.forEach(function (s, j) { if (s.key === key) i = j; });
     go(i, { from: "link", params: query });

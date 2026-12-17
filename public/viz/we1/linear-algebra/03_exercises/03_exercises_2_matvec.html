@@ -427,6 +427,7 @@ window.AIP_MODEL = {
     "n": "3",
     "n_short": "2",
     "names": "Aqua, Kaffee, Game",
+    "nostep1": "-72",
     "rows_short": "2",
     "step(Wx1+b)": "1, 1",
     "step(Wx1+b)_1": "1",
@@ -437,10 +438,12 @@ window.AIP_MODEL = {
     "u2": "9, 1, 1",
     "u_short": "5, 15",
     "v": "-8, 15",
+    "vW": "95, -105, -305",
     "x1": "4, 1, 1",
     "x1*u": "20, 15, 40",
     "x1*u2": "36, 1, 1",
     "x1.u": "75",
+    "x1.u+b_1": "25",
     "x1.u2": "38",
     "x1.u_short": "not defined",
     "x2": "2, 1, 0",
@@ -468,7 +471,7 @@ window.AIP_MODEL = {
 </script>
 <script id="model-ex">
 /* EXERCISE_FACTS of model/model.py: the exercises' own numbers (build.py) */
-Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx5": "20, 36", "Wx5+b": "-30, 6", "X34": "1, 3, 1; 3, 0, 2", "X34U": "90, 13; 95, 29", "X34u": "90, 95", "X34u2": "13, 29", "fee3": "0", "fee5": "23", "step(Wx3+b)": "1, 0", "step(Wx3+b)_1": "1", "step(Wx3+b)_2": "0", "step(Wx5+b)": "0, 1", "x3": "1, 3, 1", "x3*u": "5, 45, 40", "x3*u2": "9, 3, 1", "x3.u": "90", "x3.u2": "13", "x4": "3, 0, 2", "x4*u": "15, 0, 80", "x4*u2": "27, 0, 2", "x4.u": "95", "x4.u2": "29", "x5": "4, 0, 0"});
+Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4": "95, 29", "Wx4+b": "45, -1", "Wx5": "20, 36", "Wx5+b": "-30, 6", "Wx6": "60, 37", "Wx6+b": "10, 7", "X34": "1, 3, 1; 3, 0, 2", "X34U": "90, 13; 95, 29", "X34u": "90, 95", "X34u2": "13, 29", "fee3": "0", "fee4": "0", "fee5": "23", "fee6": "15", "nostep3": "-567", "step(Wx3+b)": "1, 0", "step(Wx3+b)_1": "1", "step(Wx3+b)_2": "0", "step(Wx4+b)": "1, 0", "step(Wx4+b)_2": "0", "step(Wx5+b)": "0, 1", "step(Wx6+b)": "1, 1", "x3": "1, 3, 1", "x3*u": "5, 45, 40", "x3*u2": "9, 3, 1", "x3.u": "90", "x3.u2": "13", "x4": "3, 0, 2", "x4*u": "15, 0, 80", "x4*u2": "27, 0, 2", "x4.u": "95", "x4.u2": "29", "x4.u2+b_2": "-1", "x5": "4, 0, 0", "x6": "4, 0, 1"});
 </script>
 <script id="aip-kit">
 /* aip-kit.js: the grammar of AIP's look (Daylight) as drawing functions, for the explanatory pages, the live coding
@@ -957,6 +960,113 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx5
   /* a number as a figure: a negative one with the minus sign (U+2212) */
   function num(v) { return v < 0 ? "&#8722;" + String(-v) : String(v); }
 
+  /* ==== the chain (N1, 17 December 2026): a network drawn left to right, columns of nodes joined by straight lines.
+     new DL.Chain(G, cols, o): G a geometry (DL.Geo); cols [{ kind, cx, n, pitch }], each column centred on x cx.
+     Kinds: "box", a sign box of n panels in one column (the input: a cart); "lamp", n lamps of radius o.r (36) on
+     their housings (a layer); "res", n result panels, each in a box of its own (a layer without the step; the
+     output). The nodes stand around the middle o.cy: the panels of a box as its rows, the lamps and result boxes
+     pitch apart (by default two rows of a box). Each column: cx, cy[i] (its nodes), x0 and x1 (its left and right
+     edges), top and bottom. The markup: ch.box(c, vals, o) the panels of a box column, lit by row (item i in row i),
+     a zero unlit, no vals: unlit panels without figures; ch.heads(c, s) the heads before its rows, centred on one
+     axis 20 px left of the box, ch.headsLeft(c, s) their left edge; ch.lamps(c, vals, o) lamps, lit when not 0 (a
+     null value: a dark place, the housing and an unlit lamp without figure); ch.res(c, vals, o) result boxes (null:
+     an unlit panel without figure); ch.lines(a, b, o) one line from every node of column a to every node of column b
+     (o.col a token name, Grey by default; o.w its width, 3 px): at a box column from the edge of the box at the
+     row's middle; at a lamp or a result aimed at its middle and ending on its housing or its box, so that no node
+     covers a line, and a result box drawn in a lamp's place (it holds the housing) covers the lamp's lines.
+     ch.edge(a, i, b, j): the ends of the line from node i of column a to node j of column b, [x1, y1, x2, y2];
+     ch.between(a, b): the middle x between two columns and the top of their nodes, for the symbols over the lines.
+     o.d of each markup: when its first panel or lamp switches on. */
+  function Chain(G, cols, o) {
+    o = o || {};
+    var r = o.r || 36, hr = r + T.Halo + T.BoxPad, pitch = 2 * (G.rowH() + G.gap);
+    this.G = G; this.r = r; this.hr = hr; this.cy0 = o.cy;
+    this.cols = cols.map(function (c) {
+      var k = { kind: c.kind, cx: c.cx, n: c.n, cy: [] }, j, half;
+      if (c.kind === "box") {
+        k.w = G.boxW(1); k.h = G.boxH(c.n); k.y = o.cy - k.h / 2;
+        for (j = 0; j < c.n; j += 1) k.cy.push(G.cy(k.y, j));
+        k.top = k.y; k.bottom = k.y + k.h;
+      } else {
+        for (j = 0; j < c.n; j += 1) k.cy.push(o.cy + (j - (c.n - 1) / 2) * (c.pitch || pitch));
+        k.w = c.kind === "res" ? G.boxW(1, G.rw) : 2 * hr;
+        half = c.kind === "res" ? G.boxH(1) / 2 : hr;
+        k.top = k.cy[0] - half; k.bottom = k.cy[c.n - 1] + half;
+      }
+      k.x0 = c.cx - k.w / 2; k.x1 = c.cx + k.w / 2;
+      return k;
+    });
+  }
+  Chain.prototype.box = function (c, vals, o) {
+    o = o || {};
+    var k = this.cols[c], G = this.G, d0 = o.d == null ? T.Fade : o.d;
+    return rect(k.x0, k.y, k.w, k.h, V("Box")) + k.cy.map(function (cy, i) {
+      return vals ? entry(i, k.cx, cy, G, vals[i], { d: d0 + T.Stagger * i }) : panel("dark", 0, k.cx, cy, G.w, G.h);
+    }).join("");
+  };
+  Chain.prototype.headsLeft = function (c, s) {
+    var k = this.cols[c], hw = 0;
+    for (var i = 0; i < k.n; i += 1) hw = Math.max(hw, headW(i, s));
+    return k.x0 - 20 - hw;
+  };
+  Chain.prototype.heads = function (c, s) {
+    var k = this.cols[c], left = this.headsLeft(c, s), hx = (left + k.x0 - 20) / 2;
+    return k.cy.map(function (cy, i) { return head(i, hx, cy - s / 2, s); }).join("");
+  };
+  Chain.prototype.lamps = function (c, vals, o) {
+    o = o || {};
+    var k = this.cols[c], r = this.r, hr = this.hr, d0 = o.d == null ? T.Fade : o.d;
+    return k.cy.map(function (cy, i) {
+      var v = vals ? vals[i] : null;
+      if (v === null || v === undefined) return circ(k.cx, cy, hr, V("Box")) + circ(k.cx, cy, r, V("Unlit"));
+      return lamp(k.cx, cy, r, num(v), { on: v !== 0, d: d0 + 120 * i });
+    }).join("");
+  };
+  Chain.prototype.res = function (c, vals, o) {
+    o = o || {};
+    var k = this.cols[c], G = this.G, h = G.boxH(1), d0 = o.d == null ? T.Fade : o.d;
+    return k.cy.map(function (cy, i) {
+      var v = vals ? vals[i] : null, box = rect(k.x0, cy - h / 2, k.w, h, V("Box"));
+      if (v === null || v === undefined) return box + panel("dark", 0, k.cx, cy, G.rw, G.h);
+      return box + panel("res", 0, k.cx, cy, G.rw, G.h, num(v), { halo: G.halo, fs: G.fs, d: d0 + 120 * i });
+    }).join("");
+  };
+  /* the point a line aims at, at node i of column c on side 1 (right) or -1 (left), and the part of the line left out
+     around it: [x, y, rx, ry, round]; a box column: the box's edge at the row's middle, nothing; a lamp: its middle,
+     the housing's circle; a result: its middle, its box */
+  Chain.prototype.port = function (c, i, side) {
+    var k = this.cols[c];
+    if (k.kind === "box") return [side > 0 ? k.x1 : k.x0, k.cy[i], 0, 0, false];
+    if (k.kind === "lamp") return [k.cx, k.cy[i], this.hr, this.hr, true];
+    return [k.cx, k.cy[i], k.w / 2, this.G.boxH(1) / 2, false];
+  };
+  /* the share of the line from p in direction (dx, dy) that p's node leaves out */
+  function chainCut(p, dx, dy) {
+    if (!p[2]) return 0;
+    if (p[4]) return p[2] / (Math.sqrt(dx * dx + dy * dy) || 1);
+    return Math.min(dx ? p[2] / Math.abs(dx) : Infinity, dy ? p[3] / Math.abs(dy) : Infinity);
+  }
+  Chain.prototype.edge = function (a, i, b, j) {
+    var p = this.port(a, i, 1), q = this.port(b, j, -1), dx = q[0] - p[0], dy = q[1] - p[1];
+    var s = chainCut(p, dx, dy), t = 1 - chainCut(q, dx, dy);
+    return [p[0] + dx * s, p[1] + dy * s, p[0] + dx * t, p[1] + dy * t];
+  };
+  Chain.prototype.lines = function (a, b, o) {
+    o = o || {};
+    var self = this, col = V(o.col || "Grey"), sw = o.w || 3, out = "";
+    this.cols[a].cy.forEach(function (y1, i) {
+      self.cols[b].cy.forEach(function (y2, j) {
+        var e = self.edge(a, i, b, j);
+        out += line(e[0], e[1], e[2], e[3], col, sw);
+      });
+    });
+    return out;
+  };
+  Chain.prototype.between = function (a, b) {
+    var A = this.cols[a], B = this.cols[b];
+    return { x: (A.x1 + B.x0) / 2, top: Math.min(A.cy[0], B.cy[0]) };
+  };
+
   /* a check of an exercise: a small square panel in a dark frame, white with its number when the check passes */
   function check(x, y, s, n, on, o) {
     o = o || {};
@@ -1163,14 +1273,14 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx5
     DRAWINGS: DRAWINGS, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, check: check, svgBox: svgBox, txt: txt,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     say: say, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox };
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ncarts = [[4, 1, 1],\n         [2, 1, 0]]\nprices = [5, 15, 40]\nweights = [9, 1, 1]\nshort = [5, 15]\n","id":"matvec","n":2,"next":{"href":"03_exercises_3_matmat.html","label":"Exercise 3"},"numbers":{"e2-carts-3-and-4":[["X34","1, 3, 1; 3, 0, 2"],["x3","1, 3, 1"],["x4","3, 0, 2"],["u","5, 15, 40"],["X34u","90, 95"]],"e2-their-weights":[["X34","1, 3, 1; 3, 0, 2"],["x3","1, 3, 1"],["x4","3, 0, 2"],["u2","9, 1, 1"],["X34u2","13, 29"]],"e2-too-few-entries":[["X","4, 1, 1; 2, 1, 0"],["u_short","5, 15"],["Xu_short","not defined"]],"e2-write-matvec":[["X","4, 1, 1; 2, 1, 0"],["u","5, 15, 40"],["Xu","75, 25"],["Xu2","38, 19"]]},"plain":true,"steps":[{"checks":[{"hint":"For each `row` in `X`, append `inner(row, u)` to `p`.","test":"type(matvec(carts, prices)) == list and len(matvec(carts, prices)) == 2","text":"`matvec(carts, prices)` gives a list of 2 numbers"},{"hint":"Append `inner(row, u)` with the `row` of the loop.","test":"matvec(carts, prices) == [75, 25]","text":"`matvec(carts, prices)` gives 75, 25"},{"hint":"Use the name `u` inside `matvec`: `inner(row, u)`.","test":"matvec(carts, weights) == [38, 19]","text":"`matvec(carts, weights)` gives 38, 19"}],"exprs":["prices","carts","matvec(carts, prices)","matvec(carts, weights)"],"facts":{"carts":"X","matvec(carts, prices)":"Xu","matvec(carts, weights)":"Xu2","prices":"u"},"given":false,"id":"e2-write-matvec","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"error":"NameError: name 'matvec' is not defined","ok":false},"matvec(carts, weights)":{"error":"NameError: name 'matvec' is not defined","ok":false},"prices":{"ok":true,"v":[5,15,40]}}},"n":1,"names":["inner","carts","prices"],"part":null,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, prices)":"Xu","matvec(carts, weights)":"Xu2","prices":"u"},"kind":"matvec","name":"p","result":"matvec(carts, prices)","u":"prices"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[75, 25]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[75,25]},"matvec(carts, weights)":{"ok":true,"v":[38,19]},"prices":{"ok":true,"v":[5,15,40]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[]},"matvec(carts, weights)":{"ok":true,"v":[]},"prices":{"ok":true,"v":[5,15,40]}}}},"solution":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nprint(matvec(carts, prices))\n","start":"def matvec(X, u):\n    p = []\n    return p\n\nprint(matvec(carts, prices))\n","task":["Write `matvec(X, u)` with the given `inner`: the list `p` of the inner products of the rows of `X` with `u`."],"title":"Write matvec"},{"checks":[{"hint":"A list of two lists, one per cart: `[[...],` then `[...]]` on the next line.","test":"type(more) == list and len(more) == 2 and all(type(r) == list and len(r) == 3 for r in more)","text":"`more` holds 2 rows of 3 counts"},{"hint":"Cart 3 first: 1, 3, 1; then cart 4: 3, 0, 2.","test":"more == [[1, 3, 1], [3, 0, 2]]","text":"Row 0 of `more` is cart 3, row 1 cart 4"}],"exprs":["prices","more","matvec(more, prices)","more[0]","more[1]"],"facts":{"matvec(more, prices)":"X34u","more":"X34","more[0]":"x3","more[1]":"x4","prices":"u"},"given":false,"id":"e2-carts-3-and-4","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"matvec(more, prices)":{"error":"NameError: name 'more' is not defined","ok":false},"more":{"error":"NameError: name 'more' is not defined","ok":false},"more[0]":{"error":"NameError: name 'more' is not defined","ok":false},"more[1]":{"error":"NameError: name 'more' is not defined","ok":false},"prices":{"ok":true,"v":[5,15,40]}}},"n":2,"names":["prices","matvec"],"part":null,"picture":{"X":"more","facts":{"matvec(more, prices)":"X34u","more":"X34","more[0]":"x3","more[1]":"x4","prices":"u"},"kind":"matvec","name":"p","result":"matvec(more, prices)","u":"prices"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[90, 95]\n","values":{"matvec(more, prices)":{"ok":true,"v":[90,95]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"prices":{"ok":true,"v":[5,15,40]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"matvec(more, prices)":{"ok":true,"v":[]},"more":{"ok":true,"v":[]},"more[0]":{"error":"IndexError: list index out of range","ok":false},"more[1]":{"error":"IndexError: list index out of range","ok":false},"prices":{"ok":true,"v":[5,15,40]}}}},"solution":"more = [[1, 3, 1],\n        [3, 0, 2]]\n\nprint(matvec(more, prices))\n","start":"more = []\n\nprint(matvec(more, prices))\n","task":["Type the matrix `more` with carts 3 and 4 as its rows: 1, 3, 1 and 3, 0, 2."],"title":"Carts 3 and 4"},{"checks":[{"hint":"Call `matvec` with `more` and `weights`.","test":"type(kg) == list and len(kg) == 2","text":"`kg` is a list of 2 numbers"},{"hint":"Use `weights` in place of `prices`: `matvec(more, weights)`.","test":"kg == [13, 29]","text":"`kg` holds 13 and 29"}],"exprs":["weights","more","kg","more[0]","more[1]"],"facts":{"kg":"X34u2","more":"X34","more[0]":"x3","more[1]":"x4","weights":"u2"},"given":false,"id":"e2-their-weights","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"kg":{"error":"NameError: name 'kg' is not defined","ok":false},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}},"n":3,"names":["weights","matvec","more"],"part":null,"picture":{"X":"more","facts":{"kg":"X34u2","more":"X34","more[0]":"x3","more[1]":"x4","weights":"u2"},"kind":"matvec","name":"kg","result":"kg","u":"weights","unit":"kg"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[13, 29]\n","values":{"kg":{"ok":true,"v":[13,29]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"kg":{"ok":true,"v":[]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}}},"solution":"kg = matvec(more, weights)\n\nprint(kg)\n","start":"kg = []\n\nprint(kg)\n","task":["Store the weights of carts 3 and 4 in `kg`, with `matvec` and the given `weights`."],"title":"Their weights"},{"checks":[{"hint":"Out ends with `(in ...)`: copy that name between the quotes.","test":"where == \"inner\"","text":"`where` names the function where Python stops"},{"hint":"One entry of `u` per column of `carts`.","test":"n == len(carts[0])","text":"`n` is the number of entries `u` needs"}],"exprs":["short","carts","matvec(carts, short)"],"facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"given":false,"id":"e2-too-few-entries","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"n":4,"names":["carts","short","matvec"],"part":null,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(carts, short)","u":"short"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":{"func":"inner","line":4,"message":"list index out of range","step":"given","text":"IndexError: list index out of range","title":"","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}}},"solution":"where = \"inner\"\nn = 3\n","start":"where = \"\"\nn = 0\nprint(matvec(carts, short))\n","task":["Run, then store the function where Python stops in `where`, the entries `u` needs in `n`."],"title":"Too few entries"}],"summary":{"points":["`matvec(X, u)`: the inner product of each row with `u`; carts 3 and 4 cost CHF 90 and 95, weigh 13 and 29 kg.","`u` needs one entry per column of `X`; with fewer, Python stops in `inner`."],"title":"The matrix-vector product, written"},"title":"The matrix-vector product"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 60, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-matvec","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":true},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":false},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":false}]};
+window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ncarts = [[4, 1, 1],\n         [2, 1, 0]]\nprices = [5, 15, 40]\nweights = [9, 1, 1]\nshort = [5, 15]\n","id":"matvec","n":2,"next":{"href":"03_exercises_3_matmat.html","label":"Exercise 3"},"numbers":{"e2-carts-3-and-4":[["X34","1, 3, 1; 3, 0, 2"],["x3","1, 3, 1"],["x4","3, 0, 2"],["u","5, 15, 40"],["X34u","90, 95"]],"e2-their-weights":[["X34","1, 3, 1; 3, 0, 2"],["x3","1, 3, 1"],["x4","3, 0, 2"],["u2","9, 1, 1"],["X34u2","13, 29"]],"e2-too-few-entries":[["X","4, 1, 1; 2, 1, 0"],["u_short","5, 15"],["Xu_short","not defined"]],"e2-write-matvec":[["X","4, 1, 1; 2, 1, 0"],["u","5, 15, 40"],["Xu","75, 25"],["Xu2","38, 19"]]},"plain":true,"steps":[{"checks":[{"hint":"For each `row` in `X`, append `inner(row, u)` to `p`.","test":"type(matvec(carts, prices)) == list and len(matvec(carts, prices)) == 2","text":"`matvec(carts, prices)` gives a list of 2 numbers"},{"hint":"Append `inner(row, u)` with the `row` of the loop.","test":"matvec(carts, prices) == [75, 25]","text":"`matvec(carts, prices)` gives 75, 25"},{"hint":"Use the name `u` inside `matvec`: `inner(row, u)`.","test":"matvec(carts, weights) == [38, 19]","text":"`matvec(carts, weights)` gives 38, 19"}],"exprs":["prices","carts","matvec(carts, prices)","matvec(carts, weights)"],"facts":{"carts":"X","matvec(carts, prices)":"Xu","matvec(carts, weights)":"Xu2","prices":"u"},"given":false,"id":"e2-write-matvec","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"error":"NameError: name 'matvec' is not defined","ok":false},"matvec(carts, weights)":{"error":"NameError: name 'matvec' is not defined","ok":false},"prices":{"ok":true,"v":[5,15,40]}}},"n":1,"names":["inner","carts","prices"],"part":null,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, prices)":"Xu","matvec(carts, weights)":"Xu2","prices":"u"},"kind":"matvec","name":"p","result":"matvec(carts, prices)","u":"prices"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[75, 25]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[75,25]},"matvec(carts, weights)":{"ok":true,"v":[38,19]},"prices":{"ok":true,"v":[5,15,40]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[]},"matvec(carts, weights)":{"ok":true,"v":[]},"prices":{"ok":true,"v":[5,15,40]}}}},"solution":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nprint(matvec(carts, prices))\n","start":"def matvec(X, u):\n    p = []\n    return p\n\nprint(matvec(carts, prices))\n","task":["Write `matvec(X, u)` with the given `inner`: the list `p` of the inner products of the rows of `X` with `u`."],"title":"Write matvec"},{"checks":[{"hint":"A list of two lists, one per cart: `[[...],` then `[...]]` on the next line.","test":"type(more) == list and len(more) == 2 and all(type(r) == list and len(r) == 3 for r in more)","text":"`more` holds 2 rows of 3 counts"},{"hint":"Cart 3 first: 1, 3, 1; then cart 4: 3, 0, 2.","test":"more == [[1, 3, 1], [3, 0, 2]]","text":"Row 0 of `more` is cart 3, row 1 cart 4"}],"exprs":["prices","more","matvec(more, prices)","more[0]","more[1]"],"facts":{"matvec(more, prices)":"X34u","more":"X34","more[0]":"x3","more[1]":"x4","prices":"u"},"given":false,"id":"e2-carts-3-and-4","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"matvec(more, prices)":{"error":"NameError: name 'more' is not defined","ok":false},"more":{"error":"NameError: name 'more' is not defined","ok":false},"more[0]":{"error":"NameError: name 'more' is not defined","ok":false},"more[1]":{"error":"NameError: name 'more' is not defined","ok":false},"prices":{"ok":true,"v":[5,15,40]}}},"n":2,"names":["prices","matvec"],"part":null,"picture":{"X":"more","facts":{"matvec(more, prices)":"X34u","more":"X34","more[0]":"x3","more[1]":"x4","prices":"u"},"kind":"matvec","name":"p","result":"matvec(more, prices)","u":"prices"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[90, 95]\n","values":{"matvec(more, prices)":{"ok":true,"v":[90,95]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"prices":{"ok":true,"v":[5,15,40]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"matvec(more, prices)":{"ok":true,"v":[]},"more":{"ok":true,"v":[]},"more[0]":{"error":"IndexError: list index out of range","ok":false},"more[1]":{"error":"IndexError: list index out of range","ok":false},"prices":{"ok":true,"v":[5,15,40]}}}},"solution":"more = [[1, 3, 1],\n        [3, 0, 2]]\n\nprint(matvec(more, prices))\n","start":"more = []\n\nprint(matvec(more, prices))\n","task":["Type the matrix `more` with carts 3 and 4 as its rows: 1, 3, 1 and 3, 0, 2."],"title":"Carts 3 and 4"},{"checks":[{"hint":"Call `matvec` with `more` and `weights`.","test":"type(kg) == list and len(kg) == 2","text":"`kg` is a list of 2 numbers"},{"hint":"Use `weights` in place of `prices`: `matvec(more, weights)`.","test":"kg == [13, 29]","text":"`kg` holds 13 and 29"}],"exprs":["weights","more","kg","more[0]","more[1]"],"facts":{"kg":"X34u2","more":"X34","more[0]":"x3","more[1]":"x4","weights":"u2"},"given":false,"id":"e2-their-weights","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"kg":{"error":"NameError: name 'kg' is not defined","ok":false},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}},"n":3,"names":["weights","matvec","more"],"part":null,"picture":{"X":"more","facts":{"kg":"X34u2","more":"X34","more[0]":"x3","more[1]":"x4","weights":"u2"},"kind":"matvec","name":"kg","result":"kg","u":"weights","unit":"kg"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[13, 29]\n","values":{"kg":{"ok":true,"v":[13,29]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"kg":{"ok":true,"v":[]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}}},"solution":"kg = matvec(more, weights)\n\nprint(kg)\n","start":"kg = []\n\nprint(kg)\n","task":["Store the weights of carts 3 and 4 in `kg`, with `matvec` and the given `weights`."],"title":"Their weights"},{"checks":[{"hint":"Out ends with `(in ...)`: copy that name between the quotes.","test":"where == \"inner\"","text":"`where` names the function where Python stops"},{"hint":"One entry of `u` per column of `carts`.","test":"n == len(carts[0])","text":"`n` is the number of entries `u` needs"}],"exprs":["short","carts","matvec(carts, short)"],"facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"given":false,"id":"e2-too-few-entries","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"n":4,"names":["carts","short","matvec"],"part":null,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(carts, short)","u":"short"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":{"func":"inner","line":4,"message":"list index out of range","step":"given","text":"IndexError: list index out of range","title":"","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}}},"solution":"where = \"inner\"\nn = 3\n","start":"where = \"\"\nn = 0\nprint(matvec(carts, short))\n","task":["Run, then store the function where Python stops in `where`, the entries `u` needs in `n`."],"title":"Too few entries"}],"summary":{"points":["`matvec(X, u)`: the inner product of each row with `u`; carts 3 and 4 cost CHF 90 and 95, weigh 13 and 29 kg.","`u` needs one entry per column of `X`; with fewer, Python stops in `inner`."],"title":"The matrix-vector product, written"},"title":"The matrix-vector product"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 60, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-matvec","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":true},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":false},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":false},{"href":"03_exercises_5_layer.html","label":"Exercise 5","on":false}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -1799,6 +1909,11 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
      {kind: "matmat", X: "carts", U: "U", result: "matmat(carts, U)"}           X, U, two tubes per row, the result
      {kind: "fee", W: "W", x: "cart", wx: "matvec(W, cart)", b: "b", z: "z", s: "step_all(z)", v: "v", c: "c",
       y: "fee(cart)"}    the cart, a tube per row of W, W x, the limits, how far past them, the lamps, the fee
+     {kind: "fee", row: 0, W: "W", x: "cart", wx: "inner(W[0], cart)", b: "b", z: "...", s: "lamp"}   one row of W:
+                         its tube, the inner product, the limit, how far past it, one lamp (N1)
+     {kind: "chain", x: "cart", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(v, h) + c"}    the fee as a chain:
+                         the cart, the lamps of a layer (z in place of h: result panels, without the step), the fee
+     {kind: "rowmat", v: "v", W: "W", result: "matmat([v], W)"}   Falk's scheme of the row v times W, no tubes (N1)
    x and result of "inner" may be lists (one per cart); units (vector, inner: unit; matrix, matmat: units) default to
    the model's CHF and kg; facts: {expression: key of model FACTS} for the audit.
    values: {expression: {ok, v} or {ok: false, error}}, as lc_runtime.run returns them. A field whose value is missing
@@ -2033,6 +2148,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   FE.xx = FE.tx - 110 - GF.boxW(1);
   function bit(v) { return v === 0 || v === 1; }
   function fee(P) {
+    if (isNum(P.spec.row)) { feeRow(P); return; }
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
     var y0 = ex ? 200 : 250, cy = [y0 + 80, y0 + 250], fy = y0 + 400, yb = y0 + 44;
     var W = sp.W ? mat(got(vs, sp.W)) : null, x = sp.x ? vec(got(vs, sp.x)) : null;
@@ -2118,15 +2234,154 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     P.add("yname", D.mono(LC.esc(sp.name || sp.y), FE.rx + GF.boxW(1, GF.rw) + 20 + 120, fy, T.Code, V("Ink"), "middle", 700));
   }
 
+  /* ==== fee with row k (N1, 17 December 2026): part 4's step on one row of W, one lamp. The cart x as a column, as
+     in fee; the tube of row k (0 the prices, CHF; 1 the weights, kg) at its place in fee, wx (a number: the inner
+     product of the row with the cart) after it, the limit -b[k] on the tube, how far the lights pass it (z, a number)
+     under it when z is that length (a z of a run that left out the limit draws no span: its figure would not match
+     the tube), the lamp (s, 0 or 1). Its parts have keys of their own (r-...), so that the places of fee's parts
+     stay. */
+  function feeRow(P) {
+    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending, k = sp.row;
+    var y0 = ex ? 200 : 250, cy = k === 0 ? y0 + 80 : y0 + 250, yb = y0 + 44;
+    var W = sp.W ? mat(got(vs, sp.W)) : null, x = sp.x ? vec(got(vs, sp.x)) : null;
+    if (W) P.fact(sp.W, fmt(W));
+    if (x) {
+      var xc = [];
+      for (var r = 0; r < NI; r += 1) xc.push([r, 0, r < x.length ? x[r] : undefined]);
+      P.add("x", box(GF, FE.xx, yb, NI, 1) + panels(GF, FE.xx, yb, xc, { byRow: true }) +
+        D.mono(LC.esc(sp.x), FE.xx + GF.boxW(1) / 2, y0 + 16, T.Code, V("Ink"), "middle", 700));
+      P.fact(sp.x, fmt(x));
+    }
+    if (!W || !x || (k !== 0 && k !== 1) || W.length !== 2 || W[k].length !== x.length || !counts(x) ||
+        !W[k].every(function (c) { return c >= 0; })) return;
+    var full = FULL[UNITS[k]], tot = W[k].reduce(function (a, c, j) { return a + c * x[j]; }, 0);
+    while (tot > full) full += FULL[UNITS[k]];
+    var t = D.tube(FE.tx, cy, D.runs(x, W[k]), { full: full, len: TL, d: T.Fade + 300 });
+    P.add("t" + k, D.label(FE.tx - 16, cy, UNITS[k], T.Label, V("Grey"), "end") + t.svg);
+    if (sp.wx) {
+      var wx = got(vs, sp.wx), ok = isNum(wx), y = cy - GF.boxH(1) / 2;
+      P.add("r-wx", box(GF, FE.rx, y, 1, 1, GF.rw) + (pend ? panels(GF, FE.rx, y, [[0, 0, 0]], { dark: true, w: GF.rw }) :
+        panels(GF, FE.rx, y, [[0, 0, ok ? wx : undefined]], ok ? { res: true, w: GF.rw, d: t.done + 60 } : { w: GF.rw })));
+      if (!pend) P.fact(sp.wx, ok ? rnd(wx) : "not defined");
+    }
+    var b = sp.b ? vec(got(vs, sp.b)) : null, lim = null;
+    if (b && b.length === 2 && b[k] <= 0 && -b[k] <= full) {
+      lim = -b[k];
+      P.add("r-lim", D.limit(t, lim));
+      P.fact(sp.b, fmt(b));
+    }
+    var z = sp.z ? got(vs, sp.z) : undefined;
+    if (lim !== null && isNum(z) && !pend && Math.abs(z - (tot - lim)) < 1e-9) {
+      P.add("r-past", D.past(t, lim, { label: D.num(rnd(z)) }));
+      P.fact(sp.z, rnd(z));
+    }
+    if (!sp.s) return;
+    var s = got(vs, sp.s);
+    if (bit(s) && !pend) {
+      P.add("r-lamp", D.lamp(FE.lx, cy, FE.r, s, { on: s === 1, d: t.done + 200 }));
+      P.fact(sp.s, rnd(s));
+    } else P.add("r-lamp", D.circ(FE.lx, cy, FE.hr, V("Box")) + D.circ(FE.lx, cy, FE.r, V("Unlit")));
+  }
+
+  /* ==== chain (N1, 17 December 2026): the fee drawn as a chain, left to right (the kit's DL.Chain; the pictures of
+     01_products page 5). The cart x as a sign box of one column, the heads before its rows, its name above it; a
+     layer: a column of lamps (h, steps of 0 and 1), or without the step result panels in their place (z); the fee y
+     in a result panel, CHF above it, its name (name) under it; one line from every entry of the cart to every node of
+     the layer, the names of W and b over them; one line from every node to the fee, the names of v and c over them.
+     Before the values (o.pending, or lamps that are no steps): dark places. Panels 84 x 80, results 120 wide: a
+     result box holds a lamp's housing, and the lines aim at the nodes' centres, so that results drawn in the lamps'
+     place cover the lamps (the no-jump check); the lines to lamps and to results have keys of their own, and the
+     names over the lines stand where they stand over lamps (the places audit). */
+  var GC = new D.Geo({ w: 84, h: 80, rw: 120 }), CH = { cart: 1010, lamp: 1390 };
+  CH.fee = RIGHT - GC.boxW(1, GC.rw) / 2;
+  function names(vs, list) {
+    var es = list.filter(function (e) { return e && got(vs, e) !== undefined; });
+    return es.length ? es.join(", ") : "";
+  }
+  function chain(P) {
+    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
+    var y0 = ex ? 200 : 250, cy0 = y0 + 44 + GC.boxH(NI) / 2;
+    var x = sp.x ? vec(got(vs, sp.x)) : null;
+    if (!x) return;
+    var W = sp.W ? mat(got(vs, sp.W)) : null, res = !!sp.z, me = sp.z || sp.h, mv = me ? vec(got(vs, me)) : null;
+    if (mv && !res && !mv.every(bit)) mv = null;
+    var n = mv ? mv.length : (W ? W.length : 2);
+    var ch = new D.Chain(GC, [{ kind: "box", cx: CH.cart, n: NI }, { kind: res ? "res" : "lamp", cx: CH.lamp, n: n },
+      { kind: "res", cx: CH.fee, n: 1 }], { cy: cy0 });
+    var c0 = ch.cols[0], xv = [];
+    for (var r = 0; r < NI; r += 1) xv.push(r < x.length ? x[r] : null);
+    P.add("ch-x", ch.box(0, xv) + ch.heads(0, T.Head) +
+      D.mono(LC.esc(sp.x), c0.cx, c0.top - 28, T.Code, V("Ink"), "middle", 700));
+    P.fact(sp.x, fmt(x));
+    ["W", "b", "v", "c"].forEach(function (k) {
+      var v = sp[k] ? got(vs, sp[k]) : undefined;
+      if (v !== undefined) P.fact(sp[k], Array.isArray(v) ? fmt(v) : rnd(v));
+    });
+    if (!me) return;
+    var top = ch.between(0, 1).top, n1 = names(vs, [sp.W, sp.b]);
+    P.add(res ? "ch-l1z" : "ch-l1", ch.lines(0, 1));
+    if (n1) P.add("ch-n1", D.mono(LC.esc(n1), (c0.x1 + CH.lamp - FE.hr) / 2, top - 44, T.Code, V("Ink"), "middle", 700));
+    var live = mv && !pend;
+    P.add("ch-mid", res ? ch.res(1, live ? mv : null) : ch.lamps(1, live ? mv : null));
+    if (live) P.fact(me, fmt(mv));
+    if (!sp.y) return;
+    var y = got(vs, sp.y), yok = isNum(y) && !pend, c2 = ch.cols[2], n2 = names(vs, [sp.v, sp.c]);
+    P.add(res ? "ch-l2z" : "ch-l2", ch.lines(1, 2));
+    if (n2) P.add("ch-n2", D.mono(LC.esc(n2), (CH.lamp + FE.hr + c2.x0) / 2, top - 44, T.Code, V("Ink"), "middle", 700));
+    P.add("ch-y", ch.res(2, [yok ? y : null], { d: T.Fade + 400 }) +
+      D.label(c2.cx, c2.top - 30, M.currency, T.Label, V("Grey"), "middle"));
+    if (yok) P.fact(sp.y, rnd(y));
+    if (sp.name) P.add("ch-yname", D.mono(LC.esc(sp.name), c2.cx, c2.bottom + 34, T.Code, V("Ink"), "middle", 700));
+  }
+
+  /* ==== rowmat (N1, 17 December 2026): Falk's scheme of a row vector v times a matrix W whose columns are the items,
+     as 01_products scene 34: W at the top right with the heads over its columns and its name before it; v as a row
+     of white panels left of the result, its name before it; the result v W under W (a matrix of one row, or a
+     vector), its name under it; no tubes (an entry may be negative). Panels 112 x 68: a figure of four characters. */
+  var GR = new D.Geo({ w: 112, h: 68, rw: 112 });
+  function rowmat(P) {
+    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
+    var y0 = ex ? 200 : 250, yW = y0 + 80;
+    var W = sp.W ? mat(got(vs, sp.W)) : null, v = sp.v ? vec(got(vs, sp.v)) : null;
+    if (!W) return;
+    var nc = W[0].length, xW = RIGHT - GR.boxW(nc), yR = yW + GR.boxH(W.length) + 30, cyR = GR.cy(yR, 0), cells = [];
+    W.forEach(function (row, i) { row.forEach(function (c, j) { cells.push([i, j, c]); }); });
+    P.add("rm-W", box(GR, xW, yW, W.length, nc) + panels(GR, xW, yW, cells) +
+      D.pyName(LC.esc(sp.W), xW - 20, yW + GR.boxH(W.length) / 2));
+    P.add("rm-Wh", D.heads(W[0].slice(0, NI).map(function (c, j) { return GR.cx(xW, j); }), yW - 16 - T.Head, T.Head));
+    P.fact(sp.W, fmt(W));
+    if (v) {
+      var xv = xW - 40 - GR.boxW(v.length, GR.rw);
+      P.add("rm-v", box(GR, xv, yR, 1, v.length, GR.rw) + v.map(function (t, j) {
+        return D.panel("res", 0, GR.cx(xv, j, GR.rw), cyR, GR.rw, GR.h, D.num(rnd(t)), { halo: GR.halo, fs: GR.fs });
+      }).join("") + D.pyName(LC.esc(sp.v), xv - 20, cyR));
+      P.fact(sp.v, fmt(v));
+    }
+    if (!sp.result) return;
+    var R = got(vs, sp.result), row = mat(R) && R.length === 1 ? R[0] : vec(R), ok = !pend && row && row.length === nc;
+    P.add("rm-Rb", box(GR, xW, yR, 1, nc, GR.rw));
+    P.add("rm-R", W[0].map(function (c, j) {
+      var cx = GR.cx(xW, j, GR.rw);
+      if (pend) return D.panel("dark", 0, cx, cyR, GR.rw, GR.h);
+      if (!ok) return D.panel("ghost", 0, cx, cyR, GR.rw, GR.h);
+      return D.panel("res", 0, cx, cyR, GR.rw, GR.h, D.num(rnd(row[j])), { halo: GR.halo, fs: GR.fs, d: T.Fade + 300 + 120 * j });
+    }).join(""));
+    if (!pend) P.fact(sp.result, ok ? fmt(R) : "not defined");
+    P.add("rm-Rname", D.mono(LC.esc(sp.name || sp.result), xW + GR.boxW(nc, GR.rw) / 2, yR + GR.boxH(1) + 34, T.Code,
+      V("Ink"), "middle", 700));
+  }
+
   LC.picture = function (spec, values, o) {
     var P = new Pic(spec || {}, values, o);
     if (!spec || !spec.kind) return P;
     if (spec.kind === "vector" || spec.kind === "inner") shop(P);
     else if (spec.kind === "fee") fee(P);
+    else if (spec.kind === "chain") chain(P);
+    else if (spec.kind === "rowmat") rowmat(P);
     else falk(P);
     return P;
   };
-  LC.KINDS = ["vector", "inner", "matrix", "matvec", "matmat", "fee"];
+  LC.KINDS = ["vector", "inner", "matrix", "matvec", "matmat", "fee", "chain", "rowmat"];
 
   /* the parts in the svg: kept, changed or new (fading in and switching on), or gone */
   LC.paint = function (svg, parts, animate) {
@@ -2363,13 +2618,13 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     else paintBefore(i);
     note();
   }
-  /* before its run a step shows the previous step's picture; the first step of a session and a step that raises on
-     purpose (expect: a remark, whose run draws no tube and no result) open on an empty picture, so that no ink of
-     the step before vanishes at the run */
+  /* before its run a step shows the previous step's picture; the first step of a session, a step that raises on
+     purpose (expect: a remark, whose run draws no tube and no result) and a step whose picture is new (clear, N1)
+     open on an empty picture, so that no ink of the step before vanishes at the run */
   function paintBefore(i) {
     var st = S.ses.steps[i];
     if (EX) { paint(st.picture, st.init.values, { pending: true }); return; }
-    if (i === 0 || st.expect) { paint(null, {}); return; }
+    if (i === 0 || st.expect || st.clear) { paint(null, {}); return; }
     var pv = S.ses.steps[i - 1], pm = S.res[pv.id];
     paint(pv.picture, (pm ? pm.r : pv.rec).values);
   }
@@ -2938,7 +3193,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
           cell(LC.picture(st.picture, st.init.values, { mode: o.mode, pending: true }));
           cell(LC.picture(st.picture, st.runs.solution.values, o));
         } else {
-          var pv = st.expect ? null : ses.steps[i - 1];
+          var pv = st.expect || st.clear ? null : ses.steps[i - 1];
           cell(pv ? LC.picture(pv.picture, pv.rec.values, o) : LC.picture(null, {}, o));
           cell(LC.picture(st.picture, st.rec.values, o));
         }

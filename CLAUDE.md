@@ -47,9 +47,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html` | `w1-cx-private`, `01_products/` | `f51250d` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `f51250d` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html` | `w1-cx-private`, `03_exercises/` | `f51250d` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html` | `w1-cx-private`, `01_products/` | `68eac52` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `68eac52` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html` | `w1-cx-private`, `03_exercises/` | `68eac52` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `dc90f80` |
 
 - The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
@@ -96,3 +96,5 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
   with the step), session 4, exercise 4; on the agenda after Live coding 3 and Exercise 3.
 - 2026-12-17: the minimal pass of parts 1 to 3 copied, w1-cx-private `f51250d`: one or two sentences on screen
   at a time, a remark a scene of its own; 28 scenes in all.
+- 2026-12-17: part 5 of the module, the layer, copied, w1-cx-private `68eac52`: page 5 (the fee as a chain),
+  session 5, exercise 5; chips "Layer", "Live coding 5", "Exercise 5".

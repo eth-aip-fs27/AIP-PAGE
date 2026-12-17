@@ -41,14 +41,15 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 
 Copies, byte for byte, of built pages, under `public/viz/we1/`. `bash scripts/copy-materials.sh` recopies all of
 them from the clones of `eth-aip-fs27/w1-cx-private` and `eth-aip-fs27/w1-lecture-material`, which sit beside this
-folder, compares each copy with `cmp` and prints each repository's commit. It copies the working tree of each clone:
-commit there first. Recopy after every rebuild of a page.
+folder, compares each copy with `cmp` and prints each repository's commit. It copies what is committed at each
+clone's HEAD (`git archive`), so uncommitted work in a clone stays off the site, and it names a clone whose copied
+folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html` | `w1-cx-private`, `01_products/` | `ab76c6b` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `ab76c6b` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html` | `w1-cx-private`, `03_exercises/` | `ab76c6b` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html` | `w1-cx-private`, `01_products/` | `7d53767` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `7d53767` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html` | `w1-cx-private`, `03_exercises/` | `7d53767` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts) | `w1-lecture-material`, `babylonian-square-root/` | `61ad86f` |
 
 - The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
@@ -81,3 +82,9 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - Removed: the office hours page, its data, client and styles, the Apps Script, `docs/`, the hero's buttons, every
   AINIT material; `public/favicon.svg` redrawn with the letters AIP.
 - Text in ASCII punctuation: commas in place of the middle dots, hyphens in the date ranges.
+
+## History
+
+- 2026-12-17: the site built and published (AIP-PAGE `039cf94`), the module at w1-cx-private `ab76c6b`.
+- 2026-12-17: round 2 of the module copied, w1-cx-private `7d53767`: Full screen on the visualization, the
+  prompt in the live coding, the numeral whole, Out shows only what the code prints, matrices one row per line.

@@ -22,20 +22,20 @@
   --dlGhost: #717B86;                        /* what is not there yet: the dashed outline of a missing partner or an undefined result; code still to type (the prompt) */
   --dlInk: #15191E;                          /* words, figures on lit panels, edges of the heads */
   --dlGrey: #4A545E;                         /* secondary words, row numbers, units */
-  --dlWhite: #FFFFFF;                        /* a result panel, a passed check, a lit lamp */
+  --dlWhite: #FFFFFF;                        /* a result panel, a passed check, a lit lamp; the cut line and highlights of a drawing */
   --dlRHalo: #A9ACAF;                        /* the halo of a white result panel and of a lit lamp */
   --dlEditor: #E3E8EC;                       /* the code editor and the hint strip (live coding) */
   --dlLine: #D5DCE2;                         /* the current line of the editor */
   /* ==== the item colours: lit colour, words on the paper, halo (the lit colour mixed half with the box) */
-  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle) */
-  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper */
+  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle, or the drawing aqua) */
+  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper; the dark parts of the drawing aqua */
   --dlSkyHalo: #3B5D8A;                      /* the halo of a panel lit in item colour 1 */
-  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square) */
-  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper */
+  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square, or the drawing kaffee) */
+  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper; the dark parts of the drawing kaffee */
   --dlAmberHalo: #85662C;                    /* the halo of a panel lit in item colour 2 */
-  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle) */
-  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper */
-  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3 */
+  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle, or the drawing game) */
+  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper; the dark parts of the drawing game */
+  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3; a shade of the drawing game */
   --dlMint: #34DBB9;                         /* item colour 4, the reserve for a fourth item (D, a diamond) */
   --dlMintWord: #0B6E5C;                     /* words and figures of item colour 4 on the paper */
   --dlMintHalo: #277D70;                     /* the halo of a panel lit in item colour 4 */
@@ -60,7 +60,7 @@
   --dlMargin: 96px;                          /* left and right margins */
   --dlCol: 122px;                            /* a column of the grid: twelve from x 96 */
   --dlGutter: 24px;                          /* between two columns */
-  --dlHead: 60px;                            /* the head of an item column; its initial 30 px, the triangle's 27.6 px (6.5 pt on a slide) */
+  --dlHead: 60px;                            /* the head of an item column; its initial 30 px, the triangle's 27.6 px (6.5 pt on a slide), a drawing's 30 px beside it */
   --dlHeadEdge: 2.5px;                       /* the ink edge of a head of 60 px; it grows with the square root of the size */
   --dlPanelW: 116px;                         /* the width of a panel */
   --dlPanelH: 92px;                          /* the height of a panel */
@@ -383,7 +383,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 <script id="model">
 /* model.js: the data of model/catalog.json and the numbers of model/model.py (FACTS), for the pages of weekend 1's
    linear algebra module. Written by model/build.py: change catalog.json or model.py, then run python3 model/build.py.
-   window.AIP_MODEL: currency, weight_unit, items (initial, name, what, one, many, price, weight, colour, shape),
+   window.AIP_MODEL: currency, weight_unit, items (initial, name, what, one, many, price, weight, colour, drawing),
    carts (the rows of X), u, U, u_short, U_short, facts (key: the number as the pages write it). */
 window.AIP_MODEL = {
   "U": [[5, 9], [15, 1], [40, 1]],
@@ -429,9 +429,9 @@ window.AIP_MODEL = {
     "x_23": "0"
   },
   "items": [
-    {"colour": "Sky", "initial": "A", "many": "6-packs of water", "name": "Aqua", "one": "6-pack of water", "price": 5, "shape": "circle", "weight": 9, "what": "a 6-pack of mineral water"},
-    {"colour": "Amber", "initial": "K", "many": "bags of coffee", "name": "Kaffee", "one": "bag of coffee", "price": 15, "shape": "square", "weight": 1, "what": "a 1 kg bag of coffee"},
-    {"colour": "Rose", "initial": "G", "many": "board games", "name": "Game", "one": "board game", "price": 40, "shape": "triangle", "weight": 1, "what": "a board game"}
+    {"colour": "Sky", "drawing": "aqua", "initial": "A", "many": "6-packs of water", "name": "Aqua", "one": "6-pack of water", "price": 5, "weight": 9, "what": "a 6-pack of mineral water"},
+    {"colour": "Amber", "drawing": "kaffee", "initial": "K", "many": "bags of coffee", "name": "Kaffee", "one": "bag of coffee", "price": 15, "weight": 1, "what": "a 1 kg bag of coffee"},
+    {"colour": "Rose", "drawing": "game", "initial": "G", "many": "board games", "name": "Game", "one": "board game", "price": 40, "weight": 1, "what": "a board game"}
   ],
   "u": [5, 15, 40],
   "u_short": [5, 15],
@@ -443,13 +443,16 @@ window.AIP_MODEL = {
    shell and the specimen. Load ../tokens/aip-tokens.css and aip-page.css before it: it reads every colour, size and
    timing from the tokens (--dl<Name>) once, at load, and holds none of its own. Global: window.DL.
 
-   Grammar. An item is a head on the paper: its shape in its colour with an ink edge, and its initial. A vector is a
+   Grammar. An item is a head on the paper: its mark and its initial in ink. The mark is a shape in the item's colour
+   with an ink edge, the initial inside it, or a drawing of items/ (a sticker: its fills, a white cut line and an ink
+   edge), the initial a label of its own on its left. A vector is a
    sign box holding a row of panels; a matrix is one sign box holding its rows. An entry is a panel lit in its item's
    colour, with a flat halo and an ink figure; a zero is a panel left unlit; a missing partner is a dashed outline
    where the panel would be. A product is lights in a tube, one light per unit bought (a full tube is CHF 100, or
    40 kg); a sum is the lights end to end; a result is a white panel in a sign box.
-   Items are parameters: DL.items([{ colour, shape, init }, ...]) sets each item's colour (Sky, Amber, Rose, Mint),
-   shape (circle, square, triangle, diamond) and initial; the components take an item by its index.
+   Items are parameters: DL.items([{ colour, shape, init }, ...]) or DL.items([{ colour, drawing, init }, ...]) sets
+   each item's colour (Sky, Amber, Rose, Mint), shape (circle, square, triangle, diamond) or drawing (a name of
+   DRAWINGS: aqua, kaffee, game) and initial; the components take an item by its index.
    Drawing functions return SVG markup in stage coordinates (1920 x 1080 px); a Stage places it, click by click. */
 (function (global) {
   "use strict";
@@ -480,7 +483,107 @@ window.AIP_MODEL = {
   /* a colour in SVG markup refers to its token, so that aip-tokens.css stays the only place of a colour */
   function V(n) { return "var(--dl" + n + ")"; }
 
-  /* ==== the items: colour, shape, initial. The labels are the module's choice; these are the defaults. */
+  /* ==== the drawings of items/ (items/build_items.py writes this part from items/*.svg, tokens/tokens.json and fonts/):
+     per drawing its item colour, the extent of its sticker [x0, y0, x1, y1] in units of its square of 100
+     and its markup, each colour a token; CAPS: the ink of the capitals and figures of Inter Bold (700) and
+     Black (900), [left, right] in em */
+  var DRAWINGS = {
+    aqua: { colour: "Sky", box: [1.15, 0.9, 98.85, 99.1], body: [
+      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M16.9,7 L26.1,7 C27.87,7 29.3,8.43 29.3,10.2 L29.3,15.3 C29.3,17.07 27.87,18.5 26.1,18.5 L16.9,18.5 C15.13,18.5 13.7,17.07 13.7,15.3 L13.7,10.2 C13.7,8.43 15.13,7 16.9,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M45.4,7 L54.6,7 C56.37,7 57.8,8.43 57.8,10.2 L57.8,15.3 C57.8,17.07 56.37,18.5 54.6,18.5 L45.4,18.5 C43.63,18.5 42.2,17.07 42.2,15.3 L42.2,10.2 C42.2,8.43 43.63,7 45.4,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M73.9,7 L83.1,7 C84.87,7 86.3,8.43 86.3,10.2 L86.3,15.3 C86.3,17.07 84.87,18.5 83.1,18.5 L73.9,18.5 C72.13,18.5 70.7,17.07 70.7,15.3 L70.7,10.2 C70.7,8.43 72.13,7 73.9,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M16.9,7 L26.1,7 C27.87,7 29.3,8.43 29.3,10.2 L29.3,15.3 C29.3,17.07 27.87,18.5 26.1,18.5 L16.9,18.5 C15.13,18.5 13.7,17.07 13.7,15.3 L13.7,10.2 C13.7,8.43 15.13,7 16.9,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M45.4,7 L54.6,7 C56.37,7 57.8,8.43 57.8,10.2 L57.8,15.3 C57.8,17.07 56.37,18.5 54.6,18.5 L45.4,18.5 C43.63,18.5 42.2,17.07 42.2,15.3 L42.2,10.2 C42.2,8.43 43.63,7 45.4,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M73.9,7 L83.1,7 C84.87,7 86.3,8.43 86.3,10.2 L86.3,15.3 C86.3,17.07 84.87,18.5 83.1,18.5 L73.9,18.5 C72.13,18.5 70.7,17.07 70.7,15.3 L70.7,10.2 C70.7,8.43 72.13,7 73.9,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlSky)"/>',
+      '<rect x="13.7" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
+      '<rect x="42.2" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
+      '<rect x="70.7" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
+      '<path d="M35.75,40 L35.75,90" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M64.25,40 L64.25,90" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<rect x="7.25" y="62" width="85.5" height="15" style="fill:var(--dlSkyWord)"/>',
+      '<rect x="11.9" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>',
+      '<rect x="40.4" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>',
+      '<rect x="68.9" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>'
+    ].join("") },
+    game: { colour: "Rose", box: [0.9, 1.1, 99.1, 99.1], body: [
+      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlRose)"/>',
+      '<path d="M17.75,71.38 L28.5,66.5 L39.25,71.38 L28.5,76.25 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M39.25,81.12 L50,76.25 L60.75,81.12 L50,86 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M17.75,61.62 L28.5,56.75 L39.25,61.62 L28.5,66.5 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M39.25,71.38 L50,66.5 L60.75,71.38 L50,76.25 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M39.25,61.62 L50,56.75 L60.75,61.62 L50,66.5 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M60.75,71.38 L71.5,66.5 L82.25,71.38 L71.5,76.25 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M39.25,51.88 L50,47 L60.75,51.88 L50,56.75 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M60.75,61.62 L71.5,56.75 L82.25,61.62 L71.5,66.5 Z" style="fill:var(--dlRoseWord)"/>',
+      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlRoseHalo)"/>',
+      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlRoseHalo)"/>',
+      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlRose)"/>',
+      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlRose)"/>',
+      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlRose)"/>',
+      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlRose)"/>',
+      '<path d="M53,39 L57.6,39 C57.6,51 64,58 68,68 L69.18,65.75 L70.27,66.9 L70.87,68.11 L70.98,69.34 L70.6,70.56 L69.72,71.75 L68.39,72.87 L66.61,73.89 L64.45,74.81 L61.94,75.58 L59.15,76.2 L56.15,76.65 L53,76.92 L53,39 Z" style="fill:var(--dlRoseWord)"/>',
+      '<circle cx="44.4" cy="16.4" r="3.8" style="fill:var(--dlWhite)"/>'
+    ].join("") },
+    kaffee: { colour: "Amber", box: [11.9, 3.4, 88.1, 99.1], body: [
+      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlAmber)"/>',
+      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlAmberWord)"/>',
+      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlInk)"/>',
+      '<ellipse cx="50" cy="61" rx="10.5" ry="15.5" transform="rotate(28 50 61)" style="fill:var(--dlAmberWord)"/>',
+      '<path d="M44.37,71.6 C50.59,65.85 49.41,56.15 55.63,50.4" style="fill:none;stroke:var(--dlAmber);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") }
+  };
+  var CAPS = {
+    700: {
+      A: [0.0239, 0.7227], B: [0.0659, 0.623], C: [0.0459, 0.6973], D: [0.0659, 0.6763], E: [0.0659, 0.5537],
+      F: [0.0659, 0.5444], G: [0.0459, 0.7021], H: [0.0659, 0.6812], I: [0.0659, 0.2148], J: [0.0332, 0.5186],
+      K: [0.0659, 0.6943], L: [0.0659, 0.5288], M: [0.0659, 0.8662], N: [0.0659, 0.6963], O: [0.0459, 0.7246],
+      P: [0.0659, 0.6099], Q: [0.0459, 0.7246], R: [0.0659, 0.6357], S: [0.0415, 0.6133], T: [0.0366, 0.6309],
+      U: [0.0659, 0.6665], V: [0.0239, 0.7227], W: [0.0239, 1.0137], X: [0.0249, 0.7134], Y: [0.0239, 0.707],
+      Z: [0.0547, 0.6094], 0: [0.0459, 0.6284], 1: [0.0454, 0.3657], 2: [0.0537, 0.5752], 3: [0.0483, 0.5996],
+      4: [0.0493, 0.6313], 5: [0.063, 0.5933], 6: [0.0459, 0.604], 7: [0.0366, 0.5449], 8: [0.0459, 0.6055],
+      9: [0.0459, 0.604]
+    },
+    900: {
+      A: [0.0225, 0.7725], B: [0.0469, 0.6445], C: [0.0342, 0.7158], D: [0.0469, 0.6885], E: [0.0469, 0.5713],
+      F: [0.0469, 0.5586], G: [0.0342, 0.7178], H: [0.0469, 0.7031], I: [0.0469, 0.2441], J: [0.0195, 0.5488],
+      K: [0.0469, 0.7368], L: [0.0469, 0.5381], M: [0.0469, 0.9092], N: [0.0469, 0.7227], O: [0.0342, 0.7412],
+      P: [0.0469, 0.6309], Q: [0.0342, 0.7529], R: [0.0469, 0.6553], S: [0.0283, 0.6377], T: [0.0273, 0.6592],
+      U: [0.0469, 0.6748], V: [0.0225, 0.7725], W: [0.0225, 1.0596], X: [0.0225, 0.7637], Y: [0.0225, 0.7529],
+      Z: [0.0498, 0.6445], 0: [0.0342, 0.6768], 1: [0.0439, 0.4053], 2: [0.0342, 0.6064], 3: [0.0371, 0.6348],
+      4: [0.041, 0.668], 5: [0.0508, 0.6318], 6: [0.0342, 0.6406], 7: [0.0273, 0.5674], 8: [0.0342, 0.6445],
+      9: [0.0342, 0.6406]
+    }
+  };
+  /* ==== end of the drawings */
+
+  /* ==== the items: colour, shape or drawing, initial. The labels are the module's choice; these are the defaults. */
   var ITEMS = [
     { colour: "Sky", shape: "circle", init: "A" },
     { colour: "Amber", shape: "square", init: "K" },
@@ -492,8 +595,16 @@ window.AIP_MODEL = {
     if (list) {
       ITEMS = list.map(function (it) {
         if (COLOURS.indexOf(it.colour) < 0) throw new Error("DL.items: colour " + it.colour + " is no item colour");
-        if (SHAPES.indexOf(it.shape) < 0) throw new Error("DL.items: shape " + it.shape + " is no shape");
-        return { colour: it.colour, shape: it.shape, init: String(it.init) };
+        if (it.drawing == null) {
+          if (SHAPES.indexOf(it.shape) < 0) throw new Error("DL.items: shape " + it.shape + " is no shape");
+          return { colour: it.colour, shape: it.shape, init: String(it.init) };
+        }
+        var d = DRAWINGS[it.drawing], init = String(it.init);
+        if (it.shape != null) throw new Error("DL.items: an item has a shape or a drawing");
+        if (!d) throw new Error("DL.items: drawing " + it.drawing + " is no drawing of items/");
+        if (d.colour !== it.colour) throw new Error("DL.items: the drawing " + it.drawing + " is " + d.colour + ", its item " + it.colour);
+        if (!CAPS[700][init]) throw new Error("DL.items: the initial of a drawing is one capital or figure (A to Z, 0 to 9): " + init);
+        return { colour: it.colour, drawing: it.drawing, init: init };
       });
     }
     return ITEMS;
@@ -578,31 +689,71 @@ window.AIP_MODEL = {
     if (kind === "square") return rect(cx - s / 2 + d, y + d, s - 2 * d, s - 2 * d, fill, o);
     return poly(kind === "triangle" ? triPts(cx, y, s, d) : diaPts(cx, y, s, d), fill, o);
   }
-  /* the width of the head of item i at size s, and its shape */
-  function shapeW(i, s) { return shapeWOf(ITEMS[i].shape, s); }
-  function shapeSVG(i, cx, y, s, fill, stroke, sw) { return shapeOf(ITEMS[i].shape, cx, y, s, fill, stroke, sw); }
   /* the edge of a head: --dlHeadEdge at --dlHead, growing with the square root of the size */
   function headEdge(s) { return Math.max(1.5, T.HeadEdge * Math.sqrt(s / T.Head)); }
-  /* the head of item i: its shape in its colour, an ink edge, its initial in ink; centred on cx, top y, size s */
+  /* ==== heads. A head of size s: a shape, its box shapeWOf(kind, s) wide and s high, its initial inside; or a
+     drawing on a square of s px, its sticker DRAWINGS[name].box (units of s / 100), its initial on its left: Inter Bold
+     (Black above 80 px) at s / 2, its ink 0.12 s from the sticker, its capitals centred on the sticker's middle;
+     initial and sticker centred together on the head's cx. */
+  function drawingOf(i) { return ITEMS[i].drawing ? DRAWINGS[ITEMS[i].drawing] : null; }
+  function scale(s) { return (Math.round(s * 100) / 10000).toString(); }
+  /* a drawing on a square of s px, its left x0, top y */
+  function drawingAt(d, x0, y, s) {
+    return '<g transform="translate(' + f2(x0) + "," + f2(y) + ") scale(" + scale(s) + ')">' + d.body + "</g>";
+  }
+  /* the initial beside a drawing of s px: weight, size, its ink (left of the origin, width), the gap to the sticker */
+  function initialOf(i, s) {
+    var w = s > 80 ? 900 : 700, f = s / 2, e = CAPS[w][ITEMS[i].init];
+    return { weight: w, size: f, left: e[0] * f, width: (e[1] - e[0]) * f, gap: Math.round(0.12 * s) };
+  }
+  /* the width of the mark of item i at size s: its shape, or its sticker */
+  function markW(i, s) { var d = drawingOf(i); return d ? (d.box[2] - d.box[0]) * s / 100 : shapeWOf(ITEMS[i].shape, s); }
+  /* the room the initial of item i takes left of its mark at size s: its ink and the gap; 0 for a shape */
+  function initialW(i, s) { if (!drawingOf(i)) return 0; var L = initialOf(i, s); return L.width + L.gap; }
+  /* the width of the head of item i at size s: its shape; or its initial, the gap and its sticker */
+  function headW(i, s) { return drawingOf(i) ? Math.round(initialW(i, s) + markW(i, s)) : shapeWOf(ITEMS[i].shape, s); }
+  function shapeSVG(i, cx, y, s, fill, stroke, sw) { return shapeOf(ITEMS[i].shape, cx, y, s, fill, stroke, sw); }
+  /* the mark of item i without its initial, centred on cx, top y, size s: its shape with the ink edge, or its drawing */
+  function mark(i, cx, y, s) {
+    var d = drawingOf(i);
+    if (!d) return shapeOf(ITEMS[i].shape, cx, y, s, itemFill(i), V("Ink"), headEdge(s));
+    return drawingAt(d, cx - (d.box[0] + d.box[2]) / 2 * s / 100, y, s);
+  }
+  /* the initial of item i as a label of its own, for a drawing of s px whose sticker's left edge is x: its ink ends
+     0.12 s left of x, its capitals centred on cy */
+  function initial(i, x, cy, s) {
+    var L = initialOf(i, s);
+    return text(x - L.gap - L.width - L.left, cy + 0.362 * L.size, ITEMS[i].init, L.size, V("Ink"),
+      { weight: L.weight, ls: "0", anchor: "start" });
+  }
+  /* the head of item i centred on cx, top y, size s */
   function head(i, cx, y, s) {
-    var k = ITEMS[i].shape, out = shapeOf(k, cx, y, s, itemFill(i), V("Ink"), headEdge(s));
-    var fs = s * (k === "triangle" ? 0.46 : (k === "diamond" ? 0.44 : 0.5));
-    var base = k === "triangle" ? y + s * 0.86 : y + s / 2 + 0.362 * fs;
+    var d = drawingOf(i);
+    if (d) {
+      var b = d.box, k = s / 100, x = cx - (initialW(i, s) + markW(i, s)) / 2 + initialW(i, s);
+      return drawingAt(d, x - b[0] * k, y, s) + initial(i, x, y + (b[1] + b[3]) / 2 * k, s);
+    }
+    var kd = ITEMS[i].shape, out = shapeOf(kd, cx, y, s, itemFill(i), V("Ink"), headEdge(s));
+    var fs = s * (kd === "triangle" ? 0.46 : (kd === "diamond" ? 0.44 : 0.5));
+    var base = kd === "triangle" ? y + s * 0.86 : y + s / 2 + 0.362 * fs;
     return out + text(cx, base, ITEMS[i].init, fs, V("Ink"), { weight: s > 80 ? 900 : 700, ls: "0" });
   }
   /* the heads of items 0, 1, 2, ... (or of o.items) centred on the columns cx, top y, size s */
   function heads(cx, y, s, its) {
     return cx.map(function (c, j) { return head(its ? its[j] : j, c, y, s); }).join("");
   }
-  /* the emblem of the running head: a sky circle, an amber square, a rose triangle, s high */
+  /* the emblem of the running head: the marks of items 0, 1, 2 as the module draws them (shapes: the kit's sky
+     circle, amber square and rose triangle), without initials, s high, 0.32 s apart */
   function emblem(s) {
     var g = Math.round(s * 0.32), x = 0, out = "";
-    [["circle", "Sky"], ["square", "Amber"], ["triangle", "Rose"]].forEach(function (e) {
-      var w = shapeWOf(e[0], s);
-      out += shapeOf(e[0], x + w / 2, 0, s, V(e[1]), V("Ink"), Math.max(1.5, s * 0.06));
+    [0, 1, 2].forEach(function (i) {
+      var d = drawingOf(i), w = markW(i, s);
+      out += d ? drawingAt(d, x - d.box[0] * s / 100, 0, s) :
+        shapeOf(ITEMS[i].shape, x + w / 2, 0, s, itemFill(i), V("Ink"), Math.max(1.5, s * 0.06));
       x += w + g;
     });
-    return '<svg width="' + (x - g) + '" height="' + s + '" viewBox="0 0 ' + (x - g) + " " + s + '">' + out + "</svg>";
+    var W = Math.round(x - g);
+    return '<svg width="' + W + '" height="' + s + '" viewBox="0 0 ' + W + " " + s + '">' + out + "</svg>";
   }
 
   /* ==== panels. A geometry: panel w x h, halo, gap between halos, pad of the box, figure size, result width */
@@ -939,8 +1090,8 @@ window.AIP_MODEL = {
   global.DL = { C: C, T: T, RAW: RAW, NAMES: NAMES, V: V, items: items, itemFill: itemFill, itemHalo: itemHalo,
     itemWord: itemWord, itemWordHex: itemWordHex, inner: inner, matvec: matvec, matmat: matmat, f2: f2, rect: rect,
     circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
-    shapeW: shapeW, shapeSVG: shapeSVG,
-    shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
+    DRAWINGS: DRAWINGS, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
+    shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
     values: values, lamp: lamp, check: check, svgBox: svgBox, txt: txt, tex: tex, m: m, tc: tc, Stage: Stage,
     sym: sym, symC: symC, words: words, chrome: chrome, statements: statements, square: square, colX: colX,
@@ -1587,7 +1738,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   "use strict";
   var LC = global.LC = global.LC || {}, D = global.DL, T = D.T, V = D.V, M = global.AIP_MODEL;
   var RIGHT = D.GRID.right, IT = M.items, NI = IT.length;
-  D.items(IT.map(function (it) { return { colour: it.colour, shape: it.shape, init: it.initial }; }));
+  D.items(IT.map(function (it) { return { colour: it.colour, drawing: it.drawing, init: it.initial }; }));
   LC.itemColour = function (j) { return j < NI ? IT[j].colour : null; };
   var FULL = {}, UNITS = [M.currency, M.weight_unit];
   FULL[M.currency] = 100;
@@ -1603,7 +1754,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   F.tx = F.xR - 20 - (TL + 2 * T.TubeEnd);
   F.nx = F.tx - 14;
   F.xX = F.nx - 36 - GF.boxW(NI);
-  F.hx = F.xR - 20 - T.Head / 2;
+  /* the heads before the rows of u or U: the kit's Head (60 px), centred on one axis 20 px from the box by the widest */
+  F.hw = Math.max.apply(null, IT.map(function (it, j) { return D.headW(j, T.Head); }));
+  F.hx = F.xR - 20 - F.hw / 2;
 
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function vec(v) { return Array.isArray(v) && v.length > 0 && v.length <= 6 && v.every(isNum) ? v : null; }
@@ -1743,7 +1896,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       P.add("U", box(GF, F.xR, yU, nr, k) + panels(GF, F.xR, yU, ucells, { byRow: true }) +
         cyU.slice(0, NI).map(function (cy, i) { return D.head(i, F.hx, cy - T.Head / 2, T.Head); }).join("") +
         units.map(function (un, j) { return D.label(GF.cx(F.xR, j), yU - 30, un, T.Label, V("Grey"), "middle"); }).join("") +
-        D.pyName(LC.esc(Ue), F.hx - T.Head / 2 - 20, yU + GF.boxH(nr) / 2));
+        D.pyName(LC.esc(Ue), F.hx - F.hw / 2 - 20, yU + GF.boxH(nr) / 2));
       P.fact(Ue, fmt(sp.U ? U : Uv));
     }
     if (sp.kind !== "matvec" && sp.kind !== "matmat") return;

@@ -1,0 +1,83 @@
+# CLAUDE.md: AIP-PAGE, the AIP FS27 course website
+
+`https://github.com/eth-aip-fs27/AIP-PAGE` (public, `main`), live at https://eth-aip-fs27.github.io/AIP-PAGE/
+
+The participant facing site of AIP FS27, AI Project, ETH Zurich, spring semester 2027. Built on 2026-12-17 from
+AINIT-PAGE (`eth-ainit-hs26/AINIT-PAGE`, commit `cab770b`): its code and look, AIP's content. Vite 5, React 18,
+`react-router-dom` 6 and TypeScript 5; `base: './'` in `vite.config.ts` and hash routing are load bearing (the site
+lives under the `/AIP-PAGE/` subpath). A push to `main` runs `.github/workflows/deploy.yml`: `npm ci`, then
+`npm run build` (`scripts/sync-materials.mjs`, `tsc -b`, `vite build`), then GitHub Pages.
+
+This repository is public, so this file is world-readable: no spreadsheet address or id, no e-mail address, no
+absolute path of a machine, and nothing from the source repositories besides the names of the copied files and
+their commits.
+
+## Content
+
+All content is one typed array, `src/data/weekends.ts` (types in `src/types.ts`). The calendar and the `.ics`
+export are derived from it (`src/data/calendar.ts`, `src/lib/ics.ts`).
+
+Source: the AIP FS27 master spreadsheet, sheet Course Syllabus, read on 2026-12-17; the topics worded as in the
+info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
+
+| # | Friday, Saturday | Lecturer | Topic | Agenda |
+|---|---|---|---|---|
+| 1 | 22, 23 January 2027 | Carlos | Statistical learning theory | on the site |
+| 2 | 5, 6 February 2027 | Ami | Agentic AI | not out yet |
+| 3 | 19, 20 February 2027 | Carlos | Retrieval-augmented generation | not out yet |
+| 4 | 5, 6 March 2027 | Ami | Post-training | not out yet |
+| 5 | 19, 20 March 2027 | Carlos, Ami | Large-scale AI | not out yet |
+| 6 | 16, 17 April 2027 | Carlos, Ami | Team presentations | not out yet |
+
+- The lecturers of a weekend are its `theme` ("Lecturer: Carlos"); who gives a row is its `who`.
+- Weekend 1: each row ends where the next begins; Friday ends at 17:00, Saturday at 13:00 (the weekend template).
+  The spreadsheet's rows that start with "CX" are `type: 'exercise'`, their titles without "CX" (the page adds it).
+  "PyTorch" spelled so in both rows.
+- Weekends 2 to 6: date, lecturer and topic; the summary "The agenda is not out yet." and one `tba` row per day,
+  shown as "To be announced". Their plans in the spreadsheet are drafts and stay off the site.
+- Left out until there is data: office hours, rooms, polls, projects, Moodle, decks.
+
+## Materials
+
+Copies, byte for byte, of built pages, under `public/viz/we1/`. `bash scripts/copy-materials.sh` recopies all of
+them from the clones of `eth-aip-fs27/w1-cx-private` and `eth-aip-fs27/w1-lecture-material`, which sit beside this
+folder, compares each copy with `cmp` and prints each repository's commit. It copies the working tree of each clone:
+commit there first. Recopy after every rebuild of a page.
+
+| Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
+|---|---|---|
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html` | `w1-cx-private`, `01_products/` | `ab76c6b` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `ab76c6b` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html` | `w1-cx-private`, `03_exercises/` | `ab76c6b` |
+| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts) | `w1-lecture-material`, `babylonian-square-root/` | `61ad86f` |
+
+- The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
+  `../02_live_coding/` and `../03_exercises/`. The live coding page opens a session at `#session-1` to `#session-3`.
+- The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
+  page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
+  `?replay=solution` on an exercise page shows the build's run of the step's solution.
+- Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
+
+## The materials on weekend 1's agenda: a default
+
+The block of each material is still Carlos's decision. Until he decides:
+
+| Row | Chips, left to right |
+|---|---|
+| Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3: part 1, session 1, part 2, session 2, part 3, session 3, the order of the room |
+| Friday 09:00, CX Intro and recap | Exercise 1, Exercise 2, Exercise 3 |
+| Friday 10:00, SGD and universal approximation | Babylonian square root |
+
+Each of them is also in the weekend's Materials list: Visualizations, Live coding, Coding exercises.
+
+## Changes to AINIT-PAGE's code
+
+- `Session.who`, shown after a row's type tag (`.srow__who`).
+- The `.ics`: the weekends as all-day events, and the rows of every agenda that is out as timed events in
+  Europe/Zurich (a VTIMEZONE; lines folded at 75 octets). Breaks included, `tba` rows left out.
+- `calendarMonths` derived from the weekends; the day heads' dates from `startISO`; `viz(n, name, page)` takes a page
+  of a folder, `index.html` by default, as on BMAI-PAGE.
+- No hover preview for a weekend without a lecture or project row.
+- Removed: the office hours page, its data, client and styles, the Apps Script, `docs/`, the hero's buttons, every
+  AINIT material; `public/favicon.svg` redrawn with the letters AIP.
+- Text in ASCII punctuation: commas in place of the middle dots, hyphens in the date ranges.

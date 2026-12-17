@@ -77,11 +77,13 @@ const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
 const PART_1 = linearAlgebra('01_products/01_products_1_inner.html');
 const PART_2 = linearAlgebra('01_products/01_products_2_matvec.html');
 const PART_3 = linearAlgebra('01_products/01_products_3_matmat.html');
-/** The live coding page; `#session-1` to `#session-3` open a session. */
+const PART_4 = linearAlgebra('01_products/01_products_4_step.html');
+/** The live coding page; `#session-1` to `#session-4` open a session. */
 const LIVE_CODING = linearAlgebra('02_live_coding/02_live_coding_products.html');
 const EXERCISE_1 = linearAlgebra('03_exercises/03_exercises_1_inner.html');
 const EXERCISE_2 = linearAlgebra('03_exercises/03_exercises_2_matvec.html');
 const EXERCISE_3 = linearAlgebra('03_exercises/03_exercises_3_matmat.html');
+const EXERCISE_4 = linearAlgebra('03_exercises/03_exercises_4_fee.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
@@ -103,7 +105,7 @@ export const weekends: Weekend[] = [
         title: "Intro and Vapnik's statistical learning theory",
         type: 'lecture',
         who: 'Carlos',
-        // The visualization, parts 1 to 3, and the live coding, sessions 1 to 3, in the order of the room.
+        // The visualization, parts 1 to 4, and the live coding, sessions 1 to 4, in the order of the room.
         links: [
           { label: 'Inner product', url: PART_1 },
           { label: 'Live coding 1', url: `${LIVE_CODING}#session-1` },
@@ -111,6 +113,8 @@ export const weekends: Weekend[] = [
           { label: 'Live coding 2', url: `${LIVE_CODING}#session-2` },
           { label: 'Matrix-matrix product', url: PART_3 },
           { label: 'Live coding 3', url: `${LIVE_CODING}#session-3` },
+          { label: 'Activation', url: PART_4 },
+          { label: 'Live coding 4', url: `${LIVE_CODING}#session-4` },
         ],
       },
       {
@@ -121,6 +125,7 @@ export const weekends: Weekend[] = [
           { label: 'Exercise 1', url: EXERCISE_1 },
           { label: 'Exercise 2', url: EXERCISE_2 },
           { label: 'Exercise 3', url: EXERCISE_3 },
+          { label: 'Exercise 4', url: EXERCISE_4 },
         ],
       },
       {
@@ -151,6 +156,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Linear algebra, part 1: the inner product', url: PART_1 },
       { group: 'Visualizations', label: 'Linear algebra, part 2: the matrix-vector product', url: PART_2 },
       { group: 'Visualizations', label: 'Linear algebra, part 3: the matrix-matrix product', url: PART_3 },
+      { group: 'Visualizations', label: 'Linear algebra, part 4: the activation', url: PART_4 },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Live coding', label: 'Session 1: carts as lists; the inner product', url: `${LIVE_CODING}#session-1` },
       {
@@ -159,9 +165,11 @@ export const weekends: Weekend[] = [
         url: `${LIVE_CODING}#session-2`,
       },
       { group: 'Live coding', label: 'Session 3: the matrix-matrix product', url: `${LIVE_CODING}#session-3` },
+      { group: 'Live coding', label: 'Session 4: the step and the shipping fee', url: `${LIVE_CODING}#session-4` },
       { group: 'Coding exercises', label: 'Exercise 1: the inner product', url: EXERCISE_1 },
       { group: 'Coding exercises', label: 'Exercise 2: the matrix-vector product', url: EXERCISE_2 },
       { group: 'Coding exercises', label: 'Exercise 3: the matrix-matrix product', url: EXERCISE_3 },
+      { group: 'Coding exercises', label: 'Exercise 4: the shipping fee', url: EXERCISE_4 },
     ],
   },
   {

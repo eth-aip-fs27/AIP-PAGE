@@ -59,10 +59,12 @@ rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
 LA_PAGES="01_products/01_products_1_inner.html
 01_products/01_products_2_matvec.html
 01_products/01_products_3_matmat.html
+01_products/01_products_4_step.html
 02_live_coding/02_live_coding_products.html
 03_exercises/03_exercises_1_inner.html
 03_exercises/03_exercises_2_matvec.html
-03_exercises/03_exercises_3_matmat.html"
+03_exercises/03_exercises_3_matmat.html
+03_exercises/03_exercises_4_fee.html"
 copy "$TMP/cx" "$DEST/linear-algebra" $LA_PAGES
 echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -d ' ') files to public/viz/we1/linear-algebra/"
 

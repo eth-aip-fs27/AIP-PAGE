@@ -148,6 +148,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .stmt.head { font-weight: 900; margin-bottom: 10px; }
 .stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
 .nb, .stmt .katex { white-space: nowrap; }
+/* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
+.stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
+.stmts.say .stmt .n { display: none; }
 .mix .katex { font-size: 1.1em; }
 
 /* the foot: one square per scene or step, the buttons */
@@ -576,8 +579,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   /* ==== tubes. A tube: left x, centre y; runs [[item, unit value, count], ...]: count lights of unit value each,
      end to end, one light per unit bought (item -1: a white light, a result); o.full: the value of a full tube
      (100 for CHF, 40 for kg), o.len its inside in px; quarter marks in --dlUnlit. The lights switch on one after
-     another from o.d, --dlLightStep apart. Returns the markup, the outer width, the end of the last light, the spans
-     of the items and when it is done. */
+     another from o.d, --dlLightStep apart. Returns the markup, the outer width, the width of its ends (cap), the end of
+     the last light, the spans of the items and when it is done. */
   function tube(x, cy, runs, o) {
     o = o || {};
     var len = o.len || T.TubeLen, full = o.full || 100, k = len / full, h = o.h || T.TubeH;
@@ -602,7 +605,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       spans.push({ i: i, x0: a, x1: s, v: u * c });
       total += u * c;
     });
-    return { svg: out, x: x, w: W, y: cy, h: h, k: k, end: s, spans: spans, n: n, total: total,
+    return { svg: out, x: x, w: W, y: cy, h: h, k: k, cap: end, end: s, spans: spans, n: n, total: total,
       done: d0 + Math.max(0, n - 1) * T.LightStep + T.LightOn };
   }
   /* the runs of a row times a vector: each item's count of unit values (four lights of 5 for the water) */
@@ -632,6 +635,35 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return out + '<g class="pn" data-d="' + Math.round(o.d || 0) + '">' + circ(cx, cy, r + halo, V("RHalo"), { cls: "halo" }) +
       circ(cx, cy, r, V("White"), { cls: "face" }) + fig(cx, cy, String(v), fs, V("Ink"), { cls: "fig" }) + "</g>";
   }
+  /* ==== the step (17 December 2026). A limit on a tube t (as DL.tube returns it): an ink mark on the tube's edges at
+     value v, above and below the tube, its figure above it (o.label: other words; o.size: T.Value by default). */
+  function limit(t, v, o) {
+    o = o || {};
+    var x = t.x + t.cap + v * t.k, top = t.y - t.h / 2, bot = t.y + t.h / 2, size = o.size || T.Value;
+    return rect(x - 2, top - 16, 4, 16, V("Ink")) + rect(x - 2, bot, 4, 16, V("Ink")) +
+      text(x, top - 26, o.label == null ? num(v) : o.label, size, V("Ink"), { weight: 700 });
+  }
+  /* how far the lights of tube t pass the limit v: an ink line under the tube from the limit's mark to the end of the
+     lights, a tick at each end, and under it the signed figure, the lights' total minus v (below the limit: a
+     negative figure; o.label: another figure, as a run computed it) */
+  function past(t, v, o) {
+    o = o || {};
+    var x0 = t.x + t.cap + v * t.k, x1 = t.end, y = t.y + t.h / 2 + 8, size = o.size || T.Value;
+    var a = Math.min(x0, x1), b = Math.max(x0, x1);
+    return rect(x0 - 1.5, y - 8, 3, 11, V("Ink")) + rect(a, y, b - a, 3, V("Ink")) + rect(x1 - 1.5, y - 8, 3, 11, V("Ink")) +
+      text((a + b) / 2, y + 12 + 0.727 * size, o.label == null ? num(t.total - v) : o.label, size, V("Ink"), { weight: 700 });
+  }
+  /* the last n units of the lights of tube t switched off: an unlit band over them, switching on from o.d ms (a
+     negative weight of the fee takes lights away from the end) */
+  function off(t, n, o) {
+    o = o || {};
+    var ins = Math.round(T.LightInset * t.h / T.TubeH);
+    return rect(t.end - n * t.k, t.y - t.h / 2 + ins, n * t.k - T.LightGap / 2, t.h - 2 * ins, V("Unlit"),
+      { cls: "lt", extra: ' data-d="' + Math.round(o.d || 0) + '"' });
+  }
+  /* a number as a figure: a negative one with the minus sign (U+2212) */
+  function num(v) { return v < 0 ? "&#8722;" + String(-v) : String(v); }
+
   /* a check of an exercise: a small square panel in a dark frame, white with its number when the check passes */
   function check(x, y, s, n, on, o) {
     o = o || {};
@@ -782,6 +814,15 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     S.stmts = (S.stmts || []).concat(rows);
     return box;
   }
+  /* the title and one or two sentences in the left column, without numbers (17 December 2026): a scene of the
+     minimal rule holds at most two sentences besides its title. list: [{ text, in }], one sentence each; more than
+     two: an error. Placed as DL.statements (o: title, x, y, w). */
+  function say(S, list, o) {
+    if (list.length > 2) throw new Error("DL.say: " + list.length + " sentences, at most two");
+    var box = statements(S, list.map(function (s) { return { n: "", text: s.text, in: s.in }; }), o);
+    box.classList.add("say");
+    return box;
+  }
   /* a step or progress square of the foot: filled ink when done */
   function square(s, on) {
     return '<svg width="' + s + '" height="' + s + '"><rect x="1.25" y="1.25" width="' + (s - 2.5) + '" height="' + (s - 2.5) +
@@ -829,8 +870,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     DRAWINGS: DRAWINGS, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, check: check, svgBox: svgBox, txt: txt, tex: tex, m: m, tc: tc, Stage: Stage,
-    sym: sym, symC: symC, words: words, chrome: chrome, statements: statements, square: square, colX: colX,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, check: check, svgBox: svgBox, txt: txt,
+    tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
+    say: say, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox };
 })(window);
 
@@ -861,8 +903,16 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   "use strict";
   var D = global.DL, doc = document, root = doc.documentElement;
 
-  /* the places of the foot's buttons (top y, left x; Full screen with its width) */
-  D.FOOT = { y: 982, full: 1324, fullW: 204, back: 1544, next: 1692 };
+  /* the places of the foot's buttons (top y, left x; Full screen with its width); sqW: the width the squares may take
+     (from the margin), so that the squares and "n of N" end left of a button that a last scene puts before Full
+     screen (17 December 2026) */
+  D.FOOT = { y: 982, full: 1324, fullW: 204, back: 1544, next: 1692, sqW: 620 };
+  /* the squares of the foot for n scenes: 24 px squares 34 px apart; when n of them take more than FOOT.sqW, the
+     pitch shrinks to fit and each square to 8 px less than the pitch */
+  D.footSquares = function (n) {
+    var pitch = Math.min(34, Math.floor(D.FOOT.sqW / Math.max(1, n)));
+    return { pitch: pitch, size: Math.min(24, pitch - 8) };
+  };
   /* full screen: possible in this browser and frame; the page is full screen; ask for it on a click */
   D.canFull = function () {
     return !!((root.requestFullscreen || root.webkitRequestFullscreen) && (doc.fullscreenEnabled || doc.webkitFullscreenEnabled));
@@ -885,12 +935,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     var q = new URLSearchParams(location.search);
 
     function footer(S, idx, onBack, onNext) {
-      var k = first - 1 + idx, h = "";
+      var k = first - 1 + idx, h = "", sq = D.footSquares(total), top = (24 - sq.size) / 2;
       for (var i = 0; i < total; i += 1) {
-        h += '<div class="sq' + (i <= k ? " on" : "") + '" style="left:' + (i * 34) + 'px; top:0"></div>';
+        h += '<div class="sq' + (i <= k ? " on" : "") + '" style="left:' + (i * sq.pitch) + "px; top:" + top + "px" +
+          (sq.size < 24 ? "; width:" + sq.size + "px; height:" + sq.size + "px" : "") + '"></div>';
       }
-      S.add('<div style="position:relative; width:' + (total * 34) + 'px; height:24px">' + h + "</div>", T.Margin, 998);
-      S.add(D.txt((k + 1) + " of " + total, T.RunHead, "bold tn"), T.Margin + total * 34 + 14, 998);
+      S.add('<div style="position:relative; width:' + (total * sq.pitch) + 'px; height:24px">' + h + "</div>", T.Margin, 998);
+      S.add(D.txt((k + 1) + " of " + total, T.RunHead, "bold tn"), T.Margin + total * sq.pitch + 14, 998);
       if (D.canFull()) {
         var full = S.add('<div class="btn full" style="position:relative; width:' + F.fullW + 'px"' + (D.isFull() ? " hidden" : "") +
           ">Full screen</div>", F.full, F.y);
@@ -1064,32 +1115,50 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 /* model.js: the data of model/catalog.json and the numbers of model/model.py (FACTS), for the pages of weekend 1's
    linear algebra module. Written by model/build.py: change catalog.json or model.py, then run python3 model/build.py.
    window.AIP_MODEL: currency, weight_unit, items (initial, name, what, one, many, price, weight, colour, drawing),
-   carts (the rows of X), u, U, u_short, U_short, facts (key: the number as the pages write it). */
+   carts (the rows of X), u, U, u_short, U_short, b, v, c (the shipping fee of part 4), facts (key: the number as the
+   pages write it). */
 window.AIP_MODEL = {
   "U": [[5, 9], [15, 1], [40, 1]],
   "U_short": [[5, 9], [15, 1]],
+  "b": [-50, -30],
+  "c": 8,
   "carts": [[4, 1, 1], [2, 1, 0]],
   "currency": "CHF",
   "facts": {
     "U": "5, 9; 15, 1; 40, 1",
     "U_short": "5, 9; 15, 1",
+    "W": "5, 15, 40; 9, 1, 1",
+    "Wx1": "75, 38",
+    "Wx1+b": "25, 8",
+    "Wx2": "25, 19",
+    "Wx2+b": "-25, -11",
     "X": "4, 1, 1; 2, 1, 0",
     "XU": "75, 38; 25, 19",
     "XU_short": "not defined",
     "Xu": "75, 25",
     "Xu2": "38, 19",
     "Xu_short": "not defined",
+    "b": "-50, -30",
+    "c": "8",
+    "fee1": "15",
+    "fee2": "8",
     "initials": "A, K, G",
     "k": "2",
+    "limits": "50, 30",
     "m": "2",
     "n": "3",
     "n_short": "2",
     "names": "Aqua, Kaffee, Game",
     "rows_short": "2",
+    "step(Wx1+b)": "1, 1",
+    "step(Wx1+b)_1": "1",
+    "step(Wx2+b)": "0, 0",
+    "step(Wx2+b)_1": "0",
     "u": "5, 15, 40",
     "u1": "5, 15, 40",
     "u2": "9, 1, 1",
     "u_short": "5, 15",
+    "v": "-8, 15",
     "x1": "4, 1, 1",
     "x1*u": "20, 15, 40",
     "x1*u2": "36, 1, 1",
@@ -1115,15 +1184,18 @@ window.AIP_MODEL = {
   ],
   "u": [5, 15, 40],
   "u_short": [5, 15],
+  "v": [-8, 15],
   "weight_unit": "kg"
 };
 
 </script>
 <script id="aip-products">
-/* products.js: the visualization of weekend 1's linear algebra module (AIP FS27), sixteen scenes on three pages:
+/* products.js: the visualization of weekend 1's linear algebra module (AIP FS27), twenty-five scenes on four pages:
    1 the inner product (sketch page 1, the remark of page 3), 2 the matrix-vector product (sketch page 2, the remark
-   of page 3), 3 the matrix-matrix product. Pages 2 and 3 in Falk's scheme: X on the left, u (U) above the result,
-   the result right of X; row i of X beside row i of the result, column j of U above column j of the result.
+   of page 3), 3 the matrix-matrix product, 4 the step activation (the shop's shipping fee, P10). Pages 2 and 3 in
+   Falk's scheme: X on the left, u (U) above the result, the result right of X; row i of X beside row i of the
+   result, column j of U above column j of the result. Page 4 by the minimal rule (briefs/MINIMAL.md): a title, one
+   or two sentences and one picture a scene; one click adds one thing.
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/model.js, window.AIP_MODEL);
    build.py puts this file, the kit and the model into one HTML file per page, which calls AIPP.page(n).
    Every number a scene shows passes through F(S, key, value): the value as the page computes it, declared to
@@ -1662,17 +1734,250 @@ window.AIP_MODEL = {
     } }
   ];
 
+  /* ==== page 4: the step activation (P10, 17 December 2026). Each scene: a title, one or two sentences without
+     numbers (DL.say) and one picture; one click adds one thing: a part of the picture with the sentence that names
+     it, or a formula. W: the prices and the weights as its rows (U turned on its side); b, v and c of model.js (the
+     shop's rule: CHF 8 shipping, free over CHF 50, CHF 15 more over 30 kg); the fee y = v . step(W x + b) + c. */
+  var Wm = [u1, w], B = M.b, VA = M.v, C0 = M.c, FULL = [100, 40], UNITS = [CHF, KG];
+  function stepOf(t) { return t > 0 ? 1 : 0; }
+  function plus(a, b) { return a.map(function (t, i) { return t + b[i]; }); }
+  function tup(v) { return "(" + v.join(",\\ ") + ")"; }
+  var MINUS = "&#8722;";
+  /* the numeral, the running head, the title and the sentences of a scene */
+  function say(S, sc, list) {
+    D.chrome(S, (sc.num < 10 ? "0" : "") + sc.num, KICK);
+    D.say(S, list, { title: sc.title });
+  }
+  /* a formula, its left edge at x, its middle at cy */
+  function texL(S, src, x, cy, size, o) {
+    o = o || {};
+    return S.add(D.tex(src, size, "position:absolute; left:0; top:" + (-size * 0.52) + "px;"), x, cy, { in: o.in, delay: o.delay });
+  }
+  /* the pipeline of a cart, right-aligned: its cost (row 0) and its weight (row 1) in tubes with their units before
+     them and W x after them, the limits on the tubes, how far the lights pass them under the tubes, a lamp per row
+     (the step), the amount of each lamp after it; under them the fee's tube (CHF, full at 40) and the fee y. The
+     formulas under the picture, from x PIC (f: their middles). */
+  var L4 = (function () {
+    var r = 36, hr = r + T.Halo + T.BoxPad, xm = RIGHT - 190, lx = xm - 24 - hr;
+    var rx = lx - hr - 30 - G2.boxW(1, G2.rw), tx = rx - 26 - (T.TubeLen + 2 * T.TubeEnd);
+    return { r: r, hr: hr, xm: xm, lx: lx, rx: rx, tx: tx, cy: [290, 470], fy: 650, f: [810, 900], g: [660, 770] };
+  })();
+  /* row k of cart x: the unit, the tube, W x in its sign box (white from the tube's end) */
+  function row4(S, k, x, o) {
+    o = o || {};
+    var cy = L4.cy[k], t = D.tube(L4.tx, cy, D.runs(x, Wm[k]), { full: FULL[k], d: o.d });
+    var rb = o.bare ? { svg: "" } : D.resultBox(G2, L4.rx, cy - G2.boxH(1) / 2, [t.total], { d: t.done + 60 });
+    S.svg(D.label(L4.tx - 20, cy, UNITS[k], T.Label, V("Grey"), "end") + t.svg + rb.svg, { in: o.in });
+    return t;
+  }
+  /* cart r (0 or 1) in the pipeline: its two rows; declares x, W x and the limits. Returns the tubes, W x, the limits
+     and W x + b. */
+  function cart4(S, r) {
+    var n = r + 1, x = F(S, "x" + n, X[r]), t0 = row4(S, 0, x), ts = [t0, row4(S, 1, x, { d: t0.done + 120 })];
+    var wx = F(S, "Wx" + n, [ts[0].total, ts[1].total]), lim = F(S, "limits", B.map(function (t) { return -t; }));
+    return { n: n, ts: ts, wx: wx, lim: lim, z: plus(wx, B) };
+  }
+  /* the limits on the tubes of cart c (as cart4 returns it), how far its lights pass them (o.past) and W x + b */
+  function marks4(S, c, o) {
+    o = o || {};
+    S.svg(D.limit(c.ts[0], c.lim[0]) + D.limit(c.ts[1], c.lim[1]), { delay: o.delay });
+    if (o.past !== false) {
+      F(S, "Wx" + c.n + "+b", c.z);
+      S.svg(D.past(c.ts[0], c.lim[0]) + D.past(c.ts[1], c.lim[1]), { in: o.past, delay: o.delay });
+    }
+  }
+  /* the lamps of the steps s (one per row), lit from d ms */
+  function lamps4(S, s, o) {
+    o = o || {};
+    S.svg(s.map(function (v, k) {
+      return D.lamp(L4.lx, L4.cy[k], L4.r, v, { on: v === 1, d: (o.d == null ? T.Fade : o.d) + 120 * k });
+    }).join(""), { in: o.in });
+  }
+  /* the amount of lamp k after it: times (-8), times 15 */
+  function amount4(S, k, o) {
+    var a = VA[k];
+    texL(S, "\\times\\," + (a < 0 ? "(" + a + ")" : String(a)), L4.xm, L4.cy[k], T.Formula, o);
+  }
+  /* the fee's tube, the place of y and its symbol after it; the lamps s add their amounts: the starting fee c lights
+     on click o.c, the weight's lamp adds its amount on click o.w (a light after c), the cost's lamp takes its amount
+     away on click o.v (the last lights switched off), y on click o.y. Returns y as the lights show it. */
+  function fee4(S, s, o) {
+    var cy = L4.fy, y0 = cy - G2.boxH(1) / 2, t = D.tube(L4.tx, cy, [[-1, C0, 1]], { full: 40 });
+    S.svg(D.label(L4.tx - 20, cy, CHF, T.Label, V("Grey"), "end") + t.svg + boxRect(G2, L4.rx, y0, 1, 1, G2.rw) +
+      panels(G2, L4.rx, y0, [[0, 0, 0]], { dark: true }), { in: o.c });
+    if (s[1]) {
+      t = D.tube(L4.tx, cy, [[-1, C0, 1], [-1, VA[1] * s[1], 1]], { full: 40 });
+      var sp = t.spans[1], ins = Math.round(T.LightInset * t.h / T.TubeH);
+      S.svg(D.rect(sp.x0 + T.LightGap / 2, cy - t.h / 2 + ins, sp.x1 - sp.x0 - T.LightGap, t.h - 2 * ins, V("White"),
+        { cls: "lt", extra: ' data-d="' + T.Fade + '"' }), { in: o.w });
+    }
+    var off = s[0] ? -VA[0] * s[0] : 0;
+    if (off) S.svg(D.off(t, off, { d: T.Fade }), { in: o.v });
+    var y = t.total - off;
+    S.svg(panels(G2, L4.rx, y0, [[0, 0, y]], { res: true, d: T.Fade + 240 }), { in: o.y });
+    texL(S, "y", L4.rx + G2.boxW(1, G2.rw) + 30, cy, T.Symbol, { in: o.c });
+    return y;
+  }
+
+  var P4 = [
+    { title: "Cost and weight", build: function (S) {
+      var Wv = F(S, "W", Wm), x = F(S, "x1", X[0]), p = F(S, "Wx1", Wv.map(function (r) { return D.inner(r, x); }));
+      say(S, this, [
+        { text: "The prices and the weights as the rows of a matrix " + m("W") + ".", in: 1 },
+        { text: m("W") + " times cart" + NB + "1: its cost, " + CHF + NB + p[0] + ", and its weight, " + p[1] + NB + KG + ".", in: 2 }
+      ]);
+      var xR = RIGHT - 90 - G2.boxW(1, G2.rw), tx = xR - 26 - (T.TubeLen + 2 * T.TubeEnd), xW = tx - 40 - G2.boxW(3);
+      var yW = 600, yx = yW - 30 - G2.boxH(3), hx = xR - 20 - L2.hw / 2;
+      var cyW = [0, 1].map(function (i) { return G2.cy(yW, i); });
+      S.svg(boxRect(G2, xW, yW, 2, 3) + panels(G2, xW, yW, cells(Wv)));
+      S.svg(D.heads(IT.map(function (it, j) { return G2.cx(xW, j); }), yW - 16 - HEAD2, HEAD2), { delay: 60 });
+      D.sym(S, "W", xW - 22, yW + G2.boxH(2) / 2, T.SymbolM);
+      S.svg(boxRect(G2, xR, yx, 3, 1) + panels(G2, xR, yx, x.map(function (c, r) { return [r, 0, c]; }), { byRow: true }) +
+        IT.map(function (it, r) { return D.head(r, hx, G2.cy(yx, r) - HEAD2 / 2, HEAD2); }).join(""));
+      D.sym(S, "x_1", hx - L2.hw / 2 - 26, yx + G2.boxH(3) / 2, T.Symbol);
+      S.svg(boxRect(G2, xR, yW, 2, 1, G2.rw) + panels(G2, xR, yW, [[0, 0, 0], [1, 0, 0]], { dark: true }));
+      var d = T.Fade, done = [], tot = [];
+      Wv.forEach(function (row, r) {
+        var t = D.tube(tx, cyW[r], D.runs(x, row), { full: FULL[r], d: d });
+        S.svg(t.svg, { in: 2 });
+        done.push(t.done + 60);
+        tot.push(t.total);
+        d = t.done + 120;
+      });
+      F(S, "Wx1", tot);
+      S.svg(panels(G2, xR, yW, [[0, 0, p[0]], [1, 0, p[1]]], { res: true, d: done }) + cyW.map(function (cy, r) {
+        return D.label(xR + G2.boxW(1, G2.rw) + 20, cy, UNITS[r], T.Label, V("Grey"));
+      }).join(""), { in: 2 });
+      texL(S, "Wx_1 = " + tup(p), PIC, 230, T.Formula, { in: 3 });
+    } },
+
+    { title: "The limits", build: function (S) {
+      var c1 = cart4(S, 0), lim = c1.lim, a = F(S, "v", VA);
+      say(S, this, [
+        { text: "Shipping is free for orders over " + CHF + NB + lim[0] + ".", in: 1 },
+        { text: "Parcels over " + lim[1] + NB + KG + " pay " + CHF + NB + a[1] + " more.", in: 2 }
+      ]);
+      S.svg(D.limit(c1.ts[0], lim[0]), { delay: c1.ts[1].done });
+      S.svg(D.limit(c1.ts[1], lim[1]), { in: 2 });
+    } },
+
+    { title: "Past the limits", build: function (S) {
+      var c1 = cart4(S, 0), b = F(S, "b", B), z = c1.z;
+      say(S, this, [
+        { text: "Cart" + NB + "1 passes the limits by " + CHF + NB + z[0] + " and by " + z[1] + NB + KG + ".", in: 1 },
+        { text: "The limits with a minus sign: " + m("b = " + tup(b)) + ".", in: 2 }
+      ]);
+      marks4(S, c1, { delay: c1.ts[1].done });
+      texL(S, "Wx_1 + b = " + tup(z), PIC, L4.f[0], T.Formula, { in: 3 });
+    } },
+
+    { title: "The lamps", build: function (S) {
+      var c1 = cart4(S, 0), z = c1.z, s = F(S, "step(Wx1+b)", z.map(stepOf));
+      say(S, this, [
+        { text: "A lamp lights when the cart passes the limit.", in: 1 },
+        { text: "The lamp is the step " + m("\\sigma") + ": 1 past the limit, else 0.", in: 3 }
+      ]);
+      marks4(S, c1);
+      lamps4(S, [0, 0]);
+      lamps4(S, s, { in: 2 });
+      D.symC(S, "\\sigma", L4.lx, L4.cy[0] - L4.hr - 54, T.Symbol, { in: 3 });
+      texL(S, "\\sigma(" + z[0] + ") = " + s[0] + ", \\quad \\sigma(" + z[1] + ") = " + s[1], PIC, L4.f[0], T.Formula, { in: 4 });
+    } },
+
+    { title: "The fee", build: function (S) {
+      var c1 = cart4(S, 0), a = F(S, "v", VA), c = F(S, "c", C0), s = F(S, "step(Wx1+b)", c1.z.map(stepOf));
+      say(S, this, [
+        { text: "The fee " + m("y") + " starts at " + CHF + NB + c + ".", in: 1 },
+        { text: "Each lit lamp adds its amount: " + CHF + NB + a[1] + " for the weight, " + CHF + NB + MINUS + (-a[0]) +
+          " for the cost.", in: 2 }
+      ]);
+      marks4(S, c1);
+      lamps4(S, s);
+      amount4(S, 1, { in: 2 });
+      amount4(S, 0, { in: 3 });
+      var y = F(S, "fee1", fee4(S, s, { c: 1, w: 2, v: 3, y: 3 }));
+      texL(S, "y = (" + a[0] + ") \\cdot " + s[0] + " + " + a[1] + " \\cdot " + s[1] + " + " + c + " = " + y, PIC, L4.f[0],
+        T.Formula, { in: 4 });
+    } },
+
+    { title: "A second cart", build: function (S) {
+      var c2 = cart4(S, 1), a = F(S, "v", VA), c = F(S, "c", C0), s = F(S, "step(Wx2+b)", c2.z.map(stepOf));
+      say(S, this, [
+        { text: "Cart" + NB + "2 stays below both limits: no lamp lights.", in: 1 },
+        { text: "The fee stays " + CHF + NB + c + ".", in: 2 }
+      ]);
+      marks4(S, c2);
+      lamps4(S, s);
+      amount4(S, 0, { in: 2 });
+      amount4(S, 1, { in: 2 });
+      var y = F(S, "fee2", fee4(S, s, { c: 2, y: 2 }));
+      texL(S, "y = (" + a[0] + ") \\cdot " + s[0] + " + " + a[1] + " \\cdot " + s[1] + " + " + c + " = " + y, PIC, L4.f[0],
+        T.Formula, { in: 3 });
+    } },
+
+    { title: "An activation: the step", build: function (S) {
+      var lim = F(S, "limits", B.map(function (t) { return -t; }));
+      var z1 = F(S, "Wx1+b", plus(matvec(Wm, F(S, "x1", X[0])), B)), z2 = F(S, "Wx2+b", plus(matvec(Wm, F(S, "x2", X[1])), B));
+      var s1 = F(S, "step(Wx1+b)_1", stepOf(z1[0])), s2 = F(S, "step(Wx2+b)_1", stepOf(z2[0]));
+      say(S, this, [
+        { text: "The step " + m("\\sigma") + " of a number " + m("z") + ": 1 when " + m("z") + " is above 0, else 0.", in: 1 }
+      ]);
+      var t1 = row4(S, 0, X[0], { bare: true }), t2 = D.tube(L4.tx, L4.cy[1], D.runs(X[1], Wm[0]), { full: 100, d: t1.done + 120 });
+      S.svg(D.label(L4.tx - 20, L4.cy[1], CHF, T.Label, V("Grey"), "end") + t2.svg);
+      S.svg(D.limit(t1, lim[0]) + D.limit(t2, lim[0]) + D.past(t1, lim[0]) + D.past(t2, lim[0]), { delay: t2.done });
+      var lx = t1.x + t1.w + 30 + L4.hr;
+      S.svg(D.lamp(lx, L4.cy[0], L4.r, s1, { on: s1 === 1, d: t2.done + 200 }) +
+        D.lamp(lx, L4.cy[1], L4.r, s2, { on: s2 === 1 }), { delay: t2.done });
+      texL(S, "\\sigma(" + z1[0] + ") = " + s1 + ", \\quad \\sigma(" + z2[0] + ") = " + s2, PIC, L4.g[0], T.Formula, { in: 2 });
+      texL(S, "\\sigma(z) = \\begin{cases} 1 & \\text{if } z > 0 \\\\ 0 & \\text{if } z \\le 0 \\end{cases}", PIC, L4.g[1] + 30,
+        T.Formula, { in: 3 });
+    } },
+
+    { title: "The step of a vector", build: function (S) {
+      var z = F(S, "Wx1+b", plus(matvec(Wm, X[0]), B)), s = F(S, "step(Wx1+b)", z.map(stepOf));
+      say(S, this, [
+        { text: "The step of a vector: the step of each entry.", in: 1 }
+      ]);
+      var Gv = G2, bw = Gv.boxW(2, Gv.rw), x0 = Math.round((PIC + RIGHT) / 2 - bw / 2), y0 = 250;
+      S.svg(boxRect(Gv, x0, y0, 1, 2, Gv.rw) + panels(Gv, x0, y0, [[0, 0, z[0]], [0, 1, z[1]]], { res: true }));
+      var cyL = y0 + Gv.boxH(1) + 40 + L4.hr;
+      S.svg(s.map(function (v, j) {
+        return D.lamp(Gv.cx(x0, j, Gv.rw), cyL, L4.r, v, { on: v === 1, d: T.Fade + 300 + 120 * j });
+      }).join(""));
+      texL(S, "\\sigma(" + tup(z) + ") = " + tup(s), PIC, L4.g[0], T.Formula, { in: 2 });
+      texL(S, "\\sigma((z_1, \\ldots, z_m)) = (\\sigma(z_1), \\ldots, \\sigma(z_m))", PIC, L4.g[1], T.Formula, { in: 3 });
+    } },
+
+    { title: "The fee as a formula", build: function (S) {
+      var c1 = cart4(S, 0), a = F(S, "v", VA), c = F(S, "c", C0), s = F(S, "step(Wx1+b)", c1.z.map(stepOf));
+      say(S, this, [
+        { text: "The amounts of the lamps as a vector " + m("v = " + tup(a)) + ".", in: 1 },
+        { text: "The fee with no lamp lit: " + m("c = " + c) + ".", in: 2 }
+      ]);
+      marks4(S, c1);
+      lamps4(S, s);
+      amount4(S, 0);
+      amount4(S, 1);
+      var y = F(S, "fee1", fee4(S, s, { c: 1, w: 1, v: 1, y: 1 }));
+      texL(S, "y = " + tup(a) + " \\cdot " + tup(s) + " + " + c + " = " + y, PIC, L4.f[0], T.Formula, { in: 3 });
+      texL(S, "y = v \\cdot \\sigma(Wx + b) + c", PIC, L4.f[1], T.Formula, { in: 4 });
+      session(S, 4, 4);
+    } }
+  ];
+
   var PAGES = [
     { file: "01_products_1_inner.html", title: "The inner product", scenes: P1 },
     { file: "01_products_2_matvec.html", title: "The matrix-vector product", scenes: P2 },
-    { file: "01_products_3_matmat.html", title: "The matrix-matrix product", scenes: P3 }
+    { file: "01_products_3_matmat.html", title: "The matrix-matrix product", scenes: P3 },
+    { file: "01_products_4_step.html", title: "The step activation", scenes: P4 }
   ];
-  var ALL = P1.concat(P2, P3);
+  var ALL = P1.concat(P2, P3, P4);
   ALL.forEach(function (sc, i) { sc.num = i + 1; });
 
   /* ==== ?audit, after the engine's: per scene, its title; every colour drawn on every click (as specimen.html, for
      tools/color_audit.py --dom); the smallest type of words, figures and math; every number of 4 or more in its
-     words on its last click that no number it declares (S.fact) or the model's words cover */
+     words on its last click that no number it declares (S.fact) or the model's words cover; per click the sentences
+     and the symbols on screen (MINIMAL.md, rule 8) */
   /* type floors in stage px (1 px = 0.2371 pt on a slide, style/README.md, Rules): words 6.5 pt; a figure of digits in
      the picture 9 pt; the base of a formula as words, its scripts KaTeX's 0.7 of that */
   var FLOOR = { word: 27.4, figure: 37.9, "math base": 27.4, "math script": 19.18 };
@@ -1747,6 +2052,38 @@ window.AIP_MODEL = {
         });
       });
     }
+    /* the minimal rule (briefs/MINIMAL.md, rule 8): per click, the sentences on screen (in the statements and the lines
+       of words) and the symbols on screen (the letters of the formulas, a letter with its subscript one symbol) */
+    var GREEK = /^(alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega)$/;
+    function sentences(el) {
+      var c = el.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.replaceWith("M"); });
+      return (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
+    }
+    function symbols(src, into) {
+      src = src.replace(/\\textcolor\{[^}]*\}/g, "").replace(/\\(text|begin|end|operatorname)\{[^}]*\}/g, " ");
+      var re = /\\([A-Za-z]+)|([A-Za-z])((?:_(?:\{[^{}]*\}|\\?[A-Za-z0-9]))?)/g, mm;
+      while ((mm = re.exec(src))) {
+        if (mm[1]) { if (GREEK.test(mm[1])) into["\\" + mm[1]] = 1; }
+        else into[mm[2] + mm[3]] = 1;
+      }
+    }
+    var most = { s: [-1, ""], k: [-1, ""] };
+    function minimal(st, num, b) {
+      var sent = 0, syms = {};
+      Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { sent += sentences(el); });
+      Array.prototype.forEach.call(st.querySelectorAll(".e"), function (e) {
+        if (e.style.opacity === "0" || e.closest(".num-big")) return;
+        Array.prototype.forEach.call(e.querySelectorAll(".mix"), function (el) { sent += Math.max(1, sentences(el)); });
+      });
+      Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
+        if (shown(an, st)) symbols(an.textContent, syms);
+      });
+      var k = Object.keys(syms).sort();
+      lines.push(num + " click " + b + ": " + sent + " sentences, " + k.length + " symbols" + (k.length ? ": " + k.join(" ") : ""));
+      if (sent > most.s[0]) most.s = [sent, num + " click " + b];
+      if (k.length > most.k[0]) most.k = [k.length, num + " click " + b];
+    }
     scenes.forEach(function (sc, a) {
       var num = "scene " + (first + a), st = D.newStage(0, 0, 1), S = new D.Stage(st), b, texts = [], ok = {}, seen = {};
       st.classList.add("static");
@@ -1755,6 +2092,7 @@ window.AIP_MODEL = {
       for (b = 1; b <= S.beats; b += 1) {
         S.apply(b, false);
         look(st, num, texts);
+        minimal(st, num, b);
       }
       /* the numbers of its words on every click: each from a number it declares, or from the items' words */
       Object.keys(base).forEach(function (v) { ok[v] = 1; });
@@ -1791,13 +2129,14 @@ window.AIP_MODEL = {
       lines.push("type " + k + ": smallest " + (l ? (Math.round(l.px * 100) / 100) + " px, " + l.where : "none") + "; floor " +
         FLOOR[k] + " px" + (fail ? " BELOW" : ""));
     });
+    lines.push("MINIMAL most sentences " + most.s[0] + " (" + most.s[1] + "), most symbols " + most.k[0] + " (" + most.k[1] + ")");
     var nt = Object.keys(used).filter(function (h) { return !tokens[h]; }).length;
     lines.push("EXTRA " + (bad + stray + nt === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length + " colours, " + nt +
       " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray + " stray numbers");
     pre.textContent += "\n" + lines.join("\n");
   }
 
-  /* ==== a page: n = 1, 2, 3 (PAGES); 0: every scene of the module on one page (a contact sheet) */
+  /* ==== a page: n = 1 to 4 (PAGES); 0: every scene of the module on one page (a contact sheet) */
   function lastClick(sc) {
     var S = new D.Stage(document.createElement("div"));
     sc.build(S);

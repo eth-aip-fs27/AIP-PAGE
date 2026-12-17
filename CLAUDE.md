@@ -47,13 +47,13 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html` | `w1-cx-private`, `01_products/` | `68eac52` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `68eac52` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html` | `w1-cx-private`, `03_exercises/` | `68eac52` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html` | `w1-cx-private`, `01_products/` | `6db52cd` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `6db52cd` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `6db52cd` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `dc90f80` |
 
 - The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
-  `../02_live_coding/` and `../03_exercises/`. The live coding page opens a session at `#session-1` to `#session-3`.
+  `../02_live_coding/` and `../03_exercises/`. The live coding page opens a session at `#session-1` to `#session-6`.
 - The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
   page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -65,8 +65,8 @@ The block of each material is still Carlos's decision. Until he decides:
 
 | Row | Chips, left to right |
 |---|---|
-| Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3: part 1, session 1, part 2, session 2, part 3, session 3, the order of the room |
-| Friday 09:00, CX Intro and recap | Exercise 1, Exercise 2, Exercise 3 |
+| Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3, Activation, Live coding 4, Layer, Live coding 5, Neural network, Live coding 6: parts 1 to 6, each before its session, the order of the room |
+| Friday 09:00, CX Intro and recap | Exercise 1 to Exercise 6 |
 | Friday 10:00, SGD and universal approximation | Babylonian square root |
 
 Each of them is also in the weekend's Materials list: Visualizations, Live coding, Coding exercises.
@@ -98,3 +98,5 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
   at a time, a remark a scene of its own; 28 scenes in all.
 - 2026-12-17: part 5 of the module, the layer, copied, w1-cx-private `68eac52`: page 5 (the fee as a chain),
   session 5, exercise 5; chips "Layer", "Live coding 5", "Exercise 5".
+- 2026-12-17: part 6 of the module, the neural network, copied, w1-cx-private `6db52cd`: page 6 (two layers),
+  session 6, exercise 6; chips "Neural network", "Live coding 6", "Exercise 6".

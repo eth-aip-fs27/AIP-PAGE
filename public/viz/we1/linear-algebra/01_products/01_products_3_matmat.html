@@ -382,9 +382,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return '<polygon points="' + pts.map(function (p) { return f2(p[0]) + "," + f2(p[1]); }).join(" ") + '"' +
       paint(fill, o) + ' stroke-linejoin="miter"/>';
   }
-  function line(x1, y1, x2, y2, col, sw) {
+  function line(x1, y1, x2, y2, col, sw, dash) {
     return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" style="stroke:' + col +
-      ";stroke-width:" + f2(sw) + '"/>';
+      ";stroke-width:" + f2(sw) + (dash ? ";stroke-dasharray:" + dash : "") + '"/>';
   }
   /* words in Inter on a baseline */
   function text(x, y, s, size, fill, o) {
@@ -680,7 +680,16 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      covers a line, and a result box drawn in a lamp's place (it holds the housing) covers the lamp's lines.
      ch.edge(a, i, b, j): the ends of the line from node i of column a to node j of column b, [x1, y1, x2, y2];
      ch.between(a, b): the middle x between two columns and the top of their nodes, for the symbols over the lines.
-     o.d of each markup: when its first panel or lamp switches on. */
+     o.d of each markup: when its first panel or lamp switches on.
+     Part 6 (N2, 17 December 2026), layers one after the other: ch.at(c, i) the middle y of node i of column c, also
+     past its last node (i >= n: the places of missing partners, at the column's pitch); ch.lines(a, b, o) with o.from
+     and o.to, the nodes of column a and of column b (all by default), and o.dash, dashed lines in Ghost (from a
+     missing partner); ch.weights(a, b, j, vals, o) the figures of one row of a matrix on the lines into node j of
+     column b, vals[i] on the line from node i, at o.at (0.75) of the line from column a, on a ground of Paper (o.chars
+     figures wide; "": the ground alone), in Ink, Inter Bold, o.size (Value); ch.dots(a, b, o) three ink dots between two columns at the middle (o.cy), the layers
+     left out; ch.ghosts(c, list) the nodes of column c in list (all by default) not defined: a lamp's housing with
+     the dashed outline of its lamp, a result's box with the dashed outline of its panel, a node past the last (a
+     missing partner) the dashed outline of a housing alone. */
   function Chain(G, cols, o) {
     o = o || {};
     var r = o.r || 36, hr = r + T.Halo + T.BoxPad, pitch = 2 * (G.rowH() + G.gap);
@@ -688,11 +697,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     this.cols = cols.map(function (c) {
       var k = { kind: c.kind, cx: c.cx, n: c.n, cy: [] }, j, half;
       if (c.kind === "box") {
-        k.w = G.boxW(1); k.h = G.boxH(c.n); k.y = o.cy - k.h / 2;
+        k.w = G.boxW(1); k.h = G.boxH(c.n); k.y = o.cy - k.h / 2; k.pitch = G.rowH() + G.gap;
         for (j = 0; j < c.n; j += 1) k.cy.push(G.cy(k.y, j));
         k.top = k.y; k.bottom = k.y + k.h;
       } else {
-        for (j = 0; j < c.n; j += 1) k.cy.push(o.cy + (j - (c.n - 1) / 2) * (c.pitch || pitch));
+        k.pitch = c.pitch || pitch;
+        for (j = 0; j < c.n; j += 1) k.cy.push(o.cy + (j - (c.n - 1) / 2) * k.pitch);
         k.w = c.kind === "res" ? G.boxW(1, G.rw) : 2 * hr;
         half = c.kind === "res" ? G.boxH(1) / 2 : hr;
         k.top = k.cy[0] - half; k.bottom = k.cy[c.n - 1] + half;
@@ -739,11 +749,23 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      around it: [x, y, rx, ry, round]; a box column: the box's edge at the row's middle, nothing; a lamp: its middle,
      the housing's circle; a result: its middle, its box */
   Chain.prototype.port = function (c, i, side) {
-    var k = this.cols[c];
-    if (k.kind === "box") return [side > 0 ? k.x1 : k.x0, k.cy[i], 0, 0, false];
-    if (k.kind === "lamp") return [k.cx, k.cy[i], this.hr, this.hr, true];
-    return [k.cx, k.cy[i], k.w / 2, this.G.boxH(1) / 2, false];
+    var k = this.cols[c], y = this.at(c, i);
+    if (k.kind === "box") return [side > 0 ? k.x1 : k.x0, y, 0, 0, false];
+    if (k.kind === "lamp" || i >= k.n) return [k.cx, y, this.hr, this.hr, true];
+    return [k.cx, y, k.w / 2, this.G.boxH(1) / 2, false];
   };
+  /* the middle y of node i of column c; past the last node, the places of missing partners at the column's pitch */
+  Chain.prototype.at = function (c, i) {
+    var k = this.cols[c];
+    return i < k.n ? k.cy[i] : k.cy[k.n - 1] + (i - k.n + 1) * k.pitch;
+  };
+  /* the nodes of column k that list names, all of them by default */
+  function chainNodes(k, list) {
+    if (list) return list;
+    var a = [];
+    for (var i = 0; i < k.n; i += 1) a.push(i);
+    return a;
+  }
   /* the share of the line from p in direction (dx, dy) that p's node leaves out */
   function chainCut(p, dx, dy) {
     if (!p[2]) return 0;
@@ -757,11 +779,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   };
   Chain.prototype.lines = function (a, b, o) {
     o = o || {};
-    var self = this, col = V(o.col || "Grey"), sw = o.w || 3, out = "";
-    this.cols[a].cy.forEach(function (y1, i) {
-      self.cols[b].cy.forEach(function (y2, j) {
+    var self = this, col = V(o.col || (o.dash ? "Ghost" : "Grey")), sw = o.w || (o.dash ? T.GhostLine : 3), out = "";
+    var dash = o.dash ? T.GhostOn + " " + T.GhostOff : null;
+    chainNodes(this.cols[a], o.from).forEach(function (i) {
+      chainNodes(self.cols[b], o.to).forEach(function (j) {
         var e = self.edge(a, i, b, j);
-        out += line(e[0], e[1], e[2], e[3], col, sw);
+        out += line(e[0], e[1], e[2], e[3], col, sw, dash);
       });
     });
     return out;
@@ -769,6 +792,43 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   Chain.prototype.between = function (a, b) {
     var A = this.cols[a], B = this.cols[b];
     return { x: (A.x1 + B.x0) / 2, top: Math.min(A.cy[0], B.cy[0]) };
+  };
+  /* the figures of one row of a matrix on the lines into node j of column b (part 6): vals[i] on the line from node i
+     of column a, at o.at of the line's visible part, on a ground of Paper that cuts the line, as wide as o.chars
+     figures (the figure's own length by default); an empty figure ("") leaves the ground alone, the place of a figure
+     not yet known */
+  Chain.prototype.weights = function (a, b, j, vals, o) {
+    o = o || {};
+    var self = this, at = o.at == null ? 0.75 : o.at, size = o.size || T.Value, out = "";
+    vals.forEach(function (v, i) {
+      if (v === null || v === undefined) return;
+      var e = self.edge(a, i, b, j), x = e[0] + (e[2] - e[0]) * at, y = e[1] + (e[3] - e[1]) * at;
+      var w = (o.chars || String(v).length) * 0.64 * size + 0.3 * size, h = 1.1 * size;
+      out += rect(x - w / 2, y - h / 2, w, h, V("Paper")) + (v === "" ? "" : fig(x, y, num(v), size, V("Ink"), { weight: 700 }));
+    });
+    return out;
+  };
+  /* three ink dots between columns a and b, at the middle o.cy (the chain's by default): layers left out (part 6) */
+  Chain.prototype.dots = function (a, b, o) {
+    o = o || {};
+    var x = (this.cols[a].x1 + this.cols[b].x0) / 2, y = o.cy == null ? this.cy0 : o.cy, out = "";
+    for (var k = -1; k <= 1; k += 1) out += circ(x + 24 * k, y, 6, V("Ink"));
+    return out;
+  };
+  /* the nodes of column c in list (all by default) not defined (part 6): a lamp's housing with the dashed outline of
+     its lamp, a result's box with the dashed outline of its panel; a node past the last one, a missing partner: the
+     dashed outline of a housing alone */
+  Chain.prototype.ghosts = function (c, list) {
+    var self = this, k = this.cols[c], G = this.G, g = T.GhostLine, out = "";
+    var st = { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff };
+    chainNodes(k, list).forEach(function (i) {
+      var cy = self.at(c, i);
+      if (i >= k.n) out += circ(k.cx, cy, self.hr - g / 2, "none", st);
+      else if (k.kind === "lamp") out += circ(k.cx, cy, self.hr, V("Box")) + circ(k.cx, cy, self.r - g / 2, "none", st);
+      else if (k.kind === "res") out += rect(k.x0, cy - G.boxH(1) / 2, k.w, G.boxH(1), V("Box")) + panel("ghost", 0, k.cx, cy, G.rw, G.h);
+      else out += panel("ghost", 0, k.cx, cy, G.w, G.h);
+    });
+    return out;
   };
 
   /* a check of an exercise: a small square panel in a dark frame, white with its number when the check passes */
@@ -1222,12 +1282,14 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 /* model.js: the data of model/catalog.json and the numbers of model/model.py (FACTS), for the pages of weekend 1's
    linear algebra module. Written by model/build.py: change catalog.json or model.py, then run python3 model/build.py.
    window.AIP_MODEL: currency, weight_unit, items (initial, name, what, one, many, price, weight, colour, drawing),
-   carts (the rows of X), u, U, u_short, U_short, b, v, c (the shipping fee of part 4), facts (key: the number as the
-   pages write it). */
+   carts (the rows of X), u, U, u_short, U_short, b, v, c (the shipping fee of part 4), W2, b2 (the second layer of
+   part 6), facts (key: the number as the pages write it). */
 window.AIP_MODEL = {
   "U": [[5, 9], [15, 1], [40, 1]],
   "U_short": [[5, 9], [15, 1]],
+  "W2": [[1, -1], [0, 1]],
   "b": [-50, -30],
+  "b2": [0, 0],
   "c": 8,
   "carts": [[4, 1, 1], [2, 1, 0]],
   "currency": "CHF",
@@ -1235,6 +1297,10 @@ window.AIP_MODEL = {
     "U": "5, 9; 15, 1; 40, 1",
     "U_short": "5, 9; 15, 1",
     "W": "5, 15, 40; 9, 1, 1",
+    "W2": "1, -1; 0, 1",
+    "W2h1": "0, 1",
+    "Wh1": "not defined",
+    "Wtwice": "not defined",
     "Wx1": "75, 38",
     "Wx1+b": "25, 8",
     "Wx2": "25, 19",
@@ -1246,9 +1312,14 @@ window.AIP_MODEL = {
     "Xu2": "38, 19",
     "Xu_short": "not defined",
     "b": "-50, -30",
+    "b2": "0, 0",
     "c": "8",
     "fee1": "15",
+    "fee1new": "23",
     "fee2": "8",
+    "h2_1": "0, 1",
+    "h2_1_1": "0",
+    "h2_1_2": "1",
     "initials": "A, K, G",
     "k": "2",
     "limits": "50, 30",
@@ -1256,8 +1327,11 @@ window.AIP_MODEL = {
     "n": "3",
     "n_short": "2",
     "names": "Aqua, Kaffee, Game",
+    "newrule1": "8, 15, 23",
     "nostep1": "-72",
     "rows_short": "2",
+    "size(W)": "2, 3",
+    "size(W2)": "2, 2",
     "step(Wx1+b)": "1, 1",
     "step(Wx1+b)_1": "1",
     "step(Wx2+b)": "0, 0",
@@ -2216,14 +2290,227 @@ window.AIP_MODEL = {
     } }
   ];
 
+  /* ==== page 6 (N2, 17 December 2026): the neural network. Page 5's chain with a second layer between the lamps and
+     the fee, left to right: cart 1 as a sign box of one column with the heads before its rows, the lamps h_1, the new
+     lamps h_2, the fee in a result panel with CHF above it (scene 35: without h_2, the lines from h_1 to the fee). The
+     figures of a row of W_2 on the lines into its lamp (scenes 37, 38); the general chain with three dots (scene 40);
+     the sizes of the matrices over their lines and a second layer that is not defined (scene 41). The symbols of the
+     matrices over their lines (y over), those of the columns under them on one line (ny), each only from the click whose
+     formula uses it; the formulas under the picture (f: their middles). Columns 168 px apart; the symbols over the
+     lines at the size of a formula. */
+  var W2 = M.W2, B2 = M.b2;
+  var L6 = { cart: 890, h1: 1183, h2: 1461, fee: RIGHT - G2.boxW(1, G2.rw) / 2, cy: 400, ny: 625, over: 204,
+    f: [740, 825, 910] };
+  /* the chain of page 6: the cart, the lamps h_1, the new lamps h_2 (two: false, none, as page 5's chain), the fee */
+  function chain6(two) {
+    var cols = [{ kind: "box", cx: L6.cart, n: 3 }, { kind: "lamp", cx: L6.h1, n: 2 }];
+    if (two) cols.push({ kind: "lamp", cx: L6.h2, n: 2 });
+    cols.push({ kind: "res", cx: L6.fee, n: 1 });
+    return new D.Chain(G2, cols, { cy: L6.cy });
+  }
+  /* the cart x (column 0) with its heads */
+  function cart6(S, ch, x, o) {
+    o = o || {};
+    S.svg(ch.box(0, x), { in: o.in });
+    S.svg(ch.heads(0, HEAD2), { in: o.in, delay: 60 });
+  }
+  /* the lines into column c from the column before it; its lamps (vals: null, dark places), from click o.in */
+  function lines6(S, ch, c, o) { o = o || {}; S.svg(ch.lines(c - 1, c), { in: o.in }); }
+  function lamps6(S, ch, c, vals, o) {
+    o = o || {};
+    S.svg(ch.lamps(c, vals, { d: T.Fade + 120 }), { in: o.in, out: o.out });
+  }
+  /* one lamp of column c, node i: unlit 0 or lit 1, over its dark place */
+  function lamp6(S, ch, c, i, v, o) {
+    var k = ch.cols[c];
+    S.svg(D.lamp(k.cx, k.cy[i], ch.r, D.num(v), { on: v !== 0, d: T.Fade + 120 }), { in: o.in });
+  }
+  /* the fee (null: its dark place) in the last column, CHF above it; its lines from click o.lines */
+  function fee6(S, ch, y, o) {
+    o = o || {};
+    var c = ch.cols.length - 1, k = ch.cols[c];
+    S.svg(ch.lines(c - 1, c) + D.label(k.cx, k.top - 30, CHF, T.Label, V("Grey"), "middle"), { in: o.lines || o.in });
+    S.svg(ch.res(c, [y], { d: T.Fade + 120 }), { in: o.in, out: o.out });
+  }
+  /* the symbol of column c under it, on the line of names */
+  function name6(S, ch, c, src, o) { D.symC(S, src, ch.cols[c].cx, L6.ny, T.Symbol, o); }
+  /* math centred on (x, yc) at a formula's size, from click o.in until click o.out; o.col: a token name (Ink) */
+  function mathC(S, src, x, yc, o) {
+    o = o || {};
+    return S.add(D.tex(src, T.Formula, "position:absolute; transform:translateX(-50%); top:" + (-T.Formula * 0.52) + "px;" +
+      (o.col ? "color:" + V(o.col) + ";" : "")), x, yc, { in: o.in, out: o.out, delay: o.delay });
+  }
+  /* math over the lines between columns a and b (o.dy: that much higher) */
+  function over6(S, ch, a, b, src, o) {
+    o = o || {};
+    mathC(S, src, ch.between(a, b).x, L6.over - (o.dy || 0), o);
+  }
+  /* the size of a matrix after its symbol: W_1: 2x3 (the colon and the times sign without spaces, so that two sizes
+     stand side by side over the lines) */
+  function sizeTex(sym, sz) { return sym + "\\colon " + sz[0] + "{\\times}" + sz[1]; }
+  /* the terms of a row of a matrix times a vector, as a sum with its signs: 1 - 1 */
+  function terms(row, h) {
+    return row.map(function (w, i) { return w * h[i]; }).map(function (t, i) {
+      return i === 0 ? String(t) : (t < 0 ? " - " + (-t) : " + " + t);
+    }).join("");
+  }
+  /* the general chain of scene 40: x, h_1, h_2 (three lamps), three dots, h_L, y; columns 148 px apart, the dots 90 */
+  var L6G = (function () {
+    var x = PIC + G2.boxW(1) / 2, hr = 55, h1 = x + G2.boxW(1) / 2 + 148 + hr, h2 = h1 + 2 * hr + 148, hL = h2 + 2 * hr + 90;
+    return { x: x, h1: h1, h2: h2, hL: hL, y: L6.fee };
+  })();
+
+  var P6 = [
+    { title: "A new rule", build: function (S) {
+      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf));
+      var y = F(S, "fee1", D.inner(VA, h1) + C0), lim = F(S, "limits", B.map(function (t) { return -t; }));
+      var r = F(S, "newrule1", [C0, VA[1], C0 + VA[1]]), ch = chain6(false);
+      say(S, this, [
+        { text: "The new rule: free shipping only for parcels up to " + lim[1] + NB + KG + ".", in: 1 },
+        { text: "Cart" + NB + "1 now pays shipping and the heavy parcel.", in: 2 }
+      ]);
+      cart6(S, ch, x);
+      lines6(S, ch, 1);
+      lamps6(S, ch, 1, h1);
+      fee6(S, ch, y);
+      texL(S, r[0] + " + " + r[1] + " = " + r[2], PIC, L6.f[0], T.Formula, { in: 3 });
+    } },
+
+    { title: "A layer between", build: function (S) {
+      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), ch = chain6(true);
+      say(S, this, [
+        { text: "A second layer makes new lamps from the first lamps.", in: 1 },
+        { text: "The first new lamp means free shipping, the second a heavy parcel.", in: 2 }
+      ]);
+      cart6(S, ch, x);
+      lines6(S, ch, 1);
+      lamps6(S, ch, 1, h1);
+      lines6(S, ch, 2);
+      lamps6(S, ch, 2, null);
+      fee6(S, ch, null);
+    } },
+
+    { title: "The first new lamp", build: function (S) {
+      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var z = F(S, "W2h1", matvec(w, h1)), h2 = F(S, "h2_1_1", stepOf(z[0] + B2[0])), ch = chain6(true);
+      say(S, this, [
+        { text: "The first new lamp adds the price lamp and takes away the weight lamp.", in: 1 },
+        { text: "So it lights only over the price limit and up to the weight limit.", in: 4 }
+      ]);
+      cart6(S, ch, x);
+      lines6(S, ch, 1);
+      lamps6(S, ch, 1, h1);
+      lines6(S, ch, 2);
+      lamps6(S, ch, 2, null);
+      fee6(S, ch, null);
+      S.svg(ch.weights(1, 2, 0, w[0]));
+      lamp6(S, ch, 2, 0, h2, { in: 2 });
+      texL(S, "\\sigma(" + terms(w[0], h1) + ") = " + h2, PIC, L6.f[0], T.Formula, { in: 3 });
+    } },
+
+    { title: "The new fee", build: function (S) {
+      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var h2 = F(S, "h2_1", matvec(w, h1).map(function (t, i) { return stepOf(t + B2[i]); }));
+      var a = F(S, "v", VA), y = F(S, "fee1new", D.inner(a, h2) + C0), ch = chain6(true);
+      F(S, "h2_1_1", h2[0]);
+      F(S, "h2_1_2", h2[1]);
+      say(S, this, [
+        { text: "The second new lamp repeats the weight lamp.", in: 1 },
+        { text: "The fee reads the new lamps as it read the old ones.", in: 5 }
+      ]);
+      cart6(S, ch, x);
+      lines6(S, ch, 1);
+      lamps6(S, ch, 1, h1);
+      lines6(S, ch, 2);
+      lamps6(S, ch, 2, [h2[0], null]);
+      fee6(S, ch, null);
+      S.svg(ch.weights(1, 2, 1, w[1]));
+      lamp6(S, ch, 2, 1, h2[1], { in: 2 });
+      S.svg(ch.res(3, [y], { d: T.Fade + 120 }), { in: 3 });
+      over6(S, ch, 2, 3, "v,\\ c", { in: 4 });
+      texL(S, "v \\cdot " + tup(h2) + " + c = " + y, PIC, L6.f[0], T.Formula, { in: 4 });
+    } },
+
+    { title: "Two layers", build: function (S) {
+      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var b2 = F(S, "b2", B2), h2 = F(S, "h2_1", matvec(w, h1).map(function (t, i) { return stepOf(t + b2[i]); }));
+      var y = F(S, "fee1new", D.inner(VA, h2) + C0), ch = chain6(true);
+      say(S, this, [
+        { text: "Each layer takes the lamps of the layer before it.", in: 1 }
+      ]);
+      cart6(S, ch, x);
+      lines6(S, ch, 1);
+      lamps6(S, ch, 1, h1);
+      lines6(S, ch, 2);
+      lamps6(S, ch, 2, h2);
+      fee6(S, ch, y);
+      over6(S, ch, 0, 1, "W_1,\\ b_1", { in: 2 });
+      name6(S, ch, 0, "x", { in: 2 });
+      name6(S, ch, 1, "h_1", { in: 2 });
+      texL(S, "h_1 = \\sigma(W_1 x + b_1)", PIC, L6.f[0], T.Formula, { in: 2 });
+      over6(S, ch, 1, 2, "W_2,\\ b_2", { in: 3 });
+      name6(S, ch, 2, "h_2", { in: 3 });
+      texL(S, "h_2 = \\sigma(W_2 h_1 + b_2), \\quad b_2 = " + tup(b2), PIC, L6.f[1], T.Formula, { in: 3 });
+      over6(S, ch, 2, 3, "v,\\ c", { in: 4 });
+      name6(S, ch, 3, "y", { in: 4 });
+      texL(S, "y = v \\cdot h_2 + c", PIC, L6.f[2], T.Formula, { in: 4 });
+    } },
+
+    { title: "A neural network", build: function (S) {
+      var ch = new D.Chain(G2, [{ kind: "box", cx: L6G.x, n: 3 }, { kind: "lamp", cx: L6G.h1, n: 2 },
+        { kind: "lamp", cx: L6G.h2, n: 3, pitch: 130 }, { kind: "lamp", cx: L6G.hL, n: 2 }, { kind: "res", cx: L6G.y, n: 1 }],
+        { cy: L6.cy });
+      say(S, this, [
+        { text: "A neural network: layers one after the other, then an inner product.", in: 1 },
+        { text: "Each layer may have any number of lamps.", in: 4 }
+      ]);
+      S.svg(ch.box(0, null) + ch.lines(0, 1) + ch.lamps(1, null) + ch.lines(1, 2) + ch.lamps(2, null) + ch.dots(2, 3) +
+        ch.lamps(3, null) + ch.lines(3, 4) + ch.res(4, [null]));
+      ["x", "h_1", "h_2", "h_L"].forEach(function (src, c) { name6(S, ch, c, src, { in: 2 }); });
+      texL(S, "h_k = \\sigma(W_k h_{k-1} + b_k), \\quad h_0 = x", PIC, L6.f[0], T.Formula, { in: 2 });
+      name6(S, ch, 4, "y", { in: 3 });
+      texL(S, "y = v \\cdot h_L + c", PIC, L6.f[1], T.Formula, { in: 3 });
+    } },
+
+    { title: "Sizes", build: function (S) {
+      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var h2 = F(S, "h2_1", matvec(w, h1).map(function (t, i) { return stepOf(t + B2[i]); }));
+      var y = F(S, "fee1new", D.inner(VA, h2) + C0), s1 = F(S, "size(W)", [Wm.length, Wm[0].length]);
+      var s2 = F(S, "size(W2)", [w.length, w[0].length]), bad = F(S, "Wh1", matvec(Wm, h1));
+      F(S, "Wtwice", null);
+      if (bad !== null) throw new Error("W h_1 is defined");
+      var ch = chain6(true);
+      say(S, this, [
+        { text: "A layer's matrix has one column for each entry it takes.", in: 1 }
+      ]);
+      /* click 1: the chain of scene 39 and the sizes; click 2: W in the place of W_2, its third column from a missing
+         lamp (a dashed outline past the last lamp of h_1), the new lamps and the fee not defined, the size of W_2 in
+         Ghost under the size of W; click 3: the formula */
+      cart6(S, ch, x);
+      lines6(S, ch, 1);
+      lamps6(S, ch, 1, h1);
+      lines6(S, ch, 2);
+      lamps6(S, ch, 2, h2, { out: 2 });
+      fee6(S, ch, y, { out: 2 });
+      over6(S, ch, 0, 1, sizeTex("W_1", s1));
+      over6(S, ch, 1, 2, sizeTex("W_2", s2), { out: 2 });
+      over6(S, ch, 1, 2, sizeTex("W_2", s2), { in: 2, col: "Ghost" });
+      over6(S, ch, 1, 2, sizeTex("W", s1), { in: 2, dy: 78 });
+      S.svg(ch.ghosts(1, [2]) + ch.lines(1, 2, { from: [2], dash: true }) + ch.ghosts(2) + ch.ghosts(3), { in: 2 });
+      texL(S, undefinedTex("Wh_1"), PIC, L6.f[1], T.Formula, { in: 3 });
+      session(S, 6, 3);
+    } }
+  ];
+
   var PAGES = [
     { file: "01_products_1_inner.html", title: "The inner product", scenes: P1 },
     { file: "01_products_2_matvec.html", title: "The matrix-vector product", scenes: P2 },
     { file: "01_products_3_matmat.html", title: "The matrix-matrix product", scenes: P3 },
     { file: "01_products_4_step.html", title: "The step activation", scenes: P4 },
-    { file: "01_products_5_layer.html", title: "The layer", scenes: P5 }
+    { file: "01_products_5_layer.html", title: "The layer", scenes: P5 },
+    { file: "01_products_6_network.html", title: "The neural network", scenes: P6 }
   ];
-  var ALL = P1.concat(P2, P3, P4, P5);
+  var ALL = P1.concat(P2, P3, P4, P5, P6);
   ALL.forEach(function (sc, i) { sc.num = i + 1; });
 
   /* ==== ?audit, after the engine's: per scene, its title; every colour drawn on every click (as specimen.html, for

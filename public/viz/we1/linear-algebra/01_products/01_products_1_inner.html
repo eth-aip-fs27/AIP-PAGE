@@ -1190,12 +1190,14 @@ window.AIP_MODEL = {
 
 </script>
 <script id="aip-products">
-/* products.js: the visualization of weekend 1's linear algebra module (AIP FS27), twenty-five scenes on four pages:
+/* products.js: the visualization of weekend 1's linear algebra module (AIP FS27), twenty-eight scenes on four pages:
    1 the inner product (sketch page 1, the remark of page 3), 2 the matrix-vector product (sketch page 2, the remark
    of page 3), 3 the matrix-matrix product, 4 the step activation (the shop's shipping fee, P10). Pages 2 and 3 in
    Falk's scheme: X on the left, u (U) above the result, the result right of X; row i of X beside row i of the
-   result, column j of U above column j of the result. Page 4 by the minimal rule (briefs/MINIMAL.md): a title, one
-   or two sentences and one picture a scene; one click adds one thing.
+   result, column j of U above column j of the result. Every page by the minimal rule (briefs/MINIMAL.md; page 4 by
+   P10, pages 1 to 3 by P11, 17 December 2026): a title, one or two sentences and one picture a scene; one click adds
+   one thing: a part of the picture with the sentence that names it, a sentence, or a formula; a remark is a scene of
+   its own with one sentence.
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/model.js, window.AIP_MODEL);
    build.py puts this file, the kit and the model into one HTML file per page, which calls AIPP.page(n).
    Every number a scene shows passes through F(S, key, value): the value as the page computes it, declared to
@@ -1247,25 +1249,10 @@ window.AIP_MODEL = {
     }).join(", ");
   }
 
-  /* ==== formulas. A part of a formula that appears on a later click: every click's element holds the whole
-     formula, the parts of other clicks in transparent ink, so that each part keeps its place (no jump).
-     segs: [[click, tex, plain]]: tex with its item colours, plain the same without them. */
-  var INK = D.C.Ink;
-  function seg(k, tex, plain) { return [k, tex, plain == null ? tex : plain]; }
-  function steps(S, segs, size, x, y, o) {
-    o = o || {};
-    var ks = [];
-    segs.forEach(function (s) { if (ks.indexOf(s[0]) < 0) ks.push(s[0]); });
-    ks.sort(function (a, b) { return a - b; });
-    ks.forEach(function (k, n) {
-      var src = segs.map(function (s) {
-        if (s[0] === k) return n === 0 ? s[1] : "\\textcolor{" + INK + "}{" + s[1] + "}";
-        return n === 0 ? "\\textcolor{transparent}{" + s[2] + "}" : s[2];
-      }).join("");
-      if (n > 0) src = "\\textcolor{transparent}{" + src + "}";
-      S.add(D.tex(src, size), x, y, { in: k, delay: (o.delay && o.delay[n]) || 0 });
-    });
-  }
+  /* ==== formulas: one whole formula per click (the minimal rule); its left edge at x, the top of its box at y */
+  function formula(S, src, x, y, inB, delay) { return S.add(D.tex(src, T.Formula), x, y, { in: inB, delay: delay }); }
+  /* a product that is not defined: the product, then the words (KaTeX's \text, as "if" in the cases of scene 26) */
+  function undefinedTex(src) { return src + " \\ \\text{is not defined}"; }
   /* a vector (4, 1, 1) with each entry in its item's word colour */
   function vtex(v) { return "(" + v.map(function (c, j) { return D.tc(j, c); }).join(",\\ ") + ")"; }
   /* the pairs of an inner product, 4 \cdot 5 + 1 \cdot 15 + ..., each in its item's word colour */
@@ -1285,18 +1272,18 @@ window.AIP_MODEL = {
     return S.add(D.txt(str, size, cls, "position:absolute; transform:translateX(-50%); text-align:center;" + (o.style || "")),
       cx, y, { in: o.in, delay: o.delay });
   }
-  function gloss(S, html, x, y, o) { return D.words(S, html, T.Gloss, "med grey mix", x, y, o); }
-  function line(S, html, x, y, o) { return D.words(S, html, T.Gloss, "med mix", x, y, o); }
+  /* the many of item j in words, a number with its unit on one line: "6-packs of water" */
+  function many(j) { return IT[j].many.replace(/\b\d+-[a-z]+/g, '<span class="nb">$&</span>'); }
   /* the button to the live coding session, left of the foot's Full screen (DL.FOOT, aip-engine.js) */
   function session(S, n, inB) {
     S.add('<div style="position:absolute; right:0; top:0;"><a class="btn solid" href="' + SESSION + n + '" ' +
       'style="position:relative; white-space:nowrap; text-decoration:none;">Live coding, session ' + n + "</a></div>",
       D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB });
   }
-  /* the numeral, the running head, the title and the statements of a scene */
-  function head(S, sc, list, remark) {
+  /* the numeral, the running head, the title and the sentences of a scene: one or two, without numbers (DL.say) */
+  function say(S, sc, list) {
     D.chrome(S, (sc.num < 10 ? "0" : "") + sc.num, KICK);
-    D.statements(S, (remark ? [{ head: "Remark", in: 1 }] : []).concat(list), { title: sc.title });
+    D.say(S, list, { title: sc.title });
   }
 
   /* ==== sign boxes from their parts: the box, then its panels by cell [row, column, value] (null: the dashed
@@ -1438,14 +1425,17 @@ window.AIP_MODEL = {
 
   var u1 = col(U, 0), w = col(U, 1);
 
-  /* ==== the scenes */
+  /* ==== the scenes. Pages 1 to 3 by the minimal rule (P11, 17 December 2026): the worked product first (the picture,
+     then its formula), the general formula after it, the sizes, then the remark as a scene of its own: one sentence,
+     the picture changed in place (dashed outlines), the product that is not defined as a formula. */
   var P1 = [
     { title: "The shop", build: function (S) {
-      var n = F(S, "n", IT.length), ini = F(S, "initials", IT.map(function (it) { return it.initial; })), pr = F(S, "u", u);
+      var n = F(S, "n", IT.length), pr = F(S, "u", u);
+      F(S, "initials", IT.map(function (it) { return it.initial; }));
       F(S, "names", IT.map(function (it) { return it.name; }));
-      head(S, this, [
-        { n: 1, text: cap(word(n)) + " items, each with its initial: " + list(ini) + ".", in: 1 },
-        { n: 2, text: "Each item has a unit price in " + CHF + ": " + list(pr) + ".", in: 2 }
+      say(S, this, [
+        { text: "The shop sells " + word(n) + " items.", in: 1 },
+        { text: "Each item has a price in " + CHF + ".", in: 2 }
       ]);
       var cw = (RIGHT - PIC) / IT.length, hs = 220, hy = 330;
       IT.forEach(function (it, i) {
@@ -1463,14 +1453,14 @@ window.AIP_MODEL = {
     { title: "A cart", build: function (S) {
       var x = F(S, "x1", X[0]);
       F(S, "u", u);
-      head(S, this, [
-        { n: 1, text: "A cart: " + cartWords(x) + ".", in: 1 },
-        { n: 2, text: "As a vector " + m("x_1") + ": one count per item, in the order of the shop.", in: 2 }
+      say(S, this, [
+        { text: "A cart: " + cartWords(x) + ".", in: 1 },
+        { text: "Its counts as a vector " + m("x_1") + ", in the order of the shop.", in: 2 }
       ]);
       prices1(S, u);
       /* click 1: the items in the cart as drawings, in the place of its sign box, one per unit, in a square block;
          the initial once per item, left of its block, initial and block centred on the column; click 2: the sign box
-         takes over */
+         takes over; click 3: the formula */
       var hs = T.Head, g = 6, out = "";
       x.forEach(function (c, j) {
         if (!c) return;
@@ -1483,64 +1473,73 @@ window.AIP_MODEL = {
       });
       S.svg(out, { in: 1, out: 2, delay: 200 });
       cart1(S, 0, x, { in: 2 });
-      S.add(D.tex("x_1 = " + vtex(x), T.Formula), PIC, L1.fy[0], { in: 2, delay: 400 });
+      formula(S, "x_1 = " + vtex(x), PIC, L1.fy[0], 3);
     } },
 
     { title: "What the cart costs", build: function (S) {
       var x = F(S, "x1", X[0]), uu = F(S, "u", u), pr = F(S, "x1*u", mul(x, uu)), p = F(S, "x1.u", D.inner(x, uu));
-      head(S, this, [
-        { n: 1, text: "Multiply each count by its unit price: " + list(pr) + ".", in: 1 },
-        { n: 2, text: "Add the products: " + CHF + NB + p + ". This sum is the inner product " + m("x_1 \\cdot u") + ".", in: 2 }
+      say(S, this, [
+        { text: "Each count times its price: " + list(pr) + ".", in: 1 },
+        { text: "Added up, the cart costs " + CHF + NB + p + ".", in: 2 }
       ]);
-      prices1(S, uu, { sym: 1 });
+      prices1(S, uu);
       cart1(S, 0, x);
       var t = tube1(S, 0, x, uu, { d: T.Fade + 300 });
       F(S, "x1.u", t.total);
       result1(S, 0, p, { in: 2 });
-      steps(S, [seg(1, "x_1 \\cdot u = " + pairs(x, uu), "x_1 \\cdot u = " + pairs(x, uu, true)), seg(2, " = " + p)],
-        T.Formula, PIC, L1.fy[0], { delay: [t.done, 300] });
     } },
 
-    { title: "A second cart", build: function (S) {
-      var x = F(S, "x1", X[0]), y = F(S, "x2", X[1]), uu = F(S, "u", u);
-      var p = F(S, "x1.u", D.inner(x, uu)), q = F(S, "x2.u", D.inner(y, uu));
-      head(S, this, [
-        { n: 1, text: "A second cart: " + cartWords(y) + ".", in: 1 },
-        { n: 2, text: "Its cost: " + m("x_2 \\cdot u = " + q) + ". The zero adds nothing.", in: 2 }
+    { title: "The cost as an inner product", build: function (S) {
+      var x = F(S, "x1", X[0]), uu = F(S, "u", u), p = F(S, "x1.u", D.inner(x, uu));
+      say(S, this, [
+        { text: "The prices as a vector " + m("u") + ".", in: 1 },
+        { text: "The cost of the cart is the inner product of " + m("x_1") + " and " + m("u") + ".", in: 2 }
       ]);
       prices1(S, uu, { sym: 1 });
       cart1(S, 0, x);
       tube1(S, 0, x, uu);
       result1(S, 0, p);
-      S.add(D.tex("x_1 \\cdot u = " + pairs(x, uu) + " = " + p, T.Formula), PIC, L1.fy[0]);
+      formula(S, "x_1 \\cdot u = " + pairs(x, uu) + " = " + p, PIC, L1.fy[0], 3);
+    } },
+
+    { title: "A second cart", build: function (S) {
+      var x = F(S, "x1", X[0]), y = F(S, "x2", X[1]), uu = F(S, "u", u);
+      var p = F(S, "x1.u", D.inner(x, uu)), q = F(S, "x2.u", D.inner(y, uu));
+      say(S, this, [
+        { text: "A second cart: " + cartWords(y) + ".", in: 1 },
+        { text: "It costs " + CHF + NB + q + "; the zero adds nothing.", in: 2 }
+      ]);
+      prices1(S, uu, { sym: 1 });
+      cart1(S, 0, x);
+      tube1(S, 0, x, uu);
+      result1(S, 0, p);
+      formula(S, "x_1 \\cdot u = " + pairs(x, uu) + " = " + p, PIC, L1.fy[0]);
       cart1(S, 1, y, { delay: 150 });
       var t = tube1(S, 1, y, uu, { in: 2 });
       F(S, "x2.u", t.total);
       result1(S, 1, q, { in: 2, d: t.done + 60 });
-      S.add(D.tex("x_2 \\cdot u = " + pairs(y, uu) + " = " + q, T.Formula), PIC, L1.fy[1], { in: 2, delay: t.done + 100 });
+      formula(S, "x_2 \\cdot u = " + pairs(y, uu) + " = " + q, PIC, L1.fy[1], 3);
     } },
 
     { title: "The inner product", build: function (S) {
       var n = F(S, "n", u.length);
-      head(S, this, [
-        { n: 1, text: "Two vectors " + m("x") + " and " + m("u") + ", each with " + m("n") + " entries.", in: 1 },
-        { n: 2, text: "Their inner product " + m("x \\cdot u") + ": multiply the entries pair by pair, then add.", in: 2 }
+      say(S, this, [
+        { text: "Two vectors " + m("x") + " and " + m("u") + ", each with " + m("n") + " entries.", in: 1 },
+        { text: "For a cart and the prices, " + m("n = " + n) + ".", in: 3 }
       ]);
-      function column(s) { return "\\begin{bmatrix} " + s + "_1 \\\\ " + s + "_2 \\\\ \\vdots \\\\ " + s + "_n \\end{bmatrix}"; }
-      S.add(D.tex("x = " + column("x") + ", \\qquad u = " + column("u"), T.Formula), PIC, 260);
-      S.add(D.tex("x \\cdot u = x_1 u_1 + x_2 u_2 + \\cdots + x_n u_n", T.Formula), PIC, 620, { in: 2 });
-      gloss(S, "For the carts and the prices, " + m("n = " + n) + ".", PIC + 2, 720, { in: 2, delay: 150 });
+      function column(s) { return "\\begin{bmatrix} " + s + "_1 \\\\ \\vdots \\\\ " + s + "_n \\end{bmatrix}"; }
+      formula(S, "x = " + column("x") + ", \\qquad u = " + column("u"), PIC, 260);
+      formula(S, "x \\cdot u = x_1 u_1 + \\cdots + x_n u_n", PIC, 620, 2);
     } },
 
-    { title: "Lengths", build: function (S) {
+    { title: "Equal lengths", build: function (S) {
       var x = F(S, "x1", X[0]), uu = F(S, "u", u), us = F(S, "u_short", M.u_short);
       var p = F(S, "x1.u", D.inner(x, uu)), q = F(S, "x1.u_short", D.inner(x, us));
-      var n = F(S, "n", x.length), ns = F(S, "n_short", us.length);
-      head(S, this, [
-        { n: 1, text: m("x \\cdot u") + " needs " + m("x") + " and " + m("u") + " with the same number of entries.", in: 1 },
-        { n: 2, text: cap(word(n)) + " counts, " + word(ns) + " prices: " + m("x_1 \\cdot u") + " is not defined.", in: 2 }
-      ], true);
-      /* the prices: those missing from the short list lit on click 1, then the dashed outline of a missing partner */
+      say(S, this, [
+        { text: "The inner product needs one price per count.", in: 1 }
+      ]);
+      /* click 1: three prices and the cost; click 2: the game's price missing, its dashed outline, and the cost
+         not defined; click 3: the formula */
       var keep = [], gone = [];
       uu.forEach(function (v, j) { (j < us.length ? keep : gone).push([0, j, v]); });
       S.svg(boxRect(G1, L1.x, L1.yU, 1, uu.length) + panels(G1, L1.x, L1.yU, keep) +
@@ -1554,43 +1553,41 @@ window.AIP_MODEL = {
         V("Grey"), "middle"));
       S.svg(panels(G1, L1.px, L1.ys[0], [[0, 0, p]], { res: true }), { in: 1, out: 2 });
       S.svg(panels(G1, L1.px, L1.ys[0], [[0, 0, q]], { res: true }), { in: 2 });
-      line(S, "With " + uu.length + " prices: " + m("x_1 \\cdot u = " + p), PIC, L1.ys[1] + 40);
-      line(S, "With " + us.length + " prices: " + m("x_1 \\cdot u") + " is not defined", PIC, L1.ys[1] + 110, { in: 2, delay: 200 });
-      session(S, 1, 2);
+      if (q !== null) throw new Error("x1 . u with the short prices is defined");
+      formula(S, undefinedTex("x_1 \\cdot u"), PIC, L1.fy[0], 3);
+      session(S, 1, 3);
     } }
   ];
 
   var P2 = [
     { title: "The carts as a matrix", build: function (S) {
       var Xm = F(S, "X", X), x21 = F(S, "x_21", X[1][0]);
-      head(S, this, [
-        { n: 1, text: "The carts as the rows of a matrix " + m("X") + ": row " + m("i") + " is the cart " + m("x_i") + ".", in: 1 },
-        { n: 2, text: "The entry " + m("x_{ij}") + ": the count of item " + m("j") + " in cart " + m("i") + ".", in: 2 }
+      say(S, this, [
+        { text: "The carts as the rows of a matrix " + m("X") + ".", in: 1 },
+        { text: "Row" + NB + "2, column" + NB + "1: the " + many(0) + " in cart" + NB + "2.", in: 3 }
       ]);
-      x2(S, { cols: 2 });
-      S.add(D.tex("X = " + bmat(Xm, "col"), T.Formula), PIC, L2.fy[0]);
-      gloss(S, m("x_{21} = " + x21) + ": " + word(x21) + " " + (x21 < 2 ? IT[0].one : IT[0].many) + " in cart 2", PIC + 2,
-        L2.fy[2], { in: 2, delay: 200 });
+      x2(S, { cols: 3 });
+      formula(S, "X = " + bmat(Xm, "col"), PIC, L2.fy[0], 2);
+      formula(S, "x_{21} = " + x21, PIC, L2.fy[2], 4);
     } },
 
     { title: "The prices as a column", build: function (S) {
       var uu = F(S, "u", u);
-      head(S, this, [
-        { n: 1, text: "The unit prices as a column " + m("u") + ": row " + m("j") + " of " + m("u") + " and column " + m("j") +
-          " of " + m("X") + " belong to item " + m("j") + ".", in: 1 },
-        { n: 2, text: "The result " + m("p") + ": below " + m("u") + ", right of " + m("X") + ", one entry per row of " + m("X") + ".", in: 2 }
+      say(S, this, [
+        { text: "The prices as a column " + m("u") + ", one row per item.", in: 1 },
+        { text: "The result " + m("p") + " goes under " + m("u") + ", right of " + m("X") + ".", in: 3 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [uu], { units: [CHF], sym: "u" });
-      place2(S, 1, "p", { in: 2 });
-      S.add(D.tex("u = " + bmat(uu.map(function (v) { return [v]; }), "row"), T.Formula), PIC, L2.fy[0]);
+      formula(S, "u = " + bmat(uu.map(function (v) { return [v]; }), "row"), PIC, L2.fy[0], 2);
+      place2(S, 1, "p", { in: 3 });
     } },
 
     { title: "Row by row", build: function (S) {
       var uu = F(S, "u", u), p = F(S, "Xu", matvec(X, uu));
-      head(S, this, [
-        { n: 1, text: "Row" + NB + "1: " + m("p_1 = x_1 \\cdot u = " + p[0]) + ".", in: 1 },
-        { n: 2, text: "Row" + NB + "2: " + m("p_2 = x_2 \\cdot u = " + p[1]) + ". Together: " + m("p = X u") + ".", in: 2 }
+      say(S, this, [
+        { text: "Cart" + NB + "1 times the prices: " + CHF + NB + p[0] + ", entry" + NB + "1 of " + m("p") + ".", in: 1 },
+        { text: "Cart" + NB + "2 times the prices: " + CHF + NB + p[1] + ", entry" + NB + "2.", in: 2 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [uu], { units: [CHF], sym: "u" });
@@ -1599,71 +1596,73 @@ window.AIP_MODEL = {
       F(S, "Xu", tb.totals);
       res2(S, [[0, 0, p[0]]], { in: 1, d: tb.done[0] });
       res2(S, [[1, 0, p[1]]], { in: 2, d: tb.done[1] });
-      S.add(D.tex("p = Xu = " + bmat(p.map(function (v) { return [v]; })), T.Formula), PIC, L2.fy[0], { in: 2, delay: tb.done[1] });
-      gloss(S, m("p_i = x_i \\cdot u") + ", " + m("x_i") + " row " + m("i") + " of " + m("X"), PIC + 2, L2.fy[2] + 20,
-        { in: 2, delay: tb.done[1] + 100 });
+      formula(S, "p = Xu = \\begin{bmatrix} x_1 \\cdot u \\\\ x_2 \\cdot u \\end{bmatrix} = " +
+        bmat(p.map(function (v) { return [v]; })), PIC, L2.fy[0], 3);
     } },
 
     { title: "The matrix-vector product", build: function (S) {
-      var uu = F(S, "u", u), p = F(S, "Xu", matvec(X, uu)), mm = F(S, "m", X.length), n = F(S, "n", uu.length);
-      head(S, this, [
-        { n: 1, text: m("X") + " with " + m("m") + " rows and " + m("n") + " columns, its rows " + m("x_1") + " to " + m("x_m") +
-          "; " + m("u") + " with " + m("n") + " entries.", in: 1 },
-        { n: 2, text: "Then " + m("p = Xu") + " has " + m("m") + " entries: " + m("p_i = x_i \\cdot u") + ".", in: 2 }
+      var uu = F(S, "u", u), p = F(S, "Xu", matvec(X, uu));
+      say(S, this, [
+        { text: "Entry " + m("i") + " of " + m("p = Xu") + ": row " + m("i") + " of " + m("X") + " times " + m("u") + ".", in: 1 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [uu], { units: [CHF], sym: "u" });
       place2(S, 1, "p");
       res2(S, cells(p.map(function (v) { return [v]; })));
-      S.add(D.tex("X\\colon m \\times n = " + mm + " \\times " + n, T.Formula), PIC, L2.fy[0]);
-      S.add(D.tex("u\\colon n = " + n, T.Formula), PIC, L2.fy[1]);
-      S.add(D.tex("p\\colon m = " + mm, T.Formula), PIC, L2.fy[2], { in: 2 });
+      formula(S, "p_i = x_i \\cdot u", PIC, L2.fy[0], 2);
+    } },
+
+    { title: "The sizes", build: function (S) {
+      var uu = F(S, "u", u), p = F(S, "Xu", matvec(X, uu)), mm = F(S, "m", X.length), n = F(S, "n", uu.length);
+      say(S, this, [
+        { text: "The matrix " + m("X") + " with " + m("m") + " rows and " + m("n") + " columns, " + m("u") + " with " + m("n") +
+          " entries.", in: 1 },
+        { text: "Then " + m("p") + " has " + m("m") + " entries.", in: 4 }
+      ]);
+      x2(S, { cols: 1 });
+      u2(S, [uu], { units: [CHF], sym: "u" });
+      place2(S, 1, "p");
+      res2(S, cells(p.map(function (v) { return [v]; })));
+      formula(S, "X\\colon m \\times n = " + mm + " \\times " + n, PIC, L2.fy[0], 2);
+      formula(S, "u\\colon n = " + n, PIC, L2.fy[1], 3);
+      formula(S, "p\\colon m = " + mm, PIC, L2.fy[2], 5);
     } },
 
     { title: "Columns and entries", build: function (S) {
       var uu = F(S, "u", u), us = F(S, "u_short", M.u_short), p = F(S, "Xu", matvec(X, uu)), q = F(S, "Xu_short", matvec(X, us));
-      var n = F(S, "n", X[0].length), ns = F(S, "n_short", us.length);
-      head(S, this, [
-        { n: 1, text: m("Xu") + " needs as many entries in " + m("u") + " as columns in " + m("X") + ".", in: 1 },
-        { n: 2, text: cap(word(n)) + " columns, " + word(ns) + " prices: " + m("Xu") + " is not defined.", in: 2 }
-      ], true);
+      say(S, this, [
+        { text: "The product " + m("Xu") + " needs one price per column of " + m("X") + ".", in: 1 }
+      ]);
+      /* click 1: three prices and the costs; click 2: the game's price missing, its dashed outline, and the costs
+         not defined; click 3: the formula */
       x2(S, { cols: 1 });
       u2(S, [uu], { units: [CHF], sym: "u", gone: { from: us.length, in: 2 } });
       place2(S, 1, "p", { bare: true });
       res2(S, cells(p.map(function (v) { return [v]; })), { in: 1, out: 2 });
       S.svg(panels(G2, L2.xR, L2.yX, cells(X.map(function () { return [null]; }))), { in: 2 });
-      line(S, "With " + uu.length + " prices: " + m("Xu = (" + p.join(",\\ ") + ")"), PIC, L2.fy[0] + 10);
-      line(S, "With " + us.length + " prices: " + m("Xu") + " is not defined", PIC, L2.fy[1] + 10, { in: 2, delay: 200 });
       if (q !== null) throw new Error("Xu with the short prices is defined");
-      session(S, 2, 2);
+      formula(S, undefinedTex("Xu"), PIC, L2.fy[0], 3);
+      session(S, 2, 3);
     } }
   ];
 
   var P3 = [
     { title: "Prices and weights", build: function (S) {
-      var a = F(S, "u1", u1), b = F(S, "u2", w);
-      head(S, this, [
-        { n: 1, text: "The unit prices as column" + NB + "1 of a matrix " + m("U") + ": " + m("u_1") + ".", in: 1 },
-        { n: 2, text: "The weights in " + KG + " as column" + NB + "2: " + m("u_2 = (" + b.join(",\\ ") + ")") + ".", in: 2 }
+      var a = F(S, "u1", u1), b = F(S, "u2", w), Um = F(S, "U", U);
+      say(S, this, [
+        { text: "The prices as column" + NB + "1 of a matrix " + m("U") + ".", in: 1 },
+        { text: "The weights in " + KG + " as column" + NB + "2.", in: 2 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [a, b], { ins: [1, 2], units: [CHF, KG], sym: "U" });
-      var Um = F(S, "U", U), segs = [seg(1, "U = \\begin{bmatrix}")];
-      Um.forEach(function (r, i) {
-        segs.push(seg(1, (i ? " \\\\ " : "") + D.tc(i, r[0]), (i ? " \\\\ " : "") + r[0]));
-        segs.push(seg(1, " & "));
-        segs.push(seg(2, D.tc(i, r[1]), String(r[1])));
-      });
-      segs.push(seg(1, "\\end{bmatrix}"));
-      steps(S, segs, T.Formula, PIC, L2.fy[0], { delay: [0, 300] });
+      formula(S, "U = " + bmat(Um, "row"), PIC, L2.fy[0], 3);
     } },
 
     { title: "Column 1: the costs", build: function (S) {
       var a = F(S, "u1", u1), b = F(S, "u2", w), XU = F(S, "XU", matmat(X, U)), c1 = F(S, "Xu", matvec(X, a));
-      head(S, this, [
-        { n: 1, text: m("XU") + ": row " + m("i") + " beside row " + m("i") + " of " + m("X") + ", column " + m("j") + " under column " +
-          m("j") + " of " + m("U") + ".", in: 1 },
-        { n: 2, text: "Column" + NB + "1: the costs " + m("x_i \\cdot u_1") + " of the carts, " + CHF + NB + list(c1) + ".", in: 2 }
+      say(S, this, [
+        { text: "The product " + m("XU") + " goes under " + m("U") + ", right of " + m("X") + ".", in: 1 },
+        { text: "Column" + NB + "1: the costs of the carts, " + CHF + NB + list(c1) + ".", in: 2 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [a, b], { units: [CHF, KG], sym: "U" });
@@ -1671,18 +1670,13 @@ window.AIP_MODEL = {
       var tb = tubes2(S, a, 100, [2, 2], "u");
       F(S, "Xu", tb.totals);
       res2(S, [[0, 0, XU[0][0]], [1, 0, XU[1][0]]], { in: 2, d: tb.done });
-      S.add(D.tex("(XU)_{ij} = x_i \\cdot u_j", T.Formula), PIC, L2.fy[0]);
-      X.forEach(function (row, r) {
-        gloss(S, m("x_" + (r + 1) + " \\cdot u_1 = " + pairs(row, a) + " = " + c1[r]), PIC + 2, L2.fy[1] + 10 + 54 * r,
-          { in: 2, delay: tb.done[r] });
-      });
     } },
 
     { title: "Column 2: the weights", build: function (S) {
       var a = F(S, "u1", u1), b = F(S, "u2", w), XU = F(S, "XU", matmat(X, U)), c2 = F(S, "Xu2", matvec(X, b));
-      head(S, this, [
-        { n: 1, text: "Column" + NB + "2: the weights " + m("x_i \\cdot u_2") + " of the carts, " + list(c2) + NB + KG + ".", in: 1 },
-        { n: 2, text: "Row " + m("i") + " of " + m("XU") + ": the cost and the weight of cart " + m("i") + ".", in: 2 }
+      say(S, this, [
+        { text: "Column" + NB + "2: the weights of the carts, " + list(c2) + NB + KG + ".", in: 1 },
+        { text: "Each row of " + m("XU") + ": the cost and the weight of a cart.", in: 2 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [a, b], { units: [CHF, KG], sym: "U" });
@@ -1691,46 +1685,55 @@ window.AIP_MODEL = {
       var tb = tubes2(S, b, 40, [1, 1], "u2");
       F(S, "Xu2", tb.totals);
       res2(S, [[0, 1, XU[0][1]], [1, 1, XU[1][1]]], { d: tb.done });
-      X.forEach(function (row, r) {
-        gloss(S, m("x_" + (r + 1) + " \\cdot u_2 = " + pairs(row, b) + " = " + c2[r]), PIC + 2, L2.fy[0] + 54 * r,
-          { delay: tb.done[r] });
-      });
-      S.add(D.tex("XU = " + bmat(XU), T.Formula), PIC, L2.fy[1] + 30, { in: 2 });
+      formula(S, "XU = " + bmat(XU), PIC, L2.fy[0], 3);
     } },
 
     { title: "The matrix-matrix product", build: function (S) {
       var a = F(S, "u1", u1), b = F(S, "u2", w), XU = F(S, "XU", matmat(X, U));
-      var mm = F(S, "m", X.length), n = F(S, "n", U.length), k = F(S, "k", U[0].length);
-      head(S, this, [
-        { n: 1, text: m("X") + " with " + m("m") + " rows and " + m("n") + " columns; " + m("U") + " with " + m("n") + " rows and " +
-          m("k") + " columns, its columns " + m("u_1") + " to " + m("u_k") + ".", in: 1 },
-        { n: 2, text: "Then " + m("XU") + " has " + m("m") + " rows and " + m("k") + " columns: " + m("(XU)_{ij} = x_i \\cdot u_j") + ".", in: 2 }
+      say(S, this, [
+        { text: "Entry " + m("ij") + " of " + m("XU") + ": row " + m("i") + " of " + m("X") + " times column " + m("j") + " of " +
+          m("U") + ".", in: 1 }
       ]);
       x2(S, { cols: 1 });
       u2(S, [a, b], { units: [CHF, KG], sym: "U" });
       place2(S, 2, "XU");
       res2(S, cells(XU));
-      S.add(D.tex("X\\colon m \\times n = " + mm + " \\times " + n, T.Formula), PIC, L2.fy[0]);
-      S.add(D.tex("U\\colon n \\times k = " + n + " \\times " + k, T.Formula), PIC, L2.fy[1]);
-      S.add(D.tex("XU\\colon m \\times k = " + mm + " \\times " + k, T.Formula), PIC, L2.fy[2], { in: 2 });
+      formula(S, "(XU)_{ij} = x_i \\cdot u_j", PIC, L2.fy[0], 2);
+    } },
+
+    { title: "The sizes", build: function (S) {
+      var a = F(S, "u1", u1), b = F(S, "u2", w), XU = F(S, "XU", matmat(X, U));
+      var mm = F(S, "m", X.length), n = F(S, "n", U.length), k = F(S, "k", U[0].length);
+      say(S, this, [
+        { text: "The matrix " + m("X") + " with " + m("m") + " rows and " + m("n") + " columns, " + m("U") + " with " + m("n") +
+          " rows and " + m("k") + " columns.", in: 1 },
+        { text: "Then " + m("XU") + " has " + m("m") + " rows and " + m("k") + " columns.", in: 4 }
+      ]);
+      x2(S, { cols: 1 });
+      u2(S, [a, b], { units: [CHF, KG], sym: "U" });
+      place2(S, 2, "XU");
+      res2(S, cells(XU));
+      formula(S, "X\\colon m \\times n = " + mm + " \\times " + n, PIC, L2.fy[0], 2);
+      formula(S, "U\\colon n \\times k = " + n + " \\times " + k, PIC, L2.fy[1], 3);
+      formula(S, "XU\\colon m \\times k = " + mm + " \\times " + k, PIC, L2.fy[2], 5);
     } },
 
     { title: "Columns and rows", build: function (S) {
       var a = F(S, "u1", u1), b = F(S, "u2", w), XU = F(S, "XU", matmat(X, U)), Us = F(S, "U_short", M.U_short);
-      var q = F(S, "XU_short", matmat(X, Us)), n = F(S, "n", X[0].length), rs = F(S, "rows_short", Us.length);
-      head(S, this, [
-        { n: 1, text: m("XU") + " needs as many rows in " + m("U") + " as columns in " + m("X") + ".", in: 1 },
-        { n: 2, text: cap(word(n)) + " columns, " + word(rs) + " rows: " + m("XU") + " is not defined.", in: 2 }
-      ], true);
+      var q = F(S, "XU_short", matmat(X, Us));
+      say(S, this, [
+        { text: "The product " + m("XU") + " needs one row of " + m("U") + " per column of " + m("X") + ".", in: 1 }
+      ]);
+      /* click 1: the three rows of U and XU; click 2: the game's row missing, its dashed outlines, and XU not
+         defined; click 3: the formula */
       x2(S, { cols: 1 });
       u2(S, [a, b], { units: [CHF, KG], sym: "U", gone: { from: Us.length, in: 2 } });
       place2(S, 2, "XU", { bare: true });
       res2(S, cells(XU), { in: 1, out: 2 });
       S.svg(panels(G2, L2.xR, L2.yX, cells(XU.map(function (r) { return r.map(function () { return null; }); }))), { in: 2 });
-      line(S, "With " + U.length + " rows in " + m("U") + ": " + m("XU = " + bmat(XU)), PIC, L2.fy[0] - 10);
-      line(S, "With " + Us.length + " rows in " + m("U") + ": " + m("XU") + " is not defined", PIC, L2.fy[2], { in: 2, delay: 200 });
       if (q !== null) throw new Error("XU with the short U is defined");
-      session(S, 3, 2);
+      formula(S, undefinedTex("XU"), PIC, L2.fy[0], 3);
+      session(S, 3, 3);
     } }
   ];
 
@@ -1743,11 +1746,6 @@ window.AIP_MODEL = {
   function plus(a, b) { return a.map(function (t, i) { return t + b[i]; }); }
   function tup(v) { return "(" + v.join(",\\ ") + ")"; }
   var MINUS = "&#8722;";
-  /* the numeral, the running head, the title and the sentences of a scene */
-  function say(S, sc, list) {
-    D.chrome(S, (sc.num < 10 ? "0" : "") + sc.num, KICK);
-    D.say(S, list, { title: sc.title });
-  }
   /* a formula, its left edge at x, its middle at cy */
   function texL(S, src, x, cy, size, o) {
     o = o || {};

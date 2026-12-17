@@ -2464,8 +2464,9 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     } else if (k >= 0) hint("Hint", rich(st.checks[k].hint));
     else {
       var nx = S.ses.steps[S.ses.steps.indexOf(st) + 1];
-      hint("Done", nb((st.checks.length > 1 ? "All " + st.checks.length + " checks pass." : "The check passes.") +
-        (nx ? " Next: step " + nx.n + "." : "")));
+      /* one sentence (the minimal rule: the task and the hint, at most two sentences on screen) */
+      hint("Done", nb((st.checks.length > 1 ? "All " + st.checks.length + " checks pass" : "The check passes") +
+        (nx ? "; next: step " + nx.n + "." : ".")));
     }
   }
 

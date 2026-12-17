@@ -80,7 +80,8 @@ const PART_3 = linearAlgebra('01_products/01_products_3_matmat.html');
 const PART_4 = linearAlgebra('01_products/01_products_4_step.html');
 const PART_5 = linearAlgebra('01_products/01_products_5_layer.html');
 const PART_6 = linearAlgebra('01_products/01_products_6_network.html');
-/** The live coding page; `#session-1` to `#session-6` open a session. */
+const PART_7 = linearAlgebra('01_products/01_products_7_curve.html');
+/** The live coding page; `#session-1` to `#session-7` open a session. */
 const LIVE_CODING = linearAlgebra('02_live_coding/02_live_coding_products.html');
 const EXERCISE_1 = linearAlgebra('03_exercises/03_exercises_1_inner.html');
 const EXERCISE_2 = linearAlgebra('03_exercises/03_exercises_2_matvec.html');
@@ -88,6 +89,7 @@ const EXERCISE_3 = linearAlgebra('03_exercises/03_exercises_3_matmat.html');
 const EXERCISE_4 = linearAlgebra('03_exercises/03_exercises_4_fee.html');
 const EXERCISE_5 = linearAlgebra('03_exercises/03_exercises_5_layer.html');
 const EXERCISE_6 = linearAlgebra('03_exercises/03_exercises_6_network.html');
+const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
@@ -143,10 +145,20 @@ export const weekends: Weekend[] = [
         title: 'SGD and universal approximation',
         type: 'lecture',
         who: 'Carlos',
-        links: [{ label: 'Babylonian square root', url: BABYLONIAN }],
+        // Part 7 of the module, any curve, and its session, beside the SGD.
+        links: [
+          { label: 'Babylonian square root', url: BABYLONIAN },
+          { label: 'Any curve', url: PART_7 },
+          { label: 'Live coding 7', url: `${LIVE_CODING}#session-7` },
+        ],
       },
       { time: '10:30', title: 'Coffee break', type: 'break' },
-      { time: '11:00', title: 'SGD and universal approximation', type: 'exercise' },
+      {
+        time: '11:00',
+        title: 'SGD and universal approximation',
+        type: 'exercise',
+        links: [{ label: 'Exercise 7', url: EXERCISE_7 }],
+      },
       { time: '12:00', title: 'Foundation models', type: 'lecture', who: 'Carlos' },
       { time: '13:00', title: 'Lunch break', type: 'break' },
       { time: '14:00', title: 'Foundation models', type: 'exercise' },
@@ -169,6 +181,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Linear algebra, part 4: the activation', url: PART_4 },
       { group: 'Visualizations', label: 'Linear algebra, part 5: the layer', url: PART_5 },
       { group: 'Visualizations', label: 'Linear algebra, part 6: the neural network', url: PART_6 },
+      { group: 'Visualizations', label: 'Linear algebra, part 7: any curve', url: PART_7 },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Live coding', label: 'Session 1: carts as lists; the inner product', url: `${LIVE_CODING}#session-1` },
       {
@@ -180,12 +193,14 @@ export const weekends: Weekend[] = [
       { group: 'Live coding', label: 'Session 4: the step and the shipping fee', url: `${LIVE_CODING}#session-4` },
       { group: 'Live coding', label: 'Session 5: the layer', url: `${LIVE_CODING}#session-5` },
       { group: 'Live coding', label: 'Session 6: the neural network', url: `${LIVE_CODING}#session-6` },
+      { group: 'Live coding', label: 'Session 7: any curve', url: `${LIVE_CODING}#session-7` },
       { group: 'Coding exercises', label: 'Exercise 1: the inner product', url: EXERCISE_1 },
       { group: 'Coding exercises', label: 'Exercise 2: the matrix-vector product', url: EXERCISE_2 },
       { group: 'Coding exercises', label: 'Exercise 3: the matrix-matrix product', url: EXERCISE_3 },
       { group: 'Coding exercises', label: 'Exercise 4: the shipping fee', url: EXERCISE_4 },
       { group: 'Coding exercises', label: 'Exercise 5: the layer', url: EXERCISE_5 },
       { group: 'Coding exercises', label: 'Exercise 6: the neural network', url: EXERCISE_6 },
+      { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },
     ],
   },
   {

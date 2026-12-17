@@ -689,7 +689,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      figures wide; "": the ground alone), in Ink, Inter Bold, o.size (Value); ch.dots(a, b, o) three ink dots between two columns at the middle (o.cy), the layers
      left out; ch.ghosts(c, list) the nodes of column c in list (all by default) not defined: a lamp's housing with
      the dashed outline of its lamp, a result's box with the dashed outline of its panel, a node past the last (a
-     missing partner) the dashed outline of a housing alone. */
+     missing partner) the dashed outline of a housing alone.
+     Part 7 (U1, 17 December 2026), one input: a "res" column as the input (a result panel, its unit above it); ch.lamps(c,
+     vals, o) with o.nodes, the nodes drawn (all by default); ch.vdots(c, i) three ink dots one above the other in the
+     place of node i, the lamps left out. */
   function Chain(G, cols, o) {
     o = o || {};
     var r = o.r || 36, hr = r + T.Halo + T.BoxPad, pitch = 2 * (G.rowH() + G.gap);
@@ -731,6 +734,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     o = o || {};
     var k = this.cols[c], r = this.r, hr = this.hr, d0 = o.d == null ? T.Fade : o.d;
     return k.cy.map(function (cy, i) {
+      if (o.nodes && o.nodes.indexOf(i) < 0) return "";
       var v = vals ? vals[i] : null;
       if (v === null || v === undefined) return circ(k.cx, cy, hr, V("Box")) + circ(k.cx, cy, r, V("Unlit"));
       return lamp(k.cx, cy, r, num(v), { on: v !== 0, d: d0 + 120 * i });
@@ -827,6 +831,199 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       else if (k.kind === "lamp") out += circ(k.cx, cy, self.hr, V("Box")) + circ(k.cx, cy, self.r - g / 2, "none", st);
       else if (k.kind === "res") out += rect(k.x0, cy - G.boxH(1) / 2, k.w, G.boxH(1), V("Box")) + panel("ghost", 0, k.cx, cy, G.rw, G.h);
       else out += panel("ghost", 0, k.cx, cy, G.w, G.h);
+    });
+    return out;
+  };
+
+  /* three ink dots one above the other in the place of node i of column c: lamps left out (part 7) */
+  Chain.prototype.vdots = function (c, i) {
+    var k = this.cols[c], y = this.at(c, i), out = "";
+    for (var j = -1; j <= 1; j += 1) out += circ(k.cx, y + 24 * j, 6, V("Ink"));
+    return out;
+  };
+
+  /* ==== the graph (U1, 17 December 2026, part 7 of weekend 1): a function of one input over an interval.
+     new DL.Graph(o): the plot, a Box rectangle with its top left at (o.x, o.y), holding the input across from o.x0
+     to o.x1 (0 to 40) at o.kx px per unit (20) and the output up from o.y0 to o.y1 (0 to 100) at o.ky px per unit
+     (4), o.pad px inside its edges (20), o.padTop px inside its top edge (o.pad; more: room for a figure over the
+     values). g.X(x), g.Y(y): the place of a value; g.left, g.right, g.top, g.bottom: the edges of the values; g.box:
+     x, y, w, h. The markup:
+     g.plot() the rectangle and the quarter marks of a tube in Unlit, 2 px (o.marksX 10, 20, 30; o.marksY 25, 50, 75);
+     g.axes() the figures of the axes in Grey, Inter Bold, o.size (Value): o.ticksX (0, 10, 20, 30, 40) under the
+     plot, the unit o.unitX after the last; o.ticksY (0, 50, 100) left of it, right-aligned, the unit o.unitY above
+     them (Label);
+     g.curve(pts, o) a curve through the points [[x, y], ...] in UnlitFig, 4 px, cut at the plot's edges;
+     g.stairs(limits, heights, c, o) the network's line as stairs in White, 6 px: a list of pieces, the flat from x0
+     at c, then per limit its riser (as high as its height) and the flat after it, so that a page draws one stair per
+     click and no ink moves; values beyond the plot run along its edge; g.stairPts(limits, heights, c) their points;
+     g.height(t, ya, yb, s, o) the figure s of a lamp's height beside its riser at t from ya to yb, White, Inter
+     Bold, o.size (Value), o.side 1 (right) or -1; its middle at the riser's middle, moved along the riser until the
+     figure stands 6 px clear of the flat on its side (a short riser);
+     g.miss(x, ya, yb, s, o) a measure at x (o.dx px aside) from ya to yb: a White line of 2.5 px with a tick at each
+     end (part 4's past on the dark ground), its figure s beside it (o.side -1 left, 1 right, 0 above it, centred;
+     o.at its middle in output units, the measure's middle by default); with o.lines (the lines of the picture, each a
+     list of points in the plot's units) and no o.side, the first place where the figure stays inside the plot and
+     6 px clear of every line: left of the measure, then right of it, its middle within the measure's span from the
+     measure's middle outwards; then above the measure, from 10 px over it upwards (no place: at the top of the plot);
+     g.band(pts, tol) the curve plus and minus tol: dashed lines of 2.5 px in UnlitFig (GhostOn, GhostOff), cut at
+     the plot's edges;
+     g.cut(pts) the parts of a line through pts within the plot's range of outputs. */
+  function pline(pts, col, sw, o) {
+    o = o || {};
+    return '<polyline points="' + pts.map(function (p) { return f2(p[0]) + "," + f2(p[1]); }).join(" ") +
+      '" style="fill:none;stroke:' + col + ";stroke-width:" + f2(sw) + ";stroke-linejoin:" + (o.join || "round") +
+      ";stroke-linecap:" + (o.cap || "round") + (o.dash ? ";stroke-dasharray:" + o.dash : "") + '"/>';
+  }
+  function Graph(o) {
+    o = o || {};
+    this.kx = o.kx || 20; this.ky = o.ky || 4; this.pad = o.pad == null ? 20 : o.pad;
+    this.padTop = o.padTop == null ? this.pad : o.padTop;
+    this.x0 = o.x0 || 0; this.x1 = o.x1 == null ? 40 : o.x1; this.y0 = o.y0 || 0; this.y1 = o.y1 == null ? 100 : o.y1;
+    this.box = { x: o.x, y: o.y, w: (this.x1 - this.x0) * this.kx + 2 * this.pad,
+      h: (this.y1 - this.y0) * this.ky + this.pad + this.padTop };
+    this.left = o.x + this.pad; this.right = this.left + (this.x1 - this.x0) * this.kx;
+    this.top = o.y + this.padTop; this.bottom = this.top + (this.y1 - this.y0) * this.ky;
+    this.marksX = o.marksX || [10, 20, 30]; this.marksY = o.marksY || [25, 50, 75];
+    this.ticksX = o.ticksX || [0, 10, 20, 30, 40]; this.ticksY = o.ticksY || [0, 50, 100];
+    this.unitX = o.unitX || ""; this.unitY = o.unitY || ""; this.size = o.size || T.Value;
+  }
+  Graph.prototype.X = function (x) { return this.left + (x - this.x0) * this.kx; };
+  Graph.prototype.Y = function (y) { return this.bottom - (y - this.y0) * this.ky; };
+  Graph.prototype.plot = function () {
+    var g = this, b = this.box, out = rect(b.x, b.y, b.w, b.h, V("Box"));
+    this.marksX.forEach(function (v) { out += line(g.X(v), g.top, g.X(v), g.bottom, V("Unlit"), 2); });
+    this.marksY.forEach(function (v) { out += line(g.left, g.Y(v), g.right, g.Y(v), V("Unlit"), 2); });
+    return out;
+  };
+  /* the middle y of the figures under the plot, and the right edge of the figures left of it */
+  Graph.prototype.figY = function () { return this.box.y + this.box.h + 16 + 0.5 * this.size; };
+  Graph.prototype.figX = function () { return this.box.x - 16; };
+  Graph.prototype.axes = function () {
+    var g = this, s = this.size, fy = this.figY(), fx = this.figX(), grey = V("Grey"), out = "";
+    this.ticksX.forEach(function (v) { out += fig(g.X(v), fy, num(v), s, grey, { weight: 700 }); });
+    var last = this.ticksX[this.ticksX.length - 1];
+    if (this.unitX) out += label(this.X(last) + String(last).length * 0.32 * s + 14, fy, this.unitX, T.Label, grey);
+    this.ticksY.forEach(function (v) { out += fig(fx, g.Y(v), num(v), s, grey, { weight: 700, anchor: "end" }); });
+    if (this.unitY) out += label(fx, this.Y(this.y1) - 0.5 * s - 28, this.unitY, T.Label, grey, "end");
+    return out;
+  };
+  Graph.prototype.cut = function (pts) {
+    var lo = this.y0, hi = this.y1, segs = [], cur = null;
+    function clip(p, q) {
+      var t0 = 0, t1 = 1, dy = q[1] - p[1];
+      if (dy === 0) { if (p[1] < lo || p[1] > hi) return null; }
+      else {
+        var a = (lo - p[1]) / dy, b = (hi - p[1]) / dy;
+        t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+        if (t0 > t1) return null;
+      }
+      return [[p[0] + (q[0] - p[0]) * t0, p[1] + dy * t0], [p[0] + (q[0] - p[0]) * t1, p[1] + dy * t1]];
+    }
+    for (var i = 1; i < pts.length; i += 1) {
+      var s = clip(pts[i - 1], pts[i]);
+      if (!s) { cur = null; continue; }
+      if (cur && cur[cur.length - 1][0] === s[0][0] && cur[cur.length - 1][1] === s[0][1]) cur.push(s[1]);
+      else { cur = [s[0], s[1]]; segs.push(cur); }
+    }
+    return segs;
+  };
+  Graph.prototype.curve = function (pts, o) {
+    o = o || {};
+    var g = this;
+    return this.cut(pts).map(function (seg) {
+      return pline(seg.map(function (p) { return [g.X(p[0]), g.Y(p[1])]; }), V(o.col || "UnlitFig"), o.w || 4);
+    }).join("");
+  };
+  Graph.prototype.stairs = function (limits, heights, c, o) {
+    o = o || {};
+    var g = this, col = V(o.col || "White"), sw = o.w || 6, st = { join: "miter", cap: "square" };
+    var lo = this.y0 - (this.pad - sw / 2) / this.ky, hi = this.y1 + (this.padTop - sw / 2) / this.ky;
+    function P(x, y) { return [g.X(x), g.Y(Math.max(lo, Math.min(hi, y)))]; }
+    var ts = limits.concat([this.x1]), y = c, out = [pline([P(this.x0, c), P(ts[0], c)], col, sw, st)];
+    limits.forEach(function (t, k) {
+      var y2 = y + heights[k];
+      out.push(pline([P(t, y), P(t, y2), P(ts[k + 1], y2)], col, sw, st));
+      y = y2;
+    });
+    return out;
+  };
+  /* the points of the stairs (in the plot's units), as g.stairs draws them: a line for g.miss's o.lines */
+  Graph.prototype.stairPts = function (limits, heights, c) {
+    var pts = [[this.x0, c]], y = c;
+    limits.forEach(function (t, k) { pts.push([t, y]); y += heights[k]; pts.push([t, y]); });
+    pts.push([this.x1, y]);
+    return pts;
+  };
+  Graph.prototype.height = function (t, ya, yb, s, o) {
+    o = o || {};
+    var side = o.side || 1, size = o.size || this.size, cy = (this.Y(ya) + this.Y(yb)) / 2, clear = 6 + 0.4 * size;
+    /* the flat on the figure's side: after the riser (at yb) on the right, before it (at ya) on the left */
+    var flat = this.Y(side > 0 ? yb : ya), other = this.Y(side > 0 ? ya : yb);
+    if (flat < other) cy = Math.max(cy, flat + clear);
+    else if (flat > other) cy = Math.min(cy, flat - clear);
+    return fig(this.X(t) + side * 14, cy, s, size, V("White"), { weight: 700, anchor: side > 0 ? "start" : "end" });
+  };
+  Graph.prototype.miss = function (x, ya, yb, s, o) {
+    o = o || {};
+    var X = this.X(x) + (o.dx || 0), a = this.Y(ya), b = this.Y(yb), w = T.GhostLine, tk = 16, col = V("White");
+    var top = Math.min(a, b), bot = Math.max(a, b), size = o.size || this.size, p;
+    if (o.side == null && o.lines) p = this.missPlace(X, top, bot, s, size, o.lines);
+    else {
+      var side = o.side == null ? -1 : o.side, cy = o.at == null ? (top + bot) / 2 : this.Y(o.at);
+      p = side ? { x: X + side * (tk / 2 + 10), y: cy, anchor: side > 0 ? "start" : "end" } : { x: X, y: cy, anchor: "middle" };
+    }
+    return rect(X - w / 2, top, w, bot - top, col) + rect(X - tk / 2, top, tk, w, col) + rect(X - tk / 2, bot - w, tk, w, col) +
+      fig(p.x, p.y, s, size, col, { weight: 700, anchor: p.anchor });
+  };
+  /* the width of a figure of Inter Bold: 0.64 of its size a digit, 0.3 a point, 0.5 a minus */
+  function figW(s, size) {
+    var n = 0;
+    String(s).split("").forEach(function (ch) { n += ch === "." ? 0.3 : (/\d/.test(ch) ? 0.64 : 0.5); });
+    return n * size;
+  }
+  /* true when the segment p-q (px) meets the rectangle [x0, y0, x1, y1] */
+  function segHits(p, q, r) {
+    var t0 = 0, t1 = 1, dx = q[0] - p[0], dy = q[1] - p[1];
+    var ps = [-dx, dx, -dy, dy], qs = [p[0] - r[0], r[2] - p[0], p[1] - r[1], r[3] - p[1]];
+    for (var i = 0; i < 4; i += 1) {
+      if (ps[i] === 0) { if (qs[i] < 0) return false; continue; }
+      var t = qs[i] / ps[i];
+      if (ps[i] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  /* the place of the miss's figure (g.miss with o.lines): {x, y, anchor} */
+  Graph.prototype.missPlace = function (X, top, bot, s, size, lines) {
+    var g = this, fw = figW(s, size), fh = 0.8 * size, gap = 6, b = this.box, segs = [];
+    lines.forEach(function (pts) {
+      for (var i = 1; i < pts.length; i += 1) segs.push([[g.X(pts[i - 1][0]), g.Y(pts[i - 1][1])], [g.X(pts[i][0]), g.Y(pts[i][1])]]);
+    });
+    function free(x0, cy) {
+      var r = [x0 - gap, cy - fh / 2 - gap, x0 + fw + gap, cy + fh / 2 + gap];
+      if (x0 < b.x + 4 || x0 + fw > b.x + b.w - 4 || cy - fh / 2 < b.y + 4 || cy + fh / 2 > b.y + b.h - 4) return false;
+      return !segs.some(function (sg) { return segHits(sg[0], sg[1], r); });
+    }
+    var mid = (top + bot) / 2, k, cy, x0;
+    for (var side = -1; side <= 1; side += 2) {
+      x0 = side < 0 ? X - 18 - fw : X + 18;
+      for (k = 0; 8 * Math.ceil(k / 2) <= bot - top; k += 1) {
+        cy = mid + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 4;
+        if (free(x0, cy)) return { x: side < 0 ? x0 + fw : x0, y: cy, anchor: side < 0 ? "end" : "start" };
+      }
+    }
+    x0 = Math.max(b.x + 4, Math.min(X - fw / 2, b.x + b.w - 4 - fw));
+    for (cy = top - 10 - fh / 2; cy - fh / 2 >= b.y + 4; cy -= 4) {
+      if (free(x0, cy)) return { x: x0 + fw / 2, y: cy, anchor: "middle" };
+    }
+    return { x: x0 + fw / 2, y: b.y + 4 + fh / 2, anchor: "middle" };
+  };
+  Graph.prototype.band = function (pts, tol) {
+    var g = this, out = "", dash = T.GhostOn + " " + T.GhostOff;
+    [tol, -tol].forEach(function (d) {
+      g.cut(pts.map(function (p) { return [p[0], p[1] + d]; })).forEach(function (seg) {
+        out += pline(seg.map(function (p) { return [g.X(p[0]), g.Y(p[1])]; }), V("UnlitFig"), T.GhostLine, { dash: dash, cap: "butt" });
+      });
     });
     return out;
   };
@@ -1037,7 +1234,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     DRAWINGS: DRAWINGS, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, check: check, svgBox: svgBox, txt: txt,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, pline: pline,
+    check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     say: say, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox };
@@ -1075,10 +1273,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      screen (17 December 2026) */
   D.FOOT = { y: 982, full: 1324, fullW: 204, back: 1544, next: 1692, sqW: 620 };
   /* the squares of the foot for n scenes: 24 px squares 34 px apart; when n of them take more than FOOT.sqW, the
-     pitch shrinks to fit and each square to 8 px less than the pitch */
+     pitch shrinks to fit and each square to a third of the pitch less (8 px at most); below 12 px a square's edge is
+     1.5 px, so that an open square stays open (48 scenes: 8 px squares at a pitch of 12 px; 17 December 2026) */
   D.footSquares = function (n) {
     var pitch = Math.min(34, Math.floor(D.FOOT.sqW / Math.max(1, n)));
-    return { pitch: pitch, size: Math.min(24, pitch - 8) };
+    var size = Math.min(24, pitch - Math.min(8, Math.round(pitch / 3)));
+    return { pitch: pitch, size: size, edge: size < 12 ? 1.5 : 2.5 };
   };
   /* full screen: possible in this browser and frame; the page is full screen; ask for it on a click */
   D.canFull = function () {
@@ -1105,7 +1305,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       var k = first - 1 + idx, h = "", sq = D.footSquares(total), top = (24 - sq.size) / 2;
       for (var i = 0; i < total; i += 1) {
         h += '<div class="sq' + (i <= k ? " on" : "") + '" style="left:' + (i * sq.pitch) + "px; top:" + top + "px" +
-          (sq.size < 24 ? "; width:" + sq.size + "px; height:" + sq.size + "px" : "") + '"></div>';
+          (sq.size < 24 ? "; width:" + sq.size + "px; height:" + sq.size + "px; border-width:" + sq.edge + "px" : "") + '"></div>';
       }
       S.add('<div style="position:relative; width:' + (total * sq.pitch) + 'px; height:24px">' + h + "</div>", T.Margin, 998);
       S.add(D.txt((k + 1) + " of " + total, T.RunHead, "bold tn"), T.Margin + total * sq.pitch + 14, 998);
@@ -1283,7 +1483,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    linear algebra module. Written by model/build.py: change catalog.json or model.py, then run python3 model/build.py.
    window.AIP_MODEL: currency, weight_unit, items (initial, name, what, one, many, price, weight, colour, drawing),
    carts (the rows of X), u, U, u_short, U_short, b, v, c (the shipping fee of part 4), W2, b2 (the second layer of
-   part 6), facts (key: the number as the pages write it). */
+   part 6), curve (part 7: interval, range, f, g, weight, limits, widths, tolerances), facts (key: the number as the
+   pages write it). */
 window.AIP_MODEL = {
   "U": [[5, 9], [15, 1], [40, 1]],
   "U_short": [[5, 9], [15, 1]],
@@ -1293,7 +1494,18 @@ window.AIP_MODEL = {
   "c": 8,
   "carts": [[4, 1, 1], [2, 1, 0]],
   "currency": "CHF",
+  "curve": {
+    "f": [90, 20],
+    "g": [10, 20],
+    "interval": [0, 40],
+    "limits": [10, 20, 30],
+    "range": [0, 100],
+    "tolerances": [5, 10],
+    "weight": 25,
+    "widths": [10, 5, 2, 1]
+  },
   "facts": {
+    "CHF axis": "0, 50, 100",
     "U": "5, 9; 15, 1; 40, 1",
     "U_short": "5, 9; 15, 1",
     "W": "5, 15, 40; 9, 1, 1",
@@ -1314,6 +1526,8 @@ window.AIP_MODEL = {
     "b": "-50, -30",
     "b2": "0, 0",
     "c": "8",
+    "f(0..40)": "0, 40, 70, 90, 100",
+    "f(25)": "81.25",
     "fee1": "15",
     "fee1new": "23",
     "fee2": "8",
@@ -1322,8 +1536,10 @@ window.AIP_MODEL = {
     "h2_1_2": "1",
     "initials": "A, K, G",
     "k": "2",
+    "kg axis": "0, 10, 20, 30, 40",
     "limits": "50, 30",
     "m": "2",
+    "miss3": "40",
     "n": "3",
     "n_short": "2",
     "names": "Aqua, Kaffee, Game",
@@ -1332,16 +1548,38 @@ window.AIP_MODEL = {
     "rows_short": "2",
     "size(W)": "2, 3",
     "size(W2)": "2, 2",
+    "stair": "8, 23",
+    "stair height": "15",
+    "stair limit": "30",
+    "stairs every 1": "39, 4.45",
+    "stairs every 10": "3, 40",
+    "stairs every 2": "19, 8.8",
+    "stairs every 5": "7, 21.25",
+    "stairs19 miss": "8.8",
+    "stairs3 W": "1; 1; 1",
+    "stairs3 Wx+b": "15, 5, -5",
+    "stairs3 b": "-10, -20, -30",
+    "stairs3 c": "0",
+    "stairs3 lamps": "1, 1, 0",
+    "stairs3 limits": "10, 20, 30",
+    "stairs3 v": "40, 30, 20",
+    "stairs3 y": "70",
+    "stairs39 miss": "4.45",
+    "stairs7 limits": "5, 10, 15, 20, 25, 30, 35",
+    "stairs7 miss": "21.25",
+    "stairs7 v": "21.25, 18.75, 16.25, 13.75, 11.25, 8.75, 6.25",
     "step(Wx1+b)": "1, 1",
     "step(Wx1+b)_1": "1",
     "step(Wx2+b)": "0, 0",
     "step(Wx2+b)_1": "0",
+    "tolerance": "5",
     "u": "5, 15, 40",
     "u1": "5, 15, 40",
     "u2": "9, 1, 1",
     "u_short": "5, 15",
     "v": "-8, 15",
     "vW": "95, -105, -305",
+    "weight": "25",
     "x1": "4, 1, 1",
     "x1*u": "20, 15, 40",
     "x1*u2": "36, 1, 1",
@@ -1374,10 +1612,10 @@ window.AIP_MODEL = {
 
 </script>
 <script id="aip-products">
-/* products.js: the visualization of weekend 1's linear algebra module (AIP FS27), thirty-four scenes on five pages:
+/* products.js: the visualization of weekend 1's linear algebra module (AIP FS27), forty-eight scenes on seven pages:
    1 the inner product (sketch page 1, the remark of page 3), 2 the matrix-vector product (sketch page 2, the remark
    of page 3), 3 the matrix-matrix product, 4 the step activation (the shop's shipping fee, P10), 5 the layer (the
-   fee as a chain, N1). Pages 2 and 3 in
+   fee as a chain, N1), 6 the neural network (N2), 7 any curve (step lamps on one input, U1). Pages 2 and 3 in
    Falk's scheme: X on the left, u (U) above the result, the result right of X; row i of X beside row i of the
    result, column j of U above column j of the result. Every page by the minimal rule (briefs/MINIMAL.md; page 4 by
    P10, pages 1 to 3 by P11, 17 December 2026): a title, one or two sentences and one picture a scene; one click adds
@@ -2502,15 +2740,205 @@ window.AIP_MODEL = {
     } }
   ];
 
+  /* ==== page 7 (U1, 17 December 2026): any curve. One input, the parcel's weight x in kg from 0 to 40, and its price
+     in CHF from 0 to 100 (the tubes' range): the kit's graph (DL.Graph) with the courier's curve f and the stairs of
+     step lamps on the weight, each lamp a stair at its limit as high as its amount; the chain of one input (scenes 44
+     and 48: the weight in a result panel, kg above it; the heights on the lines into the fee; W's entries, all 1,
+     left out). The graph's box at (L7.gx, L7.gy), 840 x 440, its figures under it and left of it; the chain's columns
+     at L7.x, L7.lamp, L7.fee; the formulas under the picture (f: their middles). The numbers from model.js (curve):
+     f(x) = x (a - x) / d; the stairs with lamps at the limits, each as high as the curve's rise since the limit
+     before; the miss, the largest gap over the whole kg from 0 to 40, to the rappen (as session 7 computes it). */
+  var CV = M.curve;
+  var L7 = { gx: 800, gy: 150, x: 900, lamp: 1290, fee: RIGHT - G2.boxW(1, G2.rw) / 2, cy: 400, pitch: 150,
+    f: [720, 805, 890] };
+  function fCurve(x) { return x * (CV.f[0] - x) / CV.f[1]; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  /* the stairs: limits, heights v (the curve's rises), c (the curve at 0 kg) */
+  function stairs7(limits) {
+    var last = CV.interval[0];
+    return { limits: limits, c: fCurve(last), v: limits.map(function (t) { var h = r2(fCurve(t) - fCurve(last)); last = t; return h; }) };
+  }
+  /* a lamp every d kg */
+  function every7(d) {
+    var limits = [];
+    for (var t = d; t < CV.interval[1]; t += d) limits.push(t);
+    return stairs7(limits);
+  }
+  /* the network of one input: c and the heights of the lamps whose limit x passes */
+  function net7(st, x) { return st.limits.reduce(function (y, t, k) { return y + (x - t > 0 ? st.v[k] : 0); }, st.c); }
+  /* the miss: the largest gap over the whole kg, to the rappen, and where it is (the first such weight) */
+  function miss7(st) {
+    var best = { gap: -1, x: 0 };
+    for (var x = CV.interval[0]; x <= CV.interval[1]; x += 1) {
+      var g = Math.abs(fCurve(x) - net7(st, x));
+      if (g > best.gap + 1e-9) best = { gap: g, x: x };
+    }
+    return { gap: r2(best.gap), x: best.x, y: net7(st, best.x) };
+  }
+  var CURVE7 = (function () { var p = []; for (var q = 0; q <= 160; q += 1) p.push([q / 4, fCurve(q / 4)]); return p; })();
+  /* the graph with its axes (their figures declared), from click o.in */
+  function graph7(S, o) {
+    o = o || {};
+    var g = new D.Graph({ x: L7.gx, y: L7.gy, unitX: KG, unitY: CHF });
+    F(S, "kg axis", g.ticksX);
+    F(S, "CHF axis", g.ticksY);
+    S.svg(g.plot() + g.axes(), { in: o.in });
+    return g;
+  }
+  /* the curve, from click o.in */
+  function curve7(S, g, o) { S.svg(g.curve(CURVE7), { in: (o || {}).in }); }
+  /* the stairs st, piece by piece: pieces [k, click]; o.heights, the figure of each lamp's height with its riser */
+  function stairsDraw7(S, g, st, o) {
+    o = o || {};
+    var pieces = g.stairs(st.limits, st.v, st.c), at = o.at || function () { return o.in || 1; }, y = st.c;
+    pieces.forEach(function (svg, k) {
+      var mark = "";
+      if (k > 0 && o.heights) mark = g.height(st.limits[k - 1], y, y + st.v[k - 1], D.num(st.v[k - 1]));
+      if (k > 0) y += st.v[k - 1];
+      S.svg(svg + mark, { in: at(k) });
+    });
+  }
+  /* the miss of the stairs st where it is: the measure just left of the riser, its figure placed clear of the lines */
+  function miss7Draw(S, g, st, m, o) {
+    S.svg(g.miss(m.x, m.y, fCurve(m.x), D.num(m.gap), { dx: -14, lines: [CURVE7, g.stairPts(st.limits, st.v, st.c)] }),
+      { in: (o || {}).in });
+  }
+  /* the chain of one input: the weight, the lamps (n, nodes drawn), the fee */
+  function chain7(n, pitch) {
+    return new D.Chain(G2, [{ kind: "res", cx: L7.x, n: 1 }, { kind: "lamp", cx: L7.lamp, n: n, pitch: pitch || L7.pitch },
+      { kind: "res", cx: L7.fee, n: 1 }], { cy: L7.cy });
+  }
+  /* a unit above the result panel of column c */
+  function unit7(ch, c, s) { var k = ch.cols[c]; return D.label(k.cx, k.top - 30, s, T.Label, V("Grey"), "middle"); }
+  var MAXF = "\\max_{0 \\le x \\le 40} |y - f(x)| = ";
+
+  var P7 = [
+    { title: "One input", build: function (S) {
+      var lim = F(S, "stair limit", -B[1]), h = F(S, "stair height", VA[1]), st = F(S, "stair", [C0, C0 + VA[1]]);
+      say(S, this, [
+        { text: "One input: the parcel's weight " + m("x") + ", from 0 to 40" + NB + KG + ".", in: 2 },
+        { text: "One lamp: a stair at its limit, as high as its amount.", in: 5 }
+      ]);
+      var g = graph7(S);
+      stairsDraw7(S, g, { limits: [lim], v: [h], c: st[0] }, { in: 3, heights: true });
+      texL(S, "y = " + h + "\\sigma(x{-}" + lim + ") + " + st[0], PIC, L7.f[0], T.Formula, { in: 4 });
+    } },
+
+    { title: "Stairs", build: function (S) {
+      var st = stairs7(F(S, "stairs3 limits", CV.limits));
+      F(S, "stairs3 v", st.v);
+      F(S, "f(0..40)", [0, 10, 20, 30, 40].map(fCurve));
+      say(S, this, [
+        { text: "A courier's price follows a curve, up to " + CHF + NB + "100 for 40" + NB + KG + ".", in: 2 },
+        { text: "Each lamp adds the curve's rise since the limit before.", in: 4 }
+      ]);
+      var g = graph7(S);
+      curve7(S, g);
+      stairsDraw7(S, g, st, { heights: true, at: function (k) { return [3, 3, 5, 6][k]; } });
+      texL(S, "y = " + st.limits.map(function (t, k) { return st.v[k] + "\\sigma(x{-}" + t + ")"; }).join(" + "),
+        PIC, L7.f[0], T.Formula, { in: 7 });
+    } },
+
+    { title: "One layer", build: function (S) {
+      var x = F(S, "weight", CV.weight), st = stairs7(F(S, "stairs3 limits", CV.limits)), v = F(S, "stairs3 v", st.v);
+      var c = F(S, "stairs3 c", st.c), h = F(S, "stairs3 lamps", st.limits.map(function (t) { return stepOf(x - t); }));
+      var y = F(S, "stairs3 y", D.inner(v, h) + c), z = F(S, "stairs3 Wx+b", st.limits.map(function (t) { return x - t; }));
+      var ch = chain7(3);
+      say(S, this, [
+        { text: "The stairs as a chain: three lamps on one input.", in: 2 },
+        { text: "One layer: the limits in " + m("b") + ", the heights in " + m("v") + ".", in: 5 }
+      ]);
+      S.svg(ch.res(0, [x]) + unit7(ch, 0, KG) + ch.lines(0, 1) + ch.lamps(1, h, { d: T.Fade + 120 }));
+      S.svg(ch.lines(1, 2) + ch.weights(1, 2, 0, v, { at: 0.5 }) + ch.res(2, [y], { d: T.Fade + 120 }) + unit7(ch, 2, CHF),
+        { in: 3 });
+      texL(S, tup(v) + " \\cdot \\sigma(" + tup(z) + ") + " + c + " = " + y, PIC, L7.f[0], T.Formula, { in: 4 });
+      texL(S, "y = v \\cdot \\sigma(W x + b) + c", PIC, L7.f[1], T.Formula, { in: 6 });
+    } },
+
+    { title: "The miss", build: function (S) {
+      var st = stairs7(F(S, "stairs3 limits", CV.limits)), mi = miss7(st);
+      F(S, "miss3", mi.gap);
+      say(S, this, [
+        { text: "The miss: the largest gap between the curve " + m("f") + " and the stairs.", in: 3 },
+        { text: "It sits at " + mi.x + NB + KG + ", just before the first lamp lights.", in: 5 }
+      ]);
+      var g = graph7(S);
+      curve7(S, g);
+      stairsDraw7(S, g, st);
+      miss7Draw(S, g, st, mi, { in: 2 });
+      texL(S, MAXF + mi.gap, PIC, L7.f[0], T.Formula, { in: 4 });
+    } },
+
+    { title: "More lamps", build: function (S) {
+      var st = every7(CV.widths[1]), mi = miss7(st);
+      F(S, "stairs7 limits", st.limits);
+      F(S, "stairs7 v", st.v);
+      F(S, "stairs7 miss", mi.gap);
+      var rows = CV.widths.map(function (d) {
+        var sd = every7(d);
+        return F(S, "stairs every " + d, [sd.limits.length, miss7(sd).gap]);
+      });
+      F(S, "miss3", rows[0][1]);
+      F(S, "stairs19 miss", rows[2][1]);
+      F(S, "stairs39 miss", rows[3][1]);
+      say(S, this, [
+        { text: "Seven lamps, one every " + CV.widths[1] + NB + KG + ": smaller stairs.", in: 2 },
+        { text: "Twice the lamps, about half the miss.", in: 5 }
+      ]);
+      var g = graph7(S);
+      curve7(S, g);
+      stairsDraw7(S, g, st);
+      miss7Draw(S, g, st, mi, { in: 3 });
+      texL(S, MAXF + mi.gap, PIC, L7.f[0], T.Formula, { in: 4 });
+      texL(S, "\\begin{array}{l|llll} \\text{lamps} & " + rows.map(function (r) { return r[0]; }).join(" & ") +
+        " \\\\ \\text{miss} & " + rows.map(function (r) { return r[1]; }).join(" & ") + " \\end{array}",
+        PIC, (L7.f[1] + L7.f[2]) / 2, T.Formula, { in: 6 });
+    } },
+
+    { title: "Any curve", build: function (S) {
+      var tol = F(S, "tolerance", CV.tolerances[0]), st = every7(CV.widths[3]), mi = miss7(st);
+      F(S, "stairs39 miss", mi.gap);
+      say(S, this, [
+        { text: "A tolerance: " + CHF + NB + tol + " on each side of the curve.", in: 2 },
+        { text: "Any curve without jumps, any tolerance: enough lamps stay within it.", in: 5 }
+      ]);
+      var g = graph7(S);
+      S.svg(g.curve(CURVE7) + g.band(CURVE7, tol));
+      stairsDraw7(S, g, st, { in: 3 });
+      texL(S, MAXF + mi.gap + " < " + tol, PIC, L7.f[0], T.Formula, { in: 4 });
+      var I = "[" + CV.interval.join(", ") + "]";
+      texL(S, "\\text{every continuous } f \\text{ on } " + I + ",\\ \\text{every } \\varepsilon > 0\\text{:}", PIC, L7.f[1],
+        T.Formula, { in: 6 });
+      texL(S, "\\text{some } W, b, v, c \\text{ give } |y - f(x)| < \\varepsilon \\text{ on } " + I, PIC, L7.f[2], T.Formula,
+        { in: 7 });
+    } },
+
+    { title: "What it leaves open", build: function (S) {
+      var ch = chain7(4, 112), top = (ch.cols[1].cy[0] + L7.cy) / 2 - 64, nodes = [0, 1, 3];
+      say(S, this, [
+        { text: "It leaves open how many lamps, and how to find " + m("W") + ", " + m("b") + ", " + m("v") + " and " + m("c") +
+          " from examples.", in: 1 }
+      ]);
+      S.svg(ch.res(0, [null]) + ch.lines(0, 1, { to: nodes }) + ch.lamps(1, null, { nodes: nodes }) + ch.vdots(1, 2) +
+        ch.lines(1, 2, { from: nodes }) + ch.res(2, [null]));
+      mathC(S, "W,\\ b", ch.between(0, 1).x, top, { col: "Ghost" });
+      mathC(S, "v,\\ c", ch.between(1, 2).x, top, { col: "Ghost" });
+      D.symC(S, "x", ch.cols[0].cx, L7.cy + 140, T.Symbol);
+      D.symC(S, "y", ch.cols[2].cx, L7.cy + 140, T.Symbol);
+      session(S, 7, 2);
+    } }
+  ];
+
   var PAGES = [
     { file: "01_products_1_inner.html", title: "The inner product", scenes: P1 },
     { file: "01_products_2_matvec.html", title: "The matrix-vector product", scenes: P2 },
     { file: "01_products_3_matmat.html", title: "The matrix-matrix product", scenes: P3 },
     { file: "01_products_4_step.html", title: "The step activation", scenes: P4 },
     { file: "01_products_5_layer.html", title: "The layer", scenes: P5 },
-    { file: "01_products_6_network.html", title: "The neural network", scenes: P6 }
+    { file: "01_products_6_network.html", title: "The neural network", scenes: P6 },
+    { file: "01_products_7_curve.html", title: "Any curve", scenes: P7 }
   ];
-  var ALL = P1.concat(P2, P3, P4, P5, P6);
+  var ALL = P1.concat(P2, P3, P4, P5, P6, P7);
   ALL.forEach(function (sc, i) { sc.num = i + 1; });
 
   /* ==== ?audit, after the engine's: per scene, its title; every colour drawn on every click (as specimen.html, for
@@ -2525,7 +2953,7 @@ window.AIP_MODEL = {
     if (!pre) { global.setTimeout(function () { extraAudit(scenes, first); }, 50); return; }
     var lines = [], used = {}, where = {}, tokens = {}, low = {}, stray = 0, base = {};
     Object.keys(D.C).forEach(function (n) { tokens[D.C[n]] = (tokens[D.C[n]] ? tokens[D.C[n]] + ", " : "") + n; });
-    function ints(s) { return (String(s).match(/\d+/g) || []).map(Number); }
+    function ints(s) { return (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
     IT.forEach(function (it) { ints(it.what + " " + it.one + " " + it.many).forEach(function (v) { base[v] = 1; }); });
     function hex(c) {
       var mm = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c);
@@ -2564,7 +2992,7 @@ window.AIP_MODEL = {
           }
           if (el.tagName === "text") {
             var s0 = el.textContent.trim();
-            size(/^\d+$/.test(s0) ? "figure" : "word", parseFloat(cs.fontSize), num, s0);
+            size(/^\d+(\.\d+)?$/.test(s0) ? "figure" : "word", parseFloat(cs.fontSize), num, s0);
             texts.push(s0);
           }
           return;
@@ -2580,7 +3008,9 @@ window.AIP_MODEL = {
         if (own.length) {
           note(cs.color, el, num);
           var s1 = own.map(function (c) { return c.textContent.trim(); }).join(" ");
-          if (!el.closest(".num-big")) {
+          /* a button's words (Live coding, session 7) are the module's way, no number of the model: sized only */
+          if (el.closest(".btn")) size("word", parseFloat(cs.fontSize), num, s1);
+          else if (!el.closest(".num-big")) {
             if (el.closest(".katex")) size(el.closest(".msupsub") ? "math script" : "math base", parseFloat(cs.fontSize), num, s1);
             else { size("word", parseFloat(cs.fontSize), num, s1); texts.push(s1); }
           }
@@ -2593,14 +3023,15 @@ window.AIP_MODEL = {
     }
     /* the minimal rule (briefs/MINIMAL.md, rule 8): per click, the sentences on screen (in the statements and the lines
        of words) and the symbols on screen (the letters of the formulas, a letter with its subscript one symbol) */
-    var GREEK = /^(alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega)$/;
+    var GREEK = /^(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega)$/;
     function sentences(el) {
       var c = el.cloneNode(true);
       Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.replaceWith("M"); });
       return (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
     }
     function symbols(src, into) {
-      src = src.replace(/\\textcolor\{[^}]*\}/g, "").replace(/\\(text|begin|end|operatorname)\{[^}]*\}/g, " ");
+      src = src.replace(/\\textcolor\{[^}]*\}/g, "").replace(/\\begin\{array\}\{[^}]*\}/g, " ")
+        .replace(/\\(text|begin|end|operatorname)\{[^}]*\}/g, " ");
       var re = /\\([A-Za-z]+)|([A-Za-z])((?:_(?:\{[^{}]*\}|\\?[A-Za-z0-9]))?)/g, mm;
       while ((mm = re.exec(src))) {
         if (mm[1]) { if (GREEK.test(mm[1])) into["\\" + mm[1]] = 1; }

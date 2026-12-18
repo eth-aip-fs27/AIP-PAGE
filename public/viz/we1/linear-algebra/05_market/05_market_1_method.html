@@ -1957,8 +1957,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff }) + "</g>";
   }
   /* a clip polygon in the element's coordinates */
-  function clip(x0, y0, x1, y1) {
-    return "polygon(" + [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(function (q) { return f2(q[0]) + "px " + f2(q[1]) + "px"; }).join(", ") + ")";
+  /* a clip-path of the box x0 to x1, y0 to y1 of element it (S.local's coordinates). A layer's S.local is in stage px
+     and its clip-path counts from the corner of its box, which fitLayers moves to (left, top) */
+  function clip(x0, y0, x1, y1, it) {
+    var dx = 0, dy = 0;
+    if (it && /\blayer\b/.test(it.el.className)) { dx = parseFloat(it.el.style.left) || 0; dy = parseFloat(it.el.style.top) || 0; }
+    return "polygon(" + [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(function (q) { return f2(q[0] - dx) + "px " + f2(q[1] - dy) + "px"; }).join(", ") + ")";
   }
   function glideRun(S, it, pl, from) {
     var pts = [from];
@@ -2036,7 +2040,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     var lb = S.local(it), lx = (P[0] - pl.x) / pl.s, ly = (P[1] - pl.y) / pl.s, Ll = L / pl.s;
     var top = Math.min(lb[1], o.down ? ly : ly - Ll) - m, bot = Math.max(lb[1] + lb[3], o.down ? ly + Ll : ly) + m;
     var left = Math.min(lb[0], lx, lx + dir * Ll) - m, right = Math.max(lb[0] + lb[2], lx, lx + dir * Ll) + m;
-    var shut = clip(lx, top, lx, bot), open = clip(left, top, right, bot);
+    var shut = clip(lx, top, lx, bot, it), open = clip(left, top, right, bot, it);
     anim(j, it.el, eased([{ offset: 0, clipPath: shut }, { offset: 0.5, clipPath: shut }, { offset: 1, clipPath: open }]), { duration: D, delay: d0 });
   };
   RUN.resize = function (S, it, o, p) {
@@ -2150,8 +2154,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   RUN.cascade = function (S, it, o, p) {
     if (o.motion) { RUN[o.motion](S, it, {}, p); return; }
     var lb = S.local(it), m = 4, j = job(S, restore(it));
-    anim(j, it.el, eased([{ clipPath: clip(lb[0] - m, lb[1] - m, lb[0] - m, lb[1] + lb[3] + m) },
-      { clipPath: clip(lb[0] - m, lb[1] - m, lb[0] + lb[2] + m, lb[1] + lb[3] + m) }]), { duration: o.dur, delay: it.delay });
+    anim(j, it.el, eased([{ clipPath: clip(lb[0] - m, lb[1] - m, lb[0] - m, lb[1] + lb[3] + m, it) },
+      { clipPath: clip(lb[0] - m, lb[1] - m, lb[0] + lb[2] + m, lb[1] + lb[3] + m, it) }]), { duration: o.dur, delay: it.delay });
   };
   /* the envelope with its flap in groups of their own (the flap's paths start on the hinge, y 53 of the drawing's
      square, and run to x 50; the seal: the circles of the sealed envelope), in a box at env.cx, env.top, env.s */
@@ -3850,7 +3854,8 @@ window.AIP_MARKET = {
 /* market.js: the visualization of the market, weekend 1's gradient descent module (AIP FS27). Page 1, "The market":
    scenes A.1 to A.16 (G6, 18 December 2026), after the designs of setup/w1-gradient-descent/design/A (G4: A.1 to
    A.10, A.15) and design/eps (G5: A.11 to A.14); A.16 (G6b, 18 December 2026) plays round 1 of the 30 through, a click
-   per step, and rounds 2 to 30 as a movie. Pages 2 to 4 (D, G) come with G9 and G12: PAGES, FIRST, NEXT.
+   per step, and rounds 2 to 30 as a movie. Page 2, "Many purchases": scenes D.1 to D.9 (G9, 18 December 2026).
+   Pages 3 and 4 (G) come with G12: PAGES, FIRST, NEXT.
    Every scene by the minimal rule (briefs/MINIMAL.md): a title, one or two sentences and one picture; one click adds
    one thing, each with its motion (the kit's DL.MOTIONS by their names).
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/market.js, window.AIP_MARKET);
@@ -4146,10 +4151,10 @@ window.AIP_MARKET = {
     return pieces.map(function (p, i) { return show.indexOf(i) >= 0 ? p : "\\phantom{" + p + "}"; }).join(" ");
   }
   /* the button to the live coding session, left of the foot's Full screen (DL.FOOT) */
-  function session(S, n, inB) {
+  function session(S, n, inB, motion) {
     S.add('<div style="position:absolute; right:0; top:0;"><a class="btn solid" href="' + LIVE + n + '" ' +
       'style="position:relative; white-space:nowrap; text-decoration:none;">Live coding, session ' + n + "</a></div>",
-      D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB });
+      D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB, motion: motion });
   }
   /* the card's lines up to line k: lines before k in ink; line k lit (switch: line k - 1 turns to ink on click 1) */
   function card(S, k, o) {
@@ -4582,6 +4587,391 @@ window.AIP_MARKET = {
     } }
   ];
 
+  /* ==== page 2, "Many purchases": scenes D.1 to D.9 (G9, 18 December 2026; GD-PLAN.md, section D). D.1 to D.3: C's
+     heat map (DL.Heat) of barley and fish at 1.5 times its size in session 1, the purchases right of it, the envelope
+     above them. D.4 to D.8: Ea-nasir's ledger in Falk's scheme (part 2) in compact panels: X with the stickers as its
+     column heads, theta hat as a column above y hat, y under the pouch, l with a small square per purchase, l bar under
+     l; D.7 the sealed prices above y; D.8 the method card in the left column, under the sentence. D.9: y hat, l and the
+     card fade, l bar glides up beside y, every entry of theta hat hops at once. Places and reasons: 05_market/CLAUDE.md,
+     "Page 2". */
+  var DD = DA.D, LG = DD.ledger, LGY = DD.y, NM = LG.length, EPS2 = DD.eps, ALPHA2 = DD.alpha, SEALED = DA.sealed;
+  var CC = DA.C, HWIN = DA.windows.heat, TR2 = MK.runs.trace2, PR = CC.goods;
+  var BUY1 = [CC.x[0], CC.x[1], CC.y], BUY2 = [DD.second.x[0], DD.second.x[1], DD.second.y];
+  var FOUND = TR2.rounds[TR2.rounds.length - 1].theta.map(r2), SEAL2 = PR.map(function (j) { return SEALED[j]; });
+  var DET = BUY1[0] * BUY2[1] - BUY1[1] * BUY2[0];
+  var CROSS = [(BUY1[2] * BUY2[1] - BUY1[1] * BUY2[2]) / DET, (BUY1[0] * BUY2[2] - BUY1[2] * BUY2[0]) / DET];
+  /* the ledger's numbers as session 2 works them out: y hat and l at the guess, l bar; a hop of eps on each entry from
+     the guess, nabla (1 decimal on screen); every entry a step of alpha at once, l bar after it (2 decimals) */
+  function lbarOf(th) {
+    var t = 0;
+    for (var k = 0; k < NM; k += 1) { var g = LGY[k] - D.inner(th, LG[k]); t = t + g * g; }
+    return t / NM;
+  }
+  var YHL = LG.map(function (row) { return D.inner(GUESS, row); });
+  var LL = YHL.map(function (v, k) { return (LGY[k] - v) * (LGY[k] - v); }), LB0 = lbarOf(GUESS);
+  var NAB2 = GUESS.map(function (t, j) { var th = GUESS.slice(); th[j] = t + EPS2; return (lbarOf(th) - LB0) / EPS2; });
+  var NAB2S = NAB2.map(function (v) { return Number(v.toFixed(1)); });
+  var TH21 = GUESS.map(function (t, j) { return t - ALPHA2 * NAB2[j]; }), TH21S = TH21.map(r2), LB1 = r2(lbarOf(TH21));
+  /* a purchase's floor line as model.py writes it, and in KaTeX */
+  function floorLine(b) { return [0, 1].map(function (j) { return (b[j] === 1 ? "" : b[j] + " ") + "theta_" + (j + 1); }).join(" + ") + " = " + b[2]; }
+  function floorTex(b) { return [0, 1].map(function (j) { return (b[j] === 1 ? "" : b[j]) + "\\theta_" + (j + 1); }).join(" + ") + " = " + b[2]; }
+  var FORM2 = {
+    mean2: "\\bar l = (l_1 + l_2) \\,/\\, 2",
+    ledger: "X\\colon m \\text{ purchases, } n \\text{ goods};\\ \\ y = (y_1, \\dots, y_m)",
+    yhat: ["\\hat y", "=", "X", "\\hat\\theta"],
+    mean: ["\\bar l", "= (l_1 + \\cdots + l_m) \\,/\\, m"],
+    step: "\\hat\\theta \\leftarrow \\hat\\theta - \\alpha \\nabla,\\ \\ \\nabla = (\\nabla_1, \\dots, \\nabla_n),\\ \\ \\alpha = " + ALPHA2
+  };
+
+  /* ==== D.1 to D.3: the heat map, theta_1 (barley) across, theta_2 (fish) up, a sticker on each axis; the found prices
+     and the sealed ones White on the bands. Right of it: each purchase, its stickers in a row, its pouch, its floor
+     line's equation; the envelope above them (where the ledger scenes keep it) */
+  function heatOf(buys) {
+    return new D.Heat({ buys: buys, x: 790, y: 180, x0: HWIN[0][0], x1: HWIN[0][1], kx: 114, y0: HWIN[1][0], y1: HWIN[1][1],
+      ky: 60, pad: 30 });
+  }
+  var HM1 = heatOf([BUY1]), HM2 = heatOf([BUY1, BUY2]);
+  var ENV2 = { cx: 1620, top: 210, s: 120 }, STK2 = 56, AXS = 48;
+  var BUYS = [{ b: BUY1, cy: 420, base: 512 }, { b: BUY2, cy: 620, base: 712 }];
+  var HMK = {
+    map1: HM1.map(), map2: HM2.map(), line1: HM2.floor(0), line2: HM2.floor(1),
+    axisF: D.mark(PR[1], HM2.box.x - 16 - AXS / 2, HM2.Y((HWIN[1][0] + HWIN[1][1]) / 2) - AXS / 2, AXS),
+    axisB: D.mark(PR[0], HM2.X((HWIN[0][0] + HWIN[0][1]) / 2), HM2.box.y + HM2.box.h + 12, AXS),
+    found: HM2.dot(FOUND[0], FOUND[1]),
+    foundL: D.text(HM2.X(FOUND[0]) - 18, HM2.Y(FOUND[1]) + 14, "(" + FOUND.join(", ") + ")", T.Value, V("White"),
+      { weight: 700, anchor: "end", ls: "0" }),
+    ring: HM2.dot(SEAL2[0], SEAL2[1], { ring: true, r: 11 }),
+    ringL: D.text(HM2.X(SEAL2[0]) + 22, HM2.Y(SEAL2[1]) - 16, "(" + SEAL2.join(", ") + ")", T.Value, V("White"),
+      { weight: 700, anchor: "start", ls: "0" }),
+    sealed: D.drawing("envelope", ENV2.cx, ENV2.top, ENV2.s), open: D.drawing("envelope_open", ENV2.cx, ENV2.top, ENV2.s)
+  };
+  /* purchase k: its stickers (an element each) and its pouch; o: the click they come on, after o.delay ms (pop-in, the
+     pouch drop-in), else they stand */
+  function buy(S, k, o) {
+    var g = BUYS[k], x = 1492, el = [], d = o ? o.delay || 0 : 0, n = 0;
+    [0, 1].forEach(function (q) {
+      for (var c = 0; c < g.b[q]; c += 1) {
+        el.push(S.svg(D.mark(PR[q], x, g.cy - STK2 / 2, STK2), o ? { in: o.in, delay: d + n * T.Stagger, motion: "popIn" } : {}));
+        x += STK2 + 8;
+        n += 1;
+      }
+    });
+    el.push(S.svg(D.pouch(1738, g.cy - 59, 100, g.b[2], { size: T.Value }), o ? { in: o.in, delay: d + n * T.Stagger, motion: "dropIn" } : {}));
+    return el;
+  }
+  function buyLabel(S, k, o) {
+    o = o || {};
+    return D.texAt(S, floorTex(BUYS[k].b), 1464, BUYS[k].base, T.Value, { anchor: "start", in: o.in, delay: o.delay, motion: o.motion });
+  }
+  function heatFacts(S, n) {
+    F(S, "x2", CC.x); F(S, "y2", CC.y); F(S, "floor line", floorLine(BUY1)); F(S, "end2", FOUND);
+    F(S, "sealed2", SEAL2);
+    if (n < 2) return;
+    F(S, "second", DD.second.x); F(S, "second y", DD.second.y); F(S, "floor line 2", floorLine(BUY2)); F(S, "crossing", CROSS);
+  }
+  /* the heat map scenes' parts that stand from D.2's last click on, above the map */
+  function heatRest(S) {
+    var e = {};
+    [HMK.axisF, HMK.axisB, HMK.line1, HMK.line2, HMK.found, HMK.foundL].forEach(function (mk) { S.svg(mk); });
+    [0, 1].forEach(function (k) { buy(S, k); buyLabel(S, k); });
+    e.open = S.svg(HMK.open); e.ring = S.svg(HMK.ring); e.ringL = S.svg(HMK.ringL);
+    return e;
+  }
+
+  /* ==== D.4 to D.9: the ledger. Panels 64 x 46 (halo 4, gap 4, pad 6), figures 38 px (the floor), result panels and
+     theta hat 110 wide (2.83 and 100 fit), l bar 136 (12.48); heads 44 px; symbols 56 px. theta hat's box top 114, the
+     heads' top 424, X's box 480 to 836 (the formula's hats from 859). Columns: X 796 to 1184, y hat and theta hat 1220
+     to 1350, y 1378 to 1508, the ticks' middle 1534, l 1560 to 1690, the squares from 1704 (4 px a shekel of the gap) */
+  var LGE = new D.Geo({ w: 64, h: 46, halo: 4, gap: 4, pad: 6, fs: 38, rw: 110 });
+  var LXB = 796, LTB = 114, LHS = 44, LTH = LGE.boxH(NG), LHT = LTB + LTH + 12, LXT = LHT + LHS + 12, HB = LHT + LHS / 2;
+  var LXW = LGE.boxW(NG), LXH = LGE.boxH(NM), CW = LGE.boxW(1, LGE.rw);
+  var LCX = GOODS.map(function (g, j) { return LGE.cx(LXB, j); }), LCY = LG.map(function (r, k) { return LGE.cy(LXT, k); });
+  var LTY = GOODS.map(function (g, j) { return LGE.cy(LTB, j); });
+  var YHX = LXB + LXW + 36, YX = YHX + CW + 28, LX = YX + CW + 52, SQX = LX + CW + 14, TKX = YX + CW + 26;
+  var CYH = YHX + CW / 2, CYY = YX + CW / 2, CL = LX + CW / 2, THX = YHX - 30, SYM2 = 56, KSQ = 4, DL6 = 300;
+  var LBW = 136, LBB = { w: LBW + 2 * LGE.halo + 2 * LGE.pad, h: LGE.boxH(1), y: LXT + LXH + 16 };
+  LBB.x = CL - LBB.w / 2;
+  var LBY = LBB.y + LBB.h / 2, LBBY = [40, LXT + LXH / 2 - LBB.h / 2 - LBB.y];
+  /* a lit panel of good j with its figure (a 0: unlit); a result panel */
+  function cellMk(j, cx, cy, w, v) {
+    if (v === 0) return D.panel("zero", j, cx, cy, w, LGE.h, 0, { fs: LGE.fs });
+    var h = LGE.h, hl = LGE.halo, c = GOODS[j].colour;
+    return D.rect(cx - w / 2 - hl, cy - h / 2 - hl, w + 2 * hl, h + 2 * hl, V(c + "Halo")) + D.rect(cx - w / 2, cy - h / 2, w, h, V(c)) +
+      D.fig(cx, cy, String(v), LGE.fs, V("Ink"));
+  }
+  function resCellMk(cx, cy, w, v) {
+    var h = LGE.h, hl = LGE.halo;
+    return D.rect(cx - w / 2 - hl, cy - h / 2 - hl, w + 2 * hl, h + 2 * hl, V("RHalo")) + D.rect(cx - w / 2, cy - h / 2, w, h, V("White")) +
+      D.fig(cx, cy, String(v), LGE.fs, V("Ink"));
+  }
+  function colBox(x, y, h) { return D.rect(x, y, CW, h, V("Box")); }
+  function sqSide(k) { return Math.abs(LGY[k] - YHL[k]) * KSQ; }
+  function tickMk(cx, cy) { return D.pline([[cx - 13, cy + 1], [cx - 4, cy + 11], [cx + 14, cy - 11]], V("Ink"), 6); }
+  /* the boxes the rings of y hat's pair light-up go round: row k of X, the entries of theta hat */
+  function rowBox(k) { return [LXB + LGE.pad, LCY[k] - LGE.rowH() / 2, LXW - 2 * LGE.pad, LGE.rowH()]; }
+  function thBox() { return [YHX + LGE.pad, LTB + LGE.pad, CW - 2 * LGE.pad, LTH - 2 * LGE.pad]; }
+  /* the parts; o holds S.add's options of each (in, delay, motion), a function of the row for rows */
+  function lgSym(S, src, x, base, anchor, o) {
+    o = o || {};
+    return D.texAt(S, src, x, base, SYM2, { anchor: anchor, in: o.in, delay: o.delay, motion: o.motion });
+  }
+  function opt(f, k) { return f ? f(k) : {}; }
+  function xPart(S, o) {
+    o = o || {};
+    return { box: S.svg(D.rect(LXB, LXT, LXW, LXH, V("Box")), o.box),
+      heads: LCX.map(function (c, j) { return S.svg(D.mark(j, c, LHT, LHS), opt(o.heads, j)); }),
+      rows: LG.map(function (row, k) { return S.svg(row.map(function (v, j) { return cellMk(j, LCX[j], LCY[k], LGE.w, v); }).join("")); }),
+      sym: lgSym(S, "X", LXB - 20, LXT + LXH / 2 + 0.34 * SYM2, "end", o.sym) };
+  }
+  function yPart(S, o) {
+    o = o || {};
+    return { box: S.svg(colBox(YX, LXT, LXH), o.box), pouch: S.svg(D.drawing("pouch", CYY - 18, HB - 29.5, 50), o.pouch),
+      sym: lgSym(S, "y", CYY + 8, HB + 0.22 * SYM2, "start", o.sym),
+      pans: LGY.map(function (v, k) { return S.svg(resCellMk(CYY, LCY[k], LGE.rw, v), opt(o.pans, k)); }) };
+  }
+  function thetaPart(S, vals, o) {
+    o = o || {};
+    return { box: S.svg(colBox(YHX, LTB, LTH), o.box),
+      heads: GOODS.map(function (g, j) { return S.svg(D.mark(j, THX, LTY[j] - LHS / 2, LHS), opt(o.heads, j)); }),
+      ents: vals.map(function (v, j) { return S.svg(cellMk(j, CYH, LTY[j], LGE.rw, v), opt(o.ents, j)); }),
+      sym: lgSym(S, "\\hat\\theta", THX - LHS / 2 - 16, LTB + LTH / 2 + 0.34 * SYM2, "end", o.sym) };
+  }
+  function yhPart(S, o) {
+    o = o || {};
+    return { box: S.svg(colBox(YHX, LXT, LXH), o.box), sym: lgSym(S, "\\hat y", CYH, HB + 0.22 * SYM2, "middle", o.sym),
+      pans: YHL.map(function (v, k) { return S.svg(resCellMk(CYH, LCY[k], LGE.rw, v), opt(o.pans, k)); }) };
+  }
+  /* a square: HTML with an SVG of its own, so that gap-to-square's clip stands in the element's own coordinates */
+  function squareEl(S, k, o) {
+    var s = sqSide(k);
+    return S.add(D.svgBox(s + 4, s + 4, D.rect(2, 2, s, s, V("White"), { stroke: V("Ink"), sw: 3 })), SQX - 2, LCY[k] - s / 2 - 2, o);
+  }
+  function lPart(S, o) {
+    o = o || {};
+    return { box: S.svg(colBox(LX, LXT, LXH), o.box), sym: lgSym(S, "l", CL, HB + 0.22 * SYM2, "middle", o.sym),
+      sqs: LL.map(function (v, k) { return squareEl(S, k, opt(o.sqs, k)); }),
+      pans: LL.map(function (v, k) { return S.svg(resCellMk(CL, LCY[k], LGE.rw, v), opt(o.pans, k)); }) };
+  }
+  function lbarPart(S, v, o) {
+    o = o || {};
+    return { box: S.svg(D.rect(LBB.x, LBB.y, LBB.w, LBB.h, V("Box")), o.box),
+      sym: lgSym(S, "\\bar l", LBB.x - 12, LBY + 0.34 * SYM2, "end", o.sym), pan: S.svg(resCellMk(CL, LBY, LBW, v), o.pan) };
+  }
+  function ledgerFacts(S, n) {
+    F(S, "ledger", LG); F(S, "y ledger", LGY);
+    if (n === 4) F(S, "m", NM);
+    if (n >= 5) { F(S, "guess", GUESS); F(S, "yhat ledger", YHL); }
+    if (n >= 6) { F(S, "l ledger", LL); F(S, "lbar0", LB0); }
+    if (n === 7) F(S, "sealed", SEALED);
+  }
+  /* the ledger as D.6 leaves it: the envelope, X, y, theta hat, y hat, l and its squares, l bar */
+  function ledgerAll(S) {
+    var e = { env: S.svg(HMK.sealed), x: xPart(S), y: yPart(S), th: thetaPart(S, GUESS), yh: yhPart(S), l: lPart(S) };
+    e.lb = lbarPart(S, LB0);
+    return e;
+  }
+
+  /* ==== D.8: the method card of A in the left column, 520 wide ("mean loss" makes line 1 481 px), its top under the
+     sentence; its lines in Ink. The words that change ("loss" to "mean loss", lines 1 and 4) stand in elements of their
+     own over the card's, the rest of the line transparent; each element holds the card's box (SPACER), so that every
+     part turns about the same point */
+  var CD = { x: T.Margin, y: 500, w: 520, h: 400 };
+  var CL1 = ["Guess the prices " + m("\\hat\\theta") + "; ", "loss " + m("b") + ".", "mean loss " + m("b") + "."];
+  var CL4 = ["The ", "loss again: " + m("a") + ".", "mean loss again: " + m("a") + "."];
+  var SPACER = '<div style="position:absolute; left:0; top:0; width:' + CD.w + "px; height:" + CD.h + 'px;"></div>';
+  function hide(s) { return '<span style="color:transparent">' + s + "</span>"; }
+  function cardOf(l1, l4) {
+    return new D.Card({ x: CD.x, y: CD.y, w: CD.w, h: CD.h, title: ST.buyer + "'s method", lines: [l1,
+      "Pick an entry " + m("i") + " at random.", "Add a small " + m("\\varepsilon") + " to it.", l4,
+      m("\\nabla = (a - b) \\,/\\, \\varepsilon"), m("\\hat\\theta_i \\leftarrow \\hat\\theta_i - \\alpha \\nabla"), "Again."] });
+  }
+  function cardBase(S, o) {
+    var c = cardOf(CL1[0] + hide(CL1[1]), CL4[0] + hide(CL4[1]));
+    return S.add(c.frame() + [1, 2, 3, 4, 5, 6, 7].map(function (k) { return c.line(k, false); }).join(""), CD.x, CD.y, o);
+  }
+  /* the words that change: v 1 A's ("loss"), 2 D.8's ("mean loss") */
+  function cardWords(S, v, o) {
+    var c = cardOf(hide(CL1[0]) + CL1[v], hide(CL4[0]) + CL4[v]);
+    return S.add(SPACER + c.line(1, false) + c.line(4, false), CD.x, CD.y, o);
+  }
+
+  var P2 = [
+    { title: "One purchase", build: function (S) {
+      heatFacts(S, 1);
+      say(S, this, [{ text: "One purchase: every price list on this line fits it.", in: 2 }]);
+      S.svg(HMK.map1, { motion: "crossFade" });
+      S.svg(HMK.axisF, { delay: T.Fade, motion: "popIn" });
+      S.svg(HMK.axisB, { delay: T.Fade + T.Stagger, motion: "popIn" });
+      S.svg(HMK.line1, { delay: T.CrossFade, motion: "drawOn" });
+      S.svg(HMK.found, { delay: T.CrossFade + T.DrawOn, motion: "popIn" });
+      S.svg(HMK.foundL, { delay: T.CrossFade + T.DrawOn, motion: "crossFade" });
+      buy(S, 0, { in: 1, delay: T.CrossFade });
+      buyLabel(S, 0, { delay: T.CrossFade + T.DropIn, motion: "crossFade" });
+      /* click 3: the envelope opens, the sealed prices come out of it onto the line */
+      var sealed = S.svg(HMK.sealed, { delay: T.CrossFade, motion: "popIn" });
+      S.unseal(sealed, S.svg(HMK.open), 3, { env: ENV2, prices: [S.svg(HMK.ring), S.svg(HMK.ringL)] });
+    } },
+
+    { title: "A second purchase", build: function (S) {
+      heatFacts(S, 2);
+      say(S, this, [{ text: "Two purchases: one price list fits both.", in: 4 }]);
+      [HMK.map1, HMK.axisF, HMK.axisB, HMK.line1].forEach(function (mk) { S.svg(mk); });
+      S.svg(HMK.line2, { in: 2, motion: "drawOn" });
+      S.svg(HMK.found); S.svg(HMK.foundL);
+      buy(S, 0); buyLabel(S, 0);
+      buy(S, 1, { in: 1 });
+      buyLabel(S, 1, { in: 2, motion: { name: "crossFade", dur: T.DrawOn } });
+      S.svg(HMK.open);
+      S.play(S.svg(HMK.ring), 3, "pulse");
+      S.svg(HMK.ringL);
+    } },
+
+    { title: "The mean loss", build: function (S) {
+      heatFacts(S, 2);
+      say(S, this, [{ text: "The mean loss: one lowest point.", in: 3 }]);
+      /* the map of l bar fades in over the map of one purchase, which goes once it is covered */
+      var m1 = S.svg(HMK.map1);
+      S.svg(HMK.map2, { in: 2, motion: "crossFade" });
+      S.leave(m1, 2, { name: "crossFade", delay: T.CrossFade, dur: 1 });
+      heatRest(S);
+      formula(S, FORM2.mean2, { motion: "crossFade" });
+    } },
+
+    { title: "The ledger", build: function (S) {
+      ledgerFacts(S, 4);
+      say(S, this, [{ text: ST.merchant + "'s ledger: " + NM + " purchases and what each paid.", in: 3 }]);
+      before(S, FORM2.mean2);
+      /* as the scene opens the heat map scenes' picture fades; the sealed prices go back into the envelope, which closes */
+      var out = { name: "crossFade", dur: T.Fade };
+      [HMK.map2, HMK.axisF, HMK.axisB, HMK.line1, HMK.line2, HMK.found, HMK.foundL].forEach(function (mk) { S.leave(S.svg(mk), 1, out); });
+      [0, 1].forEach(function (k) {
+        buy(S, k).forEach(function (it) { S.leave(it, 1, out); });
+        S.leave(buyLabel(S, k), 1, out);
+      });
+      var open = S.svg(HMK.open), ring = S.svg(HMK.ring);
+      S.leave(S.svg(HMK.ringL), 1, out);
+      S.seal(open, S.svg(HMK.sealed), 1, { env: ENV2, prices: [ring] });
+      /* the ledger: X's box and heads, its rows one after the other (Nanni's first); click 2: y */
+      var x = xPart(S, { box: { delay: T.Fade, motion: "crossFade" }, sym: { delay: T.Fade, motion: "crossFade" },
+        heads: function (j) { return { delay: T.Fade + j * T.Stagger, motion: "popIn" }; } });
+      S.cascade(x.rows, 1, { delay: T.Fade + T.PopIn, motion: "popIn" });
+      yPart(S, { box: { in: 2, motion: "crossFade" }, pouch: { in: 2, motion: "dropIn" }, sym: { in: 2, delay: T.Stagger, motion: "crossFade" },
+        pans: function (k) { return { in: 2, delay: T.DropIn / 2 + k * T.Stagger, motion: "dropIn" }; } });
+      formula(S, FORM2.ledger, { in: 4, motion: "crossFade" });
+    } },
+
+    { title: "Predictions", build: function (S) {
+      ledgerFacts(S, 5);
+      say(S, this, [{ text: "One predicted price per purchase.", in: 4 }]);
+      before(S, FORM2.ledger);
+      S.svg(HMK.sealed);
+      var x = xPart(S);
+      yPart(S);
+      var th = thetaPart(S, GUESS, { box: { motion: "crossFade" }, sym: { motion: "crossFade" },
+        heads: function (j) { return { delay: j * T.Stagger, motion: "popIn" }; },
+        ents: function (j) { return { delay: T.PopIn / 2 + j * T.Stagger, motion: "popIn" }; } });
+      /* click 2: per row, row k of X and theta hat light up, y hat_k flies from the row to its panel; the rows half a
+         light-up apart */
+      var yh = yhPart(S, { box: { in: 2, motion: "crossFade" }, sym: { in: 2, motion: "crossFade" },
+        pans: function (k) {
+          return { in: 2, delay: k * T.PairFly / 2, motion: { name: "pairFly", to: [CYH, LCY[k]],
+            pairs: [{ a: rowBox(k), b: thBox(), fig: YHL[k], from: [LXB + LXW / 2, LCY[k]] }] } };
+        } });
+      /* click 3: the formula from the picture's symbols */
+      var k = SYM2 / T.Formula, P = FORM2.yhat;
+      formula(S, parts(P, [0]), { in: 3, motion: { name: "fly", from: yh.sym, k: k, ink: true } });
+      formula(S, parts(P, [2]), { in: 3, delay: T.Stagger, motion: { name: "fly", from: x.sym, k: k, ink: true } });
+      formula(S, parts(P, [3]), { in: 3, delay: 2 * T.Stagger, motion: { name: "fly", from: th.sym, k: k, ink: true } });
+      formula(S, parts(P, [1]), { in: 3, delay: T.Fly, motion: "crossFade" });
+    } },
+
+    { title: "The losses", build: function (S) {
+      ledgerFacts(S, 6);
+      say(S, this, [{ text: "One loss per purchase; " + m("\\bar l") + ", their mean.", in: 4 }]);
+      before(S, FORM2.yhat.join(" "));
+      S.svg(HMK.sealed); xPart(S); yPart(S); thetaPart(S, GUESS); yhPart(S);
+      /* per row: the gap turns into its square, then l_k */
+      lPart(S, { box: { motion: "crossFade" }, sym: { motion: "crossFade" },
+        sqs: function (k) {
+          var s = sqSide(k);
+          return { delay: k * DL6, motion: { name: "gapSquare", p: [SQX, LCY[k] - s / 2], len: s, dir: 1, down: true, w: 3 } };
+        },
+        pans: function (k) { return { delay: k * DL6 + T.GapSquare / 2, motion: "crossFade" }; } });
+      /* click 2: l bar comes out of the column's foot */
+      var lb = lbarPart(S, LB0, { box: { in: 2, motion: "crossFade" }, sym: { in: 2, motion: "crossFade" },
+        pan: { in: 2, delay: T.CrossFade / 2, motion: { name: "emerge", from: [CL, LXT + LXH] } } });
+      var P = FORM2.mean;
+      formula(S, parts(P, [0]), { in: 3, motion: { name: "fly", from: lb.sym, k: SYM2 / T.Formula, ink: true } });
+      formula(S, parts(P, [1]), { in: 3, delay: T.Fly / 2, motion: "crossFade" });
+    } },
+
+    { title: "The mystery", build: function (S) {
+      ledgerFacts(S, 7);
+      say(S, this, [
+        { text: "One price list fits every purchase: this one, and only this one.", in: 3 },
+        { text: "The challenge: find it from the ledger alone.", in: 5 }
+      ]);
+      before(S, FORM2.mean.join(" "));
+      var env = S.svg(HMK.sealed);
+      xPart(S); yPart(S); thetaPart(S, GUESS); yhPart(S); lPart(S); lbarPart(S, LB0);
+      /* click 1: the envelope opens, the sealed prices rise into a column above y; click 2: a tick per purchase */
+      var open = S.svg(HMK.open), box = S.svg(colBox(YX, LTB, LTH), { motion: "crossFade" });
+      var pr = SEALED.map(function (v, j) { return S.svg(cellMk(j, CYY, LTY[j], LGE.rw, v)); });
+      S.unseal(env, open, 1, { env: ENV2, prices: pr });
+      var ticks = LG.map(function (r, k) { return S.svg(tickMk(TKX, LCY[k]), { in: 2, delay: k * T.Stagger, motion: "popIn" }); });
+      /* click 4: the prices go back, the envelope closes and wiggles; the column and the ticks fade */
+      var sealed = S.svg(HMK.sealed);
+      S.seal(open, sealed, 4, { env: ENV2, prices: pr });
+      S.play(sealed, 4, { name: "wiggle", delay: T.Seal });
+      S.leave(box, 4, { name: "crossFade", delay: 0.4 * T.Seal });
+      ticks.forEach(function (t) { S.leave(t, 4, "crossFade"); });
+    } },
+
+    { title: "Same method", build: function (S) {
+      ledgerFacts(S, 8);
+      say(S, this, [{ text: ST.buyer + "'s method, with the mean loss.", in: 3 }]);
+      ledgerAll(S);
+      /* click 1: the card drops in at its place (a slide-in from the right edge would cross the ledger); click 2: its
+         loss becomes the mean loss */
+      cardBase(S, { motion: "dropIn" });
+      S.swap(cardWords(S, 1, { motion: "dropIn" }), cardWords(S, 2, { in: 2 }), 2, "crossFade");
+    } },
+
+    { title: "All at once", build: function (S) {
+      ledgerFacts(S, 9);
+      var eps = F(S, "eps2", EPS2), nab = F(S, "nablas0", NAB2S), th1 = F(S, "theta after one", TH21S);
+      var lb1 = F(S, "lbar1", LB1);
+      F(S, "alpha2", ALPHA2);
+      say(S, this, [
+        { text: "One nabla per entry.", in: 2 },
+        { text: "All entries step at once: gradient descent.", in: 5 }
+      ]);
+      /* as the scene opens the card, y hat and l fade, l bar glides up beside y; then (BD ms on) every entry hops by eps
+         at once and its nabla comes out of it */
+      var out = { name: "crossFade", dur: T.Fade }, BD = T.GlideAside;
+      [cardBase(S), cardWords(S, 2)].forEach(function (it) { S.leave(it, 1, out); });
+      S.svg(HMK.sealed); xPart(S); yPart(S);
+      var th = thetaPart(S, GUESS), yh = yhPart(S), l = lPart(S);
+      [yh.box, yh.sym, l.box, l.sym].concat(yh.pans, l.pans, l.sqs).forEach(function (it) { S.leave(it, 1, out); });
+      var lb = lbarPart(S, LB0), lbn = S.svg(resCellMk(CL, LBY, LBW, lb1), { in: 3 });
+      S.glide([lb.box, lb.sym, lb.pan, lbn], 1, { by: LBBY, open: true });
+      /* the tag eps under theta hat's box, in the place of y hat's symbol (above the box it would stand on the running
+         head's line) */
+      var tag = D.texAt(S, "\\varepsilon = " + eps, CYH, HB + 0.22 * SYM2, 45, { anchor: "middle", delay: BD,
+        motion: { name: "crossFade", dur: T.Fade } });
+      var nb = nab.map(function (v, j) {
+        return S.svg(D.text(YHX + CW + 28, LTY[j] + 0.362 * T.Value, D.num(v), T.Value, V("Ink"), { weight: 700, anchor: "start", ls: "0" }));
+      });
+      S.burst(th.ents, nb, 1, { delay: BD });
+      /* click 3: every entry flips to its new price at once, l bar to its new value; the tag goes */
+      S.leave(tag, 3, out);
+      th.ents.forEach(function (it, j) { S.swap(it, S.svg(cellMk(j, CYH, LTY[j], LGE.rw, th1[j]), { in: 3 }), 3, "flip"); });
+      S.swap(lb.pan, lbn, 3, "flip");
+      formula(S, FORM2.step, { in: 4, motion: "crossFade" });
+      session(S, 2, 6, "popIn");
+    } }
+  ];
+
   /* ==== ?audit, after the engine's (products.js's extra audit, for the market): per scene its title; every colour
      drawn on every click (tools/color_audit.py --dom); the smallest type of words, figures and math, at the size it
      shows (the reduced picture: 0.75 of its size); every number of 4 or more in its words that no number it declares
@@ -4756,9 +5146,10 @@ window.AIP_MARKET = {
     pre.textContent += "\n" + lines.join("\n");
   }
 
-  /* ==== the pages: PAGES[n - 1] (1: A, built; 2 to 4: D and G, by G9 and G12); FIRST: each page's first scene in
+  /* ==== the pages: PAGES[n - 1] (1: A; 2: D; 3 and 4: G, by G12); FIRST: each page's first scene in
      the market's 33; NEXT: where a page's last click leads (GD-PLAN.md, "Next buttons") */
-  var PAGES = [{ file: "05_market_1_method.html", title: "The market", scenes: P1 }];
+  var PAGES = [{ file: "05_market_1_method.html", title: "The market", scenes: P1 },
+    { file: "05_market_2_purchases.html", title: "Many purchases", scenes: P2 }];
   var FIRST = [1, 17, 26, 31], TOTAL = 33;
   var NEXT = [LIVE + 1, LIVE + 2, LIVE + 3, "../01_products/01_products_7_curve.html"];
   PAGES.forEach(function (p, n) { p.scenes.forEach(function (sc, i) { sc.num = FIRST[n] + i; }); });

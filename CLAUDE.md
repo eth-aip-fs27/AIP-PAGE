@@ -47,10 +47,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `73427d6` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `73427d6` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `73427d6` |
-| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `73427d6` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `b75789d` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `b75789d` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `b75789d` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html` | `w1-cx-private`, `05_market/` | `b75789d` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
@@ -69,7 +69,7 @@ The block of each material is still Carlos's decision. Until he decides:
 |---|---|
 | Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3, Activation, Live coding 4, Layer, Live coding 5, Neural network, Live coding 6: parts 1 to 6, each before its session, the order of the room |
 | Friday 09:00, CX Intro and recap | Exercise 1 to Exercise 6 |
-| Friday 10:00, SGD and universal approximation | Babylonian square root, The market, Market live coding 1, Any curve, Live coding 7: the market's page 1 (gradient descent) before its session 1, then part 7 of the module, any curve, before its session |
+| Friday 10:00, SGD and universal approximation | Babylonian square root, Market 1, Market live coding 1, Market 2, Any curve, Live coding 7: the market's page 1 (gradient descent) before its session 1, its page 2 (many purchases), then part 7 of the module, any curve, before its session |
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
 
 Each of them is also in the weekend's Materials list: Visualizations, Live coding, Coding exercises.
@@ -131,3 +131,7 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - 2026-12-18: the market's live coding page recopied, w1-cx-private `73427d6`: session 1, steps 10 to 12 (section
   C), two goods round by round on a heat map of the loss with its two slices, then the sealed prices; every page
   recopied with the kit's heat map (setup `0a99ecf`).
+- 2026-12-18: the market's page 2 (many purchases: Ea-nasir's ledger, the mean loss, every entry at once) copied,
+  w1-cx-private `b75789d`; chips "Market 1" (was "The market") and "Market 2" after "Market live coding 1" in the
+  10:00 row; every page recopied with the kit's clip of a layer's motion (setup `7465d11`). Page 2's last button
+  opens the market's live coding session 2, one slide until it is built.

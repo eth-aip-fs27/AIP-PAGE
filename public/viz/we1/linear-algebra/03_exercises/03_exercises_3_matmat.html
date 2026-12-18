@@ -2307,8 +2307,12 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
       { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff }) + "</g>";
   }
   /* a clip polygon in the element's coordinates */
-  function clip(x0, y0, x1, y1) {
-    return "polygon(" + [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(function (q) { return f2(q[0]) + "px " + f2(q[1]) + "px"; }).join(", ") + ")";
+  /* a clip-path of the box x0 to x1, y0 to y1 of element it (S.local's coordinates). A layer's S.local is in stage px
+     and its clip-path counts from the corner of its box, which fitLayers moves to (left, top) */
+  function clip(x0, y0, x1, y1, it) {
+    var dx = 0, dy = 0;
+    if (it && /\blayer\b/.test(it.el.className)) { dx = parseFloat(it.el.style.left) || 0; dy = parseFloat(it.el.style.top) || 0; }
+    return "polygon(" + [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(function (q) { return f2(q[0] - dx) + "px " + f2(q[1] - dy) + "px"; }).join(", ") + ")";
   }
   function glideRun(S, it, pl, from) {
     var pts = [from];
@@ -2386,7 +2390,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
     var lb = S.local(it), lx = (P[0] - pl.x) / pl.s, ly = (P[1] - pl.y) / pl.s, Ll = L / pl.s;
     var top = Math.min(lb[1], o.down ? ly : ly - Ll) - m, bot = Math.max(lb[1] + lb[3], o.down ? ly + Ll : ly) + m;
     var left = Math.min(lb[0], lx, lx + dir * Ll) - m, right = Math.max(lb[0] + lb[2], lx, lx + dir * Ll) + m;
-    var shut = clip(lx, top, lx, bot), open = clip(left, top, right, bot);
+    var shut = clip(lx, top, lx, bot, it), open = clip(left, top, right, bot, it);
     anim(j, it.el, eased([{ offset: 0, clipPath: shut }, { offset: 0.5, clipPath: shut }, { offset: 1, clipPath: open }]), { duration: D, delay: d0 });
   };
   RUN.resize = function (S, it, o, p) {
@@ -2500,8 +2504,8 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
   RUN.cascade = function (S, it, o, p) {
     if (o.motion) { RUN[o.motion](S, it, {}, p); return; }
     var lb = S.local(it), m = 4, j = job(S, restore(it));
-    anim(j, it.el, eased([{ clipPath: clip(lb[0] - m, lb[1] - m, lb[0] - m, lb[1] + lb[3] + m) },
-      { clipPath: clip(lb[0] - m, lb[1] - m, lb[0] + lb[2] + m, lb[1] + lb[3] + m) }]), { duration: o.dur, delay: it.delay });
+    anim(j, it.el, eased([{ clipPath: clip(lb[0] - m, lb[1] - m, lb[0] - m, lb[1] + lb[3] + m, it) },
+      { clipPath: clip(lb[0] - m, lb[1] - m, lb[0] + lb[2] + m, lb[1] + lb[3] + m, it) }]), { duration: o.dur, delay: it.delay });
   };
   /* the envelope with its flap in groups of their own (the flap's paths start on the hinge, y 53 of the drawing's
      square, and run to x 50; the seal: the circles of the sealed envelope), in a box at env.cx, env.top, env.s */

@@ -2701,6 +2701,166 @@ window.AIP_MARKET = {
     return out;
   };
 
+  /* ==== the heat map (G8, 18 December 2026; the market's section C, then D.1 to D.3): the loss of purchases over two
+     entries of theta, on a window.
+     new DL.Heat(o): o.buys the purchases on two goods, [[x_1, x_2, y], ...], and their mean loss
+     h.loss(t1, t2) = the mean of (y - x_1 t1 - x_2 t2)^2; the window o.x0 to o.x1 across (theta_1; 0 to 5) and o.y0 to
+     o.y1 up (theta_2; 0 to 8), its rectangle's top left at (o.x, o.y), o.kx and o.ky px per unit (80, 40), o.pad px
+     between the window and the rectangle's edges (0). h.X(t1), h.Y(t2): the place of a point; h.left, h.right, h.top,
+     h.bottom: the window's edges; h.box: x, y, w, h. The markup:
+     h.map() the bands of the loss, darker lower: the rectangle in o.fills[0] (UnlitFig), then the set where the loss is
+     at most each level of o.levels (1, 9, 25, 49: gaps of 1, 3, 5 and 7), from the highest down, in o.fills[1], ...
+     (Ghost, Grey, Unlit, Box), so that the loss under the first level stays the darkest: one purchase (or purchases
+     on one line) a strip between two lines, purchases whose lines cross an ellipse, each cut to the rectangle; then
+     the contour lines between the bands, Paper, 2 px: the cue beside the colour;
+     h.floor(k) the floor line of purchase k, where its loss is 0, White, 5 px, cut to the rectangle;
+     h.dot(t1, t2, o) a point of theta, White, radius o.r (9), with an Ink edge of 2 px; o.ring: a White ring of 4 px
+     between Ink edges of 1.5 px, no fill (the sealed prices);
+     h.path(pts, o) the path of theta hat through the points [[t1, t2], ...]: a White line of o.w px (4) and dots of
+     radius o.r (4) at its points (o.dots false: none);
+     h.along(j, at, a, b, n) the loss along entry j (0: theta_1, 1: theta_2) with the other entry at `at`: n + 1
+     samples [[t, l], ...] from a to b (the window's by default; n 64), the curve of a slice on DL.Graph. */
+  function Heat(o) {
+    o = o || {};
+    var h = this;
+    this.buys = o.buys || [];
+    this.x0 = o.x0 || 0; this.x1 = o.x1 == null ? 5 : o.x1; this.y0 = o.y0 || 0; this.y1 = o.y1 == null ? 8 : o.y1;
+    this.kx = o.kx || 80; this.ky = o.ky || 40; this.pad = o.pad || 0;
+    this.box = { x: o.x, y: o.y, w: (this.x1 - this.x0) * this.kx + 2 * this.pad, h: (this.y1 - this.y0) * this.ky + 2 * this.pad };
+    this.left = o.x + this.pad; this.right = this.left + (this.x1 - this.x0) * this.kx;
+    this.top = o.y + this.pad; this.bottom = this.top + (this.y1 - this.y0) * this.ky;
+    this.levels = o.levels || [1, 9, 25, 49];
+    this.fills = o.fills || ["UnlitFig", "Ghost", "Grey", "Unlit", "Box"];
+    if (this.fills.length !== this.levels.length + 1) throw new Error("DL.Heat: one fill more than levels");
+    /* the loss as t A t - 2 b . t + c */
+    var n = Math.max(1, this.buys.length), A = [0, 0, 0], B = [0, 0], c = 0;
+    this.buys.forEach(function (p) {
+      A[0] += p[0] * p[0] / n; A[1] += p[0] * p[1] / n; A[2] += p[1] * p[1] / n;
+      B[0] += p[0] * p[2] / n; B[1] += p[1] * p[2] / n; c += p[2] * p[2] / n;
+    });
+    this.A = A; this.B = B; this.c = c;
+    /* the eigen pairs of A, the larger first */
+    var tr = A[0] + A[2], det = A[0] * A[2] - A[1] * A[1], dsc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    var l1 = tr / 2 + dsc, l2 = tr / 2 - dsc, u = Math.abs(A[1]) > 1e-12 ? [l1 - A[2], A[1]] : (A[0] >= A[2] ? [1, 0] : [0, 1]);
+    var un = Math.hypot(u[0], u[1]);
+    this.u1 = [u[0] / un, u[1] / un]; this.u2 = [-this.u1[1], this.u1[0]]; this.l1 = l1; this.l2 = Math.max(0, l2);
+    this.flat = this.l2 <= 1e-9 * Math.max(1, l1);
+    if (this.flat) {
+      var beta = B[0] * h.u1[0] + B[1] * h.u1[1];
+      this.s0 = beta / l1; this.low = c - beta * beta / l1;
+    } else {
+      this.mid = [(A[2] * B[0] - A[1] * B[1]) / det, (A[0] * B[1] - A[1] * B[0]) / det];
+      this.low = c - B[0] * this.mid[0] - B[1] * this.mid[1];
+    }
+  }
+  Heat.prototype.X = function (t) { return this.left + (t - this.x0) * this.kx; };
+  Heat.prototype.Y = function (t) { return this.bottom - (t - this.y0) * this.ky; };
+  Heat.prototype.loss = function (t1, t2) {
+    var s = 0, n = Math.max(1, this.buys.length);
+    this.buys.forEach(function (p) { var g = p[2] - p[0] * t1 - p[1] * t2; s += g * g / n; });
+    return s;
+  };
+  /* the rectangle in units of theta */
+  Heat.prototype.frame = function () {
+    var px = this.pad / this.kx, py = this.pad / this.ky;
+    return [this.x0 - px, this.y0 - py, this.x1 + px, this.y1 + py];
+  };
+  /* a polygon (units) cut to the half-plane a . p <= b (Sutherland-Hodgman) */
+  function halfCut(pts, a, b) {
+    var out = [];
+    function f(p) { return a[0] * p[0] + a[1] * p[1] - b; }
+    for (var i = 0; i < pts.length; i += 1) {
+      var p = pts[i], q = pts[(i + 1) % pts.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { var t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    return out;
+  }
+  function boxCut(pts, r) {
+    [[[-1, 0], -r[0]], [[1, 0], r[2]], [[0, -1], -r[1]], [[0, 1], r[3]]].forEach(function (hp) { if (pts.length) pts = halfCut(pts, hp[0], hp[1]); });
+    return pts;
+  }
+  /* the runs of a polyline (units) inside the rectangle r (Liang-Barsky on each segment) */
+  function runsIn(pts, r) {
+    var out = [], cur = null;
+    for (var i = 1; i < pts.length; i += 1) {
+      var p = pts[i - 1], q = pts[i], t0 = 0, t1 = 1, dx = q[0] - p[0], dy = q[1] - p[1], ok = true;
+      var ps = [-dx, dx, -dy, dy], qs = [p[0] - r[0], r[2] - p[0], p[1] - r[1], r[3] - p[1]];
+      for (var k = 0; k < 4 && ok; k += 1) {
+        if (ps[k] === 0) { if (qs[k] < 0) ok = false; continue; }
+        var t = qs[k] / ps[k];
+        if (ps[k] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+        if (t0 > t1) ok = false;
+      }
+      if (!ok) { cur = null; continue; }
+      var a = [p[0] + dx * t0, p[1] + dy * t0], b = [p[0] + dx * t1, p[1] + dy * t1];
+      if (cur && t0 === 0) cur.push(b);
+      else { cur = [a, b]; out.push(cur); }
+      if (t1 < 1) cur = null;
+    }
+    return out;
+  }
+  /* the edge of the set where the loss is at most L, in units: a list of lines (each a list of points), and the set
+     as a polygon, both cut to the rectangle; none when L is under the lowest loss */
+  Heat.prototype.level = function (L) {
+    var r = this.frame(), u = this.u1, v = this.u2, far = 4 * (Math.abs(r[2] - r[0]) + Math.abs(r[3] - r[1]) + 1), pts, edges;
+    if (L <= this.low) return { area: [], edges: [] };
+    if (this.flat) {
+      var w = Math.sqrt((L - this.low) / this.l1), lo = this.s0 - w, hi = this.s0 + w;
+      var at = function (s, t) { return [u[0] * s + v[0] * t, u[1] * s + v[1] * t]; };
+      pts = [at(lo, -far), at(hi, -far), at(hi, far), at(lo, far)];
+      edges = [[at(lo, -far), at(lo, far)], [at(hi, -far), at(hi, far)]];
+    } else {
+      var a1 = Math.sqrt((L - this.low) / this.l1), a2 = Math.sqrt((L - this.low) / this.l2), m = this.mid;
+      pts = [];
+      for (var k = 0; k < 120; k += 1) {
+        var th = 2 * Math.PI * k / 120, ca = a1 * Math.cos(th), sb = a2 * Math.sin(th);
+        pts.push([m[0] + u[0] * ca + v[0] * sb, m[1] + u[1] * ca + v[1] * sb]);
+      }
+      edges = [pts.concat([pts[0]])];
+    }
+    var lines = [];
+    edges.forEach(function (e) { lines = lines.concat(runsIn(e, r)); });
+    return { area: boxCut(pts, r), edges: lines };
+  };
+  Heat.prototype.px = function (p) { return [this.X(p[0]), this.Y(p[1])]; };
+  Heat.prototype.map = function () {
+    var h = this, b = this.box, out = rect(b.x, b.y, b.w, b.h, V(this.fills[0])), lines = "";
+    for (var i = this.levels.length - 1; i >= 0; i -= 1) {
+      var lv = this.level(this.levels[i]);
+      if (lv.area.length > 2) out += poly(lv.area.map(function (p) { return h.px(p); }), V(this.fills[this.levels.length - i]));
+      lv.edges.forEach(function (e) { lines += pline(e.map(function (p) { return h.px(p); }), V("Paper"), 2, { cap: "butt" }); });
+    }
+    return out + lines;
+  };
+  Heat.prototype.floor = function (k) {
+    var h = this, p = this.buys[k], r = this.frame(), far = 4 * (Math.abs(r[2] - r[0]) + Math.abs(r[3] - r[1]) + 1);
+    var nn = Math.hypot(p[0], p[1]), q0 = [p[0] * p[2] / (nn * nn), p[1] * p[2] / (nn * nn)], d = [-p[1] / nn, p[0] / nn];
+    return runsIn([[q0[0] - far * d[0], q0[1] - far * d[1]], [q0[0] + far * d[0], q0[1] + far * d[1]]], r).map(function (e) {
+      return pline(e.map(function (q) { return h.px(q); }), V("White"), 5, { cap: "butt" });
+    }).join("");
+  };
+  Heat.prototype.dot = function (t1, t2, o) {
+    o = o || {};
+    var x = this.X(t1), y = this.Y(t2), r = o.r || 9;
+    if (o.ring) return circ(x, y, r, V("Ink"), { stroke: V("Ink"), sw: 7 }) + circ(x, y, r, "none", { stroke: V("White"), sw: 4 });
+    return circ(x, y, r, V("White"), { stroke: V("Ink"), sw: 2 });
+  };
+  Heat.prototype.path = function (pts, o) {
+    o = o || {};
+    var h = this, px = pts.map(function (p) { return h.px(p); }), out = px.length > 1 ? pline(px, V("White"), o.w || 4) : "";
+    if (o.dots !== false) px.forEach(function (p) { out += circ(p[0], p[1], o.r || 4, V("White")); });
+    return out;
+  };
+  Heat.prototype.along = function (j, at, a, b, n) {
+    var lo = a == null ? (j ? this.y0 : this.x0) : a, hi = b == null ? (j ? this.y1 : this.x1) : b, m = n || 64, out = [];
+    for (var k = 0; k <= m; k += 1) {
+      var t = lo + (hi - lo) * k / m;
+      out.push([t, j ? this.loss(at, t) : this.loss(t, at)]);
+    }
+    return out;
+  };
+
   /* a check of an exercise: a small square panel in a dark frame, white with its number when the check passes */
   function check(x, y, s, n, on, o) {
     o = o || {};
@@ -3573,7 +3733,7 @@ window.AIP_MARKET = {
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, pline: pline,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, Heat: Heat, pline: pline,
     ghostRun: ghostRun, goods: goods, units: units, pouch: pouch, gapLine: gapLine, lossSquare: lossSquare, lossTurn: lossTurn,
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
@@ -3584,7 +3744,7 @@ window.AIP_MARKET = {
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"replay":false,"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":null,"parts":[{"note":"One purchase at Ea-nasir's stall; Nanni's method in Python.","title":"Nanni's method"}],"plain":true,"steps":[{"after":"The five goods of the stall.","back":null,"beats":[[[1,2],"The page's dice: seed 60."],[[4,5,6,7,8],"Part 1's inner product."],[[10,11,12],"The goods, in the page's order."]],"clear":false,"code":"import random\nrandom.seed(60)\n\ndef inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ngoods = [\"barley\", \"dates\", \"fish\",\n         \"leeks\", \"wool\"]\nprint(goods)\n","do":"The tools of the session.","expect":null,"exprs":["goods","60"],"facts":{"60":"seed A","goods":"goods"},"given":true,"id":"s1-the-tools","n":1,"part":0,"picture":{"facts":{"60":"seed A","goods":"goods"},"goods":"goods","kind":"goods"},"rec":{"checks":[],"error":null,"ok":true,"out":"['barley', 'dates', 'fish', 'leeks', 'wool']\n","values":{"60":{"ok":true,"v":60},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]}}},"title":"The tools"},{"after":"Nanni pays 24 shekels.","back":null,"beats":[],"clear":false,"code":"x = [1, 2, 2, 2, 1]\ny = 24\nprint(x)\nprint(y)\n","do":"Nanni's purchase and the price paid.","expect":null,"exprs":["x","y","goods"],"facts":{"goods":"goods","x":"x","y":"y"},"given":false,"id":"s1-the-purchase","n":2,"part":null,"picture":{"facts":{"goods":"goods","x":"x","y":"y"},"goods":"goods","kind":"purchase","x":"x","y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 2, 2, 2, 1]\n24\n","values":{"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24}}},"title":"The purchase"},{"after":"16 predicted, 24 paid.","back":null,"beats":[],"clear":false,"code":"theta = [2, 2, 2, 2, 2]\ny_hat = inner(theta, x)\nprint(y_hat)\n","do":"2 shekels for each good; `y_hat`, the price predicted.","expect":null,"exprs":["x","y","goods","theta","y_hat"],"facts":{"goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"given":false,"id":"s1-a-guess","n":3,"part":null,"picture":{"facts":{"goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"goods":"goods","kind":"purchase","theta":"theta","x":"x","y":"y","y_hat":"y_hat"},"rec":{"checks":[],"error":null,"ok":true,"out":"16\n","values":{"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"theta":{"ok":true,"v":[2,2,2,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24},"y_hat":{"ok":true,"v":16}}},"title":"A guess"},{"after":"The loss of the guess: `b` = 64.","back":null,"beats":[],"clear":false,"code":"def loss(theta):\n    y_hat = inner(theta, x)\n    return (y - y_hat) ** 2\n\nb = loss(theta)\nprint(b)\n","do":"The loss: the gap squared.","expect":null,"exprs":["x","b","y","goods","theta","y_hat"],"facts":{"b":"b0","goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"given":false,"id":"s1-the-loss","n":4,"part":null,"picture":{"b":"b","facts":{"b":"b0","goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"goods":"goods","kind":"purchase","theta":"theta","x":"x","y":"y","y_hat":"y_hat"},"rec":{"checks":[],"error":null,"ok":true,"out":"64\n","values":{"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"theta":{"ok":true,"v":[2,2,2,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24},"y_hat":{"ok":true,"v":16}}},"title":"The loss"},{"after":"Entry 2: fish, as on the page.","back":null,"beats":[],"clear":false,"code":"i = random.randrange(len(x))\nprint(i)\nprint(goods[i])\n","do":"An entry at random.","expect":null,"exprs":["x","b","y","goods","theta","y_hat","i"],"facts":{"b":"b0","goods":"goods","i":"pick0","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"given":false,"id":"s1-pick-an-entry","n":5,"part":null,"picture":{"b":"b","facts":{"b":"b0","goods":"goods","i":"pick0","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"goods":"goods","kind":"purchase","pick":"i","theta":"theta","x":"x","y":"y","y_hat":"y_hat"},"rec":{"checks":[],"error":null,"ok":true,"out":"2\nfish\n","values":{"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"i":{"ok":true,"v":2},"theta":{"ok":true,"v":[2,2,2,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24},"y_hat":{"ok":true,"v":16}}},"title":"Pick an entry"},{"after":"The loss drops from 64 to 49.","back":null,"beats":[],"clear":false,"code":"eps = 0.5\nold = theta[i]\ntheta[i] = old + eps\na = loss(theta)\nprint(a)\n","do":"Half a shekel more for fish; the loss again.","expect":null,"exprs":["x","b","y","goods","theta[:i] + [old] + theta[i + 1:]","inner(theta, x)","i","theta[i]","a"],"facts":{"a":"a0","b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat_eps","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps","x":"x","y":"y"},"given":false,"id":"s1-a-small-eps","n":6,"part":null,"picture":{"a":"a","b":"b","facts":{"a":"a0","b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat_eps","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps","x":"x","y":"y"},"goods":"goods","hop":"theta[i]","kind":"purchase","pick":"i","theta":"theta[:i] + [old] + theta[i + 1:]","x":"x","y":"y","y_hat":"inner(theta, x)"},"rec":{"checks":[],"error":null,"ok":true,"out":"49.0\n","values":{"a":{"ok":true,"v":49.0},"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"i":{"ok":true,"v":2},"inner(theta, x)":{"ok":true,"v":17.0},"theta[:i] + [old] + theta[i + 1:]":{"ok":true,"v":[2,2,2,2,2]},"theta[i]":{"ok":true,"v":2.5},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24}}},"title":"A small eps"},{"after":"-30: more for fish, less loss.","back":null,"beats":[],"clear":true,"code":"nabla = (a - b) / eps\nprint(nabla)\n","do":"`nabla`: how much changing this price moves the loss.","expect":null,"exprs":["b","i","a","theta[:i] + [old] + theta[i + 1:]","theta[i]","eps","a - b"],"facts":{"a":"a0","a - b":"a-b","b":"b0","eps":"eps1","i":"pick0","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps"},"given":false,"id":"s1-nabla","n":7,"part":null,"picture":{"a":"a","after":"theta[i]","b":"b","before":"theta[:i] + [old] + theta[i + 1:]","drop":"a - b","eps":"eps","facts":{"a":"a0","a - b":"a-b","b":"b0","eps":"eps1","i":"pick0","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps"},"kind":"hop","pick":"i"},"rec":{"checks":[],"error":null,"ok":true,"out":"-30.0\n","values":{"a":{"ok":true,"v":49.0},"a - b":{"ok":true,"v":-15.0},"b":{"ok":true,"v":64},"eps":{"ok":true,"v":0.5},"i":{"ok":true,"v":2},"theta[:i] + [old] + theta[i + 1:]":{"ok":true,"v":[2,2,2,2,2]},"theta[i]":{"ok":true,"v":2.5}}},"title":"nabla"},{"after":"Fish at 3.5; the loss 25.","back":5,"beats":[],"clear":false,"code":"alpha = 0.05\ntheta[i] = old - alpha * nabla\nprint(theta)\nprint(loss(theta))\n","do":"Back from the hop, then a step against `nabla`.","expect":null,"exprs":["x","b","y","goods","theta","inner(theta, x)","i","loss(theta)"],"facts":{"b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat1","loss(theta)":"l1","theta":"theta1","x":"x","y":"y"},"given":false,"id":"s1-the-update","n":8,"part":null,"picture":{"b":"b","facts":{"b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat1","loss(theta)":"l1","theta":"theta1","x":"x","y":"y"},"goods":"goods","kind":"purchase","loss":"loss(theta)","pick":"i","theta":"theta","x":"x","y":"y","y_hat":"inner(theta, x)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[2, 2, 3.5, 2, 2]\n25.0\n","values":{"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"i":{"ok":true,"v":2},"inner(theta, x)":{"ok":true,"v":19.0},"loss(theta)":{"ok":true,"v":25.0},"theta":{"ok":true,"v":[2,2,3.5,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24}}},"title":"The update"},{"after":"The loss falls to 0.12.","back":null,"beats":[],"clear":true,"code":"curve = []\nfor t in range(30):\n    b = loss(theta)\n    i = random.randrange(len(x))\n    old = theta[i]\n    theta[i] = old + eps\n    a = loss(theta)\n    nabla = (a - b) / eps\n    theta[i] = old - alpha * nabla\n    curve.append(loss(theta))\nprint(round(curve[-1], 2))\n","do":"The same, 30 rounds; the loss after each in `curve`.","expect":null,"exprs":["goods","[round(t, 2) for t in theta]","curve","round(curve[-1], 2)","len(curve)"],"facts":{"[round(t, 2) for t in theta]":"run30 theta","goods":"goods","len(curve)":"rounds A","round(curve[-1], 2)":"run30 l"},"given":false,"id":"s1-again-and-again","n":9,"part":null,"picture":{"curve":"curve","facts":{"[round(t, 2) for t in theta]":"run30 theta","goods":"goods","len(curve)":"rounds A","round(curve[-1], 2)":"run30 l"},"goods":"goods","kind":"curve","last":"round(curve[-1], 2)","theta":"[round(t, 2) for t in theta]"},"rec":{"checks":[],"error":null,"ok":true,"out":"0.12\n","values":{"[round(t, 2) for t in theta]":{"ok":true,"v":[2.15,2.65,4.72,2.16,2.43]},"curve":{"ok":true,"v":[10.239999999999995,8.439025000000006,3.7752489999999916,1.8654096400000004,1.039339470400003,0.6588374093439945,0.47198658736383725,0.3747982434509792,0.331760922795293,0.2952707585041942,0.2767106460535079,0.26586373637445987,0.2594596873719248,0.23370908027743847,0.24015958972952173,0.21720700377424496,0.23004765460673837,0.23792903560723236,0.24272158078788428,0.24562004586520914,0.22187926828874668,0.232926286045994,0.21101338851173704,0.19221713182753777,0.17605003520003548,0.16210677108978605,0.15004960290270894,0.13959648483917478,0.13051132855891734,0.12259603438798748]},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"len(curve)":{"ok":true,"v":30},"round(curve[-1], 2)":{"ok":true,"v":0.12}}},"title":"Again and again"}],"summary":{"points":["Guess; hop one price by `eps`; read `nabla`; step against it.","30 rounds: the loss from 64 to 0.12."],"title":"Nanni's method in Python"},"title":"Nanni's method"},{"n":2,"next":null,"parts":[],"plain":false,"steps":[],"summary":null,"title":"The ledger"},{"n":3,"next":null,"parts":[],"plain":false,"steps":[],"summary":null,"title":"SGD"}],"store":"aip-w1-lcm-v1","tabs":[{"href":"#session-1","label":"Session 1"},{"href":"#session-2","label":"Session 2"},{"href":"#session-3","label":"Session 3"}]};
+window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"replay":false,"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":null,"parts":[{"note":"One purchase at Ea-nasir's stall; Nanni's method in Python.","title":"Nanni's method"},{"note":"Two goods: every price list a point of the plane.","title":"Round by round"}],"plain":true,"steps":[{"after":"The five goods of the stall.","back":null,"beats":[[[1,2],"The page's dice: seed 60."],[[4,5,6,7,8],"Part 1's inner product."],[[10,11,12],"The goods, in the page's order."]],"clear":false,"code":"import random\nrandom.seed(60)\n\ndef inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ngoods = [\"barley\", \"dates\", \"fish\",\n         \"leeks\", \"wool\"]\nprint(goods)\n","do":"The tools of the session.","expect":null,"exprs":["goods","60"],"facts":{"60":"seed A","goods":"goods"},"given":true,"id":"s1-the-tools","n":1,"part":0,"picture":{"facts":{"60":"seed A","goods":"goods"},"goods":"goods","kind":"goods"},"rec":{"checks":[],"error":null,"ok":true,"out":"['barley', 'dates', 'fish', 'leeks', 'wool']\n","values":{"60":{"ok":true,"v":60},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]}}},"states":[null,null,null],"title":"The tools"},{"after":"Nanni pays 24 shekels.","back":null,"beats":[],"clear":false,"code":"x = [1, 2, 2, 2, 1]\ny = 24\nprint(x)\nprint(y)\n","do":"Nanni's purchase and the price paid.","expect":null,"exprs":["x","y","goods"],"facts":{"goods":"goods","x":"x","y":"y"},"given":false,"id":"s1-the-purchase","n":2,"part":null,"picture":{"facts":{"goods":"goods","x":"x","y":"y"},"goods":"goods","kind":"purchase","x":"x","y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 2, 2, 2, 1]\n24\n","values":{"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24}}},"states":[],"title":"The purchase"},{"after":"16 predicted, 24 paid.","back":null,"beats":[],"clear":false,"code":"theta = [2, 2, 2, 2, 2]\ny_hat = inner(theta, x)\nprint(y_hat)\n","do":"2 shekels for each good; `y_hat`, the price predicted.","expect":null,"exprs":["x","y","goods","theta","y_hat"],"facts":{"goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"given":false,"id":"s1-a-guess","n":3,"part":null,"picture":{"facts":{"goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"goods":"goods","kind":"purchase","theta":"theta","x":"x","y":"y","y_hat":"y_hat"},"rec":{"checks":[],"error":null,"ok":true,"out":"16\n","values":{"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"theta":{"ok":true,"v":[2,2,2,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24},"y_hat":{"ok":true,"v":16}}},"states":[],"title":"A guess"},{"after":"The loss of the guess: `b` = 64.","back":null,"beats":[],"clear":false,"code":"def loss(theta):\n    y_hat = inner(theta, x)\n    return (y - y_hat) ** 2\n\nb = loss(theta)\nprint(b)\n","do":"The loss: the gap squared.","expect":null,"exprs":["x","b","y","goods","theta","y_hat"],"facts":{"b":"b0","goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"given":false,"id":"s1-the-loss","n":4,"part":null,"picture":{"b":"b","facts":{"b":"b0","goods":"goods","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"goods":"goods","kind":"purchase","theta":"theta","x":"x","y":"y","y_hat":"y_hat"},"rec":{"checks":[],"error":null,"ok":true,"out":"64\n","values":{"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"theta":{"ok":true,"v":[2,2,2,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24},"y_hat":{"ok":true,"v":16}}},"states":[],"title":"The loss"},{"after":"Entry 2: fish, as on the page.","back":null,"beats":[],"clear":false,"code":"i = random.randrange(len(x))\nprint(i)\nprint(goods[i])\n","do":"An entry at random.","expect":null,"exprs":["x","b","y","goods","theta","y_hat","i"],"facts":{"b":"b0","goods":"goods","i":"pick0","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"given":false,"id":"s1-pick-an-entry","n":5,"part":null,"picture":{"b":"b","facts":{"b":"b0","goods":"goods","i":"pick0","theta":"guess","x":"x","y":"y","y_hat":"yhat0"},"goods":"goods","kind":"purchase","pick":"i","theta":"theta","x":"x","y":"y","y_hat":"y_hat"},"rec":{"checks":[],"error":null,"ok":true,"out":"2\nfish\n","values":{"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"i":{"ok":true,"v":2},"theta":{"ok":true,"v":[2,2,2,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24},"y_hat":{"ok":true,"v":16}}},"states":[],"title":"Pick an entry"},{"after":"The loss drops from 64 to 49.","back":null,"beats":[],"clear":false,"code":"eps = 0.5\nold = theta[i]\ntheta[i] = old + eps\na = loss(theta)\nprint(a)\n","do":"Half a shekel more for fish; the loss again.","expect":null,"exprs":["x","b","y","goods","theta[:i] + [old] + theta[i + 1:]","inner(theta, x)","i","theta[i]","a"],"facts":{"a":"a0","b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat_eps","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps","x":"x","y":"y"},"given":false,"id":"s1-a-small-eps","n":6,"part":null,"picture":{"a":"a","b":"b","facts":{"a":"a0","b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat_eps","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps","x":"x","y":"y"},"goods":"goods","hop":"theta[i]","kind":"purchase","pick":"i","theta":"theta[:i] + [old] + theta[i + 1:]","x":"x","y":"y","y_hat":"inner(theta, x)"},"rec":{"checks":[],"error":null,"ok":true,"out":"49.0\n","values":{"a":{"ok":true,"v":49.0},"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"i":{"ok":true,"v":2},"inner(theta, x)":{"ok":true,"v":17.0},"theta[:i] + [old] + theta[i + 1:]":{"ok":true,"v":[2,2,2,2,2]},"theta[i]":{"ok":true,"v":2.5},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24}}},"states":[],"title":"A small eps"},{"after":"-30: more for fish, less loss.","back":null,"beats":[],"clear":true,"code":"nabla = (a - b) / eps\nprint(nabla)\n","do":"`nabla`: how much changing this price moves the loss.","expect":null,"exprs":["b","i","a","theta[:i] + [old] + theta[i + 1:]","theta[i]","eps","a - b"],"facts":{"a":"a0","a - b":"a-b","b":"b0","eps":"eps1","i":"pick0","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps"},"given":false,"id":"s1-nabla","n":7,"part":null,"picture":{"a":"a","after":"theta[i]","b":"b","before":"theta[:i] + [old] + theta[i + 1:]","drop":"a - b","eps":"eps","facts":{"a":"a0","a - b":"a-b","b":"b0","eps":"eps1","i":"pick0","theta[:i] + [old] + theta[i + 1:]":"guess","theta[i]":"theta_eps"},"kind":"hop","pick":"i"},"rec":{"checks":[],"error":null,"ok":true,"out":"-30.0\n","values":{"a":{"ok":true,"v":49.0},"a - b":{"ok":true,"v":-15.0},"b":{"ok":true,"v":64},"eps":{"ok":true,"v":0.5},"i":{"ok":true,"v":2},"theta[:i] + [old] + theta[i + 1:]":{"ok":true,"v":[2,2,2,2,2]},"theta[i]":{"ok":true,"v":2.5}}},"states":[],"title":"nabla"},{"after":"Fish at 3.5; the loss 25.","back":5,"beats":[],"clear":false,"code":"alpha = 0.05\ntheta[i] = old - alpha * nabla\nprint(theta)\nprint(loss(theta))\n","do":"Back from the hop, then a step against `nabla`.","expect":null,"exprs":["x","b","y","goods","theta","inner(theta, x)","i","loss(theta)"],"facts":{"b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat1","loss(theta)":"l1","theta":"theta1","x":"x","y":"y"},"given":false,"id":"s1-the-update","n":8,"part":null,"picture":{"b":"b","facts":{"b":"b0","goods":"goods","i":"pick0","inner(theta, x)":"yhat1","loss(theta)":"l1","theta":"theta1","x":"x","y":"y"},"goods":"goods","kind":"purchase","loss":"loss(theta)","pick":"i","theta":"theta","x":"x","y":"y","y_hat":"inner(theta, x)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[2, 2, 3.5, 2, 2]\n25.0\n","values":{"b":{"ok":true,"v":64},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"i":{"ok":true,"v":2},"inner(theta, x)":{"ok":true,"v":19.0},"loss(theta)":{"ok":true,"v":25.0},"theta":{"ok":true,"v":[2,2,3.5,2,2]},"x":{"ok":true,"v":[1,2,2,2,1]},"y":{"ok":true,"v":24}}},"states":[],"title":"The update"},{"after":"The loss falls to 0.12.","back":null,"beats":[],"clear":true,"code":"curve = []\nfor t in range(30):\n    b = loss(theta)\n    i = random.randrange(len(x))\n    old = theta[i]\n    theta[i] = old + eps\n    a = loss(theta)\n    nabla = (a - b) / eps\n    theta[i] = old - alpha * nabla\n    curve.append(loss(theta))\nprint(round(curve[-1], 2))\n","do":"The same, 30 rounds; the loss after each in `curve`.","expect":null,"exprs":["goods","[round(t, 2) for t in theta]","curve","round(curve[-1], 2)","len(curve)"],"facts":{"[round(t, 2) for t in theta]":"run30 theta","goods":"goods","len(curve)":"rounds A","round(curve[-1], 2)":"run30 l"},"given":false,"id":"s1-again-and-again","n":9,"part":null,"picture":{"curve":"curve","facts":{"[round(t, 2) for t in theta]":"run30 theta","goods":"goods","len(curve)":"rounds A","round(curve[-1], 2)":"run30 l"},"goods":"goods","kind":"curve","last":"round(curve[-1], 2)","theta":"[round(t, 2) for t in theta]"},"rec":{"checks":[],"error":null,"ok":true,"out":"0.12\n","values":{"[round(t, 2) for t in theta]":{"ok":true,"v":[2.15,2.65,4.72,2.16,2.43]},"curve":{"ok":true,"v":[10.239999999999995,8.439025000000006,3.7752489999999916,1.8654096400000004,1.039339470400003,0.6588374093439945,0.47198658736383725,0.3747982434509792,0.331760922795293,0.2952707585041942,0.2767106460535079,0.26586373637445987,0.2594596873719248,0.23370908027743847,0.24015958972952173,0.21720700377424496,0.23004765460673837,0.23792903560723236,0.24272158078788428,0.24562004586520914,0.22187926828874668,0.232926286045994,0.21101338851173704,0.19221713182753777,0.17605003520003548,0.16210677108978605,0.15004960290270894,0.13959648483917478,0.13051132855891734,0.12259603438798748]},"goods":{"ok":true,"v":["barley","dates","fish","leeks","wool"]},"len(curve)":{"ok":true,"v":30},"round(curve[-1], 2)":{"ok":true,"v":0.12}}},"states":[],"title":"Again and again"},{"after":"Each point a price list, darker where its loss is lower.","back":null,"beats":[[[1],"New dice: seed 20."],[[2,3,4],"Nanni buys 2 sacks of barley and 1 fish for 9 shekels."],[[5,6],"From 1 shekel each: the loss 36."]],"clear":true,"code":"random.seed(20)\ngoods = [\"barley\", \"fish\"]\nx = [2, 1]\ny = 9\ntheta = [1, 1]\nprint(loss(theta))\n","do":"A purchase of two goods.","expect":null,"exprs":["x","y","goods","theta","20"],"facts":{"20":"seed C","theta":"start2","x":"x2","y":"y2"},"given":true,"id":"s1-two-goods","n":10,"part":1,"picture":{"facts":{"20":"seed C","theta":"start2","x":"x2","y":"y2"},"goods":"goods","kind":"trace","theta":"theta","x":"x","y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"36\n","values":{"20":{"ok":true,"v":20},"goods":{"ok":true,"v":["barley","fish"]},"theta":{"ok":true,"v":[1,1]},"x":{"ok":true,"v":[2,1]},"y":{"ok":true,"v":9}}},"states":[null,null,null],"title":"Two goods"},{"after":"The path ends close to the line where the loss is 0.","back":null,"beats":[[[1,2],"Round 1: the loss before the hop, `b` = 36.",{"line":2,"round":1}],[[3],"A good at random: `i` = 0, barley.",{"line":3,"round":1}],[[4],"Barley's price now: `old` = 1.",{"line":4,"round":1}],[[5],"The hop: barley at 1.5.",{"line":5,"round":1}],[[6],"The loss after the hop: `a` = 25.",{"line":6,"round":1}],[[7],"`nabla` = -22: more for barley, less loss.",{"line":7,"round":1}],[[8],"A step against `nabla`: barley at 2.1, the loss 14.44.",{"line":8,"round":1}],[[1,2,3,4,5,6,7,8],"Round 2: fish.",{"line":8,"round":2}],[[1,2,3,4,5,6,7,8],"Round 3: barley.",{"line":8,"round":3}],[[1,2,3,4,5,6,7,8],"Round 4: fish.",{"line":8,"round":4}],[[1,2,3,4,5,6,7,8],"Round 5: barley.",{"line":8,"round":5}],[[1,2,3,4,5,6,7,8],"The rounds up to 20, one after the other.",{"line":8,"round":20}],[[9,10,11],"The prices found: 3.34 and 1.89; the loss 0.18.",{"line":8,"round":20}]],"clear":false,"code":"for t in range(20):\n    b = loss(theta)\n    i = random.randrange(len(x))\n    old = theta[i]\n    theta[i] = old + eps\n    a = loss(theta)\n    nabla = (a - b) / eps\n    theta[i] = old - alpha * nabla\nprint(round(theta[0], 2))\nprint(round(theta[1], 2))\nprint(round(loss(theta), 2))\n","do":"Nanni's method, round by round.","expect":null,"exprs":["x","y","goods","theta","t + 1","[round(v, 2) for v in theta]"],"facts":{"[round(v, 2) for v in theta]":"end2","t + 1":"rounds C","y":"y2"},"given":true,"id":"s1-round-by-round","n":11,"part":null,"picture":{"facts":{"[round(v, 2) for v in theta]":"end2","t + 1":"rounds C","y":"y2"},"goods":"goods","kind":"trace","movie":6,"rounds":"t + 1","theta":"theta","x":"x","y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"3.34\n1.89\n0.18\n","values":{"[round(v, 2) for v in theta]":{"ok":true,"v":[3.34,1.89]},"goods":{"ok":true,"v":["barley","fish"]},"t + 1":{"ok":true,"v":20},"theta":{"ok":true,"v":[3.341234405787535,1.8926349658421469]},"x":{"ok":true,"v":[2,1]},"y":{"ok":true,"v":9}}},"states":[[{"b":"36","round":"1"},{"b":"b2"}],[{"b":"36","pick":"0","round":"1"},{}],[{"b":"36","old":"1","pick":"0","round":"1"},{}],[{"b":"36","hop":"1.5","old":"1","pick":"0","round":"1"},{}],[{"a":"25","b":"36","hop":"1.5","old":"1","pick":"0","round":"1"},{"a":"a2"}],[{"a":"25","b":"36","hop":"1.5","nabla":"-22","old":"1","pick":"0","round":"1"},{"nabla":"nabla2"}],[{"a":"25","b":"36","hop":"1.5","l":"14.44","nabla":"-22","old":"1","pick":"0","round":"1","theta1":"2.1","theta2":"1"},{"l":"l2_1","theta1":"theta2_1"}],[{"a":"10.89","b":"14.44","hop":"1.5","l":"11.87","nabla":"-7.1","old":"1","pick":"1","round":"2","theta1":"2.1","theta2":"1.35"},{}],[{"a":"5.98","b":"11.87","hop":"2.6","l":"5.14","nabla":"-11.78","old":"2.1","pick":"0","round":"3","theta1":"2.69","theta2":"1.35"},{}],[{"a":"3.12","b":"5.14","hop":"1.85","l":"4.27","nabla":"-4.03","old":"1.35","pick":"1","round":"4","theta1":"2.69","theta2":"1.56"},{}],[{"a":"1.13","b":"4.27","hop":"3.19","l":"2.07","nabla":"-6.26","old":"2.69","pick":"0","round":"5","theta1":"3","theta2":"1.56"},{}],[{"a":"0","b":"0.2","hop":"2.37","l":"0.18","nabla":"-0.39","old":"1.87","pick":"1","round":"20","theta1":"3.34","theta2":"1.89"},{"round":"rounds C"}],[{"a":"0","b":"0.2","hop":"2.37","l":"0.18","nabla":"-0.39","old":"1.87","pick":"1","round":"20","theta1":"3.34","theta2":"1.89"},{"l":"end2 l","theta1":"end2_1","theta2":"end2_2"}]],"title":"Round by round"},{"after":"Both price lists fit the purchase: which one is Ea-nasir's?","back":null,"beats":[],"clear":false,"code":"sealed = [2, 5]\nprint(loss(sealed))\nprint(round(loss(theta), 2))\n","do":"Ea-nasir breaks the seal: barley 2, fish 5.","expect":null,"exprs":["x","y","goods","theta","t + 1","sealed","loss(sealed)","round(loss(theta), 2)"],"facts":{"loss(sealed)":"sealed2 l","round(loss(theta), 2)":"end2 l","sealed":"sealed2","t + 1":"rounds C","y":"y2"},"given":false,"id":"s1-the-sealed-prices","n":12,"part":null,"picture":{"facts":{"loss(sealed)":"sealed2 l","round(loss(theta), 2)":"end2 l","sealed":"sealed2","t + 1":"rounds C","y":"y2"},"goods":"goods","kind":"seal","movie":6,"rounds":"t + 1","sealed":"sealed","theta":"theta","x":"x","y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"0\n0.18\n","values":{"goods":{"ok":true,"v":["barley","fish"]},"loss(sealed)":{"ok":true,"v":0},"round(loss(theta), 2)":{"ok":true,"v":0.18},"sealed":{"ok":true,"v":[2,5]},"t + 1":{"ok":true,"v":20},"theta":{"ok":true,"v":[3.341234405787535,1.8926349658421469]},"x":{"ok":true,"v":[2,1]},"y":{"ok":true,"v":9}}},"states":[],"title":"The sealed prices"}],"summary":{"points":["Guess; hop one price by `eps`; read `nabla`; step against it.","One purchase: a whole line of price lists fits it."],"title":"Nanni's method in Python"},"title":"Nanni's method"},{"n":2,"next":null,"parts":[],"plain":false,"steps":[],"summary":null,"title":"The ledger"},{"n":3,"next":null,"parts":[],"plain":false,"steps":[],"summary":null,"title":"SGD"}],"store":"aip-w1-lcm-v1","tabs":[{"href":"#session-1","label":"Session 1"},{"href":"#session-2","label":"Session 2"},{"href":"#session-3","label":"Session 3"}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -4306,10 +4466,14 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   function grey(s, x, cy, size, anchor) { return D.mono(LC.esc(s), x, cy, size, V("Grey"), anchor, 700); }
 
   function Pic(spec, values, o) {
-    this.spec = spec; this.values = values || {}; this.o = o || {}; this.parts = []; this.facts = [];
+    this.spec = spec; this.values = values || {}; this.o = o || {}; this.parts = []; this.facts = []; this.outs = [];
     this.keys = spec.facts || {};
   }
   Pic.prototype.add = function (key, svg, mo) { if (svg) this.parts.push(mo ? [key, svg, mo] : [key, svg]); };
+  /* parts of the picture before that leave by a motion of their own when this picture is painted (G8): each part no
+     longer drawn whose key begins with prefix; mo.m "fade" (out over Fade, mo.d later) or "now" (at once: a part that
+     takes its place covers it, the first state of a movie) */
+  Pic.prototype.gone = function (prefix, mo) { this.outs.push([prefix, mo]); };
   Pic.prototype.fact = function (expr, shown) {
     var k = this.keys[expr];
     if (k) this.facts.push([k, shown]);
@@ -4879,8 +5043,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      paint, about the new part's top right corner), roulette (over the places mo.boxes, stopping at mo.stop), movie
      (the children g.mv, one after the other, D.movieTimes; the last stays). Without animate (?fast, ?audit, a reload)
      every part stands at its end at once. */
-  LC.paint = function (svg, parts, animate) {
+  LC.paint = function (svg, parts, animate, outs) {
     var old = {}, seen = {}, boxes = {}, swaps = [], keys = {};
+    outs = outs || [];
     Array.prototype.forEach.call(svg.querySelectorAll("g[data-key]"), function (g) { old[g.getAttribute("data-key")] = g; });
     parts.forEach(function (p) {
       var mo = p[2];
@@ -4891,6 +5056,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     });
     function mate(k) {
       for (var i = 0; i < swaps.length; i += 1) if (k.indexOf(swaps[i].swap) === 0) return swaps[i];
+      for (var j = 0; j < outs.length; j += 1) if (k.indexOf(outs[j][0]) === 0) return outs[j][1];
       return null;
     }
     function swapped(mo) {
@@ -4909,6 +5075,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.lcChanged = changed;
       g.lcPlay = on && mo.m !== "fade" ? mo : null;
+      g.lcNow = !!(on && mo.m === "now");
       g.lcDelay = on && mo.m === "fade" ? mo.d || 0 : 0;
       g.setAttribute("data-key", key);
       g.setAttribute("data-src", String(p[1].length));
@@ -4927,6 +5094,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (!animate) return;
     fresh.forEach(function (g) {
       if (g.lcPlay) return;
+      if (g.lcNow) { g.style.transition = "none"; g.style.opacity = 1; return; }
       var pns = g.querySelectorAll(".pn"), lts = g.querySelectorAll(".lt");
       g.style.transition = "none";
       g.style.opacity = g.lcChanged ? 1 : 0;
@@ -4935,6 +5103,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     });
     void svg.getBoundingClientRect();
     fresh.forEach(function (g) {
+      if (g.lcNow) { void g.getBoundingClientRect(); g.style.transition = ""; return; }
       if (g.lcPlay) { play(g, g.lcPlay, boxes); return; }
       var d0 = g.lcDelay;
       g.style.transition = "";
@@ -4962,7 +5131,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   /* the parts that leave by a declared motion when parts follow the parts of keys (the audit's exits, for
      style/tools/check_nojump.py): [key, motion] of each key no longer drawn that a new part replaces (mo.swap, or
      mo.from of a resize) */
-  LC.exits = function (keys, parts) {
+  LC.exits = function (keys, parts, outs) {
     var now = {}, out = [];
     parts.forEach(function (p) { now[p[0]] = 1; });
     keys.forEach(function (k) {
@@ -4971,6 +5140,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         var mo = parts[i][2];
         if (mo && ((mo.swap && k.indexOf(mo.swap) === 0) || mo.from === k)) { out.push([k, mo.m]); return; }
       }
+      for (var j = 0; j < (outs || []).length; j += 1) if (k.indexOf(outs[j][0]) === 0) { out.push([k, outs[j][1].m]); return; }
     });
     return out;
   };
@@ -4987,6 +5157,12 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   function leave(g, mo) {
     g.removeAttribute("data-key");
     var d = mo.d || 0, a;
+    if (mo.m === "now" || mo.m === "movie") { g.parentNode.removeChild(g); return; }
+    if (mo.m === "fade") {
+      a = anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: T.Fade, delay: d, fill: "forwards" });
+      a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+      return;
+    }
     if (mo.m === "flip") {
       var c = centre(g);
       a = anim(g, [{ transform: about(c, "scale(1, 1)") }, { transform: about(c, "scale(0.001, 1)") }],
@@ -5032,10 +5208,10 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         if (cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0 && cs.strokeDasharray === "none" && e.getTotalLength) {
           var L = e.getTotalLength() + 1;
           e.style.strokeDasharray = L + " " + L;
-          var a = anim(e, eased([{ strokeDashoffset: L }, { strokeDashoffset: 0 }]), { duration: T.DrawOn, delay: d });
+          var a = anim(e, eased([{ strokeDashoffset: L }, { strokeDashoffset: 0 }]), { duration: mo.dur || T.DrawOn, delay: d });
           a.onfinish = function () { e.style.strokeDasharray = ""; };
-          if (cs.fill !== "none") anim(e, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: T.DrawOn, delay: d });
-        } else anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: T.DrawOn, delay: d });
+          if (cs.fill !== "none") anim(e, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: mo.dur || T.DrawOn, delay: d });
+        } else anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: mo.dur || T.DrawOn, delay: d });
       });
     } else if (mo.m === "crossFade") {
       anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.CrossFade, delay: d });
@@ -5060,6 +5236,16 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       });
       fr.push({ offset: 1, transform: "translate(0px, 0px)" });
       anim(g, fr, { duration: T.Roulette, delay: d });
+    } else if (mo.m === "glide") {
+      glide(mo.sel ? g.querySelector(mo.sel) || g : g, mo.path, mo.dur || T.GlidePath, d);
+    } else if (mo.m === "fly") {
+      fly(g, mo.from, d);
+    } else if (mo.m === "emerge") {
+      emerge(g, mo.from, mo.dur || T.Emerge, d);
+    } else if (mo.m === "unseal") {
+      unseal(g, d);
+    } else if (mo.m === "hop") {
+      hop(g, mo, d);
     } else if (mo.m === "movie") {
       var gs = g.querySelectorAll("g.mv"), n = gs.length, times = D.movieTimes(n), at = d;
       each(gs, function (f, k) {
@@ -5067,6 +5253,67 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       });
       if (n) anim(gs[n - 1], [{ opacity: 0 }, { opacity: 0 }], { duration: at, delay: 0, fill: "none" });
     }
+  }
+  /* the market's section C (G8). glide: the element along the offsets path ([dx, dy] from its place, the last [0, 0]),
+     at the kit's ease over the whole path, so that a point that rides a curve as it shifts stays on it */
+  function glide(el, path, dur, d) {
+    var n = path.length - 1;
+    anim(el, path.map(function (q, k) { return { offset: n ? k / n : 1, transform: "translate(" + q[0] + "px, " + q[1] + "px)" }; }),
+      { duration: dur, delay: d, easing: D.RAW.Ease });
+  }
+  /* fly: from the offset from ([dx, dy] from its place) on an arc lifted min(SHAPE.lift, a quarter of the way), fading
+     in over its first 12 percent (the kit's RUN.fly) */
+  function fly(el, from, d) {
+    var A = from || [0, 0], lift = Math.min(D.SHAPE.lift, 0.25 * Math.hypot(A[0], A[1])), M = [A[0] / 2, Math.min(A[1], 0) - 2 * lift], fr = [];
+    for (var k = 0; k <= 8; k += 1) {
+      var t = k / 8, u = 1 - t;
+      fr.push({ offset: t, transform: "translate(" + (u * u * A[0] + 2 * t * u * M[0]) + "px, " + (u * u * A[1] + 2 * t * u * M[1]) + "px)" });
+    }
+    anim(el, fr, { duration: T.Fly, delay: d, easing: D.RAW.Ease });
+    anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: T.Fly * 0.12, delay: d });
+  }
+  /* emerge: out of the point from (the envelope's mouth) at SHAPE.emerge of its size to its place */
+  function emerge(el, from, dur, d) {
+    var c = centre(el), k = D.SHAPE.emerge;
+    anim(el, [{ transform: "translate(" + (from[0] - k * c[0]) + "px, " + (from[1] - k * c[1]) + "px) scale(" + k + ")", opacity: 0 },
+      { offset: 0.15, opacity: 1 }, { transform: "translate(0px, 0px) scale(1)", opacity: 1 }], { duration: dur, delay: d, easing: D.RAW.Ease });
+  }
+  /* unseal: the part's g.sealed (the sealed envelope, hidden at rest) shows and its flap (g.fl) folds up about the
+     hinge, then the flap of g.open (the open envelope) unfolds (the kit's RUN.unseal; Unseal 900) */
+  function unseal(g, d) {
+    var U = T.Unseal, sealed = g.querySelector(".sealed"), open = g.querySelector(".open");
+    function flap(box, a, b, dur, at) {
+      each(box.querySelectorAll(".fl"), function (f) {
+        var h = +box.getAttribute("data-hinge");
+        f.style.transformBox = "view-box";
+        f.style.transformOrigin = "0px 0px";
+        f.animate([{ transform: "translate(0px, " + h + "px) scale(1, " + a + ") translate(0px, " + (-h) + "px)" },
+          { transform: "translate(0px, " + h + "px) scale(1, " + b + ") translate(0px, " + (-h) + "px)" }],
+          { duration: dur, delay: at, easing: D.RAW.Ease, fill: "both" }).onfinish = function () { f.style.transform = ""; };
+      });
+    }
+    if (sealed) {
+      anim(sealed, [{ opacity: 1 }, { opacity: 1 }], { duration: 0.3 * U, delay: d, fill: "none" });
+      flap(sealed, 1, 0, 0.3 * U, d);
+    }
+    if (open) {
+      anim(open, [{ opacity: 0 }, { opacity: 0 }], { duration: 0.3 * U, delay: d, fill: "backwards" });
+      flap(open, 0, 1, 0.3 * U, d + 0.3 * U);
+    }
+  }
+  /* hop: the hop of a round in one click (rounds 2 to 5 of C), a part whose g.hw is hidden at rest: its g.hp (the hop's
+     point) flies from mo.from, its g.lg (the legs) draws on after it, both fade from mo.fade */
+  function hop(g, mo, d) {
+    var w = g.querySelector(".hw") || g, pt = g.querySelector(".hp"), lg = g.querySelector(".lg"), end = mo.fade;
+    anim(w, [{ opacity: 1 }, { opacity: 1 }], { duration: end, delay: 0, fill: "none" });
+    anim(w, [{ opacity: 1 }, { opacity: 0 }], { duration: T.Fade, delay: end, fill: "none" });
+    if (pt) fly(pt, mo.from, d);
+    if (lg) each(lg.querySelectorAll("line, polyline, path"), function (e) {
+      var L = e.getTotalLength() + 1;
+      e.style.strokeDasharray = L + " " + L;
+      anim(e, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: T.DrawOn, delay: d + T.Fly, easing: D.RAW.Ease, fill: "both" })
+        .onfinish = function () { e.style.strokeDasharray = ""; };
+    });
   }
   /* the path of a roulette over n places to stop: one lap and on to stop, at most 12 places (aip-kit.js) */
   function roulettePath(n, stop) {
@@ -5088,6 +5335,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
                loss, the ring of the entry picked
      hop       A.13's plot at its end, at 1.5: the guess and the hop, b and a, the triangle of the hop
      curve     A.16's plot of the loss per round, run as a movie; the prices found
+     trace     section C (G8): the heat map of the loss of one purchase of barley and fish, the two slices, the path of
+               theta hat round by round (runs.trace2); a beat of step 11 draws its state
+     seal      the state after the rounds, the envelope that opens, the sealed prices on the heat map (G8)
    Each part carries its motion (lc-picture.js, LC.paint; GD-PLAN.md, "Animations"). The parts keep their places
    across a session (the audit's places): the lights of a good take where they start and their length into their
    key, so that lights that move or change are a new part, which cross-fades with the old one. */
@@ -5296,11 +5546,202 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     }
   }
 
+  /* ==== C (G8, 18 December 2026; GD-PLAN.md, section C): two goods, round by round. Session 1, steps 10 to 12: one
+     purchase of barley and fish (data.C), its loss over the two prices as the kit's heat map (DL.Heat), and two
+     slices: the loss against barley's price at fish's, and against fish's price at barley's (DL.Graph). The barley
+     slice stands over the heat map, its prices at the same places across; the fish slice to its right; the purchase
+     (its units and the pouch) under the fish slice, the envelope beside the pouch in step 12. The rounds come from
+     runs.trace2: a beat of step 11 draws its state (o.state: { round, line }, lc-app.js), the run the state after its
+     rounds (the spec's rounds); rounds from the spec's movie on play as a movie. Parts keyed by their places, so that
+     what moves is a new part that glides from the old one's place (the audit's places). */
+  var CC = DA.C, TR2 = MK.runs.trace2, HWIN = DA.windows.heat, CGD = CC.goods.map(function (j) { return GOODS[j]; });
+  var XL = 906, XR = 1384, CWD = 420, SY = 288, SH = 224, SPAD = 16, STK = 44, HY = 586, L1 = 40;
+  var SL = [0, 1].map(function (j) {
+    var w = HWIN[j];
+    return new D.Graph({ x: j ? XR : XL, y: SY, x0: w[0], x1: w[1], kx: (CWD - 40) / (w[1] - w[0]), padX: 20, y0: 0, y1: L1,
+      ky: (SH - 2 * SPAD) / L1, pad: SPAD, marksX: [], marksY: [L1 / 4, L1 / 2, 3 * L1 / 4] });
+  });
+  var HM = new D.Heat({ buys: [[CC.x[0], CC.x[1], CC.y]], x: XL, y: HY, x0: HWIN[0][0], x1: HWIN[0][1], kx: SL[0].kx,
+    y0: HWIN[1][0], y1: HWIN[1][1], ky: 40, pad: 20 });
+  var RING = 8, DOT = 6, LEG = 4, EXT = 3;
+  /* the purchase and the envelope under the fish slice */
+  var UNIT = 60, UY = 604, UX = [1478, 1548, 1666], POUCH = { cx: 1520, top: 704, s: 120 }, ENV = { cx: 1714, top: 724, s: 120 };
+  var MOUTH = [ENV.cx, ENV.top + D.SHAPE.hinge * ENV.s / 100];
+
+  function r3(v) { return String(Math.round(v * 1000) / 1000); }
+  function two(v) { return Array.isArray(v) && v.length === 2 && v.every(isNum) ? v : null; }
+  function cgoods(v) {
+    return Array.isArray(v) && v.length === 2 && v[0] === CGD[0].name && v[1] === CGD[1].name ? v : null;
+  }
+  /* theta after r rounds of trace2 (0: the start) and the round's record */
+  function thAt(r) { return r ? TR2.rounds[r - 1].theta : TR2.start; }
+  function lossAt(r) { return r ? TR2.rounds[r - 1].l : TR2.l0; }
+  function sx(j, t) { return SL[j].X(t); }
+  function sy(j, l) { return SL[j].Y(l); }
+  function lossTh(th) { return HM.loss(th[0], th[1]); }
+  function at(th, j, t) { var q = th.slice(); q[j] = t; return q; }
+
+  /* the parts that stay: the heat map, its floor line, the slices' plots with their names, the fish sticker of the
+     heat map, the purchase */
+  function cBase(P, y) {
+    P.add("tr-map", HM.map());
+    P.add("tr-floor", HM.floor(0), { m: "drawOn", d: 200 });
+    SL.forEach(function (g, j) {
+      var b = g.box, cid = "lcm-clip" + j;
+      P.add("tr-s" + j, g.plot() + '<clipPath id="' + cid + '"><rect x="' + g.left + '" y="' + b.y + '" width="' + (g.right - g.left) +
+        '" height="' + b.h + '"/></clipPath>' + D.label(b.x, SY - 30, "loss", T.Label, V("Grey"), "start") +
+        D.drawing(CGD[j].drawing, b.x + b.w / 2, SY + SH + 16, STK));
+    });
+    P.add("tr-fish", D.drawing(CGD[1].drawing, XL - 40, HY + HM.box.h / 2 - STK / 2, STK));
+    P.add("tr-units", UX.map(function (cx, k) { return mo(D.drawing(CGD[k < CC.x[0] ? 0 : 1].drawing, cx, UY, UNIT)); }).join(""), POP);
+    P.add("tr-pouch", D.pouch(POUCH.cx, POUCH.top, POUCH.s, rnd(y), { size: T.Value }), { m: "dropIn", d: 300 });
+    P.fact(P.spec.y, rnd(y));
+  }
+  /* the slice of entry j at the other entry of th: the curve over the window and EXT units past it, clipped to the
+     window, in a group that a glide shifts */
+  function curveOf(j, th) {
+    var w = HWIN[j], pts = HM.along(j, th[1 - j], w[0] - EXT, w[1] + EXT, 160);
+    return '<g clip-path="url(#lcm-clip' + j + ')"><g class="sh">' + SL[j].curve(pts) + "</g></g>";
+  }
+  function curveKey(j, th) { return "tr-c" + j + "@" + r3(th[1 - j]); }
+  function dotOf(j, th, l) { return SL[j].dot(th[j], l, { r: DOT }); }
+  function dotKey(j, th, l) { return "tr-d" + j + "@" + r3(th[j]) + "," + r3(l); }
+  function ptKey(th) { return "tr-pt@" + r3(th[0]) + "," + r3(th[1]); }
+  function ringOf(j) {
+    var b = SL[j].box;
+    return D.rect(b.x - RING, b.y - RING, b.w + 2 * RING, b.h + 2 * RING, "none", { stroke: V("Ink"), sw: 4 });
+  }
+  function ringBoxes() { return SL.map(function (g) { return [g.box.x + g.box.w / 2, g.box.y + g.box.h / 2]; }); }
+  function segOf(r) {
+    var a = HM.px(thAt(r - 1)), b = HM.px(thAt(r));
+    return D.pline([a, b], V("White"), 4) + D.circ(a[0], a[1], 4, V("White"));
+  }
+  function legsOf(j, old, b, hop, a) {
+    return D.pline([[sx(j, old), sy(j, b)], [sx(j, hop), sy(j, b)], [sx(j, hop), sy(j, a)]], V("White"), LEG, { join: "miter", cap: "square" });
+  }
+  /* the motions of a round's step: the point of the picked slice glides along its curve, the other slice's curve
+     shifts and its point rides it, the point on the heat map glides, the path's segment draws on with it */
+  function stepMotions(r, d) {
+    var rd = TR2.rounds[r - 1], j = rd.pick, k = 1 - j, th0 = thAt(r - 1), th1 = rd.theta, n = 8, pj = [], pk = [];
+    var old = th0[j], nw = th1[j], fj = [sx(j, nw), sy(j, rd.l)], fk = sy(k, rd.l);
+    for (var q = 0; q <= n; q += 1) {
+      var t = old + (nw - old) * q / n, th = at(th0, j, t), l = lossTh(th);
+      pj.push([sx(j, t) - fj[0], sy(j, l) - fj[1]]);
+      pk.push([0, sy(k, l) - fk]);
+    }
+    var shift = CC.x[j] * (nw - old) / CC.x[k] * SL[k].kx, a = HM.px(th0), b = HM.px(th1);
+    return { j: j, k: k, dj: { m: "glide", path: pj, d: d }, dk: { m: "glide", path: pk, d: d },
+      ck: { m: "glide", sel: ".sh", path: [[shift, 0], [0, 0]], d: d }, pt: { m: "glide", path: [[a[0] - b[0], a[1] - b[1]], [0, 0]], d: d },
+      seg: { m: "drawOn", dur: T.GlidePath, d: d } };
+  }
+  /* the moving parts of the state after round r (r >= 1): the curves, the points, the path to round r, the ring */
+  function after(P, r, d, ring) {
+    var th = thAt(r), l = lossAt(r), m = r ? stepMotions(r, d) : null;
+    [0, 1].forEach(function (j) {
+      P.add(curveKey(j, th), curveOf(j, th), m && j === m.k ? m.ck : null);
+      P.add(dotKey(j, th, l), dotOf(j, th, l), m ? (j === m.j ? m.dj : m.dk) : null);
+    });
+    for (var q = 1; q <= r; q += 1) P.add("tr-seg" + q, segOf(q), q === r && m ? m.seg : null);
+    P.add(ptKey(th), HM.dot(th[0], th[1]), m ? m.pt : null);
+    if (ring) P.add("tr-ring" + TR2.rounds[r - 1].pick, ringOf(TR2.rounds[r - 1].pick), ring);
+  }
+  /* the movie of rounds m to r: per round the whole of its state, then the end without the ring */
+  function movie(P, m, r) {
+    var states = [];
+    function state(q, ring) {
+      var th = thAt(q), l = lossAt(q), out = "";
+      [0, 1].forEach(function (j) { out += curveOf(j, th) + dotOf(j, th, l); });
+      for (var s = m; s <= q; s += 1) out += segOf(s);
+      out += HM.dot(th[0], th[1]);
+      if (ring) out += ringOf(TR2.rounds[q - 1].pick);
+      return out;
+    }
+    for (var q = m; q <= r; q += 1) states.push(state(q, true));
+    states.push(state(r, false));
+    for (var s = 1; s < m; s += 1) P.add("tr-seg" + s, segOf(s));
+    P.add("tr-movie" + m + "-" + r, states.map(function (svg, k) {
+      return '<g class="mv"' + (k < states.length - 1 ? ' style="opacity:0"' : "") + ">" + svg + "</g>";
+    }).join(""), { m: "movie", d: 0 });
+    ["tr-c", "tr-d", "tr-pt", "tr-hw"].forEach(function (pre) { P.gone(pre, { m: "now" }); });
+    P.gone("tr-ring", { m: "movie" });
+  }
+  /* the state: a beat's (o.state), or after the run (the spec's rounds; theta as trace2's after them) */
+  function cState(P) {
+    var sp = P.spec, vs = P.values;
+    if (P.o.state) return { round: P.o.state.round || 0, line: P.o.state.line || 8 };
+    var r = sp.rounds ? num(got(vs, sp.rounds)) : 0, th = two(got(vs, sp.theta));
+    if (r === null || r !== Math.round(r) || r < 0 || r > TR2.rounds.length || !th) return null;
+    var want = thAt(r);
+    if (Math.abs(th[0] - want[0]) > 0.005 || Math.abs(th[1] - want[1]) > 0.005) return null;
+    return { round: r, line: 8 };
+  }
+  function trace(P) {
+    var sp = P.spec, vs = P.values, st = P.o.state;
+    var gd = st ? [CGD[0].name, CGD[1].name] : cgoods(got(vs, sp.goods)), x = st ? CC.x : two(got(vs, sp.x));
+    var y = st ? CC.y : num(got(vs, sp.y));
+    if (!gd || !x || x[0] !== CC.x[0] || x[1] !== CC.x[1] || y !== CC.y) return;
+    cBase(P, y);
+    var S = cState(P), M = sp.movie || 1e9;
+    if (!S) return;
+    var r = S.round, L = S.line;
+    if (r === 0) {
+      [0, 1].forEach(function (j) { P.add(curveKey(j, TR2.start), curveOf(j, TR2.start), { m: "drawOn", d: 600 }); });
+      P.add(ptKey(TR2.start), HM.dot(TR2.start[0], TR2.start[1]), { m: "popIn", d: 800 });
+      P.fact(sp.theta, LC.fmt(TR2.start));
+      return;
+    }
+    if (r >= M) { movie(P, M, r); return; }
+    if (r === 1 && L < 8) {
+      var rd = TR2.rounds[0], j = rd.pick, th = TR2.start, old = th[j], hp = old + CC.eps;
+      [0, 1].forEach(function (q) {
+        P.add(curveKey(q, th), curveOf(q, th));
+        if (L >= 2) P.add(dotKey(q, th, rd.b), dotOf(q, th, rd.b), { m: "popIn" });
+      });
+      P.add(ptKey(th), HM.dot(th[0], th[1]));
+      if (L >= 3) P.add("tr-ring" + j, ringOf(j), { m: "roulette", boxes: ringBoxes(), stop: j });
+      if (L >= 5) P.add("tr-hop@" + r3(hp) + "," + r3(rd.a), dotOf(j, at(th, j, hp), rd.a),
+        { m: "fly", from: [sx(j, old) - sx(j, hp), sy(j, rd.b) - sy(j, rd.a)] });
+      if (L >= 7) P.add("tr-legs1", legsOf(j, old, rd.b, hp, rd.a), { m: "drawOn" });
+      return;
+    }
+    var R = TR2.rounds[r - 1], pj = R.pick, th0 = thAt(r - 1), o0 = th0[pj], h0 = o0 + CC.eps;
+    if (r === 1) {
+      after(P, 1, 0, null);
+      P.add("tr-ring" + pj, ringOf(pj));
+      P.gone("tr-hop", { m: "fade" });
+      P.gone("tr-legs", { m: "fade" });
+    } else {
+      after(P, r, T.Fly + T.DrawOn, { m: "crossFade", on: "swap", swap: "tr-ring" });
+      P.add("tr-hw" + r, '<g class="hw" style="opacity:0"><g class="hp">' + dotOf(pj, at(th0, pj, h0), R.a) + '</g><g class="lg">' +
+        legsOf(pj, o0, R.b, h0, R.a) + "</g></g>", { m: "hop", from: [sx(pj, o0) - sx(pj, h0), sy(pj, R.b) - sy(pj, R.a)],
+        fade: T.Fly + T.DrawOn, d: 0 });
+    }
+  }
+  /* seal: the state after the run, the envelope that opens, the sealed prices out of its mouth onto the heat map */
+  function envelopeSvg(name, cls) {
+    var d = D.ICONS[name], k = ENV.s / 100, x0 = ENV.cx - (d.box[0] + d.box[2]) / 2 * k;
+    var inner = d.body.match(/<[^>]*\/>/g).map(function (e) {
+      return /d="M\d+(\.\d+)?,53 L50,/.test(e) || /^<circle/.test(e) ? '<g class="fl">' + e + "</g>" : e;
+    }).join("");
+    return '<svg class="' + cls + '" data-hinge="' + D.SHAPE.hinge + '" x="' + x0 + '" y="' + ENV.top + '" width="' + ENV.s + '" height="' +
+      ENV.s + '" viewBox="0 0 100 100" overflow="visible"' + (cls === "sealed" ? ' style="opacity:0"' : "") + ">" + inner + "</svg>";
+  }
+  function seal(P) {
+    trace(P);
+    var sv = two(got(P.values, P.spec.sealed));
+    if (!sv || !P.parts.length) return;
+    P.add("tr-env", envelopeSvg("envelope_open", "open") + envelopeSvg("envelope", "sealed"), { m: "unseal" });
+    P.add("tr-sealed", HM.dot(sv[0], sv[1], { ring: true, r: 11 }), { m: "emerge", from: MOUTH, d: 0.5 * T.Unseal, dur: 0.5 * T.Unseal });
+    P.fact(P.spec.sealed, LC.fmt(sv));
+  }
+
   LC.layouts.goods = goods;
   LC.layouts.purchase = purchase;
   LC.layouts.hop = hop;
   LC.layouts.curve = curve;
-  LC.KINDS = ["goods", "purchase", "hop", "curve"];
+  LC.layouts.trace = trace;
+  LC.layouts.seal = seal;
+  LC.KINDS = ["goods", "purchase", "hop", "curve", "trace", "seal"];
 })(window);
 </script>
 <script id="lc-app">
@@ -5508,8 +5949,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
   function paint(spec, values, o) {
     o = o || {};
-    var P = LC.picture(spec, values || {}, { mode: EX ? "exercise" : "presenter", pending: o.pending });
-    LC.paint($("lc-stage"), P.parts, !LC.fast && !o.still);
+    var P = LC.picture(spec, values || {}, { mode: EX ? "exercise" : "presenter", pending: o.pending, state: o.state });
+    LC.paint($("lc-stage"), P.parts, !LC.fast && !o.still, P.outs);
     S.pic = P;
     return P;
   }
@@ -5706,13 +6147,15 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     else words($("lc-words"), [st.do, rec.ok ? st.after : null], animate ? 1 : undefined);
   }
 
-  /* ==== a given step: its beats light lines of the code and say them */
-  function beat(b) {
+  /* ==== a given step: its beats light lines of the code and say them; a beat with a state (the market's C, G8) draws
+     the step's picture in that state: { round, line } of the run it names (lc-market.js) */
+  function beat(b, still) {
     var st = step();
     S.beat = b;
     var bt = st.beats[b];
     ed.light(bt[0]);
     words($("lc-words"), [st.do, bt[1]], 1);
+    if (bt[2]) paint(st.picture, {}, { state: bt[2], still: still });
     note();
     buttons();
   }
@@ -5950,15 +6393,24 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   /* the parts of the picture before a run that leave at the run by a declared motion (LC.exits: a cross-fade with the
      part that takes their place, the square a resize starts from), each with its box 4 px wider than its ink (the
      strokes), as style/tools/check_nojump.py reads the exits of a scene */
-  Audit.prototype.exits = function (scene, pre, parts) {
-    var A = this;
-    LC.exits(Object.keys(pre), parts).forEach(function (e) {
-      var b = pre[e[0]];
-      A.nexits += 1;
-      A.say("scene " + scene + " click 1: e" + A.nexits + " exits on click 2 (" + e[1] + "), box " + [Math.floor(b.x - 4),
-        Math.floor(b.y - 4), Math.ceil(b.x + b.width + 4), Math.ceil(b.y + b.height + 4)].join(" "));
+  Audit.prototype.exits = function (scene, clicks, P) {
+    var A = this, c = clicks.length + 1, pre = clicks[clicks.length - 1];
+    LC.exits(Object.keys(pre), P.parts, P.outs).forEach(function (e) {
+      clicks.forEach(function (boxes, i) {
+        var b = boxes[e[0]];
+        if (!b) return;
+        A.nexits += 1;
+        A.say("scene " + scene + " click " + (i + 1) + ": e" + A.nexits + " exits on click " + c + " (" + e[1] + "), box " +
+          [Math.floor(b.x - 4), Math.floor(b.y - 4), Math.ceil(b.x + b.width + 4), Math.ceil(b.y + b.height + 4)].join(" "));
+      });
     });
   };
+  /* the box of each part on the stage */
+  function boxes() {
+    var out = {};
+    each($("lc-stage").querySelectorAll("g[data-key]"), function (g) { out[g.getAttribute("data-key")] = g.getBBox(); });
+    return out;
+  }
   /* rule 8 of briefs/MINIMAL.md (G7): per click the sentences on screen (the statements shown, a code span one word)
      and the symbols on screen (the names in the statements' code spans and in the picture's code face: theta, x,
      y_hat, b), each name once; on a slide its own statements alone (the step under it is covered) */
@@ -6035,12 +6487,24 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         A.numeral(where, $(fr.t === "step" ? "lc-num" : "sl-num"));
         if (!EX) A.minimal(where + (fr.t === "step" ? " before its run" : ""), fr.t !== "step");
         if (fr.t !== "step") return;
-        var st = ses.steps[fr.i], pre = {};
+        var st = ses.steps[fr.i], clicks = [];
         A.places(where + " before its run");
-        each($("lc-stage").querySelectorAll("g[data-key]"), function (g) { pre[g.getAttribute("data-key")] = g.getBBox(); });
+        clicks.push(boxes());
         if (!EX) {
           if (!st.given) { ed.setPrompt("cell"); A.collect(where + ", the prompt Cell"); ed.setPrompt("off"); }
-          (st.beats || []).forEach(function (b, k) { beat(k); A.collect(where + " beat " + (k + 1)); A.minimal(where + " beat " + (k + 1)); });
+          (st.beats || []).forEach(function (b, k) {
+            beat(k, true);
+            var at = where + " beat " + (k + 1);
+            A.collect(at);
+            A.minimal(at);
+            if (!b[2]) return;
+            if (!S.pic.parts.length) A.fail(at + ": ERROR the picture is empty");
+            A.facts(at, S.pic);
+            A.places(at);
+            A.clear(at);
+            A.exits(A.scene + 1, clicks, S.pic);
+            clicks.push(boxes());
+          });
           ed.ta.value = st.code;
           ed.input();
           finish(st, st.code, st.rec, { recorded: true, same: true });
@@ -6052,7 +6516,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
           A.facts(where, S.pic);
           A.places(where + " after its run");
           A.clear(where + " after its run");
-          A.exits(A.scene + 1, pre, S.pic.parts);
+          A.exits(A.scene + 1, clicks, S.pic);
         } else {
           ["start", "solution"].forEach(function (which) {
             var code = which === "start" ? st.start : st.solution;
@@ -6070,7 +6534,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
           });
         }
         A.scene += 1;
-        A.say("scene " + A.scene + ": 2 clicks");
+        A.say("scene " + A.scene + ": " + (clicks.length + 1) + " clicks");
       });
     });
     card(true);
@@ -6094,7 +6558,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     pre.textContent = A.lines.join("\n");
     doc.body.appendChild(pre);
   }
-  /* every step's picture before and after its run, as the page draws them, in cells of 960 x 540, two a row */
+  /* every step's picture before its run, in each state of its beats (G8) and after its run, as the page draws them,
+     in cells of 960 x 540, two a row: the clicks of the audit's scenes */
   function beats() {
     stage.style.display = "none";
     var host = doc.createElement("div"), k = 0, html = "";
@@ -6113,6 +6578,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         } else {
           var pv = before(ses, i);
           cell(pv ? LC.picture(pv.picture, pv.rec.values, o) : LC.picture(null, {}, o));
+          (st.beats || []).forEach(function (b) { if (b[2]) cell(LC.picture(st.picture, {}, { mode: o.mode, state: b[2] })); });
           cell(LC.picture(st.picture, st.rec.values, o));
         }
       });

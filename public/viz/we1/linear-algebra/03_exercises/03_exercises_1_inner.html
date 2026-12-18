@@ -1701,6 +1701,166 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
     return out;
   };
 
+  /* ==== the heat map (G8, 18 December 2026; the market's section C, then D.1 to D.3): the loss of purchases over two
+     entries of theta, on a window.
+     new DL.Heat(o): o.buys the purchases on two goods, [[x_1, x_2, y], ...], and their mean loss
+     h.loss(t1, t2) = the mean of (y - x_1 t1 - x_2 t2)^2; the window o.x0 to o.x1 across (theta_1; 0 to 5) and o.y0 to
+     o.y1 up (theta_2; 0 to 8), its rectangle's top left at (o.x, o.y), o.kx and o.ky px per unit (80, 40), o.pad px
+     between the window and the rectangle's edges (0). h.X(t1), h.Y(t2): the place of a point; h.left, h.right, h.top,
+     h.bottom: the window's edges; h.box: x, y, w, h. The markup:
+     h.map() the bands of the loss, darker lower: the rectangle in o.fills[0] (UnlitFig), then the set where the loss is
+     at most each level of o.levels (1, 9, 25, 49: gaps of 1, 3, 5 and 7), from the highest down, in o.fills[1], ...
+     (Ghost, Grey, Unlit, Box), so that the loss under the first level stays the darkest: one purchase (or purchases
+     on one line) a strip between two lines, purchases whose lines cross an ellipse, each cut to the rectangle; then
+     the contour lines between the bands, Paper, 2 px: the cue beside the colour;
+     h.floor(k) the floor line of purchase k, where its loss is 0, White, 5 px, cut to the rectangle;
+     h.dot(t1, t2, o) a point of theta, White, radius o.r (9), with an Ink edge of 2 px; o.ring: a White ring of 4 px
+     between Ink edges of 1.5 px, no fill (the sealed prices);
+     h.path(pts, o) the path of theta hat through the points [[t1, t2], ...]: a White line of o.w px (4) and dots of
+     radius o.r (4) at its points (o.dots false: none);
+     h.along(j, at, a, b, n) the loss along entry j (0: theta_1, 1: theta_2) with the other entry at `at`: n + 1
+     samples [[t, l], ...] from a to b (the window's by default; n 64), the curve of a slice on DL.Graph. */
+  function Heat(o) {
+    o = o || {};
+    var h = this;
+    this.buys = o.buys || [];
+    this.x0 = o.x0 || 0; this.x1 = o.x1 == null ? 5 : o.x1; this.y0 = o.y0 || 0; this.y1 = o.y1 == null ? 8 : o.y1;
+    this.kx = o.kx || 80; this.ky = o.ky || 40; this.pad = o.pad || 0;
+    this.box = { x: o.x, y: o.y, w: (this.x1 - this.x0) * this.kx + 2 * this.pad, h: (this.y1 - this.y0) * this.ky + 2 * this.pad };
+    this.left = o.x + this.pad; this.right = this.left + (this.x1 - this.x0) * this.kx;
+    this.top = o.y + this.pad; this.bottom = this.top + (this.y1 - this.y0) * this.ky;
+    this.levels = o.levels || [1, 9, 25, 49];
+    this.fills = o.fills || ["UnlitFig", "Ghost", "Grey", "Unlit", "Box"];
+    if (this.fills.length !== this.levels.length + 1) throw new Error("DL.Heat: one fill more than levels");
+    /* the loss as t A t - 2 b . t + c */
+    var n = Math.max(1, this.buys.length), A = [0, 0, 0], B = [0, 0], c = 0;
+    this.buys.forEach(function (p) {
+      A[0] += p[0] * p[0] / n; A[1] += p[0] * p[1] / n; A[2] += p[1] * p[1] / n;
+      B[0] += p[0] * p[2] / n; B[1] += p[1] * p[2] / n; c += p[2] * p[2] / n;
+    });
+    this.A = A; this.B = B; this.c = c;
+    /* the eigen pairs of A, the larger first */
+    var tr = A[0] + A[2], det = A[0] * A[2] - A[1] * A[1], dsc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    var l1 = tr / 2 + dsc, l2 = tr / 2 - dsc, u = Math.abs(A[1]) > 1e-12 ? [l1 - A[2], A[1]] : (A[0] >= A[2] ? [1, 0] : [0, 1]);
+    var un = Math.hypot(u[0], u[1]);
+    this.u1 = [u[0] / un, u[1] / un]; this.u2 = [-this.u1[1], this.u1[0]]; this.l1 = l1; this.l2 = Math.max(0, l2);
+    this.flat = this.l2 <= 1e-9 * Math.max(1, l1);
+    if (this.flat) {
+      var beta = B[0] * h.u1[0] + B[1] * h.u1[1];
+      this.s0 = beta / l1; this.low = c - beta * beta / l1;
+    } else {
+      this.mid = [(A[2] * B[0] - A[1] * B[1]) / det, (A[0] * B[1] - A[1] * B[0]) / det];
+      this.low = c - B[0] * this.mid[0] - B[1] * this.mid[1];
+    }
+  }
+  Heat.prototype.X = function (t) { return this.left + (t - this.x0) * this.kx; };
+  Heat.prototype.Y = function (t) { return this.bottom - (t - this.y0) * this.ky; };
+  Heat.prototype.loss = function (t1, t2) {
+    var s = 0, n = Math.max(1, this.buys.length);
+    this.buys.forEach(function (p) { var g = p[2] - p[0] * t1 - p[1] * t2; s += g * g / n; });
+    return s;
+  };
+  /* the rectangle in units of theta */
+  Heat.prototype.frame = function () {
+    var px = this.pad / this.kx, py = this.pad / this.ky;
+    return [this.x0 - px, this.y0 - py, this.x1 + px, this.y1 + py];
+  };
+  /* a polygon (units) cut to the half-plane a . p <= b (Sutherland-Hodgman) */
+  function halfCut(pts, a, b) {
+    var out = [];
+    function f(p) { return a[0] * p[0] + a[1] * p[1] - b; }
+    for (var i = 0; i < pts.length; i += 1) {
+      var p = pts[i], q = pts[(i + 1) % pts.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { var t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    return out;
+  }
+  function boxCut(pts, r) {
+    [[[-1, 0], -r[0]], [[1, 0], r[2]], [[0, -1], -r[1]], [[0, 1], r[3]]].forEach(function (hp) { if (pts.length) pts = halfCut(pts, hp[0], hp[1]); });
+    return pts;
+  }
+  /* the runs of a polyline (units) inside the rectangle r (Liang-Barsky on each segment) */
+  function runsIn(pts, r) {
+    var out = [], cur = null;
+    for (var i = 1; i < pts.length; i += 1) {
+      var p = pts[i - 1], q = pts[i], t0 = 0, t1 = 1, dx = q[0] - p[0], dy = q[1] - p[1], ok = true;
+      var ps = [-dx, dx, -dy, dy], qs = [p[0] - r[0], r[2] - p[0], p[1] - r[1], r[3] - p[1]];
+      for (var k = 0; k < 4 && ok; k += 1) {
+        if (ps[k] === 0) { if (qs[k] < 0) ok = false; continue; }
+        var t = qs[k] / ps[k];
+        if (ps[k] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+        if (t0 > t1) ok = false;
+      }
+      if (!ok) { cur = null; continue; }
+      var a = [p[0] + dx * t0, p[1] + dy * t0], b = [p[0] + dx * t1, p[1] + dy * t1];
+      if (cur && t0 === 0) cur.push(b);
+      else { cur = [a, b]; out.push(cur); }
+      if (t1 < 1) cur = null;
+    }
+    return out;
+  }
+  /* the edge of the set where the loss is at most L, in units: a list of lines (each a list of points), and the set
+     as a polygon, both cut to the rectangle; none when L is under the lowest loss */
+  Heat.prototype.level = function (L) {
+    var r = this.frame(), u = this.u1, v = this.u2, far = 4 * (Math.abs(r[2] - r[0]) + Math.abs(r[3] - r[1]) + 1), pts, edges;
+    if (L <= this.low) return { area: [], edges: [] };
+    if (this.flat) {
+      var w = Math.sqrt((L - this.low) / this.l1), lo = this.s0 - w, hi = this.s0 + w;
+      var at = function (s, t) { return [u[0] * s + v[0] * t, u[1] * s + v[1] * t]; };
+      pts = [at(lo, -far), at(hi, -far), at(hi, far), at(lo, far)];
+      edges = [[at(lo, -far), at(lo, far)], [at(hi, -far), at(hi, far)]];
+    } else {
+      var a1 = Math.sqrt((L - this.low) / this.l1), a2 = Math.sqrt((L - this.low) / this.l2), m = this.mid;
+      pts = [];
+      for (var k = 0; k < 120; k += 1) {
+        var th = 2 * Math.PI * k / 120, ca = a1 * Math.cos(th), sb = a2 * Math.sin(th);
+        pts.push([m[0] + u[0] * ca + v[0] * sb, m[1] + u[1] * ca + v[1] * sb]);
+      }
+      edges = [pts.concat([pts[0]])];
+    }
+    var lines = [];
+    edges.forEach(function (e) { lines = lines.concat(runsIn(e, r)); });
+    return { area: boxCut(pts, r), edges: lines };
+  };
+  Heat.prototype.px = function (p) { return [this.X(p[0]), this.Y(p[1])]; };
+  Heat.prototype.map = function () {
+    var h = this, b = this.box, out = rect(b.x, b.y, b.w, b.h, V(this.fills[0])), lines = "";
+    for (var i = this.levels.length - 1; i >= 0; i -= 1) {
+      var lv = this.level(this.levels[i]);
+      if (lv.area.length > 2) out += poly(lv.area.map(function (p) { return h.px(p); }), V(this.fills[this.levels.length - i]));
+      lv.edges.forEach(function (e) { lines += pline(e.map(function (p) { return h.px(p); }), V("Paper"), 2, { cap: "butt" }); });
+    }
+    return out + lines;
+  };
+  Heat.prototype.floor = function (k) {
+    var h = this, p = this.buys[k], r = this.frame(), far = 4 * (Math.abs(r[2] - r[0]) + Math.abs(r[3] - r[1]) + 1);
+    var nn = Math.hypot(p[0], p[1]), q0 = [p[0] * p[2] / (nn * nn), p[1] * p[2] / (nn * nn)], d = [-p[1] / nn, p[0] / nn];
+    return runsIn([[q0[0] - far * d[0], q0[1] - far * d[1]], [q0[0] + far * d[0], q0[1] + far * d[1]]], r).map(function (e) {
+      return pline(e.map(function (q) { return h.px(q); }), V("White"), 5, { cap: "butt" });
+    }).join("");
+  };
+  Heat.prototype.dot = function (t1, t2, o) {
+    o = o || {};
+    var x = this.X(t1), y = this.Y(t2), r = o.r || 9;
+    if (o.ring) return circ(x, y, r, V("Ink"), { stroke: V("Ink"), sw: 7 }) + circ(x, y, r, "none", { stroke: V("White"), sw: 4 });
+    return circ(x, y, r, V("White"), { stroke: V("Ink"), sw: 2 });
+  };
+  Heat.prototype.path = function (pts, o) {
+    o = o || {};
+    var h = this, px = pts.map(function (p) { return h.px(p); }), out = px.length > 1 ? pline(px, V("White"), o.w || 4) : "";
+    if (o.dots !== false) px.forEach(function (p) { out += circ(p[0], p[1], o.r || 4, V("White")); });
+    return out;
+  };
+  Heat.prototype.along = function (j, at, a, b, n) {
+    var lo = a == null ? (j ? this.y0 : this.x0) : a, hi = b == null ? (j ? this.y1 : this.x1) : b, m = n || 64, out = [];
+    for (var k = 0; k <= m; k += 1) {
+      var t = lo + (hi - lo) * k / m;
+      out.push([t, j ? this.loss(at, t) : this.loss(t, at)]);
+    }
+    return out;
+  };
+
   /* a check of an exercise: a small square panel in a dark frame, white with its number when the check passes */
   function check(x, y, s, n, on, o) {
     o = o || {};
@@ -2573,7 +2733,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, pline: pline,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, Heat: Heat, pline: pline,
     ghostRun: ghostRun, goods: goods, units: units, pouch: pouch, gapLine: gapLine, lossSquare: lossSquare, lossTurn: lossTurn,
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
@@ -3306,10 +3466,14 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
   function grey(s, x, cy, size, anchor) { return D.mono(LC.esc(s), x, cy, size, V("Grey"), anchor, 700); }
 
   function Pic(spec, values, o) {
-    this.spec = spec; this.values = values || {}; this.o = o || {}; this.parts = []; this.facts = [];
+    this.spec = spec; this.values = values || {}; this.o = o || {}; this.parts = []; this.facts = []; this.outs = [];
     this.keys = spec.facts || {};
   }
   Pic.prototype.add = function (key, svg, mo) { if (svg) this.parts.push(mo ? [key, svg, mo] : [key, svg]); };
+  /* parts of the picture before that leave by a motion of their own when this picture is painted (G8): each part no
+     longer drawn whose key begins with prefix; mo.m "fade" (out over Fade, mo.d later) or "now" (at once: a part that
+     takes its place covers it, the first state of a movie) */
+  Pic.prototype.gone = function (prefix, mo) { this.outs.push([prefix, mo]); };
   Pic.prototype.fact = function (expr, shown) {
     var k = this.keys[expr];
     if (k) this.facts.push([k, shown]);
@@ -3879,8 +4043,9 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
      paint, about the new part's top right corner), roulette (over the places mo.boxes, stopping at mo.stop), movie
      (the children g.mv, one after the other, D.movieTimes; the last stays). Without animate (?fast, ?audit, a reload)
      every part stands at its end at once. */
-  LC.paint = function (svg, parts, animate) {
+  LC.paint = function (svg, parts, animate, outs) {
     var old = {}, seen = {}, boxes = {}, swaps = [], keys = {};
+    outs = outs || [];
     Array.prototype.forEach.call(svg.querySelectorAll("g[data-key]"), function (g) { old[g.getAttribute("data-key")] = g; });
     parts.forEach(function (p) {
       var mo = p[2];
@@ -3891,6 +4056,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     });
     function mate(k) {
       for (var i = 0; i < swaps.length; i += 1) if (k.indexOf(swaps[i].swap) === 0) return swaps[i];
+      for (var j = 0; j < outs.length; j += 1) if (k.indexOf(outs[j][0]) === 0) return outs[j][1];
       return null;
     }
     function swapped(mo) {
@@ -3909,6 +4075,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.lcChanged = changed;
       g.lcPlay = on && mo.m !== "fade" ? mo : null;
+      g.lcNow = !!(on && mo.m === "now");
       g.lcDelay = on && mo.m === "fade" ? mo.d || 0 : 0;
       g.setAttribute("data-key", key);
       g.setAttribute("data-src", String(p[1].length));
@@ -3927,6 +4094,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     if (!animate) return;
     fresh.forEach(function (g) {
       if (g.lcPlay) return;
+      if (g.lcNow) { g.style.transition = "none"; g.style.opacity = 1; return; }
       var pns = g.querySelectorAll(".pn"), lts = g.querySelectorAll(".lt");
       g.style.transition = "none";
       g.style.opacity = g.lcChanged ? 1 : 0;
@@ -3935,6 +4103,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     });
     void svg.getBoundingClientRect();
     fresh.forEach(function (g) {
+      if (g.lcNow) { void g.getBoundingClientRect(); g.style.transition = ""; return; }
       if (g.lcPlay) { play(g, g.lcPlay, boxes); return; }
       var d0 = g.lcDelay;
       g.style.transition = "";
@@ -3962,7 +4131,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
   /* the parts that leave by a declared motion when parts follow the parts of keys (the audit's exits, for
      style/tools/check_nojump.py): [key, motion] of each key no longer drawn that a new part replaces (mo.swap, or
      mo.from of a resize) */
-  LC.exits = function (keys, parts) {
+  LC.exits = function (keys, parts, outs) {
     var now = {}, out = [];
     parts.forEach(function (p) { now[p[0]] = 1; });
     keys.forEach(function (k) {
@@ -3971,6 +4140,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
         var mo = parts[i][2];
         if (mo && ((mo.swap && k.indexOf(mo.swap) === 0) || mo.from === k)) { out.push([k, mo.m]); return; }
       }
+      for (var j = 0; j < (outs || []).length; j += 1) if (k.indexOf(outs[j][0]) === 0) { out.push([k, outs[j][1].m]); return; }
     });
     return out;
   };
@@ -3987,6 +4157,12 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
   function leave(g, mo) {
     g.removeAttribute("data-key");
     var d = mo.d || 0, a;
+    if (mo.m === "now" || mo.m === "movie") { g.parentNode.removeChild(g); return; }
+    if (mo.m === "fade") {
+      a = anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: T.Fade, delay: d, fill: "forwards" });
+      a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+      return;
+    }
     if (mo.m === "flip") {
       var c = centre(g);
       a = anim(g, [{ transform: about(c, "scale(1, 1)") }, { transform: about(c, "scale(0.001, 1)") }],
@@ -4032,10 +4208,10 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
         if (cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0 && cs.strokeDasharray === "none" && e.getTotalLength) {
           var L = e.getTotalLength() + 1;
           e.style.strokeDasharray = L + " " + L;
-          var a = anim(e, eased([{ strokeDashoffset: L }, { strokeDashoffset: 0 }]), { duration: T.DrawOn, delay: d });
+          var a = anim(e, eased([{ strokeDashoffset: L }, { strokeDashoffset: 0 }]), { duration: mo.dur || T.DrawOn, delay: d });
           a.onfinish = function () { e.style.strokeDasharray = ""; };
-          if (cs.fill !== "none") anim(e, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: T.DrawOn, delay: d });
-        } else anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: T.DrawOn, delay: d });
+          if (cs.fill !== "none") anim(e, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: mo.dur || T.DrawOn, delay: d });
+        } else anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: mo.dur || T.DrawOn, delay: d });
       });
     } else if (mo.m === "crossFade") {
       anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.CrossFade, delay: d });
@@ -4060,6 +4236,16 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       });
       fr.push({ offset: 1, transform: "translate(0px, 0px)" });
       anim(g, fr, { duration: T.Roulette, delay: d });
+    } else if (mo.m === "glide") {
+      glide(mo.sel ? g.querySelector(mo.sel) || g : g, mo.path, mo.dur || T.GlidePath, d);
+    } else if (mo.m === "fly") {
+      fly(g, mo.from, d);
+    } else if (mo.m === "emerge") {
+      emerge(g, mo.from, mo.dur || T.Emerge, d);
+    } else if (mo.m === "unseal") {
+      unseal(g, d);
+    } else if (mo.m === "hop") {
+      hop(g, mo, d);
     } else if (mo.m === "movie") {
       var gs = g.querySelectorAll("g.mv"), n = gs.length, times = D.movieTimes(n), at = d;
       each(gs, function (f, k) {
@@ -4067,6 +4253,67 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       });
       if (n) anim(gs[n - 1], [{ opacity: 0 }, { opacity: 0 }], { duration: at, delay: 0, fill: "none" });
     }
+  }
+  /* the market's section C (G8). glide: the element along the offsets path ([dx, dy] from its place, the last [0, 0]),
+     at the kit's ease over the whole path, so that a point that rides a curve as it shifts stays on it */
+  function glide(el, path, dur, d) {
+    var n = path.length - 1;
+    anim(el, path.map(function (q, k) { return { offset: n ? k / n : 1, transform: "translate(" + q[0] + "px, " + q[1] + "px)" }; }),
+      { duration: dur, delay: d, easing: D.RAW.Ease });
+  }
+  /* fly: from the offset from ([dx, dy] from its place) on an arc lifted min(SHAPE.lift, a quarter of the way), fading
+     in over its first 12 percent (the kit's RUN.fly) */
+  function fly(el, from, d) {
+    var A = from || [0, 0], lift = Math.min(D.SHAPE.lift, 0.25 * Math.hypot(A[0], A[1])), M = [A[0] / 2, Math.min(A[1], 0) - 2 * lift], fr = [];
+    for (var k = 0; k <= 8; k += 1) {
+      var t = k / 8, u = 1 - t;
+      fr.push({ offset: t, transform: "translate(" + (u * u * A[0] + 2 * t * u * M[0]) + "px, " + (u * u * A[1] + 2 * t * u * M[1]) + "px)" });
+    }
+    anim(el, fr, { duration: T.Fly, delay: d, easing: D.RAW.Ease });
+    anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: T.Fly * 0.12, delay: d });
+  }
+  /* emerge: out of the point from (the envelope's mouth) at SHAPE.emerge of its size to its place */
+  function emerge(el, from, dur, d) {
+    var c = centre(el), k = D.SHAPE.emerge;
+    anim(el, [{ transform: "translate(" + (from[0] - k * c[0]) + "px, " + (from[1] - k * c[1]) + "px) scale(" + k + ")", opacity: 0 },
+      { offset: 0.15, opacity: 1 }, { transform: "translate(0px, 0px) scale(1)", opacity: 1 }], { duration: dur, delay: d, easing: D.RAW.Ease });
+  }
+  /* unseal: the part's g.sealed (the sealed envelope, hidden at rest) shows and its flap (g.fl) folds up about the
+     hinge, then the flap of g.open (the open envelope) unfolds (the kit's RUN.unseal; Unseal 900) */
+  function unseal(g, d) {
+    var U = T.Unseal, sealed = g.querySelector(".sealed"), open = g.querySelector(".open");
+    function flap(box, a, b, dur, at) {
+      each(box.querySelectorAll(".fl"), function (f) {
+        var h = +box.getAttribute("data-hinge");
+        f.style.transformBox = "view-box";
+        f.style.transformOrigin = "0px 0px";
+        f.animate([{ transform: "translate(0px, " + h + "px) scale(1, " + a + ") translate(0px, " + (-h) + "px)" },
+          { transform: "translate(0px, " + h + "px) scale(1, " + b + ") translate(0px, " + (-h) + "px)" }],
+          { duration: dur, delay: at, easing: D.RAW.Ease, fill: "both" }).onfinish = function () { f.style.transform = ""; };
+      });
+    }
+    if (sealed) {
+      anim(sealed, [{ opacity: 1 }, { opacity: 1 }], { duration: 0.3 * U, delay: d, fill: "none" });
+      flap(sealed, 1, 0, 0.3 * U, d);
+    }
+    if (open) {
+      anim(open, [{ opacity: 0 }, { opacity: 0 }], { duration: 0.3 * U, delay: d, fill: "backwards" });
+      flap(open, 0, 1, 0.3 * U, d + 0.3 * U);
+    }
+  }
+  /* hop: the hop of a round in one click (rounds 2 to 5 of C), a part whose g.hw is hidden at rest: its g.hp (the hop's
+     point) flies from mo.from, its g.lg (the legs) draws on after it, both fade from mo.fade */
+  function hop(g, mo, d) {
+    var w = g.querySelector(".hw") || g, pt = g.querySelector(".hp"), lg = g.querySelector(".lg"), end = mo.fade;
+    anim(w, [{ opacity: 1 }, { opacity: 1 }], { duration: end, delay: 0, fill: "none" });
+    anim(w, [{ opacity: 1 }, { opacity: 0 }], { duration: T.Fade, delay: end, fill: "none" });
+    if (pt) fly(pt, mo.from, d);
+    if (lg) each(lg.querySelectorAll("line, polyline, path"), function (e) {
+      var L = e.getTotalLength() + 1;
+      e.style.strokeDasharray = L + " " + L;
+      anim(e, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: T.DrawOn, delay: d + T.Fly, easing: D.RAW.Ease, fill: "both" })
+        .onfinish = function () { e.style.strokeDasharray = ""; };
+    });
   }
   /* the path of a roulette over n places to stop: one lap and on to stop, at most 12 places (aip-kit.js) */
   function roulettePath(n, stop) {
@@ -4282,8 +4529,8 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
   }
   function paint(spec, values, o) {
     o = o || {};
-    var P = LC.picture(spec, values || {}, { mode: EX ? "exercise" : "presenter", pending: o.pending });
-    LC.paint($("lc-stage"), P.parts, !LC.fast && !o.still);
+    var P = LC.picture(spec, values || {}, { mode: EX ? "exercise" : "presenter", pending: o.pending, state: o.state });
+    LC.paint($("lc-stage"), P.parts, !LC.fast && !o.still, P.outs);
     S.pic = P;
     return P;
   }
@@ -4480,13 +4727,15 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     else words($("lc-words"), [st.do, rec.ok ? st.after : null], animate ? 1 : undefined);
   }
 
-  /* ==== a given step: its beats light lines of the code and say them */
-  function beat(b) {
+  /* ==== a given step: its beats light lines of the code and say them; a beat with a state (the market's C, G8) draws
+     the step's picture in that state: { round, line } of the run it names (lc-market.js) */
+  function beat(b, still) {
     var st = step();
     S.beat = b;
     var bt = st.beats[b];
     ed.light(bt[0]);
     words($("lc-words"), [st.do, bt[1]], 1);
+    if (bt[2]) paint(st.picture, {}, { state: bt[2], still: still });
     note();
     buttons();
   }
@@ -4724,15 +4973,24 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
   /* the parts of the picture before a run that leave at the run by a declared motion (LC.exits: a cross-fade with the
      part that takes their place, the square a resize starts from), each with its box 4 px wider than its ink (the
      strokes), as style/tools/check_nojump.py reads the exits of a scene */
-  Audit.prototype.exits = function (scene, pre, parts) {
-    var A = this;
-    LC.exits(Object.keys(pre), parts).forEach(function (e) {
-      var b = pre[e[0]];
-      A.nexits += 1;
-      A.say("scene " + scene + " click 1: e" + A.nexits + " exits on click 2 (" + e[1] + "), box " + [Math.floor(b.x - 4),
-        Math.floor(b.y - 4), Math.ceil(b.x + b.width + 4), Math.ceil(b.y + b.height + 4)].join(" "));
+  Audit.prototype.exits = function (scene, clicks, P) {
+    var A = this, c = clicks.length + 1, pre = clicks[clicks.length - 1];
+    LC.exits(Object.keys(pre), P.parts, P.outs).forEach(function (e) {
+      clicks.forEach(function (boxes, i) {
+        var b = boxes[e[0]];
+        if (!b) return;
+        A.nexits += 1;
+        A.say("scene " + scene + " click " + (i + 1) + ": e" + A.nexits + " exits on click " + c + " (" + e[1] + "), box " +
+          [Math.floor(b.x - 4), Math.floor(b.y - 4), Math.ceil(b.x + b.width + 4), Math.ceil(b.y + b.height + 4)].join(" "));
+      });
     });
   };
+  /* the box of each part on the stage */
+  function boxes() {
+    var out = {};
+    each($("lc-stage").querySelectorAll("g[data-key]"), function (g) { out[g.getAttribute("data-key")] = g.getBBox(); });
+    return out;
+  }
   /* rule 8 of briefs/MINIMAL.md (G7): per click the sentences on screen (the statements shown, a code span one word)
      and the symbols on screen (the names in the statements' code spans and in the picture's code face: theta, x,
      y_hat, b), each name once; on a slide its own statements alone (the step under it is covered) */
@@ -4809,12 +5067,24 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
         A.numeral(where, $(fr.t === "step" ? "lc-num" : "sl-num"));
         if (!EX) A.minimal(where + (fr.t === "step" ? " before its run" : ""), fr.t !== "step");
         if (fr.t !== "step") return;
-        var st = ses.steps[fr.i], pre = {};
+        var st = ses.steps[fr.i], clicks = [];
         A.places(where + " before its run");
-        each($("lc-stage").querySelectorAll("g[data-key]"), function (g) { pre[g.getAttribute("data-key")] = g.getBBox(); });
+        clicks.push(boxes());
         if (!EX) {
           if (!st.given) { ed.setPrompt("cell"); A.collect(where + ", the prompt Cell"); ed.setPrompt("off"); }
-          (st.beats || []).forEach(function (b, k) { beat(k); A.collect(where + " beat " + (k + 1)); A.minimal(where + " beat " + (k + 1)); });
+          (st.beats || []).forEach(function (b, k) {
+            beat(k, true);
+            var at = where + " beat " + (k + 1);
+            A.collect(at);
+            A.minimal(at);
+            if (!b[2]) return;
+            if (!S.pic.parts.length) A.fail(at + ": ERROR the picture is empty");
+            A.facts(at, S.pic);
+            A.places(at);
+            A.clear(at);
+            A.exits(A.scene + 1, clicks, S.pic);
+            clicks.push(boxes());
+          });
           ed.ta.value = st.code;
           ed.input();
           finish(st, st.code, st.rec, { recorded: true, same: true });
@@ -4826,7 +5096,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
           A.facts(where, S.pic);
           A.places(where + " after its run");
           A.clear(where + " after its run");
-          A.exits(A.scene + 1, pre, S.pic.parts);
+          A.exits(A.scene + 1, clicks, S.pic);
         } else {
           ["start", "solution"].forEach(function (which) {
             var code = which === "start" ? st.start : st.solution;
@@ -4844,7 +5114,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
           });
         }
         A.scene += 1;
-        A.say("scene " + A.scene + ": 2 clicks");
+        A.say("scene " + A.scene + ": " + (clicks.length + 1) + " clicks");
       });
     });
     card(true);
@@ -4868,7 +5138,8 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     pre.textContent = A.lines.join("\n");
     doc.body.appendChild(pre);
   }
-  /* every step's picture before and after its run, as the page draws them, in cells of 960 x 540, two a row */
+  /* every step's picture before its run, in each state of its beats (G8) and after its run, as the page draws them,
+     in cells of 960 x 540, two a row: the clicks of the audit's scenes */
   function beats() {
     stage.style.display = "none";
     var host = doc.createElement("div"), k = 0, html = "";
@@ -4887,6 +5158,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
         } else {
           var pv = before(ses, i);
           cell(pv ? LC.picture(pv.picture, pv.rec.values, o) : LC.picture(null, {}, o));
+          (st.beats || []).forEach(function (b) { if (b[2]) cell(LC.picture(st.picture, {}, { mode: o.mode, state: b[2] })); });
           cell(LC.picture(st.picture, st.rec.values, o));
         }
       });

@@ -47,10 +47,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `17a2b51` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `17a2b51` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `17a2b51` |
-| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `17a2b51` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `73427d6` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `73427d6` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `73427d6` |
+| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `73427d6` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
@@ -128,3 +128,6 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - 2026-12-18: the market's page 1 recopied, w1-cx-private `17a2b51`: its last scene, A.16, plays round 1 click by click
   and rounds 2 to 30 as a movie, theta hat's entries changing round by round (Carlos: "I want to see in the last part
   how theta changes at each iteration"); 73 clicks.
+- 2026-12-18: the market's live coding page recopied, w1-cx-private `73427d6`: session 1, steps 10 to 12 (section
+  C), two goods round by round on a heat map of the loss with its two slices, then the sealed prices; every page
+  recopied with the kit's heat map (setup `0a99ecf`).

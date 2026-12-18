@@ -47,13 +47,15 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `c11b5e7` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `c11b5e7` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `c11b5e7` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `893c88c` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `893c88c` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `893c88c` |
+| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `893c88c` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
-- The linear algebra pages stay in three sibling folders: they link each other by `../01_products/`,
-  `../02_live_coding/` and `../03_exercises/`. The live coding page opens a session at `#session-1` to `#session-7`.
+- The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
+  `../02_live_coding/`, `../03_exercises/` and `../05_market/`. The live coding page opens a session at `#session-1`
+  to `#session-7`.
 - The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
   page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -67,7 +69,7 @@ The block of each material is still Carlos's decision. Until he decides:
 |---|---|
 | Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3, Activation, Live coding 4, Layer, Live coding 5, Neural network, Live coding 6: parts 1 to 6, each before its session, the order of the room |
 | Friday 09:00, CX Intro and recap | Exercise 1 to Exercise 6 |
-| Friday 10:00, SGD and universal approximation | Babylonian square root, Any curve, Live coding 7: part 7 of the module, any curve, before its session |
+| Friday 10:00, SGD and universal approximation | Babylonian square root, The market, Any curve, Live coding 7: the market's page 1 (gradient descent), then part 7 of the module, any curve, before its session |
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
 
 Each of them is also in the weekend's Materials list: Visualizations, Live coding, Coding exercises.
@@ -110,3 +112,6 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
   barley cost 7 shekels of silver); chip "Gradient descent" after "Babylonian square root" in the 10:00 row.
 - 2026-12-18: the gradient descent page taken off the site, archived in w1-lecture-material `56db1f6` (Carlos: "we
   have to archive the current visualizations for gradient descent because I have a new concept").
+- 2026-12-18: the market of Ur, page 1 (Nanni's method: gradient descent on one purchase), copied, w1-cx-private
+  `893c88c`; chip "The market" after "Babylonian square root" in the 10:00 row; parts 1 to 7 recopied with the kit's
+  motions. The page's last button opens the market's live coding page, which comes next.

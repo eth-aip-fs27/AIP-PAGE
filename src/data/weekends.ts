@@ -69,9 +69,9 @@ export const downloadZip = (file: string): string =>
   `${import.meta.env.BASE_URL}downloads/${file}`;
 
 /**
- * The linear algebra module of weekend 1: three folders side by side under
+ * The linear algebra module of weekend 1 and the market: folders side by side under
  * public/viz/we1/linear-algebra/, since the pages link each other by
- * ../01_products/, ../02_live_coding/ and ../03_exercises/.
+ * ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/.
  */
 const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
 const PART_1 = linearAlgebra('01_products/01_products_1_inner.html');
@@ -91,6 +91,8 @@ const EXERCISE_5 = linearAlgebra('03_exercises/03_exercises_5_layer.html');
 const EXERCISE_6 = linearAlgebra('03_exercises/03_exercises_6_network.html');
 const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
+/** The market of Ur, page 1: Nanni's method (gradient descent on one purchase). */
+const MARKET_1 = linearAlgebra('05_market/05_market_1_method.html');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -145,9 +147,10 @@ export const weekends: Weekend[] = [
         title: 'SGD and universal approximation',
         type: 'lecture',
         who: 'Carlos',
-        // Part 7 of the module, any curve, and its session, beside the SGD.
+        // The market (gradient descent, SGD), then part 7 of the module, any curve, and its session.
         links: [
           { label: 'Babylonian square root', url: BABYLONIAN },
+          { label: 'The market', url: MARKET_1 },
           { label: 'Any curve', url: PART_7 },
           { label: 'Live coding 7', url: `${LIVE_CODING}#session-7` },
         ],
@@ -183,6 +186,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Linear algebra, part 6: the neural network', url: PART_6 },
       { group: 'Visualizations', label: 'Linear algebra, part 7: any curve', url: PART_7 },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
+      { group: 'Visualizations', label: "The market, page 1: Nanni's method", url: MARKET_1 },
       { group: 'Live coding', label: 'Session 1: carts as lists; the inner product', url: `${LIVE_CODING}#session-1` },
       {
         group: 'Live coding',

@@ -51,11 +51,12 @@ for repo in "$CX" "$LECTURE"; do
   fi
 done
 
-snapshot "$CX" cx 01_products 02_live_coding 03_exercises
+snapshot "$CX" cx 01_products 02_live_coding 03_exercises 05_market
 snapshot "$LECTURE" lecture babylonian-square-root
 rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
 
-# 1. The linear algebra module: the built pages only, in three sibling folders, as the pages link each other.
+# 1. The linear algebra module and the market: the built pages only, in sibling folders, as the pages link each
+# other.
 LA_PAGES="01_products/01_products_1_inner.html
 01_products/01_products_2_matvec.html
 01_products/01_products_3_matmat.html
@@ -70,7 +71,8 @@ LA_PAGES="01_products/01_products_1_inner.html
 03_exercises/03_exercises_4_fee.html
 03_exercises/03_exercises_5_layer.html
 03_exercises/03_exercises_6_network.html
-03_exercises/03_exercises_7_curve.html"
+03_exercises/03_exercises_7_curve.html
+05_market/05_market_1_method.html"
 copy "$TMP/cx" "$DEST/linear-algebra" $LA_PAGES
 echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -d ' ') files to public/viz/we1/linear-algebra/"
 

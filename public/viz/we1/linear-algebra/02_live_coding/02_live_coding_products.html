@@ -1738,12 +1738,39 @@ window.AIP_MODEL = {
     d.style.transform = "translate(" + x + "px," + y + "px)";
     this.root.appendChild(d);
     var it = { el: d, x: x, y: y, inB: o.in || 1, outB: o.out || 0, delay: o.delay || 0, shown: false, places: [],
-      plays: [], leave: null };
+      plays: [], leave: null, sig: d.className + "|" + (o.style || "") + "|" + html };
     this.items.push(it);
     this.beats = Math.max(this.beats, it.inB, it.outB ? it.outB : 1);
     if (o.motion) this.motion(it, it.inB, o.motion, { role: "in" });
     return it;
   };
+  /* the box of each layer cut to its ink and INK_PAD px around it, on its first click shown; its SVG keeps the stage's
+     coordinates (viewBox) and its place (transform-origin at the stage's corner), and draws past its box (overflow
+     visible). A browser that composites an element for a motion or a fade keeps a bitmap of its box: WebKit (Safari,
+     every browser on an iPhone) draws it at the box's size times the screen's pixel ratio, whatever the stage's
+     scale. Full-stage layers made 21 bitmaps of 1920 x 1080 at 3x, 873 MB, as the market's scene 2 opened, and the
+     page closed on an iPhone (18 December 2026). The boxes are read first, then cut, so the browser lays out once. */
+  var INK_PAD = 48;
+  function fitLayers(els) {
+    var boxes = [];
+    els.forEach(function (d) {
+      var svg = d.querySelector(":scope > svg"), b = null;
+      if (d.dlFit || !svg || !d.isConnected) return;
+      d.dlFit = true;
+      try { b = svg.getBBox(); } catch (e) { b = null; }
+      if (b && (b.width > 0 || b.height > 0)) boxes.push([d, svg, b]);
+    });
+    boxes.forEach(function (t) {
+      var d = t[0], svg = t[1], b = t[2], x0 = Math.floor(b.x - INK_PAD), y0 = Math.floor(b.y - INK_PAD);
+      var w = Math.ceil(b.x + b.width + INK_PAD) - x0, h = Math.ceil(b.y + b.height + INK_PAD) - y0;
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      svg.setAttribute("viewBox", x0 + " " + y0 + " " + w + " " + h);
+      d.style.left = x0 + "px";
+      d.style.top = y0 + "px";
+      d.style.transformOrigin = -x0 + "px " + -y0 + "px";
+    });
+  }
   /* a layer of the picture: SVG markup in stage coordinates */
   Stage.prototype.svg = function (markup, o) {
     o = o || {};
@@ -1763,29 +1790,57 @@ window.AIP_MODEL = {
   /* show click b; animate: the fades, and the motions of click b when b follows the click shown (Next); a static
      stage (?static, ?motion=0, prefers-reduced-motion, ?audit, ?beats, ?grid) plays none */
   Stage.prototype.apply = function (b, animate) {
-    var self = this, go = !!animate && b === this.beat + 1 && !this.root.classList.contains("static"), queue = [];
+    var self = this, go = !!animate && b === this.beat + 1 && !this.root.classList.contains("static"), queue = [], held = [];
     this.finish();
     this.items.forEach(function (it) {
       var vis = b >= it.inB && !(it.outB && b >= it.outB), appear = vis && !it.shown, pl = self.placeAt(it, b);
       var mine = go ? it.plays.filter(function (p) { return p.at === b; }) : [];
-      it.el.style.transform = placeTf(pl);
+      var tf = placeTf(pl), key = it.sig + "|" + tf;
+      var kept = !!animate && appear && !mine.length && !!self.kept && self.kept[key] > 0;
+      if (kept) { self.kept[key] -= 1; held.push(it); }
+      it.el.style.transform = tf;
+      it.tf = tf;
       if (it.plays.length) it.el.style.transition = mine.length ? "none" : "";
-      it.el.style.transitionDelay = animate && appear && !mine.length ? it.delay + "ms" : "0ms";
+      if (kept) it.el.style.transition = "none";
+      it.el.style.transitionDelay = animate && appear && !mine.length && !kept ? it.delay + "ms" : "0ms";
       it.el.style.opacity = vis ? 1 : 0;
       if (!/\blayer\b/.test(it.el.className)) it.el.style.pointerEvents = vis ? "" : "none";
-      if (appear) switchOn(it, animate && !mine.some(function (p) { return p.role === "new"; }));
+      if (appear) switchOn(it, animate && !kept && !mine.some(function (p) { return p.role === "new"; }));
       if (go && (it.shown || pl.open) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
       it.shown = vis;
       mine.forEach(function (p) { queue.push([it, p]); });
     });
     (this.stmts || []).forEach(function (r) { r.el.classList.toggle("on", b >= r.inB); });
     this.beat = b;
+    /* click 0, which the engine applies to a new scene before its first click: every element hidden at once, and that
+       state computed, so that on the first click the new ink fades in; the ink of the scene before (this.kept, by
+       markup: S.inkSet) shows at once. Until 18 December 2026 a scene's first click faded in or showed at once as the
+       browser happened to compute styles. */
+    if (b === 0) {
+      this.items.forEach(function (it) { it.el.style.transition = "none"; });
+      this.items.forEach(function (it) { void global.getComputedStyle(it.el).opacity; });
+      this.items.forEach(function (it) { it.el.style.transition = ""; });
+    } else {
+      fitLayers(this.items.map(function (it) { return it.el; }).filter(function (e) { return /\blayer\b/.test(e.className); }));
+    }
+    if (held.length) {
+      held.forEach(function (it) { void global.getComputedStyle(it.el).opacity; });
+      held.forEach(function (it) { it.el.style.transition = ""; });
+    }
+    if (animate) this.kept = null;
     if (!queue.length) return;
     void this.root.offsetWidth;
     queue.forEach(function (t) {
       if (t[1].role === "glide") glideRun(self, t[0], t[1].place, t[1].from);
       else RUN[t[1].name](self, t[0], t[1].o, t[1]);
     });
+  };
+  /* the ink on screen: each element shown on the click shown, counted by its markup and its place. The engine hands it
+     to the next scene (S.kept), whose first click shows that ink at once and fades in the rest */
+  Stage.prototype.inkSet = function () {
+    var set = {};
+    this.items.forEach(function (it) { if (it.shown) set[it.sig + "|" + it.tf] = (set[it.sig + "|" + it.tf] || 0) + 1; });
+    return set;
   };
   /* end the motions that run: each element at once in its state of the click shown */
   Stage.prototype.finish = function () {
@@ -2071,6 +2126,7 @@ window.AIP_MODEL = {
     d.className = "e layer mo";
     d.innerHTML = '<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + markup + "</svg>";
     S.root.appendChild(d);
+    fitLayers([d]);
     return d;
   }
   /* a figure on a white chip with the grey halo (a result) centred on (cx, cy), hidden until its motion shows it */

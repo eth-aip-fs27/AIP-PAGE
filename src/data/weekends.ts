@@ -91,7 +91,6 @@ const EXERCISE_5 = linearAlgebra('03_exercises/03_exercises_5_layer.html');
 const EXERCISE_6 = linearAlgebra('03_exercises/03_exercises_6_network.html');
 const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
-const GRADIENT_DESCENT = viz(1, 'gradient-descent');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -146,11 +145,9 @@ export const weekends: Weekend[] = [
         title: 'SGD and universal approximation',
         type: 'lecture',
         who: 'Carlos',
-        // The Babylonian square root, then gradient descent (Carlos, 18 December 2026: "right below the Babylonian
-        // square root"), then part 7 of the module, any curve, and its session.
+        // Part 7 of the module, any curve, and its session, beside the SGD.
         links: [
           { label: 'Babylonian square root', url: BABYLONIAN },
-          { label: 'Gradient descent', url: GRADIENT_DESCENT },
           { label: 'Any curve', url: PART_7 },
           { label: 'Live coding 7', url: `${LIVE_CODING}#session-7` },
         ],
@@ -186,7 +183,6 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Linear algebra, part 6: the neural network', url: PART_6 },
       { group: 'Visualizations', label: 'Linear algebra, part 7: any curve', url: PART_7 },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
-      { group: 'Visualizations', label: 'Gradient descent', url: GRADIENT_DESCENT },
       { group: 'Live coding', label: 'Session 1: carts as lists; the inner product', url: `${LIVE_CODING}#session-1` },
       {
         group: 'Live coding',

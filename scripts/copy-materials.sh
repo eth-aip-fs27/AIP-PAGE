@@ -52,8 +52,8 @@ for repo in "$CX" "$LECTURE"; do
 done
 
 snapshot "$CX" cx 01_products 02_live_coding 03_exercises
-snapshot "$LECTURE" lecture babylonian-square-root
-rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
+snapshot "$LECTURE" lecture babylonian-square-root gradient-descent
+rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root" "$DEST/gradient-descent"
 
 # 1. The linear algebra module: the built pages only, in three sibling folders, as the pages link each other.
 LA_PAGES="01_products/01_products_1_inner.html
@@ -79,3 +79,10 @@ BABYLONIAN="$TMP/lecture/babylonian-square-root"
 BAB_FILES="index.html $(cd "$BABYLONIAN" && find css js fonts img -type f ! -name '.*' | sort)"
 copy "$BABYLONIAN" "$DEST/babylonian-square-root" $BAB_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"
+
+# 3. The gradient descent page, as the Babylonian page: index.html, css/, js/, fonts/ with the licences, and img/.
+# Left out: plan/, README.md, REQUEST.md, check.js.
+GRADIENT="$TMP/lecture/gradient-descent"
+GRAD_FILES="index.html $(cd "$GRADIENT" && find css js fonts img -type f ! -name '.*' | sort)"
+copy "$GRADIENT" "$DEST/gradient-descent" $GRAD_FILES
+echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $GRAD_FILES | wc -w | tr -d ' ') files to public/viz/we1/gradient-descent/"

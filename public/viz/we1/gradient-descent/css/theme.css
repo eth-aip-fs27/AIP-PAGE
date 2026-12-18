@@ -1,0 +1,340 @@
+/* theme.css, version Clay, as the Babylonian page (../babylonian-square-root/css/theme.css at commit aa181a7): the face
+   of a clay tablet. Lines pressed into the clay with a stylus: a dark line with a lit lower rim (the filter #incise).
+   A card is a panel of smoothed clay ruled in lines, as the tables of the Babylonian page. Signed numbers: lapis for +
+   and red ochre for -, the sign written each time.
+   Type: STIX Two Text (OFL, fonts/), a Times, then Times New Roman; its figures lining; labels in its small capitals.
+   Math, as LaTeX sets it in math mode, in Latin Modern Math (GUST Font License, fonts/), the Computer Modern of LaTeX,
+   then CMU Serif: x, y and theta in its math italic (U+1D465, U+1D466, U+1D703), the signs minus (U+2212) and times
+   (U+00D7), spaced as LaTeX spaces them (U+205F around minus, times and plus, U+2005 around the equals sign). Math
+   stands at --fs-math, 1.1 times the words around it: Latin Modern's x-height is 0.431 em, STIX Two Text's 0.473 em.
+   The square: a sup at 70 %, its baseline 0.363 em of the math size up, 0.056 em of space after it (Latin Modern
+   Math, MATH table: ScriptPercentScaleDown 70, SuperscriptShiftUp 363, SpaceAfterScript 56); its digits in Latin
+   Modern Roman 7 (GUST Font License, fonts/), the glyphs LaTeX takes for a script (Latin Modern Math holds them under
+   its feature ssty, registered for the OpenType script math only, which Chrome does not apply to HTML text). Code
+   (part 6): Latin Modern Mono 10 (GUST Font License, fonts/), the typewriter face of LaTeX; keywords in red ochre,
+   numbers in lapis.
+   Background: a stele in three registers, as the Rosetta Stone (img/inscription-rosetta.svg, drawn by
+   ../babylonian-square-root/design/background/tools/inscribe.py): the squares of 1 to 29, the cubes of 1 to 9 and the
+   multiplication tables of 2 to 17, in cuneiform numerals (base 60), in Egyptian hieroglyphic numerals and in Greek
+   alphabetic numerals, cut into the clay under its grain. A tile of 64 x 33.33 rem, one screen high.
+
+   For the projector (a lit hall): inks dark, lines thick, the shading of the page's edges light. Contrast (WCAG 2.2)
+   of the colours on the clay (#dcc6a2), plain and after the lit-hall lift (x 0.84 + 16 %): umber words 10.3 (6.8),
+   soft words 8.2 (5.4), red ochre words 7.5 (5.2), lapis words 7.4 (5.0); red ochre marks 5.3 (3.9). On a card: umber
+   words 9.6 (6.4); its rules above and below (#6f5a40) 3.7 (2.8); the ruling between its lines (#8c7353, as the
+   tables of the Babylonian page) 2.5 (2.1), a texture: the lines stand apart without it. Cream on the red ochre
+   buttons 10.5. */
+
+@font-face { font-family: "STIX Two Text"; font-weight: 400; src: url("../fonts/STIXTwoText-Regular.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400; font-style: italic; src: url("../fonts/STIXTwoText-Italic.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "Latin Modern Math"; src: url("../fonts/latinmodern-math.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "Latin Modern Mono"; src: url("../fonts/lmmono10-regular.otf") format("opentype"); font-display: block; }
+@font-face { font-family: "Latin Modern Roman 7"; src: url("../fonts/lmroman7-regular.otf") format("opentype"); font-display: block; unicode-range: U+0030-0039; }
+
+:root {
+  /* Type */
+  --font-text: "STIX Two Text", "Times New Roman", Times, serif;
+  --font-num: var(--font-text);
+  --font-math: "Latin Modern Math", "CMU Serif", "STIX Two Math", "Cambria Math", serif;
+  --font-code: "Latin Modern Mono", "CMU Typewriter Text", "Courier New", monospace;
+  --font-script: "Latin Modern Roman 7", var(--font-math);   /* a superscript: the digits of the 7 pt design */
+  --fw-text: 400;
+  --fs-math: 1.1em;            /* math among words, at the x-height of the words */
+  --fs-root: clamp(min(15px, 3.3vh), min(3vh, 4.6vw), 40px);   /* 15 px at least; 3.3vh below 455 px: part 1 fits */
+  --fs-text: 1.15rem;
+  --fs-btn: 1.05rem;
+  --fs-part: 1.2rem;           /* the numbers of the parts in the bar */
+  /* Parts 1 and 2 */
+  --fs-u-title: 1.7rem;        /* a line of text */
+  --fs-r-formula: 4rem;        /* a formula, at most: it shrinks to fit in css/base.css */
+  --fs-same: 1.45rem;          /* "same as" between two formulas */
+  --fs-card: 2rem;             /* the lines of a card */
+  --fs-card-head: 0.8em;       /* the head of a card, in small capitals */
+  --fs-code: 2.1rem;           /* the code of part 6, at most: it shrinks to fit the window */
+  /* Parts 3 to 5: the panel and the plot */
+  --fs-define: 2.5rem;         /* the definition of L, at most: it shrinks to the panel's width */
+  --fs-given: 1.5rem;          /* x = 2, y = 7 under it */
+  --fs-prompt: 1.5rem;
+  --fs-calc: 1.5rem;           /* a calculation, at most: 6.4 % of the panel's width */
+  --fs-input: 1.5rem;
+  --fs-tick: 1.1rem;           /* tick labels */
+  --fs-axis-name: 1.45rem;     /* the names theta and L of the axes, in the math font */
+  --fs-zoom: 1.15rem;          /* "x 1000" */
+  --fs-word: 1.3rem;           /* words on the plot: "lowest L", "flat", "jump" */
+  --fs-idea: 1.5rem;           /* the card "Idea" of part 4, at most: 8.5 % of the panel's width */
+  --fs-derive: 1.5rem;         /* the calculations of part 5, at most: they shrink to the panel's width */
+  --fs-algo: 1.5rem;           /* the card "Gradient descent" of part 5, at most */
+  --fs-arrow: var(--fs-tick);  /* the labels of the arrows under the theta axis (part 5) */
+
+  /* Colours: clay, umber, red ochre, lapis */
+  --c-bg: #dcc6a2;
+  --c-ink: #241a11;
+  --c-ink-soft: #3b2b1b;
+  --c-ochre: #82301a;                        /* marks */
+  --c-ochre-ink: #5f1f0e;                    /* words */
+  --c-lapis: #1c3558;
+  --c-accent: var(--c-ochre-ink);
+  --c-on-accent: #f6ebd6;
+  --c-focus: var(--c-ochre-ink);
+  --c-line: #2a1e14;
+  --c-rule: #6f5a40;
+  --c-input-bg: rgba(120, 85, 45, 0.1);
+  --c-input-line: var(--c-line);
+  --c-card: rgba(120, 85, 45, 0.06);         /* the smoothed clay of a card */
+
+  --c-halo: var(--c-bg);                     /* the halo of a label on the plot */
+
+  /* The grasshopper (parts 4 and 5), green earth: body and head 3.6:1 on the clay, legs and antenna 4.6:1, the eye
+     5.0:1 on the body. The arc of a jump in lapis, as the CSCS slides draw it in their accent; the flag in ink. */
+  --c-hopper: #4a6b55;
+  --c-hopper-dark: #2c5c45;
+  --c-hopper-eye: #f6ebd6;
+  --c-jump: var(--c-lapis);
+  --c-flat: var(--c-lapis);                  /* the dashed bar at the bottom */
+  --c-drop: var(--c-ink-soft);               /* the dashed line from the feet to the theta axis */
+
+  /* Part 5: the triangle of the probe in soft ink, the segment between its two points in ink; the arrows and the marks
+     of the gradient by its sign (red ochre marks 5.30:1, lapis 7.44:1 on the clay), their words in --c-minus, --c-plus */
+  --c-tri: var(--c-ink-soft);
+  --c-seg: var(--c-ink);
+  --c-arrow-minus: var(--c-ochre);
+  --c-arrow-plus: var(--c-lapis);
+  --c-arrow-zero: var(--c-ink-soft);
+
+  /* Strokes */
+  --w-btn: 1.75px;
+  --w-input: 1.5px;
+  --w-rule: 1px;
+  --radius: 3px;
+  --w-axis: 2.25px;
+  --w-tick: 1.75px;
+  --w-curve: 3px;
+  --w-ring: 2.5px;             /* a point of the page */
+  --w-frame: 1.75px;           /* the frame of a zoom */
+  --w-halo: 5px;
+  --w-hopper: 2.6rem;          /* the width of the grasshopper (24 units of its glyph) */
+  --w-pole: 2.25px;            /* the pole of the flag */
+  --w-arc: 2px;                /* the arc of a jump */
+  --w-drop: 1.5px;             /* the dashed line from the feet to the theta axis */
+  --w-flat: 4px;               /* the dashed bar at the bottom */
+  --w-tri: 2px;                /* the legs of the triangle of the probe (part 5) */
+  --w-seg: 6px;                /* the segment between the two points of the probe */
+  --w-mark: 5px;               /* the mark along the tangent at a place */
+  --w-arrow: 3px;              /* the shaft of an arrow under the theta axis */
+  --r-land: 0.2rem;            /* the dot at a landing */
+
+  /* The points of part 3: the room's discs, the page's rings, the dots of the fill */
+  --r-room: 0.4rem;
+  --r-page: 0.34rem;
+  --r-dot: 0.13rem;
+
+  /* Textures: the grain of the clay, its uneven colour, the light on the tablet's face */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.2 .98'/%3E%3CfeFuncG type='table' tableValues='.13 .94'/%3E%3CfeFuncB type='table' tableValues='.07 .86'/%3E%3CfeFuncA type='table' tableValues='.3 0 0 0 .28'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+  --tex-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .16 .2 0 0 0 -.08'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23m)'/%3E%3C/svg%3E");
+  --tex-inscription: url("../img/inscription-rosetta.svg");
+  --tex-page:
+    radial-gradient(ellipse 120% 115% at 45% 42%, transparent 58%, rgba(96, 64, 32, 0.11) 100%),
+    radial-gradient(ellipse 60% 70% at 32% 38%, rgba(255, 251, 242, 0.32), transparent 72%),
+    var(--tex-grain), var(--tex-mottle), var(--tex-inscription);
+
+  /* Part 6: keywords in red ochre, numbers in lapis; their words tell them apart as well */
+  --c-code-keyword: var(--c-ochre-ink);
+  --c-code-number: var(--c-lapis);
+  --c-caret: var(--c-ochre-ink);
+
+  /* The signs: lapis for +, red ochre for -; the sign itself is always written */
+  --c-plus: var(--c-lapis);
+  --c-minus: var(--c-ochre-ink);
+  --c-zero: var(--c-ink-soft);
+  --c-row-rule: #8c7353;           /* the ruling of the tablet */
+  --c-row-light: rgba(255, 249, 236, 0.6);   /* the lit lower rim of each ruling */
+
+  /* Motion. Read by the JS: --motion-point (one point of part 3), --motion-round (one round of dots), --motion-draw
+     (the curve drawn), --motion-hop (a small hop), --motion-jump (one jump), --motion-rest (between two jumps),
+     --motion-zoom, --motion-glide (a change of view), --motion-type and --motion-key (part 6) */
+  --motion-point: 450ms;
+  --motion-round: 900ms;
+  --motion-draw: 900ms;
+  --motion-hop: 500ms;
+  --motion-jump: 650ms;
+  --motion-rest: 250ms;
+  --motion-zoom: 1400ms;
+  --motion-glide: 1100ms;
+  --motion-fade: 700ms;
+  --motion-type: 800ms;            /* a line of code typed, at most */
+  --motion-key: 55ms;              /* one character typed, at most */
+  --motion-caret: 1060ms;          /* one blink of the caret */
+  --ease: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* Phones */
+@media (max-width: 760px) {
+  :root {
+    --fs-text: 1.05rem; --fs-btn: 0.95rem; --fs-card: 1.6rem;
+    --fs-define: 2.1rem; --fs-given: 1.3rem; --fs-prompt: 1.3rem; --fs-calc: 1.3rem; --fs-input: 1.3rem;
+    --fs-tick: 0.95rem; --fs-axis-name: 1.25rem; --fs-zoom: 0.95rem; --fs-word: 1.05rem; --fs-idea: 1.35rem;
+  }
+  .btn { letter-spacing: 0.06em; }
+  .btn-restart { white-space: nowrap; }
+}
+
+/* Page */
+html {
+  background: var(--c-bg); background-image: var(--tex-page);
+  background-size: auto, auto, 260px 260px, cover, 64rem 33.33rem; background-repeat: no-repeat, no-repeat, repeat, no-repeat, repeat;
+  color: var(--c-ink); font-family: var(--font-text); font-weight: var(--fw-text); line-height: 1.32;
+  font-variant-numeric: lining-nums;
+}
+.clay-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.controls { background: transparent; }
+/* Where the bar of buttons stays at the bottom of a scrolling page (css/base.css), the text scrolls under it: it fades
+   into the clay */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .controls { background: linear-gradient(rgba(220, 198, 162, 0), var(--c-bg) 0.7rem); }
+}
+.num { font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; }
+/* Math: Latin Modern Math, upright figures and signs, the letters at their italic code points */
+.math { font-family: var(--font-math); font-size: var(--fs-math); font-style: normal; font-variant: normal; letter-spacing: 0; }
+/* A superscript, as LaTeX sets it with Latin Modern Math: 70 %, its baseline 0.363 em up (SuperscriptShiftUp), the
+   digits of the script size, the space after a script (SpaceAfterScript, 0.056 em of the math size) */
+.math sup { font-family: var(--font-script); font-size: 70%; vertical-align: 0.519em; line-height: 0; margin-right: 0.08em; }
+
+/* Buttons: pressed from the clay; the step forward in red ochre */
+.btn {
+  font: inherit; font-size: var(--fs-btn); cursor: pointer; font-variant-caps: all-small-caps; letter-spacing: 0.1em;
+  color: var(--c-ink); background: transparent; border: var(--w-btn) solid var(--c-line); border-radius: var(--radius);
+}
+.btn-next { color: var(--c-on-accent); background: var(--c-ochre-ink); border-color: var(--c-ochre-ink);
+  box-shadow: 0 1px 0 rgba(255, 250, 238, 0.7), inset 0 1px 0 rgba(255, 220, 190, 0.25); }
+.btn-restart { color: var(--c-ink-soft); background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn-back:disabled { visibility: hidden; }       /* the first screen shows no Back */
+/* The parts: their numbers in the middle of the bar; the current one in ink, underlined */
+.part {
+  font: inherit; font-size: var(--fs-part); font-variant-numeric: lining-nums; cursor: pointer;
+  color: var(--c-ink-soft); background: transparent; border: 0; border-radius: var(--radius);
+  text-decoration: none; text-underline-offset: 0.28em;
+}
+.part:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.part[aria-current="step"] { color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 2px; cursor: default; }
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+
+/* The drawings (parts 3 to 5): the lit rim of a line pressed in */
+.incise-light { flood-color: #f7ecd6; flood-opacity: 0.85; }
+
+/* Parts 3 to 5: the plot. Axes and curve in ink, pressed into the clay; the room's points red ochre discs, the page's
+   ink rings, the fill small ink dots; words with a halo of the clay (as the labels of the Babylonian drawing) */
+.plot { font-family: var(--font-text); font-variant-numeric: lining-nums tabular-nums; }
+.axis { fill: none; stroke: var(--c-line); stroke-width: var(--w-axis); stroke-linejoin: miter; stroke-linecap: square; filter: url(#incise); }
+.ticks { filter: url(#incise); }
+.tick { stroke: var(--c-line); stroke-width: var(--w-tick); }
+.lbl { fill: var(--c-ink); paint-order: stroke; stroke: var(--c-halo); stroke-width: var(--w-halo); stroke-linejoin: round; }
+.tick-label { font-size: var(--fs-tick); }
+.tick-label-t { text-anchor: middle; }
+.tick-label-l { text-anchor: end; }
+.axis-name { font-family: var(--font-math); font-size: var(--fs-axis-name); }
+.axis-name-L { text-anchor: middle; }
+.curve { fill: none; stroke: var(--c-line); stroke-width: var(--w-curve); stroke-linecap: round; stroke-linejoin: round; filter: url(#incise); }
+.pt-room { r: var(--r-room); fill: var(--c-ochre); stroke: var(--c-bg); stroke-width: 1.5px; }
+.pt-page { r: var(--r-page); fill: var(--c-bg); stroke: var(--c-ink); stroke-width: var(--w-ring); }
+.pt-fill { r: var(--r-dot); fill: var(--c-ink); }
+.zoom-frame { fill: none; stroke: var(--c-ink-soft); stroke-width: var(--w-frame); filter: url(#incise); }
+.lbl-zoom { font-family: var(--font-math); font-size: calc(var(--fs-zoom) * 1.1); fill: var(--c-ochre-ink); }
+
+/* Parts 4 and 5: the grasshopper (the symbol #hopper-glyph; its strokes in the glyph's units, as art/hopper.svg), the
+   flag, the arcs and dots of its jumps, its theta under the axis; the words of part 4 */
+.hopper { font-size: var(--w-hopper); }    /* the grasshopper's width, read by js/hopper.js */
+.hopper-leg { fill: none; stroke: var(--c-hopper-dark); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hopper-antenna { fill: none; stroke: var(--c-hopper-dark); stroke-width: 0.9; stroke-linecap: round; }
+.hopper-body { fill: var(--c-hopper); }
+.hopper-eye { fill: var(--c-hopper-eye); }
+.hop-pole { stroke: var(--c-ink); stroke-width: var(--w-pole); }
+.hop-pennant { fill: var(--c-ink); }
+.hop-arc { fill: none; stroke: var(--c-jump); stroke-width: var(--w-arc); stroke-linecap: round; }
+.hop-head { fill: var(--c-jump); }
+.hop-dot { r: var(--r-land); fill: var(--c-ink); }
+.hop-drop { stroke: var(--c-drop); stroke-width: var(--w-drop); stroke-dasharray: 0.25rem 0.2rem; }
+.lbl-theta { font-size: var(--fs-tick); text-anchor: middle; }
+.h-flat { stroke: var(--c-flat); stroke-width: var(--w-flat); stroke-dasharray: 0.4rem 0.25rem; }
+.lbl-word { font-size: var(--fs-word); }
+.lbl-flat { text-anchor: middle; fill: var(--c-flat); }   /* the words in the colour of their marks, as the CSCS slides */
+.lbl-jump { fill: var(--c-jump); }
+.lbl-math { font-family: var(--font-math); font-size: 1.1em; }
+/* Part 4: the card "Idea" in the panel, shrinking to its width; the question under it */
+.card.h-idea { font-size: min(var(--fs-idea), 8.5cqw); }
+.h-which { font-size: var(--fs-u-title); line-height: 1.15; text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
+
+/* Part 5: on the plot the triangle of the probe (eps and Delta in the math font), the segment, the marks along the
+   tangent with a dashed line to the axis, the arrows under the theta axis with their labels; colours by sign */
+.g-tri { fill: none; stroke: var(--c-tri); stroke-width: var(--w-tri); stroke-linejoin: miter; stroke-linecap: square; }
+.g-seg { stroke: var(--c-seg); stroke-width: var(--w-seg); stroke-linecap: round; }
+.lbl-tri { font-family: var(--font-math); font-size: var(--fs-axis-name); }
+.lbl-eps { text-anchor: middle; }
+.lbl-delta { text-anchor: start; }
+.g-mark { stroke-width: var(--w-mark); stroke-linecap: round; }
+.g-drop { stroke: var(--c-drop); stroke-width: var(--w-drop); stroke-dasharray: 0.25rem 0.2rem; }
+.g-shaft { fill: none; stroke-width: var(--w-arrow); }
+.lbl-arrow { font-size: var(--fs-arrow); text-anchor: middle; }
+.g-mark.is-minus, .g-arrow.is-minus .g-shaft { stroke: var(--c-arrow-minus); }
+.g-mark.is-plus, .g-arrow.is-plus .g-shaft { stroke: var(--c-arrow-plus); }
+.g-mark.is-zero, .g-arrow.is-zero .g-shaft { stroke: var(--c-arrow-zero); }
+.g-arrow.is-minus .g-head { fill: var(--c-arrow-minus); }
+.g-arrow.is-plus .g-head { fill: var(--c-arrow-plus); }
+.g-arrow.is-zero .g-head { fill: var(--c-arrow-zero); }
+.lbl-arrow.is-minus { fill: var(--c-minus); }
+.lbl-arrow.is-plus { fill: var(--c-plus); }
+.lbl-arrow.is-zero { fill: var(--c-zero); }
+/* Part 5: the panel's calculations as part 3's; a signed result (Delta, the gradient, the update) in the colour of its
+   sign, as its arrow; the card "Gradient descent" as the card "Idea" */
+.g-calcs { line-height: 1.3; }
+.g-calcs .is-minus { color: var(--c-minus); }
+.g-calcs .is-plus { color: var(--c-plus); }
+.g-calcs .is-zero { color: var(--c-zero); }
+
+/* Parts 3 to 5: the panel, pressed in; the definition as the formulas of part 1; a result in red ochre, as the room's
+   points; the field a hollow over a ruled line, as the Babylonian field */
+.panel { text-shadow: 0 1px 0 rgba(255, 248, 232, 0.45); }
+.p-def { font-weight: 400; line-height: 1.2; text-shadow: 0 2px 0 rgba(255, 250, 238, 0.75), 0 -1px 0 rgba(70, 45, 20, 0.3); }
+.p-given { font-size: var(--fs-given); line-height: 1.2; }
+.p-prompt { font-size: var(--fs-prompt); line-height: 1.2; }
+.p-calc { font-size: min(var(--fs-calc), 6.4cqw); line-height: 1.3; }
+.p-calc-result { color: var(--c-ochre-ink); }
+.p-field { font-size: var(--fs-input); }
+.p-input {
+  font: inherit; color: var(--c-ink); background: linear-gradient(var(--c-input-bg), var(--c-input-bg)) var(--c-bg);
+  border: 0; border-bottom: var(--w-input) solid var(--c-input-line); border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: inset 0 2px 3px rgba(70, 45, 20, 0.35), 0 1px 0 rgba(255, 250, 238, 0.75);
+  caret-color: var(--c-ochre-ink);
+}
+.p-hint { font-size: var(--fs-text); }
+.p-lower { font-size: var(--fs-u-title); line-height: 1.15; text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
+
+/* Parts 1 and 2: lines of text and formulas pressed into the clay; "same as" in soft ink */
+.screen-text { font-size: var(--fs-u-title); line-height: 1.15; text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
+.formula { font-weight: 400; line-height: 1.2; text-shadow: 0 2px 0 rgba(255, 250, 238, 0.75), 0 -1px 0 rgba(70, 45, 20, 0.3); }   /* its size, --fs-r-formula, shrinks to fit in css/base.css */
+.same { font-size: var(--fs-same); line-height: 1.2; color: var(--c-ink-soft); text-shadow: 0 1px 0 rgba(255, 250, 238, 0.7); }
+/* A card: a panel of smoothed clay (the inscription stops at its rim), ruled as the tablet: a rule above and below,
+   an incised line with a lit rim between two lines, a double rule under its head */
+.card {
+  font-size: var(--fs-card); line-height: 1.25; color: var(--c-ink);
+  background: linear-gradient(var(--c-card), var(--c-card)) var(--c-bg); border-radius: var(--radius);
+  border-top: var(--w-rule) solid var(--c-rule); border-bottom: var(--w-rule) solid var(--c-rule);
+  box-shadow: 0 1px 0 var(--c-row-light), inset 0 1px 0 var(--c-row-light);
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.45);
+}
+.card-head { font-size: var(--fs-card-head); font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--c-ink-soft); border-bottom: 3px double var(--c-rule); }
+.card-line + .card-line { border-top: var(--w-rule) solid var(--c-row-rule); box-shadow: inset 0 1px 0 var(--c-row-light); }
+
+/* Part 6: the code written in a hollow pressed into the clay (smoothed: the inscription stops at its rim); Latin Modern
+   Mono, the typewriter face of LaTeX; the caret in red ochre, blinking between lines */
+.c-area {
+  font-family: var(--font-code); line-height: 1.45; color: var(--c-ink);
+  background: linear-gradient(var(--c-input-bg), var(--c-input-bg)) var(--c-bg); border-radius: var(--radius);
+  box-shadow: inset 0 2px 3px rgba(70, 45, 20, 0.35), 0 1px 0 rgba(255, 250, 238, 0.75);
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.45);
+}
+.c-sizer, .c-code, .c-code code { font: inherit; }
+.c-kw { color: var(--c-code-keyword); }
+.c-num { color: var(--c-code-number); }
+.c-caret { background: var(--c-caret); animation: caret var(--motion-caret, 1060ms) steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }

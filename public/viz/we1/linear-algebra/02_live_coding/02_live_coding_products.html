@@ -4036,13 +4036,15 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      (it was drawn with other markup), "both", or "swap" (changed, or new in the place of a part no longer drawn whose
      key begins with mo.swap); mo.d its delay in ms. "fade": the fade and the switching on, mo.d later. The kit's
      motions (GD-PLAN.md, "Animations"; aip-kit.js, RUN), each its token's duration: popIn (the part, or with mo.each
-     each child g.mo by --dlStagger and the other children fading), dropIn, drawOn, gapSquare (a line mo.len long from
-     mo.p turns down about mo.p, then the child g.gs opens from it: DL.lossTurn), crossFade (a changed part's old
-     markup fades out, and so does each part no longer drawn whose key begins with mo.swap), flip (the old markup
-     turns to its edge, the new from it), nudge, resize (from the box of the part mo.from, as it was before this
-     paint, about the new part's top right corner), roulette (over the places mo.boxes, stopping at mo.stop), movie
-     (the children g.mv, one after the other, D.movieTimes; the last stays). Without animate (?fast, ?audit, a reload)
-     every part stands at its end at once. */
+     each child g.mo by --dlStagger, or mo.gap ms apart (a cascade of rows, G10), and the other children fading),
+     dropIn, drawOn, gapSquare (a line mo.len long from mo.p turns down about mo.p, then the child g.gs opens from it:
+     DL.lossTurn), crossFade (a changed part's old markup fades out, and so does each part no longer drawn whose key
+     begins with mo.swap), flip (the old markup turns to its edge, the new from it), nudge, resize (from the box of the
+     part mo.from, as it was before this paint, about the new part's top right corner), roulette (over the places
+     mo.boxes, stopping at mo.stop), movie (the children g.mv, one after the other, D.movieTimes; the last stays),
+     burst (G10: the part hops up by SHAPE.hop and back; with mo.from it comes out of that point at 0.3 of its size, a
+     nabla out of its entry), pairFly (G10: below). Without animate (?fast, ?audit, a reload) every part stands at its
+     end at once. */
   LC.paint = function (svg, parts, animate, outs) {
     var old = {}, seen = {}, boxes = {}, swaps = [], keys = {};
     outs = outs || [];
@@ -4082,6 +4084,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       g.setAttribute("class", "pg");
       g.lcSrc = p[1];
       g.innerHTML = p[1];
+      if (!g.lcPlay) strip(g);
       svg.appendChild(g);
       fresh.push(g);
     });
@@ -4182,7 +4185,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       kids.forEach(function (k, i) {
         var cc = centre(k);
         anim(k, eased([{ transform: about(cc, "scale(" + SH.pop + ")"), opacity: 0 }, { transform: about(cc, "scale(1)"), opacity: 1 }]),
-          { duration: T.PopIn, delay: d + i * T.Stagger });
+          { duration: T.PopIn, delay: d + i * (mo.gap || T.Stagger) });
       });
     } else if (mo.m === "gapSquare") {
       var P0 = mo.p, dir = mo.dir || 1, up = "rotate(" + ((mo.down ? 90 : -90) * dir) + "deg)";
@@ -4246,6 +4249,12 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       unseal(g, d);
     } else if (mo.m === "hop") {
       hop(g, mo, d);
+    } else if (mo.m === "burst") {
+      if (mo.from) emerge(g, mo.from, 0.7 * T.Burst, d + 0.3 * T.Burst, 0.3);
+      else anim(g, eased([{ offset: 0, transform: "translate(0px, 0px)" }, { offset: 0.3, transform: "translate(0px, " + (-SH.hop) + "px)" },
+        { offset: 0.6, transform: "translate(0px, 0px)" }, { offset: 1, transform: "translate(0px, 0px)" }]), { duration: T.Burst, delay: d });
+    } else if (mo.m === "pairFly") {
+      pairFly(g, mo, d);
     } else if (mo.m === "movie") {
       var gs = g.querySelectorAll("g.mv"), n = gs.length, times = D.movieTimes(n), at = d;
       each(gs, function (f, k) {
@@ -4272,9 +4281,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     anim(el, fr, { duration: T.Fly, delay: d, easing: D.RAW.Ease });
     anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: T.Fly * 0.12, delay: d });
   }
-  /* emerge: out of the point from (the envelope's mouth) at SHAPE.emerge of its size to its place */
-  function emerge(el, from, dur, d) {
-    var c = centre(el), k = D.SHAPE.emerge;
+  /* emerge: out of the point from (the envelope's mouth) at SHAPE.emerge of its size (or k: a nabla out of its entry,
+     0.3, the kit's RUN.burst) to its place */
+  function emerge(el, from, dur, d, k) {
+    var c = centre(el);
+    k = k || D.SHAPE.emerge;
     anim(el, [{ transform: "translate(" + (from[0] - k * c[0]) + "px, " + (from[1] - k * c[1]) + "px) scale(" + k + ")", opacity: 0 },
       { offset: 0.15, opacity: 1 }, { transform: "translate(0px, 0px) scale(1)", opacity: 1 }], { duration: dur, delay: d, easing: D.RAW.Ease });
   }
@@ -4287,9 +4298,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         var h = +box.getAttribute("data-hinge");
         f.style.transformBox = "view-box";
         f.style.transformOrigin = "0px 0px";
-        f.animate([{ transform: "translate(0px, " + h + "px) scale(1, " + a + ") translate(0px, " + (-h) + "px)" },
+        var fa = f.animate([{ transform: "translate(0px, " + h + "px) scale(1, " + a + ") translate(0px, " + (-h) + "px)" },
           { transform: "translate(0px, " + h + "px) scale(1, " + b + ") translate(0px, " + (-h) + "px)" }],
-          { duration: dur, delay: at, easing: D.RAW.Ease, fill: "both" }).onfinish = function () { f.style.transform = ""; };
+          { duration: dur, delay: at, easing: D.RAW.Ease, fill: "both" });
+        /* at its end the flap's motion goes (G10): the sealed envelope, hidden by then, keeps no folded flap */
+        fa.onfinish = function () { fa.cancel(); };
       });
     }
     if (sealed) {
@@ -4315,6 +4328,26 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         .onfinish = function () { e.style.strokeDasharray = ""; };
     });
   }
+  /* pairFly (G10; the kit's RUN.pairFly, y hat of the ledger, section E): the part's g.pb (the result), g.pr (White rings
+     round the pair: a row of X and the box of theta hat) and g.pc (a chip with the figure, drawn at mo.from), the rings
+     and the chip hidden at rest. Over PairFly the rings light up and go; the chip shows at 0.3, flies to mo.to (the
+     result's middle) from 0.4 to 0.9 and goes; the result shows as the chip lands */
+  function pairFly(g, mo, d) {
+    var P = T.PairFly, body = g.querySelector(".pb"), chip = g.querySelector(".pc");
+    each(g.querySelectorAll(".pr"), function (r) {
+      anim(r, [{ opacity: 0 }, { offset: 0.15, opacity: 1 }, { offset: 0.85, opacity: 1 }, { opacity: 0 }], { duration: P, delay: d, fill: "none" });
+    });
+    if (chip) {
+      var t = "translate(" + (mo.to[0] - mo.from[0]) + "px, " + (mo.to[1] - mo.from[1]) + "px)", o = "translate(0px, 0px)";
+      anim(chip, eased([{ offset: 0, transform: o, opacity: 0 }, { offset: 0.3, transform: o, opacity: 1 }, { offset: 0.4, transform: o, opacity: 1 },
+        { offset: 0.9, transform: t, opacity: 1 }, { offset: 1, transform: t, opacity: 0 }]), { duration: P, delay: d, fill: "none" })
+        .onfinish = function () { strip(g); };
+    }
+    if (body) anim(body, [{ opacity: 0 }, { opacity: 0 }], { duration: d + 0.9 * P, delay: 0, fill: "none" });
+  }
+  /* the helpers of pairFly (g.pr, g.pc) stand only while it plays: a part painted without it, or after it, has none, so
+     that its box is its result's (the audit's exits) */
+  function strip(g) { each(g.querySelectorAll(".pr, .pc"), function (e) { e.parentNode.removeChild(e); }); }
   /* the path of a roulette over n places to stop: one lap and on to stop, at most 12 places (aip-kit.js) */
   function roulettePath(n, stop) {
     var m = Math.min(n + stop + 1, 12), out = [];

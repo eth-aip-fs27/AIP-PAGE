@@ -47,10 +47,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `b75789d` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `b75789d` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `b75789d` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html` | `w1-cx-private`, `05_market/` | `b75789d` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `b3472fb` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `b3472fb` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `b3472fb` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html` | `w1-cx-private`, `05_market/` | `b3472fb` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
@@ -69,7 +69,7 @@ The block of each material is still Carlos's decision. Until he decides:
 |---|---|
 | Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3, Activation, Live coding 4, Layer, Live coding 5, Neural network, Live coding 6: parts 1 to 6, each before its session, the order of the room |
 | Friday 09:00, CX Intro and recap | Exercise 1 to Exercise 6 |
-| Friday 10:00, SGD and universal approximation | Babylonian square root, Market 1, Market live coding 1, Market 2, Any curve, Live coding 7: the market's page 1 (gradient descent) before its session 1, its page 2 (many purchases), then part 7 of the module, any curve, before its session |
+| Friday 10:00, SGD and universal approximation | Babylonian square root, Market 1, Market live coding 1, Market 2, Market live coding 2, Any curve, Live coding 7: the market's page 1 (gradient descent) before its session 1, its page 2 (many purchases) before its session 2, then part 7 of the module, any curve, before its session |
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
 
 Each of them is also in the weekend's Materials list: Visualizations, Live coding, Coding exercises.
@@ -135,3 +135,6 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
   w1-cx-private `b75789d`; chips "Market 1" (was "The market") and "Market 2" after "Market live coding 1" in the
   10:00 row; every page recopied with the kit's clip of a layer's motion (setup `7465d11`). Page 2's last button
   opens the market's live coding session 2, one slide until it is built.
+- 2026-12-19: the market's live coding page recopied, w1-cx-private `b3472fb`: session 2, the ledger in Python, steps
+  1 to 7 (section E: predictions, the mean loss, one hop per entry, all at once, 300 epochs, the seal broken); chip
+  "Market live coding 2" after "Market 2" in the 10:00 row. Its steps 8 to 10 (Ea-nasir's full ledger) come next.

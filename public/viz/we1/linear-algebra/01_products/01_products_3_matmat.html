@@ -2198,7 +2198,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    last number); o.prev, o.next: the pages before and after (Back on the page's first click, Next on its last;
    Next on the module's last scene is drawn active with o.next, off without it); o.suffix: the end of the window's
    title ("AI Project").
-   Address flags: ?static (no motion, no fade); ?motion=0 the same, as prefers-reduced-motion; ?grid (every scene at
+   Address flags: ?static (no motion, no fade); ?motion=0 the same, as prefers-reduced-motion and as an iPhone or an
+   iPad without ?motion=1; ?grid (every scene at
    its last click, two columns at half size; &scale=1 full size, &cols=, &from=, &to= scene numbers); ?beats (every
    click of every scene, half size, two columns, the clicks named in the window's title, for tools/check_nojump.py);
    ?frames=0.2,0.5,1 (key frames: per scene a row, its last click's motions stopped at these shares of their time,
@@ -2446,7 +2447,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
     /* ==== the page */
     var reduced = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var stage = D.newStage(0, 0, 1), S = null, cur = 0, beat = 1, still = q.has("static") || q.get("motion") === "0" || reduced;
+    /* iPhone and iPad (every browser there runs WebKit): the clicks at once, as ?static, unless ?motion=1. There WebKit
+       draws each layer that a motion moves at the full stage size, and a scene that opens with many motions closes
+       the page for lack of memory (the market, scene 2; 18 December 2026). */
+    var nav = global.navigator || {};
+    var ios = /iPhone|iPad|iPod/.test(nav.userAgent || "") || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+    var stage = D.newStage(0, 0, 1), S = null, cur = 0, beat = 1,
+      still = q.has("static") || q.get("motion") === "0" || reduced || (ios && q.get("motion") !== "1");
     if (still) stage.classList.add("static");
     function setHash() { history.replaceState(null, "", "#" + (first + cur) + (beat > 1 ? "." + beat : "")); }
     function go(idx, b) {

@@ -47,10 +47,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `893c88c` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `893c88c` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `893c88c` |
-| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `893c88c` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `70ccb1e` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `70ccb1e` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `70ccb1e` |
+| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `70ccb1e` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
@@ -115,3 +115,5 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - 2026-12-18: the market of Ur, page 1 (Nanni's method: gradient descent on one purchase), copied, w1-cx-private
   `893c88c`; chip "The market" after "Babylonian square root" in the 10:00 row; parts 1 to 7 recopied with the kit's
   motions. The page's last button opens the market's live coding page, which comes next.
+- 2026-12-18: the module and the market recopied, w1-cx-private `70ccb1e`: on an iPhone or an iPad the pages show
+  each click at once, without motions (`?motion=1` plays them); the market's page 1 closed on an iPhone after scene 1.

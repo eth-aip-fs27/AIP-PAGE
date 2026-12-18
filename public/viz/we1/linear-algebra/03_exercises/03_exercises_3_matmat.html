@@ -3232,13 +3232,23 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
    o.pending (before the first run of a step) draws the place of a result, unlit.
    LC.picture(spec, values, o) returns {parts: [[key, svg]], facts: [[key, shown]]}; LC.paint(svg, parts) puts the
    parts in svg#lc-stage: a part whose key and markup stay keeps its place untouched, a new or changed one fades in and
-   switches on (its panels by --dlStagger, its lights by --dlLightStep), a part no longer drawn goes. */
+   switches on (its panels by --dlStagger, its lights by --dlLightStep), a part no longer drawn goes. A part may carry
+   a motion, [key, svg, mo] (lc-market.js, G7): LC.paint plays it in place of the fade (below).
+   The market's page (G7) carries market.js and no model.js: without window.AIP_MODEL the products' layouts stand
+   unused, and lc-market.js sets the items, LC.itemColour, LC.NI, LC.facts and its kinds in LC.layouts, which
+   LC.picture consults first. */
 (function (global) {
   "use strict";
-  var LC = global.LC = global.LC || {}, D = global.DL, T = D.T, V = D.V, M = global.AIP_MODEL;
+  var LC = global.LC = global.LC || {}, D = global.DL, T = D.T, V = D.V;
+  var M = global.AIP_MODEL || { items: [], facts: {}, currency: "", weight_unit: "" };
   var RIGHT = D.GRID.right, IT = M.items, NI = IT.length;
-  D.items(IT.map(function (it) { return { colour: it.colour, drawing: it.drawing, init: it.initial }; }));
+  if (NI) D.items(IT.map(function (it) { return { colour: it.colour, drawing: it.drawing, init: it.initial }; }));
   LC.itemColour = function (j) { return j < NI ? IT[j].colour : null; };
+  /* the number of items (the editor colours a list of NI numbers by item) and the facts of the audit */
+  LC.NI = NI;
+  LC.facts = M.facts;
+  LC.factsName = "model.js";
+  LC.layouts = LC.layouts || {};
   var FULL = {}, UNITS = [M.currency, M.weight_unit];
   FULL[M.currency] = 100;
   FULL[M.weight_unit] = 40;
@@ -3299,7 +3309,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     this.spec = spec; this.values = values || {}; this.o = o || {}; this.parts = []; this.facts = [];
     this.keys = spec.facts || {};
   }
-  Pic.prototype.add = function (key, svg) { if (svg) this.parts.push([key, svg]); };
+  Pic.prototype.add = function (key, svg, mo) { if (svg) this.parts.push(mo ? [key, svg, mo] : [key, svg]); };
   Pic.prototype.fact = function (expr, shown) {
     var k = this.keys[expr];
     if (k) this.facts.push([k, shown]);
@@ -3846,7 +3856,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   LC.picture = function (spec, values, o) {
     var P = new Pic(spec || {}, values, o);
     if (!spec || !spec.kind) return P;
-    if (spec.kind === "vector" || spec.kind === "inner") shop(P);
+    if (LC.layouts[spec.kind]) LC.layouts[spec.kind](P);
+    else if (spec.kind === "vector" || spec.kind === "inner") shop(P);
     else if (spec.kind === "fee") fee(P);
     else if (spec.kind === "chain") chain(P);
     else if (spec.kind === "rowmat") rowmat(P);
@@ -3856,19 +3867,49 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   };
   LC.KINDS = ["vector", "inner", "matrix", "matvec", "matmat", "fee", "chain", "rowmat", "graph"];
 
-  /* the parts in the svg: kept, changed or new (fading in and switching on), or gone */
+  /* the parts in the svg: kept, changed or new (fading in and switching on), or gone. A part's motion mo (the third
+     entry of a part; lc-market.js) plays when it applies: mo.on "new" (the key was not drawn; the default), "change"
+     (it was drawn with other markup), "both", or "swap" (changed, or new in the place of a part no longer drawn whose
+     key begins with mo.swap); mo.d its delay in ms. "fade": the fade and the switching on, mo.d later. The kit's
+     motions (GD-PLAN.md, "Animations"; aip-kit.js, RUN), each its token's duration: popIn (the part, or with mo.each
+     each child g.mo by --dlStagger and the other children fading), dropIn, drawOn, gapSquare (a line mo.len long from
+     mo.p turns down about mo.p, then the child g.gs opens from it: DL.lossTurn), crossFade (a changed part's old
+     markup fades out, and so does each part no longer drawn whose key begins with mo.swap), flip (the old markup
+     turns to its edge, the new from it), nudge, resize (from the box of the part mo.from, as it was before this
+     paint, about the new part's top right corner), roulette (over the places mo.boxes, stopping at mo.stop), movie
+     (the children g.mv, one after the other, D.movieTimes; the last stays). Without animate (?fast, ?audit, a reload)
+     every part stands at its end at once. */
   LC.paint = function (svg, parts, animate) {
-    var old = {}, seen = {};
+    var old = {}, seen = {}, boxes = {}, swaps = [], keys = {};
     Array.prototype.forEach.call(svg.querySelectorAll("g[data-key]"), function (g) { old[g.getAttribute("data-key")] = g; });
-    var fresh = [];
     parts.forEach(function (p) {
-      var key = p[0], g = old[key];
+      var mo = p[2];
+      keys[p[0]] = 1;
+      if (!mo || !animate) return;
+      if (mo.from && old[mo.from]) boxes[mo.from] = old[mo.from].getBBox();
+      if (mo.swap) swaps.push(mo);
+    });
+    function mate(k) {
+      for (var i = 0; i < swaps.length; i += 1) if (k.indexOf(swaps[i].swap) === 0) return swaps[i];
+      return null;
+    }
+    function swapped(mo) {
+      return !!(mo && mo.swap) && Object.keys(old).some(function (k) { return !keys[k] && k.indexOf(mo.swap) === 0; });
+    }
+    var fresh = [], leaving = [];
+    parts.forEach(function (p) {
+      var key = p[0], g = old[key], mo = p[2] || null;
       seen[key] = 1;
       if (g && g.getAttribute("data-src") === String(p[1].length) && g.lcSrc === p[1]) { svg.appendChild(g); return; }
-      var changed = !!g;
-      if (g) g.parentNode.removeChild(g);
+      var changed = !!g, on = animate && applies(mo, changed, swapped(mo));
+      if (g) {
+        if (on && (mo.m === "crossFade" || mo.m === "flip")) leaving.push([g, mo]);
+        else g.parentNode.removeChild(g);
+      }
       g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.lcChanged = changed;
+      g.lcPlay = on && mo.m !== "fade" ? mo : null;
+      g.lcDelay = on && mo.m === "fade" ? mo.d || 0 : 0;
       g.setAttribute("data-key", key);
       g.setAttribute("data-src", String(p[1].length));
       g.setAttribute("class", "pg");
@@ -3877,9 +3918,15 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       svg.appendChild(g);
       fresh.push(g);
     });
-    Object.keys(old).forEach(function (k) { if (!seen[k] && old[k].parentNode) old[k].parentNode.removeChild(old[k]); });
+    Object.keys(old).forEach(function (k) {
+      var g = old[k], mo = animate ? mate(k) : null;
+      if (seen[k] || !g.parentNode) return;
+      if (mo) leaving.push([g, mo]);
+      else g.parentNode.removeChild(g);
+    });
     if (!animate) return;
     fresh.forEach(function (g) {
+      if (g.lcPlay) return;
       var pns = g.querySelectorAll(".pn"), lts = g.querySelectorAll(".lt");
       g.style.transition = "none";
       g.style.opacity = g.lcChanged ? 1 : 0;
@@ -3888,20 +3935,145 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     });
     void svg.getBoundingClientRect();
     fresh.forEach(function (g) {
+      if (g.lcPlay) { play(g, g.lcPlay, boxes); return; }
+      var d0 = g.lcDelay;
       g.style.transition = "";
+      if (d0) g.style.transitionDelay = d0 + "ms";
       g.style.opacity = 1;
       each(g.querySelectorAll(".pn"), function (p) {
-        var d = +p.getAttribute("data-d") || 0;
+        var d = (+p.getAttribute("data-d") || 0) + d0;
         each(p.children, function (c) { c.style.transition = ""; c.style.transitionDelay = d + "ms"; });
         p.classList.remove("off");
       });
       each(g.querySelectorAll(".lt"), function (l) {
         l.style.transition = "";
-        l.style.transitionDelay = (+l.getAttribute("data-d") || 0) + "ms";
+        l.style.transitionDelay = ((+l.getAttribute("data-d") || 0) + d0) + "ms";
         l.style.opacity = 1;
       });
     });
+    leaving.forEach(function (l) { leave(l[0], l[1]); });
   };
+  function applies(mo, changed, swap) {
+    if (!mo) return false;
+    if (mo.on === "both") return true;
+    if (mo.on === "swap") return changed || swap;
+    return (mo.on === "change") === changed;
+  }
+  /* the parts that leave by a declared motion when parts follow the parts of keys (the audit's exits, for
+     style/tools/check_nojump.py): [key, motion] of each key no longer drawn that a new part replaces (mo.swap, or
+     mo.from of a resize) */
+  LC.exits = function (keys, parts) {
+    var now = {}, out = [];
+    parts.forEach(function (p) { now[p[0]] = 1; });
+    keys.forEach(function (k) {
+      if (now[k]) return;
+      for (var i = 0; i < parts.length; i += 1) {
+        var mo = parts[i][2];
+        if (mo && ((mo.swap && k.indexOf(mo.swap) === 0) || mo.from === k)) { out.push([k, mo.m]); return; }
+      }
+    });
+    return out;
+  };
+  /* a transform about the point c, in the svg's user units (the page's px) */
+  function about(c, t) { return "translate(" + c[0] + "px, " + c[1] + "px) " + t + " translate(" + (-c[0]) + "px, " + (-c[1]) + "px)"; }
+  function centre(el) { var b = el.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }
+  function eased(fr) { fr.forEach(function (f, k) { if (k < fr.length - 1 && !f.easing) f.easing = D.RAW.Ease; }); return fr; }
+  function anim(el, frames, o) {
+    el.style.transformBox = "view-box";
+    el.style.transformOrigin = "0px 0px";
+    return el.animate(frames, { duration: o.duration, delay: o.delay || 0, easing: o.easing || "linear", fill: o.fill || "backwards" });
+  }
+  /* the old markup of a part leaves: it fades out (crossFade) or turns to its edge (flip), then goes */
+  function leave(g, mo) {
+    g.removeAttribute("data-key");
+    var d = mo.d || 0, a;
+    if (mo.m === "flip") {
+      var c = centre(g);
+      a = anim(g, [{ transform: about(c, "scale(1, 1)") }, { transform: about(c, "scale(0.001, 1)") }],
+        { duration: T.Flip / 2, delay: d, easing: D.RAW.Ease, fill: "forwards" });
+    } else a = anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: T.CrossFade, delay: d, fill: "forwards" });
+    a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+  }
+  function play(g, mo, boxes) {
+    var d = mo.d || 0, SH = D.SHAPE, c;
+    if (mo.m === "popIn") {
+      var kids = mo.each ? Array.prototype.filter.call(g.children, function (k) { return k.classList.contains("mo"); }) : [g];
+      if (mo.each) {
+        each(g.children, function (k) {
+          if (!k.classList.contains("mo")) anim(k, [{ opacity: 0 }, { opacity: 1 }], { duration: T.Fade, delay: d });
+        });
+      }
+      kids.forEach(function (k, i) {
+        var cc = centre(k);
+        anim(k, eased([{ transform: about(cc, "scale(" + SH.pop + ")"), opacity: 0 }, { transform: about(cc, "scale(1)"), opacity: 1 }]),
+          { duration: T.PopIn, delay: d + i * T.Stagger });
+      });
+    } else if (mo.m === "gapSquare") {
+      var P0 = mo.p, dir = mo.dir || 1, up = "rotate(" + ((mo.down ? 90 : -90) * dir) + "deg)";
+      var ln = document.createElementNS("http://www.w3.org/2000/svg", "line"), sq = g.querySelector(".gs") || g;
+      ln.setAttribute("x1", P0[0]); ln.setAttribute("y1", P0[1]); ln.setAttribute("x2", P0[0] + dir * mo.len); ln.setAttribute("y2", P0[1]);
+      ln.setAttribute("style", "stroke:" + V("Ink") + ";stroke-width:" + (mo.w || 3) + ";stroke-linecap:round;opacity:0");
+      g.appendChild(ln);
+      var turn = anim(ln, [{ offset: 0, transform: about(P0, "rotate(0deg)"), opacity: 1, easing: D.RAW.Ease },
+        { offset: 0.5, transform: about(P0, up), opacity: 1 }, { offset: 1, transform: about(P0, up), opacity: 1 }],
+        { duration: T.GapSquare, delay: d, fill: "none" });
+      turn.onfinish = function () { if (ln.parentNode) ln.parentNode.removeChild(ln); };
+      var shut = dir < 0 ? "inset(-5% -5% -5% 100%)" : "inset(-5% 100% -5% -5%)", open = "inset(-5% -5% -5% -5%)";
+      anim(sq, eased([{ offset: 0, clipPath: shut }, { offset: 0.5, clipPath: shut }, { offset: 1, clipPath: open }]),
+        { duration: T.GapSquare, delay: d });
+    } else if (mo.m === "dropIn") {
+      anim(g, eased([{ offset: 0, transform: "translate(0px, " + (-SH.drop) + "px)" }, { offset: 0.6, transform: "translate(0px, " + SH.settle + "px)" },
+        { offset: 0.82, transform: "translate(0px, " + (-SH.settle / 3) + "px)" }, { offset: 1, transform: "translate(0px, 0px)" }]),
+        { duration: T.DropIn, delay: d });
+      anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.DropIn * 0.4, delay: d });
+    } else if (mo.m === "drawOn") {
+      each(g.querySelectorAll("path, line, polyline, polygon, circle, rect, ellipse, text"), function (e) {
+        var cs = global.getComputedStyle(e);
+        if (cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0 && cs.strokeDasharray === "none" && e.getTotalLength) {
+          var L = e.getTotalLength() + 1;
+          e.style.strokeDasharray = L + " " + L;
+          var a = anim(e, eased([{ strokeDashoffset: L }, { strokeDashoffset: 0 }]), { duration: T.DrawOn, delay: d });
+          a.onfinish = function () { e.style.strokeDasharray = ""; };
+          if (cs.fill !== "none") anim(e, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: T.DrawOn, delay: d });
+        } else anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: T.DrawOn, delay: d });
+      });
+    } else if (mo.m === "crossFade") {
+      anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.CrossFade, delay: d });
+    } else if (mo.m === "flip") {
+      c = centre(g);
+      anim(g, [{ offset: 0, transform: about(c, "scale(0.001, 1)") }, { offset: 0.5, transform: about(c, "scale(0.001, 1)"), easing: D.RAW.Ease },
+        { offset: 1, transform: about(c, "scale(1, 1)") }], { duration: T.Flip, delay: d });
+    } else if (mo.m === "nudge") {
+      anim(g, eased([{ offset: 0, transform: "translate(0px, 0px)" }, { offset: 0.35, transform: "translate(" + SH.tick + "px, 0px)" },
+        { offset: 1, transform: "translate(0px, 0px)" }]), { duration: T.Nudge, delay: d });
+    } else if (mo.m === "resize") {
+      var was = boxes[mo.from], b = g.getBBox();
+      if (!was || !b.width) { anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.Fade, delay: d }); return; }
+      var pv = [b.x + b.width, b.y], k = was.width / b.width;
+      anim(g, eased([{ transform: about(pv, "scale(" + k + ")") }, { transform: about(pv, "scale(1)") }]), { duration: T.Resize, delay: d });
+    } else if (mo.m === "roulette") {
+      var B = mo.boxes, z = B[mo.stop], path = roulettePath(B.length, mo.stop), w = [], tot = 0, acc = 0, fr = [];
+      path.forEach(function (i, k) { w.push(Math.pow(SH.roulette, k)); tot += w[k]; });
+      path.forEach(function (i, k) {
+        fr.push({ offset: acc / tot, transform: "translate(" + (B[i][0] - z[0]) + "px, " + (B[i][1] - z[1]) + "px)", easing: "steps(1, end)" });
+        acc += w[k];
+      });
+      fr.push({ offset: 1, transform: "translate(0px, 0px)" });
+      anim(g, fr, { duration: T.Roulette, delay: d });
+    } else if (mo.m === "movie") {
+      var gs = g.querySelectorAll("g.mv"), n = gs.length, times = D.movieTimes(n), at = d;
+      each(gs, function (f, k) {
+        if (k < n - 1) { anim(f, [{ opacity: 1 }, { opacity: 1 }], { duration: times[k], delay: at, fill: "none" }); at += times[k]; }
+      });
+      if (n) anim(gs[n - 1], [{ opacity: 0 }, { opacity: 0 }], { duration: at, delay: 0, fill: "none" });
+    }
+  }
+  /* the path of a roulette over n places to stop: one lap and on to stop, at most 12 places (aip-kit.js) */
+  function roulettePath(n, stop) {
+    var m = Math.min(n + stop + 1, 12), out = [];
+    for (var k = m - 1; k >= 0; k -= 1) out.push(((stop - k) % n + n) % n);
+    return out;
+  }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
 })(window);
 </script>
@@ -3926,7 +4098,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
    ?beats (the picture of every step before and after its run, 960 x 540 each, for style/tools/check_nojump.py). */
 (function () {
   "use strict";
-  var LC = window.LC, LCD = window.LCD, D = window.DL, T = D.T, M = window.AIP_MODEL;
+  var LC = window.LC, LCD = window.LCD, D = window.DL, T = D.T;
   var doc = document;
   function $(id) { return doc.getElementById(id); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
@@ -3968,7 +4140,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
 
   /* ==== words: code between backticks, on one line; a number on one line with its unit or with the word that it
      counts or names (CHF 75, 38 kg, a 2 x 3 matrix, column 2, a 6-pack): the kit's class nb, no line break inside */
-  var NB = /\b(?:CHF \d+|\d+ x \d+|\d+ kg|\d+-[a-z]+|(?:[Cc]arts?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?) \d+)\b/g;
+  var NB = /\b(?:CHF \d+|\d+ x \d+|\d+ kg|\d+-[a-z]+|\d+(?:\.\d+)? (?:shekels?|rounds?)|(?:[Cc]arts?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?|[Ss]eed) \d+)\b/g;
   function nb(h) { return h.replace(NB, '<span class="nb">$&</span>'); }
   function rich(s) {
     var h = esc(s || ""), out = "", last = 0, m, re = /`([^`]+)`/g;
@@ -4080,7 +4252,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     fitTitle($("lc-title"), st.title, $("lc-tabs").offsetLeft - 436 - 40);
     var code = st.given ? st.code : (s.typed !== undefined ? s.typed : (EX ? st.start : ""));
     ed.load({ prior: EX ? "" : priorCode(i), script: EX ? null : st.code, code: code, given: !!st.given,
-      fitTo: EX ? [st.solution, st.start] : [], NI: M.items.length });
+      fitTo: EX ? [st.solution, st.start] : [], NI: LC.NI });
     words($("lc-words"), EX ? st.task : [st.do]);
     out(null);
     hint(null);
@@ -4093,12 +4265,19 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
   /* before its run a step shows the previous step's picture; the first step of a session, a step that raises on
      purpose (expect: a remark, whose run draws no tube and no result) and a step whose picture is new (clear, N1)
-     open on an empty picture, so that no ink of the step before vanishes at the run */
+     open on an empty picture, so that no ink of the step before vanishes at the run; a step with back (G7) opens on
+     the picture of the earlier step it names (the market's update, after the hop's plot, on the purchase) */
+  function before(ses, i) {
+    var st = ses.steps[i];
+    if (i === 0 || st.expect || st.clear) return null;
+    return ses.steps[st.back != null ? st.back : i - 1];
+  }
   function paintBefore(i) {
     var st = S.ses.steps[i];
     if (EX) { paint(st.picture, st.init.values, { pending: true }); return; }
-    if (i === 0 || st.expect || st.clear) { paint(null, {}); return; }
-    var pv = S.ses.steps[i - 1], pm = S.res[pv.id];
+    var pv = before(S.ses, i);
+    if (!pv) { paint(null, {}); return; }
+    var pm = S.res[pv.id];
     paint(pv.picture, (pm ? pm.r : pv.rec).values);
   }
   function paint(spec, values, o) {
@@ -4228,7 +4407,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       S.ses.steps.slice(0, i).forEach(function (st) { outp.push([st.id, st.solution]); });
       return outp;
     }
-    LCD.sessions.forEach(function (s) {
+    /* the products' sessions replay the sessions before them; the market's none (LCD.replay false; GD-PLAN.md) */
+    if (LCD.replay !== false) LCD.sessions.forEach(function (s) {
       if (s.n < S.ses.n) s.steps.forEach(function (st) { if (!st.expect) outp.push([st.id, st.code]); });
     });
     S.ses.steps.slice(0, i).forEach(function (st) {
@@ -4339,6 +4519,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       $("sl-kicker").textContent = who + (EX ? "" : " of " + LCD.sessions.length);
       $("sl-title").textContent = ses.title;
       words($("sl-words"), []);
+      /* a session without steps yet (the market's sessions 2 and 3, G7) leads on to the next part all the same */
+      if (ses.next) { go.hidden = false; go.textContent = ses.next.label; go.setAttribute("href", ses.next.href); }
     }
   }
 
@@ -4347,7 +4529,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
      follows it, as a click on it does */
   function onward() {
     var fr = frame();
-    return !!(fr && fr.t === "end" && S.f === S.F.length - 1 && S.ses.next && !$("sl-go").hidden);
+    return !!(fr && (fr.t === "end" || fr.t === "empty") && S.f === S.F.length - 1 && S.ses.next && !$("sl-go").hidden);
   }
   function next() {
     if (S.f < S.F.length - 1) show(S.f + 1);
@@ -4505,7 +4687,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
   function Audit() {
     this.lines = []; this.bad = 0; this.cols = {}; this.words = [1e9, ""]; this.figs = [1e9, ""]; this.nfacts = 0;
-    this.scene = 0; this.geo = null; this.nums = 0; this.ink = null; this.gap = 1e9;
+    this.scene = 0; this.geo = null; this.nums = 0; this.ink = null; this.gap = 1e9; this.nexits = 0;
+    this.most = { s: [-1, ""], k: [-1, ""] };
   }
   Audit.prototype.say = function (s) { this.lines.push(s); };
   Audit.prototype.fail = function (s) { this.lines.push(s); this.bad += 1; };
@@ -4533,10 +4716,41 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var A = this;
     P.facts.forEach(function (f) {
       A.nfacts += 1;
-      var want = M.facts[f[0]];
-      if (want === undefined) A.fail(where + ": ERROR no fact " + f[0] + " in model.js");
+      var want = LC.facts[f[0]];
+      if (want === undefined) A.fail(where + ": ERROR no fact " + f[0] + " in " + LC.factsName);
       else if (want !== f[1]) A.fail(where + ": WRONG " + f[0] + " shows " + f[1] + ", the model says " + want);
     });
+  };
+  /* the parts of the picture before a run that leave at the run by a declared motion (LC.exits: a cross-fade with the
+     part that takes their place, the square a resize starts from), each with its box 4 px wider than its ink (the
+     strokes), as style/tools/check_nojump.py reads the exits of a scene */
+  Audit.prototype.exits = function (scene, pre, parts) {
+    var A = this;
+    LC.exits(Object.keys(pre), parts).forEach(function (e) {
+      var b = pre[e[0]];
+      A.nexits += 1;
+      A.say("scene " + scene + " click 1: e" + A.nexits + " exits on click 2 (" + e[1] + "), box " + [Math.floor(b.x - 4),
+        Math.floor(b.y - 4), Math.ceil(b.x + b.width + 4), Math.ceil(b.y + b.height + 4)].join(" "));
+    });
+  };
+  /* rule 8 of briefs/MINIMAL.md (G7): per click the sentences on screen (the statements shown, a code span one word)
+     and the symbols on screen (the names in the statements' code spans and in the picture's code face: theta, x,
+     y_hat, b), each name once; on a slide its own statements alone (the step under it is covered) */
+  Audit.prototype.minimal = function (where, slide) {
+    var A = this, sent = 0, syms = {};
+    function names(t) { (t.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []).forEach(function (n) { syms[n] = 1; }); }
+    each(doc.querySelectorAll(slide ? "#sl-words .stmt.on" : "#lc-words .stmt.on"), function (el) {
+      var c = el.cloneNode(true);
+      each(c.querySelectorAll("code"), function (k) { names(k.textContent); k.textContent = "M"; });
+      sent += (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
+    });
+    if (!slide) each($("lc-stage").querySelectorAll("text"), function (t) {
+      if (/Incon/.test(window.getComputedStyle(t).fontFamily)) names(t.textContent);
+    });
+    var k = Object.keys(syms).sort();
+    A.say("minimal " + where + ": " + sent + " sentences, " + k.length + " symbols" + (k.length ? ": " + k.join(" ") : ""));
+    if (sent > A.most.s[0]) A.most.s = [sent, where];
+    if (k.length > A.most.k[0]) A.most.k = [k.length, where];
   };
   /* the numeral of a step or a slide whole: its ink inside the page (the kit's DL.inkBox) */
   Audit.prototype.numeral = function (where, el) {
@@ -4593,12 +4807,14 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
         var where = (EX ? "exercise " : "session ") + ses.n + (fr.t === "step" ? " step " + (fr.i + 1) : " " + fr.t + " slide");
         A.collect(where);
         A.numeral(where, $(fr.t === "step" ? "lc-num" : "sl-num"));
+        if (!EX) A.minimal(where + (fr.t === "step" ? " before its run" : ""), fr.t !== "step");
         if (fr.t !== "step") return;
-        var st = ses.steps[fr.i];
+        var st = ses.steps[fr.i], pre = {};
         A.places(where + " before its run");
+        each($("lc-stage").querySelectorAll("g[data-key]"), function (g) { pre[g.getAttribute("data-key")] = g.getBBox(); });
         if (!EX) {
           if (!st.given) { ed.setPrompt("cell"); A.collect(where + ", the prompt Cell"); ed.setPrompt("off"); }
-          (st.beats || []).forEach(function (b, k) { beat(k); A.collect(where + " beat " + (k + 1)); });
+          (st.beats || []).forEach(function (b, k) { beat(k); A.collect(where + " beat " + (k + 1)); A.minimal(where + " beat " + (k + 1)); });
           ed.ta.value = st.code;
           ed.input();
           finish(st, st.code, st.rec, { recorded: true, same: true });
@@ -4606,9 +4822,11 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
           if (!st.rec.ok && !st.expect) A.fail(where + ": ERROR " + (st.rec.error || {}).text);
           if (!(S.pic.parts.length || !st.picture)) A.fail(where + ": ERROR the picture is empty");
           A.collect(where + " after its run");
+          A.minimal(where + " after its run");
           A.facts(where, S.pic);
           A.places(where + " after its run");
           A.clear(where + " after its run");
+          A.exits(A.scene + 1, pre, S.pic.parts);
         } else {
           ["start", "solution"].forEach(function (which) {
             var code = which === "start" ? st.start : st.solution;
@@ -4639,7 +4857,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     A.say("smallest figures " + (A.figs[0] < 1e9 ? A.figs[0] : "none") + " px (floor 37.9): " + A.figs[1]);
     if (A.words[0] < 27.4) A.fail("ERROR words under the floor");
     if (A.figs[0] < 37.9) A.fail("ERROR figures under the floor");
-    A.say(A.nfacts + " numbers checked against model.js");
+    A.say(A.nfacts + " numbers checked against " + LC.factsName);
+    if (!EX) A.say("MINIMAL most sentences " + A.most.s[0] + " (" + A.most.s[1] + "), most symbols " + A.most.k[0] + " (" + A.most.k[1] + ")");
     if (A.ink) A.say(A.nums + " numerals inside the page; the highest ink: x " + A.ink[0] + " to " + A.ink[2] + ", y " + A.ink[1] +
       " to " + A.ink[3] + " (" + A.ink[4] + ")");
     if (A.gap < 1e9) A.say("the prompt's control at least " + Math.round(A.gap) + " px from the picture");
@@ -4666,7 +4885,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
           cell(LC.picture(st.picture, st.init.values, { mode: o.mode, pending: true }));
           cell(LC.picture(st.picture, st.runs.solution.values, o));
         } else {
-          var pv = st.expect || st.clear ? null : ses.steps[i - 1];
+          var pv = before(ses, i);
           cell(pv ? LC.picture(pv.picture, pv.rec.values, o) : LC.picture(null, {}, o));
           cell(LC.picture(st.picture, st.rec.values, o));
         }

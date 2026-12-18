@@ -65,6 +65,7 @@ LA_PAGES="01_products/01_products_1_inner.html
 01_products/01_products_6_network.html
 01_products/01_products_7_curve.html
 02_live_coding/02_live_coding_products.html
+02_live_coding/02_live_coding_market.html
 03_exercises/03_exercises_1_inner.html
 03_exercises/03_exercises_2_matvec.html
 03_exercises/03_exercises_3_matmat.html

@@ -93,6 +93,8 @@ const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
 /** The market of Ur, page 1: Nanni's method (gradient descent on one purchase). */
 const MARKET_1 = linearAlgebra('05_market/05_market_1_method.html');
+/** The market's live coding page; `#session-1` to `#session-3` open a session. */
+const LIVE_CODING_MARKET = linearAlgebra('02_live_coding/02_live_coding_market.html');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -147,10 +149,11 @@ export const weekends: Weekend[] = [
         title: 'SGD and universal approximation',
         type: 'lecture',
         who: 'Carlos',
-        // The market (gradient descent, SGD), then part 7 of the module, any curve, and its session.
+        // The market (gradient descent, SGD) and its session, then part 7 of the module, any curve, and its session.
         links: [
           { label: 'Babylonian square root', url: BABYLONIAN },
           { label: 'The market', url: MARKET_1 },
+          { label: 'Market live coding 1', url: `${LIVE_CODING_MARKET}#session-1` },
           { label: 'Any curve', url: PART_7 },
           { label: 'Live coding 7', url: `${LIVE_CODING}#session-7` },
         ],
@@ -198,6 +201,7 @@ export const weekends: Weekend[] = [
       { group: 'Live coding', label: 'Session 5: the layer', url: `${LIVE_CODING}#session-5` },
       { group: 'Live coding', label: 'Session 6: the neural network', url: `${LIVE_CODING}#session-6` },
       { group: 'Live coding', label: 'Session 7: any curve', url: `${LIVE_CODING}#session-7` },
+      { group: 'Live coding', label: "The market, session 1: Nanni's method", url: `${LIVE_CODING_MARKET}#session-1` },
       { group: 'Coding exercises', label: 'Exercise 1: the inner product', url: EXERCISE_1 },
       { group: 'Coding exercises', label: 'Exercise 2: the matrix-vector product', url: EXERCISE_2 },
       { group: 'Coding exercises', label: 'Exercise 3: the matrix-matrix product', url: EXERCISE_3 },

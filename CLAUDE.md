@@ -47,15 +47,15 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `9b2fc3d` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html` | `w1-cx-private`, `02_live_coding/` | `9b2fc3d` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `9b2fc3d` |
-| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `9b2fc3d` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `879b8b3` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `879b8b3` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `879b8b3` |
+| `linear-algebra/05_market/`: `05_market_1_method.html` | `w1-cx-private`, `05_market/` | `879b8b3` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
   `../02_live_coding/`, `../03_exercises/` and `../05_market/`. The live coding page opens a session at `#session-1`
-  to `#session-7`.
+  to `#session-7`, the market's live coding page at `#session-1` to `#session-3`.
 - The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
   page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -69,7 +69,7 @@ The block of each material is still Carlos's decision. Until he decides:
 |---|---|
 | Friday 08:00, Intro and Vapnik's statistical learning theory | Inner product, Live coding 1, Matrix-vector product, Live coding 2, Matrix-matrix product, Live coding 3, Activation, Live coding 4, Layer, Live coding 5, Neural network, Live coding 6: parts 1 to 6, each before its session, the order of the room |
 | Friday 09:00, CX Intro and recap | Exercise 1 to Exercise 6 |
-| Friday 10:00, SGD and universal approximation | Babylonian square root, The market, Any curve, Live coding 7: the market's page 1 (gradient descent), then part 7 of the module, any curve, before its session |
+| Friday 10:00, SGD and universal approximation | Babylonian square root, The market, Market live coding 1, Any curve, Live coding 7: the market's page 1 (gradient descent) before its session 1, then part 7 of the module, any curve, before its session |
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
 
 Each of them is also in the weekend's Materials list: Visualizations, Live coding, Coding exercises.
@@ -120,3 +120,6 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - 2026-12-18: the module and the market recopied, w1-cx-private `9b2fc3d`: motions play on iPhones and iPads again,
   each drawing layer of a page cut to its ink (the market's heaviest click in WebKit at 3x: 152 MB of bitmaps, was
   2081 MB); a scene's first click fades in its new ink.
+- 2026-12-18: the market's live coding page, session 1 (Nanni's method in 9 steps), copied, w1-cx-private `879b8b3`;
+  chip "Market live coding 1" after "The market" in the 10:00 row. Its last button opens the market's page 2,
+  which comes next.

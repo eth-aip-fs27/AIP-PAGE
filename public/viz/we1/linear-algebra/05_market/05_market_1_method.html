@@ -2677,12 +2677,26 @@ window.AIP_MARKET = {
     "pick0": "2",
     "prices F": "1, 9",
     "purchases per step": "1, 20, 200",
+    "r1 a": "16",
+    "r1 b": "25",
+    "r1 gap": "3.2",
+    "r1 gap_eps": "4",
+    "r1 l": "10.24",
+    "r1 nabla": "-18",
+    "r1 theta": "2, 2, 4.4, 2, 2",
+    "r1 theta_eps": "4",
+    "r1 yhat": "20.8",
+    "r1 yhat_eps": "20",
     "race window": "1, 40",
     "rounds A": "30",
     "rounds C": "20",
     "run30": "64, 25, 10.24, 8.44, 3.78, 1.87, 1.04, 0.66, 0.47, 0.37, 0.33, 0.3, 0.28, 0.27, 0.26, 0.23, 0.24, 0.22, 0.23, 0.24, 0.24, 0.25, 0.22, 0.23, 0.21, 0.19, 0.18, 0.16, 0.15, 0.14, 0.13, 0.12",
     "run30 l": "0.12",
+    "run30 nablas": "-18, -5.9, -9.62, -5.77, -3.46, -2.08, -1.25, -0.75, -0.72, -0.65, -0.17, -0.1, -0.06, -0.52, 0.07, -0.48, 0.14, 0.08, 0.05, 0.03, -0.49, 0.12, -0.47, -0.42, -0.38, -0.34, -0.31, -0.27, -0.25, -0.22",
+    "run30 picks": "2, 4, 1, 2, 1, 3, 3, 2, 0, 0, 1, 1, 3, 0, 1, 0, 3, 1, 1, 2, 4, 1, 4, 4, 4, 4, 0, 4, 4, 0",
     "run30 theta": "2.15, 2.65, 4.72, 2.16, 2.43",
+    "run30 thetas": "2, 2, 4.4, 2, 2; 2, 2, 4.4, 2, 2.29; 2, 2.48, 4.4, 2, 2.29; 2, 2.48, 4.69, 2, 2.29; 2, 2.65, 4.69, 2, 2.29; 2, 2.65, 4.69, 2.1, 2.29; 2, 2.65, 4.69, 2.17, 2.29; 2, 2.65, 4.73, 2.17, 2.29; 2.04, 2.65, 4.73, 2.17, 2.29; 2.07, 2.65, 4.73, 2.17, 2.29; 2.07, 2.66, 4.73, 2.17, 2.29; 2.07, 2.67, 4.73, 2.17, 2.29; 2.07, 2.67, 4.73, 2.17, 2.29; 2.09, 2.67, 4.73, 2.17, 2.29; 2.09, 2.66, 4.73, 2.17, 2.29; 2.12, 2.66, 4.73, 2.17, 2.29; 2.12, 2.66, 4.73, 2.16, 2.29; 2.12, 2.66, 4.73, 2.16, 2.29; 2.12, 2.66, 4.73, 2.16, 2.29; 2.12, 2.66, 4.72, 2.16, 2.29; 2.12, 2.66, 4.72, 2.16, 2.32; 2.12, 2.65, 4.72, 2.16, 2.32; 2.12, 2.65, 4.72, 2.16, 2.34; 2.12, 2.65, 4.72, 2.16, 2.36; 2.12, 2.65, 4.72, 2.16, 2.38; 2.12, 2.65, 4.72, 2.16, 2.4; 2.13, 2.65, 4.72, 2.16, 2.4; 2.13, 2.65, 4.72, 2.16, 2.41; 2.13, 2.65, 4.72, 2.16, 2.43; 2.15, 2.65, 4.72, 2.16, 2.43",
+    "run30 yhats": "20.8, 21.09, 22.06, 22.63, 22.98, 23.19, 23.31, 23.39, 23.42, 23.46, 23.47, 23.48, 23.49, 23.52, 23.51, 23.53, 23.52, 23.51, 23.51, 23.5, 23.53, 23.52, 23.54, 23.56, 23.58, 23.6, 23.61, 23.63, 23.64, 23.65",
     "sealed": "2, 3, 5, 1, 4",
     "sealed2": "2, 5",
     "sealed2 l": "0",
@@ -3675,7 +3689,8 @@ window.AIP_MARKET = {
 <script id="aip-market-page">
 /* market.js: the visualization of the market, weekend 1's gradient descent module (AIP FS27). Page 1, "The market":
    scenes A.1 to A.16 (G6, 18 December 2026), after the designs of setup/w1-gradient-descent/design/A (G4: A.1 to
-   A.10, A.15, A.16) and design/eps (G5: A.11 to A.14). Pages 2 to 4 (D, G) come with G9 and G12: PAGES, FIRST, NEXT.
+   A.10, A.15) and design/eps (G5: A.11 to A.14); A.16 (G6b, 18 December 2026) plays round 1 of the 30 through, a click
+   per step, and rounds 2 to 30 as a movie. Pages 2 to 4 (D, G) come with G9 and G12: PAGES, FIRST, NEXT.
    Every scene by the minimal rule (briefs/MINIMAL.md): a title, one or two sentences and one picture; one click adds
    one thing, each with its motion (the kit's DL.MOTIONS by their names).
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/market.js, window.AIP_MARKET);
@@ -3723,9 +3738,20 @@ window.AIP_MARKET = {
   var YH_EPS = D.inner(TH_EPS, X), A0 = (Y - YH_EPS) * (Y - YH_EPS), NABLA = (A0 - B0) / EPS;
   var TH1 = GUESS.map(function (t, j) { return j === PICK ? r2(t - ALPHA * NABLA) : t; });
   var YH1 = D.inner(TH1, X), L1 = (Y - YH1) * (Y - YH1);
-  /* A.16: the loss per update, 0 the guess, 1 the update of A.15, 2 to 31 the 30 rounds of the movie */
+  /* A.16: the loss per update, 0 the guess, 1 the update of A.15, 2 to 31 the 30 rounds */
   var CURVE = [RUN.l0].concat(RUN.rounds.map(function (r) { return r2(r.l); }));
   var LAST = RUN.rounds[RUN.rounds.length - 1];
+  /* A.16, round 1 (clicks 2 to 8): from the prices of A.15, b their loss, the hop on the entry the run picked, a,
+     nabla, the step and the prices, y hat and the loss after it */
+  var R1 = RUN.rounds[1], PICK1 = R1.pick, B1 = L1;
+  var TH_EPS1 = TH1.map(function (t, j) { return j === PICK1 ? t + EPS : t; });
+  var YH_EPS1 = D.inner(TH_EPS1, X), A1 = (Y - YH_EPS1) * (Y - YH_EPS1), NABLA1 = (A1 - B1) / EPS;
+  var TH2 = TH1.map(function (t, j) { return j === PICK1 ? r2(t - ALPHA * NABLA1) : t; });
+  var YH2 = D.inner(TH2, X), L2 = r2((Y - YH2) * (Y - YH2));
+  /* rounds 1 to 30 as A.16 shows them: the picks, nabla, the prices and y hat after each round, 2 decimals */
+  var ROUNDS = RUN.rounds.slice(1);
+  var PICKS = ROUNDS.map(function (r) { return r.pick; }), NABLAS = ROUNDS.map(function (r) { return r2(r.nabla); });
+  var THETAS = ROUNDS.map(function (r) { return r.theta.map(r2); }), YHATS = ROUNDS.map(function (r) { return r2(D.inner(r.theta, X)); });
 
   /* ==== layout (design/A/DESIGN.md, "Elements of the picture"): full places */
   var G = new D.Geo({ w: 144, h: 92, halo: 7, gap: 10, pad: 12, fs: 52, rw: 144 });
@@ -3757,8 +3783,15 @@ window.AIP_MARKET = {
   var HW = DA.windows.hop;
   var HP = new D.Graph({ x: 1400, y: 530, x0: HW[0][0], x1: HW[0][1], kx: 376 / (HW[0][1] - HW[0][0]), y0: HW[1][0], y1: HW[1][1],
     ky: 202 / (HW[1][1] - HW[1][0]), pad: 24, padTop: 38, markPad: 10, marksX: [], marksY: [17.5, 35, 52.5], size: T.Value });
-  var LP = new D.Graph({ x: 736, y: 412, x0: 0, x1: CURVE.length - 1, kx: 552 / (CURVE.length - 1), padX: 44, y0: 0, y1: 70,
-    ky: 352 / 70, pad: 34, markPad: 10, marksX: [], marksY: [17.5, 35, 52.5], size: T.Value });
+  /* the loss per update (A.16) in the hop plot's box, on its axis of the loss and its marks: the updates 0 to 31 across;
+     dots of radius 5 on a line of 4 px (12.1 px from update to update) */
+  var LP = new D.Graph({ x: HP.box.x, y: HP.box.y, x0: 0, x1: CURVE.length - 1, kx: 376 / (CURVE.length - 1), y0: HW[1][0],
+    y1: HW[1][1], ky: 202 / (HW[1][1] - HW[1][0]), pad: 24, padTop: 38, markPad: 10, marksX: [], marksY: [17.5, 35, 52.5],
+    size: T.Value });
+  var DOT = { r: 5, w: 4 };
+  /* A.16: ink the scene before showed in other pieces (the gap whole, b = 64 whole) shows at once as the scene opens, by
+     an entry of 1 ms; the engine shows at once only ink of the same markup (S.kept) and fades in the rest */
+  var NOW = { name: "crossFade", dur: 1 };
 
   /* ==== the picture's parts. P collects the elements of the picture, which glide to the reduced state together */
   function Pic(S) { this.S = S; this.list = []; }
@@ -3852,14 +3885,15 @@ window.AIP_MARKET = {
   /* the gap from a to y under the line and its square */
   function gapMk(a, o) { return D.gapLine(TB, a, Y, o); }
   function squareMk(a) { return D.lossSquare(TB, a, Y); }
-  /* the lights from prices th0 to th1 on click at: a good whose lights stay stands still, the others cross-fade */
-  function lightsChange(S, P, th0, th1, at, old) {
+  /* the lights from prices th0 to th1 on click at (after delay ms): a good whose lights stay stands still, the others
+     cross-fade; old: the lights' elements on the click before (none: drawn here) */
+  function lightsChange(S, P, th0, th1, at, old, delay) {
     var out = [];
     GOODS.forEach(function (g, j) {
       var a = lightsMk(th0, j), b = lightsMk(th1, j);
       if (a === b) { out.push(old ? old[j] : P.svg(a)); return; }
       var o = old ? old[j] : P.svg(a), n = P.svg(b, { in: at });
-      S.swap(o, n, at, "crossFade");
+      S.swap(o, n, at, { name: "crossFade", delay: delay || 0 });
       out.push(n);
     });
     return out;
@@ -3872,6 +3906,63 @@ window.AIP_MARKET = {
     var come = P.svg(D.gapLine(TB, a1, Math.max(a0, a1), { ticks: [true, false] }), { in: at, motion: "crossFade" });
     S.leave(gone, at, "crossFade");
     return [keep, gone, come];
+  }
+
+  /* the gap from vals[0] to y, then from vals[k] on click at[k - 1] (after dl[k - 1] ms), the values rising (A.16):
+     the part every gap shares (from the last value to y, with y's tick) stands still; a segment and a tick cross-fade
+     away on the click that passes their value, the next tick comes; what stands leaves on click end (an exit of 1 ms).
+     The scene before showed the gap whole: its pieces show at once (NOW) as the scene opens, its tick is the same ink */
+  function gapChain(S, P, vals, at, dl, end) {
+    var n = vals.length, keep = P.svg(gapMk(vals[n - 1], { ticks: [false, true] }), { motion: NOW });
+    var tick = P.svg(D.gapLine(TB, vals[0], vals[0], { ticks: [true, false] }));
+    for (var k = 0; k < n - 1; k += 1) {
+      var o = { name: "crossFade", delay: dl[k] };
+      var nt = P.svg(D.gapLine(TB, vals[k + 1], vals[k + 1], { ticks: [true, false] }));
+      S.leave(P.svg(D.gapLine(TB, vals[k], vals[k + 1], { ticks: [false, false] }), { motion: NOW }), at[k], o);
+      S.swap(tick, nt, at[k], o);
+      tick = nt;
+    }
+    [keep, tick].forEach(function (it) { S.leave(it, end, { name: "crossFade", dur: 1 }); });
+  }
+  /* A.16's movie: a price just changed, a lit entry (a White face in its good's halo); y hat's panel White to its halo's
+     edge, so that figures of 5 characters (21.09 to 23.65) stand clear of its edges; markup of the full picture in the
+     reduced picture's place */
+  function litMk(j, cx, cy) {
+    var w = G.w, h = G.h, hl = G.halo;
+    return D.rect(cx - w / 2 - hl, cy - h / 2 - hl, w + 2 * hl, h + 2 * hl, V(GOODS[j].colour + "Halo")) +
+      D.rect(cx - w / 2, cy - h / 2, w, h, V("White"));
+  }
+  function yhWideMk() {
+    var w = G.rw + 2 * G.halo, h = G.h + 2 * G.halo;
+    return D.rect(YH.cx - w / 2, YH.cy - h / 2, w, h, V("White"));
+  }
+  function redG(mk) { return '<g transform="translate(' + RBY[0] + "," + RBY[1] + ") scale(" + RS + ')">' + mk + "</g>"; }
+  /* "l = v" and "nabla = v" in SVG as KaTeX sets them (the movie's states, one SVG layer): l in KaTeX_Math italic
+     (0.2981 em and its italic correction, 0.0197 em), nabla in KaTeX_Main (0.8333 em), the space of a relation (0.2778
+     em) on each side of "=" (0.7778 em), the figure in KaTeX_Main (a digit 0.5 em, the point 0.2778 em, the minus
+     0.7778 em); measured in Chrome against KaTeX: the same pixels. Its left edge at x, or its right edge (end) */
+  var KW = { l: 0.2981 + 0.0197, nabla: 0.8333 }, REL = 0.27778, EQ = 0.77778;
+  function texLike(sym, v, x, base, size, end) {
+    var s = String(v), fw = 0, w0 = KW[sym];
+    s.split("").forEach(function (c) { fw += c === "." ? REL : (c === "-" ? EQ : 0.5); });
+    var x0 = end ? x - (w0 + 2 * REL + EQ + fw) * size : x;
+    function t(dx, str, fam, it) {
+      return '<text x="' + D.f2(x0 + dx * size) + '" y="' + D.f2(base) + '" style="fill:' + V("Ink") + ";font-family:" + fam +
+        ";font-size:" + D.f2(size) + "px;" + (it ? "font-style:italic;" : "") + '">' + str + "</text>";
+    }
+    return t(0, sym === "l" ? "l" : "&#8711;", sym === "l" ? "KaTeX_Math" : "KaTeX_Main", sym === "l") +
+      t(w0 + REL, "=", "KaTeX_Main") + t(w0 + 2 * REL + EQ, s.replace("-", "&#8722;"), "KaTeX_Main");
+  }
+  /* a state of the movie: the prices th (their figures fig), the entry pick lit and ringed (null: none), y hat yh (its
+     figure yf), the line's lights, the gap and its square, l = l, nabla = nb in the strip (null: none), the loss per
+     update to point to */
+  function stateMk(th, fig, pick, yh, yf, l, nb, to) {
+    var mk = "";
+    th.forEach(function (t, j) { mk += (j === pick ? litMk(j, CX[j], CY_TH) : faceMk(j, CX[j], CY_TH)) + figMk(CX[j], CY_TH, fig[j]); });
+    if (pick != null) mk += ringMk(pick);
+    mk += yhWideMk() + figMk(YH.cx, YH.cy, yf) + D.tube(TB.x, TB.y, D.runs(X, th), { len: 600, full: DA.windows.shekels[1], still: true }).svg;
+    mk += gapMk(yh) + squareMk(yh) + texLike("l", l, LAB_R, LAB_A + 0.34 * LAB, LAB, true);
+    return redG(mk) + (nb == null ? "" : texLike("nabla", nb, FX, FBASE, T.Formula)) + LP.run(CURVE, { from: 2, to: to, r: DOT.r, w: DOT.w });
   }
 
   /* ==== words */
@@ -3909,6 +4000,25 @@ window.AIP_MARKET = {
       else CARD.add(S, i, {});
     }
     return CARD.add(S, k, { lit: 1 });
+  }
+  /* the card of A.16: the lit line walks. steps [click, line, delay]: on that click, after delay ms, that line turns lit
+     and the line lit before it turns to Ink (cross-fades of Switch); as the scene opens line 6 is lit (A.15) and line 7
+     is new. A line lit within one click only (line 3 on click 3) shows during that click's motions: the swaps are
+     declared last to first, so that its fade-in, declared after its fade-out, runs over the fade-out's hold */
+  function walk(S, steps) {
+    var cur = {}, lit = 6, sw = [];
+    function el(k, on, b) { return S.add(CARD.line(k, on), CARD.x, CARD.y, { in: b }); }
+    CARD.addFrame(S);
+    for (var k = 1; k <= 6; k += 1) cur[k] = el(k, k === lit, 1);
+    steps.forEach(function (st) {
+      [[lit, false], [st[1], true]].forEach(function (q) {
+        var nu = el(q[0], q[1], st[0]);
+        if (cur[q[0]]) sw.push([cur[q[0]], nu, st[0], st[2] || 0]);
+        cur[q[0]] = nu;
+      });
+      lit = st[1];
+    });
+    sw.reverse().forEach(function (w) { S.swap(w[0], w[1], w[2], { name: "crossFade", dur: T.Switch, delay: w[3] }); });
   }
   /* the formulas of the scenes; a formula belongs to its scene and fades (Fade) as the next scene opens */
   var FORM = {
@@ -4224,41 +4334,91 @@ window.AIP_MARKET = {
     { title: "Again and again", build: function (S) {
       facts(S, "l1");
       var rounds = F(S, "rounds A", RUN.rounds.length - 1), curve = F(S, "run30", CURVE), lastL = F(S, "run30 l", r2(LAST.l));
-      var found = F(S, "run30 theta", LAST.shown.theta), P = new Pic(S), out = [], W = V("White"), sz = T.Value;
+      var found = F(S, "run30 theta", LAST.theta.map(r2)), P = new Pic(S), turn = D.lossTurn(TB, YH1, Y), piv = red(turn.pivot);
+      F(S, "r1 b", B1); F(S, "r1 theta_eps", TH_EPS1[PICK1]); F(S, "r1 yhat_eps", YH_EPS1); F(S, "r1 gap_eps", Y - YH_EPS1);
+      F(S, "r1 a", A1); F(S, "r1 nabla", NABLA1); F(S, "r1 theta", TH2); F(S, "r1 yhat", r2(YH2)); F(S, "r1 gap", r2(Y - YH2));
+      F(S, "r1 l", L2);
+      F(S, "run30 picks", PICKS); F(S, "run30 nablas", NABLAS); F(S, "run30 thetas", THETAS); F(S, "run30 yhats", YHATS);
+      /* click 3: the hop, then (D3 ms on) the loss a; click 5: the step after its formula (DS ms on) */
+      var D3 = T.Nudge + T.CrossFade, DS = T.CrossFade, OUT = { name: "crossFade", dur: 1 }, FADE = { name: "crossFade", dur: T.Fade };
       say(S, this, [
-        { text: rounds + " rounds: the loss falls to " + lastL + ".", in: 4 },
-        { text: "Prices that fit " + ST.buyer + "'s purchase: are they " + ST.merchant + "'s?", in: 6 }
+        { text: rounds + " rounds: the loss falls to " + lastL + ".", in: 10 },
+        { text: "Prices that fit " + ST.buyer + "'s purchase: are they " + ST.merchant + "'s?", in: 12 }
       ]);
-      card(S, 7, { switch: true });
-      /* the update's formula and its tag (A.15) fade as the scene opens */
+      /* the card: line 7 as the scene opens, lines 2 to 6 through round 1, line 7 again for the movie */
+      walk(S, [[1, 7], [2, 2], [3, 3], [3, 4, D3], [4, 5], [5, 6], [9, 7]]);
+      /* A.15's update, its tag, its hop plot and its ring fade as the scene opens */
       before(S, UPD.join(" "));
-      S.leave(stepTag(S), 1, { name: "crossFade", dur: T.Fade });
-      heads(P); xRow(P); xSym(P); envelope(P); thetaBox(P);
-      thetaSym(P, true);
-      P.svg(TH1.map(function (v, j) { return faceMk(j, CX[j], CY_TH); }).join(""));
-      /* the movie takes over the prices and the ring at once (an exit of 1 ms) */
-      TH1.map(function (v, j) { return P.svg(figMk(CX[j], CY_TH, v)); }).concat([P.svg(ringMk(PICK))]).forEach(function (it) {
-        S.leave(it, 3, { name: "crossFade", dur: 1 });
-      });
-      var row = lossRow(P, TH1, YH1);
-      Object.keys(row).forEach(function (k) { out = out.concat(row[k]); });
-      out.push(P.svg(gapMk(YH1)), P.svg(squareMk(YH1)), label(P, "b = " + B0, LAB_B), label(P, "l = " + L1, LAB_A));
+      S.leave(stepTag(S), 1, FADE);
+      hopPlot(S).forEach(function (it) { S.leave(it, 1, FADE); });
+      heads(P); xRow(P); xSym(P); envelope(P); thetaBox(P); thetaSym(P, true);
+      S.leave(P.svg(ringMk(PICK)), 1, FADE);
+      /* the prices of A.15; the movie covers them from click 9. The picked entry's face and figure apart */
+      TH1.forEach(function (v, j) { if (j !== PICK1) P.svg(faceMk(j, CX[j], CY_TH) + figMk(CX[j], CY_TH, v)); });
+      var face = P.svg(faceMk(PICK1, CX[PICK1], CY_TH)), fig0 = P.svg(figMk(CX[PICK1], CY_TH, TH1[PICK1]));
+      /* click 2: the pick */
+      S.leave(P.svg(ringMk(PICK1), { in: 2, motion: { name: "roulette", boxes: ringBoxes(), stop: PICK1 } }), 9, OUT);
+      /* click 3: the hop, eps = 0.5 in parts (its figure flies on click 4) */
+      var ET = ["\\varepsilon =", String(EPS)], tx = red([CX[PICK1], CY_TH])[0];
+      var tag0 = D.texAt(S, parts(ET, [0]), tx, TAG.base, TAG.size, { anchor: "middle", in: 3 });
+      var tag1 = D.texAt(S, parts(ET, [1]), tx, TAG.base, TAG.size, { anchor: "middle" });
+      S.motion(tag0, 3, "nudge", { role: "tag" });
+      var fig1 = P.svg(figMk(CX[PICK1], CY_TH, TH_EPS1[PICK1]));
+      S.swap(fig0, fig1, 3, { name: "nudge", tag: tag1 });
+      yhBox(P); yhSym(P); P.svg(resMk(YH.cx, YH.cy));
+      var yf0 = P.svg(figMk(YH.cx, YH.cy, YH1)), yf1 = P.svg(figMk(YH.cx, YH.cy, YH_EPS1));
+      S.swap(yf0, yf1, 3, { name: "crossFade", delay: T.Nudge });
+      S.swap(yf1, P.svg(figMk(YH.cx, YH.cy, r2(YH2))), 6, "crossFade");
+      tubeEl(P);
+      lightsChange(S, P, TH_EPS1, TH2, 6, lightsChange(S, P, TH1, TH_EPS1, 3, null, T.Nudge));
+      yMark(P); pouch(P); ySym(P);
+      gapChain(S, P, [YH1, YH_EPS1, YH2], [3, 6], [T.Nudge, 0], 9);
+      var sq0 = P.svg(squareMk(YH1)), sq1 = P.svg(squareMk(YH_EPS1)), sq2 = P.svg(squareMk(YH2));
+      S.swap(sq0, sq1, 3, { name: "resize", pivot: piv, k: (Y - YH1) / (Y - YH_EPS1), delay: D3 });
+      S.swap(sq1, sq2, 7, { name: "resize", pivot: piv, k: (Y - YH_EPS1) / (Y - YH2) });
+      S.leave(sq2, 9, OUT);
+      /* the labels with their figures apart: b = 25 from the scene's first click, a = 16 after the square */
+      var LB = ["b =", String(B0)], LB1 = ["b =", String(B1)], LA = ["a =", String(A1)], LL = ["l =", String(L2)];
+      var bEq = label(P, parts(LB, [0]), LAB_B, { motion: NOW }), bFig = label(P, parts(LB1, [1]), LAB_B);
+      S.swap(label(P, parts(LB, [1]), LAB_B), bFig, 1, "crossFade");
+      S.leave(label(P, "l = " + L1, LAB_A), 1, "crossFade");
+      var aEq = label(P, parts(LA, [0]), LAB_A, { in: 3, delay: D3 + T.Resize }), aFig = label(P, parts(LA, [1]), LAB_A, { in: 3, delay: D3 + T.Resize });
+      var lEq = label(P, parts(LL, [0]), LAB_A), lFig = label(P, parts(LL, [1]), LAB_A);
+      S.swap(aEq, lEq, 7, { name: "crossFade", delay: T.Resize });
+      S.swap(aFig, lFig, 7, { name: "crossFade", delay: T.Resize });
+      [bEq, bFig, lEq, lFig].forEach(function (it) { S.leave(it, 9, OUT); });
+      /* click 4: nabla, its figures from a = 16, b = 25 and the tag's 0.5 */
+      var NB = ["\\nabla = (", String(A1), "-", String(B1), ") \\,/\\,", String(EPS), "=", String(NABLA1)];
+      [formula(S, parts(NB, [0, 2, 4]), { in: 4 }),
+        formula(S, parts(NB, [1]), { in: 4, motion: { name: "fly", from: aFig, k: RS, ink: true } }),
+        formula(S, parts(NB, [3]), { in: 4, delay: T.Stagger, motion: { name: "fly", from: bFig, k: RS, ink: true } }),
+        formula(S, parts(NB, [5]), { in: 4, delay: 2 * T.Stagger, motion: { name: "fly", from: tag1, k: TAG.size / T.Formula, ink: true } }),
+        formula(S, parts(NB, [6, 7]), { in: 4, delay: T.Fly + 2 * T.Stagger })
+      ].forEach(function (it) { S.leave(it, 5, "crossFade"); });
+      /* click 5: the step; its formula cross-fades in, 4.4 flies into the entry, which flips to lit as it lands (the 4
+         fades as the face turns away) */
+      var UP = ["\\hat\\theta_{" + (PICK1 + 1) + "} \\leftarrow " + TH1[PICK1] + " - " + ALPHA + " \\cdot (" + NABLA1 + ") =", String(TH2[PICK1])];
+      var up0 = formula(S, parts(UP, [0]), { in: 5, motion: "crossFade" }), up1 = formula(S, parts(UP, [1]), { in: 5, motion: "crossFade" });
+      [up0, up1].forEach(function (it) { S.leave(it, 9, OUT); });
+      [tag0, tag1].forEach(function (it) { S.leave(it, 5, FADE); });
+      var flip = { name: "flip", delay: DS + T.Fly - T.Flip };
+      S.swap(face, P.svg(litMk(PICK1, CX[PICK1], CY_TH)), 5, flip);
+      S.leave(fig1, 5, { name: "crossFade", dur: T.Flip / 2, delay: flip.delay });
+      P.svg(figMk(CX[PICK1], CY_TH, TH2[PICK1]), { in: 5, delay: DS, motion: { name: "fly", from: up1, k: 1.36 } });
       P.reduce();
-      out = out.concat(hopPlot(S));
-      out.forEach(function (it) { S.leave(it, 2, "crossFade"); });
-      /* the loss per update: the plot with the guess and the update of A.15, then the movie of the 30 rounds */
-      S.svg(LP.plot() + LP.run(curve, { to: 1 }) + D.text(LP.X(0) + 22, LP.Y(curve[0]) + 14, String(curve[0]), sz, W,
-        { weight: 700, anchor: "start" }), { in: 2, motion: "crossFade" });
-      var frames = RUN.rounds.slice(1).map(function (r, k) {
-        return '<g transform="translate(' + RBY[0] + "," + RBY[1] + ") scale(" + RS + ')">' +
-          r.shown.theta.map(function (v, j) { return figMk(CX[j], CY_TH, v); }).join("") + ringMk(r.pick) + "</g>" + LP.run(curve, { to: k + 2 });
+      /* click 8: the loss per update in the hop plot's box, 64 and 25; 10.24 flies in from l = 10.24 */
+      S.svg(LP.plot() + LP.run(curve, { to: 1, r: DOT.r, w: DOT.w }) + D.text(LP.X(0) + 22, LP.Y(curve[0]) + 14, String(curve[0]),
+        T.Value, V("White"), { weight: 700, anchor: "start" }), { in: 8, motion: "crossFade" });
+      S.svg(LP.dot(2, curve[2], { r: DOT.r }), { in: 8, delay: T.CrossFade, motion: { name: "fly", from: lFig, ink: true } });
+      S.svg(LP.run(curve, { from: 1, to: 2, r: DOT.r, w: DOT.w }), { in: 8, delay: T.CrossFade + T.Fly, motion: "drawOn" });
+      /* click 9: rounds 2 to 30, a state each, then the prices found; the round-1 marks it does not cover leave at once */
+      var frames = RUN.rounds.slice(2).map(function (r, k) {
+        return stateMk(r.theta, THETAS[k + 1], r.pick, D.inner(r.theta, X), YHATS[k + 1], curve[k + 3], NABLAS[k + 1], k + 3);
       });
-      frames.push('<g transform="translate(' + RBY[0] + "," + RBY[1] + ") scale(" + RS + ')">' +
-        found.map(function (v, j) { return figMk(CX[j], CY_TH, v); }).join("") + "</g>" + LP.run(curve) +
-        D.text(LP.X(curve.length - 1) + 6, LP.Y(lastL) - 26, String(lastL), sz, W, { weight: 700, anchor: "end" }));
-      S.movie(3, frames);
-      formula(S, "\\hat\\theta = (" + found.map(function (v, j) { return D.tc(j, v); }).join(",\\ ") + ")", { in: 5 });
-      session(S, 1, 7);
+      frames.push(stateMk(LAST.theta, found, null, D.inner(LAST.theta, X), YHATS[YHATS.length - 1], lastL, null, curve.length - 1));
+      S.movie(9, frames);
+      formula(S, "\\hat\\theta = (" + found.map(function (v, j) { return D.tc(j, v); }).join(",\\ ") + ")", { in: 11 });
+      session(S, 1, 13);
     } }
   ];
 

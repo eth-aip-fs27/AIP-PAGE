@@ -334,6 +334,14 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .sh-checkhead[hidden], .sh-checks[hidden], .sh-hint[hidden], .sh-slide[hidden], .sh-card[hidden], .btn[hidden] { display: none; }
 .sh-checks li .t code { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
 
+/* ==== Python at work (G11): while a cell runs, the foot's lamp blinks, lit half a second, unlit half a second (the
+   note above the editor counts the seconds, lc-app.js) */
+@keyframes lc-blink { 0% { fill: var(--dlWhite); } 50% { fill: var(--dlUnlit); } 100% { fill: var(--dlUnlit); } }
+@keyframes lc-blink-halo { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+.sh-py.busy .lamp .face { animation: lc-blink 1s steps(1, end) infinite; }
+.sh-py.busy .lamp .halo { animation: lc-blink-halo 1s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) { .sh-py.busy .lamp .face, .sh-py.busy .lamp .halo { animation: none; } }
+
 /* ==== the foot: the squares go to their step; the tools */
 .sh-steps .sq { cursor: pointer; }
 .sh-tools .btn { white-space: nowrap; }
@@ -1861,6 +1869,47 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
     return out;
   };
 
+  /* ==== the wall (G11, 19 December 2026; the market's section F, then G): a ledger too big for figures, its purchases
+     as rows and its goods as columns of cells in a Box, a cell's shade its count: 0 blank (the Box shows through), 1
+     Ghost, 2 UnlitFig, 3 and more White (o.fills, one per count from 1); no figures (4000 figures would break the type
+     floors).
+     new DL.Wall(o): o.rows by o.cols cells (200 by 20), the Box's top left at (o.x, o.y); a cell o.cw x o.ch px (20 x 2),
+     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8).
+     w.box: x, y, w, h; w.nrows, w.ncols; w.cx(j), w.cy(k): the middle of column j, of row k; w.rowBox(k): [x, y, w, h] of
+     row k's cells.
+     The markup: w.frame() the Box; w.row(k, counts) the cells of row k, a rect per count above 0; w.rows(X) the rows
+     of the ledger X, a list (for a cascade: a part or an element per row, or per group of rows); w.labels(down,
+     across) [the words down the rows, Inter Bold, Label, Grey, right-aligned 16 px left of the Box on its middle;
+     the words across the columns, centred over the Box, their baseline 16 px above it]: "200 purchases", "20 goods". */
+  function Wall(o) {
+    o = o || {};
+    this.nrows = o.rows || 200; this.ncols = o.cols || 20;
+    this.cw = o.cw || 20; this.ch = o.ch || 2; this.gx = o.gx == null ? 5 : o.gx; this.gy = o.gy == null ? 1 : o.gy;
+    this.pad = o.pad == null ? 8 : o.pad;
+    this.fills = o.fills || ["Ghost", "UnlitFig", "White"];
+    this.box = { x: o.x || 0, y: o.y || 0, w: 2 * this.pad + this.ncols * this.cw + (this.ncols - 1) * this.gx,
+      h: 2 * this.pad + this.nrows * this.ch + (this.nrows - 1) * this.gy };
+  }
+  Wall.prototype.left = function (j) { return this.box.x + this.pad + j * (this.cw + this.gx); };
+  Wall.prototype.top = function (k) { return this.box.y + this.pad + k * (this.ch + this.gy); };
+  Wall.prototype.cx = function (j) { return this.left(j) + this.cw / 2; };
+  Wall.prototype.cy = function (k) { return this.top(k) + this.ch / 2; };
+  Wall.prototype.rowBox = function (k) { return [this.left(0), this.top(k), this.box.w - 2 * this.pad, this.ch]; };
+  Wall.prototype.frame = function () { var b = this.box; return rect(b.x, b.y, b.w, b.h, V("Box")); };
+  Wall.prototype.row = function (k, counts) {
+    var w = this, y = this.top(k), out = "";
+    counts.forEach(function (c, j) {
+      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.fills[Math.min(c, w.fills.length) - 1]));
+    });
+    return out;
+  };
+  Wall.prototype.rows = function (X) { var w = this; return X.map(function (r, k) { return w.row(k, r); }); };
+  Wall.prototype.labels = function (down, across) {
+    var b = this.box, s = T.Label;
+    return [label(b.x - 16, b.y + b.h / 2, down, s, V("Grey"), "end"),
+      label(b.x + b.w / 2, b.y - 16 - 0.362 * s, across, s, V("Grey"), "middle")];
+  };
+
   /* a check of an exercise: a small square panel in a dark frame, white with its number when the check passes */
   function check(x, y, s, n, on, o) {
     o = o || {};
@@ -2737,7 +2786,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, Heat: Heat, pline: pline,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
     ghostRun: ghostRun, goods: goods, units: units, pouch: pouch, gapLine: gapLine, lossSquare: lossSquare, lossTurn: lossTurn,
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
@@ -4294,7 +4343,9 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       { offset: 0.15, opacity: 1 }, { transform: "translate(0px, 0px) scale(1)", opacity: 1 }], { duration: dur, delay: d, easing: D.RAW.Ease });
   }
   /* unseal: the part's g.sealed (the sealed envelope, hidden at rest) shows and its flap (g.fl) folds up about the
-     hinge, then the flap of g.open (the open envelope) unfolds (the kit's RUN.unseal; Unseal 900) */
+     hinge, then the flap of g.open (the open envelope) unfolds (the kit's RUN.unseal; Unseal 900). The sealed envelope
+     shows from the paint on, through the motion's delay (G11: the truth's envelope opens 800 ms after the run, where
+     the sealed one stood; it vanished for the delay before) */
   function unseal(g, d) {
     var U = T.Unseal, sealed = g.querySelector(".sealed"), open = g.querySelector(".open");
     function flap(box, a, b, dur, at) {
@@ -4310,7 +4361,7 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       });
     }
     if (sealed) {
-      anim(sealed, [{ opacity: 1 }, { opacity: 1 }], { duration: 0.3 * U, delay: d, fill: "none" });
+      anim(sealed, [{ opacity: 1 }, { opacity: 1 }], { duration: 0.3 * U, delay: d, fill: "backwards" });
       flap(sealed, 1, 0, 0.3 * U, d);
     }
     if (open) {
@@ -4395,7 +4446,8 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     summary: LCD.exercise.summary, next: LCD.exercise.next, plain: LCD.exercise.plain }] : LCD.sessions;
   var TITLES = {};
   SES.forEach(function (s) { s.steps.forEach(function (st) { TITLES[st.id] = st.title; }); });
-  var S = { ses: null, F: [], f: 0, beat: -1, running: false, queued: false, res: {}, last: null, pic: null };
+  var S = { ses: null, F: [], f: 0, beat: -1, running: false, queued: false, res: {}, last: null, pic: null, t0: 0, tick: null,
+    over: null };
 
   /* ==== progress: per step the code typed, its status (done, error, tried), the code that ran (presenter) and its
      last run */
@@ -4667,7 +4719,11 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     if (!st) { el.textContent = ""; return; }
     if (EX) { el.textContent = st.names.length ? "Given: " + st.names.join(", ") : ""; return; }
     var r = S.last, s;
-    if (S.running) s = "Python runs the cell.";
+    if (S.running) {
+      /* the seconds Python has worked, from the first on (G11: step 10 of the market's session 2 works a few seconds) */
+      var sec = Math.floor((Date.now() - S.t0) / 1000);
+      s = "Python runs the cell" + (sec >= 1 ? ": " + sec + " s." : ".");
+    }
     else if (S.queued) s = "Python loads; the run follows.";
     else if (r && r.code === ed.value()) {
       var at = r.ok ? null : lineOf(r.r.error);
@@ -4720,19 +4776,32 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       return;
     }
     S.running = true;
+    S.t0 = Date.now();
+    clearInterval(S.tick);
+    S.tick = setInterval(note, 1000);
     buttons();
     note();
     var job = { prelude: prelude(fr.i), sid: st.id, code: code, exprs: st.exprs, titles: TITLES,
       checks: EX ? st.checks.map(function (c) { return c.test; }) : [] };
+    /* a step with a limit (G11; build.py): past st.limit ms Python stops and the recorded run plays, as offline */
+    var cut = st.limit && !EX ? setTimeout(function () {
+      if (S.running && step() === st) { S.over = st.id; LC.py.stop(); }
+    }, st.limit) : null;
     LC.py.run(job).then(function (r) {
+      clearTimeout(cut);
+      clearInterval(S.tick);
       S.running = false;
+      var over = S.over === st.id;
+      S.over = null;
       if (step() !== st) { buttons(); note(); return; }
+      if (r.stopped && over) { finish(st, code, st.rec, { recorded: true, same: LC.norm(code) === LC.norm(st.code) }); return; }
       if (r.stopped) { out(r); buttons(); note(); return; }
       if (r.offline) { buttons(); run(); return; }
       finish(st, code, r, {});
     });
   }
   function finish(st, code, r, how) {
+    clearInterval(S.tick);
     S.running = false;
     S.queued = false;
     var ok = !!r.ok || !!(st.expect && r.error && r.error.type === st.expect);
@@ -4936,6 +5005,8 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
   /* ==== Python's state in the foot */
   function pyState(s) {
     $("lc-py").classList.toggle("off", s !== "ready");
+    /* while a cell runs the lamp blinks (shell.css; G11) */
+    $("lc-py").classList.toggle("busy", s === "busy");
     $("lc-pystate").textContent = s === "ready" ? "Python" : s === "busy" ? "Python runs" : s === "loading" ? "Python loads" :
       (EX ? "Python needs the network" : "Python offline: recorded run");
     if (S.queued && (s === "ready" || s === "offline")) { S.queued = false; run(); return; }

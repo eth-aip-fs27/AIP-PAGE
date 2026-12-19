@@ -47,10 +47,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `ebbd4b2` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `ebbd4b2` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `ebbd4b2` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `ebbd4b2` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `2bc4aca` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `2bc4aca` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `2bc4aca` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `2bc4aca` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
@@ -149,3 +149,6 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
   per step on the wall of 200 purchases, a step of SGD, 5 epochs raced against full batch, the 20 prices found against
   the sealed ones); chip "Market live coding 3" between "Market 3" and "Market 4" in the 10:00 row. The market's four
   pages and three sessions are complete.
+- 2026-12-19: parts 1 to 7 of the module recopied, w1-cx-private `2bc4aca`: parts 1 to 3 with the market's motions
+  (stickers and entries pop in, each cost of page 1 by its pairs lighting up and their products flying to it, the
+  entries of Xu and XU flying from their tubes to their places); parts 4 to 7 unchanged on screen.

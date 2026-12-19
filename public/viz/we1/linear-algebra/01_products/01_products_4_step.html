@@ -2969,15 +2969,16 @@ window.AIP_MODEL = {
   function wordsC(S, str, size, cls, cx, y, o) {
     o = o || {};
     return S.add(D.txt(str, size, cls, "position:absolute; transform:translateX(-50%); text-align:center;" + (o.style || "")),
-      cx, y, { in: o.in, delay: o.delay });
+      cx, y, { in: o.in, delay: o.delay, motion: o.motion });
   }
   /* the many of item j in words, a number with its unit on one line: "6-packs of water" */
   function many(j) { return IT[j].many.replace(/\b\d+-[a-z]+/g, '<span class="nb">$&</span>'); }
-  /* the button to the live coding session, left of the foot's Full screen (DL.FOOT, aip-engine.js) */
-  function session(S, n, inB) {
+  /* the button to the live coding session, left of the foot's Full screen (DL.FOOT, aip-engine.js); motion: its
+     entry (pages 1 to 3: popIn, as the market's buttons) */
+  function session(S, n, inB, motion) {
     S.add('<div style="position:absolute; right:0; top:0;"><a class="btn solid" href="' + SESSION + n + '" ' +
       'style="position:relative; white-space:nowrap; text-decoration:none;">Live coding, session ' + n + "</a></div>",
-      D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB });
+      D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB, motion: motion });
   }
   /* the numeral, the running head, the title and the sentences of a scene: one or two, without numbers (DL.say) */
   function say(S, sc, list) {
@@ -3007,6 +3008,44 @@ window.AIP_MODEL = {
     return out;
   }
 
+  /* ==== the motions of pages 1 to 3 (G13a, 19 December 2026; GD-PLAN.md, "H. The motions in parts 1 to 7" and
+     "Animations"; the kit's DL.MOTIONS; 01_products/CLAUDE.md, "Motions"). A sign box, a tube, a symbol, a unit, a
+     label and a formula fade in (Fade). The heads and the entries of a box pop in (popIn), the heads first, the
+     entries T.PopIn / 2 later, one after another T.Stagger apart, each panel switching on as it pops; so do the
+     places of a result (unlit panels). A cart's stickers pop in one after another. A cart's cost comes as its inner
+     product adds up: the price and the count of each item lit in turn, their product flying from the head between
+     them to the cost, the running sums there (pairFly, the market's A.5 and A.9). An entry of Xu or XU flies from the
+     end of its tube's lights to its place in Falk's scheme (fly). What changes in place cross-fades (S.leave,
+     S.swap): the stickers into the counts, the entries that a remark takes away into dashed outlines. The button to
+     the live coding pops in. Each box, head, entry, place and result is an element of its own, drawn with the same
+     markup on every scene that shows it: the ink of the scene before shows at once as a scene opens (the kit's
+     S.kept), and only new ink takes a motion. */
+  var POP = T.PopIn / 2;
+  /* markup as elements, one each: o.in, o.out; o.pop: the delay of the first, which pops in, the next ones
+     T.Stagger apart; else o.delay and o.motion as S.add's */
+  function els(S, list, o) {
+    o = o || {};
+    var pop = o.pop != null;
+    return list.map(function (mk, k) {
+      return S.svg(mk, { in: o.in, out: o.out, delay: pop ? o.pop + k * T.Stagger : o.delay, motion: pop ? "popIn" : o.motion });
+    });
+  }
+  /* the markup of each panel of a sign box at (x, y), one per cell [row, column, value] (null: the dashed outline of a
+     missing entry), as panels() draws it (o.res, o.dark, o.byRow), switching on as its element appears */
+  function pans(G, x, y, list, o) {
+    o = o || {};
+    return list.map(function (c) { return panels(G, x, y, [c], { res: o.res, dark: o.dark, byRow: o.byRow, d: 0 }); });
+  }
+  /* the elements its, of the cells list, cross-fade on click b into the dashed outlines of missing entries (res:
+     results) */
+  function lose(S, its, G, x, y, list, b, res) {
+    its.forEach(function (it, k) {
+      S.swap(it, S.svg(panels(G, x, y, [[list[k][0], list[k][1], null]], { res: res }), { in: b }), b, "crossFade");
+    });
+  }
+  /* the box [x, y, w, h] of the halo of a panel centred on (cx, cy): a ring of pairFly goes round it */
+  function cellBox(G, cx, cy, w) { return [cx - G.cell(w) / 2, cy - G.rowH() / 2, G.cell(w), G.rowH()]; }
+
   /* ==== page 1: the layout of sketch page 1. The prices above the heads of the items, the carts under them; per
      cart, its tube and its cost at the right. */
   var G1 = new D.Geo();
@@ -3016,34 +3055,49 @@ window.AIP_MODEL = {
     return { x: x, tx: tx, px: px, yU: yU, yH: yH, ys: [y1, y2], cyU: G1.cy(yU, 0), cy: [G1.cy(y1, 0), G1.cy(y2, 0)],
       cx: IT.map(function (it, j) { return G1.cx(x, j); }), fy: [y2 + G1.boxH(1) + 50, y2 + G1.boxH(1) + 142] };
   })();
-  /* the prices (null: a missing price) with CHF after them, the heads under them; the symbol u from click o.sym */
+  /* the prices (null: a missing price) in their box with CHF after it, an entry each, the heads under them, one each;
+     the symbol u from click o.sym. o.pop: the heads pop in from o.pop ms, the entries T.PopIn / 2 later. Returns the
+     entries */
   function prices1(S, vals, o) {
     o = o || {};
-    S.svg(boxRect(G1, L1.x, L1.yU, 1, vals.length) + panels(G1, L1.x, L1.yU, cells([vals])) +
-      D.label(L1.x + G1.boxW(vals.length) + 20, L1.cyU, CHF, T.Label, V("Grey")));
-    S.svg(D.heads(L1.cx, L1.yH, HEAD1), { delay: 60 });
+    S.svg(boxRect(G1, L1.x, L1.yU, 1, vals.length) + D.label(L1.x + G1.boxW(vals.length) + 20, L1.cyU, CHF, T.Label, V("Grey")));
+    els(S, L1.cx.map(function (cx, j) { return D.head(j, cx, L1.yH, HEAD1); }), { pop: o.pop });
+    var ents = els(S, pans(G1, L1.x, L1.yU, cells([vals])), { pop: o.pop == null ? null : o.pop + POP });
     if (o.sym) D.sym(S, "u", L1.x - 22, L1.cyU, T.Symbol, { in: o.sym });
+    return ents;
   }
-  /* cart r (from 0) under the heads, with its symbol */
+  /* cart r (from 0) under the heads: its box, an entry each and its symbol, from click o.in; o.pop: the entries pop
+     in from o.pop ms; o.motion: the box and the entries come by it. Returns the entries */
   function cart1(S, r, x, o) {
     o = o || {};
-    S.svg(boxRect(G1, L1.x, L1.ys[r], 1, x.length) + panels(G1, L1.x, L1.ys[r], cells([x])), { in: o.in, delay: o.delay });
-    D.sym(S, "x_" + (r + 1), L1.x - 22, L1.cy[r], T.Symbol, { in: o.in, delay: o.delay });
+    S.svg(boxRect(G1, L1.x, L1.ys[r], 1, x.length), { in: o.in, motion: o.motion });
+    var ents = els(S, pans(G1, L1.x, L1.ys[r], cells([x])), { in: o.in, pop: o.pop, motion: o.motion });
+    D.sym(S, "x_" + (r + 1), L1.x - 22, L1.cy[r], T.Symbol, { in: o.in });
+    return ents;
   }
-  /* the tube of cart r: one light per unit bought, the products under it */
+  /* the tube of cart r: one light per unit bought, the products under it; from click o.in, o.delay ms after it */
   function tube1(S, r, x, units, o) {
     o = o || {};
     F(S, "x" + (r + 1) + "*u", mul(x, units));
-    var t = D.tube(L1.tx, L1.cy[r], D.runs(x, units), { d: o.d });
+    var t = D.tube(L1.tx, L1.cy[r], D.runs(x, units));
     S.svg(t.svg + D.values(t.spans, L1.cy[r] + T.TubeH / 2 + 38, T.Value), { in: o.in, delay: o.delay });
     return t;
   }
-  /* the cost of cart r in its own sign box at the right; CHF above the first */
+  /* the cost of cart r at the right: its box, CHF above the first, and its panel, from click o.in (the panel: o.out,
+     o.delay, o.motion). Returns the panel */
   function result1(S, r, v, o) {
     o = o || {};
-    S.svg(boxRect(G1, L1.px, L1.ys[r], 1, 1, G1.rw) + panels(G1, L1.px, L1.ys[r], [[0, 0, v]], { res: true, d: o.d }) +
-      (r === 0 ? D.label(L1.px + G1.boxW(1, G1.rw) / 2, L1.ys[0] - 26, CHF, T.Label, V("Grey"), "middle") : ""),
-      { in: o.in, delay: o.delay });
+    S.svg(boxRect(G1, L1.px, L1.ys[r], 1, 1, G1.rw) + (r === 0 ? D.label(L1.px + G1.boxW(1, G1.rw) / 2, L1.ys[0] - 26, CHF,
+      T.Label, V("Grey"), "middle") : ""), { in: o.in });
+    return S.svg(pans(G1, L1.px, L1.ys[r], [[0, 0, v]], { res: true })[0], { in: o.in, out: o.out, delay: o.delay, motion: o.motion });
+  }
+  /* cart r's cost as its inner product with the prices adds up (pairFly): the price and the count of item j lit in
+     turn, their product flying from the head between them to the cost, the running sums there */
+  function sumFly1(r, x, units) {
+    var s = 0, pr = mul(x, units), sums = pr.map(function (p) { s += p; return s; });
+    return { name: "pairFly", to: [G1.cx(L1.px, 0, G1.rw), L1.cy[r]], sums: sums.slice(0, -1), pairs: pr.map(function (p, j) {
+      return { a: cellBox(G1, L1.cx[j], L1.cyU), b: cellBox(G1, L1.cx[j], L1.cy[r]), fig: p, from: [L1.cx[j], L1.yH + HEAD1 / 2] };
+    }) };
   }
 
   /* ==== pages 2 and 3: Falk's scheme. X at the bottom left with the heads above its columns and the row numbers
@@ -3059,57 +3113,70 @@ window.AIP_MODEL = {
       cxR: [0, 1].map(function (j) { return G2.cx(xR, j); }), cyU: IT.map(function (it, i) { return G2.cy(yU, i); }),
       fy: [170, 270, 360] };
   })();
-  /* X, its heads, row numbers and symbol; its column numbers from click o.cols */
+  /* X: its box with the row numbers, an entry each, the heads above its columns, one each, and its symbol; its column
+     numbers from click o.cols. o.pop: the heads pop in from o.pop ms, the entries T.PopIn / 2 later */
   function x2(S, o) {
     o = o || {};
     var top = L2.yX - 16 - HEAD2;
-    S.svg(boxRect(G2, L2.xX, L2.yX, X.length, X[0].length) + panels(G2, L2.xX, L2.yX, cells(F(S, "X", X))) +
-      D.rowNums(L2.nx, L2.cyX), { in: o.in });
-    S.svg(D.heads(L2.cxX, top, HEAD2), { in: o.in, delay: 60 });
-    D.sym(S, "X", L2.xX - 22, L2.yX + G2.boxH(X.length) / 2, T.SymbolM, { in: o.in });
+    S.svg(boxRect(G2, L2.xX, L2.yX, X.length, X[0].length) + D.rowNums(L2.nx, L2.cyX));
+    els(S, L2.cxX.map(function (cx, j) { return D.head(j, cx, top, HEAD2); }), { pop: o.pop });
+    els(S, pans(G2, L2.xX, L2.yX, cells(F(S, "X", X))), { pop: o.pop == null ? null : o.pop + POP });
+    D.sym(S, "X", L2.xX - 22, L2.yX + G2.boxH(X.length) / 2, T.SymbolM);
     if (o.cols) {
       S.svg(L2.cxX.map(function (cx, j) { return D.label(cx, top - 30, String(j + 1), T.RowNum, V("Grey"), "middle"); }).join(""),
         { in: o.cols });
     }
   }
-  /* u or U at the top right: its columns from the left (cols), the click of each (o.ins), the unit above each
-     (o.units), the heads before its rows, its symbol (o.sym). o.gone: { from, in }: the rows from "from" on are
-     lit until click "in", then the dashed outlines of missing entries. */
+  /* u or U at the top right: its box, the heads before its rows, one each, its columns from the left (cols), the
+     entries and the unit of column j from click o.ins[j] (a column that comes later: its places, unlit panels, until
+     it comes), its symbol (o.sym). o.pop: the heads pop in from o.pop ms, the entries of the columns of click 1
+     T.PopIn / 2 later, then the places; the entries of a later column pop in as their click opens. o.gone { from, in }:
+     the entries of the rows from "from" on cross-fade into the dashed outlines of missing entries on click "in" */
   function u2(S, cols, o) {
     o = o || {};
-    var nr = cols[0].length, ins = o.ins || cols.map(function () { return 1; }), base = boxRect(G2, L2.xR, L2.yU, nr, cols.length);
+    var nr = cols[0].length, ins = o.ins || cols.map(function () { return 1; }), pop = o.pop != null;
+    S.svg(boxRect(G2, L2.xR, L2.yU, nr, cols.length));
+    els(S, L2.cyU.map(function (cy, r) { return D.head(r, L2.hx, cy - HEAD2 / 2, HEAD2); }), { pop: o.pop });
     cols.forEach(function (c, j) {
-      if (ins[j] > 1) base += panels(G2, L2.xR, L2.yU, c.map(function (v, r) { return [r, j, v]; }), { dark: true });
-    });
-    S.svg(base + L2.cyU.map(function (cy, r) { return D.head(r, L2.hx, cy - HEAD2 / 2, HEAD2); }).join(""));
-    cols.forEach(function (c, j) {
-      var keep = [], gone = [];
-      c.forEach(function (v, r) { (o.gone && r >= o.gone.from ? gone : keep).push([r, j, v]); });
-      S.svg(panels(G2, L2.xR, L2.yU, keep, { byRow: true, d: T.Fade + 60 * j }) +
-        D.label(L2.cxR[j], L2.yU - 30, o.units[j], T.Label, V("Grey"), "middle"), { in: ins[j] });
-      if (gone.length) {
-        S.svg(panels(G2, L2.xR, L2.yU, gone, { byRow: true }), { in: ins[j], out: o.gone.in });
-        S.svg(panels(G2, L2.xR, L2.yU, gone.map(function (g) { return [g[0], g[1], null]; })), { in: o.gone.in });
+      if (ins[j] > 1) {
+        els(S, pans(G2, L2.xR, L2.yU, c.map(function (v, r) { return [r, j, v]; }), { dark: true }),
+          { pop: pop ? o.pop + POP + nr * T.Stagger : null });
       }
+    });
+    cols.forEach(function (c, j) {
+      var list = c.map(function (v, r) { return [r, j, v]; });
+      var its = els(S, pans(G2, L2.xR, L2.yU, list, { byRow: true }), { in: ins[j], pop: pop ? (ins[j] > 1 ? 0 : o.pop + POP) : null });
+      S.svg(D.label(L2.cxR[j], L2.yU - 30, o.units[j], T.Label, V("Grey"), "middle"), { in: ins[j] });
+      if (o.gone) lose(S, its.slice(o.gone.from), G2, L2.xR, L2.yU, list.slice(o.gone.from), o.gone.in);
     });
     D.sym(S, o.sym, L2.hx - L2.hw / 2 - 26, L2.yU + G2.boxH(nr) / 2, cols.length > 1 ? T.SymbolM : T.Symbol);
   }
-  /* the place of the result: a sign box of unlit panels, nc columns (o.bare: the box alone); its symbol under it */
+  /* the place of the result: its box, its places (unlit panels) one each (o.bare: the box alone) and its symbol under
+     it, from click o.in; o.pop: the places pop in from o.pop ms */
   function place2(S, nc, sym, o) {
     o = o || {};
-    S.svg(boxRect(G2, L2.xR, L2.yX, X.length, nc, G2.rw) + (o.bare ? "" :
-      panels(G2, L2.xR, L2.yX, cells(X.map(function () { return new Array(nc).fill(0); })), { dark: true })), { in: o.in });
+    S.svg(boxRect(G2, L2.xR, L2.yX, X.length, nc, G2.rw), { in: o.in });
+    if (!o.bare) {
+      els(S, pans(G2, L2.xR, L2.yX, cells(X.map(function () { return new Array(nc).fill(0); })), { dark: true }),
+        { in: o.in, pop: o.pop });
+    }
     D.symC(S, sym, L2.xR + G2.boxW(nc, G2.rw) / 2, L2.yb + 62, nc > 1 ? T.SymbolM : T.Symbol, { in: o.in });
   }
-  /* results on the place: cells [row, column, value], white from d ms after the click (an array: one per cell) */
+  /* results on the place, one element each: cells [row, column, value], from click o.in; o.from: per cell the end of
+     its tube's lights [x, y], from which it flies to its place (fly) o.delay[k] ms after the click, at its size: a
+     layer scales about the stage's corner, and a flight that grows (fly's o.k) arcs some 200 px high, over u. Returns
+     the elements */
   function res2(S, list, o) {
     o = o || {};
-    S.svg(panels(G2, L2.xR, L2.yX, list, { res: true, d: o.d }), { in: o.in, out: o.out });
+    return pans(G2, L2.xR, L2.yX, list, { res: true }).map(function (mk, k) {
+      return S.svg(mk, { in: o.in, delay: o.from ? o.delay[k] : 0, motion: o.from ? { name: "fly", from: o.from[k] } : null });
+    });
   }
   /* one tube per row of X between X and the result, units per item, full: the value of a full tube; ins: the
-     click of each row; rows on the same click light one after another */
+     click of each row; rows on the same click light one after another. Returns when each row's lights are done, the
+     totals and the end of each row's lights [x, y] */
   function tubes2(S, units, full, ins, key) {
-    var d = T.Fade, done = [], totals = [];
+    var d = T.Fade, done = [], totals = [], ends = [];
     X.forEach(function (row, r) {
       F(S, "x" + (r + 1) + "*" + key, mul(row, units));
       if (r > 0 && ins[r] !== ins[r - 1]) d = T.Fade;
@@ -3117,16 +3184,18 @@ window.AIP_MODEL = {
       S.svg(t.svg + D.values(t.spans, L2.cyX[r] + T.TubeH / 2 + 38, T.Value), { in: ins[r] });
       done.push(t.done + 60);
       totals.push(t.total);
+      ends.push([t.end, L2.cyX[r]]);
       d = t.done + 120;
     });
-    return { done: done, totals: totals };
+    return { done: done, totals: totals, ends: ends };
   }
 
   var u1 = col(U, 0), w = col(U, 1);
 
   /* ==== the scenes. Pages 1 to 3 by the minimal rule (P11, 17 December 2026): the worked product first (the picture,
      then its formula), the general formula after it, the sizes, then the remark as a scene of its own: one sentence,
-     the picture changed in place (dashed outlines), the product that is not defined as a formula. */
+     the picture changed in place (dashed outlines), the product that is not defined as a formula. Each appearance
+     with its motion (G13a; the block "the motions of pages 1 to 3" above). */
   var P1 = [
     { title: "The shop", build: function (S) {
       var n = F(S, "n", IT.length), pr = F(S, "u", u);
@@ -3136,16 +3205,18 @@ window.AIP_MODEL = {
         { text: "The shop sells " + word(n) + " items.", in: 1 },
         { text: "Each item has a price in " + CHF + ".", in: 2 }
       ]);
+      /* click 1: the items pop in one after another, each sticker with its name, its words after them; click 2: the
+         prices, each box fading in, its entry popping in */
       var cw = (RIGHT - PIC) / IT.length, hs = 220, hy = 330;
       IT.forEach(function (it, i) {
-        var cx = Math.round(PIC + cw * (i + 0.5));
-        S.svg(D.head(i, cx, hy, hs), { delay: 110 * i });
-        wordsC(S, it.name, T.Title, "black", cx, hy + hs + 30, { delay: 110 * i + 60, style: "letter-spacing:-0.025em;" });
+        var cx = Math.round(PIC + cw * (i + 0.5)), d = i * T.Stagger;
+        S.svg(D.head(i, cx, hy, hs), { delay: d, motion: "popIn" });
+        wordsC(S, it.name, T.Title, "black", cx, hy + hs + 30, { delay: d, motion: "popIn", style: "letter-spacing:-0.025em;" });
         wordsC(S, it.what, T.Statement, "med grey", cx, hy + hs + 112,
-          { delay: 110 * i + 90, style: "white-space:normal; width:330px; line-height:1.25;" });
+          { delay: d + T.PopIn, style: "white-space:normal; width:330px; line-height:1.25;" });
         var bx = cx - Math.round(G1.boxW(1) / 2);
-        S.svg(boxRect(G1, bx, L1.yU, 1, 1) + D.entry(i, G1.cx(bx, 0), L1.cyU, G1, pr[i], { d: T.Fade + 80 }) +
-          D.label(bx + G1.boxW(1) + 20, L1.cyU, CHF, T.Label, V("Grey")), { in: 2, delay: 110 * i });
+        S.svg(boxRect(G1, bx, L1.yU, 1, 1) + D.label(bx + G1.boxW(1) + 20, L1.cyU, CHF, T.Label, V("Grey")), { in: 2, delay: d });
+        S.svg(D.entry(i, G1.cx(bx, 0), L1.cyU, G1, pr[i], { d: 0 }), { in: 2, delay: d + POP, motion: "popIn" });
       });
     } },
 
@@ -3156,22 +3227,24 @@ window.AIP_MODEL = {
         { text: "A cart: " + cartWords(x) + ".", in: 1 },
         { text: "Its counts as a vector " + m("x_1") + ", in the order of the shop.", in: 2 }
       ]);
-      prices1(S, u);
-      /* click 1: the items in the cart as drawings, in the place of its sign box, one per unit, in a square block;
-         the initial once per item, left of its block, initial and block centred on the column; click 2: the sign box
-         takes over; click 3: the formula */
-      var hs = T.Head, g = 6, out = "";
+      prices1(S, u, { pop: 0 });
+      /* click 1: the items in the cart as stickers, one per unit, in a square block, popping in one after another
+         after the prices; the initial once per item, left of its block, initial and block centred on the column;
+         click 2: the stickers cross-fade into the sign box (the market's A.2); click 3: the formula */
+      var hs = T.Head, g = 6, d0 = POP + u.length * T.Stagger, n = 0;
+      function sticker(mk, first) {
+        S.leave(S.svg(mk, { delay: d0 + n * T.Stagger, motion: "popIn" }), 2, "crossFade");
+        n += first ? 0 : 1;
+      }
       x.forEach(function (c, j) {
         if (!c) return;
         var k = Math.ceil(Math.sqrt(c)), rows = Math.ceil(c / k), mw = D.markW(j, hs), iw = D.initialW(j, hs);
         var left = L1.cx[j] - (iw + k * mw + (k - 1) * g) / 2 + iw, top = L1.cy[0] - (rows * hs + (rows - 1) * g) / 2;
-        out += c === 1 ? D.head(j, L1.cx[j], top, hs) : D.initial(j, left, L1.cy[0], hs);
-        for (var q = 0; c > 1 && q < c; q += 1) {
-          out += D.mark(j, left + (q % k) * (mw + g) + mw / 2, top + Math.floor(q / k) * (hs + g), hs);
-        }
+        if (c === 1) { sticker(D.head(j, L1.cx[j], top, hs)); return; }
+        sticker(D.initial(j, left, L1.cy[0], hs), true);
+        for (var q = 0; q < c; q += 1) sticker(D.mark(j, left + (q % k) * (mw + g) + mw / 2, top + Math.floor(q / k) * (hs + g), hs));
       });
-      S.svg(out, { in: 1, out: 2, delay: 200 });
-      cart1(S, 0, x, { in: 2 });
+      cart1(S, 0, x, { in: 2, motion: "crossFade" });
       formula(S, "x_1 = " + vtex(x), PIC, L1.fy[0], 3);
     } },
 
@@ -3183,9 +3256,10 @@ window.AIP_MODEL = {
       ]);
       prices1(S, uu);
       cart1(S, 0, x);
-      var t = tube1(S, 0, x, uu, { d: T.Fade + 300 });
+      /* click 1: the tube, its lights one per unit; click 2: the cost as the products add up (pairFly) */
+      var t = tube1(S, 0, x, uu, { delay: 300 });
       F(S, "x1.u", t.total);
-      result1(S, 0, p, { in: 2 });
+      result1(S, 0, p, { in: 2, motion: sumFly1(0, x, uu) });
     } },
 
     { title: "The cost as an inner product", build: function (S) {
@@ -3213,10 +3287,12 @@ window.AIP_MODEL = {
       tube1(S, 0, x, uu);
       result1(S, 0, p);
       formula(S, "x_1 \\cdot u = " + pairs(x, uu) + " = " + p, PIC, L1.fy[0]);
-      cart1(S, 1, y, { delay: 150 });
+      /* click 1: the cart's entries pop in; click 2: its tube, then its cost as the products add up, the zero's
+         product too (pairFly); click 3: the formula */
+      cart1(S, 1, y, { pop: POP });
       var t = tube1(S, 1, y, uu, { in: 2 });
       F(S, "x2.u", t.total);
-      result1(S, 1, q, { in: 2, d: t.done + 60 });
+      result1(S, 1, q, { in: 2, delay: t.done, motion: sumFly1(1, y, uu) });
       formula(S, "x_2 \\cdot u = " + pairs(y, uu) + " = " + q, PIC, L1.fy[1], 3);
     } },
 
@@ -3237,24 +3313,16 @@ window.AIP_MODEL = {
       say(S, this, [
         { text: "The inner product needs one price per count.", in: 1 }
       ]);
-      /* click 1: three prices and the cost; click 2: the game's price missing, its dashed outline, and the cost
-         not defined; click 3: the formula */
-      var keep = [], gone = [];
-      uu.forEach(function (v, j) { (j < us.length ? keep : gone).push([0, j, v]); });
-      S.svg(boxRect(G1, L1.x, L1.yU, 1, uu.length) + panels(G1, L1.x, L1.yU, keep) +
-        D.label(L1.x + G1.boxW(uu.length) + 20, L1.cyU, CHF, T.Label, V("Grey")));
-      S.svg(panels(G1, L1.x, L1.yU, gone), { in: 1, out: 2 });
-      S.svg(panels(G1, L1.x, L1.yU, gone.map(function (c) { return [0, c[1], null]; })), { in: 2 });
-      S.svg(D.heads(L1.cx, L1.yH, HEAD1), { delay: 60 });
-      D.sym(S, "u", L1.x - 22, L1.cyU, T.Symbol);
-      cart1(S, 0, x);
-      S.svg(boxRect(G1, L1.px, L1.ys[0], 1, 1, G1.rw) + D.label(L1.px + G1.boxW(1, G1.rw) / 2, L1.ys[0] - 26, CHF, T.Label,
-        V("Grey"), "middle"));
-      S.svg(panels(G1, L1.px, L1.ys[0], [[0, 0, p]], { res: true }), { in: 1, out: 2 });
-      S.svg(panels(G1, L1.px, L1.ys[0], [[0, 0, q]], { res: true }), { in: 2 });
+      /* click 1: the picture pops in, three prices and the cost; click 2: the game's price and the cost cross-fade
+         into dashed outlines (a price missing, the cost undefined); click 3: the formula and the button */
+      var ents = prices1(S, uu, { pop: 0, sym: 1 });
+      lose(S, ents.slice(us.length), G1, L1.x, L1.yU, cells([uu]).slice(us.length), 2);
+      cart1(S, 0, x, { pop: POP + uu.length * T.Stagger });
+      var res = result1(S, 0, p, { delay: POP + (uu.length + x.length) * T.Stagger, motion: "popIn" });
       if (q !== null) throw new Error("x1 . u with the short prices is defined");
+      lose(S, [res], G1, L1.px, L1.ys[0], [[0, 0, q]], 2, true);
       formula(S, undefinedTex("x_1 \\cdot u"), PIC, L1.fy[0], 3);
-      session(S, 1, 3);
+      session(S, 1, 3, "popIn");
     } }
   ];
 
@@ -3265,7 +3333,7 @@ window.AIP_MODEL = {
         { text: "The carts as the rows of a matrix " + m("X") + ".", in: 1 },
         { text: "Row" + NB + "2, column" + NB + "1: the " + many(0) + " in cart" + NB + "2.", in: 3 }
       ]);
-      x2(S, { cols: 3 });
+      x2(S, { cols: 3, pop: 0 });
       formula(S, "X = " + bmat(Xm, "col"), PIC, L2.fy[0], 2);
       formula(S, "x_{21} = " + x21, PIC, L2.fy[2], 4);
     } },
@@ -3277,9 +3345,9 @@ window.AIP_MODEL = {
         { text: "The result " + m("p") + " goes under " + m("u") + ", right of " + m("X") + ".", in: 3 }
       ]);
       x2(S, { cols: 1 });
-      u2(S, [uu], { units: [CHF], sym: "u" });
+      u2(S, [uu], { units: [CHF], sym: "u", pop: 0 });
       formula(S, "u = " + bmat(uu.map(function (v) { return [v]; }), "row"), PIC, L2.fy[0], 2);
-      place2(S, 1, "p", { in: 3 });
+      place2(S, 1, "p", { in: 3, pop: 0 });
     } },
 
     { title: "Row by row", build: function (S) {
@@ -3291,10 +3359,12 @@ window.AIP_MODEL = {
       x2(S, { cols: 1 });
       u2(S, [uu], { units: [CHF], sym: "u" });
       place2(S, 1, "p");
+      /* clicks 1 and 2: a row's tube, its lights one per unit, then its entry of p flies from the end of the lights
+         to its place */
       var tb = tubes2(S, uu, 100, [1, 2], "u");
       F(S, "Xu", tb.totals);
-      res2(S, [[0, 0, p[0]]], { in: 1, d: tb.done[0] });
-      res2(S, [[1, 0, p[1]]], { in: 2, d: tb.done[1] });
+      res2(S, [[0, 0, p[0]]], { in: 1, from: [tb.ends[0]], delay: [tb.done[0]] });
+      res2(S, [[1, 0, p[1]]], { in: 2, from: [tb.ends[1]], delay: [tb.done[1]] });
       formula(S, "p = Xu = \\begin{bmatrix} x_1 \\cdot u \\\\ x_2 \\cdot u \\end{bmatrix} = " +
         bmat(p.map(function (v) { return [v]; })), PIC, L2.fy[0], 3);
     } },
@@ -3332,16 +3402,16 @@ window.AIP_MODEL = {
       say(S, this, [
         { text: "The product " + m("Xu") + " needs one price per column of " + m("X") + ".", in: 1 }
       ]);
-      /* click 1: three prices and the costs; click 2: the game's price missing, its dashed outline, and the costs
-         not defined; click 3: the formula */
+      /* click 1: three prices and the costs; click 2: the game's price and the costs cross-fade into dashed outlines
+         (a price missing, the costs undefined); click 3: the formula and the button */
       x2(S, { cols: 1 });
       u2(S, [uu], { units: [CHF], sym: "u", gone: { from: us.length, in: 2 } });
       place2(S, 1, "p", { bare: true });
-      res2(S, cells(p.map(function (v) { return [v]; })), { in: 1, out: 2 });
-      S.svg(panels(G2, L2.xR, L2.yX, cells(X.map(function () { return [null]; }))), { in: 2 });
+      var pc = cells(p.map(function (v) { return [v]; }));
+      lose(S, res2(S, pc), G2, L2.xR, L2.yX, pc, 2, true);
       if (q !== null) throw new Error("Xu with the short prices is defined");
       formula(S, undefinedTex("Xu"), PIC, L2.fy[0], 3);
-      session(S, 2, 3);
+      session(S, 2, 3, "popIn");
     } }
   ];
 
@@ -3352,8 +3422,9 @@ window.AIP_MODEL = {
         { text: "The prices as column" + NB + "1 of a matrix " + m("U") + ".", in: 1 },
         { text: "The weights in " + KG + " as column" + NB + "2.", in: 2 }
       ]);
-      x2(S, { cols: 1 });
-      u2(S, [a, b], { ins: [1, 2], units: [CHF, KG], sym: "U" });
+      /* click 1: X pops in, then U, its first column and the places of its second; click 2: the weights pop in */
+      x2(S, { cols: 1, pop: 0 });
+      u2(S, [a, b], { ins: [1, 2], units: [CHF, KG], sym: "U", pop: POP + 3 * T.Stagger });
       formula(S, "U = " + bmat(Um, "row"), PIC, L2.fy[0], 3);
     } },
 
@@ -3365,10 +3436,12 @@ window.AIP_MODEL = {
       ]);
       x2(S, { cols: 1 });
       u2(S, [a, b], { units: [CHF, KG], sym: "U" });
-      place2(S, 2, "XU");
+      /* click 1: the places pop in; click 2: per row its tube, then its cost flies from the end of the lights to its
+         place in column 1 */
+      place2(S, 2, "XU", { pop: 0 });
       var tb = tubes2(S, a, 100, [2, 2], "u");
       F(S, "Xu", tb.totals);
-      res2(S, [[0, 0, XU[0][0]], [1, 0, XU[1][0]]], { in: 2, d: tb.done });
+      res2(S, [[0, 0, XU[0][0]], [1, 0, XU[1][0]]], { in: 2, from: tb.ends, delay: tb.done });
     } },
 
     { title: "Column 2: the weights", build: function (S) {
@@ -3381,9 +3454,10 @@ window.AIP_MODEL = {
       u2(S, [a, b], { units: [CHF, KG], sym: "U" });
       place2(S, 2, "XU");
       res2(S, [[0, 0, XU[0][0]], [1, 0, XU[1][0]]]);
+      /* click 1: per row its tube, then its weight flies from the end of the lights to its place in column 2 */
       var tb = tubes2(S, b, 40, [1, 1], "u2");
       F(S, "Xu2", tb.totals);
-      res2(S, [[0, 1, XU[0][1]], [1, 1, XU[1][1]]], { d: tb.done });
+      res2(S, [[0, 1, XU[0][1]], [1, 1, XU[1][1]]], { from: tb.ends, delay: tb.done });
       formula(S, "XU = " + bmat(XU), PIC, L2.fy[0], 3);
     } },
 
@@ -3423,16 +3497,16 @@ window.AIP_MODEL = {
       say(S, this, [
         { text: "The product " + m("XU") + " needs one row of " + m("U") + " per column of " + m("X") + ".", in: 1 }
       ]);
-      /* click 1: the three rows of U and XU; click 2: the game's row missing, its dashed outlines, and XU not
-         defined; click 3: the formula */
+      /* click 1: the three rows of U and XU; click 2: the game's row of U and XU cross-fade into dashed outlines
+         (a row missing, XU undefined); click 3: the formula and the button */
       x2(S, { cols: 1 });
       u2(S, [a, b], { units: [CHF, KG], sym: "U", gone: { from: Us.length, in: 2 } });
       place2(S, 2, "XU", { bare: true });
-      res2(S, cells(XU), { in: 1, out: 2 });
-      S.svg(panels(G2, L2.xR, L2.yX, cells(XU.map(function (r) { return r.map(function () { return null; }); }))), { in: 2 });
+      var xc = cells(XU);
+      lose(S, res2(S, xc), G2, L2.xR, L2.yX, xc, 2, true);
       if (q !== null) throw new Error("XU with the short U is defined");
       formula(S, undefinedTex("XU"), PIC, L2.fy[0], 3);
-      session(S, 3, 3);
+      session(S, 3, 3, "popIn");
     } }
   ];
 

@@ -74,7 +74,9 @@ LA_PAGES="01_products/01_products_1_inner.html
 03_exercises/03_exercises_6_network.html
 03_exercises/03_exercises_7_curve.html
 05_market/05_market_1_method.html
-05_market/05_market_2_purchases.html"
+05_market/05_market_2_purchases.html
+05_market/05_market_3_sgd.html
+05_market/05_market_4_batches.html"
 copy "$TMP/cx" "$DEST/linear-algebra" $LA_PAGES
 echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -d ' ') files to public/viz/we1/linear-algebra/"
 

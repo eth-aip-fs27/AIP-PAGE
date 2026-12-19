@@ -95,6 +95,10 @@ const BABYLONIAN = viz(1, 'babylonian-square-root');
 const MARKET_1 = linearAlgebra('05_market/05_market_1_method.html');
 /** The market, page 2: many purchases (Ea-nasir's ledger, the mean loss, every entry at once). */
 const MARKET_2 = linearAlgebra('05_market/05_market_2_purchases.html');
+/** The market, page 3: SGD (one purchase per step, an epoch, the race against full batch). */
+const MARKET_3 = linearAlgebra('05_market/05_market_3_sgd.html');
+/** The market, page 4: mini-batches (batches, the batch's loss, steps per epoch). */
+const MARKET_4 = linearAlgebra('05_market/05_market_4_batches.html');
 /** The market's live coding page; `#session-1` to `#session-3` open a session. */
 const LIVE_CODING_MARKET = linearAlgebra('02_live_coding/02_live_coding_market.html');
 
@@ -158,6 +162,8 @@ export const weekends: Weekend[] = [
           { label: 'Market live coding 1', url: `${LIVE_CODING_MARKET}#session-1` },
           { label: 'Market 2', url: MARKET_2 },
           { label: 'Market live coding 2', url: `${LIVE_CODING_MARKET}#session-2` },
+          { label: 'Market 3', url: MARKET_3 },
+          { label: 'Market 4', url: MARKET_4 },
           { label: 'Any curve', url: PART_7 },
           { label: 'Live coding 7', url: `${LIVE_CODING}#session-7` },
         ],
@@ -195,6 +201,8 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Visualizations', label: "The market, page 1: Nanni's method", url: MARKET_1 },
       { group: 'Visualizations', label: 'The market, page 2: many purchases', url: MARKET_2 },
+      { group: 'Visualizations', label: 'The market, page 3: SGD', url: MARKET_3 },
+      { group: 'Visualizations', label: 'The market, page 4: mini-batches', url: MARKET_4 },
       { group: 'Live coding', label: 'Session 1: carts as lists; the inner product', url: `${LIVE_CODING}#session-1` },
       {
         group: 'Live coding',

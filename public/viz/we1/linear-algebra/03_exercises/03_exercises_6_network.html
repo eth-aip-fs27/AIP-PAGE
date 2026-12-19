@@ -273,14 +273,15 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .sh-py.off .lamp .halo { opacity: 0; }
 .sh-py.off .lamp .face { fill: var(--dlUnlit); }
 .sh-tools { position: absolute; right: var(--dlMargin); top: 988px; display: flex; gap: 12px; }
-.sh-tools .btn { position: relative; min-width: 132px; margin: 0; }
+/* the controls (PRINCIPLES.md, 2): the expected action's button solid, the others outlined, an inactive one faint;
+   each 132 px wide, so that a label that changes (Run and Stop, Next and Skip) moves nothing */
+.sh-tools .btn { position: relative; width: 132px; min-width: 0; padding: 0; margin: 0; }
 </style>
 <style id="lc-shell">
 /* shell.css: what the live coding shell adds to the kit's skin (style/shell/aip-shell.css): the editor's rows over its
    textarea, the code so far, the prompt (the code still to type, faint), the marks of an error and of the lit lines
-   of a given step, the output's overflow, the picture's parts, the separating slides, the card of full screen on an
-   iPad. Every colour, size and timing is a token of style/tokens/aip-tokens.css; build.py inlines this file after the
-   kit's CSS. */
+   of a given step, the output's overflow, the picture's parts, the separating slides. Every colour, size and timing
+   is a token of style/tokens/aip-tokens.css; build.py inlines this file after the kit's CSS. */
 
 /* ==== the editor: its box scrolls, the textarea lies over the highlighted rows with the same metrics */
 .sh-editor { height: 432px; overflow: auto; scrollbar-width: none; cursor: text; }
@@ -331,7 +332,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
 /* ==== the picture: its parts fade in where they stand */
 .sh-pic .pg { transition: opacity var(--dlFade) var(--dlEase); }
-.sh-checkhead[hidden], .sh-checks[hidden], .sh-hint[hidden], .sh-slide[hidden], .sh-card[hidden], .btn[hidden] { display: none; }
+.sh-checkhead[hidden], .sh-checks[hidden], .sh-hint[hidden], .sh-slide[hidden], .btn[hidden] { display: none; }
 .sh-checks li .t code { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
 
 /* ==== Python at work (G11): while a cell runs, the foot's lamp blinks, lit half a second, unlit half a second (the
@@ -379,13 +380,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .sh-slide .sl-road li.on { color: var(--dlInk); }
 .sh-slide .sl-go { position: absolute; left: 826px; top: 520px; height: 56px; text-decoration: none; }
 
-/* ==== full screen on an iPad: a card under the button (AINIT's lc-8screen.js) */
-.sh-card { position: absolute; right: var(--dlMargin); top: 160px; width: 620px; box-sizing: border-box; padding: 26px 30px;
-  background: var(--dlWhite); box-shadow: 0 0 0 2px var(--dlInk); z-index: 3; }
-.sh-card .t { white-space: normal; line-height: 1.3; }
-.sh-card .cd-title { font-size: var(--dlStatement); margin-bottom: 14px; }
-.sh-card .cd-text { font-size: var(--dlRunHead); margin-bottom: 12px; }
-.sh-card .btn { position: relative; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -418,16 +412,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     <ol class="sl-road" id="sl-road"></ol>
     <a class="btn solid sl-go" id="sl-go" hidden></a>
   </div>
-  <div class="sh-card" id="lc-card" role="dialog" aria-label="Full screen on an iPad" hidden>
-    <div class="t bold cd-title">Full screen on an iPad</div>
-    <div class="t med cd-text">An iPad gives a page in full screen no typing.</div>
-    <div class="t med cd-text">Opened from the Home Screen, the page fills the screen and takes typing: Share, then Add to Home Screen, then open it from the Home Screen.</div>
-    <button type="button" class="btn" id="lc-card-ok">OK</button>
-  </div>
   <footer class="sh-foot">
     <div class="sh-steps" id="lc-dots"></div>
     <div class="sh-py off" id="lc-py" role="status"><svg class="lamp" width="30" height="30"><circle class="housing" cx="15" cy="15" r="15"/><circle class="halo" cx="15" cy="15" r="10"/><circle class="face" cx="15" cy="15" r="8"/></svg><div class="t med" id="lc-pystate">Python</div></div>
-    <div class="sh-tools"><button type="button" class="btn" id="prev">Back</button><button type="button" class="btn" id="lc-type">Type</button><button type="button" class="btn solid" id="lc-run">Run</button><button type="button" class="btn" id="next">Next</button></div>
+    <div class="sh-tools"><button type="button" class="btn" id="prev">Back</button><button type="button" class="btn" id="lc-type">Type</button><button type="button" class="btn" id="lc-run">Run</button><button type="button" class="btn" id="next">Next</button></div>
   </footer>
 </div>
 <script id="model">
@@ -2936,9 +2924,10 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
    The script is the step's code (presenter mode). The editor counts the code lines typed against it, line by line
    (blank and comment lines do not count, a line of the presenter's own counts as typed, as AINIT's round 11 asked,
    and a line that continues a bracket, as the second row of a matrix, is a line of its own): progress() gives "line k
-   of n" and whether the cell is complete. typeLine() (the Type button, PageDown) types the rest of the line in
-   progress, or the next line, with a typing animation, then Enter, the blank lines that follow and the indentation
-   of the next line; any key finishes the typing at once.
+   of n" and whether the cell is complete. typeCell() (the Type button, PageDown; G14, 19 December 2026) types every
+   line still to type as one typing run; typeLine() types the rest of the line in progress, or the next line, then
+   Enter, the blank lines that follow and the indentation of the next line; a press of Type or PageDown, or any key,
+   finishes the typing at once. Neither moves the focus: on a touch screen the keyboard stays closed.
    The prompt (setPrompt; AINIT's teleprompter of lc-2editor.js, without its marks of slips): the code still to type,
    faint (the kit's Ghost), after the text: "line", the rest of the line being typed and the line after it; "cell",
    every line still to type; "off" (the default), nothing. Never in a given step or without a script (an exercise).
@@ -3289,15 +3278,18 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       ed.timer = null;
       var item = ed.q[0];
       if (!item) { ed.done(); return; }
+      var chunk = "";
       if (item.del) { ed.removeEnd(item.del); ed.q.shift(); }
       else if (item.fn) { ed.q.shift(); item.fn(); }
-      else if (!item.ms) { ed.q.shift(); ed.insert(item.text); }
+      else if (!item.ms) { ed.q.shift(); chunk = item.text; ed.insert(chunk); }
       else {
-        var m = item.text.match(/^( +|\n *|[\s\S])/), chunk = m[0];
+        chunk = item.text.match(/^( +|\n *|[\s\S])/)[0];
         item.text = item.text.slice(chunk.length);
         ed.insert(chunk);
         if (!item.text) ed.q.shift();
       }
+      /* a typing run of several lines reports each line it ends (the note counts on, the code is kept) */
+      if (chunk.indexOf("\n") >= 0 && ed.q.length && ed.onchange) ed.onchange(ed.ta.value);
       ed.render();
       ed.reveal();
       var next = ed.q[0];
@@ -3322,24 +3314,52 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
      line (a line of the presenter's own stays); then Enter, the blank lines that follow and the next indentation */
   P.typeLine = function (ms) {
     if (this.busy()) { this.flush(); return true; }
+    if (this.given || !this.E.length || !this.lineItems(ms || 26)) return false;
+    this.go();
+    return true;
+  };
+  /* every line still to type, as one typing run (PRINCIPLES.md, 3; G14, 19 December 2026: "Whenever I press Type, I
+     want it types all the code at once"): the next line, then the next, to the script's end, 14 ms a character (AINIT's
+     Type cell); a press of Type or PageDown during it, or any key in the cell, ends it at once (flush). The rows typed
+     so far are reported line by line (onchange), so that the note counts on as before */
+  P.typeCell = function (ms) {
+    if (this.busy()) { this.flush(); return true; }
     if (this.given || !this.E.length) return false;
+    var ed = this, guard = 0, speed = ms || 14;
+    function more() { if (++guard <= 200 && ed.lineItems(speed)) ed.q.push({ fn: more }); }
+    more();
+    if (!this.q.length) return false;
+    this.go();
+    return true;
+  };
+  /* the items that type the next line of the script at speed ms a character (typeLine, typeCell); false when every
+     line is typed */
+  P.lineItems = function (speed) {
     var a = this.analysis();
     if (a.target < 0) return false;
-    var e = this.E[a.target], speed = ms || 26;
+    var e = this.E[a.target];
     if (a.partial) {
       var t = a.partial.trim();
       if (e.trim().indexOf(t) === 0 && indent(a.partial) === indent(e)) this.push(e.trim().slice(t.length), speed);
       else { this.push("\n", 0); this.push(e, speed); }
     } else {
-      var prev = a.done ? a.ec[a.done - 1] : -1, blanks = 0;
-      for (var i = prev + 1; i < a.target; i += 1) if (kind(this.E[i]) === "blank") blanks += 1;
+      var prev = a.done ? a.ec[a.done - 1] : -1, blanks = 0, coms = 0;
+      for (var i = prev + 1; i < a.target; i += 1) {
+        if (kind(this.E[i]) === "blank") blanks += 1;
+        else if (kind(this.E[i]) === "com") coms += 1;
+      }
       var typedBlank = 0;
       for (var j = a.U.length - 2; j >= 0 && kind(a.U[j]) === "blank"; j -= 1) typedBlank += 1;
-      if (!/^\s*$/.test(a.L)) this.push("\n", 0);
-      else if (a.L.length) this.q.push({ del: a.L.length });
-      for (var b = typedBlank; b < blanks && a.U.length > 1; b += 1) this.push("\n", 0);
-      for (var c = prev + 1; c < a.target; c += 1) if (kind(this.E[c]) === "com") this.push(this.E[c] + "\n", speed);
-      this.push(e, speed);
+      /* the indentation that the line before left stays when nothing comes between (a typing run goes on smoothly) */
+      if (a.L.length && /^ +$/.test(a.L) && a.L.length === indent(e) && !coms && (typedBlank >= blanks || a.U.length < 2)) {
+        this.push(e.slice(a.L.length), speed);
+      } else {
+        if (!/^\s*$/.test(a.L)) this.push("\n", 0);
+        else if (a.L.length) this.q.push({ del: a.L.length });
+        for (var b = typedBlank; b < blanks && a.U.length > 1; b += 1) this.push("\n", 0);
+        for (var c = prev + 1; c < a.target; c += 1) if (kind(this.E[c]) === "com") this.push(this.E[c] + "\n", speed);
+        this.push(e, speed);
+      }
     }
     var nx = a.target + 1, nblank = 0;
     while (nx < this.E.length && kind(this.E[nx]) !== "code") { if (kind(this.E[nx]) === "blank") nblank += 1; nx += 1; }
@@ -3348,7 +3368,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       for (var k = 0; k < nblank; k += 1) this.push("\n", 0);
       this.push(new Array(indent(this.E[nx]) + 1).join(" "), 0);
     }
-    this.go();
     return true;
   };
 
@@ -3531,6 +3550,60 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var k = this.keys[expr];
     if (k) this.facts.push([k, shown]);
     return k;
+  };
+
+  /* ==== a picture that plays its run (PRINCIPLES.md, 2; G14, 19 December 2026): the course of a run shown one
+     round or epoch after the other (a movie, curves drawn on; G16 and G17: a method iteration by iteration). While it
+     plays, the button beside Run reads Skip (lc-app.js). A layout says so:
+       P.plays()                      every motion that the picture's paint starts makes the play
+       P.plays({ keys: [prefix] })    the motions of the parts whose keys begin so
+       P.plays({ ms: n, end: fn })    n ms from the paint (Infinity: until the picture calls LC.played()); fn() draws
+                                      its last state at once (a play driven by timers of its own)
+     The shell starts the play when it paints a run's picture with its motions (LC.startPlay, after LC.paint). It ends
+     by itself, or at once on Skip, PageDown and leaving the step (LC.endPlay: fn(), then every motion of the stage at
+     its end). A part painted unchanged starts nothing: a picture painted again plays only what still runs.
+     LC.playing(): a play runs; LC.onplay: the shell's listener. Without motion (?fast, ?audit, ?beats, reduced
+     motion, a reload) nothing plays. */
+  Pic.prototype.plays = function (o) { this.play = o || {}; };
+  var PLAY = null;
+  function playChanged() { if (LC.onplay) LC.onplay(); }
+  function left(a) {
+    var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+    return t && isFinite(t.endTime) && a.playState !== "finished" ? t.endTime - (a.currentTime || 0) : 0;
+  }
+  LC.playing = function () { return !!PLAY; };
+  LC.startPlay = function (svg, P) {
+    var o = P && P.play, ms;
+    if (!o) return;
+    ms = o.ms;
+    if (ms === undefined || ms === null) {
+      ms = 0;
+      each(svg.querySelectorAll("g[data-key]"), function (g) {
+        var k = g.getAttribute("data-key");
+        if (o.keys && !o.keys.some(function (p) { return k.indexOf(p) === 0; })) return;
+        if (g.getAnimations) g.getAnimations({ subtree: true }).forEach(function (a) { ms = Math.max(ms, left(a)); });
+      });
+    }
+    if (PLAY) { clearTimeout(PLAY.timer); PLAY = null; }
+    if (ms > 0) PLAY = { end: o.end || null, timer: isFinite(ms) ? setTimeout(LC.played, ms + 50) : null };
+    playChanged();
+  };
+  LC.played = function () {
+    if (!PLAY) return;
+    clearTimeout(PLAY.timer);
+    PLAY = null;
+    playChanged();
+  };
+  LC.endPlay = function (svg) {
+    if (!PLAY) return;
+    var p = PLAY;
+    PLAY = null;
+    clearTimeout(p.timer);
+    if (p.end) { try { p.end(); } catch (e) { /* the picture's own */ } }
+    if (svg && svg.getAnimations) {
+      svg.getAnimations({ subtree: true }).forEach(function (a) { try { a.finish(); } catch (e) { /* an endless one */ } });
+    }
+    playChanged();
   };
 
   /* ==== shop: the prices above the heads, the carts under them, per cart its tube and its result */
@@ -4418,11 +4491,13 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
    Presenter (02_live_coding_products.html, #session-1 to #session-3, #session-N&step=K): the steps of a session
    (# %% blocks of source/code/sessionN.py), each with the narrator's statements above the code and the picture;
    a separating slide where a part of the session begins and a last slide with its summary and a button to the next
-   part, which PageDown and Next follow as a click does (an exercise's last slide alike); a typed step (Type and
-   PageDown type the script line by line; the prompt shows the code still to type, faint) or a given step (read beat
-   by beat, its lines lit); Run with Python in the page (lc-python.js) or, without it, the build's recorded run; Out
-   with what the cell printed; the picture of the step drawn after Run from the values of the run (lc-picture.js);
-   full screen; keys; progress kept for the browser session (sessionStorage).
+   part, which PageDown and Next follow as a click does (an exercise's last slide alike); a typed step (one press of
+   Type or PageDown types every line still to type; the prompt shows the code still to type, faint) or a given step
+   (read beat by beat, its lines lit); Run with Python in the page (lc-python.js) or, without it, the build's recorded
+   run; Out with what the cell printed; the picture of the step drawn after Run from the values of the run
+   (lc-picture.js); one expected action in the foot (expect: its button solid; Run inactive wherever nothing waits to
+   run; the button beside Run reads Skip while something is pending); full screen; keys; progress kept for the
+   browser session (sessionStorage).
    Exercise (03_exercises/03_exercises_N_name.html, #step-K): the participant types into the editor, which starts
    from the step's starting code; Run runs it with Python in the page, the picture draws the values, the step's
    checks run after each Run and light up, or the hint of the first that fails shows; progress kept in the browser
@@ -4536,7 +4611,12 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     show(Math.max(0, Math.min(f, S.F.length - 1)));
   }
   function show(f) {
+    /* what is pending stays behind (Skip, Back, a square, a tab): a typing run stops where it stands (the lines typed
+       kept), a play ends at its last state, a queued run goes */
+    var was = step();
+    if (ed && ed.busy()) { ed.stop(); if (was && !was.given && !EX) sv(was).typed = ed.value(); }
     if (ed) ed.stop();
+    LC.endPlay($("lc-stage"));
     S.f = f;
     S.beat = -1;
     S.queued = false;
@@ -4616,11 +4696,15 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var pm = S.res[pv.id];
     paint(pv.picture, (pm ? pm.r : pv.rec).values);
   }
+  /* o.run: the picture of a run, which may play (lc-picture.js, P.plays; G14): a play before it ends at once */
   function paint(spec, values, o) {
     o = o || {};
     var P = LC.picture(spec, values || {}, { mode: EX ? "exercise" : "presenter", pending: o.pending, state: o.state });
-    LC.paint($("lc-stage"), P.parts, !LC.fast && !o.still, P.outs);
+    var svg = $("lc-stage"), animate = !LC.fast && !o.still;
+    LC.endPlay(svg);
+    LC.paint(svg, P.parts, animate, P.outs);
     S.pic = P;
+    if (animate && o.run) LC.startPlay(svg, P);
     return P;
   }
 
@@ -4761,12 +4845,15 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var st = step(), fr = frame();
     if (!st) return;
     if (S.running) { LC.py.stop(); return; }
+    /* Stop while Python loads: the queued run goes (the button reads Stop from the press on, G14) */
+    if (S.queued) { S.queued = false; buttons(); note(); return; }
     ed.flush();
     var code = ed.value();
     if (!code.trim()) return;
     var state = LC.py.state;
     if (state === "loading" || state === "idle") {
       S.queued = true;
+      buttons();
       note();
       return;
     }
@@ -4828,7 +4915,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     ed.light([]);
     ed.markError(r.error && r.error.step === st.id && !rec.ok ? r.error.line : null);
     if (rec.ok && st.expect && r.error && r.error.step === st.id) ed.markError(r.error.line);
-    paint(st.picture, r.values, { still: !animate });
+    paint(st.picture, r.values, { still: !animate, run: true });
     if (EX) { checks(st, r); exHint(st, r); }
     else words($("lc-words"), [st.do, rec.ok ? st.after : null], animate ? 1 : undefined);
   }
@@ -4891,29 +4978,37 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     else if (onward()) window.location.href = $("sl-go").href;
   }
   function back() { if (S.f > 0) show(S.f - 1); }
+  /* the button beside Run: Next lights a given step's next beat or goes on; Skip goes on without what is pending
+     (show leaves it behind); inactive while Python works */
   function nextButton() {
-    var st = step();
-    if (st && st.given && !EX && S.beat < st.beats.length - 1) { beat(S.beat + 1); return; }
+    var x = expect();
+    if (!x.next) return;
+    if (x.act === "beat") { beat(S.beat + 1); return; }
     next();
   }
-  /* PageDown, the presenter's clicker: type the next line, run a complete cell, go on */
+  /* PageDown and ArrowRight (the presenter's clicker), in both modes: the expected action (PRINCIPLES.md, 2): type the
+     cell, run it, go on. A typing run or a play still going ends at once (PageDown leaves nothing out); while Python
+     works it waits */
   function advance() {
-    var st = step();
-    if (!st || EX) { nextButton(); return; }
-    if (ed.busy()) { ed.flush(); return; }
-    if (S.running || S.queued) return;
-    var ran = S.last && S.last.st === st.id && S.last.code === ed.value() && S.last.ok;
-    if (st.given) {
-      if (S.beat < st.beats.length - 1) { beat(S.beat + 1); return; }
-      if (!ran) { run(); return; }
-      next();
-      return;
+    if (step()) {
+      if (ed.busy()) { ed.flush(); return; }
+      if (S.running || S.queued) return;
+      if (LC.playing()) { LC.endPlay($("lc-stage")); return; }
     }
-    if (ran) { next(); return; }
-    if (!ed.progress().complete) { ed.typeLine(); return; }
-    run();
+    var x = expect();
+    if (x.act === "type") ed.typeCell();
+    else if (x.act === "run") run();
+    else if (x.act === "beat") beat(S.beat + 1);
+    else if (x.act === "next") next();
   }
-  function typeOne() { var st = step(); if (st && !st.given && !EX) ed.typeLine(); }
+  /* Type: every line still to type, one typing run (lc-editor.js, typeCell); a press during it ends it at once. No
+     focus: on a touch screen the keyboard stays closed (in full screen an iPad's keyboard types no letters, G14) */
+  function typeAll() {
+    var st = step();
+    if (!st || st.given || EX) return;
+    if (TOUCH && doc.activeElement === ed.ta) ed.blur();
+    ed.typeCell();
+  }
 
   /* ==== the head's tabs, the foot's squares and buttons. The tabs: "Session" or "Exercise", then one tab per session
      or exercise with its number, its whole label in its title (P10: four tabs of "Session N" left the titles too
@@ -4942,34 +5037,63 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var right = el.offsetLeft + el.offsetWidth;
     $("lc-py").style.left = Math.max(560, right + 40) + "px";
   }
+  /* ==== one expected action (PRINCIPLES.md, 2; Carlos, 19 December 2026: "Whenever I should run, Run becomes active
+     and then Next becomes Skip. Whenever I don't need to run, Run becomes inactive and then Next stays as Next."; G14).
+     act: the expected action, its button solid: "type" (Type), "run" (Run), "beat" (Next lights a given step's next
+     beat), "next" (Next goes on); null: nothing to press (Python works, a picture plays, an empty cell, the last
+     frame). pend: something of the frame is pending (code to type or to run, a typing run, a play, an exercise's
+     checks to pass): the button beside Run reads Skip. next: that button is active. busy: Python works or loads for
+     the cell (Run reads Stop) */
+  function expect() {
+    var st = step(), nextOn = S.f < S.F.length - 1 || onward();
+    if (!st) return { act: nextOn ? "next" : null, pend: false, next: nextOn, busy: false };
+    if (S.running || S.queued) return { act: null, pend: true, next: false, busy: true };
+    var typed = !st.given && !EX;
+    if (st.given && !EX && S.beat < st.beats.length - 1) return { act: "beat", pend: false, next: true, busy: false };
+    if (typed && ed.busy()) return { act: "type", pend: true, next: nextOn, busy: false };
+    var r = S.last, ran = !!(r && r.st === st.id && r.code === ed.value() && (EX ? passed(st, r.r) : r.ok));
+    if (ran && LC.playing()) return { act: null, pend: true, next: nextOn, busy: false };
+    if (ran) return { act: nextOn ? "next" : null, pend: false, next: nextOn, busy: false };
+    if (typed && !ed.progress().complete) return { act: "type", pend: true, next: nextOn, busy: false };
+    return { act: ed.value().trim() ? "run" : null, pend: true, next: nextOn, busy: false };
+  }
   function toggle(b, on) { b.classList.toggle("off", !on); b.disabled = !on; }
+  /* the foot's buttons: the expected action's solid, the others outlined, an inactive one faint; Back, Type, Run and
+     the button beside Run of one width (aip-shell.css), so that a label that changes moves nothing */
   function buttons() {
-    var fr = frame(), st = step();
+    var fr = frame(), x = expect(), nb = $("next"), tb = $("lc-type"), rb = $("lc-run");
     toggle($("prev"), S.f > 0);
-    toggle($("next"), S.f < S.F.length - 1 || !!(st && st.given && !EX && S.beat < st.beats.length - 1) || onward());
-    $("lc-type").hidden = EX;
-    toggle($("lc-type"), !!(st && !st.given && !EX && ed && !ed.progress().complete));
-    toggle($("lc-run"), !!st);
-    $("lc-run").textContent = S.running ? "Stop" : "Run";
+    nb.textContent = x.pend ? "Skip" : "Next";
+    toggle(nb, x.next);
+    tb.hidden = EX;
+    toggle(tb, x.act === "type");
+    rb.textContent = x.busy ? "Stop" : "Run";
+    toggle(rb, x.busy || x.act === "run");
+    nb.classList.toggle("solid", x.act === "next" || x.act === "beat");
+    tb.classList.toggle("solid", x.act === "type");
+    rb.classList.toggle("solid", x.act === "run");
     if (fr.t !== "step") $("lc-note").textContent = "";
   }
 
-  /* ==== full screen: the Fullscreen API; on an iPad, a card on the Home Screen (AINIT's lc-8screen.js) */
-  var UA = navigator.userAgent || "";
-  var IPAD = params.has("ipad") || /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  /* ==== full screen (PRINCIPLES.md, 1; G14, 19 December 2026): the Fullscreen API on the whole page, on a computer
+     and on an iPad, as AINIT's Old Bessie (fullscreen.js) and the kit's engine (D.full); before, an iPad got a card on
+     the Home Screen. In full screen an iPad's keyboard types no letters or digits (WebKit): Type sends no keys.
+     Opened from the Home Screen (the page's meta tags) the page fills the screen and takes typing: no button. Left
+     out where the browser cannot (an iPhone, an app's own browser, a frame without the permission); hidden while the
+     page is full screen */
+  var TOUCH = navigator.maxTouchPoints > 0;
   function mode(m) { return !!(window.matchMedia && window.matchMedia("(display-mode: " + m + ")").matches); }
   var HOME = navigator.standalone === true || mode("standalone") || mode("fullscreen");
-  function canFull() {
+  function api() {
     var el = doc.documentElement;
-    if (IPAD) return !HOME;
-    return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled) &&
-      !(doc.fullscreenElement || doc.webkitFullscreenElement);
+    return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
   }
-  function card(on) { $("lc-card").hidden = !on; }
+  function isFull() { return !!(doc.fullscreenElement || doc.webkitFullscreenElement); }
+  function canFull() { return !HOME && !isFull() && api(); }
   function full() {
-    if (IPAD) { card($("lc-card").hidden); return; }
-    var el = doc.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req) { var p = req.call(el); if (p && p.catch) p.catch(function () { /* refused */ }); }
+    if (!api()) return;
+    var el = doc.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen, p = req.call(el);
+    if (p && p.catch) p.catch(function () { /* refused */ });
   }
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
     doc.addEventListener(ev, function () { var b = $("lc-full"); if (b) b.hidden = !canFull(); });
@@ -5017,10 +5141,9 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   /* ==== keys outside the editor; the editor's own keys go through ed.onpage and ed.onrun */
   function keys(e) {
     if (e.target && e.target.classList && e.target.classList.contains("ed-ta")) return;
-    if (e.key === "Escape" && !$("lc-card").hidden) { card(false); return; }
     if (e.ctrlKey && !e.shiftKey && e.key !== "Enter") return;
     if (e.metaKey && e.key !== "Enter") return;
-    if (e.key === "PageDown" || e.key === "ArrowRight") { e.preventDefault(); if (EX) nextButton(); else advance(); return; }
+    if (e.key === "PageDown" || e.key === "ArrowRight") { e.preventDefault(); advance(); return; }
     if (e.key === "PageUp" || e.key === "ArrowLeft") { e.preventDefault(); back(); return; }
     if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
     var st = step();
@@ -5225,9 +5348,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
         A.say("scene " + A.scene + ": " + (clicks.length + 1) + " clicks");
       });
     });
-    card(true);
-    A.collect("the card of full screen");
-    card(false);
     var miss = FACES.filter(function (f) { return !doc.fonts.check(f); });
     if (miss.length) A.fail("ERROR faces not loaded: " + miss.join(", "));
     Object.keys(A.cols).sort().forEach(function (h) { A.say("colour " + h); });
@@ -5276,6 +5396,21 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     doc.body.appendChild(host);
   }
 
+  /* the build's run of the open step as if it ran now: the presenter's recorded run (?run), an exercise's run of its
+     starting code or of its solution (?replay=start|solution); LC.replay, the hook of tools/buttons.mjs */
+  function replay(which) {
+    var st = step();
+    if (!st) return false;
+    var code = EX ? (which === "start" ? st.start : which === "solution" ? st.solution : null) : st.code;
+    if (code === null) return false;
+    ed.ta.value = code;
+    ed.input();
+    if (EX) finish(st, ed.value(), st.runs[which], {});
+    else finish(st, ed.value(), st.rec, { recorded: true, same: true });
+    return true;
+  }
+  LC.replay = replay;
+
   /* ==== boot */
   function route() {
     var h = window.location.hash.replace(/^#/, ""), m = /session-(\d+)/.exec(h), k = /step[-=](\d+)/.exec(h);
@@ -5295,7 +5430,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     D.fit(stage);
     ed = new LC.Editor($("lc-cells"));
     ed.onrun = run;
-    ed.onpage = function (dir) { if (dir > 0) { if (EX) nextButton(); else advance(); } else back(); };
+    ed.onpage = function (dir) { if (dir > 0) advance(); else back(); };
     ed.onchange = function (v) {
       var st = step();
       if (st && !st.given) { sv(st).typed = v; write(); }
@@ -5305,10 +5440,10 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     $("prev").onclick = function () { $("prev").blur(); back(); };
     $("next").onclick = function () { $("next").blur(); nextButton(); };
     $("lc-run").onclick = function () { $("lc-run").blur(); run(); };
-    $("lc-type").onclick = function () { $("lc-type").blur(); typeOne(); };
-    $("lc-card-ok").onclick = function () { card(false); };
+    $("lc-type").onclick = function () { $("lc-type").blur(); typeAll(); };
     doc.addEventListener("keydown", keys);
     LC.py.onstate = pyState;
+    LC.onplay = buttons;
     if (AUDIT) {
       try { audit(); } catch (e) {
         var pre = doc.createElement("pre");
@@ -5321,17 +5456,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     if (BEATS) { beats(); return; }
     route();
     window.addEventListener("hashchange", route);
-    var st = step(), which = params.get("replay");
-    if (st && params.has("run") && !EX) {
-      ed.ta.value = st.code;
-      ed.input();
-      finish(st, st.code, st.rec, { recorded: true, same: true });
-    }
-    if (st && EX && (which === "start" || which === "solution")) {
-      ed.ta.value = which === "start" ? st.start : st.solution;
-      ed.input();
-      finish(st, ed.value(), st.runs[which], {});
-    }
+    if (params.has("run") && !EX) replay("rec");
+    if (EX && params.has("replay")) replay(params.get("replay"));
     LC.py.start();
     pyState(LC.py.state);
   }

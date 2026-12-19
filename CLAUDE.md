@@ -47,11 +47,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `9aa21e5` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `9aa21e5` |
-| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `9aa21e5` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `9aa21e5` |
-| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `aa181a7` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `fc7f2cc` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `fc7f2cc` |
+| `linear-algebra/03_exercises/`: `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `fc7f2cc` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `fc7f2cc` |
+| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `72990f2` |
 
 - The linear algebra pages and the market stay in sibling folders: they link each other by `../01_products/`,
   `../02_live_coding/`, `../03_exercises/` and `../05_market/`. The live coding page opens a session at `#session-1`
@@ -155,3 +155,8 @@ Each of them is also in the weekend's Materials list: Visualizations, Live codin
 - 2026-12-19: parts 1 to 7 of the module recopied, w1-cx-private `9aa21e5`: parts 4 to 7 with the market's motions (the
   lamps turn in on their places, a lamp that lights later turning from 0 to 1; the lines of the chains, the curve and
   the stairs draw on; the miss pulses; the results fly from their tubes to their boxes); parts 1 to 3 unchanged.
+- 2026-12-19: the live coding pages, the exercises and the Babylonian square root recopied, w1-cx-private `fc7f2cc`,
+  w1-lecture-material `72990f2`: one expected action in the foot (Run active only while code waits to run, the button
+  beside it Skip, then Next; the expected button solid), Type types the whole cell, Full screen on an iPad (the
+  Fullscreen API in place of the Home Screen card); the Babylonian page's Full screen button; the pages of scenes
+  unchanged.

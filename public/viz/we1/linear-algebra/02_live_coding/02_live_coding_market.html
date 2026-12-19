@@ -7748,12 +7748,14 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   /* ==== full screen (PRINCIPLES.md, 1; G14, 19 December 2026): the Fullscreen API on the whole page, on a computer
      and on an iPad, as AINIT's Old Bessie (fullscreen.js) and the kit's engine (D.full); before, an iPad got a card on
      the Home Screen. In full screen an iPad's keyboard types no letters or digits (WebKit): Type sends no keys.
-     Opened from the Home Screen (the page's meta tags) the page fills the screen and takes typing: no button. Left
-     out where the browser cannot (an iPhone, an app's own browser, a frame without the permission); hidden while the
-     page is full screen */
+     Opened from an iPad's Home Screen (the page's meta tags) the page fills the screen and takes typing: no button.
+     A computer keeps it, its browser window full screen (macOS, F11: display-mode fullscreen) or the page an installed
+     app (display-mode standalone): the coordinator, 19 December 2026, after Carlos's "live coding sessions are
+     missing the full screen mode". Left out where the browser cannot (an iPhone, an app's own browser, a frame
+     without the permission); hidden while the page is full screen */
   var TOUCH = navigator.maxTouchPoints > 0;
   function mode(m) { return !!(window.matchMedia && window.matchMedia("(display-mode: " + m + ")").matches); }
-  var HOME = navigator.standalone === true || mode("standalone") || mode("fullscreen");
+  var HOME = TOUCH && (navigator.standalone === true || mode("standalone"));
   function api() {
     var el = doc.documentElement;
     return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);

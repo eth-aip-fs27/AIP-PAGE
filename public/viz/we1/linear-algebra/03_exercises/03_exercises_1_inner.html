@@ -4167,10 +4167,14 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
      DL.lossTurn), crossFade (a changed part's old markup fades out, and so does each part no longer drawn whose key
      begins with mo.swap), flip (the old markup turns to its edge, the new from it), nudge, resize (from the box of the
      part mo.from, as it was before this paint, about the new part's top right corner), roulette (over the places
-     mo.boxes, stopping at mo.stop), movie (the children g.mv, one after the other, D.movieTimes; the last stays),
-     burst (G10: the part hops up by SHAPE.hop and back; with mo.from it comes out of that point at 0.3 of its size, a
-     nabla out of its entry), pairFly (G10: below). Without animate (?fast, ?audit, a reload) every part stands at its
-     end at once. */
+     mo.boxes, stopping at mo.stop), movie (the children g.mv, one after the other, D.movieTimes, or mo.times for the
+     first states (G16); the last stays), burst (G10: the part hops up by SHAPE.hop and back; with mo.from it comes out
+     of that point at 0.3 of its size, a nabla out of its entry), pairFly (G10: below), inner (G16: below). Without
+     animate (?fast, ?audit, a reload) every part stands at its end at once. A part drawn as before is kept (g.lcFresh
+     false); a new or changed one is fresh (G16: inner dims the kept parts only). The kept parts are appended again in
+     the order of parts; a part that leaves by a motion stands right under the part that replaces it (its new markup,
+     or the part whose mo.swap begins its key), so that the parts drawn over it (the tube over its lights, a box over
+     its panel) do not cover it while it leaves (G16). */
   LC.paint = function (svg, parts, animate, outs) {
     var old = {}, seen = {}, boxes = {}, swaps = [], keys = {};
     outs = outs || [];
@@ -4190,18 +4194,31 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
     function swapped(mo) {
       return !!(mo && mo.swap) && Object.keys(old).some(function (k) { return !keys[k] && k.indexOf(mo.swap) === 0; });
     }
-    var fresh = [], leaving = [];
+    var fresh = [], leaving = [], made = {};
+    function under(k) {
+      for (var i = 0; i < parts.length; i += 1) {
+        var mo = parts[i][2];
+        if (mo && mo.swap && k.indexOf(mo.swap) === 0) return made[parts[i][0]] || null;
+      }
+      return null;
+    }
     parts.forEach(function (p) {
-      var key = p[0], g = old[key], mo = p[2] || null;
+      var key = p[0], g = old[key], mo = p[2] || null, was = null;
       seen[key] = 1;
-      if (g && g.getAttribute("data-src") === String(p[1].length) && g.lcSrc === p[1]) { svg.appendChild(g); return; }
+      if (g && g.getAttribute("data-src") === String(p[1].length) && g.lcSrc === p[1]) {
+        g.lcFresh = false;
+        svg.appendChild(g);
+        made[key] = g;
+        return;
+      }
       var changed = !!g, on = animate && applies(mo, changed, swapped(mo));
       if (g) {
-        if (on && (mo.m === "crossFade" || mo.m === "flip")) leaving.push([g, mo]);
+        if (on && (mo.m === "crossFade" || mo.m === "flip")) { leaving.push([g, mo]); was = g; }
         else g.parentNode.removeChild(g);
       }
       g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.lcChanged = changed;
+      g.lcFresh = true;
       g.lcPlay = on && mo.m !== "fade" ? mo : null;
       g.lcNow = !!(on && mo.m === "now");
       g.lcDelay = on && mo.m === "fade" ? mo.d || 0 : 0;
@@ -4212,13 +4229,18 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
       g.innerHTML = p[1];
       if (!g.lcPlay) strip(g);
       svg.appendChild(g);
+      if (was) svg.insertBefore(was, g);
+      made[key] = g;
       fresh.push(g);
     });
     Object.keys(old).forEach(function (k) {
-      var g = old[k], mo = animate ? mate(k) : null;
+      var g = old[k], mo = animate ? mate(k) : null, by;
       if (seen[k] || !g.parentNode) return;
-      if (mo) leaving.push([g, mo]);
-      else g.parentNode.removeChild(g);
+      if (mo) {
+        leaving.push([g, mo]);
+        by = under(k);
+        if (by) svg.insertBefore(g, by);
+      } else g.parentNode.removeChild(g);
     });
     if (!animate) return;
     fresh.forEach(function (g) {
@@ -4381,8 +4403,11 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
         { offset: 0.6, transform: "translate(0px, 0px)" }, { offset: 1, transform: "translate(0px, 0px)" }]), { duration: T.Burst, delay: d });
     } else if (mo.m === "pairFly") {
       pairFly(g, mo, d);
+    } else if (mo.m === "inner") {
+      inner(g, mo, d);
     } else if (mo.m === "movie") {
-      var gs = g.querySelectorAll("g.mv"), n = gs.length, times = D.movieTimes(n), at = d;
+      var gs = g.querySelectorAll("g.mv"), n = gs.length, at = d;
+      var times = mo.times ? mo.times.concat(D.movieTimes(n).slice(mo.times.length)) : D.movieTimes(n);
       each(gs, function (f, k) {
         if (k < n - 1) { anim(f, [{ opacity: 1 }, { opacity: 1 }], { duration: times[k], delay: at, fill: "none" }); at += times[k]; }
       });
@@ -4472,6 +4497,42 @@ window.LCD = {"exercise":{"given":"cart = [4, 1, 1]\ncart2 = [2, 1, 0]\nprices =
         .onfinish = function () { strip(g); };
     }
     if (body) anim(body, [{ opacity: 0 }, { opacity: 0 }], { duration: d + 0.9 * P, delay: 0, fill: "none" });
+  }
+  /* inner (G16; PRINCIPLES.md 17, 18, 21; setup/w1-linear-algebra/round4/PLAN.md, "The inner product motion", fast): theta
+     . x in about one second. The part's g.pr (White rings round the two vectors) and g.pc (chips, data-i the good,
+     data-r a, b or p: the entry of theta, the entry of x, their product) are hidden at rest. mo.ip: R (rings), F (the
+     pairs fly together), X (each pair cross-fades into its product), S (a product flies to its slot), gap (between the
+     products); mo.pairs[i]: a and b, the offsets where the chips of pair i meet, to, the offset of its slot; mo.keep:
+     the prefixes of the keys that stay lit. The rings and the dimming (the other parts that stood before, at 0.35 of
+     their opacity) hold for the whole product. Its helpers go when the last product lands (strip). */
+  var DIM = 0.35;
+  function inner(g, mo, d) {
+    var I = mo.ip, svg = g.ownerSVGElement || g.parentNode, n = mo.pairs.length;
+    var t1 = I.R + I.F, t2 = t1 + I.X, end = t2 + (n - 1) * I.gap + I.S;
+    function tr(p) { return "translate(" + p[0] + "px, " + p[1] + "px)"; }
+    function hold(a, b) {
+      return [{ opacity: a }, { offset: I.R / end, opacity: b }, { offset: (end - I.R) / end, opacity: b }, { opacity: a }];
+    }
+    each(g.querySelectorAll(".pr"), function (r) { anim(r, hold(0, 1), { duration: end, delay: d, fill: "none" }); });
+    each(svg.querySelectorAll("g[data-key]"), function (o) {
+      var k = o.getAttribute("data-key");
+      if (o === g || o.lcFresh || mo.keep.some(function (p) { return k.indexOf(p) === 0; })) return;
+      anim(o, hold(1, DIM), { duration: end, delay: d, fill: "none" });
+    });
+    var O = "translate(0px, 0px)", left = n;
+    each(g.querySelectorAll(".pc"), function (c) {
+      var p = mo.pairs[+c.getAttribute("data-i")], r = c.getAttribute("data-r"), a;
+      if (r === "p") {
+        var i = +c.getAttribute("data-i"), dur = I.X + i * I.gap + I.S, f = I.X / dur, h = (I.X + i * I.gap) / dur;
+        a = anim(c, eased([{ offset: 0, transform: O, opacity: 0 }, { offset: f, transform: O, opacity: 1 }, { offset: h, transform: O, opacity: 1 },
+          { offset: 1, transform: tr(p.to), opacity: 1 }]), { duration: dur, delay: d + t1, fill: "none" });
+        a.onfinish = function () { left -= 1; if (!left) strip(g); };
+      } else {
+        var m = r === "a" ? p.a : p.b;
+        anim(c, eased([{ offset: 0, transform: O, opacity: 1 }, { offset: I.F / (I.F + I.X), transform: tr(m), opacity: 1 },
+          { offset: 1, transform: tr(m), opacity: 0 }]), { duration: I.F + I.X, delay: d + I.R, fill: "none" });
+      }
+    });
   }
   /* the helpers of pairFly (g.pr, g.pc) stand only while it plays: a part painted without it, or after it, has none, so
      that its box is its result's (the audit's exits) */

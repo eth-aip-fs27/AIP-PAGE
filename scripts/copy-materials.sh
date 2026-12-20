@@ -51,13 +51,18 @@ for repo in "$CX" "$LECTURE"; do
   fi
 done
 
-snapshot "$CX" cx 01_products 02_live_coding 03_exercises 05_market
+snapshot "$CX" cx 01_products 02_live_coding 03_exercises 05_market 06_recaps
 snapshot "$LECTURE" lecture babylonian-square-root
 rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
 
-# 1. The linear algebra module and the market: the built pages only, in sibling folders, as the pages link each
-# other.
-LA_PAGES="01_products/01_products_1_inner.html
+# 1. The linear algebra module and the market: the recaps (06_recaps/ and 03_exercises/03_exercises.html, one page
+# each that holds its pieces one at a time) and the built pages they load, in sibling folders, as the recaps load
+# them by ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/. Exercise 7 is a page of its own.
+LA_PAGES="06_recaps/06_recaps_1_linear_algebra.html
+06_recaps/06_recaps_2_neural_networks.html
+06_recaps/06_recaps_3_market.html
+03_exercises/03_exercises.html
+01_products/01_products_1_inner.html
 01_products/01_products_2_matvec.html
 01_products/01_products_3_matmat.html
 01_products/01_products_4_step.html

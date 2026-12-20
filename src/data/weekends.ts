@@ -70,37 +70,21 @@ export const downloadZip = (file: string): string =>
 
 /**
  * The linear algebra module of weekend 1 and the market: folders side by side under
- * public/viz/we1/linear-algebra/, since the pages link each other by
- * ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/.
+ * public/viz/we1/linear-algebra/. A recap is one page that holds its pieces one at a time and loads them from
+ * ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/; `#part-2`, `#session-2`, `#page-3` or
+ * `#exercise-4` opens a piece, `&` and the piece's own address after it a place in the piece.
  */
 const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
-const PART_1 = linearAlgebra('01_products/01_products_1_inner.html');
-const PART_2 = linearAlgebra('01_products/01_products_2_matvec.html');
-const PART_3 = linearAlgebra('01_products/01_products_3_matmat.html');
-const PART_4 = linearAlgebra('01_products/01_products_4_step.html');
-const PART_5 = linearAlgebra('01_products/01_products_5_layer.html');
-const PART_6 = linearAlgebra('01_products/01_products_6_network.html');
-const PART_7 = linearAlgebra('01_products/01_products_7_curve.html');
-/** The live coding page; `#session-1` to `#session-7` open a session. */
-const LIVE_CODING = linearAlgebra('02_live_coding/02_live_coding_products.html');
-const EXERCISE_1 = linearAlgebra('03_exercises/03_exercises_1_inner.html');
-const EXERCISE_2 = linearAlgebra('03_exercises/03_exercises_2_matvec.html');
-const EXERCISE_3 = linearAlgebra('03_exercises/03_exercises_3_matmat.html');
-const EXERCISE_4 = linearAlgebra('03_exercises/03_exercises_4_fee.html');
-const EXERCISE_5 = linearAlgebra('03_exercises/03_exercises_5_layer.html');
-const EXERCISE_6 = linearAlgebra('03_exercises/03_exercises_6_network.html');
+/** Parts 1 to 3 of the visualization, each before its live coding session. */
+const LINEAR_ALGEBRA = linearAlgebra('06_recaps/06_recaps_1_linear_algebra.html');
+/** Parts 4 to 7 (the activation, the layer, the neural network, any curve), each before its live coding session. */
+const NEURAL_NETWORKS = linearAlgebra('06_recaps/06_recaps_2_neural_networks.html');
+/** The market of Ur: pages 1 to 3, each before its live coding session, then page 4. */
+const MARKET = linearAlgebra('06_recaps/06_recaps_3_market.html');
+/** Exercises 1 to 6. */
+const EXERCISES = linearAlgebra('03_exercises/03_exercises.html');
 const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
-/** The market of Ur, page 1: Nanni's method (gradient descent on one purchase). */
-const MARKET_1 = linearAlgebra('05_market/05_market_1_method.html');
-/** The market, page 2: many purchases (Ea-nasir's ledger, the mean loss, every entry at once). */
-const MARKET_2 = linearAlgebra('05_market/05_market_2_purchases.html');
-/** The market, page 3: SGD (one purchase per step, an epoch, the race against full batch). */
-const MARKET_3 = linearAlgebra('05_market/05_market_3_sgd.html');
-/** The market, page 4: mini-batches (batches, the batch's loss, steps per epoch). */
-const MARKET_4 = linearAlgebra('05_market/05_market_4_batches.html');
-/** The market's live coding page; `#session-1` to `#session-3` open a session. */
-const LIVE_CODING_MARKET = linearAlgebra('02_live_coding/02_live_coding_market.html');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -121,52 +105,27 @@ export const weekends: Weekend[] = [
         title: "Intro and Vapnik's statistical learning theory",
         type: 'lecture',
         who: 'Carlos',
-        // The visualization, parts 1 to 6, and the live coding, sessions 1 to 6, in the order of the room.
+        // The recaps of the module: parts 1 to 3 and parts 4 to 7, each part before its live coding session.
         links: [
-          { label: 'Inner product', url: PART_1 },
-          { label: 'Live coding 1', url: `${LIVE_CODING}#session-1` },
-          { label: 'Matrix-vector product', url: PART_2 },
-          { label: 'Live coding 2', url: `${LIVE_CODING}#session-2` },
-          { label: 'Matrix-matrix product', url: PART_3 },
-          { label: 'Live coding 3', url: `${LIVE_CODING}#session-3` },
-          { label: 'Activation', url: PART_4 },
-          { label: 'Live coding 4', url: `${LIVE_CODING}#session-4` },
-          { label: 'Layer', url: PART_5 },
-          { label: 'Live coding 5', url: `${LIVE_CODING}#session-5` },
-          { label: 'Neural network', url: PART_6 },
-          { label: 'Live coding 6', url: `${LIVE_CODING}#session-6` },
+          { label: 'Linear algebra', url: LINEAR_ALGEBRA },
+          { label: 'Neural networks', url: NEURAL_NETWORKS },
         ],
       },
       {
         time: '09:00',
         title: 'Intro and recap',
         type: 'exercise',
-        links: [
-          { label: 'Exercise 1', url: EXERCISE_1 },
-          { label: 'Exercise 2', url: EXERCISE_2 },
-          { label: 'Exercise 3', url: EXERCISE_3 },
-          { label: 'Exercise 4', url: EXERCISE_4 },
-          { label: 'Exercise 5', url: EXERCISE_5 },
-          { label: 'Exercise 6', url: EXERCISE_6 },
-        ],
+        links: [{ label: 'Exercises 1 to 6', url: EXERCISES }],
       },
       {
         time: '10:00',
         title: 'SGD and universal approximation',
         type: 'lecture',
         who: 'Carlos',
-        // The market (gradient descent, SGD) and its session, then part 7 of the module, any curve, and its session.
+        // The Babylonian square root, then the market's recap (gradient descent, SGD, mini-batches).
         links: [
           { label: 'Babylonian square root', url: BABYLONIAN },
-          { label: 'Market 1', url: MARKET_1 },
-          { label: 'Market live coding 1', url: `${LIVE_CODING_MARKET}#session-1` },
-          { label: 'Market 2', url: MARKET_2 },
-          { label: 'Market live coding 2', url: `${LIVE_CODING_MARKET}#session-2` },
-          { label: 'Market 3', url: MARKET_3 },
-          { label: 'Market live coding 3', url: `${LIVE_CODING_MARKET}#session-3` },
-          { label: 'Market 4', url: MARKET_4 },
-          { label: 'Any curve', url: PART_7 },
-          { label: 'Live coding 7', url: `${LIVE_CODING}#session-7` },
+          { label: 'Market', url: MARKET },
         ],
       },
       { time: '10:30', title: 'Coffee break', type: 'break' },
@@ -192,38 +151,11 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: 'In-class project', type: 'exercise' },
     ],
     resources: [
-      { group: 'Visualizations', label: 'Linear algebra, part 1: the inner product', url: PART_1 },
-      { group: 'Visualizations', label: 'Linear algebra, part 2: the matrix-vector product', url: PART_2 },
-      { group: 'Visualizations', label: 'Linear algebra, part 3: the matrix-matrix product', url: PART_3 },
-      { group: 'Visualizations', label: 'Linear algebra, part 4: the activation', url: PART_4 },
-      { group: 'Visualizations', label: 'Linear algebra, part 5: the layer', url: PART_5 },
-      { group: 'Visualizations', label: 'Linear algebra, part 6: the neural network', url: PART_6 },
-      { group: 'Visualizations', label: 'Linear algebra, part 7: any curve', url: PART_7 },
+      { group: 'Recaps', label: 'Linear algebra: parts 1 to 3 and live coding sessions 1 to 3', url: LINEAR_ALGEBRA },
+      { group: 'Recaps', label: 'Neural networks: parts 4 to 7 and live coding sessions 4 to 7', url: NEURAL_NETWORKS },
+      { group: 'Recaps', label: 'The market: pages 1 to 4 and live coding sessions 1 to 3', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
-      { group: 'Visualizations', label: "The market, page 1: Nanni's method", url: MARKET_1 },
-      { group: 'Visualizations', label: 'The market, page 2: many purchases', url: MARKET_2 },
-      { group: 'Visualizations', label: 'The market, page 3: SGD', url: MARKET_3 },
-      { group: 'Visualizations', label: 'The market, page 4: mini-batches', url: MARKET_4 },
-      { group: 'Live coding', label: 'Session 1: carts as lists; the inner product', url: `${LIVE_CODING}#session-1` },
-      {
-        group: 'Live coding',
-        label: 'Session 2: matrices as lists of lists; the matrix-vector product',
-        url: `${LIVE_CODING}#session-2`,
-      },
-      { group: 'Live coding', label: 'Session 3: the matrix-matrix product', url: `${LIVE_CODING}#session-3` },
-      { group: 'Live coding', label: 'Session 4: the step and the shipping fee', url: `${LIVE_CODING}#session-4` },
-      { group: 'Live coding', label: 'Session 5: the layer', url: `${LIVE_CODING}#session-5` },
-      { group: 'Live coding', label: 'Session 6: the neural network', url: `${LIVE_CODING}#session-6` },
-      { group: 'Live coding', label: 'Session 7: any curve', url: `${LIVE_CODING}#session-7` },
-      { group: 'Live coding', label: "The market, session 1: Nanni's method", url: `${LIVE_CODING_MARKET}#session-1` },
-      { group: 'Live coding', label: 'The market, session 2: the ledger', url: `${LIVE_CODING_MARKET}#session-2` },
-      { group: 'Live coding', label: 'The market, session 3: SGD', url: `${LIVE_CODING_MARKET}#session-3` },
-      { group: 'Coding exercises', label: 'Exercise 1: the inner product', url: EXERCISE_1 },
-      { group: 'Coding exercises', label: 'Exercise 2: the matrix-vector product', url: EXERCISE_2 },
-      { group: 'Coding exercises', label: 'Exercise 3: the matrix-matrix product', url: EXERCISE_3 },
-      { group: 'Coding exercises', label: 'Exercise 4: the shipping fee', url: EXERCISE_4 },
-      { group: 'Coding exercises', label: 'Exercise 5: the layer', url: EXERCISE_5 },
-      { group: 'Coding exercises', label: 'Exercise 6: the neural network', url: EXERCISE_6 },
+      { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },
     ],
   },

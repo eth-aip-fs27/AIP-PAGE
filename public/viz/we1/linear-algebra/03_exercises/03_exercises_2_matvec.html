@@ -2784,6 +2784,115 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
     placeTf: placeTf };
 })(window);
 </script>
+<script id="aip-recap-piece">
+/* piece.js: a page of weekend 1 as a piece of a recap (06_recaps/CLAUDE.md; G18, 20 December 2026). The builds of
+   01_products, 05_market and the live coding shell inline it into every page they build. Opened with ?recap in the
+   frame of a recap, the page
+   - tells the recap its address after each change (history.replaceState, hashchange): "at";
+   - hands the recap the ends it reaches: Next on its last frame and Back on its first ("leave"), the kit's engine
+     through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
+     (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
+     shell asks the recap to open its address ("open");
+   - takes the keys that reach the recap's own document ("key": a keydown on this document) and a new address of its
+     own ("hash": location.replace, no entry in the history);
+   - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
+     also allows no full screen: allow="fullscreen 'none'").
+   ?recap=p: the recap has a piece before this one, so Back on the first frame of a session or an exercise is active.
+   Messages go with "*" to window.parent only and come from it only (a file:// page is an origin of its own for every
+   other: postMessage, no access across frames). Without ?recap, or outside a frame, the page is the separate page. */
+(function (global) {
+  "use strict";
+  var doc = document, q = new URLSearchParams(global.location.search), framed = true;
+  try { framed = global.parent !== global; } catch (e) { framed = true; }
+  var on = q.has("recap") && framed;
+  var R = global.AIPR = { on: on, prev: on && q.get("recap") === "p",
+    leave: function () { return false; }, engine: function () {} };
+  if (!on) return;
+  function post(m) {
+    m.aip = "recap-piece";
+    try { global.parent.postMessage(m, "*"); } catch (e) { /* the recap is gone */ }
+  }
+
+  /* the address: after every change the page makes (the engine and the shell write it with replaceState) */
+  var said = null;
+  function at() {
+    var h = global.location.hash;
+    if (h !== said) { said = h; post({ t: "at", hash: h }); }
+  }
+  var replace = global.history.replaceState;
+  global.history.replaceState = function () {
+    var r = replace.apply(global.history, arguments);
+    at();
+    return r;
+  };
+  global.addEventListener("hashchange", at);
+
+  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
+  R.leave = function (dir, href) {
+    post({ t: "leave", dir: dir, href: href || "" });
+    return true;
+  };
+
+  /* the links: a tab of the shell asks for its address; any other link of the page (an end button, the last slide's
+     button) leads on as Next does. A click with a modifier key opens the link as the browser does */
+  doc.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (a.closest("#lc-tabs")) post({ t: "open", href: a.href });
+    else R.leave("next", a.href);
+  }, true);
+
+  /* the kit's engine (01_products, 05_market): o.first and o.last, the addresses of the page's first and last click
+     as the engine writes them (#N, #N.b); o.prev and o.next, the pages it would open there (AIPR.ends, for the
+     checks). Its keys and its Back and Next buttons on those clicks go to the recap, caught before the engine's own
+     handlers */
+  R.engine = function (o) {
+    R.ends = o;
+    function dirOf(k) {
+      if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") return 1;
+      if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") return -1;
+      return 0;
+    }
+    function edge(d) { return global.location.hash === (d > 0 ? o.last : o.first); }
+    function go(e, d) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      R.leave(d > 0 ? "next" : "prev", d > 0 ? o.next : o.prev);
+    }
+    global.addEventListener("keydown", function (e) {
+      var d = dirOf(e.key);
+      if (d && !e.ctrlKey && !e.metaKey && !e.altKey && edge(d)) go(e, d);
+    }, true);
+    doc.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".btn") : null;
+      if (!b || b.tagName === "A" || b.classList.contains("off")) return;
+      var t = b.textContent.trim(), d = t === "Next" ? 1 : t === "Back" ? -1 : 0;
+      if (d && edge(d)) go(e, d);
+    }, true);
+  };
+
+  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page */
+  global.addEventListener("message", function (e) {
+    var d = e.data;
+    if (e.source !== global.parent || !d || d.aip !== "recap-host") return;
+    if (d.t === "key") {
+      doc.dispatchEvent(new KeyboardEvent("keydown", { key: d.key, code: d.code || "", shiftKey: !!d.shift,
+        ctrlKey: !!d.ctrl, metaKey: !!d.meta, altKey: !!d.alt, bubbles: true, cancelable: true }));
+    } else if (d.t === "hash" && /^#[A-Za-z0-9=&.-]*$/.test(d.hash)) {
+      global.location.replace(d.hash);
+    }
+  });
+
+  /* full screen is the recap's */
+  var st = doc.createElement("style");
+  st.id = "aip-recap-piece-style";
+  st.textContent = ".btn.full, #lc-full { display: none !important; }";
+  (doc.head || doc.documentElement).appendChild(st);
+  post({ t: "hello", hash: global.location.hash });
+})(window);
+</script>
 <script id="lc-data">
 window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ncarts = [[4, 1, 1],\n         [2, 1, 0]]\nprices = [5, 15, 40]\nweights = [9, 1, 1]\nshort = [5, 15]\n","id":"matvec","n":2,"next":{"href":"03_exercises_3_matmat.html","label":"Exercise 3"},"numbers":{"e2-carts-3-and-4":[["X34","1, 3, 1; 3, 0, 2"],["x3","1, 3, 1"],["x4","3, 0, 2"],["u","5, 15, 40"],["X34u","90, 95"]],"e2-their-weights":[["X34","1, 3, 1; 3, 0, 2"],["x3","1, 3, 1"],["x4","3, 0, 2"],["u2","9, 1, 1"],["X34u2","13, 29"]],"e2-too-few-entries":[["X","4, 1, 1; 2, 1, 0"],["u_short","5, 15"],["Xu_short","not defined"]],"e2-write-matvec":[["X","4, 1, 1; 2, 1, 0"],["u","5, 15, 40"],["Xu","75, 25"],["Xu2","38, 19"]]},"plain":true,"steps":[{"checks":[{"hint":"For each `row` in `X`, append `inner(row, u)` to `p`.","test":"type(matvec(carts, prices)) == list and len(matvec(carts, prices)) == 2","text":"`matvec(carts, prices)` gives a list of 2 numbers"},{"hint":"Append `inner(row, u)` with the `row` of the loop.","test":"matvec(carts, prices) == [75, 25]","text":"`matvec(carts, prices)` gives 75, 25"},{"hint":"Use the name `u` inside `matvec`: `inner(row, u)`.","test":"matvec(carts, weights) == [38, 19]","text":"`matvec(carts, weights)` gives 38, 19"}],"exprs":["prices","carts","matvec(carts, prices)","matvec(carts, weights)"],"facts":{"carts":"X","matvec(carts, prices)":"Xu","matvec(carts, weights)":"Xu2","prices":"u"},"given":false,"id":"e2-write-matvec","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"error":"NameError: name 'matvec' is not defined","ok":false},"matvec(carts, weights)":{"error":"NameError: name 'matvec' is not defined","ok":false},"prices":{"ok":true,"v":[5,15,40]}}},"n":1,"names":["inner","carts","prices"],"part":null,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, prices)":"Xu","matvec(carts, weights)":"Xu2","prices":"u"},"kind":"matvec","name":"p","result":"matvec(carts, prices)","u":"prices"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[75, 25]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[75,25]},"matvec(carts, weights)":{"ok":true,"v":[38,19]},"prices":{"ok":true,"v":[5,15,40]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, prices)":{"ok":true,"v":[]},"matvec(carts, weights)":{"ok":true,"v":[]},"prices":{"ok":true,"v":[5,15,40]}}}},"solution":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nprint(matvec(carts, prices))\n","start":"def matvec(X, u):\n    p = []\n    return p\n\nprint(matvec(carts, prices))\n","task":["Write `matvec(X, u)` with the given `inner`: the list `p` of the inner products of the rows of `X` with `u`."],"title":"Write matvec"},{"checks":[{"hint":"A list of two lists, one per cart: `[[...],` then `[...]]` on the next line.","test":"type(more) == list and len(more) == 2 and all(type(r) == list and len(r) == 3 for r in more)","text":"`more` holds 2 rows of 3 counts"},{"hint":"Cart 3 first: 1, 3, 1; then cart 4: 3, 0, 2.","test":"more == [[1, 3, 1], [3, 0, 2]]","text":"Row 0 of `more` is cart 3, row 1 cart 4"}],"exprs":["prices","more","matvec(more, prices)","more[0]","more[1]"],"facts":{"matvec(more, prices)":"X34u","more":"X34","more[0]":"x3","more[1]":"x4","prices":"u"},"given":false,"id":"e2-carts-3-and-4","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"matvec(more, prices)":{"error":"NameError: name 'more' is not defined","ok":false},"more":{"error":"NameError: name 'more' is not defined","ok":false},"more[0]":{"error":"NameError: name 'more' is not defined","ok":false},"more[1]":{"error":"NameError: name 'more' is not defined","ok":false},"prices":{"ok":true,"v":[5,15,40]}}},"n":2,"names":["prices","matvec"],"part":null,"picture":{"X":"more","facts":{"matvec(more, prices)":"X34u","more":"X34","more[0]":"x3","more[1]":"x4","prices":"u"},"kind":"matvec","name":"p","result":"matvec(more, prices)","u":"prices"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[90, 95]\n","values":{"matvec(more, prices)":{"ok":true,"v":[90,95]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"prices":{"ok":true,"v":[5,15,40]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"matvec(more, prices)":{"ok":true,"v":[]},"more":{"ok":true,"v":[]},"more[0]":{"error":"IndexError: list index out of range","ok":false},"more[1]":{"error":"IndexError: list index out of range","ok":false},"prices":{"ok":true,"v":[5,15,40]}}}},"solution":"more = [[1, 3, 1],\n        [3, 0, 2]]\n\nprint(matvec(more, prices))\n","start":"more = []\n\nprint(matvec(more, prices))\n","task":["Type the matrix `more` with carts 3 and 4 as its rows: 1, 3, 1 and 3, 0, 2."],"title":"Carts 3 and 4"},{"checks":[{"hint":"Call `matvec` with `more` and `weights`.","test":"type(kg) == list and len(kg) == 2","text":"`kg` is a list of 2 numbers"},{"hint":"Use `weights` in place of `prices`: `matvec(more, weights)`.","test":"kg == [13, 29]","text":"`kg` holds 13 and 29"}],"exprs":["weights","more","kg","more[0]","more[1]"],"facts":{"kg":"X34u2","more":"X34","more[0]":"x3","more[1]":"x4","weights":"u2"},"given":false,"id":"e2-their-weights","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"kg":{"error":"NameError: name 'kg' is not defined","ok":false},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}},"n":3,"names":["weights","matvec","more"],"part":null,"picture":{"X":"more","facts":{"kg":"X34u2","more":"X34","more[0]":"x3","more[1]":"x4","weights":"u2"},"kind":"matvec","name":"kg","result":"kg","u":"weights","unit":"kg"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[13, 29]\n","values":{"kg":{"ok":true,"v":[13,29]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"kg":{"ok":true,"v":[]},"more":{"ok":true,"v":[[1,3,1],[3,0,2]]},"more[0]":{"ok":true,"v":[1,3,1]},"more[1]":{"ok":true,"v":[3,0,2]},"weights":{"ok":true,"v":[9,1,1]}}}},"solution":"kg = matvec(more, weights)\n\nprint(kg)\n","start":"kg = []\n\nprint(kg)\n","task":["Store the weights of carts 3 and 4 in `kg`, with `matvec` and the given `weights`."],"title":"Their weights"},{"checks":[{"hint":"Out ends with `(in ...)`: copy that name between the quotes.","test":"where == \"inner\"","text":"`where` names the function where Python stops"},{"hint":"One entry of `u` per column of `carts`.","test":"n == len(carts[0])","text":"`n` is the number of entries `u` needs"}],"exprs":["short","carts","matvec(carts, short)"],"facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"given":false,"id":"e2-too-few-entries","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"n":4,"names":["carts","short","matvec"],"part":null,"picture":{"X":"carts","facts":{"carts":"X","matvec(carts, short)":"Xu_short","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(carts, short)","u":"short"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":{"func":"inner","line":4,"message":"list index out of range","step":"given","text":"IndexError: list index out of range","title":"","type":"IndexError"},"ok":false,"out":"","values":{"carts":{"ok":true,"v":[[4,1,1],[2,1,0]]},"matvec(carts, short)":{"error":"IndexError: list index out of range","ok":false},"short":{"ok":true,"v":[5,15]}}}},"solution":"where = \"inner\"\nn = 3\n","start":"where = \"\"\nn = 0\nprint(matvec(carts, short))\n","task":["Run, then store the function where Python stops in `where`, the entries `u` needs in `n`."],"title":"Too few entries"}],"summary":{"points":["`matvec(X, u)`: the inner product of each row with `u`; carts 3 and 4 cost CHF 90 and 95, weigh 13 and 29 kg.","`u` needs one entry per column of `X`; with fewer, Python stops in `inner`."],"title":"The matrix-vector product, written"},"title":"The matrix-vector product"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-matvec","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":true},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":false},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":false},{"href":"03_exercises_5_layer.html","label":"Exercise 5","on":false},{"href":"03_exercises_6_network.html","label":"Exercise 6","on":false},{"href":"03_exercises_7_curve.html","label":"Exercise 7","on":false}]};
 </script>
@@ -4566,10 +4675,13 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
    Address: ?offline (no Python: the recorded run), ?fresh (forget the progress), ?fast (no animation), ?run (the
    open step runs from the recorded run, for the board), ?replay=start|solution (an exercise step shows the build's
    run of its starting code or of its solution), ?audit (every state from the recorded runs, checked, in pre#audit),
-   ?beats (the picture of every step before and after its run, 960 x 540 each, for style/tools/check_nojump.py). */
+   ?beats (the picture of every step before and after its run, 960 x 540 each, for style/tools/check_nojump.py),
+   ?recap (a piece of a recap, in its frame: 06_recaps/source/piece.js; G18). */
 (function () {
   "use strict";
   var LC = window.LC, LCD = window.LCD, D = window.DL, T = D.T;
+  /* a piece of a recap (06_recaps/source/piece.js; G18): AIPR.on with ?recap in a recap's frame */
+  var R = window.AIPR || { on: false, prev: false };
   var doc = document;
   function $(id) { return doc.getElementById(id); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
@@ -5038,11 +5150,16 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var fr = frame();
     return !!(fr && (fr.t === "end" || fr.t === "empty") && S.f === S.F.length - 1 && S.ses.next && !$("sl-go").hidden);
   }
+  /* in a recap (G18) the last frame's onward and Back on the first frame go to the recap, which opens the piece after
+     or before this one (piece.js, leave); Back on the first frame only where the recap has a piece before it */
   function next() {
     if (S.f < S.F.length - 1) show(S.f + 1);
-    else if (onward()) window.location.href = $("sl-go").href;
+    else if (onward() && !(R.on && R.leave("next", $("sl-go").href))) window.location.href = $("sl-go").href;
   }
-  function back() { if (S.f > 0) show(S.f - 1); }
+  function back() {
+    if (S.f > 0) show(S.f - 1);
+    else if (R.on && R.prev) R.leave("prev");
+  }
   /* the button beside Run: Next lights a given step's next beat or goes on; Skip goes on without what is pending
      (show leaves it behind); inactive while Python works */
   function nextButton() {
@@ -5127,7 +5244,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
      the button beside Run of one width (aip-shell.css), so that a label that changes moves nothing */
   function buttons() {
     var fr = frame(), x = expect(), nb = $("next"), tb = $("lc-type"), rb = $("lc-run");
-    toggle($("prev"), S.f > 0);
+    toggle($("prev"), S.f > 0 || !!(R.on && R.prev));
     nb.textContent = x.pend ? "Skip" : "Next";
     toggle(nb, x.next);
     tb.hidden = EX;
@@ -5156,7 +5273,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
   }
   function isFull() { return !!(doc.fullscreenElement || doc.webkitFullscreenElement); }
-  function canFull() { return !HOME && !isFull() && api(); }
+  function canFull() { return !R.on && !HOME && !isFull() && api(); }
   function full() {
     if (!api()) return;
     var el = doc.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen, p = req.call(el);
@@ -5479,18 +5596,23 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   LC.replay = replay;
 
   /* ==== boot */
+  /* the address: #session-N, #session-N&step=K (presenter), #step-K (exercise); first and end (#session-N&first,
+     #session-N&end, #first, #end; G18, a recap's Back and Next between its pieces) open the first frame and the last;
+     without a step or either word, the frame where the session was left (sessionStorage), or its first */
   function route() {
     var h = window.location.hash.replace(/^#/, ""), m = /session-(\d+)/.exec(h), k = /step[-=](\d+)/.exec(h);
+    var w = /(?:^|&)(first|end)(?:&|$)/.exec(h);
+    function at() { return k ? stepFrame(+k[1] - 1) : w ? (w[1] === "first" ? 0 : S.F.length - 1) : null; }
     if (EX) {
       S.ses = SES[0];
       S.F = frames(S.ses);
-      openSession(SES[0].n, k ? stepFrame(+k[1] - 1) : null);
+      openSession(SES[0].n, at());
       return;
     }
     var n = m ? +m[1] : (saved.cur || 1), ses = SES.filter(function (s) { return s.n === n; })[0] || SES[0];
     S.ses = ses;
     S.F = frames(ses);
-    openSession(ses.n, k ? stepFrame(+k[1] - 1) : null);
+    openSession(ses.n, at());
   }
   function boot() {
     each(doc.querySelectorAll("svg[data-emblem]"), function (el) { el.outerHTML = D.emblem(+el.getAttribute("data-emblem")); });

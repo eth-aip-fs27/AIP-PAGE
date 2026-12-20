@@ -4745,13 +4745,17 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (i === 0 || st.expect || st.clear) return null;
     return ses.steps[st.back != null ? st.back : i - 1];
   }
+  /* the picture before stands at its end, still, as after a reload (G17): a run's play and its motions belong to its
+     Run, so a step opened from its address, a square or Back, or by Next after a step not run, plays no movie of the
+     step before; after that step's run the parts are unchanged and nothing moves either way; an empty picture lets
+     the ink before it leave by its exits */
   function paintBefore(i) {
     var st = S.ses.steps[i];
     if (EX) { paint(st.picture, st.init.values, { pending: true }); return; }
     var pv = before(S.ses, i);
     if (!pv) { paint(null, {}); return; }
     var pm = S.res[pv.id];
-    paint(pv.picture, (pm ? pm.r : pv.rec).values);
+    paint(pv.picture, (pm ? pm.r : pv.rec).values, { still: true });
   }
   /* o.run: the picture of a run, which may play (lc-picture.js, P.plays; G14): a play before it ends at once */
   function paint(spec, values, o) {

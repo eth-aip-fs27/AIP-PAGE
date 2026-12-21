@@ -8571,7 +8571,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
    open step runs from the recorded run, for the board), ?replay=start|solution (an exercise step shows the build's
    run of its starting code or of its solution), ?audit (every state from the recorded runs, checked, in pre#audit),
    ?beats (the picture of every step before and after its run, 960 x 540 each, for style/tools/check_nojump.py),
-   ?recap (a piece of a recap, in its frame: 06_recaps/source/piece.js; G18). */
+   ?recap (a piece of a recap, in its frame: 06_recaps/source/piece.js; G18).
+   The head: the tabs take the prompt bar's width (min-width) when the bar is wider, and the bar starts where they
+   start: both end at the margin, in a recap's frame too, where Full screen is not drawn (promptBar; F1). */
 (function () {
   "use strict";
   var LC = window.LC, LCD = window.LCD, D = window.DL, T = D.T;
@@ -9192,11 +9194,18 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (ed) ed.setPrompt(on ? prompt : "off");
     bar.hidden = EX;
     if (EX) { bar.innerHTML = ""; return; }
-    bar.style.left = $("lc-tabs").offsetLeft + "px";
+    bar.style.left = "0px";
     bar.innerHTML = '<div class="t bold grey">Prompt</div>' + PROMPTS.map(function (p) {
       return '<button type="button" class="btn' + (p[0] === prompt ? " solid" : "") + (on ? "" : " off") + '" data-p="' + p[0] + '"' +
         (on ? "" : " disabled") + ">" + p[1] + "</button>";
     }).join("");
+    /* the tabs at least as wide as the bar (few sessions, or a recap's frame without Full screen: the bar wider than
+       the tabs), the bar under them; the title fitted again when the tabs grew (the Babylonian square root's copy,
+       w1-lecture-material 79ff848; F1, 21 December 2026) */
+    var tb = $("lc-tabs"), x0 = tb.offsetLeft;
+    if (tb.offsetWidth < bar.offsetWidth) tb.style.minWidth = bar.offsetWidth + "px";
+    bar.style.left = tb.offsetLeft + "px";
+    if (st && tb.offsetLeft !== x0) fitTitle($("lc-title"), st.title, tb.offsetLeft - 436 - 40);
     each(bar.querySelectorAll("button"), function (b) {
       b.onclick = function () {
         b.blur();

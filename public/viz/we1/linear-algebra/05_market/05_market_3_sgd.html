@@ -2651,9 +2651,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    cannot (an iPhone, a frame without the permission) and hidden while the page is full screen; Escape or the
    browser's own control leaves.
    o.first: the number of the page's first scene in its module (1); o.total: the scenes of the module (the page's
-   last number); o.prev, o.next: the pages before and after (Back on the page's first click, Next on its last;
-   Next on the module's last scene is drawn active with o.next, off without it); o.suffix: the end of the window's
-   title ("AI Project").
+   last number); o.prev, o.next: the pages before and after (Back on the page's first click, Next on its last);
+   o.suffix: the end of the window's title ("AI Project").
+   Faded buttons (style/PRINCIPLES.md; F1, 21 December 2026): Back off only on the first click of the module's first
+   scene without o.prev, Next off only on the last click of the module's last scene without o.next; on every other
+   click both active (DL.footFade).
    Address flags: ?static (no motion, no fade); ?motion=0 the same, as prefers-reduced-motion; ?grid (every scene at
    its last click, two columns at half size; &scale=1 full size, &cols=, &from=, &to= scene numbers); ?beats (every
    click of every scene, half size, two columns, the clicks named in the window's title, for tools/check_nojump.py);
@@ -2712,10 +2714,19 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           ">Full screen</div>", F.full, F.y);
         full.el.firstChild.addEventListener("click", D.full);
       }
-      var back = S.add('<div class="btn' + (k === 0 ? " off" : "") + '" style="position:relative">Back</div>', F.back, F.y);
-      var next = S.add('<div class="btn solid' + (k === total - 1 && !o.next ? " off" : "") + '" style="position:relative">Next</div>', F.next, F.y);
+      var back = S.add('<div class="btn" style="position:relative">Back</div>', F.back, F.y);
+      var next = S.add('<div class="btn solid" style="position:relative">Next</div>', F.next, F.y);
       if (onBack) back.el.firstChild.addEventListener("click", onBack);
       if (onNext) next.el.firstChild.addEventListener("click", onNext);
+      S.foot = { idx: idx, back: back.el.firstChild, next: next.el.firstChild };
+      fade(S, 1);
+    }
+    /* the faded buttons on click b of the scene on S: Back off on the first click of the module's first scene without
+       o.prev, Next off on the last click of the module's last scene without o.next */
+    function fade(S, b) {
+      var f = S.foot, k = first - 1 + f.idx;
+      f.back.classList.toggle("off", k === 0 && b <= 1 && !o.prev);
+      f.next.classList.toggle("off", k === total - 1 && b >= S.beats && !o.next);
     }
     function build(i, st) {
       var S = new D.Stage(st);
@@ -2735,6 +2746,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         st.classList.add("static");
         var S0 = build(i, st);
         S0.apply(S0.beats, false);
+        fade(S0, S0.beats);
       }
       return;
     }
@@ -2752,6 +2764,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           stb.classList.add("static");
           var Sb = build(j, stb);
           Sb.apply(b, false);
+          fade(Sb, b);
           cells.push((first + j) + "." + b + "/" + B);
           n += 1;
         }
@@ -2776,6 +2789,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
             Sf.apply(Sf.beats - 1, false);
             void st.offsetWidth;
             Sf.apply(Sf.beats, true);
+            fade(Sf, Sf.beats);
             var an = st.getAnimations({ subtree: true }), end = 0;
             an.forEach(function (a) { end = Math.max(end, a.effect.getComputedTiming().endTime); });
             an.forEach(function (a) { a.pause(); a.currentTime = f * end; });
@@ -2904,7 +2918,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     var reduced = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var stage = D.newStage(0, 0, 1), S = null, cur = 0, beat = 1, still = q.has("static") || q.get("motion") === "0" || reduced;
     if (still) stage.classList.add("static");
-    function setHash() { history.replaceState(null, "", "#" + (first + cur) + (beat > 1 ? "." + beat : "")); }
+    function setHash() {
+      history.replaceState(null, "", "#" + (first + cur) + (beat > 1 ? "." + beat : ""));
+      fade(S, beat);
+    }
     function go(idx, b) {
       cur = Math.max(0, Math.min(N - 1, idx));
       var kept = S && !still ? S.inkSet() : null;

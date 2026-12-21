@@ -1,6 +1,6 @@
 #!/bin/bash
-# Copies the materials of weekend 1 into public/viz/we1/, byte for byte, from the clones of their source
-# repositories, which sit beside this site's folder; then prints each repository's commit.
+# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, byte for byte, from the clones
+# of their source repositories, which sit beside this site's folder; then prints each repository's commit.
 # The copies and their sources: CLAUDE.md, "Materials". The script copies what is committed at each clone's
 # HEAD (git archive), so that uncommitted work in a clone stays off the site; it names a clone whose copied
 # folders hold uncommitted changes.
@@ -13,6 +13,8 @@ PARENT="$(dirname "$SITE")"
 DEST="$SITE/public/viz/we1"
 CX="$PARENT/w1-cx-private"
 LECTURE="$PARENT/w1-lecture-material"
+SETUP="$PARENT/setup"
+NOTEBOOKS="$SITE/public/exercises/we1"
 
 # The commit checked out in a clone.
 commit() { git -C "$1" rev-parse --short HEAD; }
@@ -44,7 +46,7 @@ copy() {
   done
 }
 
-for repo in "$CX" "$LECTURE"; do
+for repo in "$CX" "$LECTURE" "$SETUP"; do
   if [ ! -d "$repo/.git" ]; then
     echo "no clone at $repo" >&2
     exit 1
@@ -91,3 +93,11 @@ BABYLONIAN="$TMP/lecture/babylonian-square-root"
 BAB_FILES="index.html 1_guess.html 2_update.html 3_rule.html 4_live_coding.html"
 copy "$BABYLONIAN" "$DEST/babylonian-square-root" $BAB_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"
+
+# 3. The notebook of PyTorch 1 (DRW Crypto Market Prediction) and the two helper files its first cell downloads
+# from this site: public/exercises/we1/drw/. Colab opens the notebook from this repository on GitHub.
+snapshot "$SETUP" setup w1-pytorch/drw-template
+rm -rf "$NOTEBOOKS/drw"
+DRW_FILES="drw_template.ipynb drw_prepare.py drw_finish.py"
+copy "$TMP/setup/w1-pytorch/drw-template" "$NOTEBOOKS/drw" $DRW_FILES
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $DRW_FILES | wc -w | tr -d ' ') files to public/exercises/we1/drw/"

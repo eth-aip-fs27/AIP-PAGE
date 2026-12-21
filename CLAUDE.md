@@ -77,7 +77,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   offline, Run shows the build's recorded run.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
-  `SETUPSHA`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
+  `af85a49`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
@@ -207,9 +207,9 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
   new colours, goods and icons used by no page yet.
 - 2026-12-21: `scripts/copy-materials.sh` copies the Babylonian square root from w1-lecture-material `72990f2` while
   its new version is built there; the copy on the site unchanged.
-- 2026-12-21: the notebook of PyTorch 1 and its two helper files copied, setup `SETUPSHA`: chip "Notebook" in the
+- 2026-12-21: the notebook of PyTorch 1 and its two helper files copied, setup `af85a49`: chip "Notebook" in the
   16:00 row (CX PyTorch 1), which opens it in Colab; in the Materials list under Coding exercises (Carlos: "publish
-  them").
+  them"). The model without dropout; the setup steps in the notebook's first cell.
 - 2026-12-21: every page recopied, w1-cx-private `cd053bd`: round 4's R4, the goods of Ur (oil, raisins, stool),
   shekels, purchases and the carrier in the parts, the sessions and the exercises.
 - 2026-12-21: the Babylonian square root copied anew, w1-lecture-material `1214cdc`, in AIP's kit: parts 1 to 3 and a

@@ -86,6 +86,12 @@ const MARKET = linearAlgebra('06_recaps/06_recaps_3_market.html');
 const EXERCISES = linearAlgebra('03_exercises/03_exercises.html');
 const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
+/**
+ * The notebook of PyTorch 1 (DRW Crypto Market Prediction), opened in Colab from this repository on GitHub. Its
+ * first cell downloads its two helper files from this site, public/exercises/we1/drw/.
+ */
+const DRW_NOTEBOOK =
+  'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb';
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -141,7 +147,12 @@ export const weekends: Weekend[] = [
       { time: '14:00', title: 'Foundation models', type: 'exercise' },
       { time: '15:00', title: 'PyTorch 1', type: 'lecture', who: 'Carlos' },
       { time: '15:30', title: 'Coffee break', type: 'break' },
-      { time: '16:00', title: 'PyTorch 1', type: 'exercise' },
+      {
+        time: '16:00',
+        title: 'PyTorch 1',
+        type: 'exercise',
+        links: [{ label: 'Notebook', url: DRW_NOTEBOOK }],
+      },
     ],
     saturday: [
       { time: '08:00', title: 'PyTorch 2', type: 'lecture', who: 'Carlos' },
@@ -158,6 +169,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },
+      { group: 'Coding exercises', label: 'PyTorch 1: the notebook, in Colab', url: DRW_NOTEBOOK },
     ],
   },
   {

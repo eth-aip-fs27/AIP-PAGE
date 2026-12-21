@@ -53,7 +53,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `a254145` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `a254145` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `a254145` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1214cdc` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `2990e88` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -218,3 +218,5 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
 - 2026-12-21: every page recopied, w1-cx-private `a254145` (G19): the coding exercise sessions off the recaps' main
   track, detours from their parts; "Coding exercise session N" on screen; Materials and weekends.ts comments and
   labels.
+- 2026-12-21: the Babylonian square root's live coding recopied, w1-lecture-material `2990e88`: the label 47 above
+  the squares, a line from it to the square of 47, clear of every square's edge; one marked row in the play.

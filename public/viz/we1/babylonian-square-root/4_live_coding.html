@@ -4729,7 +4729,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
 /* lc-bab.js: the picture "roots" of the Babylonian square root's live coding (4_live_coding.html; 21 December 2026),
    in the kit's grammar (style/page/aip-kit.js) and part 1's drawing (../bab.js, part 1: the squares to scale from one
    corner, the band between them, its area beside it):
-   - the square of area y: a dashed outline (Ghost), its area at its centre (White where the band lies under it);
+   - the square of area y: a dashed outline (Ghost); its area above the squares, its ink 14 px over the largest square
+     drawn, Ink, a leader (Ghost) from it to a dot at the middle of the dashed top edge, one place in every state (no
+     place inside the square of y stays clear of the edges of the squares of the guesses 1 to 10);
    - the square of the guess theta, White, to scale from the same corner (K px a unit);
    - the square of the guess before, shaded (UnlitFig; PRINCIPLES.md 9), the smaller of the two squares over the
      larger; drawn when the two differ by 2 px or more;
@@ -4821,10 +4823,25 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var s = sq * K;
     return D.line(OX, OY - s, OX, OY, V("Ghost"), T.GhostLine, DASH) + D.line(OX, OY, OX + s, OY, V("Ghost"), T.GhostLine, DASH);
   }
-  function edgesTR(sq, txt, c) {
+  function edgesTR(sq) {
     var s = sq * K;
     return D.line(OX, OY - s, OX + s, OY - s, V("Ghost"), T.GhostLine, DASH) +
-      D.line(OX + s, OY - s, OX + s, OY, V("Ghost"), T.GhostLine, DASH) + D.fig(OX + s / 2, OY - s / 2, txt, FIG, V(c));
+      D.line(OX + s, OY - s, OX + s, OY, V("Ghost"), T.GhostLine, DASH);
+  }
+  /* the area of y (follow-up of 21 December 2026). Inside its square no place stays clear of the squares' edges: the
+     squares of the guesses 1 to 10 put edges a unit apart (38 px) from the corner to the square of y, and the
+     figure's ink is 38 px high. Below the squares reads as a side (part 1's ruler); left of them 48 px to the editor;
+     right of the largest 19 px to the plot's figures. So above the squares: its ink AREA.clear px over the largest
+     square drawn (TMAX), at the middle of the square of y, one place in every state; a leader (Ghost, the outline's
+     colour, seen on the band too) from AREA.gap px under the figure to a dot at the middle of the dashed top edge, since
+     the square of a guess above the root comes between the figure and the square of y */
+  var AREA = { clear: 14, gap: 12 };
+  AREA.cy = OY - TMAX * K - EDGE / 2 - AREA.clear - 0.362 * FIG;
+  LC.babPlaces.area = AREA;
+  function areaMk(sq, txt) {
+    var s = sq * K, x = OX + s / 2;
+    return D.line(x, OY - s, x, AREA.cy + 0.362 * FIG + AREA.gap, V("Ghost"), T.GhostLine) + D.circ(x, OY - s, 4, V("Ghost")) +
+      D.fig(x, AREA.cy, txt, FIG, V("Ink"));
   }
   function sqMk(g, fill) {
     var s = g * K;
@@ -4888,7 +4905,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     else P.gone("band-", { m: "fade" });
     if (hasY) {
       var s = fig4(yv);
-      P.add("y-tr", edgesTR(sq, minus(s), band && th < sq / 2 ? "White" : "Ink"), { m: "crossFade", on: "change" });
+      P.add("y-tr", edgesTR(sq));
+      P.add("y-area", areaMk(sq, minus(s)));
       fact(P, sp.y, s);
     }
     var gap = sp.gap ? got(vs, sp.gap) : undefined;
@@ -4901,6 +4919,128 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (sp.plot) plot(P, hasY ? sq : NaN, ths);
   }
   LC.layouts.roots = roots;
+
+  /* ==== ?audit (lc-app.js, LC.audits): the area's figure clear of the squares. Its ink (DL.inkBox) 8 px at least from
+     every edge of a square (the guess's, the shaded one, the dashed one, the band's; an edge with its stroke), and in
+     one place, in every resting state of steps 1 to 6 for each guess 1 to 10 at steps 2 and 5, and in every state of
+     the loop's play from each guess. The states: the steps' pictures with the values of their runs from the guess (y
+     and alpha those of the code); the loop's trace rebuilt from the recorded one with the guess (its lines and rebound
+     names; theta and update as Python computes them), equal to the recorded trace for the recorded guess */
+  var MINGAP = 8, EXPR = {
+    "y": function (e) { return e.y; },
+    "theta": function (e) { return e.theta; },
+    "update": function (e) { return e.update; },
+    "step": function (e) { return e.step; },
+    "theta - update": function (e) { return e.theta - e.update; },
+    "y - theta * theta": function (e) { return e.y - e.theta * e.theta; },
+    "math.sqrt(y)": function (e) { return Math.sqrt(e.y); }
+  };
+  /* the values of the picture sp from the names in env, {expression: {ok, v}}; null for an expression not in EXPR */
+  function valuesOf(sp, env) {
+    var vs = {}, ok = true;
+    [sp.y, sp.theta, sp.old, sp.gap, sp.root].concat(sp.values || []).forEach(function (x) {
+      if (!x) return;
+      if (!EXPR[x]) { ok = false; return; }
+      var v = EXPR[x](env);
+      vs[x] = isNum(v) ? { ok: true, v: v } : { ok: false, error: "no value yet" };
+    });
+    return ok ? vs : null;
+  }
+  function withNames(env, more) {
+    var e = {};
+    [env, more].forEach(function (o) { Object.keys(o).forEach(function (n) { e[n] = o[n]; }); });
+    return e;
+  }
+  /* the loop's trace from the guess g: theta the guess at its first assignment, then theta + update; update
+     alpha * (y - theta * theta); the names before the cell and the other names as recorded */
+  function retrace(tr, g, y, alpha) {
+    var env = withNames(tr.events[0].v, {}), first = true;
+    return { events: tr.events.map(function (e) {
+      e.s.forEach(function (n) {
+        if (n === "theta") { env.theta = first ? g : env.theta + env.update; first = false; }
+        else if (n === "update") env.update = alpha * (y - env.theta * env.theta);
+        else env[n] = e.v[n];
+      });
+      var v = {};
+      Object.keys(e.v).forEach(function (n) { v[n] = env[n]; });
+      return { l: e.l, s: e.s, o: e.o, v: v };
+    }) };
+  }
+  /* the edges of the squares as drawn in svg: per edge its box with its stroke and its part */
+  function edgesIn(svg) {
+    var out = [];
+    function add(x1, y1, x2, y2, sw, k) {
+      out.push({ b: [Math.min(x1, x2) - sw / 2, Math.min(y1, y2) - sw / 2, Math.max(x1, x2) + sw / 2, Math.max(y1, y2) + sw / 2], k: k });
+    }
+    Array.prototype.forEach.call(svg.querySelectorAll('g[data-key^="sq-"], g[data-key="y-lb"], g[data-key="y-tr"], g[data-key^="band-"]'),
+      function (g) {
+        var k = g.getAttribute("data-key");
+        Array.prototype.forEach.call(g.querySelectorAll("rect, line, polygon"), function (el) {
+          var cs = global.getComputedStyle(el), sw = cs.stroke && cs.stroke !== "none" ? parseFloat(cs.strokeWidth) || 0 : 0;
+          function a(n) { return +el.getAttribute(n); }
+          if (el.tagName === "rect") {
+            var x = a("x"), y = a("y"), w = a("width"), h = a("height");
+            add(x, y, x + w, y, sw, k); add(x + w, y, x + w, y + h, sw, k); add(x, y + h, x + w, y + h, sw, k); add(x, y, x, y + h, sw, k);
+          } else if (el.tagName === "line") add(a("x1"), a("y1"), a("x2"), a("y2"), sw, k);
+          else {
+            var p = el.getAttribute("points").trim().split(/\s+/).map(function (q) { return q.split(",").map(Number); });
+            p.forEach(function (q, i) { var r = p[(i + 1) % p.length]; add(q[0], q[1], r[0], r[1], sw, k); });
+          }
+        });
+      });
+    return out;
+  }
+  LC.audits = LC.audits || [];
+  LC.audits.push(function (A, X) {
+    var st = X.sessions[0].steps, svg = X.svg;
+    if (!st.some(function (s) { return s.picture && s.picture.kind === "roots"; })) return;
+    if (st.length !== 6 || !st[4].trace || !st[4].rec.trace || !st[1].seed) {
+      A.fail("the area's figure: ERROR the session is no longer the six steps this check knows");
+      return;
+    }
+    var y = st[0].rec.values[st[0].picture.y].v, am = /alpha\s*=\s*([\d.]+)/.exec(st[3].code), alpha = am ? +am[1] : NaN;
+    /* the rebuilt runs against the recorded ones, for the recorded guesses */
+    var g2 = st[1].rec.values[st[1].picture.theta].v, u2 = alpha * (y - g2 * g2), rv = st[3].rec.values;
+    if (rv.theta.v !== g2 + u2 || rv.update.v !== u2) A.fail("the area's figure: ERROR step 4 rebuilt from the guess " + g2 + " gives " + (g2 + u2) + ", recorded " + rv.theta.v);
+    var rt = st[4].rec.trace, g5 = rt.events[0].v.theta, same = retrace(rt, g5, y, alpha).events.every(function (e, k) {
+      var r = rt.events[k];
+      return JSON.stringify([e.l, e.s, e.o, e.v]) === JSON.stringify([r.l, r.s, r.o, r.v]);
+    });
+    if (!same) A.fail("the area's figure: ERROR the loop rebuilt from the guess " + g5 + " differs from the recorded trace");
+    var states = [["step 1", st[0].picture, { y: y }]];
+    for (var g = 1; g <= 10; g += 1) {
+      var u = alpha * (y - g * g), tr = retrace(rt, g, y, alpha), ev = tr.events, end = withNames({ y: y }, ev[ev.length - 1].v);
+      states.push(["step 2, guess " + g, st[1].picture, { y: y, theta: g }]);
+      states.push(["step 3, guess " + g, st[2].picture, { y: y, theta: g }]);
+      states.push(["step 4 (step 5 before its run), guess " + g, st[3].picture, { y: y, theta: g + u, update: u }]);
+      for (var k = 0; k < ev.length; k += 1) states.push(["step 5, guess " + g + ", state " + (k + 1) + " of the play", st[4].picture, withNames({ y: y }, ev[k].v), tr, k]);
+      states.push(["step 5 after its run (step 6 before its run), guess " + g, st[4].picture, end, tr]);
+      states.push(["step 6, guess " + g, st[5].picture, end, tr]);
+    }
+    var box0 = null, near = [1e9, ""], bad = 0, nedges = 0;
+    function fail(s) { bad += 1; if (bad <= 5) A.fail(s); }
+    states.forEach(function (s) {
+      var vs = valuesOf(s[1], s[2]);
+      if (!vs) { fail(s[0] + ": ERROR an expression of the picture this check cannot compute"); return; }
+      var P = LC.picture(s[1], vs, { mode: "presenter", trace: s[3], upto: s[4] });
+      LC.paint(svg, P.parts, false, P.outs);
+      var t = svg.querySelector('g[data-key="y-area"] text');
+      if (!t) { fail(s[0] + ": ERROR no figure of the area"); return; }
+      var b = D.inkBox(t, X.stage);
+      if (!box0) box0 = b;
+      else if (b.some(function (v, i) { return Math.abs(v - box0[i]) > 0.5; })) fail(s[0] + ": the area's figure MOVED to " + b.join(", "));
+      edgesIn(svg).forEach(function (e) {
+        var gap = Math.max(e.b[0] - b[2], b[0] - e.b[2], e.b[1] - b[3], b[1] - e.b[3]);
+        nedges += 1;
+        if (gap < near[0]) near = [gap, s[0] + ", " + e.k];
+        if (gap < MINGAP) fail(s[0] + ": the edge of " + e.k + (gap <= 0 ? " CROSSES" : " " + gap.toFixed(1) + " px from") + " the area's figure");
+      });
+    });
+    if (bad > 5) A.fail("the area's figure: " + bad + " failures in all");
+    A.say("the area's figure: " + states.length + " states (steps 1 to 6, the guesses 1 to 10 at steps 2 and 5, the loop's play " +
+      "from each), " + nedges + " edges; its ink x " + box0[0] + " to " + box0[2] + ", y " + box0[1] + " to " + box0[3] +
+      " in each; the nearest edge " + near[0].toFixed(1) + " px (floor " + MINGAP + "): " + near[1]);
+  });
 })(window);
 </script>
 <script id="lc-app">
@@ -4926,7 +5066,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
    ?beats (the picture of every step before and after its run, 960 x 540 each, for style/tools/check_nojump.py),
    ?recap (a piece of a recap, in its frame: 06_recaps/source/piece.js; G18).
    The Babylonian square root's copy (4_live_coding.html, 21 December 2026; w1-cx-private
-   02_live_coding/source/interface/lc-app.js at 61fd046 before) adds three things. Seeds: every Run sends a new seed
+   02_live_coding/source/interface/lc-app.js at 61fd046 before) adds four things. Seeds: every Run sends a new seed
    (random.seed before the cell), so that every Run draws a new guess; a step's seed is kept with its run, and the
    prelude of a later step replays each step before it with the seed of its run (the build's seed for a step not run
    here). The execution (Carlos, 21 December 2026: "an execution button that shows the pseudocode in action, like you
@@ -4934,7 +5074,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
    whose narration names a trace plays the run line by line (execute, below). The head with one session: the tabs
    ("Session", one tab, Full screen) are narrower than the prompt's bar under them, so the tabs take the bar's width
    (min-width) and the bar starts where they start: both end at the margin, in a frame of the holder too, where Full
-   screen is not drawn (promptBar). */
+   screen is not drawn (promptBar). The checks a picture brings: ?audit runs each function of LC.audits after its own
+   checks (lc-bab.js: the area's figure clear of the squares for every guess). */
 (function () {
   "use strict";
   var LC = window.LC, LCD = window.LCD, D = window.DL, T = D.T;
@@ -5896,6 +6037,13 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
         A.say("scene " + A.scene + ": " + (clicks.length + 1) + " clicks");
       });
     });
+    /* the checks a picture brings (LC.audits; lc-bab.js: the area's figure clear of the squares), on a step's stage */
+    if (!EX && (LC.audits || []).length) {
+      var f0 = 0;
+      while (f0 < S.F.length - 1 && S.F[f0].t !== "step") f0 += 1;
+      show(f0);
+      LC.audits.forEach(function (fn) { fn(A, { sessions: SES, svg: $("lc-stage"), stage: stage }); });
+    }
     var miss = FACES.filter(function (f) { return !doc.fonts.check(f); });
     if (miss.length) A.fail("ERROR faces not loaded: " + miss.join(", "));
     Object.keys(A.cols).sort().forEach(function (h) { A.say("colour " + h); });

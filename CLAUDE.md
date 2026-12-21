@@ -53,7 +53,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `61fd046` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `61fd046` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `61fd046` |
-| `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `72990f2` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1214cdc` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. `06_recaps_1_linear_algebra.html`: parts 1 to 3, each before its live coding session;
@@ -68,8 +68,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
   page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
-- The script copies the Babylonian square root as committed at w1-lecture-material `72990f2` (`BAB_REF`) while its
-  new version is built (21 December 2026); when that is published, it copies the new version's files from HEAD.
+- The Babylonian square root: `index.html` holds parts 1 to 3 (`1_guess.html`, `2_update.html`, `3_rule.html`) and
+  the live coding (`4_live_coding.html`) one at a time under a bar of their buttons, with one Full screen button. A
+  piece opens at `#part-1` to `#part-3` or `#session-1`, its own address after `&`. It finds its pieces by the folder's
+  name, so the folder keeps the name `babylonian-square-root`. The live coding loads Python from cdn.jsdelivr.net;
+  offline, Run shows the build's recorded run.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
   `SETUPSHA`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
@@ -207,3 +210,6 @@ Recaps, Visualizations, Coding exercises.
   them").
 - 2026-12-21: every page recopied, w1-cx-private `61fd046`: round 4's R4, the goods of Ur (oil, raisins, stool),
   shekels, purchases and the carrier in the parts, the sessions and the exercises.
+- 2026-12-21: the Babylonian square root copied anew, w1-lecture-material `1214cdc`, in AIP's kit: parts 1 to 3 and a
+  live coding whose loop plays line by line, held by `index.html` (Carlos: "Convert everything into the visual style
+  format that we have for the AIP"); `css/`, `js/`, `fonts/` and `img/` removed.

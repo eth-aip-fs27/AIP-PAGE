@@ -48,11 +48,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `d2fd1bb` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `d2fd1bb` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `d2fd1bb` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `d2fd1bb` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `d2fd1bb` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `4b542f9` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `4b542f9` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `4b542f9` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `4b542f9` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `4b542f9` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `2990e88` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -230,3 +230,5 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
   page yet.
 - 2026-12-21: every page recopied, w1-cx-private `d2fd1bb` (R5): parts 1 to 3 with the math first, the inner product
   motion, dimension lines and the icons of the totals.
+- 2026-12-21: every page recopied, w1-cx-private `4b542f9` (R6): sessions 1 to 3 and exercises 1 to 3 with rings,
+  fast inner products and dimension lines.

@@ -3851,7 +3851,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "60, 27", "Wx3+b": "10, -3", "Wx4"
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\npurchases = [[2, 3, 2],\n             [2, 2, 0]]\nmore = [[1, 2, 2],\n        [1, 3, 2]]\nU = [[10, 9],\n     [5, 2],\n     [20, 7]]\nshort = [[10, 9],\n         [5, 2]]\n","id":"matmat","n":3,"next":{"href":"03_exercises_4_fee.html","label":"Exercise 4"},"numbers":{"e3-too-few-rows":[["X","2, 3, 2; 2, 2, 0"],["U_short","10, 9; 5, 2"],["XU_short","not defined"]],"e3-two-more-purchases":[["X34","1, 2, 2; 1, 3, 2"],["U","10, 9; 5, 2; 20, 7"],["X34U","60, 27; 65, 29"]],"e3-write-column":[["X","2, 3, 2; 2, 2, 0"],["U","10, 9; 5, 2; 20, 7"],["u2","9, 2, 7"],["u1","10, 5, 20"]],"e3-write-matmat":[["X","2, 3, 2; 2, 2, 0"],["U","10, 9; 5, 2; 20, 7"],["XU","75, 38; 30, 22"]]},"plain":true,"steps":[{"checks":[{"hint":"For each `row` in `U`, append `row[j]` to `col`.","test":"type(column(U, 1)) == list and len(column(U, 1)) == 3","text":"`column(U, 1)` gives a list of 3 entries"},{"hint":"Append `row[j]`, entry `j` of the row, to `col`.","test":"column(U, 1) == [9, 2, 7]","text":"`column(U, 1)` gives 9, 2, 7"},{"hint":"Use the name `j` inside `column`: `row[j]`.","test":"column(U, 0) == [10, 5, 20]","text":"`column(U, 0)` gives 10, 5, 20"}],"exprs":["purchases","U","column(U, 1)","column(U, 0)"],"facts":{"U":"U","column(U, 0)":"u1","column(U, 1)":"u2","purchases":"X"},"given":false,"id":"e3-write-column","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 0)":{"error":"NameError: name 'column' is not defined","ok":false},"column(U, 1)":{"error":"NameError: name 'column' is not defined","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"n":1,"names":["U"],"part":null,"picture":{"U":"U","X":"purchases","facts":{"U":"U","column(U, 0)":"u1","column(U, 1)":"u2","purchases":"X"},"kind":"matrix"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[9, 2, 7]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 0)":{"ok":true,"v":[10,5,20]},"column(U, 1)":{"ok":true,"v":[9,2,7]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 0)":{"ok":true,"v":[]},"column(U, 1)":{"ok":true,"v":[]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}}},"solution":"def column(U, j):\n    col = []\n    for row in U:\n        col.append(row[j])\n    return col\n\nprint(column(U, 1))\n","start":"def column(U, j):\n    col = []\n    return col\n\nprint(column(U, 1))\n","task":["Write `column(U, j)`: entry `j` of each row of `U`, in a list."],"title":"Write column"},{"checks":[{"hint":"For each `j` in `range(len(U[0]))`, append an entry to `new_row`.","test":"type(matmat(purchases, U)) == list and len(matmat(purchases, U)) == 2 and all(len(r) == 2 for r in matmat(purchases, U))","text":"`matmat(purchases, U)` gives 2 rows of 2 numbers"},{"hint":"Entry `j` of the new row: `inner(row, column(U, j))`.","test":"matmat(purchases, U) == [[75, 38], [30, 22]]","text":"`matmat(purchases, U)` gives 75, 38; 30, 22"}],"exprs":["purchases","U","matmat(purchases, U)"],"facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"given":false,"id":"e3-write-matmat","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"error":"NameError: name 'matmat' is not defined","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"n":2,"names":["inner","purchases","U","column"],"part":null,"picture":{"U":"U","X":"purchases","facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"kind":"matmat","name":"XU","result":"matmat(purchases, U)"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[[75, 38], [30, 22]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"ok":true,"v":[[75,38],[30,22]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[[], []]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"ok":true,"v":[[],[]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}}},"solution":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        for j in range(len(U[0])):\n            u = column(U, j)\n            new_row.append(inner(row, u))\n        XU.append(new_row)\n    return XU\n\nprint(matmat(purchases, U))\n","start":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        XU.append(new_row)\n    return XU\n\nprint(matmat(purchases, U))\n","task":["Write `matmat(X, U)`: per row of `X`, a row of its inner products with the columns of `U`."],"title":"Write matmat"},{"checks":[{"hint":"Call `matmat` with `more` first, then `U`.","test":"type(table) == list and len(table) == 2 and all(len(r) == 2 for r in table)","text":"`table` holds 2 rows of 2 numbers"},{"hint":"The purchases are those of `more`: `matmat(more, U)`.","test":"table == [[60, 27], [65, 29]]","text":"`table` holds 60, 27; 65, 29"}],"exprs":["more","U","table"],"facts":{"U":"U","more":"X34","table":"X34U"},"given":false,"id":"e3-two-more-purchases","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"more":{"ok":true,"v":[[1,2,2],[1,3,2]]},"table":{"error":"NameError: name 'table' is not defined","ok":false}}},"n":3,"names":["more","U","matmat"],"part":null,"picture":{"U":"U","X":"more","facts":{"U":"U","more":"X34","table":"X34U"},"kind":"matmat","name":"table","result":"table"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[[60, 27], [65, 29]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"more":{"ok":true,"v":[[1,2,2],[1,3,2]]},"table":{"ok":true,"v":[[60,27],[65,29]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"more":{"ok":true,"v":[[1,2,2],[1,3,2]]},"table":{"ok":true,"v":[]}}}},"solution":"table = matmat(more, U)\n\nprint(table)\n","start":"table = []\n\nprint(table)\n","task":["Store the cost and weight of each purchase of `more` in `table`, with one call of `matmat`."],"title":"Two more purchases"},{"checks":[{"hint":"Out names the error before the colon: copy it between the quotes.","test":"error == \"IndexError\"","text":"`error` names Python's error"},{"hint":"One row of `U` per column of `purchases`.","test":"rows == len(purchases[0])","text":"`rows` is the number of rows `U` needs"}],"exprs":["purchases","short","matmat(purchases, short)"],"facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"given":false,"id":"e3-too-few-rows","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}},"n":4,"names":["purchases","short","matmat"],"part":null,"picture":{"U":"short","X":"purchases","facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"kind":"matmat","name":"XU","result":"matmat(purchases, short)"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":{"func":"inner","line":4,"message":"list index out of range","step":"given","text":"IndexError: list index out of range","title":"","type":"IndexError"},"ok":false,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}}},"solution":"error = \"IndexError\"\nrows = 3\n","start":"error = \"\"\nrows = 0\nprint(matmat(purchases, short))\n","task":["Run, then store the error's name in `error` and the rows `U` needs in `rows`."],"title":"Too few rows"}],"summary":{"points":["`matmat(more, U)` gives the cost and weight of the two more purchases: 60 shekels and 27 kg, 65 shekels and 29 kg.","`U` needs one row per column of `X`; with fewer, Python stops in `inner`."],"title":"The matrix-matrix product, written"},"title":"The matrix-matrix product"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-matmat","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":false},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":true},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":false},{"href":"03_exercises_5_layer.html","label":"Exercise 5","on":false},{"href":"03_exercises_6_network.html","label":"Exercise 6","on":false},{"href":"03_exercises_7_curve.html","label":"Exercise 7","on":false}]};
+window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\npurchases = [[2, 3, 2],\n             [2, 2, 0]]\nmore = [[1, 2, 2],\n        [1, 3, 2]]\nU = [[10, 9],\n     [5, 2],\n     [20, 7]]\nshort = [[10, 9],\n         [5, 2]]\n","id":"matmat","n":3,"next":{"href":"03_exercises_4_fee.html","label":"Exercise 4"},"numbers":{"e3-too-few-rows":[["X","2, 3, 2; 2, 2, 0"],["U_short","10, 9; 5, 2"],["XU_short","not defined"]],"e3-two-more-purchases":[["X34","1, 2, 2; 1, 3, 2"],["U","10, 9; 5, 2; 20, 7"],["X34U","60, 27; 65, 29"]],"e3-write-column":[["X","2, 3, 2; 2, 2, 0"],["U","10, 9; 5, 2; 20, 7"],["u2","9, 2, 7"],["u1","10, 5, 20"]],"e3-write-matmat":[["X","2, 3, 2; 2, 2, 0"],["U","10, 9; 5, 2; 20, 7"],["XU","75, 38; 30, 22"]]},"plain":true,"steps":[{"checks":[{"hint":"For each `row` in `U`, append `row[j]` to `col`.","test":"type(column(U, 1)) == list and len(column(U, 1)) == 3","text":"`column(U, 1)` gives a list of 3 entries"},{"hint":"Append `row[j]`, entry `j` of the row, to `col`.","test":"column(U, 1) == [9, 2, 7]","text":"`column(U, 1)` gives 9, 2, 7"},{"hint":"Use the name `j` inside `column`: `row[j]`.","test":"column(U, 0) == [10, 5, 20]","text":"`column(U, 0)` gives 10, 5, 20"}],"exprs":["purchases","U","column(U, 1)","column(U, 0)"],"facts":{"U":"U","column(U, 0)":"u1","column(U, 1)":"u2","purchases":"X"},"given":false,"id":"e3-write-column","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 0)":{"error":"NameError: name 'column' is not defined","ok":false},"column(U, 1)":{"error":"NameError: name 'column' is not defined","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"n":1,"names":["U"],"part":null,"picture":{"U":"U","X":"purchases","facts":{"U":"U","column(U, 0)":"u1","column(U, 1)":"u2","purchases":"X"},"kind":"matrix","ring":["column(U, 1)"]},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[9, 2, 7]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 0)":{"ok":true,"v":[10,5,20]},"column(U, 1)":{"ok":true,"v":[9,2,7]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 0)":{"ok":true,"v":[]},"column(U, 1)":{"ok":true,"v":[]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}}},"solution":"def column(U, j):\n    col = []\n    for row in U:\n        col.append(row[j])\n    return col\n\nprint(column(U, 1))\n","start":"def column(U, j):\n    col = []\n    return col\n\nprint(column(U, 1))\n","task":["Write `column(U, j)`: entry `j` of each row of `U`, in a list."],"title":"Write column"},{"checks":[{"hint":"For each `j` in `range(len(U[0]))`, append an entry to `new_row`.","test":"type(matmat(purchases, U)) == list and len(matmat(purchases, U)) == 2 and all(len(r) == 2 for r in matmat(purchases, U))","text":"`matmat(purchases, U)` gives 2 rows of 2 numbers"},{"hint":"Entry `j` of the new row: `inner(row, column(U, j))`.","test":"matmat(purchases, U) == [[75, 38], [30, 22]]","text":"`matmat(purchases, U)` gives 75, 38; 30, 22"}],"exprs":["purchases","U","matmat(purchases, U)"],"facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"given":false,"id":"e3-write-matmat","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"error":"NameError: name 'matmat' is not defined","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"n":2,"names":["inner","purchases","U","column"],"part":null,"picture":{"U":"U","X":"purchases","facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"kind":"matmat","name":"XU","result":"matmat(purchases, U)"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[[75, 38], [30, 22]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"ok":true,"v":[[75,38],[30,22]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[[], []]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"ok":true,"v":[[],[]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}}},"solution":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        for j in range(len(U[0])):\n            u = column(U, j)\n            new_row.append(inner(row, u))\n        XU.append(new_row)\n    return XU\n\nprint(matmat(purchases, U))\n","start":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        XU.append(new_row)\n    return XU\n\nprint(matmat(purchases, U))\n","task":["Write `matmat(X, U)`: per row of `X`, a row of its inner products with the columns of `U`."],"title":"Write matmat"},{"checks":[{"hint":"Call `matmat` with `more` first, then `U`.","test":"type(table) == list and len(table) == 2 and all(len(r) == 2 for r in table)","text":"`table` holds 2 rows of 2 numbers"},{"hint":"The purchases are those of `more`: `matmat(more, U)`.","test":"table == [[60, 27], [65, 29]]","text":"`table` holds 60, 27; 65, 29"}],"exprs":["more","U","table"],"facts":{"U":"U","more":"X34","table":"X34U"},"given":false,"id":"e3-two-more-purchases","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"more":{"ok":true,"v":[[1,2,2],[1,3,2]]},"table":{"error":"NameError: name 'table' is not defined","ok":false}}},"n":3,"names":["more","U","matmat"],"part":null,"picture":{"U":"U","X":"more","facts":{"U":"U","more":"X34","table":"X34U"},"kind":"matmat","name":"table","result":"table"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[[60, 27], [65, 29]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"more":{"ok":true,"v":[[1,2,2],[1,3,2]]},"table":{"ok":true,"v":[[60,27],[65,29]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"more":{"ok":true,"v":[[1,2,2],[1,3,2]]},"table":{"ok":true,"v":[]}}}},"solution":"table = matmat(more, U)\n\nprint(table)\n","start":"table = []\n\nprint(table)\n","task":["Store the cost and weight of each purchase of `more` in `table`, with one call of `matmat`."],"title":"Two more purchases"},{"checks":[{"hint":"Out names the error before the colon: copy it between the quotes.","test":"error == \"IndexError\"","text":"`error` names Python's error"},{"hint":"One row of `U` per column of `purchases`.","test":"rows == len(purchases[0])","text":"`rows` is the number of rows `U` needs"}],"exprs":["purchases","short","matmat(purchases, short)"],"facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"given":false,"id":"e3-too-few-rows","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}},"n":4,"names":["purchases","short","matmat"],"part":null,"picture":{"U":"short","X":"purchases","facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"kind":"matmat","name":"XU","result":"matmat(purchases, short)"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":{"func":"inner","line":4,"message":"list index out of range","step":"given","text":"IndexError: list index out of range","title":"","type":"IndexError"},"ok":false,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}}},"solution":"error = \"IndexError\"\nrows = 3\n","start":"error = \"\"\nrows = 0\nprint(matmat(purchases, short))\n","task":["Run, then store the error's name in `error` and the rows `U` needs in `rows`."],"title":"Too few rows"}],"summary":{"points":["`matmat(more, U)` gives the cost and weight of the two more purchases: 60 shekels and 27 kg, 65 shekels and 29 kg.","`U` needs one row per column of `X`; with fewer, Python stops in `inner`."],"title":"The matrix-matrix product, written"},"title":"The matrix-matrix product"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-matmat","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":false},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":true},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":false},{"href":"03_exercises_5_layer.html","label":"Exercise 5","on":false},{"href":"03_exercises_6_network.html","label":"Exercise 6","on":false},{"href":"03_exercises_7_curve.html","label":"Exercise 7","on":false}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -4672,10 +4672,120 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     playChanged();
   };
 
+  /* ==== round 4 (R6, 21 December 2026; setup/w1-linear-algebra/round4/PLAN.md, decisions 5, 7, 8 and 12, "Inner
+     products shown", "Live coding", "Dimension lines"; REQUEST.md 6, 9, 12). Every inner product of vector, inner, matrix,
+     matvec and matmat plays the kit's DL.innerFly, fast: White rings round its two vectors, the pairs fly together, each
+     into its product, the products into the runs of its tube (or into the result's place, running sums there), the
+     result shows as the last lands; the products one after another (IP_GAP ms apart), the play of the run (P.plays: Skip
+     while it plays). A product with a missing partner stops there: its pair's entry and a dashed outline, no result.
+     The spec's keys of R6:
+       ring   the printed expressions whose place a White ring marks: an entry of a purchase ("purchase[0]"), of u
+              ("prices[2]"), of X ("purchases[1][0]"), a row of X ("purchases[1]"), a column of U ("column(U, 1)");
+              each a fact of the picture (vector, inner, matrix)
+       play   the products a matrix picture plays, "inner(<row of X>, <u>)" or "inner(<row of X>, column(<U>, j))": the
+              row's tube, the product into its place in the result (its box under u or U), a fact of the picture
+     A picture of inner, matvec or matmat plays every product it draws, row by row, column by column within a row. A
+     product plays when the run's result is that product of the entries drawn, or when the result raised and the
+     lengths differ (the stop); a result of other code (a slip of an exercise) shows without a play. The icons above
+     the totals: the pouch over shekels, the weight over kg (decision 12); results in kg in Lime. Dimension lines where
+     the lengths differ: the purchase's (X's columns) against u's (U's rows), as page 1, scene 7 and page 2, scene 13. */
+  var FACES = IT.map(function (it) { return it.colour; }), IP_GAP = 80, IS = 48;
+  function cellB(g, cx, cy, w) { return [cx - g.cell(w) / 2, cy - g.rowH() / 2, g.cell(w), g.rowH()]; }
+  function ringMk(b) {
+    var q = D.SHAPE.ring;
+    return D.rect(b[0] - q, b[1] - q, b[2] + 2 * q, b[3] + 2 * q, "none", { stroke: V("White"), sw: D.SHAPE.ringW });
+  }
+  function wrap(id, s) { return '<g data-ip="' + id + '">' + s + "</g>"; }
+  /* the width of the first k of n columns of a box (to the middle of the gap after column k); the height of k rows */
+  function spanW(g, k, n, w) { return k >= n ? g.boxW(n, w) : g.pad + k * g.cell(w) + (k - 0.5) * g.gap; }
+  function spanH(g, k, n) { return k >= n ? g.boxH(n) : g.pad + k * g.rowH() + (k - 0.5) * g.gap; }
+  /* the icon of a total in unit un above a column centred on cx, its foot at y; the face of its results */
+  function iconMk(un, cx, y) {
+    var nm = un === M.weight_unit ? "weight" : un === M.currency ? "pouch" : null;
+    return nm ? D.drawing(nm, cx, y - IS, IS) : "";
+  }
+  function faceOf(un) { return un === M.weight_unit ? "Lime" : "White"; }
+  /* a result panel of face f (White or Lime) */
+  function resMk(g, cx, cy, w, v, f, d) {
+    if (f === "White") return D.panel("res", 0, cx, cy, w, g.h, rnd(v), { halo: g.halo, fs: g.fs, d: d });
+    var hl = g.halo, x = cx - w / 2, y = cy - g.h / 2;
+    return '<g class="pn" data-d="' + Math.round(d || 0) + '">' +
+      D.rect(x - hl, y - hl, w + 2 * hl, g.h + 2 * hl, V(f + "Halo"), { cls: "halo" }) + D.rect(x, y, w, g.h, V(f), { cls: "face" }) +
+      D.fig(cx, cy, rnd(v), g.fs, V("Ink"), { cls: "fig" }) + "</g>";
+  }
+  /* a tube at (tx, cy) of the counts x times the units us: its body, then one run per term in a group data-ip
+     "<id>_<j>" (a count 0: an empty mark at the end of the lights before, a slot that stays dark), the product under
+     its run when o.values; o: full, len, h */
+  function tubeRuns(tx, cy, x, us, o, id) {
+    var to = { full: o.full, len: o.len, h: o.h }, t = D.tube(tx, cy, D.runs(x, us), to), at = 0, q = 0, ids = [], out = "";
+    var vals = o.values ? D.values(t.spans, cy + T.TubeH / 2 + 38, T.Value).split("</text>").slice(0, -1) : [];
+    x.forEach(function (c, j) {
+      var mk;
+      if (!c || !us[j]) mk = D.rect(t.x + t.cap + at * t.k - 2, cy - t.h / 2, 4, t.h, "none");
+      else {
+        mk = D.tube(tx, cy, [[j, us[j], c]], { full: o.full, len: o.len, h: o.h, lights: true, at: at, still: true }).svg +
+          (q < vals.length ? vals[q] + "</text>" : "");
+        q += 1;
+        at += c * us[j];
+      }
+      ids.push(id + "_" + j);
+      out += wrap(id + "_" + j, mk);
+    });
+    return { svg: D.tube(tx, cy, [], to).svg + out, ids: ids, t: t };
+  }
+  function dot(a, b) { return a.reduce(function (s, c, j) { return s + c * b[j]; }, 0); }
+  function same(v, w) { return isNum(v) && Math.abs(v - w) < 1e-9; }
+  /* an expression of ring or play read against the names of the spec: {v: "x", r, j} entry j of purchase r; {v: "u",
+     j} entry j of u; {v: "X", i, j} an entry of X, j null: row i; {v: "U", j} column j of U; null: none of these */
+  function reEsc(s) { return String(s).replace(/\s+/g, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function locate(sp, e) {
+    var s = String(e).replace(/\s+/g, ""), m, xs = list(sp.x);
+    for (var r = 0; r < xs.length; r += 1) {
+      m = new RegExp("^" + reEsc(xs[r]) + "\\[(\\d+)\\]$").exec(s);
+      if (m) return { v: "x", r: r, j: +m[1] };
+    }
+    if (sp.u && (m = new RegExp("^" + reEsc(sp.u) + "\\[(\\d+)\\]$").exec(s))) return { v: "u", j: +m[1] };
+    if (sp.X && (m = new RegExp("^" + reEsc(sp.X) + "\\[(\\d+)\\](?:\\[(\\d+)\\])?$").exec(s))) {
+      return { v: "X", i: +m[1], j: m[2] === undefined ? null : +m[2] };
+    }
+    if (sp.U && (m = new RegExp("^column\\(" + reEsc(sp.U) + ",(\\d+)\\)$").exec(s))) return { v: "U", j: +m[1] };
+    return null;
+  }
+  LC.locate = locate;
+  /* a product of play: inner(<row i of X>, <u>) -> {i, j: 0}; inner(<row i of X>, column(<U>, j)) -> {i, j} */
+  function product(sp, e) {
+    var s = String(e).replace(/\s+/g, ""), m = /^inner\((.*?),(.*)\)$/.exec(s), a, b;
+    if (!m || !(a = locate(sp, m[1])) || a.v !== "X" || a.j !== null) return null;
+    if (sp.u && m[2] === String(sp.u).replace(/\s+/g, "")) return { i: a.i, j: 0 };
+    b = locate(sp, m[2]);
+    return b && b.v === "U" ? { i: a.i, j: b.j } : null;
+  }
+  LC.product = product;
+  /* the rings of sp.ring: box(loc) gives the box of a located place (null: not drawn); each ringed value a fact */
+  function rings(P, box) {
+    var out = "";
+    list(P.spec.ring).forEach(function (e) {
+      var loc = locate(P.spec, e), b = loc ? box(loc) : null, v = got(P.values, e);
+      if (!b || v === undefined) return;
+      out += ringMk(b);
+      P.fact(e, fmt(v));
+    });
+    if (out) P.add("ring", out);
+  }
+  /* the vectors of a product for DL.innerFly: cells, figures (null: a missing partner), faces, the whole box */
+  function side(cells, figs, faces, box) { return { cells: cells, figs: figs, faces: faces, box: box }; }
+  /* the motion part of the products list (each {a, b, slot, meet, runs: [ids], result: id}), drawn last */
+  function plays(P, list) {
+    if (!list.length) return;
+    var sig = list.map(function (q) { return q.a.figs.join(",") + "." + q.b.figs.join(","); }).join("|");
+    P.add("ip@" + sig, '<g class="ip"></g>', { m: "innerFly", on: "both", d: T.Fade, list: list });
+    P.plays({ keys: ["ip@"] });
+  }
+
   /* ==== stall: the prices above the heads, the purchases under them, per purchase its tube and its result */
   function stall(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise";
-    var y0 = ex ? 200 : 250, yH = y0 + G.boxH(1) + 16, ys = [yH + T.Head + 16];
+    var y0 = ex ? 200 : 272, yH = y0 + G.boxH(1) + 16, ys = [yH + T.Head + 16];
     ys.push(ys[0] + G.boxH(1) + 22);
     var u = sp.u ? vec(got(vs, sp.u)) : null, xe = list(sp.x).slice(0, 2), xs = xe.map(function (e) { return vec(got(vs, e)); });
     var n = NI;
@@ -4684,6 +4794,10 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     for (var j = 0; j < n; j += 1) cx.push(G.cx(S.x, j));
     var unit = sp.unit || M.currency, any = false;
     function row(v, len) { var r = []; for (var j = 0; j < len; j += 1) r.push([0, j, j < v.length ? v[j] : undefined]); return r; }
+    function rowBox(y) { return [S.x + G.pad, G.cy(y, 0) - G.rowH() / 2, G.boxW(n) - 2 * G.pad, G.rowH()]; }
+    function cells(y) { return cx.map(function (c) { return cellB(G, c, G.cy(y, 0)); }); }
+    function figs(v) { return cx.map(function (c, j) { return j < v.length ? v[j] : null; }); }
+    var faces = cx.map(function (c, j) { return j < NI ? FACES[j] : "White"; });
     if (u) {
       any = true;
       P.add("u", box(G, S.x, y0, 1, n) + panels(G, S.x, y0, row(u, n)) + D.pyName(LC.esc(sp.u), S.x - 20, G.cy(y0, 0)) +
@@ -4704,34 +4818,53 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     if (last >= 0) {
       P.add("idx" + last, cx.map(function (c, j) { return grey("[" + j + "]", c, ys[last] + G.boxH(1) + 26, T.Label, "middle"); }).join(""));
     }
+    rings(P, function (loc) {
+      if (loc.v === "x" && loc.r < xs.length && xs[loc.r] && loc.j < xs[loc.r].length) return cellB(G, cx[loc.j], G.cy(ys[loc.r], 0));
+      if (loc.v === "u" && u && loc.j < u.length) return cellB(G, cx[loc.j], G.cy(y0, 0));
+      return null;
+    });
     if (sp.kind !== "inner") return;
-    var res = list(sp.result), first = true;
+    var res = list(sp.result), first = true, list2 = [], fc = faceOf(unit), rx = G.cx(S.px, 0, G.rw), stop = false;
     xs.forEach(function (x, r) {
-      var cy = G.cy(ys[r], 0);
+      var cy = G.cy(ys[r], 0), ids = null;
       if (x && u && x.length === u.length && counts(x) && u.every(function (p) { return p >= 0; })) {
-        var total = x.reduce(function (s, c, j) { return s + c * u[j]; }, 0), full = FULL[unit] || 100;
+        var total = dot(x, u), full = FULL[unit] || 100;
         while (total > full) full += FULL[unit] || 100;
-        var t = D.tube(S.tx, cy, D.runs(x, u), { full: full });
-        P.add("t" + r, t.svg + D.values(t.spans, cy + T.TubeH / 2 + 38, T.Value));
+        var tr = tubeRuns(S.tx, cy, x, u, { full: full, values: true }, "t" + r);
+        ids = tr.ids;
+        P.add("t" + r, tr.svg);
         var kx = P.keys[xe[r]], ku = P.keys[sp.u];
         if (kx && ku && M.facts[kx + "*" + ku] !== undefined) {
           P.facts.push([kx + "*" + ku, x.map(function (c, j) { return rnd(c * u[j]); }).join(", ")]);
         }
       }
       if (!res[r] || !x) return;
-      var v = got(vs, res[r]), cell;
+      var v = got(vs, res[r]), cell, top = ys[r] - 26 - T.Label / 2 - 10;
       if (P.o.pending) cell = panels(G, S.px, ys[r], [[0, 0, 0]], { dark: true, w: G.rw });
-      else if (isNum(v)) { cell = panels(G, S.px, ys[r], [[0, 0, v]], { res: true, w: G.rw, d: T.Fade + 400 }); P.fact(res[r], rnd(v)); }
+      else if (isNum(v)) { cell = wrap("r" + r, resMk(G, rx, cy, G.rw, v, fc, T.Fade + 400)); P.fact(res[r], rnd(v)); }
       else { cell = panels(G, S.px, ys[r], [[0, 0, undefined]], { w: G.rw }); P.fact(res[r], "not defined"); }
       P.add("rb" + r, box(G, S.px, ys[r], 1, 1, G.rw) +
-        (first ? D.label(S.px + G.boxW(1, G.rw) / 2, ys[r] - 26, unit, T.Label, V("Grey"), "middle") : ""));
+        (first ? D.label(rx, ys[r] - 26, unit, T.Label, V("Grey"), "middle") + iconMk(unit, rx, top) : ""));
       P.add("r" + r, cell);
       first = false;
+      if (P.o.pending || !u) return;
+      var whole = x.length === u.length && same(v, dot(x, u)), cut = x.length !== u.length && failed(vs, res[r]);
+      if (!whole && !cut) return;
+      if (cut) stop = r;
+      list2.push({ a: side(cells(ys[r]), figs(x), faces, rowBox(ys[r])), b: side(cells(y0), figs(u), faces, rowBox(y0)),
+        slot: [rx, cy], runs: ids, result: whole ? "r" + r : null });
     });
+    if (stop !== false) {
+      var xr = xs[stop];
+      P.add("dm", D.dims([S.x, y0, spanW(G, u.length, n), G.boxH(1)], "top", u.length) +
+        D.dims([S.x, ys[stop], spanW(G, xr.length, n), G.boxH(1)], "bottom", xr.length, { off: 64 }));
+    }
+    plays(P, list2);
   }
 
   /* ==== falk: X at the bottom left (heads above its columns, Python's row indices after its rows), u or U at the
-     top right (heads before its rows, units above its columns), the result under u or U, the tubes between */
+     top right (heads before its rows, units above its columns, the icons above them), the result under u or U, the
+     tubes between; the pairs of a product meet left of the heads of u or U, pair j at the height of row j */
   function falk(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise";
     var yU = ex ? 200 : 250, yX = yU + GF.boxH(NI) + (ex ? 12 : 30);
@@ -4760,55 +4893,121 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       }
       P.add("U", box(GF, F.xR, yU, nr, k) + panels(GF, F.xR, yU, ucells, { byRow: true }) +
         cyU.slice(0, NI).map(function (cy, i) { return D.head(i, F.hx, cy - T.Head / 2, T.Head); }).join("") +
-        units.map(function (un, j) { return D.label(GF.cx(F.xR, j), yU - 30, un, T.Label, V("Grey"), "middle"); }).join("") +
+        units.map(function (un, j) {
+          return D.label(GF.cx(F.xR, j), yU - 30, un, T.Label, V("Grey"), "middle") + iconMk(un, GF.cx(F.xR, j), yU - 30 - T.Label / 2 - 10);
+        }).join("") +
         D.pyName(LC.esc(Ue), F.hx - F.hw / 2 - 20, yU + GF.boxH(nr) / 2));
       P.fact(Ue, fmt(sp.U ? U : Uv));
     }
-    if (sp.kind !== "matvec" && sp.kind !== "matmat") return;
-    if (!X || !sp.result) return;
-    var fits = U && U.length === X[0].length && X.every(counts);
+    rings(P, function (loc) {
+      if (loc.v === "X" && X && loc.i < X.length) {
+        if (loc.j === null) return [F.xX + GF.pad, cyX[loc.i] - GF.rowH() / 2, GF.boxW(X[0].length) - 2 * GF.pad, GF.rowH()];
+        return loc.j < X[0].length ? cellB(GF, GF.cx(F.xX, loc.j), cyX[loc.i]) : null;
+      }
+      if (loc.v === "U" && U && sp.U && loc.j < k) return [GF.cx(F.xR, loc.j) - GF.cell() / 2, yU + GF.pad, GF.cell(), GF.boxH(nr) - 2 * GF.pad];
+      if (loc.v === "u" && U && !sp.U && loc.j < U.length) return cellB(GF, GF.cx(F.xR, 0), cyU[loc.j]);
+      return null;
+    });
+    /* the products drawn: every entry of a matvec's or matmat's result, or the plays of a matrix */
+    var prods = [];
+    if ((sp.kind === "matvec" || sp.kind === "matmat") && X && sp.result) {
+      X.forEach(function (row, i) { for (var j = 0; j < k; j += 1) prods.push({ i: i, j: j }); });
+    } else if (sp.kind === "matrix" && X && U) {
+      list(sp.play).forEach(function (e) {
+        var q = product(sp, e);
+        if (q && q.i < X.length && q.j < k) { q.e = e; prods.push(q); }
+      });
+    }
+    if (!prods.length) return;
+    var m = X.length, fits = U && U.length === X[0].length && X.every(counts), ids = {}, R = null, ok = false;
+    var rows = {};
+    prods.forEach(function (q) { (rows[q.i] = rows[q.i] || []).push(q.j); });
     if (fits) {
-      X.forEach(function (row, i) {
-        var out = "", hs = k > 1 ? 30 : T.TubeH;
-        for (var j = 0; j < k; j += 1) {
+      Object.keys(rows).forEach(function (i0) {
+        var i = +i0, row = X[i], out = "", hs = k > 1 ? 30 : T.TubeH;
+        rows[i].forEach(function (j) {
           var col = U.map(function (r) { return r[j]; }), full = FULL[units[j]] || 100;
           if (!col.every(function (p) { return p >= 0; })) return;
-          var tot = row.reduce(function (s, c, q) { return s + c * col[q]; }, 0);
+          var tot = dot(row, col);
           while (tot > full) full += FULL[units[j]] || 100;
           var cy = cyX[i] + (j - (k - 1) / 2) * 36;
-          var t = D.tube(F.tx, cy, D.runs(row, col), { full: full, len: TL, h: hs, d: T.Fade + j * 300 });
-          out += t.svg;
-          if (k === 1) out += D.values(t.spans, cy + T.TubeH / 2 + 38, T.Value);
+          var tr = tubeRuns(F.tx, cy, row, col, { full: full, len: TL, h: hs, values: k === 1 }, "t" + i + "_" + j);
+          out += tr.svg;
+          ids[i + "," + j] = tr.ids;
           /* the products under the tube of row i: a fact of the row's key, x1 and x2 for the rows of X, or the key
              that the step's facts give to the row ("more[0]": "x3") */
           var kx = P.keys[sp.X], ku = P.keys[Ue], kr = P.keys[sp.X + "[" + i + "]"] || (kx === "X" ? "x" + (i + 1) : null);
           if (k === 1 && kr && ku && M.facts[kr + "*" + ku] !== undefined) {
             P.facts.push([kr + "*" + ku, row.map(function (c, q) { return rnd(c * col[q]); }).join(", ")]);
           }
-        }
+        });
         P.add("t" + i, out);
       });
     }
-    var R = got(vs, sp.result), m = X.length, rcells = [], ok = false;
-    if (P.o.pending) {
-      for (var a = 0; a < m; a += 1) for (var b = 0; b < k; b += 1) rcells.push([a, b, 0]);
-      P.add("Rb", box(GF, F.xR, yX, m, k, GF.rw));
-      P.add("R", panels(GF, F.xR, yX, rcells, { dark: true, w: GF.rw }));
-    } else {
-      if (k === 1 && vec(R) && R.length === m) { R.forEach(function (v, a) { rcells.push([a, 0, v]); }); ok = true; }
+    /* the result: its places, the entries known */
+    var vals = {}, rcells = "";
+    if (sp.kind === "matrix" && !P.o.pending) {
+      prods.forEach(function (q) {
+        var v = got(vs, q.e);
+        if (isNum(v)) { vals[q.i + "," + q.j] = v; P.fact(q.e, rnd(v)); }
+        else P.fact(q.e, "not defined");
+      });
+    } else if (!P.o.pending) {
+      R = got(vs, sp.result);
+      if (k === 1 && vec(R) && R.length === m) { R.forEach(function (v, a) { vals[a + ",0"] = v; }); ok = true; }
       else if (k > 1 && mat(R) && R.length === m && R[0].length === k) {
-        R.forEach(function (row, a) { row.forEach(function (v, b) { rcells.push([a, b, v]); }); });
+        R.forEach(function (row, a) { row.forEach(function (v, b) { vals[a + "," + b] = v; }); });
         ok = true;
-      } else {
-        for (var c = 0; c < m; c += 1) for (var e = 0; e < k; e += 1) rcells.push([c, e, undefined]);
       }
-      P.add("Rb", box(GF, F.xR, yX, m, k, GF.rw));
-      P.add("R", panels(GF, F.xR, yX, rcells, ok ? { res: true, w: GF.rw, d: T.Fade + 400 } : { w: GF.rw }));
       P.fact(sp.result, ok ? fmt(R) : "not defined");
     }
-    var name = sp.name || sp.result, w = GF.boxW(k, GF.rw), lx = F.xR + w / 2, anchor = "middle";
-    if (name.length * T.Code * 0.5 > w) { lx = RIGHT; anchor = "end"; }
-    P.add("Rname", D.mono(LC.esc(name), lx, yX + GF.boxH(m) + 34, T.Code, V("Ink"), anchor, 700));
+    for (var a = 0; a < m; a += 1) {
+      for (var b = 0; b < k; b += 1) {
+        var ccx = GF.cx(F.xR, b, GF.rw), ccy = GF.cy(yX, a), key = a + "," + b;
+        if (P.o.pending || (sp.kind === "matrix" && vals[key] === undefined)) rcells += D.panel("dark", 0, ccx, ccy, GF.rw, GF.h);
+        else if (vals[key] !== undefined) rcells += wrap("c" + a + "_" + b, resMk(GF, ccx, ccy, GF.rw, vals[key], faceOf(units[b]), T.Fade + 400));
+        else rcells += D.panel("ghost", 0, ccx, ccy, GF.rw, GF.h);
+      }
+    }
+    P.add("Rb", box(GF, F.xR, yX, m, k, GF.rw));
+    P.add("R", rcells);
+    var name = sp.name || (sp.kind === "matrix" ? "" : sp.result);
+    if (name) {
+      var w = GF.boxW(k, GF.rw), lx = F.xR + w / 2, anchor = "middle";
+      if (name.length * T.Code * 0.5 > w) { lx = RIGHT; anchor = "end"; }
+      P.add("Rname", D.mono(LC.esc(name), lx, yX + GF.boxH(m) + 34, T.Code, V("Ink"), anchor, 700));
+    }
+    if (P.o.pending) return;
+    /* the plays, and the dimension lines where X's columns and U's rows differ */
+    var nc = X[0].length, n = Math.max(nc, U ? U.length : 0), list2 = [], stop = false;
+    var mx = (F.tx + F.hx - F.hw / 2) / 2;
+    prods.forEach(function (q) {
+      if (!U) return;
+      var col = U.map(function (r) { return r[q.j]; }), v = vals[q.i + "," + q.j], vR = sp.kind === "matrix" ? got(vs, q.e) : v;
+      var whole = nc === U.length && same(vR, dot(X[q.i], col));
+      var cut = nc !== U.length && (sp.kind === "matrix" ? failed(vs, q.e) : failed(vs, sp.result));
+      if (!whole && !cut) return;
+      if (cut) stop = true;
+      var xc = [], xf = [], uc = [], uf = [], meet = [];
+      for (var j = 0; j < n; j += 1) {
+        xc.push(cellB(GF, GF.cx(F.xX, Math.min(j, nc - 1)) + Math.max(0, j - nc + 1) * (GF.cell() + GF.gap), cyX[q.i]));
+        xf.push(j < nc ? X[q.i][j] : null);
+        uc.push(cellB(GF, GF.cx(F.xR, q.j), cyU[Math.min(j, nr - 1)]));
+        uf.push(j < U.length ? col[j] : null);
+        meet.push([mx, cyU[Math.min(j, nr - 1)]]);
+      }
+      list2.push({ a: side(xc, xf, xc.map(function (c, j) { return j < NI ? FACES[j] : "White"; }),
+        [F.xX + GF.pad, cyX[q.i] - GF.rowH() / 2, GF.boxW(nc) - 2 * GF.pad, GF.rowH()]),
+        b: side(uc, uf, uc.map(function (c, j) { return j < NI ? FACES[j] : "White"; }),
+          [GF.cx(F.xR, q.j) - GF.cell() / 2, yU + GF.pad, GF.cell(), GF.boxH(nr) - 2 * GF.pad]),
+        slot: [GF.cx(F.xR, q.j, GF.rw), GF.cy(yX, q.i)], meet: meet, runs: ids[q.i + "," + q.j] || null,
+        result: whole && vals[q.i + "," + q.j] !== undefined ? "c" + q.i + "_" + q.j : null });
+    });
+    if (stop) {
+      P.add("dm", D.dims([F.xX, yX, GF.boxW(nc), GF.boxH(m)], "top", nc, { off: 16 + T.Head + 24 }) +
+        D.dims([F.xR, yU, GF.boxW(k), spanH(GF, U.length, nr)], "right", U.length));
+    }
+    plays(P, list2);
   }
 
   /* ==== fee (P10, 17 December 2026): the step activation, the pipeline of 01_products page 4 in the shell's size.
@@ -5471,6 +5670,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       pairFly(g, mo, d);
     } else if (mo.m === "inner") {
       inner(g, mo, d);
+    } else if (mo.m === "innerFly") {
+      innerPlay(g, mo, d);
     } else if (mo.m === "movie") {
       var gs = g.querySelectorAll("g.mv"), n = gs.length, at = d;
       var times = mo.times ? mo.times.concat(D.movieTimes(n).slice(mo.times.length)) : D.movieTimes(n);
@@ -5598,6 +5799,20 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
         anim(c, eased([{ offset: 0, transform: O, opacity: 1 }, { offset: I.F / (I.F + I.X), transform: tr(m), opacity: 1 },
           { offset: 1, transform: tr(m), opacity: 0 }]), { duration: I.F + I.X, delay: d + I.R, fill: "none" });
       }
+    });
+  }
+  /* innerFly (R6): the products of mo.list one after another, IP_GAP ms apart, each the kit's DL.innerFly, fast, its
+     marks in the motion's part (so that the play lasts as long as they do); runs and result name the groups data-ip of
+     the parts drawn */
+  function innerPlay(g, mo, d) {
+    var svg = g.ownerSVGElement || g.parentNode, t = d;
+    function el(id) { return id ? svg.querySelector('g[data-key] [data-ip="' + id + '"]') : null; }
+    mo.list.forEach(function (q) {
+      var sp = { mode: "fast", a: q.a, b: q.b, slot: q.slot };
+      if (q.meet) sp.meet = q.meet;
+      if (q.runs) sp.runs = q.runs.map(el);
+      if (q.result) sp.result = el(q.result);
+      t += D.innerFly(g, sp, { delay: t }).dur + IP_GAP;
     });
   }
   /* the helpers of pairFly (g.pr, g.pc) stand only while it plays: a part painted without it, or after it, has none, so
@@ -6194,8 +6409,10 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var typed = !st.given && !EX;
     if (st.given && !EX && S.beat < st.beats.length - 1) return { act: "beat", pend: false, next: true, busy: false };
     if (typed && ed.busy()) return { act: "type", pend: true, next: nextOn, busy: false };
-    var r = S.last, ran = !!(r && r.st === st.id && r.code === ed.value() && (EX ? passed(st, r.r) : r.ok));
-    if (ran && LC.playing()) return { act: null, pend: true, next: nextOn, busy: false };
+    var r = S.last, same = !!(r && r.st === st.id && r.code === ed.value()), ran = same && (EX ? passed(st, r.r) : r.ok);
+    /* a run's picture plays: nothing to press, also after an exercise's run that fails a check (R6: exercise 1 to 3,
+       step 4, the starting code's product stops at the missing partner) */
+    if (same && LC.playing()) return { act: null, pend: true, next: nextOn, busy: false };
     if (ran) return { act: nextOn ? "next" : null, pend: false, next: nextOn, busy: false };
     if (typed && !ed.progress().complete) return { act: "type", pend: true, next: nextOn, busy: false };
     return { act: ed.value().trim() ? "run" : null, pend: true, next: nextOn, busy: false };
@@ -6344,8 +6561,10 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       if (size < slot[0]) { slot[0] = size; slot[1] = where + ": " + el.tagName.toLowerCase() + " \"" + text.slice(0, 24) + "\""; }
     });
   };
+  /* the facts a picture draws, listed as "shown <where>: key = value | ..." (tools/check_drawn.py, R6) */
   Audit.prototype.facts = function (where, P) {
     var A = this;
+    A.say("shown " + where + ": " + P.facts.map(function (f) { return f[0] + " = " + f[1]; }).join(" | "));
     P.facts.forEach(function (f) {
       A.nfacts += 1;
       var want = LC.facts[f[0]];

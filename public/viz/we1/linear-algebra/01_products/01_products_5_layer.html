@@ -128,6 +128,13 @@
   --dlUnseal: 900ms;                         /* unseal: the envelope's flap opens, the sealed prices rise */
   --dlSeal: 600ms;                           /* seal: the prices go in, the flap closes */
   --dlCrossFade: 400ms;                      /* cross-fade: a picture fades into the next in place */
+  --dlInnerMeet: 600ms;                      /* inner product: the two entries of a pair fly together to their meeting point or their term */
+  --dlInnerShow: 300ms;                      /* inner product: the product pops in after its two factors */
+  --dlInnerHold: 300ms;                      /* inner product: the pair and its product stand still */
+  --dlInnerSend: 500ms;                      /* inner product: the product flies to its slot */
+  --dlInnerLand: 300ms;                      /* inner product: the product lands in its slot with a hop */
+  --dlInnerTerm: 500ms;                      /* inner product: the pair flies into its term of the sum */
+  --dlInnerFast: 1000ms;                     /* inner product, fast: the whole product, at most */
 }
 
 </style>
@@ -262,7 +269,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     motion: ["Fade", "Switch", "Stagger", "LightStep", "LightOn", "Ease"],
     motions: ["PopIn", "DropIn", "Emerge", "PairFly", "GapSquare", "Resize", "Shrink", "GlideAside", "SlideIn", "Flip",
       "Roulette", "Nudge", "DrawOn", "Fly", "Movie", "MovieLast", "GlidePath", "Pulse", "Wiggle", "Burst", "Cascade",
-      "Unseal", "Seal", "CrossFade"]
+      "Unseal", "Seal", "CrossFade", "InnerMeet", "InnerShow", "InnerHold", "InnerSend", "InnerLand", "InnerTerm",
+      "InnerFast"]
   };
   var C = {}, T = {}, RAW = {};
   NAMES.colour.concat(NAMES.item).forEach(function (n) { RAW[n] = tok(n); C[n] = RAW[n].toUpperCase(); });
@@ -2004,7 +2012,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     cascade: { plan: "cascade", token: "Cascade" },
     unseal: { plan: "unseal", token: "Unseal" },
     seal: { plan: "seal", token: "Seal" },
-    crossFade: { plan: "cross-fade", token: "CrossFade" }
+    crossFade: { plan: "cross-fade", token: "CrossFade" },
+    innerFly: { plan: "inner product", token: "InnerMeet" },
+    dimsGlide: { plan: "dimension line glide", token: "GlideAside" }
   };
   /* the shapes of the motions (their durations are tokens) */
   var SHAPE = { pop: 0.6, drop: 40, settle: 6, emerge: 0.15, ring: 1, ringW: 4, tick: 16, flipP: 900, roulette: 1.22,
@@ -2447,6 +2457,467 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       { duration: o.dur || T.CrossFade, delay: dl(it, p) });
   };
 
+  /* ==== the inner product motion (R2, 21 December 2026; setup/w1-linear-algebra/round4/PLAN.md, decisions 5 and 8,
+     "The inner product motion"; REQUEST.md 12: the market's A.5 is its model in every mode: the chips of the two
+     entries pop up over them, fly together into the term, which cross-fades in as they land). One implementation of
+     the key frames, innerRun, played by the stage (S.innerFly(spec, at), the motion innerFly of RUN) and by the shell
+     on its SVG (DL.innerFly(svg, spec, o)). spec:
+       mode    "full": numeric, pair by pair: the chips pop up over their entries (PopIn), stand 100 ms, fly together to
+               the meeting point, "." between them (InnerMeet); "= c" pops in (InnerShow) and stands (InnerHold); c flies
+               to its slot (InnerSend) and lands with a hop (InnerLand) while the pair flies into its term (InnerTerm),
+               which cross-fades in (Fade); the next pair starts as c leaves: 1.6 s a term; after the last the total
+               fades in, the result shows and pulses (Pulse).
+               "symbolic": the TeX entries pop up over their entries, stand 100 ms and slide down into their term
+               (InnerMeet), which cross-fades in as they land (Fade): 1.0 s a term.
+               "fast": the whole product in InnerFast at most: rings (0.09), every pair flies together at once (0.25),
+               each pair cross-fades into its product (0.12), the products fly to their slots one after another (0.22
+               each, 80 ms apart, less where the time asks), the result pulses (0.16).
+       a, b    the two vectors: cells (per entry a box [x, y, w, h] in stage px, or an element: the box of its ink that
+               shows), figs (numbers) or tex (TeX, symbolic), an entry null or left out a missing partner; faces (per
+               entry the colour token of its chip's face, White by default); box: the outline of the whole vector
+       meet    full and fast: the meeting point [x, y], or a list of them per term; by default the middle of the pair
+       slot    [x, y]: the slot of every product (the result panel's middle), the running sums shown there
+       runs    per term an element: its slot (a tube's run of lights), shown as its product lands
+       terms   per term an element or a pair of elements (the parts of the two factors): the term of the sum the pair
+               becomes, cross-fading in as the pair lands
+       plus    per term an element: the "+" before it, fading in as the term starts
+       total   an element: the end of the sum ("= 75"), fading in after the last term
+       result  an element: the result, shown as the last product lands (with runs, full: the total flies to it), then
+               a pulse
+       only    the terms played (the others stand from before); dim: elements dimmed to SHAPE.inner.dim while it
+               plays (PRINCIPLES.md 21); ring: the colour token of the rings (White round sign boxes; symbolic: Ink)
+     Rings round both whole vectors from the start to the end, rings round the entries of the pair at hand. A pair
+     with a missing partner stops the product: its entry flies to the meeting point, the partner's place a dashed
+     outline (Ghost), no product, no total. The chips, rings and sums fly in an overlay that leaves at the end; the
+     elements of the spec appear on the motion's click, hidden until their time, and end at their places (rule No
+     jump); Back, an address of a later click, ?static, ?motion=0 and reduced motion show them at once. ?audit plays
+     each innerFly and lists its ends (aip-engine.js). */
+  SHAPE.inner = { hold: 100, dim: 0.35, gap: 80, dot: 30, eq: 44, sep: 12, fast: [0.09, 0.25, 0.12, 0.22, 0.16] };
+  /* the easing Ease as a function of the share of the time, for paths sampled in time */
+  var EASE = (function () {
+    var m = /cubic-bezier\(([^)]*)\)/.exec(RAW.Ease || ""), q = m ? m[1].split(",").map(parseFloat) : [0.22, 0.61, 0.36, 1];
+    function c(a, b, t) { var u = 1 - t; return 3 * a * t * u * u + 3 * b * t * t * u + t * t * t; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var k = 0; k < 28; k += 1) { if (c(q[0], q[2], t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return c(q[1], q[3], t);
+    };
+  })();
+  /* the path of a mark in time: its middle x, y, its scale s, its opacity o, from its base (x, y) */
+  function Track(x, y) { this.bx = x; this.by = y; this.k = []; }
+  Track.prototype.last = function () {
+    return this.k.length ? this.k[this.k.length - 1] : { t: 0, x: this.bx, y: this.by, s: 1, o: 0 };
+  };
+  Track.prototype.set = function (t, p) {
+    var l = this.last(), f = { t: Math.max(t, l.t), x: l.x, y: l.y, s: l.s, o: l.o, e: false }, k;
+    for (k in p) if (Object.prototype.hasOwnProperty.call(p, k)) f[k] = p[k];
+    this.k.push(f);
+    return this;
+  };
+  Track.prototype.go = function (t0, t1, p) { this.set(t0, {}); this.last().e = true; return this.set(t1, p); };
+  /* along the arc of fly (RUN.fly), eased; s: its scale at the end */
+  Track.prototype.arc = function (t0, t1, X, Y, s) {
+    this.set(t0, {});
+    var l = this.last(), x0 = l.x, y0 = l.y, s0 = l.s, s1 = s == null ? s0 : s;
+    var lift = Math.min(SHAPE.lift, 0.25 * Math.hypot(X - x0, Y - y0)), mx = (x0 + X) / 2, my = Math.min(y0, Y) - 2 * lift;
+    for (var k = 1; k <= 10; k += 1) {
+      var u = EASE(k / 10), v = 1 - u;
+      this.set(t0 + (t1 - t0) * k / 10, { x: v * v * x0 + 2 * u * v * mx + u * u * X, y: v * v * y0 + 2 * u * v * my + u * u * Y,
+        s: s0 + (s1 - s0) * u });
+    }
+    return this;
+  };
+  Track.prototype.pop = function (t, d) { this.set(t, { s: SHAPE.pop, o: 0 }); return this.go(t, t + d, { s: 1, o: 1 }); };
+  Track.prototype.timing = function (d0) {
+    var k = this.k, t0 = k[0].t, D = Math.max(1, k[k.length - 1].t - t0), bx = this.bx, by = this.by;
+    return { delay: d0 + t0, duration: D, frames: k.map(function (f) {
+      var r = { offset: Math.min(1, (f.t - t0) / D), transform: "translate(" + f2(f.x - bx) + "px," + f2(f.y - by) + "px) scale(" +
+        f2(f.s) + ")", opacity: f.o };
+      if (f.e) r.easing = RAW.Ease;
+      return r;
+    }) };
+  };
+  /* the marks of the motion, centred on their base: a chip (a figure on a face, its halo 4 px), a TeX chip (HTML), the
+     dashed outline of a missing partner, the product's dot and equals sign */
+  function chipW(s) { return Math.max(T.Value, String(s).replace(/&#8722;/, "-").length * 0.64 * T.Value) + 24; }
+  function haloOf(face) { return face === "White" ? "RHalo" : face + "Halo"; }
+  function chipMk(v, face) {
+    var s = typeof v === "number" ? num(v) : String(v), w = chipW(s), h = T.Value + 18, g = 4;
+    return rect(-w / 2 - g, -h / 2 - g, w + 2 * g, h + 2 * g, V(haloOf(face))) + rect(-w / 2, -h / 2, w, h, V(face)) +
+      fig(0, 0, s, T.Value, V("Ink"), { weight: 700 });
+  }
+  function texChip(src, face) {
+    return '<div style="position:absolute; left:0; top:0; transform:translate(-50%,-50%); white-space:nowrap; padding:4px 12px; ' +
+      "background:" + V(face) + "; border:4px solid " + V(haloOf(face)) + '; line-height:1;">' + tex(src, T.Formula, "line-height:1.1;") + "</div>";
+  }
+  function ghostMk() {
+    var w = T.Value + 24, h = T.Value + 18, g = T.GhostLine;
+    return rect(-w / 2 + g / 2, -h / 2 + g / 2, w - g, h - g, "none", { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff });
+  }
+  function dotMk() { return circ(0, 0, 5, V("Ink")); }
+  function eqMk() { return rect(-13, -9, 26, 5, V("Ink")) + rect(-13, 4, 26, 5, V("Ink")); }
+  function cellsOf(Vv) { return Vv && Vv.cells ? Vv.cells : []; }
+  function entryOf(Vv, j) { var l = Vv ? Vv.tex || Vv.figs || [] : []; return j < l.length && l[j] != null ? l[j] : null; }
+  /* the pair at which a product stops (a missing partner), or -1 */
+  function innerStop(sp) {
+    var n = Math.max(cellsOf(sp.a).length, cellsOf(sp.b).length);
+    for (var j = 0; j < n; j += 1) if (entryOf(sp.a, j) === null || entryOf(sp.b, j) === null) return j;
+    return -1;
+  }
+  /* the key frames of spec sp on the host H (the stage's or the shell's), d0 ms after the click; returns the time of
+     the whole motion in ms. H: make(kind, markup, x, y) a mark hidden at rest ("svg" or "tex"), box(ref), anim(el,
+     frames, timing), show(ref, t, dur), pulse(ref, t, dur), dim(ref, t0, t1) */
+  function innerRun(H, sp, d0) {
+    var mode = sp.mode || "fast", A = sp.a, B = sp.b, n = Math.max(cellsOf(A).length, cellsOf(B).length), SI = SHAPE.inner;
+    var tex = mode === "symbolic", tracks = [], shows = [], pulses = [], lands = [], stop = innerStop(sp), J = [], j;
+    var Lo = T.LightOn, F = T.Fade, end = 0, ringCol = sp.ring || (tex ? "Ink" : "White");
+    for (j = 0; j < (stop < 0 ? n : stop + 1); j += 1) if (!sp.only || sp.only.indexOf(j) >= 0) J.push(j);
+    var whole = stop < 0 && J.length > 0 && J[J.length - 1] === n - 1;
+    function box(ref) { return H.box(ref); }
+    function centre(ref) { var b = box(ref); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+    function cellC(Vv, j) { var c = cellsOf(Vv)[j]; return c ? centre(c) : null; }
+    function item(list, j) { return list ? list[j] || null : null; }
+    function meet(j) {
+      var m = sp.meet, p = cellC(A, j) || cellC(B, j), q = cellC(B, j) || p;
+      if (m && Array.isArray(m[0])) return m[j];
+      return m || [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    }
+    function slotOf(j) { return item(sp.runs, j) ? centre(sp.runs[j]) : sp.slot || null; }
+    function mark(kind, markup, x, y) { var tr = new Track(x, y); tracks.push([H.make(kind, markup, x, y), tr]); return tr; }
+    function chipOf(Vv, j, x, y) {
+      var v = entryOf(Vv, j), face = (Vv.faces && Vv.faces[j]) || "White";
+      return tex ? mark("tex", texChip(v, face), x, y) : mark("svg", chipMk(v, face), x, y);
+    }
+    function ring(ref) {
+      var b = box(ref), g = SHAPE.ring;
+      return mark("svg", rect(-g, -g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V(ringCol), sw: SHAPE.ringW }), b[0], b[1]);
+    }
+    function entryRing(Vv, j, t0, t1) {
+      var c = cellsOf(Vv)[j];
+      if (!c) return;
+      ring(c).set(t0, { o: 0 }).go(t0, t0 + Lo, { o: 1 }).go(t1, t1 + Lo, { o: 0 });
+    }
+    /* the places of a pair side by side about the point M: [left, gap, right], widths wa, wb and gap w */
+    function pairAt(M, wa, wb, w) { var L = M[0] - (wa + w + wb) / 2; return [L + wa / 2, L + wa + w / 2, L + wa + w + wb / 2]; }
+    function width(Vv, j) { var v = entryOf(Vv, j); return v === null ? T.Value + 24 : (tex ? 120 : chipW(typeof v === "number" ? num(v) : v)); }
+    /* fast: the two chips of a pair meet one over the other, each on the side of its cell, so that
+       neighbouring pairs keep clear of each other */
+    var stackDy = (T.Value + 18 + 8 + SI.sep) / 2, acc = 0, sums = [];
+    if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += entryOf(A, j) * entryOf(B, j); sums.push(acc); }
+    var vr = [A && A.box, B && B.box].filter(Boolean).map(function (b) { return ring(b).set(0, { o: 0 }).go(0, Lo, { o: 1 }); });
+    /* a pair with a missing partner: its entry's chip pops up and flies to its place at M, the dashed outline pops in
+       at the partner's place; both stand, then go */
+    function stopped(j, t, M, fly, held) {
+      var hasA = entryOf(A, j) !== null, Vv = hasA ? A : B, c = cellC(Vv, j), p = pairAt(M, width(A, j), width(B, j), tex ? SI.sep : SI.dot);
+      var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + SI.hold, py = M[1], gy = M[1];
+      if (!fly) {
+        var o2 = cellC(hasA ? B : A, j), up = !o2 || c[1] <= o2[1] ? -1 : 1;
+        px = gx = M[0]; py = M[1] + up * stackDy; gy = M[1] - up * stackDy;
+      }
+      entryRing(A, j, t, held);
+      entryRing(B, j, t, held);
+      var tg = fly ? t1 + fly : t + 0.6 * (held - t);
+      if (fly) tr.pop(t, T.PopIn).arc(t1, tg, px, py);
+      else tr.set(t, { o: 0 }).set(t + 1, { o: 1 }).arc(t + 1, tg, px, py);
+      tr.go(held, held + Lo, { o: 0 });
+      mark("svg", ghostMk(), gx, gy).pop(tg, Math.min(T.InnerShow, held - tg)).go(held, held + Lo, { o: 0 });
+      return held;
+    }
+    var t = Lo, k;
+    if (mode === "full") {
+      J.forEach(function (j) {
+        var M = meet(j), t1 = t + T.PopIn + SI.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
+        if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
+        if (j === stop) { end = Math.max(end, stopped(j, t, M, T.InnerMeet, ts + T.InnerHold)); return; }
+        var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
+        var wa = width(A, j), wb = width(B, j), p = pairAt(M, wa, wb, SI.dot), pe = p[2] + wb / 2 + SI.eq / 2, pc = pe + SI.eq / 2 + chipW(num(c)) / 2;
+        var ta = chipOf(A, j, ca[0], ca[1]).pop(t, T.PopIn).arc(t1, tm, p[0], M[1]);
+        var tb = chipOf(B, j, cb[0], cb[1]).pop(t, T.PopIn).arc(t1, tm, p[2], M[1]);
+        var td = mark("svg", dotMk(), p[1], M[1]).set(t1 + 0.6 * T.InnerMeet, { o: 0 }).go(t1 + 0.6 * T.InnerMeet, tm, { o: 1 });
+        mark("svg", eqMk(), pe, M[1]).pop(tm, T.InnerShow).go(ts, ts + F, { o: 0 });
+        var tc = mark("svg", chipMk(c, "White"), pc, M[1]).pop(tm, T.InnerShow), S0 = slotOf(j), tl = ts + T.InnerSend;
+        entryRing(A, j, t, ts);
+        entryRing(B, j, t, ts);
+        if (S0) {
+          tc.arc(ts, tl, S0[0], S0[1]).go(tl, tl + 0.4 * T.InnerLand, { y: S0[1] - SHAPE.hop / 2 }).go(tl + 0.4 * T.InnerLand, tl + T.InnerLand,
+            { y: S0[1], o: 0 });
+          lands.push([j, tl]);
+        } else tc.go(ts, ts + F, { o: 0 });
+        var term = item(sp.terms, j), tt = ts + T.InnerTerm;
+        if (term) {
+          var parts = Array.isArray(term) ? term : [term], b0 = box(parts[0]), b1 = box(parts[parts.length - 1]);
+          var x0 = b0[0], x1 = b1[0] + b1[2], cy = b0[1] + b0[3] / 2, kk = Math.min(1, (x1 - x0) / (wa + SI.dot + wb)), cx = (x0 + x1) / 2;
+          [[ta, p[0]], [td, p[1]], [tb, p[2]]].forEach(function (q) {
+            q[0].arc(ts, tt, cx + (q[1] - M[0]) * kk, cy, kk).go(tt, tt + F, { o: 0 });
+          });
+          parts.forEach(function (e) { shows.push([e, tt, F]); });
+        } else [ta, td, tb].forEach(function (q) { q.go(ts, ts + F, { o: 0 }); });
+        end = Math.max(end, tl + T.InnerLand, tt + F);
+        t = ts;
+      });
+      if (whole) {
+        if (sp.total) shows.push([sp.total, end, F]);
+        if (sp.result && item(sp.runs, n - 1)) {
+          var from = sp.total ? centre(sp.total) : centre(sp.runs[n - 1]), to = centre(sp.result), tf = end + T.InnerShow;
+          mark("svg", chipMk(acc, "White"), from[0], from[1]).pop(end, T.InnerShow).arc(tf, tf + T.InnerSend, to[0], to[1]).go(tf + T.InnerSend,
+            tf + T.InnerSend + F, { o: 0 });
+          shows.push([sp.result, tf + T.InnerSend, F]);
+          end = tf + T.InnerSend;
+        }
+        if (sp.result) { pulses.push([sp.result, end, T.Pulse]); end += T.Pulse; }
+      }
+    } else if (mode === "fast") {
+      var Q = SI.fast.map(function (f) { return f * T.InnerFast; }), R = Q[0], Fl = Q[1], X = Q[2], Sd = Q[3], Pd = Q[4];
+      var np = J.filter(function (j) { return j !== stop; }).length, gap = np > 1 ? Math.min(SI.gap, (T.InnerFast - R - Fl - X - Sd - Pd) / (np - 1)) : 0;
+      t = R;
+      k = 0;
+      J.forEach(function (j) {
+        var M = meet(j);
+        if (j === stop) { stopped(j, R, M, 0, R + Fl + X); return; }
+        var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
+        var t1 = R + Fl, tk = t1 + X + k * gap, tl = tk + Sd, S0 = slotOf(j);
+        var up = ca[1] <= cb[1] ? -1 : 1;
+        [[chipOf(A, j, ca[0], ca[1]), M[1] + up * stackDy], [chipOf(B, j, cb[0], cb[1]), M[1] - up * stackDy]].forEach(function (q) {
+          q[0].set(R, { o: 0 }).set(R + 1, { o: 1 }).arc(R + 1, t1, M[0], q[1]).go(t1, t1 + X, { o: 0 });
+        });
+        var tc = mark("svg", chipMk(c, "White"), M[0], M[1]).set(t1, { o: 0 }).go(t1, t1 + X, { o: 1 });
+        if (S0) { tc.arc(tk, tl, S0[0], S0[1]).go(tl, tl + Math.min(F, Pd / 2), { o: 0 }); lands.push([j, tl]); } else tc.go(tk, tk + X, { o: 0 });
+        end = Math.max(end, tl);
+        k += 1;
+      });
+      end = Math.max(end, R + Fl + X);
+      if (whole) {
+        if (sp.total) shows.push([sp.total, end, X]);
+        if (sp.result && item(sp.runs, n - 1)) shows.push([sp.result, end, X]);
+        if (sp.result) pulses.push([sp.result, end, Pd]);
+      }
+      end += Pd;
+    } else {
+      J.forEach(function (j) {
+        var M = meet(j), t1 = t + T.PopIn + SI.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
+        var parts = term ? (Array.isArray(term) ? term : [term]) : [], tg;
+        if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
+        if (parts.length === 2) tg = [centre(parts[0]), centre(parts[1])];
+        else if (parts.length === 1) { var b = box(parts[0]); tg = [[b[0] + b[2] / 4, b[1] + b[3] / 2], [b[0] + 3 * b[2] / 4, b[1] + b[3] / 2]]; }
+        else { var p = pairAt(M, width(A, j), width(B, j), SI.sep); tg = [[p[0], M[1]], [p[2], M[1]]]; }
+        if (j === stop) {
+          var hasA = entryOf(A, j) !== null, Vv = hasA ? A : B, c0 = cellC(Vv, j), g = hasA ? tg[1] : tg[0], h = hasA ? tg[0] : tg[1];
+          entryRing(A, j, t, tl + T.InnerShow + T.InnerHold);
+          entryRing(B, j, t, tl + T.InnerShow + T.InnerHold);
+          var te = tl + T.InnerShow + 2 * T.InnerHold;
+          chipOf(Vv, j, c0[0], c0[1]).pop(t, T.PopIn).arc(t1, tl, h[0], h[1]).go(te, te + Lo, { o: 0 });
+          mark("svg", ghostMk(), g[0], g[1]).pop(tl, T.InnerShow).go(te, te + Lo, { o: 0 });
+          end = Math.max(end, te);
+          return;
+        }
+        var ca = cellC(A, j), cb = cellC(B, j);
+        entryRing(A, j, t, tl);
+        entryRing(B, j, t, tl);
+        chipOf(A, j, ca[0], ca[1]).pop(t, T.PopIn).arc(t1, tl, tg[0][0], tg[0][1]).go(tl, tl + F, { o: 0 });
+        chipOf(B, j, cb[0], cb[1]).pop(t, T.PopIn).arc(t1, tl, tg[1][0], tg[1][1]).go(tl, tl + F, { o: 0 });
+        parts.forEach(function (e) { shows.push([e, tl, F]); });
+        end = Math.max(end, tl + F);
+        t = tl;
+      });
+      if (whole && sp.total) { shows.push([sp.total, t, F]); end = Math.max(end, t + F); }
+      if (whole && sp.result) { shows.push([sp.result, t, F]); end = Math.max(end, t + F); }
+    }
+    /* the running sums in the slot, each from its landing to the next; the last landing of a whole product with a
+       result in that slot shows the result */
+    lands.forEach(function (l, i) {
+      var S0 = slotOf(l[0]), next = i < lands.length - 1 ? lands[i + 1][1] : end;
+      if (item(sp.runs, l[0])) { shows.push([sp.runs[l[0]], l[1], Lo]); return; }
+      if (whole && i === lands.length - 1 && l[0] === n - 1 && sp.result) { shows.push([sp.result, l[1], mode === "fast" ? Lo : F]); return; }
+      mark("svg", chipMk(sums[l[0]], "White"), S0[0], S0[1]).set(l[1], { o: 1 }).set(Math.max(l[1] + 1, next), { o: 1 });
+    });
+    /* the rings go: fast, within its time; else after it */
+    if (mode !== "fast") end += Lo;
+    vr.forEach(function (r) { r.go(end - Lo, end, { o: 0 }); });
+    (sp.dim || []).forEach(function (e) { H.dim(e, d0, d0 + end); });
+    tracks.forEach(function (q) { var tm = q[1].timing(d0); H.anim(q[0], tm.frames, { duration: tm.duration, delay: tm.delay, fill: "none" }); });
+    shows.forEach(function (s) { H.show(s[0], d0 + s[1], s[2]); });
+    pulses.forEach(function (s) { H.pulse(s[0], d0 + s[1], s[2]); });
+    return end;
+  }
+  /* the dimming of an element while the product plays: to SHAPE.inner.dim in LightOn, back at the end */
+  function dimFrames(t0, t1) {
+    var D = Math.max(1, t1 - t0), a = Math.min(0.5, T.LightOn / D), d = SHAPE.inner.dim;
+    return { frames: [{ opacity: 1 }, { offset: a, opacity: d }, { offset: 1 - a, opacity: d }, { opacity: 1 }], delay: t0, duration: D };
+  }
+  /* the host of the stage: the marks in an overlay of their own (each mark a small box at its base, so that a browser
+     composites small bitmaps), the elements of the spec stage elements */
+  function stageHost(S, j) {
+    var root = document.createElement("div");
+    root.className = "e mo";
+    S.root.appendChild(root);
+    return {
+      root: root,
+      make: function (kind, markup, x, y) {
+        var d = document.createElement("div");
+        d.style.cssText = "position:absolute; left:" + f2(x) + "px; top:" + f2(y) + "px; opacity:0; transform-origin:0 0;";
+        d.innerHTML = kind === "tex" ? markup : '<svg width="1" height="1" style="position:absolute; left:0; top:0; overflow:visible">' + markup + "</svg>";
+        root.appendChild(d);
+        return d;
+      },
+      box: function (ref) {
+        if (Array.isArray(ref)) return ref;
+        var pl = S.placeAt(ref, S.beat), b = S.inkLocal(ref);
+        return [pl.x + pl.s * b[0], pl.y + pl.s * b[1], pl.s * b[2], pl.s * b[3]];
+      },
+      anim: function (el, frames, t) { anim(j, el, frames, t); },
+      show: function (ref, t, dur) { anim(j, ref.el, [{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay: t, fill: "backwards" }); },
+      pulse: function (ref, t, dur) {
+        var pl = S.placeAt(ref, S.beat), c = pivot(S, ref, { ink: true }), w = 1 + (SHAPE.swell - 1) / 2;
+        anim(j, ref.el, eased([1, w, 1].map(function (k) { return { transform: kf(pl) + about(c, "scale(" + k + ")") }; })),
+          { duration: dur, delay: t });
+      },
+      dim: function (ref, t0, t1) { var q = dimFrames(t0, t1); anim(j, ref.el, q.frames, { duration: q.duration, delay: q.delay, fill: "none" }); }
+    };
+  }
+  /* the host of the shell: the marks in a group appended to the picture's SVG (user units), a TeX chip in a
+     foreignObject; the elements of the spec SVG elements of the picture */
+  function svgHost(svg, list) {
+    var NS = "http://www.w3.org/2000/svg", root = document.createElementNS(NS, "g");
+    root.setAttribute("class", "dl-inner");
+    svg.appendChild(root);
+    function a(el, frames, t) {
+      list.push(el.animate(frames, { duration: Math.max(1, t.duration), delay: t.delay || 0, fill: t.fill || "backwards",
+        easing: t.easing || "linear" }));
+    }
+    function box(ref) { if (Array.isArray(ref)) return ref; var b = ref.getBBox(); return [b.x, b.y, b.width, b.height]; }
+    return {
+      root: root,
+      make: function (kind, markup, x, y) {
+        var o = document.createElementNS(NS, "g"), g = document.createElementNS(NS, "g");
+        o.setAttribute("transform", "translate(" + f2(x) + " " + f2(y) + ")");
+        g.style.opacity = 0;
+        g.style.transformBox = "view-box";
+        g.style.transformOrigin = "0px 0px";
+        g.innerHTML = kind === "tex" ? '<foreignObject x="-400" y="-100" width="800" height="200"><div xmlns="http://www.w3.org/1999/xhtml" ' +
+          'style="position:relative; left:400px; top:100px; width:0; height:0">' + markup + "</div></foreignObject>" : markup;
+        o.appendChild(g);
+        root.appendChild(o);
+        return g;
+      },
+      box: box,
+      anim: a,
+      show: function (ref, t, dur) { a(ref, [{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay: t }); },
+      pulse: function (ref, t, dur) {
+        if (ref.getAttribute("transform")) return;
+        var b = box(ref), c = [b[0] + b[2] / 2, b[1] + b[3] / 2], w = 1 + (SHAPE.swell - 1) / 2;
+        ref.style.transformBox = "view-box";
+        ref.style.transformOrigin = "0px 0px";
+        a(ref, eased([1, w, 1].map(function (k) { return { transform: about(c, "scale(" + k + ")") }; })), { duration: dur, delay: t });
+      },
+      dim: function (ref, t0, t1) { var q = dimFrames(t0, t1); a(ref, q.frames, { duration: q.duration, delay: q.delay, fill: "none" }); }
+    };
+  }
+  /* the shell: the motion now on the picture's SVG, o.delay ms from now; returns { dur, finish() }: its time in ms,
+     and its end at once (the overlay leaves; the elements of the spec stand at their end) */
+  function innerFly(svg, spec, o) {
+    o = o || {};
+    var list = [], H = svgHost(svg, list), done = false, left;
+    function clean() { if (done) return; done = true; if (H.root.parentNode) H.root.parentNode.removeChild(H.root); }
+    var dur = innerRun(H, spec, o.delay || 0);
+    left = list.length;
+    list.forEach(function (x) { x.onfinish = function () { left -= 1; if (!left) clean(); }; });
+    if (!left) clean();
+    return { dur: dur, finish: function () { list.forEach(function (x) { try { x.finish(); } catch (e) { /* an endless one */ } }); clean(); } };
+  }
+  /* the stage: the motion on click at; its elements (runs, terms, plus, total, result) appear on that click, each
+     with its end; ?audit reads S.inners */
+  Stage.prototype.innerFly = function (spec, at) {
+    var self = this, host = this.add("", 0, 0, { in: at }), ends = [];
+    ["runs", "terms", "plus"].forEach(function (k) {
+      (spec[k] || []).forEach(function (e) { (Array.isArray(e) ? e : [e]).forEach(function (x) { if (x && ends.indexOf(x) < 0) ends.push(x); }); });
+    });
+    ["total", "result"].forEach(function (k) { if (spec[k] && ends.indexOf(spec[k]) < 0) ends.push(spec[k]); });
+    this.motion(host, at, { name: "innerFly", spec: spec }, { role: "host" });
+    ends.forEach(function (e) { enter(self, e, at); self.motion(e, at, { name: "innerFly" }, { role: "new" }); });
+    (this.inners = this.inners || []).push({ at: at, spec: spec, host: host, ends: ends, stop: innerStop(spec) });
+    return host;
+  };
+  RUN.innerFly = function (S, it, o, p) {
+    if (p.role !== "host") return;
+    var H = null, j = job(S, restore(it, function () { if (H && H.root.parentNode) H.root.parentNode.removeChild(H.root); }));
+    H = stageHost(S, j);
+    it.innerDur = innerRun(H, o.spec, o.delay || 0);
+    if (!j.anims.length) { j.done = true; j.clean(); }
+  };
+
+  /* ==== dimension lines (R2, 21 December 2026; PRINCIPLES.md 20; PLAN.md, "Dimension lines"): the size of a side
+     as in an architectural drawing. DL.dims(box, side, n, o): box [x, y, w, h] in stage px (or a sign box as
+     DL.signBox returns it); side "top", "bottom", "left" or "right"; n the count. A line parallel to the side,
+     o.off px from it (SHAPE.dims.off, 24; more past heads and row numbers), a bar across each end (SHAPE.dims.bar
+     long), Grey, SHAPE.dims.w px; the figure n centred on the line in Computer Modern (KaTeX_Main), o.size px
+     (Figure), Ink, on a ground of Paper that cuts the line. SVG markup; its parts: g.d0 and g.d1 the bars, line.dl
+     the line, g.dn the figure and its ground; data-dims its geometry. DL.dims.size(x, cy, rows, cols, o): the size of a
+     matrix ("2 x 3", the sign of times) beside its symbol, its left edge at x (o.anchor "end": its right edge),
+     centred on cy, o.size (Figure), Ink. S.dimsGlide(old, nu, at): the line old glides to the line nu (a new length:
+     a missing entry), its bars and figure with it, the figure cross-fading (GlideAside). */
+  SHAPE.dims = { off: 24, bar: 24, w: 3, pad: 10 };
+  function boxArr(b) { return Array.isArray(b) ? b : [b.x, b.y, b.w, b.h]; }
+  function dimsGeo(box, side, o) {
+    var b = boxArr(box), off = o.off == null ? SHAPE.dims.off : o.off;
+    if (side === "top" || side === "bottom") {
+      var y = side === "top" ? b[1] - off : b[1] + b[3] + off;
+      return { h: true, x0: b[0], y0: y, x1: b[0] + b[2], y1: y };
+    }
+    var x = side === "left" ? b[0] - off : b[0] + b[2] + off;
+    return { h: false, x0: x, y0: b[1], x1: x, y1: b[1] + b[3] };
+  }
+  function cmFig(s, x, y, size, anchor) {
+    return '<text x="' + f2(x) + '" y="' + f2(y) + '" text-anchor="' + (anchor || "middle") + '" style="fill:' + V("Ink") +
+      ";font-family:KaTeX_Main;font-weight:400;font-size:" + f2(size) + 'px">' + s + "</text>";
+  }
+  function dims(box, side, n, o) {
+    o = o || {};
+    var g = dimsGeo(box, side, o), size = o.size || T.Figure, s = String(n), D = SHAPE.dims, hb = D.bar / 2;
+    var cx = (g.x0 + g.x1) / 2, cy = (g.y0 + g.y1) / 2, fw = 0.5 * size * s.length, fh = 0.7 * size;
+    var gw = g.h ? fw + 2 * D.pad : Math.max(fw + 2 * D.pad, D.bar + 2 * D.pad), gh = g.h ? Math.max(fh, D.bar + 2 * D.pad) : fh + 2 * D.pad;
+    var bar = function (x, y) { return g.h ? line(x, y - hb, x, y + hb, V("Grey"), D.w) : line(x - hb, y, x + hb, y, V("Grey"), D.w); };
+    return '<g class="dm" data-dims="' + [g.h ? 1 : 0, f2(g.x0), f2(g.y0), f2(g.x1), f2(g.y1), s].join(" ") + '">' +
+      '<line class="dl" x1="' + f2(g.x0) + '" y1="' + f2(g.y0) + '" x2="' + f2(g.x1) + '" y2="' + f2(g.y1) + '" style="stroke:' + V("Grey") +
+      ";stroke-width:" + f2(D.w) + ';stroke-linecap:butt"/>' +
+      '<g class="d0">' + bar(g.x0, g.y0) + '</g><g class="d1">' + bar(g.x1, g.y1) + "</g>" +
+      '<g class="dn">' + rect(cx - gw / 2, cy - gh / 2, gw, gh, V("Paper")) + cmFig(s, cx, cy + 0.322 * size, size) + "</g></g>";
+  }
+  dims.size = function (x, cy, rows, cols, o) {
+    o = o || {};
+    var size = o.size || T.Figure;
+    return cmFig(rows + " &#215; " + cols, x, cy + 0.25 * size, size, o.anchor === "end" ? "end" : "start");
+  };
+  function dimsOf(it) {
+    var e = it.el.querySelector("[data-dims]"), v = e ? e.getAttribute("data-dims").split(" ") : null;
+    return v ? { h: v[0] === "1", x0: +v[1], y0: +v[2], x1: +v[3], y1: +v[4], el: e } : null;
+  }
+  Stage.prototype.dimsGlide = function (old, nu, at) { this.swap(old, nu, at, { name: "dimsGlide", from: old }); };
+  RUN.dimsGlide = function (S, it, o, p) {
+    if (p.role !== "new") return;
+    var a = dimsOf(o.from), b = dimsOf(it), D = T.GlideAside, j;
+    if (!a || !b) return;
+    var cleanup = [];
+    j = job(S, restore(it, function () { cleanup.forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); }));
+    function tr(dx, dy) { return "translate(" + f2(dx) + "px," + f2(dy) + "px)"; }
+    function set(e) { e.style.transformBox = "view-box"; e.style.transformOrigin = "0px 0px"; return e; }
+    var d0 = set(b.el.querySelector(".d0")), d1 = set(b.el.querySelector(".d1")), ln = set(b.el.querySelector(".dl"));
+    var dn = set(b.el.querySelector(".dn")), oc = [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2], nc = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+    anim(j, d0, eased([{ transform: tr(a.x0 - b.x0, a.y0 - b.y0) }, { transform: tr(0, 0) }]), { duration: D });
+    anim(j, d1, eased([{ transform: tr(a.x1 - b.x1, a.y1 - b.y1) }, { transform: tr(0, 0) }]), { duration: D });
+    var L = b.h ? b.x1 - b.x0 : b.y1 - b.y0, k = L ? (b.h ? a.x1 - a.x0 : a.y1 - a.y0) / L : 1;
+    var from = "translate(" + f2(a.x0) + "px," + f2(a.y0) + "px) scale(" + (b.h ? f2(k) + ",1" : "1," + f2(k)) + ") translate(" +
+      f2(-b.x0) + "px," + f2(-b.y0) + "px)";
+    anim(j, ln, eased([{ transform: from }, { transform: "translate(0px,0px) scale(1,1) translate(0px,0px)" }]), { duration: D });
+    anim(j, dn, eased([{ transform: tr(oc[0] - nc[0], oc[1] - nc[1]), opacity: 0 }, { transform: tr(0, 0), opacity: 1 }]), { duration: D });
+    var od = a.el.querySelector(".dn").cloneNode(true);
+    b.el.appendChild(od);
+    cleanup.push(od);
+    anim(j, set(od), eased([{ transform: tr(0, 0), opacity: 1 }, { transform: tr(nc[0] - oc[0], nc[1] - oc[1]), opacity: 0 }]),
+      { duration: D, fill: "both" });
+  };
+
   /* ==== placing words and symbols on a Stage */
   /* a symbol of the math (KaTeX), right-aligned at x, centred on yc */
   function sym(S, src, x, yc, size, o) {
@@ -2630,7 +3101,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
     say: say, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
-    placeTf: placeTf };
+    placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
 })(window);
 
 </script>
@@ -2892,6 +3363,30 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           var ok = String(f.shown) === String(f.want);
           facts += 1; wrong += ok ? 0 : 1;
           lines.push(name + " number " + f.what + ": " + f.shown + (ok ? " ok" : " WRONG, expected " + f.want));
+        });
+        /* each inner product motion (S.innerFly): played on a stage of its own from the click before, its time, its
+           ends hidden as it starts, then at once at its end: every end at its declared place and shown, no mark left;
+           a fast one InnerFast at most */
+        (Sa.inners || []).forEach(function (q, k) {
+          var stp = D.newStage(0, 0, 1), Sp = build(a, stp), qp = Sp.inners[k], sp = qp.spec;
+          Sp.apply(qp.at - 1, false);
+          void stp.offsetWidth;
+          Sp.apply(qp.at, true);
+          var dur = Math.round(qp.host.innerDur || 0), hid = qp.ends.filter(function (e) { return getComputedStyle(e.el).opacity === "0"; }).length;
+          var marks = stp.querySelectorAll(".mo").length;
+          Sp.finish();
+          var off = qp.ends.filter(function (e) {
+            return e.el.style.opacity !== "1" || getComputedStyle(e.el).opacity !== "1" || norm(e.el.style.transform) !== norm(D.placeTf(Sp.placeAt(e, qp.at)));
+          });
+          var left = stp.querySelectorAll(".mo").length, slow = sp.mode === "fast" && dur > D.T.InnerFast;
+          var ok = dur > 0 && marks > 0 && !off.length && !left && !slow && hid === qp.ends.length;
+          facts += 1; wrong += ok ? 0 : 1;
+          lines.push(name + " inner " + (k + 1) + " on click " + qp.at + ": innerFly " + (sp.mode || "fast") + ", " +
+            (qp.stop < 0 ? "whole" : "stopped at pair " + (qp.stop + 1)) + ", played " + dur + " ms; ends " +
+            (qp.ends.map(function (e) { return "e" + Sp.items.indexOf(e); }).join(" ") || "none") + ": " + hid + " of " + qp.ends.length +
+            " hidden as it starts, " + (qp.ends.length - off.length) + " at their places and shown at its end; " + left + " marks left" +
+            (ok ? " ok" : " WRONG"));
+          stp.remove();
         });
         /* the numeral whole: its ink inside the page */
         Array.prototype.forEach.call(sta.querySelectorAll(".num-big"), function (el) {

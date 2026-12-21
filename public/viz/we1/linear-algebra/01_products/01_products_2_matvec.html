@@ -2992,8 +2992,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   };
   global.addEventListener("hashchange", at);
 
-  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
+  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there, made absolute
+     against this page's address (a page's own relative link, 01_products_4_step.html, names a file beside it; G19) */
   R.leave = function (dir, href) {
+    if (href) { try { href = new URL(href, global.location.href).href; } catch (e) { /* kept as it is */ } }
     post({ t: "leave", dir: dir, href: href || "" });
     return true;
   };
@@ -3278,11 +3280,12 @@ window.AIP_MODEL = {
   }
   /* the many of good j in words: "jars of oil" */
   function many(j) { return IT[j].many; }
-  /* the button to the live coding session, left of the foot's Full screen (DL.FOOT, aip-engine.js); motion: its
-     entry (pages 1 to 3: popIn, as the market's buttons) */
+  /* the button to the coding exercise session, a detour off the parts (G19), left of the foot's Full screen
+     (DL.FOOT, aip-engine.js), outlined: Next, solid, is the expected action; motion: its entry (pages 1 to 3: popIn,
+     as the market's buttons) */
   function session(S, n, inB, motion) {
-    S.add('<div style="position:absolute; right:0; top:0;"><a class="btn solid" href="' + SESSION + n + '" ' +
-      'style="position:relative; white-space:nowrap; text-decoration:none;">Live coding, session ' + n + "</a></div>",
+    S.add('<div style="position:absolute; right:0; top:0;"><a class="btn" href="' + SESSION + n + '" ' +
+      'style="position:relative; white-space:nowrap; text-decoration:none;">Coding exercise session ' + n + "</a></div>",
       D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB, motion: motion });
   }
   /* the numeral, the running head, the title and the sentences of a scene: one or two, without numbers (DL.say) */
@@ -4863,7 +4866,7 @@ window.AIP_MODEL = {
         if (own.length) {
           note(cs.color, el, num);
           var s1 = own.map(function (c) { return c.textContent.trim(); }).join(" ");
-          /* a button's words (Live coding, session 7) are the module's way, no number of the model: sized only */
+          /* a button's words (Coding exercise session 7) are the module's way, no number of the model: sized only */
           if (el.closest(".btn")) size("word", parseFloat(cs.fontSize), num, s1);
           else if (!el.closest(".num-big")) {
             if (el.closest(".katex")) size(el.closest(".msupsub") ? "math script" : "math base", parseFloat(cs.fontSize), num, s1);
@@ -4972,7 +4975,8 @@ window.AIP_MODEL = {
     if (n > 0) {
       scenes = PAGES[n - 1].scenes;
       first = scenes[0].num;
-      o.next = SESSION + n;
+      /* Next on the last click: the next part; after part 7, exercise 1 (G19: the sessions off the main track) */
+      o.next = n < PAGES.length ? PAGES[n].file : "../03_exercises/03_exercises_1_inner.html";
       if (n > 1) {
         var prev = PAGES[n - 2].scenes, last = prev[prev.length - 1];
         o.prev = PAGES[n - 2].file + "#" + last.num + "." + lastClick(last);

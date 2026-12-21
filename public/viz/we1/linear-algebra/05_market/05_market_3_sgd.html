@@ -2992,8 +2992,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   };
   global.addEventListener("hashchange", at);
 
-  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
+  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there, made absolute
+     against this page's address (a page's own relative link, 01_products_4_step.html, names a file beside it; G19) */
   R.leave = function (dir, href) {
+    if (href) { try { href = new URL(href, global.location.href).href; } catch (e) { /* kept as it is */ } }
     post({ t: "leave", dir: dir, href: href || "" });
     return true;
   };
@@ -5959,14 +5961,14 @@ window.AIP_MARKET = {
   function parts(pieces, show) {
     return pieces.map(function (p, i) { return show.indexOf(i) >= 0 ? p : "\\phantom{" + p + "}"; }).join(" ");
   }
-  /* the button of a page's last click, left of the foot's Full screen (DL.FOOT): to the live coding session n (pages 1
-     to 3), to part 7 (page 4) */
-  function button(S, href, words, inB, motion) {
-    S.add('<div style="position:absolute; right:0; top:0;"><a class="btn solid" href="' + href + '" ' +
+  /* the button of a page's last click, left of the foot's Full screen (DL.FOOT): to the coding exercise session n
+     (pages 1 to 3), outlined, a detour off the pages (G19); to part 7 (page 4), solid */
+  function button(S, href, words, inB, motion, outlined) {
+    S.add('<div style="position:absolute; right:0; top:0;"><a class="btn' + (outlined ? "" : " solid") + '" href="' + href + '" ' +
       'style="position:relative; white-space:nowrap; text-decoration:none;">' + words + "</a></div>",
       D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB, motion: motion });
   }
-  function session(S, n, inB, motion) { button(S, LIVE + n, "Live coding, session " + n, inB, motion); }
+  function session(S, n, inB, motion) { button(S, LIVE + n, "Coding exercise session " + n, inB, motion, true); }
   /* the card's lines up to line k: lines before k in ink; line k lit (switch: line k - 1 turns to ink on click 1) */
   function card(S, k, o) {
     o = o || {};
@@ -7383,7 +7385,7 @@ window.AIP_MARKET = {
     { file: "05_market_4_batches.html", title: "Mini-batches", scenes: P4 }];
   var FIRST = [], TOTAL = 0;
   PAGES.forEach(function (p) { FIRST.push(TOTAL + 1); TOTAL += p.scenes.length; });
-  var NEXT = [LIVE + 1, LIVE + 2, LIVE + 3, CURVE7];
+  var NEXT = [PAGES[1].file, PAGES[2].file, PAGES[3].file, CURVE7];
   PAGES.forEach(function (p, n) { p.scenes.forEach(function (sc, i) { sc.num = FIRST[n] + i; }); });
   var ALL = [];
   PAGES.forEach(function (p) { ALL = ALL.concat(p.scenes); });

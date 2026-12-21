@@ -49,7 +49,7 @@ export const deck = (n: number, file: string): string =>
 
 /**
  * A page hosted by this site, from `public/viz/we<n>/<name>/`: a copy of a
- * built visualization, live coding or exercise page (CLAUDE.md, "Materials").
+ * built visualization, coding exercise session or exercise page (CLAUDE.md, "Materials").
  * Each one opens with no build step and carries its own fonts and scripts.
  * `page` is the file in the folder, `index.html` by default.
  */
@@ -72,14 +72,15 @@ export const downloadZip = (file: string): string =>
  * The linear algebra module of weekend 1 and the market: folders side by side under
  * public/viz/we1/linear-algebra/. A recap is one page that holds its pieces one at a time and loads them from
  * ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/; `#part-2`, `#session-2`, `#page-3` or
- * `#exercise-4` opens a piece, `&` and the piece's own address after it a place in the piece.
+ * `#exercise-4` opens a piece, `&` and the piece's own address after it a place in the piece. Its main track holds
+ * the parts or pages; coding exercise session N is a detour from part N, opened from its last frame.
  */
 const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
-/** Parts 1 to 3 of the visualization, each before its live coding session. */
+/** Parts 1 to 3 of the visualization; coding exercise sessions 1 to 3 as detours. */
 const LINEAR_ALGEBRA = linearAlgebra('06_recaps/06_recaps_1_linear_algebra.html');
-/** Parts 4 to 7 (the activation, the layer, the neural network, any curve), each before its live coding session. */
+/** Parts 4 to 7 (the activation, the layer, the neural network, any curve); sessions 4 to 7 as detours. */
 const NEURAL_NETWORKS = linearAlgebra('06_recaps/06_recaps_2_neural_networks.html');
-/** The market of Ur: pages 1 to 3, each before its live coding session, then page 4. */
+/** The market of Ur: pages 1 to 4; coding exercise sessions 1 to 3 as detours from pages 1 to 3. */
 const MARKET = linearAlgebra('06_recaps/06_recaps_3_market.html');
 /** Exercises 1 to 6. */
 const EXERCISES = linearAlgebra('03_exercises/03_exercises.html');
@@ -105,7 +106,7 @@ export const weekends: Weekend[] = [
         title: "Intro and Vapnik's statistical learning theory",
         type: 'lecture',
         who: 'Carlos',
-        // The recaps of the module: parts 1 to 3 and parts 4 to 7, each part before its live coding session.
+        // The recaps of the module: parts 1 to 3 and parts 4 to 7; the coding exercise sessions as detours.
         links: [
           { label: 'Linear algebra', url: LINEAR_ALGEBRA },
           { label: 'Neural networks', url: NEURAL_NETWORKS },
@@ -151,9 +152,9 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: 'In-class project', type: 'exercise' },
     ],
     resources: [
-      { group: 'Recaps', label: 'Linear algebra: parts 1 to 3 and live coding sessions 1 to 3', url: LINEAR_ALGEBRA },
-      { group: 'Recaps', label: 'Neural networks: parts 4 to 7 and live coding sessions 4 to 7', url: NEURAL_NETWORKS },
-      { group: 'Recaps', label: 'The market: pages 1 to 4 and live coding sessions 1 to 3', url: MARKET },
+      { group: 'Recaps', label: 'Linear algebra: parts 1 to 3', url: LINEAR_ALGEBRA },
+      { group: 'Recaps', label: 'Neural networks: parts 4 to 7', url: NEURAL_NETWORKS },
+      { group: 'Recaps', label: 'The market: pages 1 to 4', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },

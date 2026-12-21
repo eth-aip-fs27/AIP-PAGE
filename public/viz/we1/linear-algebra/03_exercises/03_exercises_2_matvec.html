@@ -3024,8 +3024,10 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "60, 27", "Wx3+b": "10, -3", "Wx4"
   };
   global.addEventListener("hashchange", at);
 
-  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
+  /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there, made absolute
+     against this page's address (a page's own relative link, 01_products_4_step.html, names a file beside it; G19) */
   R.leave = function (dir, href) {
+    if (href) { try { href = new URL(href, global.location.href).href; } catch (e) { /* kept as it is */ } }
     post({ t: "leave", dir: dir, href: href || "" });
     return true;
   };
@@ -4883,6 +4885,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   function $(id) { return doc.getElementById(id); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   var params = LC.params = new URLSearchParams(window.location.search);
+  /* the name of a session on screen (G19, Carlos, 20 December 2026: "coding exercise session") */
+  var SESSION_WORD = "Coding exercise session ";
   var EX = LCD.mode === "exercise", AUDIT = params.has("audit"), BEATS = params.has("beats");
   var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   LC.fast = params.has("fast") || AUDIT || BEATS || reduced;
@@ -5033,7 +5037,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var st = S.ses.steps[i], s = saved.steps[st.id] || {};
     $("lc-slide").hidden = true;
     $("lc-num").textContent = pad(EX ? LCD.exercise.n : st.n);
-    $("lc-kicker").textContent = (EX ? "Exercise " + LCD.exercise.n : "Session " + S.ses.n) + ", step " + st.n + " of " +
+    $("lc-kicker").textContent = (EX ? "Exercise " + LCD.exercise.n : SESSION_WORD + S.ses.n) + ", step " + st.n + " of " +
       S.ses.steps.length;
     fitTitle($("lc-title"), st.title, $("lc-tabs").offsetLeft - 436 - 40);
     var code = st.given ? st.code : (s.typed !== undefined ? s.typed : (EX ? st.start : ""));
@@ -5314,7 +5318,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     if (ed) ed.blur();
     go.hidden = true;
     road.innerHTML = "";
-    var who = EX ? "Exercise " + ses.n : "Session " + ses.n;
+    var who = EX ? "Exercise " + ses.n : SESSION_WORD + ses.n;
     if (fr.t === "part") {
       var p = ses.parts[fr.p];
       $("sl-num").textContent = pad(fr.p + 1);

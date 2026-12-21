@@ -48,25 +48,27 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `61fd046` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `61fd046` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `61fd046` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `61fd046` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `61fd046` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `a254145` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `a254145` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `a254145` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `a254145` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `a254145` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1214cdc` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
-  button. `06_recaps_1_linear_algebra.html`: parts 1 to 3, each before its live coding session;
-  `06_recaps_2_neural_networks.html`: parts 4 to 7, each before its session; `06_recaps_3_market.html`: the market's
-  pages 1 to 3, each before its session, then page 4; `03_exercises/03_exercises.html`: exercises 1 to 6. A piece
-  opens at `#part-2`, `#session-2`, `#page-3` or `#exercise-4`; after `&`, the piece's own address (`#part-2&10.3`,
-  `#session-2&step=4`); `&end` its last frame. Next after a recap's last piece opens the next recap in the room's
-  order: linear algebra, neural networks; the market, neural networks at part 7; neural networks, the exercises.
+  button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
+  `06_recaps_2_neural_networks.html`: parts 4 to 7; `06_recaps_3_market.html`: the market's pages 1 to 4;
+  `03_exercises/03_exercises.html`: exercises 1 to 6. Coding exercise session N is a detour from part N (page N):
+  the button on that part's last frame opens it; Next on its last slide opens the part after, Back on its first
+  frame the part's last frame (w1-cx-private G19, 21 December 2026). A piece opens at `#part-2`, `#session-2`,
+  `#page-3` or `#exercise-4`; after `&`, the piece's own address (`#part-2&10.3`, `#session-2&step=4`); `&end` its
+  last frame. Next after a recap's last piece opens the next recap in the room's order: linear algebra, neural
+  networks; the market, neural networks at part 7; neural networks, the exercises.
 - The recaps load the separate pages from `../01_products/`, `../02_live_coding/`, `../03_exercises/` and
   `../05_market/`, so all of them stay, in sibling folders. The agenda and the Materials list link the recaps,
   exercise 7 and the Babylonian square root only.
-- The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
-  page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
+- The pages of the coding exercise sessions and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run
+  in a session shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
 - The Babylonian square root: `index.html` holds parts 1 to 3 (`1_guess.html`, `2_update.html`, `3_rule.html`) and
   the live coding (`4_live_coding.html`) one at a time under a bar of their buttons, with one Full screen button. A
@@ -92,10 +94,10 @@ The block of each material is still Carlos's decision. Until he decides:
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
 | Friday 16:00, CX PyTorch 1 | Notebook |
 
-Carlos, 19 December 2026: one chip per recap, holding the visualizations and the live codings. Linear algebra: parts
-1 to 3, each before its live coding session; Neural networks: parts 4 to 7, each before its session; Market: the
-market's pages 1 to 3, each before its session, then page 4. Each chip is also in the weekend's Materials list:
-Recaps, Visualizations, Coding exercises.
+Carlos, 19 December 2026: one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the
+visualizations, and a coding exercise session is a detour from its part. Linear algebra: parts 1 to 3; Neural
+networks: parts 4 to 7; Market: the market's pages 1 to 4. No chip and no Materials entry for a session. Each chip is
+also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
 
 ## Changes to AINIT-PAGE's code
 
@@ -197,19 +199,22 @@ Recaps, Visualizations, Coding exercises.
   the runs of sessions 2 and 3 play epoch by epoch, then the sealed prices beside the found ones; theta one column of
   20 on the wall; page 3's theta hat one column of 20, the sealed theta beside it in G.4; the shell paints the picture
   before a step still; the products' live coding page and the exercises with that shell.
-- 2026-12-20: the recaps copied from w1-cx-private `61fd046`: chips "Linear algebra" and "Neural networks" in the 08:00
+- 2026-12-20: the recaps copied from w1-cx-private `a254145`: chips "Linear algebra" and "Neural networks" in the 08:00
   row, "Exercises 1 to 6" in the 09:00 row, "Market" after "Babylonian square root" in the 10:00 row, in place of the
   chips of the parts, the sessions, exercises 1 to 6 and the market's pages; "Any curve" and "Live coding 7" in the
   neural networks' recap. The Materials list links the same pages; the separate pages stay, as the recaps load them.
-- 2026-12-21: every page recopied, w1-cx-private `61fd046`: the kit of round 4's R1 (setup b2280e6) inlined, its
+- 2026-12-21: every page recopied, w1-cx-private `a254145`: the kit of round 4's R1 (setup b2280e6) inlined, its
   new colours, goods and icons used by no page yet.
 - 2026-12-21: `scripts/copy-materials.sh` copies the Babylonian square root from w1-lecture-material `72990f2` while
   its new version is built there; the copy on the site unchanged.
 - 2026-12-21: the notebook of PyTorch 1 and its two helper files copied, setup `SETUPSHA`: chip "Notebook" in the
   16:00 row (CX PyTorch 1), which opens it in Colab; in the Materials list under Coding exercises (Carlos: "publish
   them").
-- 2026-12-21: every page recopied, w1-cx-private `61fd046`: round 4's R4, the goods of Ur (oil, raisins, stool),
+- 2026-12-21: every page recopied, w1-cx-private `a254145`: round 4's R4, the goods of Ur (oil, raisins, stool),
   shekels, purchases and the carrier in the parts, the sessions and the exercises.
 - 2026-12-21: the Babylonian square root copied anew, w1-lecture-material `1214cdc`, in AIP's kit: parts 1 to 3 and a
   live coding whose loop plays line by line, held by `index.html` (Carlos: "Convert everything into the visual style
   format that we have for the AIP"); `css/`, `js/`, `fonts/` and `img/` removed.
+- 2026-12-21: every page recopied, w1-cx-private `a254145` (G19): the coding exercise sessions off the recaps' main
+  track, detours from their parts; "Coding exercise session N" on screen; Materials and weekends.ts comments and
+  labels.

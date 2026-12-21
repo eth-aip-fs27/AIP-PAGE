@@ -67,6 +67,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - The live coding page and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run on the live coding
   page shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
+- The script copies the Babylonian square root as committed at w1-lecture-material `72990f2` (`BAB_REF`) while its
+  new version is built (21 December 2026); when that is published, it copies the new version's files from HEAD.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## The materials on weekend 1's agenda: a default
@@ -191,3 +193,5 @@ Recaps, Visualizations, Coding exercises.
   neural networks' recap. The Materials list links the same pages; the separate pages stay, as the recaps load them.
 - 2026-12-21: every page recopied, w1-cx-private `a96f148`: the kit of round 4's R1 (setup b2280e6) inlined, its
   new colours, goods and icons used by no page yet.
+- 2026-12-21: `scripts/copy-materials.sh` copies the Babylonian square root from w1-lecture-material `72990f2` while
+  its new version is built there; the copy on the site unchanged.

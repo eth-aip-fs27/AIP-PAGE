@@ -52,7 +52,11 @@ for repo in "$CX" "$LECTURE"; do
 done
 
 snapshot "$CX" cx 01_products 02_live_coding 03_exercises 05_market 06_recaps
-snapshot "$LECTURE" lecture babylonian-square-root
+# The Babylonian square root as committed at BAB_REF, the version on the site, while its new version is built in
+# w1-lecture-material (21 December 2026). When the new version is published: HEAD again, and its files below.
+BAB_REF=72990f2
+mkdir -p "$TMP/lecture"
+git -C "$LECTURE" archive "$BAB_REF" babylonian-square-root | tar -x -C "$TMP/lecture"
 rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
 
 # 1. The linear algebra module and the market: the recaps (06_recaps/ and 03_exercises/03_exercises.html, one page
@@ -89,4 +93,4 @@ echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -
 BABYLONIAN="$TMP/lecture/babylonian-square-root"
 BAB_FILES="index.html $(cd "$BABYLONIAN" && find css js fonts img -type f ! -name '.*' | sort)"
 copy "$BABYLONIAN" "$DEST/babylonian-square-root" $BAB_FILES
-echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"
+echo "w1-lecture-material $BAB_REF: $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"

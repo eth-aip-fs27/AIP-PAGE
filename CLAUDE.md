@@ -39,19 +39,20 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 
 ## Materials
 
-Copies, byte for byte, of built pages, under `public/viz/we1/`. `bash scripts/copy-materials.sh` recopies all of
-them from the clones of `eth-aip-fs27/w1-cx-private` and `eth-aip-fs27/w1-lecture-material`, which sit beside this
+Copies, byte for byte, of built pages, under `public/viz/we1/`, and of the notebook of PyTorch 1 with its helper
+files, under `public/exercises/we1/drw/`. `bash scripts/copy-materials.sh` recopies all of them from the clones of
+`eth-aip-fs27/w1-cx-private`, `eth-aip-fs27/w1-lecture-material` and `eth-aip-fs27/setup`, which sit beside this
 folder, compares each copy with `cmp` and prints each repository's commit. It copies what is committed at each
 clone's HEAD (`git archive`), so uncommitted work in a clone stays off the site, and it names a clone whose copied
 folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `a96f148` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `a96f148` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `a96f148` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `a96f148` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `a96f148` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `61fd046` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `61fd046` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `61fd046` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `61fd046` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `61fd046` |
 | `babylonian-square-root/`: `index.html`, `css/`, `js/`, `fonts/` (the licences beside the fonts), `img/` | `w1-lecture-material`, `babylonian-square-root/` | `72990f2` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -69,6 +70,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
 - The script copies the Babylonian square root as committed at w1-lecture-material `72990f2` (`BAB_REF`) while its
   new version is built (21 December 2026); when that is published, it copies the new version's files from HEAD.
+- The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
+  (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
+  `SETUPSHA`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
+  `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
+  stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## The materials on weekend 1's agenda: a default
@@ -81,6 +87,7 @@ The block of each material is still Carlos's decision. Until he decides:
 | Friday 09:00, CX Intro and recap | Exercises 1 to 6 |
 | Friday 10:00, SGD and universal approximation | Babylonian square root, Market |
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
+| Friday 16:00, CX PyTorch 1 | Notebook |
 
 Carlos, 19 December 2026: one chip per recap, holding the visualizations and the live codings. Linear algebra: parts
 1 to 3, each before its live coding session; Neural networks: parts 4 to 7, each before its session; Market: the
@@ -187,11 +194,16 @@ Recaps, Visualizations, Coding exercises.
   the runs of sessions 2 and 3 play epoch by epoch, then the sealed prices beside the found ones; theta one column of
   20 on the wall; page 3's theta hat one column of 20, the sealed theta beside it in G.4; the shell paints the picture
   before a step still; the products' live coding page and the exercises with that shell.
-- 2026-12-20: the recaps copied from w1-cx-private `a96f148`: chips "Linear algebra" and "Neural networks" in the 08:00
+- 2026-12-20: the recaps copied from w1-cx-private `61fd046`: chips "Linear algebra" and "Neural networks" in the 08:00
   row, "Exercises 1 to 6" in the 09:00 row, "Market" after "Babylonian square root" in the 10:00 row, in place of the
   chips of the parts, the sessions, exercises 1 to 6 and the market's pages; "Any curve" and "Live coding 7" in the
   neural networks' recap. The Materials list links the same pages; the separate pages stay, as the recaps load them.
-- 2026-12-21: every page recopied, w1-cx-private `a96f148`: the kit of round 4's R1 (setup b2280e6) inlined, its
+- 2026-12-21: every page recopied, w1-cx-private `61fd046`: the kit of round 4's R1 (setup b2280e6) inlined, its
   new colours, goods and icons used by no page yet.
 - 2026-12-21: `scripts/copy-materials.sh` copies the Babylonian square root from w1-lecture-material `72990f2` while
   its new version is built there; the copy on the site unchanged.
+- 2026-12-21: the notebook of PyTorch 1 and its two helper files copied, setup `SETUPSHA`: chip "Notebook" in the
+  16:00 row (CX PyTorch 1), which opens it in Colab; in the Materials list under Coding exercises (Carlos: "publish
+  them").
+- 2026-12-21: every page recopied, w1-cx-private `61fd046`: round 4's R4, the goods of Ur (oil, raisins, stool),
+  shekels, purchases and the carrier in the parts, the sessions and the exercises.

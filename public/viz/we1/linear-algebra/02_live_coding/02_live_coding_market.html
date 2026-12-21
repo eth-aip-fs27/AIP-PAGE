@@ -5670,8 +5670,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
   function norm(line) { return line.trim().replace(/\s+/g, " ").replace(/'/g, "\""); }
 
-  /* The item of each figure: a list of exactly NI numbers (a cart, the prices, a row of carts) colours its figures by
-     their place; a list of NI lists of numbers of another length (the rows of U, one per item) by the list's place. */
+  /* The item of each figure: a list of exactly NI numbers (a purchase, the prices, a row of purchases) colours its figures by
+     their place; a list of NI lists of numbers of another length (the rows of U, one per good) by the list's place. */
   function itemColours(toks, NI) {
     var stack = [], col = {};
     toks.forEach(function (k, i) {
@@ -6123,30 +6123,30 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
 /* lc-picture.js: the picture of a step, drawn from the values of a run with the kit's grammar (style/page/aip-kit.js):
    item heads, sign boxes of lit panels, the unlit zero, the dashed outline of a missing partner, tubes of lights, white
    results. The layouts are those of 01_products (source/products.js), in the shell's panel size (84 x 68, as
-   style/shell/template.html): "shop", sketch page 1, for vectors and the inner product; "falk", Falk's scheme of
+   style/shell/template.html): "stall", sketch page 1, for vectors and the inner product; "falk", Falk's scheme of
    pages 2 and 3, for matrices and the products of a matrix.
    A picture is a spec of the step (build.py checks it) whose fields name Python expressions, usually variables:
-     {kind: "vector", u: "prices", x: ["cart"]}                       the prices above the heads, carts under them
-     {kind: "inner", x: "cart", u: "prices", result: "inner(cart, prices)"}    and per cart its tube and its result
-     {kind: "matrix", X: "carts"} or {kind: "matrix", U: "U"} or {..., u: "prices"}   a matrix (or u) in its place
-     {kind: "matvec", X: "carts", u: "prices", result: "matvec(carts, prices)"}  X, u, a tube per row, the result
-     {kind: "matmat", X: "carts", U: "U", result: "matmat(carts, U)"}           X, U, two tubes per row, the result
-     {kind: "fee", W: "W", x: "cart", wx: "matvec(W, cart)", b: "b", z: "z", s: "step_all(z)", v: "v", c: "c",
-      y: "fee(cart)"}    the cart, a tube per row of W, W x, the limits, how far past them, the lamps, the fee
-     {kind: "fee", row: 0, W: "W", x: "cart", wx: "inner(W[0], cart)", b: "b", z: "...", s: "lamp"}   one row of W:
+     {kind: "vector", u: "prices", x: ["purchase"]}                       the prices above the heads, purchases under them
+     {kind: "inner", x: "purchase", u: "prices", result: "inner(purchase, prices)"}    and per purchase its tube and its result
+     {kind: "matrix", X: "purchases"} or {kind: "matrix", U: "U"} or {..., u: "prices"}   a matrix (or u) in its place
+     {kind: "matvec", X: "purchases", u: "prices", result: "matvec(purchases, prices)"}  X, u, a tube per row, the result
+     {kind: "matmat", X: "purchases", U: "U", result: "matmat(purchases, U)"}           X, U, two tubes per row, the result
+     {kind: "fee", W: "W", x: "purchase", wx: "matvec(W, purchase)", b: "b", z: "z", s: "step_all(z)", v: "v", c: "c",
+      y: "fee(purchase)"}    the purchase, a tube per row of W, W x, the limits, how far past them, the lamps, the fee
+     {kind: "fee", row: 0, W: "W", x: "purchase", wx: "inner(W[0], purchase)", b: "b", z: "...", s: "lamp"}   one row of W:
                          its tube, the inner product, the limit, how far past it, one lamp (N1)
-     {kind: "chain", x: "cart", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(v, h) + c"}    the fee as a chain:
-                         the cart, the lamps of a layer (z in place of h: result panels, without the step), the fee
-     {kind: "chain", deep: true, x: "cart", W: "W", b: "b", h: "h1", W2: "W2", b2: "b2", h2: "h2", v: "v", c: "c",
-      y: "inner(v, h2) + c", figures: true}   two layers (N2): the cart, the lamps h, the new lamps h2, the fee; the
+     {kind: "chain", x: "purchase", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(v, h) + c"}    the fee as a chain:
+                         the purchase, the lamps of a layer (z in place of h: result panels, without the step), the fee
+     {kind: "chain", deep: true, x: "purchase", W: "W", b: "b", h: "h1", W2: "W2", b2: "b2", h2: "h2", v: "v", c: "c",
+      y: "inner(v, h2) + c", figures: true}   two layers (N2): the purchase, the lamps h, the new lamps h2, the fee; the
                          figures of the rows of W2 on the lines into its lamps; without W2 the lines run from h to the fee
      {kind: "rowmat", v: "v", W: "W", result: "matmat([v], W)"}   Falk's scheme of the row v times W, no tubes (N1)
      {kind: "chain", x: "[25]", W: "W", b: "b", h: "layer(W, b, [25])", v: "v", c: "c", y: "..."}   one input (U1):
                          the weight in a result panel, kg above it, the heights v on the lines into the fee
      {kind: "graph", f: "f", W: "W", b: "b", v: "v", c: "c", miss: "miss(W, b, v, c)", band: "5"}   part 7 (U1): the
                          curve f, the stairs of the lamps, the miss where the gap is largest, the band
-   x and result of "inner" may be lists (one per cart); units (vector, inner: unit; matrix, matmat: units) default to
-   the model's CHF and kg; facts: {expression: key of model FACTS} for the audit.
+   x and result of "inner" may be lists (one per purchase); units (vector, inner: unit; matrix, matmat: units) default to
+   the model's shekels and kg; facts: {expression: key of model FACTS} for the audit.
    values: {expression: {ok, v} or {ok: false, error}}, as lc_runtime.run returns them. A field whose value is missing
    draws nothing; an entry without partner draws the dashed outline; a result that raised draws the dashed outline;
    o.pending (before the first run of a step) draws the place of a result, unlit.
@@ -6174,7 +6174,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   FULL[M.weight_unit] = 40;
 
   var G = new D.Geo({ w: 84, h: 68 }), GF = new D.Geo({ w: 84, h: 68, rw: 84 });
-  /* shop: the boxes at x, the tubes at tx, the results at px (P1's L1 in the shell's size) */
+  /* stall: the boxes at x, the tubes at tx, the results at px (P1's L1 in the shell's size) */
   var S = { px: RIGHT - G.boxW(1, G.rw) };
   S.tx = S.px - 26 - (T.TubeLen + 2 * T.TubeEnd);
   S.x = S.tx - 56 - G.boxW(NI);
@@ -6294,8 +6294,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     playChanged();
   };
 
-  /* ==== shop: the prices above the heads, the carts under them, per cart its tube and its result */
-  function shop(P) {
+  /* ==== stall: the prices above the heads, the purchases under them, per purchase its tube and its result */
+  function stall(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise";
     var y0 = ex ? 200 : 250, yH = y0 + G.boxH(1) + 16, ys = [yH + T.Head + 16];
     ys.push(ys[0] + G.boxH(1) + 22);
@@ -6434,11 +6434,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
 
   /* ==== fee (P10, 17 December 2026): the step activation, the pipeline of 01_products page 4 in the shell's size.
-     The cart x as a column, its name above it; per row of W (the prices: CHF, the weights: kg) a tube of the cart's
+     The purchase x as a column, its name above it; per row of W (the prices: shekels, the weights: kg) a tube of the purchase's
      lights with W x after it (wx), the limits -b on the tube (b), how far the lights pass them under it (z), a lamp
-     (s: the steps), the lamp's amount after it (v); under them the fee's tube (CHF, full at 40): the starting fee c
+     (s: the steps), the lamp's amount after it (v); under them the fee's tube (shekels, full at 40): the starting fee c
      and the amounts of the lit lamps (a negative one switches off the last lights), the fee y and its name (name, or
-     y's expression). A part keeps its first mark in place whatever the cart (the no-jump audit). */
+     y's expression). A part keeps its first mark in place whatever the purchase (the no-jump audit). */
   var FE = { r: 36, am: RIGHT - 110 };
   FE.hr = FE.r + T.Halo + T.BoxPad;
   FE.lx = FE.am - 18 - FE.hr;
@@ -6533,9 +6533,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     P.add("yname", D.mono(LC.esc(sp.name || sp.y), FE.rx + GF.boxW(1, GF.rw) + 20 + 120, fy, T.Code, V("Ink"), "middle", 700));
   }
 
-  /* ==== fee with row k (N1, 17 December 2026): part 4's step on one row of W, one lamp. The cart x as a column, as
-     in fee; the tube of row k (0 the prices, CHF; 1 the weights, kg) at its place in fee, wx (a number: the inner
-     product of the row with the cart) after it, the limit -b[k] on the tube, how far the lights pass it (z, a number)
+  /* ==== fee with row k (N1, 17 December 2026): part 4's step on one row of W, one lamp. The purchase x as a column, as
+     in fee; the tube of row k (0 the prices, shekels; 1 the weights, kg) at its place in fee, wx (a number: the inner
+     product of the row with the purchase) after it, the limit -b[k] on the tube, how far the lights pass it (z, a number)
      under it when z is that length (a z of a run that left out the limit draws no span: its figure would not match
      the tube), the lamp (s, 0 or 1). Its parts have keys of their own (r-...), so that the places of fee's parts
      stay. */
@@ -6583,15 +6583,15 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
 
   /* ==== chain (N1, 17 December 2026): the fee drawn as a chain, left to right (the kit's DL.Chain; the pictures of
-     01_products page 5). The cart x as a sign box of one column, the heads before its rows, its name above it; a
+     01_products page 5). The purchase x as a sign box of one column, the heads before its rows, its name above it; a
      layer: a column of lamps (h, steps of 0 and 1), or without the step result panels in their place (z); the fee y
-     in a result panel, CHF above it, its name (name) under it; one line from every entry of the cart to every node of
+     in a result panel, the unit above it, its name (name) under it; one line from every entry of the purchase to every node of
      the layer, the names of W and b over them; one line from every node to the fee, the names of v and c over them.
      Before the values (o.pending, or lamps that are no steps): dark places. Panels 84 x 80, results 120 wide: a
      result box holds a lamp's housing, and the lines aim at the nodes' centres, so that results drawn in the lamps'
      place cover the lamps (the no-jump check); the lines to lamps and to results have keys of their own, and the
      names over the lines stand where they stand over lamps (the places audit). */
-  var GC = new D.Geo({ w: 84, h: 80, rw: 120 }), CH = { cart: 1010, lamp: 1390 };
+  var GC = new D.Geo({ w: 84, h: 80, rw: 120 }), CH = { purchase: 1010, lamp: 1390 };
   CH.fee = RIGHT - GC.boxW(1, GC.rw) / 2;
   function names(vs, list) {
     var es = list.filter(function (e) { return e && got(vs, e) !== undefined; });
@@ -6609,7 +6609,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var W = sp.W ? mat(got(vs, sp.W)) : null, res = !!sp.z, me = sp.z || sp.h, mv = me ? vec(got(vs, me)) : null;
     if (mv && !res && !mv.every(bit)) mv = null;
     var n = mv ? mv.length : (W ? W.length : 2);
-    var ch = new D.Chain(GC, [one ? { kind: "res", cx: CH.cart, n: 1 } : { kind: "box", cx: CH.cart, n: NI },
+    var ch = new D.Chain(GC, [one ? { kind: "res", cx: CH.purchase, n: 1 } : { kind: "box", cx: CH.purchase, n: NI },
       { kind: res ? "res" : "lamp", cx: CH.lamp, n: n, pitch: one ? 150 : 0 }, { kind: "res", cx: CH.fee, n: 1 }], { cy: cy0 });
     var c0 = ch.cols[0], xv = [];
     for (var r = 0; r < NI; r += 1) xv.push(r < x.length ? x[r] : null);
@@ -6641,17 +6641,17 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
 
   /* ==== two layers (N2, 17 December 2026): "deep", the layout of two layers (session 6, exercise 6; the pictures of
-     01_products page 6): the cart, the lamps h, the place of the new lamps h2 and the fee, 125 px apart, in the same
+     01_products page 6): the purchase, the lamps h, the place of the new lamps h2 and the fee, 125 px apart, in the same
      places on every step; without W2 the lines run from h to the fee. W2, b2, h2: the second layer, the names of W2
      and b2 over its lines, its lamps; h2 raised: not defined, the dashed lamps (the kit's ch.ghosts); the columns of
      W2 past the lamps of h: missing partners, dashed outlines past the last lamp of h, dashed lines from them (in an
      exercise the lamps 140 px apart, so that a missing partner ends above the head of the checks);
      "figures": the rows of W2 on the lines into its lamps (ch.weights), on grounds two figures wide that stand before
      W2 is known (the no-jump check: the grounds cut the lines from the start). A fee that raised: the dashed panel. */
-  var CH2 = { cart: CH.cart, fee: CH.fee };
+  var CH2 = { purchase: CH.purchase, fee: CH.fee };
   (function () {
-    var gap = (CH.fee - GC.boxW(1, GC.rw) / 2 - (CH.cart + GC.boxW(1) / 2) - 4 * FE.hr) / 3;
-    CH2.h1 = CH.cart + GC.boxW(1) / 2 + gap + FE.hr;
+    var gap = (CH.fee - GC.boxW(1, GC.rw) / 2 - (CH.purchase + GC.boxW(1) / 2) - 4 * FE.hr) / 3;
+    CH2.h1 = CH.purchase + GC.boxW(1) / 2 + gap + FE.hr;
     CH2.h2 = CH2.h1 + 2 * FE.hr + gap;
   })();
   function chain2(P) {
@@ -6665,7 +6665,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (h2 && !h2.every(bit)) h2 = null;
     var n = hv ? hv.length : (W ? W.length : 2), n2 = h2 ? h2.length : (W2 ? W2.length : 2), two = !!sp.W2;
     var lp = ex ? 140 : undefined;
-    var ch = new D.Chain(GC, [{ kind: "box", cx: CH2.cart, n: NI }, { kind: "lamp", cx: CH2.h1, n: n, pitch: lp },
+    var ch = new D.Chain(GC, [{ kind: "box", cx: CH2.purchase, n: NI }, { kind: "lamp", cx: CH2.h1, n: n, pitch: lp },
       { kind: "lamp", cx: CH2.h2, n: n2, pitch: lp }, { kind: "res", cx: CH2.fee, n: 1 }], { cy: cy0 });
     var c0 = ch.cols[0], c3 = ch.cols[3], xv = [], top = ch.between(0, 1).top;
     function over(a, b, s) { return D.mono(LC.esc(s), ch.between(a, b).x, top - 44, T.Code, V("Ink"), "middle", 700); }
@@ -6750,16 +6750,16 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
 
   /* ==== graph (U1, 17 December 2026): part 7's graph (01_products, page 7; the kit's DL.Graph). One input, the weight
-     from 0 to 40 kg, its price from CHF 0 to 100. f: the name of the curve's function, which the run samples every
+     from 0 to 40 kg, its price from 0 to 100 shekels. f: the name of the curve's function, which the run samples every
      quarter kg (LC.curveExpr); W, b, v, c: a layer of step lamps on the weight and the fee, drawn as stairs (each
      lamp's limit -b / w; the network's jumps between the limits inside the plot); with at most three lamps, each W
      [1], at limits rising inside the plot, the figure of each height beside its riser (a height 0: none); miss: its
      figure, the run's value, beside a measure where the gap between the curve and the stairs is largest over the
      whole kg (just left of a riser there), placed clear of the lines (the kit's g.missPlace); band: the curve plus and
      minus it, dashed. With a miss, no heights (two figures side by side). The plot at x 922 (840 px wide), its
-     values from y 302 in the presenter (4 px per CHF) and from y 252 in an exercise (3 px per CHF, above the checks;
-     a top edge of 56 px, where the miss of the second courier, at 40 kg, has its figure above it). The figures of
-     the axes are facts (kg axis, CHF axis). Parts:
+     values from y 302 in the presenter (4 px per shekel) and from y 252 in an exercise (3 px per shekel, above the checks;
+     a top edge of 56 px, where the miss of the third carrier, at 40 kg, has its figure above it). The figures of
+     the axes are facts (kg axis, shekels axis). Parts:
      gr-plot, gr-curve, gr-band, and the stairs, heights and miss keyed by their values: a network or a miss of other
      values is another part, that fades in where the old one goes. */
   LC.curveExpr = function (name) { return "[" + name + "(_t / 4) for _t in range(161)]"; };
@@ -6793,7 +6793,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       unitY: M.currency }), k;
     P.add("gr-plot", g.plot() + g.axes());
     axisFact(P, "kg axis", g.ticksX);
-    axisFact(P, "CHF axis", g.ticksY);
+    axisFact(P, "shekels axis", g.ticksY);
     var fs = sp.f ? got(vs, LC.curveExpr(sp.f)) : undefined;
     var curve = Array.isArray(fs) && fs.length === 161 && fs.every(isNum) ? fs.map(function (y, q) { return [q / 4, y]; }) : null;
     if (curve) P.add("gr-curve", g.curve(curve));
@@ -6835,7 +6835,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var P = new Pic(spec || {}, values, o);
     if (!spec || !spec.kind) return P;
     if (LC.layouts[spec.kind]) LC.layouts[spec.kind](P);
-    else if (spec.kind === "vector" || spec.kind === "inner") shop(P);
+    else if (spec.kind === "vector" || spec.kind === "inner") stall(P);
     else if (spec.kind === "fee") fee(P);
     else if (spec.kind === "chain") chain(P);
     else if (spec.kind === "rowmat") rowmat(P);
@@ -8616,8 +8616,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   }
 
   /* ==== words: code between backticks, on one line; a number on one line with its unit or with the word that it
-     counts or names (CHF 75, 38 kg, a 2 x 3 matrix, column 2, a 6-pack): the kit's class nb, no line break inside */
-  var NB = /\b(?:CHF \d+|\d+ x \d+|\d+ kg|\d+-[a-z]+|\d+(?:\.\d+)? (?:shekels?|rounds?)|(?:[Cc]arts?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?|[Ss]eed) \d+)\b/g;
+     counts or names (75 shekels, 38 kg, a 2 x 3 matrix, column 2, purchase 1): the kit's class nb, no line break inside */
+  var NB = /\b(?:\d+ x \d+|\d+ kg|\d+(?:\.\d+)? (?:shekels?|rounds?)|(?:[Pp]urchases?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?|[Ss]eed) \d+)\b/g;
   function nb(h) { return h.replace(NB, '<span class="nb">$&</span>'); }
   function rich(s) {
     var h = esc(s || ""), out = "", last = 0, m, re = /`([^`]+)`/g;

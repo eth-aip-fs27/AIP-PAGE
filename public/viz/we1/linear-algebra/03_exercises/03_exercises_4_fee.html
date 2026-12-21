@@ -438,18 +438,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 /* model.js: the data of model/catalog.json and the numbers of model/model.py (FACTS), for the pages of weekend 1's
    linear algebra module. Written by model/build.py: change catalog.json or model.py, then run python3 model/build.py.
    window.AIP_MODEL: currency, weight_unit, items (initial, name, what, one, many, price, weight, colour, drawing),
-   carts (the rows of X), u, U, u_short, U_short, b, v, c (the shipping fee of part 4), W2, b2 (the second layer of
+   purchases (the rows of X), u, U, u_short, U_short, b, v, c (the carrier's fee of part 4), W2, b2 (the second layer of
    part 6), curve (part 7: interval, range, f, g, weight, limits, widths, tolerances), facts (key: the number as the
    pages write it). */
 window.AIP_MODEL = {
-  "U": [[5, 9], [15, 1], [40, 1]],
-  "U_short": [[5, 9], [15, 1]],
+  "U": [[10, 9], [5, 2], [20, 7]],
+  "U_short": [[10, 9], [5, 2]],
   "W2": [[1, -1], [0, 1]],
   "b": [-50, -30],
   "b2": [0, 0],
   "c": 8,
-  "carts": [[4, 1, 1], [2, 1, 0]],
-  "currency": "CHF",
+  "currency": "shekels",
   "curve": {
     "f": [90, 20],
     "g": [10, 20],
@@ -461,23 +460,22 @@ window.AIP_MODEL = {
     "widths": [10, 5, 2, 1]
   },
   "facts": {
-    "CHF axis": "0, 50, 100",
-    "U": "5, 9; 15, 1; 40, 1",
-    "U_short": "5, 9; 15, 1",
-    "W": "5, 15, 40; 9, 1, 1",
+    "U": "10, 9; 5, 2; 20, 7",
+    "U_short": "10, 9; 5, 2",
+    "W": "10, 5, 20; 9, 2, 7",
     "W2": "1, -1; 0, 1",
     "W2h1": "0, 1",
     "Wh1": "not defined",
     "Wtwice": "not defined",
     "Wx1": "75, 38",
     "Wx1+b": "25, 8",
-    "Wx2": "25, 19",
-    "Wx2+b": "-25, -11",
-    "X": "4, 1, 1; 2, 1, 0",
-    "XU": "75, 38; 25, 19",
+    "Wx2": "30, 22",
+    "Wx2+b": "-20, -8",
+    "X": "2, 3, 2; 2, 2, 0",
+    "XU": "75, 38; 30, 22",
     "XU_short": "not defined",
-    "Xu": "75, 25",
-    "Xu2": "38, 19",
+    "Xu": "75, 30",
+    "Xu2": "38, 22",
     "Xu_short": "not defined",
     "b": "-50, -30",
     "b2": "0, 0",
@@ -490,7 +488,7 @@ window.AIP_MODEL = {
     "h2_1": "0, 1",
     "h2_1_1": "0",
     "h2_1_2": "1",
-    "initials": "A, K, G",
+    "initials": "O, R, S",
     "k": "2",
     "kg axis": "0, 10, 20, 30, 40",
     "limits": "50, 30",
@@ -498,10 +496,11 @@ window.AIP_MODEL = {
     "miss3": "40",
     "n": "3",
     "n_short": "2",
-    "names": "Aqua, Kaffee, Game",
+    "names": "Oil, Raisins, Stool",
     "newrule1": "8, 15, 23",
     "nostep1": "-72",
     "rows_short": "2",
+    "shekels axis": "0, 50, 100",
     "size(W)": "2, 3",
     "size(W2)": "2, 2",
     "stair": "8, 23",
@@ -529,46 +528,47 @@ window.AIP_MODEL = {
     "step(Wx2+b)": "0, 0",
     "step(Wx2+b)_1": "0",
     "tolerance": "5",
-    "u": "5, 15, 40",
-    "u1": "5, 15, 40",
-    "u2": "9, 1, 1",
-    "u_short": "5, 15",
+    "u": "10, 5, 20",
+    "u1": "10, 5, 20",
+    "u2": "9, 2, 7",
+    "u_short": "10, 5",
     "v": "-8, 15",
-    "vW": "95, -105, -305",
+    "vW": "55, -10, -55",
     "weight": "25",
-    "x1": "4, 1, 1",
+    "x1": "2, 3, 2",
     "x1*u": "20, 15, 40",
-    "x1*u2": "36, 1, 1",
+    "x1*u2": "18, 6, 14",
     "x1.u": "75",
     "x1.u+b_1": "25",
     "x1.u2": "38",
     "x1.u_short": "not defined",
-    "x2": "2, 1, 0",
-    "x2*u": "10, 15, 0",
-    "x2*u2": "18, 1, 0",
-    "x2.u": "25",
-    "x2.u2": "19",
-    "x_11": "4",
-    "x_12": "1",
-    "x_13": "1",
+    "x2": "2, 2, 0",
+    "x2*u": "20, 10, 0",
+    "x2*u2": "18, 4, 0",
+    "x2.u": "30",
+    "x2.u2": "22",
+    "x_11": "2",
+    "x_12": "3",
+    "x_13": "2",
     "x_21": "2",
-    "x_22": "1",
+    "x_22": "2",
     "x_23": "0"
   },
   "items": [
-    {"colour": "Sky", "drawing": "aqua", "initial": "A", "many": "6-packs of water", "name": "Aqua", "one": "6-pack of water", "price": 5, "weight": 9, "what": "a 6-pack of mineral water"},
-    {"colour": "Amber", "drawing": "kaffee", "initial": "K", "many": "bags of coffee", "name": "Kaffee", "one": "bag of coffee", "price": 15, "weight": 1, "what": "a 1 kg bag of coffee"},
-    {"colour": "Rose", "drawing": "game", "initial": "G", "many": "board games", "name": "Game", "one": "board game", "price": 40, "weight": 1, "what": "a board game"}
+    {"colour": "Olive", "drawing": "oil", "initial": "O", "many": "jars of oil", "name": "Oil", "one": "jar of oil", "price": 10, "weight": 9, "what": "a jar of oil"},
+    {"colour": "Plum", "drawing": "raisins", "initial": "R", "many": "bunches of raisins", "name": "Raisins", "one": "bunch of raisins", "price": 5, "weight": 2, "what": "a bunch of raisins"},
+    {"colour": "Rust", "drawing": "stool", "initial": "S", "many": "stools", "name": "Stool", "one": "stool", "price": 20, "weight": 7, "what": "a wooden stool"}
   ],
-  "u": [5, 15, 40],
-  "u_short": [5, 15],
+  "purchases": [[2, 3, 2], [2, 2, 0]],
+  "u": [10, 5, 20],
+  "u_short": [10, 5],
   "v": [-8, 15],
   "weight_unit": "kg"
 };
 </script>
 <script id="model-ex">
 /* EXERCISE_FACTS of model/model.py: the exercises' own numbers (build.py) */
-Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4": "95, 29", "Wx4+b": "45, -1", "Wx5": "20, 36", "Wx5+b": "-30, 6", "Wx6": "60, 37", "Wx6+b": "10, 7", "X34": "1, 3, 1; 3, 0, 2", "X34U": "90, 13; 95, 29", "X34u": "90, 95", "X34u2": "13, 29", "fee3": "0", "fee4": "0", "fee4new": "0", "fee5": "23", "fee6": "15", "fee6new": "23", "g lamps d=2": "19", "g miss d=2": "8.8", "g miss3": "40", "g stairs3 at": "10, 30, 60", "g stairs3 v": "10, 20, 30", "g stairs3 y": "30", "g tolerance": "10", "g weights": "15, 25, 35", "g(0..40)": "0, 10, 30, 60, 100", "h2_4": "1, 0", "h2_6": "0, 1", "nostep3": "-567", "step(Wx3+b)": "1, 0", "step(Wx3+b)_1": "1", "step(Wx3+b)_2": "0", "step(Wx4+b)": "1, 0", "step(Wx4+b)_2": "0", "step(Wx5+b)": "0, 1", "step(Wx6+b)": "1, 1", "x3": "1, 3, 1", "x3*u": "5, 45, 40", "x3*u2": "9, 3, 1", "x3.u": "90", "x3.u2": "13", "x4": "3, 0, 2", "x4*u": "15, 0, 80", "x4*u2": "27, 0, 2", "x4.u": "95", "x4.u2": "29", "x4.u2+b_2": "-1", "x5": "4, 0, 0", "x6": "4, 0, 1"});
+Object.assign(window.AIP_MODEL.facts, {"Wx3": "60, 27", "Wx3+b": "10, -3", "Wx4": "65, 29", "Wx4+b": "15, -1", "Wx5": "40, 36", "Wx5+b": "-10, 6", "Wx6": "60, 32", "Wx6+b": "10, 2", "X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 27; 65, 29", "X34u": "60, 65", "X34u2": "27, 29", "fee3": "0", "fee4": "0", "fee4new": "0", "fee5": "23", "fee6": "15", "fee6new": "23", "g lamps d=2": "19", "g miss d=2": "8.8", "g miss3": "40", "g stairs3 at": "10, 30, 60", "g stairs3 v": "10, 20, 30", "g stairs3 y": "30", "g tolerance": "10", "g weights": "15, 25, 35", "g(0..40)": "0, 10, 30, 60, 100", "h2_4": "1, 0", "h2_6": "0, 1", "nostep3": "-117", "step(Wx3+b)": "1, 0", "step(Wx3+b)_1": "1", "step(Wx3+b)_2": "0", "step(Wx4+b)": "1, 0", "step(Wx4+b)_2": "0", "step(Wx5+b)": "0, 1", "step(Wx6+b)": "1, 1", "x3": "1, 2, 2", "x3*u": "10, 10, 40", "x3*u2": "9, 4, 14", "x3.u": "60", "x3.u2": "27", "x4": "1, 3, 2", "x4*u": "10, 15, 40", "x4*u2": "9, 6, 14", "x4.u": "65", "x4.u2": "29", "x4.u2+b_2": "-1", "x5": "4, 0, 0", "x6": "2, 0, 2"});
 </script>
 <script id="aip-kit">
 /* aip-kit.js: the grammar of AIP's look (Daylight) as drawing functions, for the explanatory pages, the live coding
@@ -3091,7 +3091,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "90, 13", "Wx3+b": "40, -17", "Wx4
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ndef matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\ndef add(a, b):\n    s = []\n    for i in range(len(a)):\n        s.append(a[i] + b[i])\n    return s\n\ncarts = [[4, 1, 1],\n         [2, 1, 0]]\nmore = [[1, 3, 1],\n        [3, 0, 2]]\nW = [[5, 15, 40],\n     [9, 1, 1]]\nb = [-50, -30]\nv = [-8, 15]\nc = 8\nz = add(matvec(W, more[0]), b)\n","id":"fee","n":4,"next":{"href":"03_exercises_5_layer.html","label":"Exercise 5"},"numbers":{"e4-a-heavy-cart":[["W","5, 15, 40; 9, 1, 1"],["b","-50, -30"],["v","-8, 15"],["c","8"],["x5","4, 0, 0"],["Wx5","20, 36"],["Wx5+b","-30, 6"],["step(Wx5+b)","0, 1"],["fee5","23"]],"e4-write-fee":[["W","5, 15, 40; 9, 1, 1"],["b","-50, -30"],["x3","1, 3, 1"],["Wx3","90, 13"],["Wx3+b","40, -17"],["v","-8, 15"],["c","8"],["step(Wx3+b)","1, 0"],["fee3","0"],["fee1","15"],["fee2","8"]],"e4-write-step":[["W","5, 15, 40; 9, 1, 1"],["b","-50, -30"],["x3","1, 3, 1"],["Wx3","90, 13"],["Wx3+b","40, -17"],["step(Wx3+b)","1, 0"],["step(Wx3+b)_1","1"],["step(Wx3+b)_2","0"]],"e4-write-step-all":[["W","5, 15, 40; 9, 1, 1"],["b","-50, -30"],["x3","1, 3, 1"],["Wx3","90, 13"],["Wx3+b","40, -17"],["step(Wx3+b)","1, 0"]]},"plain":true,"steps":[{"checks":[{"hint":"Return 1 when `t > 0`.","test":"step(40) == 1","text":"`step(40)` gives 1"},{"hint":"Below 0 the step gives 0.","test":"step(-17) == 0","text":"`step(-17)` gives 0"},{"hint":"At the limit the step gives 0: test `t > 0`.","test":"step(0) == 0","text":"`step(0)` gives 0"}],"exprs":["more[0]","W","matvec(W, more[0])","b","z","[step(z[0]), step(z[1])]","step(40)","step(-17)"],"facts":{"W":"W","[step(z[0]), step(z[1])]":"step(Wx3+b)","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step(-17)":"step(Wx3+b)_2","step(40)":"step(Wx3+b)_1","z":"Wx3+b"},"given":false,"id":"e4-write-step","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"[step(z[0]), step(z[1])]":{"error":"NameError: name 'step' is not defined","ok":false},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step(-17)":{"error":"NameError: name 'step' is not defined","ok":false},"step(40)":{"error":"NameError: name 'step' is not defined","ok":false},"z":{"ok":true,"v":[40,-17]}}},"n":1,"names":[],"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","[step(z[0]), step(z[1])]":"step(Wx3+b)","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step(-17)":"step(Wx3+b)_2","step(40)":"step(Wx3+b)_1","z":"Wx3+b"},"kind":"fee","s":"[step(z[0]), step(z[1])]","wx":"matvec(W, more[0])","x":"more[0]","z":"z"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"1\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"[step(z[0]), step(z[1])]":{"ok":true,"v":[1,0]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step(-17)":{"ok":true,"v":0},"step(40)":{"ok":true,"v":1},"z":{"ok":true,"v":[40,-17]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"0\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"[step(z[0]), step(z[1])]":{"ok":true,"v":[0,0]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step(-17)":{"ok":true,"v":0},"step(40)":{"ok":true,"v":0},"z":{"ok":true,"v":[40,-17]}}}},"solution":"def step(t):\n    if t > 0:\n        return 1\n    return 0\n\nprint(step(40))\n","start":"def step(t):\n    return 0\n\nprint(step(40))\n","task":["Write `step(t)`: 1 when `t` is above 0, else 0."],"title":"Write step"},{"checks":[{"hint":"For each `t` in `z`, append an entry to `s`.","test":"type(step_all(z)) == list and len(step_all(z)) == 2","text":"`step_all(z)` gives a list of 2 entries"},{"hint":"Append `step(t)`, the step of the entry.","test":"step_all(z) == [1, 0]","text":"`step_all(z)` gives 1, 0"}],"exprs":["more[0]","W","matvec(W, more[0])","b","z","step_all(z)"],"facts":{"W":"W","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","z":"Wx3+b"},"given":false,"id":"e4-write-step-all","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step_all(z)":{"error":"NameError: name 'step_all' is not defined","ok":false},"z":{"ok":true,"v":[40,-17]}}},"n":2,"names":["z","step"],"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","z":"Wx3+b"},"kind":"fee","s":"step_all(z)","wx":"matvec(W, more[0])","x":"more[0]","z":"z"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[1, 0]\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step_all(z)":{"ok":true,"v":[1,0]},"z":{"ok":true,"v":[40,-17]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step_all(z)":{"ok":true,"v":[]},"z":{"ok":true,"v":[40,-17]}}}},"solution":"def step_all(z):\n    s = []\n    for t in z:\n        s.append(step(t))\n    return s\n\nprint(step_all(z))\n","start":"def step_all(z):\n    s = []\n    return s\n\nprint(step_all(z))\n","task":["Write `step_all(z)`: the step of each entry of `z`, in a list."],"title":"Write step_all"},{"checks":[{"hint":"Compute `z` inside `fee`: `z = add(matvec(W, x), b)`.","test":"fee(carts[0]) == 15","text":"`fee(carts[0])` gives 15"},{"hint":"Add `b` to `matvec(W, x)` before the step.","test":"fee(carts[1]) == 8","text":"`fee(carts[1])` gives 8"},{"hint":"Add the amount of each lit lamp to `c`: `inner(v, step_all(z)) + c`.","test":"fee(more[0]) == 0","text":"`fee(more[0])` gives 0"}],"exprs":["more[0]","W","matvec(W, more[0])","b","z","step_all(z)","v","c","fee(more[0])","fee(carts[0])","fee(carts[1])"],"facts":{"W":"W","b":"b","c":"c","fee(carts[0])":"fee1","fee(carts[1])":"fee2","fee(more[0])":"fee3","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","v":"v","z":"Wx3+b"},"given":false,"id":"e4-write-fee","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(carts[0])":{"error":"NameError: name 'fee' is not defined","ok":false},"fee(carts[1])":{"error":"NameError: name 'fee' is not defined","ok":false},"fee(more[0])":{"error":"NameError: name 'fee' is not defined","ok":false},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step_all(z)":{"ok":true,"v":[1,0]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[40,-17]}}},"n":3,"names":["inner","matvec","add","more","W","b","v","c","step_all"],"part":null,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","fee(carts[0])":"fee1","fee(carts[1])":"fee2","fee(more[0])":"fee3","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","v":"v","z":"Wx3+b"},"kind":"fee","s":"step_all(z)","v":"v","wx":"matvec(W, more[0])","x":"more[0]","y":"fee(more[0])","z":"z"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"0\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(carts[0])":{"ok":true,"v":15},"fee(carts[1])":{"ok":true,"v":8},"fee(more[0])":{"ok":true,"v":0},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step_all(z)":{"ok":true,"v":[1,0]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[40,-17]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":true},{"error":null,"ok":false}],"error":null,"ok":true,"out":"8\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(carts[0])":{"ok":true,"v":8},"fee(carts[1])":{"ok":true,"v":8},"fee(more[0])":{"ok":true,"v":8},"matvec(W, more[0])":{"ok":true,"v":[90,13]},"more[0]":{"ok":true,"v":[1,3,1]},"step_all(z)":{"ok":true,"v":[1,0]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[40,-17]}}}},"solution":"def fee(x):\n    z = add(matvec(W, x), b)\n    return inner(v, step_all(z)) + c\n\nprint(fee(more[0]))\n","start":"def fee(x):\n    return c\n\nprint(fee(more[0]))\n","task":["Write `fee(x)`: `v` times the steps of `W x + b`, plus `c`."],"title":"Write fee"},{"checks":[{"hint":"Entry 0 counts the 6-packs of water; entries 1 and 2 stay 0.","test":"type(heavy) == list and len(heavy) == 3 and heavy[0] > 0 and heavy[1] == 0 and heavy[2] == 0","text":"`heavy` holds 6-packs of water only"},{"hint":"CHF 23 is CHF 8 plus 15: over 30 kg and at most CHF 50.","test":"fee(heavy) == 23","text":"`fee(heavy)` gives 23"}],"exprs":["heavy","W","matvec(W, heavy)","b","add(matvec(W, heavy), b)","step_all(add(matvec(W, heavy), b))","v","c","fee(heavy)"],"facts":{"W":"W","add(matvec(W, heavy), b)":"Wx5+b","b":"b","c":"c","fee(heavy)":"fee5","heavy":"x5","matvec(W, heavy)":"Wx5","step_all(add(matvec(W, heavy), b))":"step(Wx5+b)","v":"v"},"given":false,"id":"e4-a-heavy-cart","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"add(matvec(W, heavy), b)":{"error":"NameError: name 'heavy' is not defined","ok":false},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(heavy)":{"error":"NameError: name 'heavy' is not defined","ok":false},"heavy":{"error":"NameError: name 'heavy' is not defined","ok":false},"matvec(W, heavy)":{"error":"NameError: name 'heavy' is not defined","ok":false},"step_all(add(matvec(W, heavy), b))":{"error":"NameError: name 'heavy' is not defined","ok":false},"v":{"ok":true,"v":[-8,15]}}},"n":4,"names":["fee"],"part":null,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","add(matvec(W, heavy), b)":"Wx5+b","b":"b","c":"c","fee(heavy)":"fee5","heavy":"x5","matvec(W, heavy)":"Wx5","step_all(add(matvec(W, heavy), b))":"step(Wx5+b)","v":"v"},"kind":"fee","s":"step_all(add(matvec(W, heavy), b))","v":"v","wx":"matvec(W, heavy)","x":"heavy","y":"fee(heavy)","z":"add(matvec(W, heavy), b)"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"23\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"add(matvec(W, heavy), b)":{"ok":true,"v":[-30,6]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(heavy)":{"ok":true,"v":23},"heavy":{"ok":true,"v":[4,0,0]},"matvec(W, heavy)":{"ok":true,"v":[20,36]},"step_all(add(matvec(W, heavy), b))":{"ok":true,"v":[0,1]},"v":{"ok":true,"v":[-8,15]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"8\n","values":{"W":{"ok":true,"v":[[5,15,40],[9,1,1]]},"add(matvec(W, heavy), b)":{"ok":true,"v":[-50,-30]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(heavy)":{"ok":true,"v":8},"heavy":{"ok":true,"v":[0,0,0]},"matvec(W, heavy)":{"ok":true,"v":[0,0]},"step_all(add(matvec(W, heavy), b))":{"ok":true,"v":[0,0]},"v":{"ok":true,"v":[-8,15]}}}},"solution":"heavy = [4, 0, 0]\n\nprint(fee(heavy))\n","start":"heavy = [0, 0, 0]\n\nprint(fee(heavy))\n","task":["Make `heavy` a cart of 6-packs of water only that pays CHF 23."],"title":"A heavy cart"}],"summary":{"points":["`fee(x)`: the step of each entry of `W x + b`, times `v`, plus `c`.","Cart 3 ships for CHF 0; the heavy cart pays CHF 23."],"title":"The shipping fee, written"},"title":"The step and the fee"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-fee","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":false},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":false},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":true},{"href":"03_exercises_5_layer.html","label":"Exercise 5","on":false},{"href":"03_exercises_6_network.html","label":"Exercise 6","on":false},{"href":"03_exercises_7_curve.html","label":"Exercise 7","on":false}]};
+window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\ndef matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\ndef add(a, b):\n    out = []\n    for i in range(len(a)):\n        out.append(a[i] + b[i])\n    return out\n\npurchases = [[2, 3, 2],\n             [2, 2, 0]]\nmore = [[1, 2, 2],\n        [1, 3, 2]]\nW = [[10, 5, 20],\n     [9, 2, 7]]\nb = [-50, -30]\nv = [-8, 15]\nc = 8\nz = add(matvec(W, more[0]), b)\n","id":"fee","n":4,"next":{"href":"03_exercises_5_layer.html","label":"Exercise 5"},"numbers":{"e4-a-heavy-purchase":[["W","10, 5, 20; 9, 2, 7"],["b","-50, -30"],["v","-8, 15"],["c","8"],["x5","4, 0, 0"],["Wx5","40, 36"],["Wx5+b","-10, 6"],["step(Wx5+b)","0, 1"],["fee5","23"]],"e4-write-fee":[["W","10, 5, 20; 9, 2, 7"],["b","-50, -30"],["x3","1, 2, 2"],["Wx3","60, 27"],["Wx3+b","10, -3"],["v","-8, 15"],["c","8"],["step(Wx3+b)","1, 0"],["fee3","0"],["fee1","15"],["fee2","8"]],"e4-write-step":[["W","10, 5, 20; 9, 2, 7"],["b","-50, -30"],["x3","1, 2, 2"],["Wx3","60, 27"],["Wx3+b","10, -3"],["step(Wx3+b)","1, 0"],["step(Wx3+b)_1","1"],["step(Wx3+b)_2","0"]],"e4-write-step-all":[["W","10, 5, 20; 9, 2, 7"],["b","-50, -30"],["x3","1, 2, 2"],["Wx3","60, 27"],["Wx3+b","10, -3"],["step(Wx3+b)","1, 0"]]},"plain":true,"steps":[{"checks":[{"hint":"Return 1 when `t > 0`.","test":"step(10) == 1","text":"`step(10)` gives 1"},{"hint":"Below 0 the step gives 0.","test":"step(-3) == 0","text":"`step(-3)` gives 0"},{"hint":"At the limit the step gives 0: test `t > 0`.","test":"step(0) == 0","text":"`step(0)` gives 0"}],"exprs":["more[0]","W","matvec(W, more[0])","b","z","[step(z[0]), step(z[1])]","step(10)","step(-3)"],"facts":{"W":"W","[step(z[0]), step(z[1])]":"step(Wx3+b)","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step(-3)":"step(Wx3+b)_2","step(10)":"step(Wx3+b)_1","z":"Wx3+b"},"given":false,"id":"e4-write-step","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"[step(z[0]), step(z[1])]":{"error":"NameError: name 'step' is not defined","ok":false},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step(-3)":{"error":"NameError: name 'step' is not defined","ok":false},"step(10)":{"error":"NameError: name 'step' is not defined","ok":false},"z":{"ok":true,"v":[10,-3]}}},"n":1,"names":[],"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","[step(z[0]), step(z[1])]":"step(Wx3+b)","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step(-3)":"step(Wx3+b)_2","step(10)":"step(Wx3+b)_1","z":"Wx3+b"},"kind":"fee","s":"[step(z[0]), step(z[1])]","wx":"matvec(W, more[0])","x":"more[0]","z":"z"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"1\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"[step(z[0]), step(z[1])]":{"ok":true,"v":[1,0]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step(-3)":{"ok":true,"v":0},"step(10)":{"ok":true,"v":1},"z":{"ok":true,"v":[10,-3]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"0\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"[step(z[0]), step(z[1])]":{"ok":true,"v":[0,0]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step(-3)":{"ok":true,"v":0},"step(10)":{"ok":true,"v":0},"z":{"ok":true,"v":[10,-3]}}}},"solution":"def step(t):\n    if t > 0:\n        return 1\n    return 0\n\nprint(step(10))\n","start":"def step(t):\n    return 0\n\nprint(step(10))\n","task":["Write `step(t)`: 1 when `t` is above 0, else 0."],"title":"Write step"},{"checks":[{"hint":"For each `t` in `z`, append an entry to `out`.","test":"type(step_all(z)) == list and len(step_all(z)) == 2","text":"`step_all(z)` gives a list of 2 entries"},{"hint":"Append `step(t)`, the step of the entry.","test":"step_all(z) == [1, 0]","text":"`step_all(z)` gives 1, 0"}],"exprs":["more[0]","W","matvec(W, more[0])","b","z","step_all(z)"],"facts":{"W":"W","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","z":"Wx3+b"},"given":false,"id":"e4-write-step-all","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step_all(z)":{"error":"NameError: name 'step_all' is not defined","ok":false},"z":{"ok":true,"v":[10,-3]}}},"n":2,"names":["z","step"],"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","z":"Wx3+b"},"kind":"fee","s":"step_all(z)","wx":"matvec(W, more[0])","x":"more[0]","z":"z"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"[1, 0]\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step_all(z)":{"ok":true,"v":[1,0]},"z":{"ok":true,"v":[10,-3]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"[]\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"b":{"ok":true,"v":[-50,-30]},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step_all(z)":{"ok":true,"v":[]},"z":{"ok":true,"v":[10,-3]}}}},"solution":"def step_all(z):\n    out = []\n    for t in z:\n        out.append(step(t))\n    return out\n\nprint(step_all(z))\n","start":"def step_all(z):\n    out = []\n    return out\n\nprint(step_all(z))\n","task":["Write `step_all(z)`: the step of each entry of `z`, in a list."],"title":"Write step_all"},{"checks":[{"hint":"Compute `z` inside `fee`: `z = add(matvec(W, x), b)`.","test":"fee(purchases[0]) == 15","text":"`fee(purchases[0])` gives 15"},{"hint":"Add `b` to `matvec(W, x)` before the step.","test":"fee(purchases[1]) == 8","text":"`fee(purchases[1])` gives 8"},{"hint":"Add the amount of each lit lamp to `c`: `inner(v, step_all(z)) + c`.","test":"fee(more[0]) == 0","text":"`fee(more[0])` gives 0"}],"exprs":["more[0]","W","matvec(W, more[0])","b","z","step_all(z)","v","c","fee(more[0])","fee(purchases[0])","fee(purchases[1])"],"facts":{"W":"W","b":"b","c":"c","fee(more[0])":"fee3","fee(purchases[0])":"fee1","fee(purchases[1])":"fee2","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","v":"v","z":"Wx3+b"},"given":false,"id":"e4-write-fee","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(more[0])":{"error":"NameError: name 'fee' is not defined","ok":false},"fee(purchases[0])":{"error":"NameError: name 'fee' is not defined","ok":false},"fee(purchases[1])":{"error":"NameError: name 'fee' is not defined","ok":false},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step_all(z)":{"ok":true,"v":[1,0]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[10,-3]}}},"n":3,"names":["inner","matvec","add","more","W","b","v","c","step_all"],"part":null,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","fee(more[0])":"fee3","fee(purchases[0])":"fee1","fee(purchases[1])":"fee2","matvec(W, more[0])":"Wx3","more[0]":"x3","step_all(z)":"step(Wx3+b)","v":"v","z":"Wx3+b"},"kind":"fee","s":"step_all(z)","v":"v","wx":"matvec(W, more[0])","x":"more[0]","y":"fee(more[0])","z":"z"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"0\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(more[0])":{"ok":true,"v":0},"fee(purchases[0])":{"ok":true,"v":15},"fee(purchases[1])":{"ok":true,"v":8},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step_all(z)":{"ok":true,"v":[1,0]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[10,-3]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":true},{"error":null,"ok":false}],"error":null,"ok":true,"out":"8\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(more[0])":{"ok":true,"v":8},"fee(purchases[0])":{"ok":true,"v":8},"fee(purchases[1])":{"ok":true,"v":8},"matvec(W, more[0])":{"ok":true,"v":[60,27]},"more[0]":{"ok":true,"v":[1,2,2]},"step_all(z)":{"ok":true,"v":[1,0]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[10,-3]}}}},"solution":"def fee(x):\n    z = add(matvec(W, x), b)\n    return inner(v, step_all(z)) + c\n\nprint(fee(more[0]))\n","start":"def fee(x):\n    return c\n\nprint(fee(more[0]))\n","task":["Write `fee(x)`: `v` times the steps of `W x + b`, plus `c`."],"title":"Write fee"},{"checks":[{"hint":"Entry 0 counts the jars of oil; entries 1 and 2 stay 0.","test":"type(heavy) == list and len(heavy) == 3 and heavy[0] > 0 and heavy[1] == 0 and heavy[2] == 0","text":"`heavy` holds jars of oil only"},{"hint":"23 shekels is 8 shekels plus 15: over 30 kg and at most 50 shekels.","test":"fee(heavy) == 23","text":"`fee(heavy)` gives 23"}],"exprs":["heavy","W","matvec(W, heavy)","b","add(matvec(W, heavy), b)","step_all(add(matvec(W, heavy), b))","v","c","fee(heavy)"],"facts":{"W":"W","add(matvec(W, heavy), b)":"Wx5+b","b":"b","c":"c","fee(heavy)":"fee5","heavy":"x5","matvec(W, heavy)":"Wx5","step_all(add(matvec(W, heavy), b))":"step(Wx5+b)","v":"v"},"given":false,"id":"e4-a-heavy-purchase","init":{"checks":[],"error":null,"ok":true,"out":"","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"add(matvec(W, heavy), b)":{"error":"NameError: name 'heavy' is not defined","ok":false},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(heavy)":{"error":"NameError: name 'heavy' is not defined","ok":false},"heavy":{"error":"NameError: name 'heavy' is not defined","ok":false},"matvec(W, heavy)":{"error":"NameError: name 'heavy' is not defined","ok":false},"step_all(add(matvec(W, heavy), b))":{"error":"NameError: name 'heavy' is not defined","ok":false},"v":{"ok":true,"v":[-8,15]}}},"n":4,"names":["fee"],"part":null,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","add(matvec(W, heavy), b)":"Wx5+b","b":"b","c":"c","fee(heavy)":"fee5","heavy":"x5","matvec(W, heavy)":"Wx5","step_all(add(matvec(W, heavy), b))":"step(Wx5+b)","v":"v"},"kind":"fee","s":"step_all(add(matvec(W, heavy), b))","v":"v","wx":"matvec(W, heavy)","x":"heavy","y":"fee(heavy)","z":"add(matvec(W, heavy), b)"},"runs":{"solution":{"checks":[{"error":null,"ok":true},{"error":null,"ok":true}],"error":null,"ok":true,"out":"23\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"add(matvec(W, heavy), b)":{"ok":true,"v":[-10,6]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(heavy)":{"ok":true,"v":23},"heavy":{"ok":true,"v":[4,0,0]},"matvec(W, heavy)":{"ok":true,"v":[40,36]},"step_all(add(matvec(W, heavy), b))":{"ok":true,"v":[0,1]},"v":{"ok":true,"v":[-8,15]}}},"start":{"checks":[{"error":null,"ok":false},{"error":null,"ok":false}],"error":null,"ok":true,"out":"8\n","values":{"W":{"ok":true,"v":[[10,5,20],[9,2,7]]},"add(matvec(W, heavy), b)":{"ok":true,"v":[-50,-30]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(heavy)":{"ok":true,"v":8},"heavy":{"ok":true,"v":[0,0,0]},"matvec(W, heavy)":{"ok":true,"v":[0,0]},"step_all(add(matvec(W, heavy), b))":{"ok":true,"v":[0,0]},"v":{"ok":true,"v":[-8,15]}}}},"solution":"heavy = [4, 0, 0]\n\nprint(fee(heavy))\n","start":"heavy = [0, 0, 0]\n\nprint(fee(heavy))\n","task":["Make `heavy` a purchase of jars of oil only that pays 23 shekels."],"title":"A heavy purchase"}],"summary":{"points":["`fee(x)`: the step of each entry of `W x + b`, times `v`, plus `c`.","Purchase 3 is carried for 0 shekels; the heavy purchase pays 23 shekels."],"title":"The carrier's fee, written"},"title":"The step and the fee"},"mode":"exercise","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","store":"aip-w1-ex-v2-fee","tabs":[{"href":"03_exercises_1_inner.html","label":"Exercise 1","on":false},{"href":"03_exercises_2_matvec.html","label":"Exercise 2","on":false},{"href":"03_exercises_3_matmat.html","label":"Exercise 3","on":false},{"href":"03_exercises_4_fee.html","label":"Exercise 4","on":true},{"href":"03_exercises_5_layer.html","label":"Exercise 5","on":false},{"href":"03_exercises_6_network.html","label":"Exercise 6","on":false},{"href":"03_exercises_7_curve.html","label":"Exercise 7","on":false}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -3288,8 +3288,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
   function norm(line) { return line.trim().replace(/\s+/g, " ").replace(/'/g, "\""); }
 
-  /* The item of each figure: a list of exactly NI numbers (a cart, the prices, a row of carts) colours its figures by
-     their place; a list of NI lists of numbers of another length (the rows of U, one per item) by the list's place. */
+  /* The item of each figure: a list of exactly NI numbers (a purchase, the prices, a row of purchases) colours its figures by
+     their place; a list of NI lists of numbers of another length (the rows of U, one per good) by the list's place. */
   function itemColours(toks, NI) {
     var stack = [], col = {};
     toks.forEach(function (k, i) {
@@ -3741,30 +3741,30 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
 /* lc-picture.js: the picture of a step, drawn from the values of a run with the kit's grammar (style/page/aip-kit.js):
    item heads, sign boxes of lit panels, the unlit zero, the dashed outline of a missing partner, tubes of lights, white
    results. The layouts are those of 01_products (source/products.js), in the shell's panel size (84 x 68, as
-   style/shell/template.html): "shop", sketch page 1, for vectors and the inner product; "falk", Falk's scheme of
+   style/shell/template.html): "stall", sketch page 1, for vectors and the inner product; "falk", Falk's scheme of
    pages 2 and 3, for matrices and the products of a matrix.
    A picture is a spec of the step (build.py checks it) whose fields name Python expressions, usually variables:
-     {kind: "vector", u: "prices", x: ["cart"]}                       the prices above the heads, carts under them
-     {kind: "inner", x: "cart", u: "prices", result: "inner(cart, prices)"}    and per cart its tube and its result
-     {kind: "matrix", X: "carts"} or {kind: "matrix", U: "U"} or {..., u: "prices"}   a matrix (or u) in its place
-     {kind: "matvec", X: "carts", u: "prices", result: "matvec(carts, prices)"}  X, u, a tube per row, the result
-     {kind: "matmat", X: "carts", U: "U", result: "matmat(carts, U)"}           X, U, two tubes per row, the result
-     {kind: "fee", W: "W", x: "cart", wx: "matvec(W, cart)", b: "b", z: "z", s: "step_all(z)", v: "v", c: "c",
-      y: "fee(cart)"}    the cart, a tube per row of W, W x, the limits, how far past them, the lamps, the fee
-     {kind: "fee", row: 0, W: "W", x: "cart", wx: "inner(W[0], cart)", b: "b", z: "...", s: "lamp"}   one row of W:
+     {kind: "vector", u: "prices", x: ["purchase"]}                       the prices above the heads, purchases under them
+     {kind: "inner", x: "purchase", u: "prices", result: "inner(purchase, prices)"}    and per purchase its tube and its result
+     {kind: "matrix", X: "purchases"} or {kind: "matrix", U: "U"} or {..., u: "prices"}   a matrix (or u) in its place
+     {kind: "matvec", X: "purchases", u: "prices", result: "matvec(purchases, prices)"}  X, u, a tube per row, the result
+     {kind: "matmat", X: "purchases", U: "U", result: "matmat(purchases, U)"}           X, U, two tubes per row, the result
+     {kind: "fee", W: "W", x: "purchase", wx: "matvec(W, purchase)", b: "b", z: "z", s: "step_all(z)", v: "v", c: "c",
+      y: "fee(purchase)"}    the purchase, a tube per row of W, W x, the limits, how far past them, the lamps, the fee
+     {kind: "fee", row: 0, W: "W", x: "purchase", wx: "inner(W[0], purchase)", b: "b", z: "...", s: "lamp"}   one row of W:
                          its tube, the inner product, the limit, how far past it, one lamp (N1)
-     {kind: "chain", x: "cart", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(v, h) + c"}    the fee as a chain:
-                         the cart, the lamps of a layer (z in place of h: result panels, without the step), the fee
-     {kind: "chain", deep: true, x: "cart", W: "W", b: "b", h: "h1", W2: "W2", b2: "b2", h2: "h2", v: "v", c: "c",
-      y: "inner(v, h2) + c", figures: true}   two layers (N2): the cart, the lamps h, the new lamps h2, the fee; the
+     {kind: "chain", x: "purchase", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(v, h) + c"}    the fee as a chain:
+                         the purchase, the lamps of a layer (z in place of h: result panels, without the step), the fee
+     {kind: "chain", deep: true, x: "purchase", W: "W", b: "b", h: "h1", W2: "W2", b2: "b2", h2: "h2", v: "v", c: "c",
+      y: "inner(v, h2) + c", figures: true}   two layers (N2): the purchase, the lamps h, the new lamps h2, the fee; the
                          figures of the rows of W2 on the lines into its lamps; without W2 the lines run from h to the fee
      {kind: "rowmat", v: "v", W: "W", result: "matmat([v], W)"}   Falk's scheme of the row v times W, no tubes (N1)
      {kind: "chain", x: "[25]", W: "W", b: "b", h: "layer(W, b, [25])", v: "v", c: "c", y: "..."}   one input (U1):
                          the weight in a result panel, kg above it, the heights v on the lines into the fee
      {kind: "graph", f: "f", W: "W", b: "b", v: "v", c: "c", miss: "miss(W, b, v, c)", band: "5"}   part 7 (U1): the
                          curve f, the stairs of the lamps, the miss where the gap is largest, the band
-   x and result of "inner" may be lists (one per cart); units (vector, inner: unit; matrix, matmat: units) default to
-   the model's CHF and kg; facts: {expression: key of model FACTS} for the audit.
+   x and result of "inner" may be lists (one per purchase); units (vector, inner: unit; matrix, matmat: units) default to
+   the model's shekels and kg; facts: {expression: key of model FACTS} for the audit.
    values: {expression: {ok, v} or {ok: false, error}}, as lc_runtime.run returns them. A field whose value is missing
    draws nothing; an entry without partner draws the dashed outline; a result that raised draws the dashed outline;
    o.pending (before the first run of a step) draws the place of a result, unlit.
@@ -3792,7 +3792,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   FULL[M.weight_unit] = 40;
 
   var G = new D.Geo({ w: 84, h: 68 }), GF = new D.Geo({ w: 84, h: 68, rw: 84 });
-  /* shop: the boxes at x, the tubes at tx, the results at px (P1's L1 in the shell's size) */
+  /* stall: the boxes at x, the tubes at tx, the results at px (P1's L1 in the shell's size) */
   var S = { px: RIGHT - G.boxW(1, G.rw) };
   S.tx = S.px - 26 - (T.TubeLen + 2 * T.TubeEnd);
   S.x = S.tx - 56 - G.boxW(NI);
@@ -3912,8 +3912,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     playChanged();
   };
 
-  /* ==== shop: the prices above the heads, the carts under them, per cart its tube and its result */
-  function shop(P) {
+  /* ==== stall: the prices above the heads, the purchases under them, per purchase its tube and its result */
+  function stall(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise";
     var y0 = ex ? 200 : 250, yH = y0 + G.boxH(1) + 16, ys = [yH + T.Head + 16];
     ys.push(ys[0] + G.boxH(1) + 22);
@@ -4052,11 +4052,11 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
 
   /* ==== fee (P10, 17 December 2026): the step activation, the pipeline of 01_products page 4 in the shell's size.
-     The cart x as a column, its name above it; per row of W (the prices: CHF, the weights: kg) a tube of the cart's
+     The purchase x as a column, its name above it; per row of W (the prices: shekels, the weights: kg) a tube of the purchase's
      lights with W x after it (wx), the limits -b on the tube (b), how far the lights pass them under it (z), a lamp
-     (s: the steps), the lamp's amount after it (v); under them the fee's tube (CHF, full at 40): the starting fee c
+     (s: the steps), the lamp's amount after it (v); under them the fee's tube (shekels, full at 40): the starting fee c
      and the amounts of the lit lamps (a negative one switches off the last lights), the fee y and its name (name, or
-     y's expression). A part keeps its first mark in place whatever the cart (the no-jump audit). */
+     y's expression). A part keeps its first mark in place whatever the purchase (the no-jump audit). */
   var FE = { r: 36, am: RIGHT - 110 };
   FE.hr = FE.r + T.Halo + T.BoxPad;
   FE.lx = FE.am - 18 - FE.hr;
@@ -4151,9 +4151,9 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     P.add("yname", D.mono(LC.esc(sp.name || sp.y), FE.rx + GF.boxW(1, GF.rw) + 20 + 120, fy, T.Code, V("Ink"), "middle", 700));
   }
 
-  /* ==== fee with row k (N1, 17 December 2026): part 4's step on one row of W, one lamp. The cart x as a column, as
-     in fee; the tube of row k (0 the prices, CHF; 1 the weights, kg) at its place in fee, wx (a number: the inner
-     product of the row with the cart) after it, the limit -b[k] on the tube, how far the lights pass it (z, a number)
+  /* ==== fee with row k (N1, 17 December 2026): part 4's step on one row of W, one lamp. The purchase x as a column, as
+     in fee; the tube of row k (0 the prices, shekels; 1 the weights, kg) at its place in fee, wx (a number: the inner
+     product of the row with the purchase) after it, the limit -b[k] on the tube, how far the lights pass it (z, a number)
      under it when z is that length (a z of a run that left out the limit draws no span: its figure would not match
      the tube), the lamp (s, 0 or 1). Its parts have keys of their own (r-...), so that the places of fee's parts
      stay. */
@@ -4201,15 +4201,15 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
 
   /* ==== chain (N1, 17 December 2026): the fee drawn as a chain, left to right (the kit's DL.Chain; the pictures of
-     01_products page 5). The cart x as a sign box of one column, the heads before its rows, its name above it; a
+     01_products page 5). The purchase x as a sign box of one column, the heads before its rows, its name above it; a
      layer: a column of lamps (h, steps of 0 and 1), or without the step result panels in their place (z); the fee y
-     in a result panel, CHF above it, its name (name) under it; one line from every entry of the cart to every node of
+     in a result panel, the unit above it, its name (name) under it; one line from every entry of the purchase to every node of
      the layer, the names of W and b over them; one line from every node to the fee, the names of v and c over them.
      Before the values (o.pending, or lamps that are no steps): dark places. Panels 84 x 80, results 120 wide: a
      result box holds a lamp's housing, and the lines aim at the nodes' centres, so that results drawn in the lamps'
      place cover the lamps (the no-jump check); the lines to lamps and to results have keys of their own, and the
      names over the lines stand where they stand over lamps (the places audit). */
-  var GC = new D.Geo({ w: 84, h: 80, rw: 120 }), CH = { cart: 1010, lamp: 1390 };
+  var GC = new D.Geo({ w: 84, h: 80, rw: 120 }), CH = { purchase: 1010, lamp: 1390 };
   CH.fee = RIGHT - GC.boxW(1, GC.rw) / 2;
   function names(vs, list) {
     var es = list.filter(function (e) { return e && got(vs, e) !== undefined; });
@@ -4227,7 +4227,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var W = sp.W ? mat(got(vs, sp.W)) : null, res = !!sp.z, me = sp.z || sp.h, mv = me ? vec(got(vs, me)) : null;
     if (mv && !res && !mv.every(bit)) mv = null;
     var n = mv ? mv.length : (W ? W.length : 2);
-    var ch = new D.Chain(GC, [one ? { kind: "res", cx: CH.cart, n: 1 } : { kind: "box", cx: CH.cart, n: NI },
+    var ch = new D.Chain(GC, [one ? { kind: "res", cx: CH.purchase, n: 1 } : { kind: "box", cx: CH.purchase, n: NI },
       { kind: res ? "res" : "lamp", cx: CH.lamp, n: n, pitch: one ? 150 : 0 }, { kind: "res", cx: CH.fee, n: 1 }], { cy: cy0 });
     var c0 = ch.cols[0], xv = [];
     for (var r = 0; r < NI; r += 1) xv.push(r < x.length ? x[r] : null);
@@ -4259,17 +4259,17 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
 
   /* ==== two layers (N2, 17 December 2026): "deep", the layout of two layers (session 6, exercise 6; the pictures of
-     01_products page 6): the cart, the lamps h, the place of the new lamps h2 and the fee, 125 px apart, in the same
+     01_products page 6): the purchase, the lamps h, the place of the new lamps h2 and the fee, 125 px apart, in the same
      places on every step; without W2 the lines run from h to the fee. W2, b2, h2: the second layer, the names of W2
      and b2 over its lines, its lamps; h2 raised: not defined, the dashed lamps (the kit's ch.ghosts); the columns of
      W2 past the lamps of h: missing partners, dashed outlines past the last lamp of h, dashed lines from them (in an
      exercise the lamps 140 px apart, so that a missing partner ends above the head of the checks);
      "figures": the rows of W2 on the lines into its lamps (ch.weights), on grounds two figures wide that stand before
      W2 is known (the no-jump check: the grounds cut the lines from the start). A fee that raised: the dashed panel. */
-  var CH2 = { cart: CH.cart, fee: CH.fee };
+  var CH2 = { purchase: CH.purchase, fee: CH.fee };
   (function () {
-    var gap = (CH.fee - GC.boxW(1, GC.rw) / 2 - (CH.cart + GC.boxW(1) / 2) - 4 * FE.hr) / 3;
-    CH2.h1 = CH.cart + GC.boxW(1) / 2 + gap + FE.hr;
+    var gap = (CH.fee - GC.boxW(1, GC.rw) / 2 - (CH.purchase + GC.boxW(1) / 2) - 4 * FE.hr) / 3;
+    CH2.h1 = CH.purchase + GC.boxW(1) / 2 + gap + FE.hr;
     CH2.h2 = CH2.h1 + 2 * FE.hr + gap;
   })();
   function chain2(P) {
@@ -4283,7 +4283,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     if (h2 && !h2.every(bit)) h2 = null;
     var n = hv ? hv.length : (W ? W.length : 2), n2 = h2 ? h2.length : (W2 ? W2.length : 2), two = !!sp.W2;
     var lp = ex ? 140 : undefined;
-    var ch = new D.Chain(GC, [{ kind: "box", cx: CH2.cart, n: NI }, { kind: "lamp", cx: CH2.h1, n: n, pitch: lp },
+    var ch = new D.Chain(GC, [{ kind: "box", cx: CH2.purchase, n: NI }, { kind: "lamp", cx: CH2.h1, n: n, pitch: lp },
       { kind: "lamp", cx: CH2.h2, n: n2, pitch: lp }, { kind: "res", cx: CH2.fee, n: 1 }], { cy: cy0 });
     var c0 = ch.cols[0], c3 = ch.cols[3], xv = [], top = ch.between(0, 1).top;
     function over(a, b, s) { return D.mono(LC.esc(s), ch.between(a, b).x, top - 44, T.Code, V("Ink"), "middle", 700); }
@@ -4368,16 +4368,16 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
 
   /* ==== graph (U1, 17 December 2026): part 7's graph (01_products, page 7; the kit's DL.Graph). One input, the weight
-     from 0 to 40 kg, its price from CHF 0 to 100. f: the name of the curve's function, which the run samples every
+     from 0 to 40 kg, its price from 0 to 100 shekels. f: the name of the curve's function, which the run samples every
      quarter kg (LC.curveExpr); W, b, v, c: a layer of step lamps on the weight and the fee, drawn as stairs (each
      lamp's limit -b / w; the network's jumps between the limits inside the plot); with at most three lamps, each W
      [1], at limits rising inside the plot, the figure of each height beside its riser (a height 0: none); miss: its
      figure, the run's value, beside a measure where the gap between the curve and the stairs is largest over the
      whole kg (just left of a riser there), placed clear of the lines (the kit's g.missPlace); band: the curve plus and
      minus it, dashed. With a miss, no heights (two figures side by side). The plot at x 922 (840 px wide), its
-     values from y 302 in the presenter (4 px per CHF) and from y 252 in an exercise (3 px per CHF, above the checks;
-     a top edge of 56 px, where the miss of the second courier, at 40 kg, has its figure above it). The figures of
-     the axes are facts (kg axis, CHF axis). Parts:
+     values from y 302 in the presenter (4 px per shekel) and from y 252 in an exercise (3 px per shekel, above the checks;
+     a top edge of 56 px, where the miss of the third carrier, at 40 kg, has its figure above it). The figures of
+     the axes are facts (kg axis, shekels axis). Parts:
      gr-plot, gr-curve, gr-band, and the stairs, heights and miss keyed by their values: a network or a miss of other
      values is another part, that fades in where the old one goes. */
   LC.curveExpr = function (name) { return "[" + name + "(_t / 4) for _t in range(161)]"; };
@@ -4411,7 +4411,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       unitY: M.currency }), k;
     P.add("gr-plot", g.plot() + g.axes());
     axisFact(P, "kg axis", g.ticksX);
-    axisFact(P, "CHF axis", g.ticksY);
+    axisFact(P, "shekels axis", g.ticksY);
     var fs = sp.f ? got(vs, LC.curveExpr(sp.f)) : undefined;
     var curve = Array.isArray(fs) && fs.length === 161 && fs.every(isNum) ? fs.map(function (y, q) { return [q / 4, y]; }) : null;
     if (curve) P.add("gr-curve", g.curve(curve));
@@ -4453,7 +4453,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var P = new Pic(spec || {}, values, o);
     if (!spec || !spec.kind) return P;
     if (LC.layouts[spec.kind]) LC.layouts[spec.kind](P);
-    else if (spec.kind === "vector" || spec.kind === "inner") shop(P);
+    else if (spec.kind === "vector" || spec.kind === "inner") stall(P);
     else if (spec.kind === "fee") fee(P);
     else if (spec.kind === "chain") chain(P);
     else if (spec.kind === "rowmat") rowmat(P);
@@ -4920,8 +4920,8 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
 
   /* ==== words: code between backticks, on one line; a number on one line with its unit or with the word that it
-     counts or names (CHF 75, 38 kg, a 2 x 3 matrix, column 2, a 6-pack): the kit's class nb, no line break inside */
-  var NB = /\b(?:CHF \d+|\d+ x \d+|\d+ kg|\d+-[a-z]+|\d+(?:\.\d+)? (?:shekels?|rounds?)|(?:[Cc]arts?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?|[Ss]eed) \d+)\b/g;
+     counts or names (75 shekels, 38 kg, a 2 x 3 matrix, column 2, purchase 1): the kit's class nb, no line break inside */
+  var NB = /\b(?:\d+ x \d+|\d+ kg|\d+(?:\.\d+)? (?:shekels?|rounds?)|(?:[Pp]urchases?|[Cc]olumns?|[Rr]ows?|[Ee]ntry|[Ee]ntries|[Ii]tems?|[Ss]teps?|[Ss]essions?|[Ee]xercises?|[Pp]arts?|[Ll]ines?|[Ss]eed) \d+)\b/g;
   function nb(h) { return h.replace(NB, '<span class="nb">$&</span>'); }
   function rich(s) {
     var h = esc(s || ""), out = "", last = 0, m, re = /`([^`]+)`/g;

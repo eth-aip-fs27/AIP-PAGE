@@ -1689,6 +1689,292 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "60, 27", "Wx3+b": "10, -3", "Wx4"
     return out;
   };
 
+  /* ==== the stack (R3, 21 December 2026; setup/w1-linear-algebra/round4/PLAN.md, decisions 12 and 13, "Scenes of parts
+     4 to 7"; REQUEST.md 10 and 11): Falk's scheme in rows. Every vector a row, no transpose.
+     new DL.Falk(G, spec): the places and the markup of a stack, G a geometry (DL.Geo; every panel G.w wide). spec:
+       x, y      the left edge of the input block and the top of the baseline row
+       input     { rows, faces, heads, nums }: the input block at the bottom left; rows of entries (one purchase x: one
+                 row); faces per column (an item's index, or a colour token: "Lime"; items 0, 1, ... by default); heads
+                 per column above it (an item's index: its head; a name: a drawing or an icon; false: none; the faces
+                 that are items by default); nums: the row numbers right of the block
+       stacks    [{ W, rows, icons, icons2, units, b, res, lamps, at, colours, tubes, sym } or { dots: true }], left to
+                 right; stack k + 1 takes the result row of stack k as its input. W: the parameter block at the top
+                 right, one row per input entry (its faces those of the input's columns); rows: the heads before its
+                 rows (an item's index or a name; the input's heads by default); icons: above its columns, over the
+                 unit words units; icons2: the icons the columns take when their entries turn into lamps, at the same
+                 places (a cross-fade: pouch into discount); b: the bias row under W, "+" before it; res: the result
+                 row on the baseline under it (none: its places, unlit panels; dark lamps when the lamps stand in
+                 place); lamps: the lamp row, at "place" (the result's box, a figure flips into
+                 a lamp) or "below" (a box of its own under the result row; request 11); colours: per column the face
+                 of its entries and lit lamps (White by default); tubes { full, limits }: between the input and the
+                 result, one per row and column, full the value of a full tube per column, limits per column (stack 1
+                 only); sym: the width kept for the symbol of W left of its heads (SHAPE.falk.sym). dots: three ink
+                 dots on the baseline, layers left out.
+       fee       { v, c, y, icon }: the charges v, a row under the last stack's lamp row (or result row), one entry
+                 under each lamp; "+" and c, "=" and y on its right, the icon (donkey) above y
+       gap       between blocks one over the other (G.gap); head: the size of heads and icons (Head)
+     An entry: a number (a lit panel; 0 an unlit one), null (a missing partner: the dashed outline), false (a place:
+     an unlit panel, no figure), "..." (three dots, UnlitFig). A lamp: 0 unlit, null its housing with a dashed lamp, false a
+     dark place.
+     Each block: { box: [x, y, w, h] (for DL.dims), x, y, w, h, cx[j], cy[r], cells[r][j] (a cell's halo box, for
+     DL.innerFly), rows[r], cols[j] (the boxes of a row's and a column's cells), frame (the box's markup), entries[r][j]
+     (one markup each) }. F.input; F.stacks[k]: { W, b, res, lamps (a block of lamps: entries the lit or unlit lamps,
+     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], icons2[j], iconBox[j], units[j],
+     plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns it }), sym: { W, res, lamps } (the
+     anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows left-aligned), right }; F.fee: { v, c,
+     y (blocks), plus, eq, icon, iconBox, sym: { v, y } }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
+     the order of drawing; F.svg: all of it; F.boxes: [name, [x, y, w, h]] of every part's outer box and of the room
+     kept for symbols, for tools/check_stack.py. Every markup is SVG in stage px: an element of its own on a page
+     (S.svg), the same markup on every scene that shows it (S.kept). */
+  var FALK = { join: 60, sym: 140, symV: 100, num: 40, tube: 26, unit: 26, icon: 20, sign: 34, signSize: 60, dots: 120, tubeGap: 8 };
+  function falkFace(face, v) { return face == null ? "White" : face; }
+  /* three dots across: Ink on the paper, UnlitFig inside a sign box (col) */
+  function hdots(cx, cy, col) { var out = ""; for (var k = -1; k <= 1; k += 1) out += circ(cx + 24 * k, cy, 6, V(col || "Ink")); return out; }
+  /* an entry of face f (an item's index or a colour token) centred on (cx, cy) */
+  function fpanel(f, cx, cy, G, v, d) {
+    var w = G.w, h = G.h;
+    if (v === null) return panel("ghost", 0, cx, cy, w, h);
+    if (v === false) return panel("dark", 0, cx, cy, w, h);
+    if (v === "...") return hdots(cx, cy, "UnlitFig");
+    if (v === 0) return panel("zero", 0, cx, cy, w, h, 0, { halo: G.halo, fs: G.fs });
+    if (typeof f === "number") return panel("lit", f, cx, cy, w, h, num(v), { halo: G.halo, fs: G.fs, d: d });
+    var hl = G.halo, x = cx - w / 2, y = cy - h / 2;
+    return '<g class="pn" data-d="' + Math.round(d || 0) + '">' +
+      rect(x - hl, y - hl, w + 2 * hl, h + 2 * hl, V(f === "White" ? "RHalo" : f + "Halo"), { cls: "halo" }) +
+      rect(x, y, w, h, V(f), { cls: "face" }) + fig(cx, cy, num(v), G.fs, V("Ink"), { cls: "fig" }) + "</g>";
+  }
+  /* a lamp of face f in a cell centred on (cx, cy): its housing fills the box's height */
+  function flamp(f, cx, cy, G, v, d) {
+    var r = G.h / 2, hr = r + G.halo + G.pad, g = T.GhostLine;
+    if (v === "...") return hdots(cx, cy, "UnlitFig");
+    if (v === false) return circ(cx, cy, hr, V("Box")) + circ(cx, cy, r, V("Unlit"));
+    if (v === null) {
+      return circ(cx, cy, hr, V("Box")) + circ(cx, cy, r - g / 2, "none", { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff });
+    }
+    return lamp(cx, cy, r, num(v), { on: v !== 0, colour: typeof f === "number" ? null : f, halo: G.halo, pad: G.pad, d: d });
+  }
+  /* a block at (x, y): rows of entries, faces per column; lamps: the entries as lamps */
+  function falkBlock(G, x, y, rows, faces, lamps) {
+    var n = rows[0].length, w = G.boxW(n), h = G.boxH(rows.length), cell = G.cell(), rh = G.rowH();
+    var b = { box: [x, y, w, h], x: x, y: y, w: w, h: h, cx: [], cy: [], cells: [], rows: [], cols: [], entries: [], places: [] };
+    for (var j = 0; j < n; j += 1) b.cx.push(G.cx(x, j));
+    b.frame = rect(x, y, w, h, V("Box"));
+    rows.forEach(function (row, r) {
+      var cy = G.cy(y, r);
+      b.cy.push(cy);
+      b.cells.push(row.map(function (v, j) { return [b.cx[j] - cell / 2, cy - rh / 2, cell, rh]; }));
+      b.rows.push([x + G.pad, cy - rh / 2, w - 2 * G.pad, rh]);
+      b.entries.push(row.map(function (v, j) {
+        var f = falkFace(faces[j]);
+        return lamps ? flamp(f, b.cx[j], cy, G, v, 0) : fpanel(f, b.cx[j], cy, G, v, 0);
+      }));
+      b.places.push(row.map(function (v, j) { return lamps ? flamp(null, b.cx[j], cy, G, false) : panel("dark", 0, b.cx[j], cy, G.w, G.h); }));
+    });
+    for (j = 0; j < n; j += 1) b.cols.push([b.cx[j] - cell / 2, y + G.pad, cell, h - 2 * G.pad]);
+    return b;
+  }
+  function headOf(hd, cx, top, s) { return typeof hd === "number" ? head(hd, cx, top, s) : drawing(hd, cx, top, s); }
+  function headWOf(hd, s) { return typeof hd === "number" ? headW(hd, s) : drawingW(hd, s); }
+  function range(n) { var a = []; for (var k = 0; k < n; k += 1) a.push(k); return a; }
+  /* a limit on tube t at value v: as DL.limit, its figure above the tube (or below it) */
+  function falkLimit(t, v, below) {
+    var x = t.x + t.cap + v * t.k, top = t.y - t.h / 2, bot = t.y + t.h / 2, size = T.Value;
+    return rect(x - 2, top - 12, 4, 12, V("Ink")) + rect(x - 2, bot, 4, 12, V("Ink")) +
+      (below ? text(x, bot + 20 + 0.727 * size, num(v), size, V("Ink"), { weight: 700 }) :
+        text(x, top - 20, num(v), size, V("Ink"), { weight: 700 }));
+  }
+  function Falk(G, spec) {
+    var F = this, SF = FALK, gap = spec.gap == null ? G.gap : spec.gap, hs = spec.head || T.Head;
+    var inp = spec.input, m = inp.rows.length, nIn = inp.rows[0].length, y = spec.y, rb = G.boxH(m), row1 = G.boxH(1);
+    var parts = [], boxes = [];
+    function put(name, mk, box) { if (mk) parts.push([name, mk]); if (box) boxes.push([name, box]); }
+    F.G = G; F.gap = gap; F.head = hs; F.y = y;
+    var faces = inp.faces || range(nIn);
+    var heads = inp.heads === false ? null : (inp.heads || faces.map(function (f) { return typeof f === "number" ? f : null; }));
+    F.input = falkBlock(G, spec.x, y, inp.rows, faces);
+    F.sym = { input: [spec.x - 22, y + rb / 2] };
+    put("input", F.input.frame, F.input.box);
+    boxes.push(["symbol x", [spec.x - 22 - SF.symV, y + rb / 2 - T.Symbol / 2, SF.symV, T.Symbol]]);
+    F.inHeads = []; F.inHeadBox = [];
+    if (heads) {
+      heads.forEach(function (hd, j) {
+        if (hd == null) return;
+        var cx = F.input.cx[j], top = y - 16 - hs, w = headWOf(hd, hs);
+        F.inHeads[j] = headOf(hd, cx, top, hs);
+        F.inHeadBox[j] = [cx - w / 2, top, w, hs];
+        put("input head " + (j + 1), F.inHeads[j], F.inHeadBox[j]);
+      });
+    }
+    F.input.entries.forEach(function (row, r) { row.forEach(function (mk, j) { put("input " + (r + 1) + "," + (j + 1), mk); }); });
+    var right = spec.x + F.input.w;
+    if (inp.nums) {
+      F.nums = rowNums(right + SF.num, F.input.cy);
+      put("row numbers", F.nums, [right + 8, y, SF.num - 8, rb]);
+      right += SF.num;
+    }
+    var prev = { block: F.input, faces: faces, heads: heads, right: right }, last = null;
+    F.stacks = (spec.stacks || []).map(function (st, k) {
+      var S = { spec: st }, pre = "stack " + (k + 1) + " ";
+      if (st.dots) {
+        var dx = prev.right + SF.dots / 2;
+        S.dots = hdots(dx, y + rb / 2);
+        S.box = [prev.right + 12, y + rb / 2 - 6, SF.dots - 24, 12];
+        put(pre + "dots", S.dots, S.box);
+        S.right = prev.right + SF.dots;
+        prev = { block: null, faces: null, heads: null, right: S.right };
+        return S;
+      }
+      var nr = st.W.length, nc = st.W[0].length, wW = G.boxW(nc), rowFaces = prev.faces || range(nr).map(function () { return "White"; });
+      var colours = st.colours || range(nc).map(function () { return "White"; });
+      var rowHeads = st.rows === false ? null : (st.rows || prev.heads);
+      var hw = 0;
+      (rowHeads || []).forEach(function (hd) { if (hd != null) hw = Math.max(hw, headWOf(hd, hs)); });
+      var xW;
+      if (st.tubes && prev.block === F.input) {
+        var tw = T.TubeLen + 2 * T.TubeEnd, tx = prev.right + (inp.nums ? 16 : SF.tube);
+        xW = tx + tw + SF.tube;
+        S.tx = tx;
+      } else if (k === 0 && prev.block === F.input) {
+        xW = prev.right + SF.join;
+      } else {
+        var sw0 = st.sym == null ? SF.sym : st.sym;
+        xW = hw ? prev.right + Math.max(16 + hw + 20, 32 + sw0) : prev.right + 16 + sw0 + 26;
+      }
+      var yb = y - gap - row1, yW = (st.b ? yb : y) - gap - G.boxH(nr);
+      S.W = falkBlock(G, xW, yW, st.W, range(nc).map(function () { return null; }));
+      /* W's entries: the faces of its rows (the input's columns) */
+      S.W.entries = st.W.map(function (row, i) { return row.map(function (v, j) { return fpanel(falkFace(rowFaces[i]), S.W.cx[j], S.W.cy[i], G, v, 0); }); });
+      put(pre + "W", S.W.frame, S.W.box);
+      var hx = xW - 20 - hw / 2;
+      S.heads = []; S.headBox = [];
+      (rowHeads || []).forEach(function (hd, i) {
+        if (hd == null) return;
+        var w = headWOf(hd, hs), cy = S.W.cy[i];
+        S.heads[i] = headOf(hd, hx, cy - hs / 2, hs);
+        S.headBox[i] = [hx - w / 2, cy - hs / 2, w, hs];
+        put(pre + "head " + (i + 1), S.heads[i], S.headBox[i]);
+      });
+      /* the symbol of W: over its heads, right-aligned 16 px left of W (at the height of the unit words); without
+         heads left of W */
+      var sw = st.sym == null ? SF.sym : st.sym;
+      if (hw) {
+        S.sym = { W: [xW - 16, yW - T.SymbolM / 2] };
+        if (sw) boxes.push([pre + "symbol W", [xW - 16 - sw, yW - T.SymbolM, sw, T.SymbolM]]);
+      } else {
+        S.sym = { W: [xW - 20, yW + S.W.h / 2] };
+        if (sw) boxes.push([pre + "symbol W", [xW - 20 - sw, yW + S.W.h / 2 - T.SymbolM / 2, sw, T.SymbolM]]);
+      }
+      S.W.entries.forEach(function (row, i) { row.forEach(function (mk, j) { put(pre + "W " + (i + 1) + "," + (j + 1), mk); }); });
+      S.units = []; S.icons = []; S.icons2 = []; S.iconBox = [];
+      var uy = yW - SF.unit, itop = (st.units ? uy - 15 - SF.icon / 2 : yW - 16) - hs;
+      range(nc).forEach(function (j) {
+        var cx = S.W.cx[j];
+        if (st.units && st.units[j]) {
+          S.units[j] = label(cx, uy, st.units[j], T.Label, V("Grey"), "middle");
+          put(pre + "unit " + (j + 1), S.units[j], [cx - S.W.cols[j][2] / 2, uy - 15, S.W.cols[j][2], 30]);
+        }
+        if (st.icons && st.icons[j]) {
+          var iw = Math.max(drawingW(st.icons[j], hs), st.icons2 && st.icons2[j] ? drawingW(st.icons2[j], hs) : 0);
+          S.icons[j] = drawing(st.icons[j], cx, itop, hs);
+          if (st.icons2 && st.icons2[j]) S.icons2[j] = drawing(st.icons2[j], cx, itop, hs);
+          S.iconBox[j] = [cx - iw / 2, itop, iw, hs];
+          put(pre + "icon " + (j + 1), S.icons[j], S.iconBox[j]);
+        }
+      });
+      if (st.b) {
+        S.b = falkBlock(G, xW, yb, [st.b], colours);
+        S.plus = fig(xW - SF.sign, yb + row1 / 2, "+", SF.signSize, V("Ink"));
+        put(pre + "b", S.b.frame, S.b.box);
+        put(pre + "plus", S.plus, [xW - SF.sign - 18, yb + row1 / 2 - 20, 36, 40]);
+        S.b.entries[0].forEach(function (mk, j) { put(pre + "b " + (j + 1), mk); });
+      }
+      var resRows = st.res || range(m).map(function () { return range(nc).map(function () { return false; }); });
+      S.res = falkBlock(G, xW, y, resRows, colours, !st.res && st.lamps && st.at !== "below");
+      put(pre + "result", S.res.frame, S.res.box);
+      S.res.places.forEach(function (row, r) { row.forEach(function (mk, j) { put(pre + "place " + (r + 1) + "," + (j + 1), mk); }); });
+      if (st.res) S.res.entries.forEach(function (row, r) { row.forEach(function (mk, j) { put(pre + "result " + (r + 1) + "," + (j + 1), mk); }); });
+      S.sym.res = [xW + wW + 24, y + rb / 2];
+      var lampRow = S.res;
+      if (st.lamps) {
+        var below = st.at === "below", ly = below ? y + rb + gap : y;
+        S.lamps = falkBlock(G, xW, ly, st.lamps, colours, true);
+        if (below) put(pre + "lamp row", S.lamps.frame, S.lamps.box);
+        S.lamps.entries.forEach(function (row, r) { row.forEach(function (mk, j) { put(pre + "lamp " + (r + 1) + "," + (j + 1), mk); }); });
+        S.sym.lamps = [xW + wW + 24, ly + rb / 2];
+        lampRow = S.lamps;
+      }
+      S.tubes = [];
+      if (S.tx != null) {
+        var th = Math.min(T.TubeH, Math.floor((G.rowH() - (nc - 1) * SF.tubeGap) / nc)), tb = st.tubes;
+        inp.rows.forEach(function (xr, r) {
+          S.tubes.push(range(nc).map(function (j) {
+            var cy = F.input.cy[r] + (j - (nc - 1) / 2) * (th + SF.tubeGap), full = tb.full ? tb.full[j] : 100;
+            var runsJ = xr.map(function (c, i) { return [typeof faces[i] === "number" ? faces[i] : -1, st.W[i][j], c]; });
+            var t = tube(S.tx, cy, runsJ, { full: full, h: th, lights: true });
+            var tu = { t: t, body: tube(S.tx, cy, [], { full: full, h: th }).svg, lights: t.svg };
+            put(pre + "tube " + (r + 1) + "," + (j + 1), tu.body, [S.tx, cy - th / 2, t.w, th]);
+            put(pre + "lights " + (r + 1) + "," + (j + 1), tu.lights);
+            if (tb.limits && tb.limits[j] != null) {
+              var lb = j > 0 && j === nc - 1, lx = S.tx + t.cap + tb.limits[j] * t.k;
+              tu.limit = falkLimit(t, tb.limits[j], lb);
+              put(pre + "limit " + (r + 1) + "," + (j + 1), tu.limit,
+                lb ? [lx - 40, cy + th / 2 + 20, 80, T.Value] : [lx - 40, cy - th / 2 - 20 - T.Value, 80, T.Value]);
+            }
+            return tu;
+          }));
+        });
+      }
+      S.right = xW + wW;
+      S.lampRow = lampRow;
+      prev = { block: lampRow, faces: colours, heads: st.icons2 || st.icons || null, right: S.right };
+      last = S;
+      return S;
+    });
+    if (spec.fee && last) {
+      var fe = spec.fee, L = last.lampRow, yv = L.y + L.h + gap, fx = L.x, ff = last.spec.colours || range(fe.v.length).map(function () { return "White"; });
+      var Fe = F.fee = {};
+      Fe.v = falkBlock(G, fx, yv, [fe.v], ff);
+      put("fee v", Fe.v.frame, Fe.v.box);
+      Fe.v.entries[0].forEach(function (mk, j) { put("fee v " + (j + 1), mk); });
+      var cyv = yv + row1 / 2, xc = fx + Fe.v.w + 2 * SF.sign;
+      Fe.plus = fig(fx + Fe.v.w + SF.sign, cyv, "+", SF.signSize, V("Ink"));
+      put("fee plus", Fe.plus, [fx + Fe.v.w + SF.sign - 18, cyv - 20, 36, 40]);
+      Fe.c = falkBlock(G, xc, yv, [[fe.c == null ? false : fe.c]], ["White"]);
+      put("fee c", Fe.c.frame, Fe.c.box);
+      put("fee c entry", Fe.c.entries[0][0]);
+      var xy = xc + Fe.c.w + 2 * SF.sign;
+      Fe.eq = fig(xc + Fe.c.w + SF.sign, cyv, "=", SF.signSize, V("Ink"));
+      put("fee eq", Fe.eq, [xc + Fe.c.w + SF.sign - 18, cyv - 14, 36, 28]);
+      Fe.y = falkBlock(G, xy, yv, [[fe.y == null ? false : fe.y]], ["White"]);
+      put("fee y", Fe.y.frame, Fe.y.box);
+      put("fee y place", Fe.y.places[0][0]);
+      if (fe.y != null) put("fee y entry", Fe.y.entries[0][0]);
+      var ic = fe.icon === undefined ? "donkey" : fe.icon;
+      if (ic) {
+        var iw2 = drawingW(ic, hs), icx = Fe.y.cx[0];
+        Fe.icon = drawing(ic, icx, yv - 16 - hs, hs);
+        Fe.iconBox = [icx - iw2 / 2, yv - 16 - hs, iw2, hs];
+        put("fee icon", Fe.icon, Fe.iconBox);
+      }
+      Fe.sym = { v: [fx - 22, cyv], y: [xy + Fe.y.w + 24, cyv] };
+      boxes.push(["symbol v", [fx - 22 - SF.symV, cyv - T.Symbol / 2, SF.symV, T.Symbol]]);
+    }
+    F.parts = parts;
+    F.boxes = boxes;
+    F.svg = parts.map(function (p) { return p[1]; }).join("");
+  }
+  /* the markup of the parts whose names start with one of the prefixes */
+  Falk.prototype.only = function (prefixes) {
+    return this.parts.filter(function (p) { return prefixes.some(function (q) { return p[0].indexOf(q) === 0; }); })
+      .map(function (p) { return p[1]; }).join("");
+  };
+  /* the outer box of all parts: [x, y, w, h] */
+  Falk.prototype.extent = function () {
+    var a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    this.boxes.forEach(function (q) { var r = q[1]; a = Math.min(a, r[0]); b = Math.min(b, r[1]); c = Math.max(c, r[0] + r[2]); d = Math.max(d, r[1] + r[3]); });
+    return [a, b, c - a, d - b];
+  };
+
   /* ==== the graph (U1, 17 December 2026, part 7 of weekend 1): a function of one input over an interval.
      new DL.Graph(o): the plot, a Box rectangle with its top left at (o.x, o.y), holding the input across from o.x0
      to o.x1 (0 to 40) at o.kx px per unit (20) and the output up from o.y0 to o.y1 (0 to 100) at o.ky px per unit
@@ -2840,6 +3126,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "60, 27", "Wx3+b": "10, -3", "Wx4"
      elements of the spec appear on the motion's click, hidden until their time, and end at their places (rule No
      jump); Back, an address of a later click, ?static, ?motion=0 and reduced motion show them at once. ?audit plays
      each innerFly and lists its ends (aip-engine.js). */
+  SHAPE.falk = FALK;
   SHAPE.inner = { hold: 100, dim: 0.35, gap: 80, dot: 30, eq: 44, sep: 12, fast: [0.09, 0.25, 0.12, 0.22, 0.16] };
   /* the easing Ease as a function of the share of the time, for paths sampled in time */
   var EASE = (function () {
@@ -3442,7 +3729,7 @@ Object.assign(window.AIP_MODEL.facts, {"Wx3": "60, 27", "Wx3+b": "10, -3", "Wx4"
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Falk: Falk, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
     ghostRun: ghostRun, goods: goods, units: units, pouch: pouch, gapLine: gapLine, lossSquare: lossSquare, lossTurn: lossTurn,
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,

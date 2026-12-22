@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `4b25d15` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `4b25d15` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `4b25d15` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `e14888f` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `9b166a4` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `43143e6` |
 
@@ -87,7 +87,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   scores are those of a run of the published notebook.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
-  `737db6e`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
+  `e16ff3b`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 5),
@@ -309,3 +309,8 @@ Visualizations, Coding exercises.
 - 2026-12-22: the quantum computing rows renamed "AI seminar: quantum computing" and highlighted, with any row whose
   title starts with "AI seminar" (`src/lib/seminar.ts`, `.srow--seminar`, `--eth-purple`), as in the master
   spreadsheet.
+- 2026-12-22: PyTorch 1's visualization recopied, w1-lecture-material `9b166a4`: no clock time on the page (Carlos,
+  22 December 2026); scene 2 and scene 10 without one.
+- 2026-12-22: the notebook of PyTorch 1 recopied, setup `e16ff3b`: the visible cells inline, without functions
+  (Carlos, 22 December 2026); `show_results(predictions, labels)`, one plot; the submission's message without a
+  duration.

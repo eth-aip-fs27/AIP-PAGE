@@ -127,3 +127,11 @@ rm -rf "$NOTEBOOKS/poker"
 POKER_FILES="poker_template.ipynb poker_template.py flop_poker.py poker_prepare.py poker_finish.py"
 copy "$TMP/poker/w1-project/template" "$NOTEBOOKS/poker" $POKER_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $POKER_FILES | wc -w | tr -d ' ') files to public/exercises/we1/poker/"
+
+# 7. Quantum computing, the AI seminar: index.html, which holds the five pages one at a time, and the five pages it
+# loads from its own folder, found by the folder's name. Each page is one file.
+snapshot "$LECTURE" quantum quantum-computing
+rm -rf "$DEST/quantum-computing"
+QC_FILES="index.html 1_qubits.html 2_operators.html 3_entanglement.html 4_deutsch_jozsa.html 5_grover.html"
+copy "$TMP/quantum/quantum-computing" "$DEST/quantum-computing" $QC_FILES
+echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $QC_FILES | wc -w | tr -d ' ') files to public/viz/we1/quantum-computing/"

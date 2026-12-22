@@ -93,6 +93,11 @@ const BABYLONIAN = viz(1, 'babylonian-square-root');
  */
 const PYTORCH_1 = viz(1, 'pytorch-1');
 /**
+ * Quantum computing, the AI seminar: index.html holds its five pages (qubits, operators, entanglement, Deutsch-Jozsa,
+ * Grover) one at a time; `#part-1` to `#part-5` opens a page, `&` and the page's own address after it a place in it.
+ */
+const QUANTUM = viz(1, 'quantum-computing');
+/**
  * The notebook of PyTorch 1 (DRW Crypto Market Prediction), opened in Colab from this repository on GitHub. Its
  * first cell downloads its two helper files from this site, public/exercises/we1/drw/.
  */
@@ -175,9 +180,21 @@ export const weekends: Weekend[] = [
         links: [{ label: 'Notebook', url: DRW_NOTEBOOK }],
       },
       // An AI seminar: a row whose title starts with "AI seminar" is highlighted (src/lib/seminar.ts).
-      { time: '15:00', title: 'AI seminar: quantum computing', type: 'lecture', who: 'Carlos' },
+      {
+        time: '15:00',
+        title: 'AI seminar: quantum computing',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [{ label: 'Visualization', url: QUANTUM }],
+      },
       { time: '15:30', title: 'Coffee break', type: 'break' },
-      { time: '16:00', title: 'AI seminar: quantum computing', type: 'lecture', who: 'Carlos' },
+      {
+        time: '16:00',
+        title: 'AI seminar: quantum computing',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [{ label: 'Visualization', url: QUANTUM }],
+      },
     ],
     saturday: [
       {
@@ -205,6 +222,7 @@ export const weekends: Weekend[] = [
       { group: 'Recaps', label: 'The market: pages 1 to 4', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Visualizations', label: 'PyTorch 1', url: PYTORCH_1 },
+      { group: 'Visualizations', label: 'Quantum computing', url: QUANTUM },
       { group: 'Visualizations', label: 'Flop poker', url: FLOP_POKER },
       { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },

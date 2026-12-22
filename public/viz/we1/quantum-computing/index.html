@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AIP Quantum">
+<title>Quantum computing: AI Project, weekend 1</title>
+<!-- Quantum computing (AIP FS27, weekend 1): its five pages one at a time in a frame under a bar, one Full screen
+     button. Built by quantum-computing/source/holder/build.py from recap.js, recap.css and the kit (setup/style), all
+     inlined; the pieces are the built pages beside it. #<piece>, #<piece>&<the piece's own address>. -->
+<style id="aip-tokens">
+/* aip-tokens.css: the tokens of AIP's look (Daylight) for pages and the live coding shell, as custom properties
+   --dl<Name> on :root.
+   Sizes: px of the 1920 x 1080 page; on a slide 12 px = 1 mm and 1 px = 0.2371 pt.
+   Timings: milliseconds; the pages and the shell only.
+   build_tokens.py writes this file from tokens.json, which aip-tokens.tex shares. */
+:root {
+  /* ==== colours: the paper, the signs, the words, the code */
+  --dlPaper: #EEF2F5;                        /* ground */
+  --dlBox: #1B2027;                          /* sign boxes, tubes, lamp housings */
+  --dlUnlit: #2C333B;                        /* an unlit panel (a zero); the quarter marks of a tube; a switched-off band */
+  --dlUnlitFig: #A0AAB4;                     /* the figure of an unlit panel */
+  --dlGhost: #717B86;                        /* what is not there yet: the dashed outline of a missing partner or an undefined result; code still to type (the prompt); the fills of an icon */
+  --dlInk: #15191E;                          /* words, figures on lit panels, edges of the heads */
+  --dlGrey: #4A545E;                         /* secondary words, row numbers, units; the dark parts of an icon */
+  --dlWhite: #FFFFFF;                        /* a result panel, a passed check, a lit lamp; the cut line and highlights of a drawing */
+  --dlRHalo: #A9ACAF;                        /* the halo of a white result panel and of a lit lamp */
+  --dlEditor: #E3E8EC;                       /* the code editor and the hint strip (live coding) */
+  --dlLine: #D5DCE2;                         /* the current line of the editor */
+  /* ==== the item colours: lit colour, words on the paper, halo (the lit colour mixed half with the box) */
+  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle, or the drawing fish) */
+  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper; the dark parts of the drawing fish */
+  --dlSkyHalo: #3B5D8A;                      /* the halo of a panel lit in item colour 1 */
+  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square, or the drawing barley) */
+  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper; the dark parts of the drawing barley */
+  --dlAmberHalo: #85662C;                    /* the halo of a panel lit in item colour 2 */
+  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle, or the drawing dates) */
+  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper; the dark parts of the drawing dates */
+  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3; a shade of the drawing dates */
+  --dlMint: #34DBB9;                         /* item colour 4: lit panel, light in a tube, head (D, a diamond, or the drawing leeks) */
+  --dlMintWord: #0B6E5C;                     /* words and figures of item colour 4 on the paper; the dark parts of the drawing leeks */
+  --dlMintHalo: #277D70;                     /* the halo of a panel lit in item colour 4 */
+  --dlLilac: #D7B3FF;                        /* item colour 5: lit panel, light in a tube, head (the drawing wool) */
+  --dlLilacWord: #8242B7;                    /* words and figures of item colour 5 on the paper; the dark parts of the drawing wool */
+  --dlLilacHalo: #796A93;                    /* the halo of a panel lit in item colour 5 */
+  --dlOlive: #929404;                        /* item colour 6: lit panel, light in a tube, head (the drawing oil) */
+  --dlOliveWord: #646504;                    /* words and figures of item colour 6 on the paper; the dark parts of the drawing oil */
+  --dlOliveHalo: #565A16;                    /* the halo of a panel lit in item colour 6; the shade of the drawing oil */
+  --dlPlum: #7C56C7;                         /* item colour 7: lit panel, light in a tube, head (the drawing raisins) */
+  --dlPlumWord: #7348C0;                     /* words and figures of item colour 7 on the paper */
+  --dlPlumHalo: #4C3B77;                     /* the halo of a panel lit in item colour 7; the dark parts of the drawing raisins */
+  --dlAzure: #33B5F0;                        /* item colour 8: lit panel, light in a tube, head (the drawing stool) */
+  --dlAzureWord: #09688F;                    /* words and figures of item colour 8 on the paper */
+  --dlAzureHalo: #276A8C;                    /* the halo of a panel lit in item colour 8 (Azure mixed half with Box in sRGB); the shaded parts of the drawing stool */
+  --dlLime: #C7F16A;                         /* item colour 9: lit panel, light in a tube, head (the drawing weight); the total weight; the lit lamp of the weight */
+  --dlLimeWord: #526A03;                     /* words and figures of item colour 9 on the paper */
+  --dlLimeHalo: #718848;                     /* the halo of a panel or a lamp lit in item colour 9 */
+  /* ==== type, px: Inter 400, 500, 700, 900; Inconsolata for code; KaTeX (pages) and Latin Modern Math (slides) for formulas */
+  --dlNumeral: 200px;                        /* the numeral of a scene or frame, Inter Black, whole */
+  --dlNumeralShell: 170px;                   /* the numeral of a step or a slide in the live coding shell, whole */
+  --dlTitle: 62px;                           /* the title, Inter Black */
+  --dlStatement: 32px;                       /* the numbered statements, Inter Medium, numbers in Inter Black; 7.6 pt on a slide */
+  --dlRunHead: 28px;                         /* the running head, the foot, the buttons and tabs */
+  --dlLabel: 30px;                           /* units and names on the paper: CHF, kg, Checks */
+  --dlRowNum: 40px;                          /* row numbers of a matrix; 9.5 pt on a slide */
+  --dlValue: 40px;                           /* the value of a product under a tube; 9.5 pt on a slide */
+  --dlFigure: 52px;                          /* the figure of a panel, Inter Black */
+  --dlSymbol: 92px;                          /* the symbol of a vector: u, x, p */
+  --dlSymbolM: 104px;                        /* the symbol of a matrix: X, U */
+  --dlFormula: 60px;                         /* a formula */
+  --dlGloss: 36px;                           /* the line under a formula, Inter Medium, grey */
+  --dlCode: 34px;                            /* code, Inconsolata */
+  --dlCodeLine: 40px;                        /* the line height of code */
+  --dlCodeNum: 28px;                         /* line numbers of the editor */
+  /* ==== spacing, px */
+  --dlMargin: 96px;                          /* left and right margins */
+  --dlCol: 122px;                            /* a column of the grid: twelve from x 96 */
+  --dlGutter: 24px;                          /* between two columns */
+  --dlHead: 60px;                            /* the head of an item column; its initial 30 px, the triangle's 27.6 px (6.5 pt on a slide), a drawing's 30 px beside it */
+  --dlHeadEdge: 2.5px;                       /* the ink edge of a head of 60 px; it grows with the square root of the size */
+  --dlPanelW: 116px;                         /* the width of a panel */
+  --dlPanelH: 92px;                          /* the height of a panel */
+  --dlResultW: 136px;                        /* the width of a result panel */
+  --dlHalo: 7px;                             /* the flat halo around a lit panel */
+  --dlGap: 10px;                             /* between two halos */
+  --dlBoxPad: 12px;                          /* a sign box around its halos */
+  --dlTubeLen: 312px;                        /* the inside of a tube: CHF 100, or 40 kg */
+  --dlTubeH: 48px;                           /* the height of a tube */
+  --dlTubeEnd: 6px;                          /* the dark ends of a tube */
+  --dlLightInset: 7px;                       /* a light inside its tube, top and bottom */
+  --dlLightGap: 2px;                         /* the dark between two lights */
+  --dlGhostLine: 2.5px;                      /* the dashed outline of a missing partner */
+  --dlGhostOn: 7px;                          /* a dash of the outline */
+  --dlGhostOff: 5px;                         /* the space between two dashes */
+  /* ==== motion, ms */
+  --dlFade: 200ms;                           /* an element fades in place */
+  --dlSwitch: 150ms;                         /* a panel switches on: unlit to lit */
+  --dlStagger: 70ms;                         /* the panels of a box switch on one after another */
+  --dlLightStep: 60ms;                       /* one light per unit bought */
+  --dlLightOn: 90ms;                         /* a light switches on */
+  --dlEase: cubic-bezier(0.22, 0.61, 0.36, 1); /* the easing of a fade */
+  /* ==== motions, ms: one per motion of the stage, each with the easing Ease */
+  --dlPopIn: 300ms;                          /* pop-in: an element grows from 0.6 of its size as it fades in */
+  --dlDropIn: 400ms;                         /* drop-in: an element drops from 40 px above and settles */
+  --dlEmerge: 600ms;                         /* emerge: elements come out of a point, the envelope's mouth, to their places */
+  --dlPairFly: 900ms;                        /* pair light-up and sum fly, per pair: read by the Babylonian page's own shell (w1-lecture-material); the kit's motion takes InnerFast */
+  --dlGapSquare: 800ms;                      /* gap to square: a segment turns up about its end into a square */
+  --dlResize: 600ms;                         /* square resize: a square grows or shrinks about its corner */
+  --dlShrink: 600ms;                         /* shrink: a shape shrinks to a point */
+  --dlGlideAside: 800ms;                     /* glide aside: a group glides and scales to its declared place */
+  --dlSlideIn: 500ms;                        /* slide-in: a card comes in from the right edge */
+  --dlFlip: 400ms;                           /* card flip: an entry turns about its vertical axis and shows its new value */
+  --dlRoulette: 1500ms;                      /* roulette: a highlight runs over entries or rows, slowing, and stops */
+  --dlNudge: 300ms;                          /* nudge: an entry ticks forward with its tag */
+  --dlDrawOn: 600ms;                         /* draw-on: a stroke drawn along its path */
+  --dlFly: 700ms;                            /* fly: a figure flies from its panel into a formula or back */
+  --dlMovie: 700ms;                          /* movie: the first state of a run; each next one 0.88 of the one before */
+  --dlMovieLast: 20ms;                       /* movie: the shortest state */
+  --dlGlidePath: 500ms;                      /* glide along a path: a point glides along its path, its companions with it */
+  --dlPulse: 600ms;                          /* pulse: a point swells and settles twice */
+  --dlWiggle: 600ms;                         /* wiggle: the envelope rocks by 6 degrees three times */
+  --dlBurst: 600ms;                          /* burst: n entries hop at once, n figures come out of them */
+  --dlCascade: 1200ms;                       /* cascade: rows fill one after the other, in all */
+  --dlUnseal: 900ms;                         /* unseal: the envelope's flap opens, the sealed prices rise */
+  --dlSeal: 600ms;                           /* seal: the prices go in, the flap closes */
+  --dlCrossFade: 400ms;                      /* cross-fade: a picture fades into the next in place */
+  --dlInnerMeet: 600ms;                      /* inner product: the two entries of a pair fly together to their meeting point or their term */
+  --dlInnerShow: 300ms;                      /* inner product: the product pops in after its two factors */
+  --dlInnerHold: 300ms;                      /* inner product: the pair and its product stand still */
+  --dlInnerSend: 500ms;                      /* inner product: the product flies to its slot */
+  --dlInnerLand: 300ms;                      /* inner product: the product lands in its slot with a hop */
+  --dlInnerTerm: 500ms;                      /* inner product: the pair flies into its term of the sum */
+  --dlInnerFast: 1000ms;                     /* inner product, fast: the whole product, at most */
+}
+</style>
+<style id="aip-page">
+/* aip-page.css: the faces, the stage and the type of AIP's pages (Daylight), for the explanatory pages and the live
+   coding shell. Load ../tokens/aip-tokens.css before this file: every colour, size and timing below is a token
+   (var(--dl<Name>)). The faces come from ../fonts/ (Inter and Inconsolata, OFL 1.1, licences there).
+   A light page on a twelve-column grid; vectors and matrices as dark sign boxes set into it:
+   an entry is a panel lit in its item's colour, a zero a panel left unlit, a sum a dark tube that lights up block by
+   block, a result a white panel. */
+
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--dlPaper); overflow: hidden; }
+body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoothing: antialiased; }
+/* the stage: 1920 x 1080 px, scaled to fit the window (DL.fit) */
+.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--dlPaper);
+  overflow: hidden; transform-origin: 0 0; }
+/* every element keeps its place on every click: it fades in place, a panel switches on, a light switches on; or it
+   moves by a motion of the stage (aip-kit.js) along a declared glide to its declared place. Its place: translate and
+   scale from its top left */
+.e { position: absolute; left: 0; top: 0; transition: opacity var(--dlFade) var(--dlEase); transform-origin: 0 0; }
+.e.layer, .e.layer svg, .e.mo, .e.mo svg { pointer-events: none; }
+.static .e, .static .e *, .static .stmt { transition: none !important; animation: none !important; }
+.e svg { display: block; overflow: visible; }
+
+/* a panel that switches on: off, it shows as an unlit panel; on, lit with its halo */
+.pn .halo, .pn .face, .pn .fig { transition: fill var(--dlSwitch) linear, opacity var(--dlSwitch) linear; }
+.pn.off .halo { opacity: 0; }
+.pn.off .face { fill: var(--dlUnlit) !important; }
+.pn.off .fig { fill: var(--dlUnlitFig) !important; }
+.lt { transition: opacity var(--dlLightOn) linear; }
+
+/* type */
+.t { font-family: "Inter"; white-space: nowrap; line-height: 1; }
+.tn { font-feature-settings: "tnum" 1; }
+.black { font-weight: 900; }
+.bold { font-weight: 700; }
+.med { font-weight: 500; }
+.grey { color: var(--dlGrey); }
+.mono { font-family: "Incon"; }
+/* words in an item colour */
+.cSky { color: var(--dlSkyWord); } .cAmber { color: var(--dlAmberWord); } .cRose { color: var(--dlRoseWord); }
+.cMint { color: var(--dlMintWord); }
+.cLilac { color: var(--dlLilacWord); }
+.cOlive { color: var(--dlOliveWord); } .cPlum { color: var(--dlPlumWord); } .cAzure { color: var(--dlAzureWord); }
+.cLime { color: var(--dlLimeWord); }
+.num-big { font-weight: 900; letter-spacing: -0.045em; font-feature-settings: "tnum" 1; line-height: 0.8;
+  font-size: var(--dlNumeral); }
+.title { font-weight: 900; letter-spacing: -0.025em; font-size: var(--dlTitle); line-height: 1.02; }
+
+/* numbered statements: at most two a scene, in the order of the clicks; they fade in place */
+.stmts { position: absolute; width: 500px; }
+.stmt { display: grid; grid-template-columns: 54px 1fr; column-gap: 0; margin-bottom: 26px;
+  font-size: var(--dlStatement); line-height: 1.25; font-weight: 500; opacity: 0;
+  transition: opacity var(--dlFade) var(--dlEase); }
+.stmt.on { opacity: 1; }
+.stmt .n { font-weight: 900; font-feature-settings: "tnum" 1; }
+.stmt.head { font-weight: 900; margin-bottom: 10px; }
+.stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
+.nb, .stmt .katex { white-space: nowrap; }
+/* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
+.stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
+.stmts.say .stmt .n { display: none; }
+.mix .katex { font-size: 1.1em; }
+
+/* the foot: one square per scene or step, the buttons */
+.btn { position: absolute; height: 56px; min-width: 132px; box-sizing: border-box; padding: 0 22px;
+  display: flex; align-items: center; justify-content: center; font: 700 var(--dlRunHead) "Inter"; letter-spacing: 0.01em;
+  background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
+.btn.solid { background: var(--dlInk); color: var(--dlWhite); }
+.btn.off { opacity: 0.25; cursor: default; }
+.btn[hidden] { display: none; }
+.sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
+.sq.on { background: var(--dlInk); }
+
+/* formulas */
+.tex { white-space: nowrap; color: var(--dlInk); line-height: 1; }
+.tex .katex { font-size: 1em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .e, .stmt, .pn .halo, .pn .face, .pn .fig, .lt { transition: none !important; }
+}
+</style>
+<style id="qc-css">
+/* qc.css: the Orbit look (the quantum computing decks, setup/quantum-computing, chosen by Carlos on 22 December 2026)
+   on the kit's engine: the kit's colour roles take Orbit's values; Futura for every word (macOS and iOS have it);
+   math in KaTeX. */
+@font-face { font-family: "Futura"; src: local("Futura-Medium"), local("Futura Medium"); font-weight: 100 600; }
+@font-face { font-family: "Futura"; src: local("Futura-Bold"), local("Futura Bold"); font-weight: 700 1000; }
+@font-face { font-family: "Futura Condensed"; src: local("Futura-CondensedMedium"), local("Futura Condensed Medium"); font-weight: 100 600; }
+@font-face { font-family: "Futura Condensed"; src: local("Futura-CondensedExtraBold"), local("Futura Condensed ExtraBold"); font-weight: 700 1000; }
+:root {
+  --dlPaper: #F1E8D6; --dlInk: #1E1C1A; --dlGrey: #5A5048; --dlGhost: #857A6D; --dlBox: #1E1C1A; --dlWhite: #FBF6EC;
+  --dlUnlit: #DCCDB0; --dlUnlitFig: #5A5048; --dlRHalo: #1E1C1A; --dlLine: #C9B994; --dlEditor: #E9DEC8;
+  --dlSky: #2A6CC0; --dlSkyWord: #1F5FAD; --dlSkyHalo: #A9C4E8; --dlRose: #E0442A; --dlRoseWord: #B5301A;
+  --dlRoseHalo: #F0B3A6; --dlAmber: #E8A01E; --dlAmberWord: #8A5D00; --dlAmberHalo: #C98A14; --dlLilac: #CDB2E8;
+  --dlLilacWord: #6E3FA0; --dlMint: #86C9C0; --dlMintWord: #2E7A70;
+  --qcSans: "Futura", "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif;
+  --qcCond: "Futura Condensed", "Futura", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+}
+body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
+.t.bold, .qw.bold { font-weight: 700; }
+.btn { font-weight: 700; letter-spacing: 0.01em; font-size: 26px; border-width: 2.5px; border-radius: 28px; }
+.sq { border-radius: 50%; }
+/* words: Futura Medium; the title Futura Bold */
+.qw { white-space: nowrap; line-height: 1; color: var(--dlInk); font-weight: 500; }
+.qw.wrap { white-space: normal; }
+.qtitle { font-weight: 700; line-height: 1.02; white-space: nowrap; }
+.qnum { font-family: var(--qcCond); font-weight: 800; line-height: 0.8; mix-blend-mode: multiply; letter-spacing: -0.01em; }
+.qkick { font-size: 28px; letter-spacing: 3px; font-weight: 500; color: var(--dlGrey); }
+.qkick b { font-weight: 700; color: var(--dlInk); }
+.qsay { font-size: 32px; line-height: 1.3; font-weight: 500; white-space: normal; }
+.qsay .katex, .cap .katex, .qw .katex { font-size: 1.12em; white-space: nowrap; }
+/* captions: a White box with an Ink edge and a pointer (the captions convention of 22 December 2026) */
+.capt > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cap { position: absolute; box-sizing: border-box; padding: 14px 20px 16px; font-size: 32px; line-height: 1.25;
+  font-weight: 500; color: var(--dlInk); }
+.qmul { mix-blend-mode: multiply; }
+.static .qanim, .static .qanim * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .qanim, .qanim * { animation: none !important; } }
+</style>
+<style id="rc-recap">
+/* recap.css: a recap's page (recap.js): the bar of its pieces over the frame of the open piece. Load after the kit's
+   aip-tokens.css and aip-page.css (the paper, the type, .btn); every colour, size and timing is a token. The bar is a
+   1920 x 64 px strip scaled to fit the window with the frame under it (recap.js, layout): the buttons as the shell's
+   tabs (48 px, aip-shell.css), Full screen 204 px wide as the engine's (DL.FOOT.fullW), flush right. */
+.rc-bar { position: absolute; left: 0; top: 0; width: 1920px; height: 64px; box-sizing: border-box;
+  padding: 0 var(--dlMargin); display: flex; align-items: center; gap: 10px; transform-origin: 0 0; }
+.rc-bar .btn { position: relative; height: 48px; min-width: 0; text-decoration: none; white-space: nowrap; }
+.rc-bar .rc-full { margin-left: auto; width: 204px; }
+.rc-box { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--dlPaper); }
+/* the frame fills its box; width and height as minimums: an iPhone's Safari sizes a frame to its content otherwise */
+.rc-box iframe { position: absolute; left: 0; top: 0; display: block; width: 1px; min-width: 100%; height: 1px;
+  min-height: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+/* a frame that loads under the one shown (the next piece, or the piece loaded ahead), and the shown one while a swap
+   waits for it (recap.js, block 09) */
+.rc-box iframe.rc-off { visibility: hidden; }
+.rc-box iframe.rc-wait { pointer-events: none; }
+</style>
+</head>
+<body>
+<nav class="rc-bar" id="rc-bar" aria-label="Quantum computing"></nav>
+<div class="rc-box" id="rc-box"></div>
+<script id="rc-data">
+window.RECAP = {"map":{"quantum-computing/1_qubits.html":{"id":"part-1","kind":"engine","r":""},"quantum-computing/2_operators.html":{"id":"part-2","kind":"engine","r":""},"quantum-computing/3_entanglement.html":{"id":"part-3","kind":"engine","r":""},"quantum-computing/4_deutsch_jozsa.html":{"id":"part-4","kind":"engine","r":""},"quantum-computing/5_grover.html":{"id":"part-5","kind":"engine","r":""},"quantum-computing/index.html":{"id":"","kind":"recap","r":""}},"name":"Quantum computing","pieces":[{"file":"1_qubits.html","id":"part-1","kind":"engine","label":"Qubits","n":1,"title":"From bits to qubit arrays"},{"file":"2_operators.html","id":"part-2","kind":"engine","label":"Operators","n":2,"title":"Quantum operators"},{"file":"3_entanglement.html","id":"part-3","kind":"engine","label":"Entanglement","n":3,"title":"Entanglement"},{"file":"4_deutsch_jozsa.html","id":"part-4","kind":"engine","label":"Deutsch-Jozsa","n":4,"title":"The Deutsch-Jozsa algorithm"},{"file":"5_grover.html","id":"part-5","kind":"engine","label":"Grover","n":5,"title":"Grover's algorithm"}],"prev":null};
+</script>
+<script id="rc-app">
+/* recap.js: a recap of weekend 1 (06_recaps/CLAUDE.md; G18, 20 December 2026). One page holds its pieces (the parts
+   of the visualization or the market's pages, the live coding sessions, the exercises) one at a time in a frame
+   under a bar: a button per piece, the open one solid, and the page's one Full screen button.
+   RECAP (build.py): pieces [{ id, label, title, file, kind ("engine", "session", "exercise"), n }], prev (the address
+   that Back on the first frame opens, in the recap before this one, or null), map (every piece of every recap by its
+   file, "folder/file.html" and "#session-N" for a session: { r: the recap's address from here, "" for this one; id;
+   kind }).
+   - The frames (PyTorch 1, block 09, 22 December 2026: no blank frame between two pieces): the piece shown stays on
+     screen while the next one loads in a new iframe, hidden under it (class rc-off: visibility hidden); the two swap
+     once the new piece says "ready" (piece.js: its first frame drawn), or after WAIT ms (8 s) all the same; two
+     animation frames later the old iframe goes. While a swap is pending the shown iframe takes no clicks (class
+     rc-wait) and gives the focus to this page, whose keys wait: one more Next or Back does nothing, and a second
+     "leave" is dropped. Each iframe allow="fullscreen 'none'" (the piece draws no Full screen button); the piece's
+     address: its file with ?recap (=p: a piece before it), hold, the flags offline, fast, static and motion of this
+     page's address, its own address after #. hold: the engine's first click with its motions waits for "show", sent
+     as the iframe is shown, so that the motions play on screen.
+   - The piece loaded ahead: AHEAD ms (1.5 s) after the shown piece is ready, the next piece in the room's order loads
+     hidden at its first frame (first(i)); Next on the shown piece's last frame shows it at once (or on its "ready",
+     when it is not ready yet). Any other press that opens a piece (Back on a first frame, a bar button, an address, a
+     tab of the shell) drops it. The piece before is not loaded ahead. Two pieces in memory at most (README.md, the
+     holder: WebKit's figures).
+   - The pieces talk by postMessage (piece.js): "hello" (ready: 1, the piece says "ready"; a page without it is ready
+     at its load event), "at" (the piece's address: this page's address follows the shown piece), "ready", "leave"
+     (Next on its last frame: the piece after it at its first frame, after the last piece the page the piece itself
+     would open; Back on its first frame: the piece before it at its last frame, before the first piece prev), "open"
+     (a tab of the shell: its piece in this recap, in place when it is the same page; a piece of another recap opens
+     that recap; a page of no recap opens itself). Only the shown piece leaves and opens.
+   - Keys that reach this page's document (the focus on the bar, or on nothing) go to the shown piece as "key"; once a
+     piece is shown, its frame takes the focus, so that a clicker's keys reach the piece itself.
+   - The address: #<id> and, after &, the piece's own address (#part-2&10.3, #session-2&step=4, #page-3&28.2,
+     #exercise-3&step-2); first and end open a piece's first and last frame (#session-2&end, #part-2&end). It follows
+     the shown piece.
+   - Full screen as the shell's (lc-app.js): the Fullscreen API on this page, on a computer and an iPad; no button
+     opened from an iPad's Home Screen (the meta tags), without the API, or while the page is full screen. A piece
+     changes inside the page, so full screen stays on.
+   - The layout: the bar (1920 x 64 px) and the frame (1920 x 1080 px) one block at one scale, fitted to the window;
+     the piece's stage fills the frame at the same scale, its buttons as large as the bar's. */
+(function () {
+  "use strict";
+  var RC = window.RECAP, P = RC.pieces, MAP = RC.map, doc = document;
+  var bar = doc.getElementById("rc-bar"), box = doc.getElementById("rc-box");
+  var WAIT = 8000, AHEAD = 1500;
+  var frame = null, cur = -1, want = null, ahead = null, aheadTimer = 0, made = 0;
+  var PASS = ["offline", "fast", "static", "motion"];
+  var KEYS = { ArrowRight: 1, ArrowLeft: 1, PageDown: 1, PageUp: 1, " ": 1, Enter: 1, Backspace: 1, Home: 1, End: 1 };
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function index(id) {
+    for (var i = 0; i < P.length; i += 1) if (P[i].id === id) return i;
+    return -1;
+  }
+
+  /* ==== addresses: of a piece (its own, after #) and of this page */
+  function pass() {
+    var q = new URLSearchParams(window.location.search), out = "";
+    PASS.forEach(function (k) { if (q.has(k)) out += "&" + k + (q.get(k) ? "=" + encodeURIComponent(q.get(k)) : ""); });
+    return out;
+  }
+  function pieceHash(i, rest) {
+    var p = P[i];
+    if (p.kind === "session") return "#session-" + p.n + (rest ? "&" + rest : "");
+    return rest ? "#" + rest : "";
+  }
+  function recapHash(i, h) {
+    var p = P[i];
+    if (p.kind === "session") return /^#session-\d+/.test(h) ? h : "#" + p.id;
+    return "#" + p.id + (h && h.length > 1 ? "&" + h.slice(1) : "");
+  }
+  function first(i) { return pieceHash(i, P[i].kind === "engine" ? "" : "first"); }
+  function end(i) { return pieceHash(i, "end"); }
+  function address(h) {
+    if (h && window.location.hash !== h) {
+      try { window.history.replaceState(null, "", h); } catch (e) { /* file:// in some browsers */ }
+    }
+  }
+
+  /* ==== the frames: the one shown (frame, piece cur), the one a swap waits for (want.f), the one loaded ahead */
+  function make(i, h) {
+    var f = doc.createElement("iframe");
+    made += 1;
+    f.name = "rc-" + made;
+    f.className = "rc-off";
+    f.setAttribute("allow", "fullscreen 'none'");
+    f.setAttribute("title", P[i].title);
+    f.setAttribute("aria-hidden", "true");
+    f.setAttribute("tabindex", "-1");
+    f.rc = { i: i, at: h, h: h, says: false, ready: false, shown: false };
+    /* a page that never says "ready" (no hello with ready: 1 by its load) is ready at its load */
+    f.addEventListener("load", function () {
+      setTimeout(function () { if (!f.rc.says) ready(f); }, 100);
+    });
+    f.src = P[i].file + "?recap" + (i > 0 || RC.prev ? "=p" : "") + "&hold" + pass() + h;
+    if (frame && frame.parentNode === box) box.insertBefore(f, frame); else box.appendChild(f);
+    return f;
+  }
+  function drop(f) {
+    if (f && f.parentNode) f.parentNode.removeChild(f);
+  }
+  /* piece i at address h (its own, after #); next: Next on the shown piece's last frame, which takes the piece loaded
+     ahead when it is piece i at that address */
+  function load(i, h, next) {
+    var f = null;
+    h = h || "";
+    clearTimeout(aheadTimer);
+    if (next && ahead && ahead.rc.i === i && ahead.rc.at === h) f = ahead;
+    else drop(ahead);
+    ahead = null;
+    if (want) {
+      clearTimeout(want.timer);
+      drop(want.f);
+      want = null;
+    }
+    if (!f) f = make(i, h);
+    want = { f: f, timer: setTimeout(function () { swap(f); }, WAIT) };
+    if (frame) {
+      frame.classList.add("rc-wait");
+      try { frame.blur(); } catch (e) { /* none */ }
+      try { window.focus(); } catch (e) { /* not allowed */ }
+    }
+    if (f.rc.ready) swap(f);
+  }
+  /* f shown: on top of nothing, or under the shown one, which goes two animation frames later (f drawn by then) */
+  function swap(f) {
+    if (!want || want.f !== f) return;
+    clearTimeout(want.timer);
+    want = null;
+    var old = frame;
+    frame = f;
+    cur = f.rc.i;
+    f.rc.shown = true;
+    f.classList.remove("rc-off");
+    f.removeAttribute("aria-hidden");
+    f.removeAttribute("tabindex");
+    send({ t: "show" });
+    at(f.rc.h);
+    paint();
+    function done() {
+      drop(old);
+      if (!want && frame === f) focusPiece();
+      soon();
+    }
+    if (old) window.requestAnimationFrame(function () { window.requestAnimationFrame(done); });
+    else done();
+  }
+  function ready(f) {
+    if (f.rc.ready) return;
+    f.rc.ready = true;
+    if (want && want.f === f) swap(f);
+    else if (f === frame) soon();
+  }
+  /* the next piece in the room's order, loaded ahead at its first frame, AHEAD ms after the shown piece is ready */
+  function soon() {
+    clearTimeout(aheadTimer);
+    var ok = function () { return frame && frame.rc.ready && !want && !ahead && cur >= 0 && cur < P.length - 1; };
+    if (!ok()) return;
+    aheadTimer = setTimeout(function () { if (ok()) ahead = make(cur + 1, first(cur + 1)); }, AHEAD);
+  }
+  function focusPiece() {
+    if (!frame) return;
+    try { frame.focus({ preventScroll: true }); } catch (e) { frame.focus(); }
+    try { frame.contentWindow.focus(); } catch (e) { /* not allowed */ }
+  }
+  function send(m) {
+    m.aip = "recap-host";
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage(m, "*");
+  }
+
+  /* ==== what the pieces say */
+  function at(h) {
+    var p = P[cur], m = /^#session-(\d+)/.exec(h);
+    if (p.kind === "session" && m && +m[1] !== p.n) {
+      for (var j = 0; j < P.length; j += 1) {
+        if (P[j].kind === "session" && P[j].file === p.file && P[j].n === +m[1]) { cur = j; paint(); break; }
+      }
+    }
+    address(recapHash(cur, h));
+  }
+  function leave(dir, href) {
+    if (dir === "next") {
+      if (cur < P.length - 1) load(cur + 1, first(cur + 1), true);
+      else if (href) open(href);
+    } else if (dir === "prev") {
+      if (cur > 0) load(cur - 1, end(cur - 1));
+      else if (RC.prev) window.location.href = RC.prev;
+      else if (href) open(href);
+    }
+  }
+  /* a link: its piece by "folder/file.html" (and "#session-N"), as the map has it */
+  function open(href) {
+    var u;
+    try { u = new URL(href, window.location.href); } catch (e) { return; }
+    var k = u.pathname.split("/").slice(-2).join("/"), s = /session-(\d+)/.exec(u.hash);
+    var e = (s && MAP[k + "#session-" + s[1]]) || MAP[k];
+    if (!e) { window.location.href = u.href; return; }
+    if (e.r === "") {
+      if (!e.id) { route(u.hash); return; }
+      var j = index(e.id);
+      if (j < 0) return;
+      if (j === cur || (P[j].kind === "session" && P[j].file === P[cur].file)) {
+        cur = j;
+        paint();
+        send({ t: "hash", hash: u.hash || pieceHash(j, "") });
+        return;
+      }
+      load(j, u.hash);
+      return;
+    }
+    if (!e.id) { window.location.href = e.r + u.hash; return; }
+    var to = e.kind === "session" ? (/^#session-\d+/.test(u.hash) ? u.hash : "#" + e.id)
+      : "#" + e.id + (u.hash.length > 1 ? "&" + u.hash.slice(1) : "");
+    window.location.href = e.r + to;
+  }
+  function which(src) {
+    var l = [frame, want && want.f, ahead];
+    for (var k = 0; k < l.length; k += 1) if (l[k] && l[k].contentWindow === src) return l[k];
+    return null;
+  }
+  window.addEventListener("message", function (e) {
+    var d = e.data, f = d && d.aip === "recap-piece" ? which(e.source) : null;
+    if (!f) return;
+    if (d.t === "hello" || d.t === "at" || d.t === "ready") f.rc.h = String(d.hash || "");
+    if (d.t === "hello") f.rc.says = d.ready === 1;
+    if (f === frame) {
+      if (d.t === "hello" || d.t === "at") at(f.rc.h);
+      if (d.t === "hello") send({ t: "show" });
+      else if (d.t === "leave") { if (!want) leave(d.dir, String(d.href || "")); }
+      else if (d.t === "open") open(String(d.href || ""));
+    }
+    if (d.t === "ready") ready(f);
+  });
+
+  /* ==== this page's address: #<id>, then & and the piece's own address */
+  function route(h) {
+    h = String(h || "").replace(/^#/, "");
+    var amp = h.indexOf("&"), id = amp < 0 ? h : h.slice(0, amp), rest = amp < 0 ? "" : h.slice(amp + 1), i = index(id);
+    if (i < 0) { i = 0; rest = ""; }
+    load(i, pieceHash(i, rest));
+  }
+  window.addEventListener("hashchange", function () { route(window.location.hash); });
+
+  /* ==== the bar: a button per piece (a session opens where it was left, as the shell's tabs do; the others at their
+     first frame), then Full screen */
+  bar.innerHTML = P.map(function (p, i) {
+    return '<a class="btn" href="#' + esc(p.id) + '" data-i="' + i + '" title="' + esc(p.title) + '" aria-label="' +
+      esc(p.title) + '">' + esc(p.label) + "</a>";
+  }).join("") + '<button type="button" class="btn rc-full" id="recap-full" hidden>Full screen</button>';
+  Array.prototype.forEach.call(bar.querySelectorAll("a.btn"), function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      a.blur();
+      var i = +a.getAttribute("data-i");
+      load(i, P[i].kind === "session" ? pieceHash(i, "") : "");
+    });
+  });
+  function paint() {
+    Array.prototype.forEach.call(bar.querySelectorAll("a.btn"), function (a) {
+      var on = +a.getAttribute("data-i") === cur;
+      a.classList.toggle("solid", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  /* ==== full screen (style/PRINCIPLES.md, 1), as the shell's */
+  var fb = doc.getElementById("recap-full");
+  var TOUCH = navigator.maxTouchPoints > 0;
+  function mode(m) { return !!(window.matchMedia && window.matchMedia("(display-mode: " + m + ")").matches); }
+  var HOME = TOUCH && (navigator.standalone === true || mode("standalone"));
+  function api() {
+    var el = doc.documentElement;
+    return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
+  }
+  function isFull() { return !!(doc.fullscreenElement || doc.webkitFullscreenElement); }
+  function canFull() { return !HOME && !isFull() && api(); }
+  function full() {
+    if (!api()) return;
+    var el = doc.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen, p = req.call(el);
+    if (p && p.catch) p.catch(function () { /* refused */ });
+  }
+  function syncFull() { fb.hidden = !canFull(); }
+  fb.addEventListener("click", function () { fb.blur(); full(); });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { doc.addEventListener(ev, syncFull); });
+
+  /* ==== keys that reach this page go to the shown piece, and wait while a swap is pending; Enter and Space on a
+     button of the bar (reached by Tab) press it */
+  doc.addEventListener("keydown", function (e) {
+    if (!KEYS[e.key] || ((e.metaKey || e.ctrlKey || e.altKey) && e.key !== "Enter")) return;
+    var a = doc.activeElement;
+    if ((e.key === "Enter" || e.key === " ") && a && a !== doc.body && bar.contains(a)) return;
+    e.preventDefault();
+    if (want) return;
+    send({ t: "key", key: e.key, code: e.code, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
+  });
+
+  /* ==== the layout: the bar and the frame one block, 1920 x 1144 px at the scale u */
+  function layout() {
+    var W = window.innerWidth, H = window.innerHeight, u = Math.min(W / 1920, H / 1144);
+    var w = Math.round(1920 * u), h = Math.round(1080 * u), bh = Math.round(64 * u);
+    var left = Math.round((W - w) / 2), top = Math.max(0, Math.round((H - bh - h) / 2));
+    bar.style.left = left + "px";
+    bar.style.top = top + "px";
+    bar.style.transform = "scale(" + u + ")";
+    box.style.left = left + "px";
+    box.style.top = (top + bh) + "px";
+    box.style.width = w + "px";
+    box.style.height = h + "px";
+  }
+  window.addEventListener("resize", layout);
+
+  /* for the checks (tools/buttons.mjs, tools/screen.mjs, walk.mjs, wk_plan.swift): the shown piece, whether a swap is
+     pending, the name of the shown iframe (tools/cdp.mjs evaluates there), the piece loaded ahead */
+  window.AIPRH = { piece: function () { return P[cur] ? P[cur].id : null; }, index: function () { return cur; },
+    loading: function () { return !!want; }, go: function (i, h) { load(i, h || ""); },
+    name: function () { return frame ? frame.name : null; },
+    ahead: function () { return ahead ? { id: P[ahead.rc.i].id, ready: ahead.rc.ready } : null; } };
+  layout();
+  syncFull();
+  route(window.location.hash);
+})();
+</script>
+</body>
+</html>

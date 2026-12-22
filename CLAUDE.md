@@ -58,6 +58,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `9b166a4` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `22a17bf` |
+| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `fb5fabd` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -70,7 +71,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   networks; the market, neural networks at part 7; neural networks, the exercises.
 - The recaps load the separate pages from `../01_products/`, `../02_live_coding/`, `../03_exercises/` and
   `../05_market/`, so all of them stay, in sibling folders. The agenda and the Materials list link the recaps,
-  exercise 7, the Babylonian square root, PyTorch 1 and flop poker only.
+  exercise 7, the Babylonian square root, PyTorch 1, quantum computing and flop poker only.
 - The pages of the coding exercise sessions and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run
   in a session shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -85,6 +86,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 10 links the notebook in Colab (a new tab).
   The pages load nothing from the network and show no data of the competition: the examples are invented, the
   scores are those of a run of the published notebook.
+- Quantum computing, the AI seminar: `index.html` holds its five pages, from bits to qubit arrays (`1_qubits.html`),
+  quantum operators (`2_operators.html`), entanglement (`3_entanglement.html`), the Deutsch-Jozsa algorithm
+  (`4_deutsch_jozsa.html`) and Grover's algorithm (`5_grover.html`), one at a time under a bar of their buttons, with
+  one Full screen button. A page opens at `#part-1` to `#part-5`, its own address after `&`. It finds its pages by the
+  folder's name, so the folder keeps the name `quantum-computing`. The pages load nothing from the network.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
   `a21823c`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
@@ -127,9 +133,9 @@ the same rule, a conditional format on text that starts with "AI seminar".
 | Friday 12:00, PyTorch 1 | Visualization |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX PyTorch 1 | Notebook |
-| Friday 15:00, AI seminar: quantum computing | |
+| Friday 15:00, AI seminar: quantum computing | Visualization |
 | Friday 15:30, Coffee break | |
-| Friday 16:00, AI seminar: quantum computing | |
+| Friday 16:00, AI seminar: quantum computing | Visualization |
 | Saturday 08:00, Flop poker (Project, TAs) | Visualization |
 | Saturday 09:00, CX Flop poker | Notebook, Script |
 | Saturday 10:00, Coffee break | |
@@ -331,3 +337,7 @@ Visualizations, Coding exercises.
 - 2026-12-22: the module recopied, w1-cx-private `0a3d6f4` (R15): the kit of setup `f09e612` inlined (the fee stack, the
   lamps' icons, the road, `S.eclipse`), the pages' words, numbers and motions unchanged; the live coding's Skip on a
   session's last frame ends a typing run or a play on the step; only this folder copied.
+- 2026-12-22: the quantum computing visualization copied, w1-lecture-material `fb5fabd` (Carlos, 22 December 2026:
+  "Let's finish, publish this into the website."): `public/viz/we1/quantum-computing/` (the holder and its five
+  pages); chip "Visualization" in the Friday 15:00 and 16:00 rows (AI seminar: quantum computing), Materials under
+  Visualizations; `copy-materials.sh` section 7; only this folder copied.

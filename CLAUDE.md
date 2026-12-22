@@ -58,7 +58,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `6e85a37` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `4526739` |
-| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `fb5fabd` |
+| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `357d044` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -354,3 +354,6 @@ Visualizations, Coding exercises.
 - 2026-12-22: the Babylonian square root recopied, w1-lecture-material `4526739` (Carlos, 22 December 2026: "The zoom
   is showing the grid at the exact same scale"): the corner seen 10 times larger shows the squares' cells of 1 10
   times larger, in place of cells of 0.1; only this folder copied.
+- 2026-12-22: the quantum computing visualization recopied, w1-lecture-material `357d044` (Carlos's review of 22
+  December 2026): a separator before each part of every page; the qubit array's colours; page 2's emulator and lines
+  to matrix; page 4's run; Grover's algorithm on a lock of three dials; only this folder copied.

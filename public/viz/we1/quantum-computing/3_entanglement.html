@@ -3909,6 +3909,15 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       '" fill="' + col + '"/>';
   };
 
+  /* "maps to": a short bar at the tail, a line, an open head (a function's table, x to f(x)); x1 to x2 at y, h the
+     bar's height */
+  QC.mapsto = function (x1, x2, y, h) {
+    h = h || 12;
+    return line(x1, y - h / 2, x1, y + h / 2, C.Ink, 2.5) + line(x1, y, x2 - 1, y, C.Ink, 2.5) +
+      '<polyline points="' + f2(x2 - 9) + "," + f2(y - 7) + " " + f2(x2) + "," + f2(y) + " " + f2(x2 - 9) + "," + f2(y + 7) +
+      '" fill="none" stroke="' + C.Ink + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  };
+
   /* ==== text widths (Futura, measured once the faces are loaded) */
   var CTX = doc.createElement("canvas").getContext("2d");
   QC.textW = function (s, size, weight, fam) {
@@ -4126,11 +4135,13 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return out;
   };
 
-  /* ==== the thermometer of an alpha: a pale turquoise capsule from x to x + 2L, its 0 an Ink mark in the middle,
-     small marks at -0.5 and 0.5. Markup of the capsule alone; the bar is QC.bar (an element of its own) */
+  /* ==== the thermometer of an alpha: a pale turquoise capsule with a turquoise edge from x to x + 2L, its 0 an Ink
+     mark in the middle, small marks at -0.5 and 0.5. Markup of the capsule alone; the bar is QC.bar (an element of its
+     own). The frame of a qubit array is White (R18: on a pale turquoise frame the capsules vanished) */
+  C.Frame = C.White;
   QC.thermo = function (x, cy, L, H) {
     H = H || 30;
-    var ins = H * 0.2, out = rect(x, cy - H / 2, 2 * L, H, C.QPale, 'rx="' + f2(H / 2) + '"');
+    var ins = H * 0.2, out = rect(x, cy - H / 2, 2 * L, H, C.QPale, 'rx="' + f2(H / 2) + '" stroke="' + C.Q + '" stroke-width="1.5"');
     [-0.5, 0.5].forEach(function (q) { out += rect(x + L + q * L - 1, cy - H / 2 + ins, 2, H - 2 * ins, C.Ghost); });
     return out;
   };
@@ -4207,8 +4218,25 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return el.animate(frames, { duration: dur, delay: delay || 0, fill: o.fill || "backwards", easing: o.easing || EASE,
       iterations: o.iterations || 1 });
   };
-  /* the inner element of a stage element, and the stage point (x, y) in its own px (its transform origin) */
-  function inner(it) { return it.el.firstElementChild || it.el; }
+  /* the inner element of a stage element, and the stage point (x, y) in its own px (its transform origin). A child
+     anchored by a translate in percent (a formula or words centred or right-aligned, a chip) is first wrapped in a
+     plain div, so that a motion's transform moves it without undoing its anchoring (R18: the letter of an operator
+     jumped half its width to the right while its disc shook) */
+  var ANCHOR = /translate[XY]?\(\s*-?[\d.]+%/;
+  function inner(it) {
+    var el = it.el.firstElementChild || it.el;
+    if (el === it.el || (el.dataset && el.dataset.qwrap)) return el;
+    if (el.tagName.toLowerCase() !== "svg" && ANCHOR.test(el.style.transform || "")) {
+      var w = doc.createElement("div");
+      w.style.cssText = "position:absolute; left:0; top:0;";
+      w.dataset.qwrap = "1";
+      it.el.insertBefore(w, el);
+      w.appendChild(el);
+      return w;
+    }
+    return el;
+  }
+  QC.inner = inner;
   function originOf(it, P) {
     var el = inner(it), ox = 0, oy = 0;
     if (el.tagName && el.tagName.toLowerCase() === "svg") {
@@ -4230,6 +4258,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   /* a copy of element it, shrinking into P, removed at the end (the element itself stays) */
   QC.intoPoint = function (S, it, P, o) {
     o = o || {};
+    inner(it);
     var cp = it.el.cloneNode(true);
     cp.style.opacity = 1;
     cp.style.transition = "none";
@@ -4475,7 +4504,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     for (j = 0; j < n; j += 1) strip += QC.atom(sx + j * cell + cell / 2, sy + cell / 2, cell * 0.7, { still: o.still, small: true });
     R.strip = [sx, sy, n * cell, cell];
     R.stripCX = function (j) { return sx + j * cell + cell / 2; };
-    var frame = rect(x, y, w, h, C.QPale, 'rx="18" stroke="' + C.Ink + '" stroke-width="2.5"');
+    var frame = rect(x, y, w, h, C.Frame, 'rx="18" stroke="' + C.Ink + '" stroke-width="2.5"');
     R.frame = S.svg(frame, { in: o.in, delay: o.delay });
     R.stripIt = S.svg(strip, { in: o.stripIn || o.in, delay: o.delay });
     if (o.name) {
@@ -4529,14 +4558,18 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
      input tiles, an arrow, the output tile. QC.card(S, o): o.x, o.y (top left), o.n, o.rows (inputs, every bit array
      by default), o.outs (outputs, or null for none yet), o.rowIn (per row its click), o.outIn (per row the click of
      its output), o.t (tile 34), o.rowH (50), o.lit (rows lit: a Lilac band). Returns { x, y, w, h, cy, outX, its } */
+  QC.cardSize = function (n, t, rowH, rows) {
+    var tw = QC.bitsW(n, t, t * 0.14);
+    return [24 + tw + 16 + 44 + 16 + 18 + t + 24, 52 + (rows || (1 << n)) * rowH + 10];
+  };
   QC.card = function (S, o) {
     var n = o.n, rows = o.rows || QC.rowsOf(n), t = o.t || 34, rowH = o.rowH || 50, tg = t * 0.14, tw = QC.bitsW(n, t, tg);
-    var pad = 24, headH = 52, aw = 56, x = o.x, y = o.y;
-    var inX = x + pad, arX = inX + tw + 14, outX = arX + aw + 14, w = outX + t + pad - x, h = headH + rows.length * rowH + 10;
+    var pad = 24, headH = 52, aw = 44, x = o.x, y = o.y;
+    var inX = x + pad, arX = inX + tw + 16, ruleX = arX + aw + 16, outX = ruleX + 18, w = outX + t + pad - x, h = headH + rows.length * rowH + 10;
     var cy = rows.map(function (r, k) { return y + headH + rowH / 2 + k * rowH; });
     var body = rect(x, y, w, h, C.White, 'stroke="' + C.Ink + '" stroke-width="2.5"');
     body += line(x, y + headH - 4, x + w, y + headH - 4, C.Ink, 2);
-    body += line(outX - 14 + aw * 0 - 2, y, outX - 14 - 2, y + h, C.Ink, 1.5, 'stroke-dasharray="1 0"');
+    body += line(ruleX, y, ruleX, y + h, C.Ink, 1.5);
     var its = { card: S.svg(body, { in: o.in }) };
     its.head = [D.texAt(S, "x", inX + tw / 2, y + 36, 34, { anchor: "middle", in: o.in }),
       D.texAt(S, "f(x)", outX + t / 2 + 6, y + 36, 30, { anchor: "middle", in: o.in })];
@@ -4545,10 +4578,10 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       var at = o.rowIn ? o.rowIn[k] : o.in;
       if (o.lit && o.lit.indexOf(k) >= 0) S.svg(rect(x + 3, cy[k] - rowH / 2 + 3, w - 6, rowH - 6, C.Lilac), { in: o.litIn || at });
       its.rows.push(S.svg(QC.bits(inX, cy[k], t, r, { gap: tg }), { in: at }));
-      its.arrows.push(S.svg(QC.arrow(arX, cy[k], arX + aw, cy[k], { w: 3, head: 14 }), { in: at }));
+      its.arrows.push(S.svg(QC.mapsto(arX, arX + aw, cy[k], 12), { in: at }));
       if (o.outs && o.outs[k] != null) its.outs.push(S.svg(QC.tile(outX + t / 2, cy[k], t, o.outs[k]), { in: o.outIn ? o.outIn[k] : at }));
     });
-    return { x: x, y: y, w: w, h: h, cy: cy, outX: outX, inX: inX, t: t, its: its };
+    return { x: x, y: y, w: w, h: h, cy: cy, outX: outX, inX: inX, arX: arX, aw: aw, ruleX: ruleX, t: t, its: its };
   };
 
   /* ==== more motions on elements */
@@ -4577,10 +4610,11 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
      is removed (the element itself keeps its state) */
   QC.travel = function (S, it, pts, o) {
     o = o || {};
+    inner(it);
     var cp = it.el.cloneNode(true);
     cp.style.opacity = 1;
     cp.style.transition = "none";
-    it.el.parentNode.appendChild(cp);
+    if (o.under) it.el.parentNode.insertBefore(cp, it.el.nextSibling); else it.el.parentNode.appendChild(cp);
     QC.trash(S, cp);
     var el = cp.firstElementChild || cp, Cc = o.center || [0, 0], org = originOf({ el: cp, tf: it.tf, x: it.x, y: it.y }, Cc);
     el.style.transformOrigin = f2(org[0]) + "px " + f2(org[1]) + "px";
@@ -4619,7 +4653,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     ["Quantum operators", "The reflection, the emulator, Hadamard", "Quantum operators"],
     ["Entanglement", "Two qubits, read as one", "Entanglement"],
     ["The Deutsch\u2013Jozsa algorithm", "Zero-constant or balanced? One call of the circuit", "Deutsch\u2013Jozsa"],
-    ["Grover's algorithm", "A needle among N bit arrays, in about \u221AN rounds", "Grover"]
+    ["Grover's algorithm", "A lock's combination among N, in about \u221AN rounds", "Grover"]
   ];
   function frontArc(sx, sy, x, k, sw) {
     var rx = x - sx, ry = (k || 0.16) * rx;
@@ -4644,6 +4678,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return lines.map(function (ln, j) { return text(x, base - (lines.length - 1 - j) * lead, esc(ln), size, fill, w, "middle"); }).join("");
   }
   QC.agenda = function (S, cur, topics) {
+    topics = topics || QC.UNITS[cur].map(function (u) { return u[0]; });
     var sec = QC.SECTIONS[cur - 1], SX = -320, SY = 720, SR = 440, PL = [300, 660, 1000, 1330, 1650];
     var head = text(96, 200, "SECTION " + cur + " OF 5", 34, C.Ink, 700, null, 'letter-spacing="8"') + text(96, 290, esc(sec[0]), 76, C.Ink, 700) +
       text(96, 350, esc(sec[1]), 36, C.Grey, 500);
@@ -4694,6 +4729,78 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     });
   };
 
+  /* ==== the parts of each page (R18: "separators for the logical units of content"): per page its parts [title, the
+     line under it, the TeX of its operator (page 2) or null]; the agenda's moons are the parts' titles */
+  QC.UNITS = {
+    1: [["Qubits", "Bits, superposition, reading a qubit, the alphas"],
+      ["Qubit arrays", "Reading an array, 2 to the n, the alphas of an array, negative alphas"]],
+    2: [["What an operator does", "A qubit array in, a qubit array out; three examples"],
+      ["The reflection", "Keeps the alpha of 00\u202600, flips every other sign", "F"],
+      ["The emulator", "Any logical circuit, as a quantum operator", "U_f"],
+      ["Hadamard", "Spreads the alpha of 00\u202600 over all bit arrays", "H"]],
+    3: [["The operator E", "Its matrix, E on 00"], ["Entangled qubits", "Reading the result, Alice and Bob"]],
+    4: [["The problem", "Zero-constant or balanced?"], ["Trying inputs", "The classical cost"],
+      ["The quantum answer", "H, the emulator, H, then a reading"], ["One call", "Classical and quantum calls side by side; why it matters"]],
+    5: [["The lock", "Three dials, one combination opens it"], ["One round", "Mark, then mirror at the average"],
+      ["More rounds", "Round two, round three, how many rounds"]]
+  };
+  /* a separator: the page's planet close up, its parts as moons, the part at hand lit (an operator's disc on page 2),
+     the part's name over it. QC.separator(S, page, j, kicker) (j from 1; the kicker as the page's scenes) */
+  QC.separator = function (S, cur, j, kicker) {
+    var units = QC.UNITS[cur], u = units[j - 1], m = units.length;
+    var head = text(96, 200, "PART " + j + " OF " + m, 34, C.Ink, 700, null, 'letter-spacing="8"') + text(96, 290, esc(u[0]), 76, C.Ink, 700) +
+      text(96, 350, esc(u[1]), 36, C.Grey, 500);
+    head += '<text x="1824" y="72" font-family="' + SANS + '" font-size="28" font-weight="500" fill="' + C.Grey +
+      '" text-anchor="end" letter-spacing="3"><tspan font-weight="700" fill="' + C.Ink + '">AI PROJECT</tspan>   ' +
+      esc((kicker || QC.SECTIONS[cur - 1][0]).toUpperCase()) + "</text>";
+    S.svg(head);
+    var PX = 20, PY = 720, PR = 300, x0 = m <= 3 ? 700 : 640, x1 = m <= 3 ? 1600 : 1720;
+    var xs = units.map(function (t, k) { return x0 + (x1 - x0) * k / Math.max(1, m - 1); });
+    var size = m <= 4 ? 36 : 34, maxW = Math.min(340, (x1 - x0) / Math.max(1, m - 1) - 30);
+    var o = circle(PX, PY, PR, C.Q, 'style="mix-blend-mode: multiply"') + '<text x="150" y="' + (PY + 76) + '" font-family="' + COND +
+      '" font-size="220" font-weight="800" fill="' + C.Ink + '" text-anchor="middle" style="mix-blend-mode: multiply">' + cur + "</text>";
+    xs.forEach(function (x) { o += frontArc(PX, PY, x); });
+    xs.forEach(function (x, k0) {
+      var k = k0 + 1, name = units[k0][0];
+      if (k === j) {
+        o += labelAbove(x, PY - 118, wrapLines(name, 40, 700, maxW + 20), 40, C.Ink, 700, 50);
+        return;
+      }
+      o += k < j ? circle(x, PY, 50, C.Ink) + '<text x="' + f2(x) + '" y="' + (PY + 22) + '" font-family="' + COND +
+          '" font-size="60" font-weight="800" fill="' + C.Cream + '" text-anchor="middle">' + k + "</text>" :
+        circle(x, PY, 50, C.Paper, 'stroke="' + C.Ink + '" stroke-width="4"') + '<text x="' + f2(x) + '" y="' + (PY + 22) + '" font-family="' + COND +
+          '" font-size="60" font-weight="800" fill="' + C.Ink + '" text-anchor="middle">' + k + "</text>";
+      o += labelAbove(x, PY - 90, wrapLines(name, size, 500, maxW), size, k < j ? C.Ink : C.Grey, 500, size + 10);
+    });
+    S.svg(o);
+    var X = xs[j - 1], lit;
+    if (u[2]) {
+      lit = QC.op(S, X, PY, 74, u[2], { in: 1, halo: true, size: u[2].length > 1 ? 64 : 80 });
+      QC.play(S, 1, function () { return [QC.zoomFrom(lit.disc, [X, PY], [X, PY], 0.68, { dur: 600 }), QC.zoomFrom(lit.label, [X, PY], [X, PY], 0.68, { dur: 600 })]
+        .concat(QC.churn(lit, { delay: 600, dur: 900 })); });
+    } else {
+      var ring = function (front) {
+        return '<g><animateTransform attributeName="transform" type="rotate" values="0 ' + X + " " + PY + ";-5 " + X + " " + PY + ";0 " + X + " " + PY +
+          ";5 " + X + " " + PY + ";0 " + X + " " + PY + '" dur="5s" repeatCount="indefinite"/>' + ringHalf(X, PY, 112, 28, -14, front, 5) + "</g>";
+      };
+      lit = S.svg(ring(false) + circle(X, PY, 70, C.Q) + ring(true) + '<text x="' + X + '" y="' + (PY + 30) + '" font-family="' + COND +
+        '" font-size="86" font-weight="800" fill="' + C.Ink + '" text-anchor="middle">' + j + "</text>", { in: 1 });
+      QC.play(S, 1, function () { return [QC.zoomFrom(lit, [X, PY], [X, PY], 0.7, { dur: 600 })]; });
+    }
+    return lit;
+  };
+
+  /* the scene of a separator, for QC.SCENES */
+  QC.sepScene = function (cur, j, kicker) {
+    return { title: QC.UNITS[cur][j - 1][0], sep: true, build: function (S) { QC.separator(S, cur, j, kicker); } };
+  };
+  /* the number of the scene of page n titled title (separators left out), for words such as "as in scene 6" */
+  QC.sceneOf = function (n, title) {
+    var list = QC.SCENES[n] || [];
+    for (var k = 0; k < list.length; k += 1) if (!list[k].sep && list[k].title === title) return k + 1;
+    throw new Error("QC.sceneOf: no scene " + title);
+  };
+
   /* ==== the operator pass, the matrix, Falk's scheme (page 2 on; PLAN.md, decisions 7 and 8) */
   /* every stage element of a qubit array; the middle of its box (its strip included) */
   QC.itemsOf = function (A) {
@@ -4701,12 +4808,13 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       A.extra || []).filter(Boolean);
   };
   QC.midOf = function (A) { return [A.box[0] + A.box[2] / 2, A.box[1] + A.box[3] / 2]; };
-  /* copies of the elements glide into P, shrinking about their common middle C0 (the elements stay) */
+  /* copies of the elements glide into P, shrinking about their common middle C0 (the elements stay); each copy just
+     above its element, so that a disc drawn later covers it as it arrives */
   QC.sendInto = function (S, items, C0, P, o) {
     o = o || {};
     return items.map(function (it) {
       return QC.travel(S, it, [[0, 0, 0, 1, 1], [P[0] - C0[0], P[1] - C0[1], 1, o.s1 || 0.06, 0.35]], { center: C0, dur: o.dur || 800,
-        delay: o.delay || 0, easing: "cubic-bezier(0.5, 0, 0.75, 0.45)" });
+        delay: o.delay || 0, easing: "cubic-bezier(0.5, 0, 0.75, 0.45)", under: true });
     });
   };
   /* the elements come out of P, growing about their common middle C1 to their places */
@@ -4773,7 +4881,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   /* the operator scene (decision 7): o.at = [disc, input, pass, compare] (clicks; compare optional); o.op (TeX), o.n,
      o.ain, o.aout; o.x0, o.x1 (the frames' left edges), o.y (their top), o.opX, o.opY, o.r; o.names; sizes as QC.qarray;
      o.spread: the bar of row 0 spreads over the others (true), or over the rows listed; o.A, o.q: an input array and a
-     disc made before (a second pass). Click pass: a copy of the input glides into the disc, the disc
+     disc made before (a second pass); o.growA false: the input's bars stand at their values from its first click. Click pass: a copy of the input glides into the disc, the disc
      churns, the output comes out of it carrying the input's alphas, its bars swing to the new ones, its figures come
      in. Click compare: rings round the rows that changed, their figures pulse. Returns { A, B, q, P, changed } */
   QC.opPass = function (S, o) {
@@ -4784,7 +4892,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       return QC.qarray(S, q);
     }
     var names = o.names || ["\\psi", "\\psi'"];
-    var A = o.A || arr(o.x0, o.ain, names[0], at[1], true), B = arr(o.x1, o.aout, names[1], at[2], false);
+    var A = o.A || arr(o.x0, o.ain, names[0], at[1], o.growA !== false), B = arr(o.x1, o.aout, names[1], at[2], false);
     var q = o.q || QC.op(S, o.opX, o.opY, o.r || 64, o.op, { in: at[0], halo: true, size: o.size });
     if (!o.noArrows) {
       S.svg(QC.arrow(A.x + A.w + 16, o.opY, o.opX - q.r - 24, o.opY, { w: 4, head: 16 }), { in: at[1] });
@@ -4915,11 +5023,24 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     var term = T.PopIn + SI.hold + T.InnerMeet + T.InnerShow + T.InnerHold;
     return T.LightOn + n * term + Math.max(T.InnerSend + T.InnerLand, T.InnerTerm + T.Fade) + (result ? T.Pulse : 0) + T.LightOn;
   };
+  /* full, without a slot (R18): the time at which the total of the formula stands (the last pair in its term, the
+     total faded in) */
+  QC.innerDone = function (n) {
+    var T = D.T, SI = D.SHAPE.inner, term = T.PopIn + SI.hold + T.InnerMeet + T.InnerShow + T.InnerHold;
+    return T.LightOn + n * term + T.InnerTerm + 2 * T.Fade;
+  };
+  /* the box of an element on the stage, in stage px (from the window's px) */
+  QC.stageBox = function (S, el) {
+    var rr = S.root.getBoundingClientRect(), k = rr.width / (S.root.offsetWidth || 1920), r = el.getBoundingClientRect();
+    return [(r.left - rr.left) / k, (r.top - rr.top) / k, r.width / k, r.height / k];
+  };
 
   /* ==== Falk's scheme (decision 8; the Friday pages' inner product motion): the input array at the top right, the
      matrix below it to the left, the output array under the input, right of the matrix; one row a click: the row of
      the matrix and the input's alphas pair by pair (o.full rows: their products one after another, the sum term by
-     term in a formula under the picture) or whole (fast), the products fly to the output's row.
+     term in a formula under the picture) or whole (fast). No product goes to the output before the whole inner product
+     is done (R18): a full row's products go into the formula, then its total flies to the output's row; a fast row's
+     products gather at the end of the matrix's row, their sum shows there, then it flies into the output's row.
      QC.falk(S, o): o.n, o.M (entries as drawn), o.ain, o.aout, o.sym (TeX), o.factor { tex, v } (a Lilac tag before
      the matrix; each row's sum times it), o.at (the picture's click), o.rowAt (per row its click), o.full ([0]),
      o.ax (the arrays' left edge), o.ay (the input's frame top), o.names, o.namesAt (the click of each name), sizes o.cw,
@@ -4943,6 +5064,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     var gx = ax - 48 - (N * cw + (N - 1) * gap), gy = B.cy[0] - ch / 2;
     var mat = QC.matrix(S, { x: gx, y: gy, M: o.M, cw: cw, ch: ch, gap: gap, fs: 30, t: 26, in: at, sym: o.sym, vheads: o.vheads });
     var fx = null;
+    /* o.sweep: see below */
     if (o.factor) {
       var tagX = mat.headX - 26, tagY = gy + mat.h / 2;
       fx = { x: tagX, y: tagY, it: S.add(chipHtml(D.m(o.factor.tex) + "&thinsp;\u00D7", C.Lilac, C.LilacWord, 40).replace("translate(-50%,-50%)", "translate(-100%,-50%)"),
@@ -4961,17 +5083,44 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       o.M[i].forEach(function (mv, j) { sum += mv * o.ain[j]; });
       sum = Math.round(sum * 1e6) / 1e6;
       sumOf.push(sum);
-      var E = QC.innerTime(mode, N, !o.factor), slot = [B.numX + 34, B.cy[i]];
-      var res = QC.num(S, B.numX, B.cy[i], numW, fs, [[c, o.aout[i]]], { in: c, delay: o.factor ? E + 1100 : 0 });
+      /* o.sweep (R18, "this part is obvious"): the rows of a click with several fast rows, one after another, 250 ms
+         apart: the row lit, its new alpha set in the output; the input's figures and the factor lit for the whole sweep */
+      var group = rowAt.map(function (c2, k) { return c2 === c && full.indexOf(k) < 0 ? k : -1; }).filter(function (k) { return k >= 0; });
+      if (o.sweep && mode === "fast" && group.length > 1) {
+        var rank = group.indexOf(i), t0 = 250 * rank, last = 250 * (group.length - 1) + 600;
+        var res0 = QC.num(S, B.numX, B.cy[i], numW, fs, [[c, o.aout[i]]], { in: c, delay: t0 + 300 });
+        nums.push(res0);
+        QC.play(S, c, function () {
+          var d = QC.overlay(S), g = QC.chipAt(S, d, "", 0, 0), rb = mat.rowBox(i), a = [];
+          g.innerHTML = '<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute; left:0; top:0; overflow:visible">' +
+            rect(rb[0], rb[1], rb[2], rb[3], "none", 'rx="6" stroke="' + C.Amber + '" stroke-width="4"') + "</svg>";
+          a.push(QC.anim(g, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 520, t0, { fill: "both", easing: "linear" }));
+          if (rank === 0) {
+            var gb = QC.chipAt(S, d, "", 0, 0);
+            gb.innerHTML = '<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute; left:0; top:0; overflow:visible">' +
+              rect(aBox[0], aBox[1], aBox[2], aBox[3], "none", 'rx="8" stroke="' + C.Amber + '" stroke-width="4"') + "</svg>";
+            a.push(QC.anim(gb, [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], last, 0, { fill: "both", easing: "linear" }));
+            if (fx) a.push(QC.pulse(fx.it, { delay: 0, origin: "100% 50%", s: 1.12, dur: 600 }));
+          }
+          a.push(QC.pulse(res0, { delay: t0 + 330, origin: "0% 50%", s: 1.2 }));
+          return a;
+        });
+        return;
+      }
+      /* the slot of the new alpha in the output; the sum point of a fast row: the end of the matrix's row */
+      var slot = [B.numX + 34, B.cy[i]], SP = [gx + mat.w + 24, B.cy[i]];
+      var E = mode === "full" ? QC.innerDone(N) : D.T.InnerFast;
+      var tPop = mode === "full" ? E + 150 : (o.factor ? E + 1000 : E - 60), tFly = tPop + (mode === "full" ? 350 : 250), dFly = 650, tLand = tFly + dFly;
+      var res = QC.num(S, B.numX, B.cy[i], numW, fs, [[c, o.aout[i]]], { in: c, delay: tLand - 60 });
       nums.push(res);
       var sums = [], acc = 0;
       var sd = Math.pow(10, o.sumDigits || 4);
       o.M[i].forEach(function (mv, j) { acc += mv * o.ain[j]; sums.push(Math.round(acc * sd) / sd); });
-      var spec = { mode: mode, ring: "Ink", slot: slot, sums: sums,
+      var spec = { mode: mode, ring: "Ink", sums: sums,
         a: { cells: mat.cells[i], figs: o.M[i], box: mat.rowBox(i) },
         b: { cells: aCells, figs: o.ain.map(function (v) { return Math.round(v * 100) / 100; }), box: aBox },
         dim: mat.rows.filter(function (r, k) { return k !== i; }) };
-      if (!o.factor) spec.result = res;
+      if (mode === "fast") spec.slot = SP;
       if (mode === "full") {
         var lab = QC.str(QC.rowsOf(n)[i]), list = ["\\alpha'_{" + lab + "} =" + (o.factor ? " " + o.factor.tex + "\\Big(" : "")];
         o.M[i].forEach(function (mv, j) {
@@ -4989,19 +5138,35 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
         spec.total = parts[parts.length - 1];
       }
       S.innerFly(spec, c);
-      if (o.factor) {
-        /* the sum times the factor: the sum's chip stands in the slot, the factor's tag flies beside it, both become
-           the new alpha */
-        QC.play(S, c, function () {
-          var d = QC.overlay(S), sc = QC.chipAt(S, d, chipHtml(QC.fig(sum)), slot[0], slot[1]);
+      var parts0 = spec.total || null;
+      QC.play(S, c, function () {
+        var d = QC.overlay(S), a = [], from;
+        if (mode === "full") {
+          /* the total of the formula: the new alpha's chip pops over its figure, at the formula's right end */
+          var bx = parts0 ? QC.stageBox(S, parts0.el) : [640, 900, 400, 50], fw = QC.textW(QC.fig(o.aout[i]), o.formulaSize || 40, 500);
+          from = [bx[0] + bx[2] - fw / 2 - 4, bx[1] + bx[3] * 0.55];
+        } else from = SP;
+        if (mode === "fast" && o.factor) {
+          /* the sum times the factor: the sum's chip stands at the end of the row, the factor's tag flies beside it,
+             both become the new alpha */
+          var sc = QC.chipAt(S, d, chipHtml(QC.fig(sum)), SP[0], SP[1]);
           var tg = QC.chipAt(S, d, chipHtml(D.m(o.factor.tex) + "&thinsp;\u00D7", C.Lilac, C.LilacWord, 40), fx.x - 50, fx.y);
-          var dx = slot[0] - 100 - (fx.x - 50), dy = slot[1] - fx.y;
-          return [QC.anim(sc, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], 1300, E - 60, { fill: "none", easing: "linear" }),
+          var dx = SP[0] - 100 - (fx.x - 50), dy = SP[1] - fx.y;
+          a.push(QC.anim(sc, [{ opacity: 1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], 1300, E - 60, { fill: "none", easing: "linear" }),
             QC.anim(tg, [{ transform: "translate(0px,0px)", opacity: 0 }, { transform: "translate(0px,0px)", opacity: 1, offset: 0.15 },
               { transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 1, offset: 0.75 },
-              { transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 0 }], 1300, E - 60, { fill: "none" })];
-        });
-      }
+              { transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 0 }], 1300, E - 60, { fill: "none" }));
+        }
+        /* the new alpha flies into the output's row */
+        var ch = QC.chipAt(S, d, chipHtml(QC.fig(o.aout[i])), from[0], from[1]), mx = slot[0] - from[0], my = slot[1] - from[1];
+        var tot = tLand - tPop + 160;
+        a.push(QC.anim(ch, [{ transform: "translate(0px,0px) scale(0.6)", opacity: 0 }, { transform: "translate(0px,0px) scale(1)", opacity: 1, offset: 200 / tot },
+          { transform: "translate(0px,0px) scale(1)", opacity: 1, offset: (tFly - tPop) / tot },
+          { transform: "translate(" + f2(mx) + "px," + f2(my) + "px) scale(1)", opacity: 1, offset: (tLand - tPop) / tot },
+          { transform: "translate(" + f2(mx) + "px," + f2(my) + "px) scale(1)", opacity: 0 }], tot, tPop, { fill: "both", easing: "linear" }));
+        a.push(QC.pulse(res, { delay: tLand + 40, origin: "0% 50%", s: 1.2 }));
+        return a;
+      });
     });
     return { A: A, B: B, mat: mat, nums: nums, fx: fx, sums: sumOf, rowAt: rowAt };
   };
@@ -5026,19 +5191,6 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return out;
   };
   QC.range = function (n) { var r = []; for (var k = 0; k < n; k += 1) r.push(k); return r; };
-
-  /* ==== a divider before an operator: the disc large, "OPERATOR k OF m", its name, one line */
-  QC.divider = function (S, k, m, tex, title, sub, o) {
-    o = o || {};
-    S.svg('<text x="1824" y="72" font-family="' + SANS + '" font-size="28" font-weight="500" fill="' + C.Grey +
-      '" text-anchor="end" letter-spacing="3"><tspan font-weight="700" fill="' + C.Ink + '">AI PROJECT</tspan>   ' + esc((o.kicker || QC.KICKER).toUpperCase()) + "</text>");
-    var q = QC.op(S, 560, 540, 230, tex, { in: 1, halo: true, size: o.size });
-    var ts = Math.min(84, 84 * 900 / Math.max(1, QC.textW(title, 84, 700)));
-    S.svg(text(900, 420, esc(o.label || ("OPERATOR " + k + " OF " + m)), 34, C.Grey, 700, null, 'letter-spacing="8"') + text(900, 520, esc(title), ts, C.Ink, 700) +
-      text(900, 600, esc(sub), 38, C.Grey, 500));
-    QC.play(S, 1, function () { return QC.churn(q, { dur: 1100, delay: 200 }); });
-    return q;
-  };
 
   /* ==== the page: the scenes of page n (QC.SCENES[n]), or every page's (n = 0) */
   QC.FILES = ["1_qubits.html", "2_operators.html", "3_entanglement.html", "4_deutsch_jozsa.html", "5_grover.html"];
@@ -5368,7 +5520,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     el.querySelector(".qt").style.opacity = s ? 1 : 0;
   }
 
-  /* ==== the setting of scenes 7 and 8: Earth (its middle and radius), Alpha Centauri, Bob's planet */
+  /* ==== the setting of "Alice and Bob" and "Alice reads": Earth (its middle and radius), Alpha Centauri, Bob's planet */
   var EARTH = [820, 800, 150], AC = [1650, 280], PLANET = [1610, 836, 64];
   var ALICE = figure(EARTH, -20, "a", 1, 0), BOB0 = figure(EARTH, 20, "b", -1, 0.8), BOB1 = figure(PLANET, -10, "b", -1, 0.8);
   var LAUNCH = onDisc(EARTH[0], EARTH[1], EARTH[2], 52), LANDED = 62, LAND_AT = onDisc(PLANET[0], PLANET[1], PLANET[2], LANDED);
@@ -5391,7 +5543,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   }
 
   function agenda(S) {
-    QC.agenda(S, 3, ["The operator E", "E on 00", "Reading the result", "Entangled qubits", "Alice and Bob"]);
+    QC.agenda(S, 3);
   }
 
   /* e01: E turns the qubit array 00 into phi */
@@ -5498,7 +5650,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       QC.words(S, "the 2nd will read " + v, bx + c / 2, cy - c / 2 - 46, 28, { weight: 700, anchor: "middle", col: C.Grey, in: at, delay: 2200 });
       QC.words(S, "certain", bx + 1.5 * c + 20, cy - 16, 30, { weight: 700, in: at, delay: 2500 });
       /* in phi: the rows the reading rules out fade; the row left is ringed */
-      var veil = QC.rect(A.x + 4, A.cy[other[0]] - A.rowH / 2, A.w - 8, 2 * A.rowH, C.QPale, 'opacity="0.78"');
+      var veil = QC.rect(A.x + 4, A.cy[other[0]] - A.rowH / 2, A.w - 8, 2 * A.rowH, C.Frame, 'opacity="0.78"');
       S.svg(veil, { in: at, out: at + 1, delay: 1300 });
       var ring = S.svg(QC.rowRing(A, keep), { in: at, out: at + 1, delay: 1600 });
       QC.play(S, at, function () {
@@ -5630,9 +5782,11 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
 
   QC.SCENES[3] = [
     { title: "Entanglement", build: agenda },
+    QC.sepScene(3, 1, K),
     { title: "The operator E", build: operatorE },
     { title: "E as a matrix", build: eMatrix },
     { title: "E on 00", build: eWork },
+    QC.sepScene(3, 2, K),
     { title: "Reading the result", build: reading },
     { title: "Entangled", build: entangled },
     { title: "Alice and Bob", build: aliceBob },

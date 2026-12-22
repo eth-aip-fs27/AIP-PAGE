@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `0a3d6f4` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `0a3d6f4` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `0a3d6f4` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `9b166a4` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `6e85a37` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `22a17bf` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `fb5fabd` |
@@ -341,3 +341,8 @@ Visualizations, Coding exercises.
   "Let's finish, publish this into the website."): `public/viz/we1/quantum-computing/` (the holder and its five
   pages); chip "Visualization" in the Friday 15:00 and 16:00 rows (AI seminar: quantum computing), Materials under
   Visualizations; `copy-materials.sh` section 7; only this folder copied.
+- 2026-12-22: PyTorch 1's visualization recopied, w1-lecture-material `6e85a37` (Carlos, 22 December 2026: "Please
+  publish all this, always publish after changes from now on"): no blank between its pieces (the next piece shown
+  once its first frame is drawn; the next piece loaded ahead); the order book's drawings as grey icons; the numbers
+  of the inline notebook's run of 22 December; the code page without a duration and without the submission's date;
+  only this folder copied.

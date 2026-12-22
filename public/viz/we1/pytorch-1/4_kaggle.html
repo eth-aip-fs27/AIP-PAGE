@@ -3753,16 +3753,27 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    01_products, 05_market and the live coding shell inline it into every page they build. Opened with ?recap in the
    frame of a recap, the page
    - tells the recap its address after each change (history.replaceState, hashchange): "at";
+   - tells the recap once that it has drawn its first frame: "ready", after document.fonts.ready, after the engine or
+     the shell has shown the frame of its address (the engine: its first address after AIPR.engine; the shell: its
+     first address, which no AIPR.engine follows), then two animation frames (PyTorch 1, block 09, 22 December 2026:
+     the recap shows a piece once it is ready, so that no blank frame shows between two pieces). A page that writes no
+     address of its own: two animation frames after its load event;
+   - with ?recap&hold (the recap loads the piece hidden, under the piece shown): the engine's first click with its
+     motions (DL.Stage's apply with animate) waits for the recap's "show", so that the motions play once the piece is
+     shown; the frame drawn before "show" is the engine's click 0, the stage empty. The page's writes to its storage
+     (Storage's setItem, removeItem, clear) wait for "show" too: the shell keeps its place in sessionStorage, and a
+     piece loaded ahead and never shown leaves the place where the room left it;
    - hands the recap the ends it reaches: Next on its last frame and Back on its first ("leave"), the kit's engine
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
      opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 10);
-   - takes the keys that reach the recap's own document ("key": a keydown on this document) and a new address of its
-     own ("hash": location.replace, no entry in the history);
+   - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
+     own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
      also allows no full screen: allow="fullscreen 'none'").
    ?recap=p: the recap has a piece before this one, so Back on the first frame of a session or an exercise is active.
+   "hello" says ready: 1 (this page posts "ready"), so that a recap can tell it from a page built before block 09.
    Messages go with "*" to window.parent only and come from it only (a file:// page is an origin of its own for every
    other: postMessage, no access across frames). Without ?recap, or outside a frame, the page is the separate page. */
 (function (global) {
@@ -3778,7 +3789,22 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     try { global.parent.postMessage(m, "*"); } catch (e) { /* the recap is gone */ }
   }
 
-  /* the address: after every change the page makes (the engine and the shell write it with replaceState) */
+  /* ready: the first frame of the page's address drawn, said once */
+  var engine = false, drawn = false;
+  function shown() {
+    if (drawn) return;
+    drawn = true;
+    var fonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+    fonts.then(function () {
+      global.requestAnimationFrame(function () {
+        global.requestAnimationFrame(function () { post({ t: "ready", hash: global.location.hash }); });
+      });
+    });
+  }
+
+  /* the address: after every change the page makes (the engine and the shell write it with replaceState). The
+     engine's page writes #end and #first over before AIPR.engine (pt.js, ends): an address that no AIPR.engine follows
+     in the same task is the shell's frame */
   var said = null;
   function at() {
     var h = global.location.hash;
@@ -3788,9 +3814,53 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   global.history.replaceState = function () {
     var r = replace.apply(global.history, arguments);
     at();
+    if (!drawn) {
+      if (engine) shown();
+      else Promise.resolve().then(function () { if (!engine) shown(); });
+    }
     return r;
   };
   global.addEventListener("hashchange", at);
+  global.addEventListener("load", function () {
+    global.requestAnimationFrame(function () {
+      global.requestAnimationFrame(function () { if (!drawn) shown(); });
+    });
+  });
+
+  /* the hold: the engine's first click with its motions, and the writes to the page's storage, kept until "show" */
+  var hold = q.has("hold"), held = null, writes = [];
+  if (hold && global.Storage && global.Storage.prototype) {
+    ["setItem", "removeItem", "clear"].forEach(function (k) {
+      var SP = global.Storage.prototype, f = SP[k];
+      if (typeof f !== "function") return;
+      SP[k] = function () {
+        if (!hold) return f.apply(this, arguments);
+        writes.push([this, f, arguments]);
+        return undefined;
+      };
+    });
+  }
+  function holdEngine() {
+    var St = global.DL && global.DL.Stage, apply = St && St.prototype && St.prototype.apply;
+    if (!apply || apply.aipHold) return;
+    St.prototype.apply = function (b, animate) {
+      if (hold && animate) {
+        var self = this, args = arguments;
+        held = function () { apply.apply(self, args); };
+        return undefined;
+      }
+      return apply.apply(this, arguments);
+    };
+    St.prototype.apply.aipHold = true;
+  }
+  function release() {
+    hold = false;
+    var h = held, w = writes;
+    held = null;
+    writes = [];
+    w.forEach(function (x) { try { x[1].apply(x[0], x[2]); } catch (e) { /* full or blocked */ } });
+    if (h) global.requestAnimationFrame(h);
+  }
 
   /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
   R.leave = function (dir, href) {
@@ -3813,9 +3883,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   /* the kit's engine (01_products, 05_market): o.first and o.last, the addresses of the page's first and last click
      as the engine writes them (#N, #N.b); o.prev and o.next, the pages it would open there (AIPR.ends, for the
      checks). Its keys and its Back and Next buttons on those clicks go to the recap, caught before the engine's own
-     handlers */
+     handlers. The page calls it before DL.run: the engine's first address follows */
   R.engine = function (o) {
     R.ends = o;
+    engine = true;
+    if (hold) holdEngine();
     function dirOf(k) {
       if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") return 1;
       if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") return -1;
@@ -3839,7 +3911,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     }, true);
   };
 
-  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page */
+  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page; show */
   global.addEventListener("message", function (e) {
     var d = e.data;
     if (e.source !== global.parent || !d || d.aip !== "recap-host") return;
@@ -3848,6 +3920,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         ctrlKey: !!d.ctrl, metaKey: !!d.meta, altKey: !!d.alt, bubbles: true, cancelable: true }));
     } else if (d.t === "hash" && /^#[A-Za-z0-9=&.-]*$/.test(d.hash)) {
       global.location.replace(d.hash);
+    } else if (d.t === "show") {
+      release();
     }
   });
 
@@ -3856,7 +3930,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   st.id = "aip-recap-piece-style";
   st.textContent = ".btn.full, #lc-full { display: none !important; }";
   (doc.head || doc.documentElement).appendChild(st);
-  post({ t: "hello", hash: global.location.hash });
+  post({ t: "hello", hash: global.location.hash, ready: 1 });
 })(window);
 
 </script>
@@ -3866,7 +3940,9 @@ window.PT_FACTS = {
  "batch": "4,096",
  "batches": "103",
  "epochs": "4",
+ "example book": "98, 99, 100, 101, 102, 103",
  "example minute": "25",
+ "example price": "100.5, 101",
  "example relu": "-2, 0, 2",
  "example row": "12.5, 8.1, 6.4, 3.9, 10.3",
  "example shuffled": "318224, 9071, 402615, 77310, 250981, 141002",
@@ -3874,11 +3950,11 @@ window.PT_FACTS = {
  "example walk": "100.2, 100.14, 100.12, 100.22, 100.4, 100.52, 100.65, 100.65, 100.58, 100.61, 100.55, 100.56, 100.64, 100.66, 100.74, 100.85, 100.92, 100.86, 100.88, 101, 101.17, 101.29, 101.24, 101.06, 101.24, 101.3, 100.99, 101.09, 101.11, 101.19, 101.31, 101.27, 101.36, 101.49, 101.37, 101.43, 101.5, 101.66, 101.68, 101.69, 101.8",
  "example y": "-0.31",
  "features": "785",
- "fit seconds": "9",
  "groups": "20",
  "last batch": "2,916",
  "layer parameters": "201,216, 16,448, 65",
  "leaderboard": "1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494",
+ "leaderboard shares": "49, 51",
  "link": "https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb",
  "lr": "0.001",
  "minutes": "525,886",
@@ -3886,25 +3962,25 @@ window.PT_FACTS = {
   "Downloading the competition's data (6.8 GB) into /content/drw ...",
   "X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"
  ],
- "out fit": [
-  "validation Pearson: 0.0444",
-  "validation Pearson: 0.0266",
-  "validation Pearson: 0.0179",
-  "validation Pearson: 0.0088"
- ],
  "out results": [
   "Validation Pearson: 0.0088"
  ],
  "out submission": [
-  "submission.csv: 538150 rows. Submitting; Kaggle scores it in a few minutes ...",
-  "Submission Ref:  60211153",
+  "submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ...",
+  "Submission Ref:  60290338",
   "Status:          COMPLETE",
   "Public Score:    0.03845",
   "Private Score:   0.05852",
   "Description:     MLP, MSE, 4 epochs",
-  "Submission Date: 2026-12-21 09:12:33.023000",
+  "Submission Date: 2026-12-22 18:40:50.207000",
   "On the final private leaderboard, this score ranks 449 of 1,091 (late submissions do not enter it).",
   "Final private leaderboard: 1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494 (1,091 teams)"
+ ],
+ "out training": [
+  "validation Pearson: 0.0444",
+  "validation Pearson: 0.0266",
+  "validation Pearson: 0.0179",
+  "validation Pearson: 0.0088"
  ],
  "parameters": "217,729",
  "pearson": "0.0444, 0.0266, 0.0179, 0.0088",
@@ -4180,7 +4256,7 @@ window.PT_FACTS = {
 
 </script>
 <script id="pt-drawings">
-/* drawings.js: the nine drawings of PyTorch 1 (plan/VISUAL.md, "Drawings"), window.PTD. source/drawings.py
+/* drawings.js: the eleven drawings of PyTorch 1 (plan/VISUAL.md, "Drawings"), window.PTD. source/drawings.py
    writes this file from source/drawings/*.svg and style/tokens/tokens.json, as the kit's items/build_items.py
    writes its part of aip-kit.js: per drawing its item colour (an icon: none), the extent of its sticker [x0, y0,
    x1, y1] in units of its square of 100 and its markup, each colour var(--dl<Name>).
@@ -4189,6 +4265,44 @@ window.PT_FACTS = {
 (function (global) {
   "use strict";
   var DRAWINGS = {
+    firm: { box: [1.9, 1.9, 98.1, 98.1], body: [
+      '<path d="M11,8 L37,8 C38.66,8 40,9.34 40,11 L40,89 C40,90.66 38.66,92 37,92 L11,92 C9.34,92 8,90.66 8,89 L8,11 C8,9.34 9.34,8 11,8 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M59,79 L65,79 C65.55,79 66,79.45 66,80 L66,88 C66,88.55 65.55,89 65,89 L59,89 C58.45,89 58,88.55 58,88 L58,80 C58,79.45 58.45,79 59,79 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M51.5,85 L72.5,85 C73.88,85 75,86.12 75,87.5 L75,89.5 C75,90.88 73.88,92 72.5,92 L51.5,92 C50.12,92 49,90.88 49,89.5 L49,87.5 C49,86.12 50.12,85 51.5,85 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M36,50 L88,50 C90.21,50 92,51.79 92,54 L92,76 C92,78.21 90.21,80 88,80 L36,80 C33.79,80 32,78.21 32,76 L32,54 C32,51.79 33.79,50 36,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M11,8 L37,8 C38.66,8 40,9.34 40,11 L40,89 C40,90.66 38.66,92 37,92 L11,92 C9.34,92 8,90.66 8,89 L8,11 C8,9.34 9.34,8 11,8 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M59,79 L65,79 C65.55,79 66,79.45 66,80 L66,88 C66,88.55 65.55,89 65,89 L59,89 C58.45,89 58,88.55 58,88 L58,80 C58,79.45 58.45,79 59,79 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M51.5,85 L72.5,85 C73.88,85 75,86.12 75,87.5 L75,89.5 C75,90.88 73.88,92 72.5,92 L51.5,92 C50.12,92 49,90.88 49,89.5 L49,87.5 C49,86.12 50.12,85 51.5,85 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M36,50 L88,50 C90.21,50 92,51.79 92,54 L92,76 C92,78.21 90.21,80 88,80 L36,80 C33.79,80 32,78.21 32,76 L32,54 C32,51.79 33.79,50 36,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M11,8 L37,8 C38.66,8 40,9.34 40,11 L40,89 C40,90.66 38.66,92 37,92 L11,92 C9.34,92 8,90.66 8,89 L8,11 C8,9.34 9.34,8 11,8 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M35,8 L38,8 C39.1,8 40,8.9 40,10 L40,90 C40,91.1 39.1,92 38,92 L35,92 C33.9,92 33,91.1 33,90 L33,10 C33,8.9 33.9,8 35,8 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M12.3,15 L15.2,15 C15.64,15 16,15.36 16,15.8 L16,19.2 C16,19.64 15.64,20 15.2,20 L12.3,20 C11.86,20 11.5,19.64 11.5,19.2 L11.5,15.8 C11.5,15.36 11.86,15 12.3,15 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,15 L22.7,15 C23.14,15 23.5,15.36 23.5,15.8 L23.5,19.2 C23.5,19.64 23.14,20 22.7,20 L19.8,20 C19.36,20 19,19.64 19,19.2 L19,15.8 C19,15.36 19.36,15 19.8,15 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,15 L30.2,15 C30.64,15 31,15.36 31,15.8 L31,19.2 C31,19.64 30.64,20 30.2,20 L27.3,20 C26.86,20 26.5,19.64 26.5,19.2 L26.5,15.8 C26.5,15.36 26.86,15 27.3,15 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12.3,25 L15.2,25 C15.64,25 16,25.36 16,25.8 L16,29.2 C16,29.64 15.64,30 15.2,30 L12.3,30 C11.86,30 11.5,29.64 11.5,29.2 L11.5,25.8 C11.5,25.36 11.86,25 12.3,25 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,25 L22.7,25 C23.14,25 23.5,25.36 23.5,25.8 L23.5,29.2 C23.5,29.64 23.14,30 22.7,30 L19.8,30 C19.36,30 19,29.64 19,29.2 L19,25.8 C19,25.36 19.36,25 19.8,25 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,25 L30.2,25 C30.64,25 31,25.36 31,25.8 L31,29.2 C31,29.64 30.64,30 30.2,30 L27.3,30 C26.86,30 26.5,29.64 26.5,29.2 L26.5,25.8 C26.5,25.36 26.86,25 27.3,25 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12.3,35 L15.2,35 C15.64,35 16,35.36 16,35.8 L16,39.2 C16,39.64 15.64,40 15.2,40 L12.3,40 C11.86,40 11.5,39.64 11.5,39.2 L11.5,35.8 C11.5,35.36 11.86,35 12.3,35 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,35 L22.7,35 C23.14,35 23.5,35.36 23.5,35.8 L23.5,39.2 C23.5,39.64 23.14,40 22.7,40 L19.8,40 C19.36,40 19,39.64 19,39.2 L19,35.8 C19,35.36 19.36,35 19.8,35 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,35 L30.2,35 C30.64,35 31,35.36 31,35.8 L31,39.2 C31,39.64 30.64,40 30.2,40 L27.3,40 C26.86,40 26.5,39.64 26.5,39.2 L26.5,35.8 C26.5,35.36 26.86,35 27.3,35 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12.3,45 L15.2,45 C15.64,45 16,45.36 16,45.8 L16,49.2 C16,49.64 15.64,50 15.2,50 L12.3,50 C11.86,50 11.5,49.64 11.5,49.2 L11.5,45.8 C11.5,45.36 11.86,45 12.3,45 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,45 L22.7,45 C23.14,45 23.5,45.36 23.5,45.8 L23.5,49.2 C23.5,49.64 23.14,50 22.7,50 L19.8,50 C19.36,50 19,49.64 19,49.2 L19,45.8 C19,45.36 19.36,45 19.8,45 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,45 L30.2,45 C30.64,45 31,45.36 31,45.8 L31,49.2 C31,49.64 30.64,50 30.2,50 L27.3,50 C26.86,50 26.5,49.64 26.5,49.2 L26.5,45.8 C26.5,45.36 26.86,45 27.3,45 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12.3,55 L15.2,55 C15.64,55 16,55.36 16,55.8 L16,59.2 C16,59.64 15.64,60 15.2,60 L12.3,60 C11.86,60 11.5,59.64 11.5,59.2 L11.5,55.8 C11.5,55.36 11.86,55 12.3,55 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,55 L22.7,55 C23.14,55 23.5,55.36 23.5,55.8 L23.5,59.2 C23.5,59.64 23.14,60 22.7,60 L19.8,60 C19.36,60 19,59.64 19,59.2 L19,55.8 C19,55.36 19.36,55 19.8,55 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,55 L30.2,55 C30.64,55 31,55.36 31,55.8 L31,59.2 C31,59.64 30.64,60 30.2,60 L27.3,60 C26.86,60 26.5,59.64 26.5,59.2 L26.5,55.8 C26.5,55.36 26.86,55 27.3,55 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12.3,65 L15.2,65 C15.64,65 16,65.36 16,65.8 L16,69.2 C16,69.64 15.64,70 15.2,70 L12.3,70 C11.86,70 11.5,69.64 11.5,69.2 L11.5,65.8 C11.5,65.36 11.86,65 12.3,65 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,65 L22.7,65 C23.14,65 23.5,65.36 23.5,65.8 L23.5,69.2 C23.5,69.64 23.14,70 22.7,70 L19.8,70 C19.36,70 19,69.64 19,69.2 L19,65.8 C19,65.36 19.36,65 19.8,65 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,65 L30.2,65 C30.64,65 31,65.36 31,65.8 L31,69.2 C31,69.64 30.64,70 30.2,70 L27.3,70 C26.86,70 26.5,69.64 26.5,69.2 L26.5,65.8 C26.5,65.36 26.86,65 27.3,65 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12.3,75 L15.2,75 C15.64,75 16,75.36 16,75.8 L16,79.2 C16,79.64 15.64,80 15.2,80 L12.3,80 C11.86,80 11.5,79.64 11.5,79.2 L11.5,75.8 C11.5,75.36 11.86,75 12.3,75 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M19.8,75 L22.7,75 C23.14,75 23.5,75.36 23.5,75.8 L23.5,79.2 C23.5,79.64 23.14,80 22.7,80 L19.8,80 C19.36,80 19,79.64 19,79.2 L19,75.8 C19,75.36 19.36,75 19.8,75 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M27.3,75 L30.2,75 C30.64,75 31,75.36 31,75.8 L31,79.2 C31,79.64 30.64,80 30.2,80 L27.3,80 C26.86,80 26.5,79.64 26.5,79.2 L26.5,75.8 C26.5,75.36 26.86,75 27.3,75 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M59,79 L65,79 C65.55,79 66,79.45 66,80 L66,88 C66,88.55 65.55,89 65,89 L59,89 C58.45,89 58,88.55 58,88 L58,80 C58,79.45 58.45,79 59,79 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M51.5,85 L72.5,85 C73.88,85 75,86.12 75,87.5 L75,89.5 C75,90.88 73.88,92 72.5,92 L51.5,92 C50.12,92 49,90.88 49,89.5 L49,87.5 C49,86.12 50.12,85 51.5,85 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M36,50 L88,50 C90.21,50 92,51.79 92,54 L92,76 C92,78.21 90.21,80 88,80 L36,80 C33.79,80 32,78.21 32,76 L32,54 C32,51.79 33.79,50 36,50 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M39,55 L85,55 C86.1,55 87,55.9 87,57 L87,73 C87,74.1 86.1,75 85,75 L39,75 C37.9,75 37,74.1 37,73 L37,57 C37,55.9 37.9,55 39,55 Z" style="fill:var(--dlInk)"/>',
+      '<path d="M42,71 L50,66 L57,68 L66,61 L74,63 L83,57" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
     coin: { box: [7.9, 15.9, 92.1, 82.1], body: [
       '<path d="M86,43 C86,54.6 69.88,64 50,64 C30.12,64 14,54.6 14,43 C14,31.4 30.12,22 50,22 C69.88,22 86,31.4 86,43 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M14,55 C14,66.6 30.12,76 50,76 C69.88,76 86,66.6 86,55 L86,43 L14,43 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -4208,28 +4322,28 @@ window.PT_FACTS = {
       '<path d="M72,43 C72,49.9 62.15,55.5 50,55.5 C37.85,55.5 28,49.9 28,43 C28,36.1 37.85,30.5 50,30.5 C62.15,30.5 72,36.1 72,43 Z" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M50,35.5 L57.5,43 L50,50.5 L42.5,43 Z" style="fill:var(--dlWhite)"/>'
     ].join("") },
-    paddle: { colour: "Sky", box: [23.9, 1.9, 84.1, 97.6], body: [
+    paddle: { box: [23.9, 1.9, 84.1, 97.6], body: [
       '<path d="M78,32 C78,45.26 67.26,56 54,56 C40.74,56 30,45.26 30,32 C30,18.74 40.74,8 54,8 C67.26,8 78,18.74 78,32 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M51,58 L44,86" style="fill:none;stroke:var(--dlInk);stroke-width:23.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M78,32 C78,45.26 67.26,56 54,56 C40.74,56 30,45.26 30,32 C30,18.74 40.74,8 54,8 C67.26,8 78,18.74 78,32 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M51,58 L44,86" style="fill:none;stroke:var(--dlWhite);stroke-width:18;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M51,58 L44,86" style="fill:none;stroke:var(--dlSkyWord);stroke-width:11;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M78,32 C78,45.26 67.26,56 54,56 C40.74,56 30,45.26 30,32 C30,18.74 40.74,8 54,8 C67.26,8 78,18.74 78,32 Z" style="fill:var(--dlSkyWord)"/>',
-      '<path d="M70.8,29 C70.8,39.94 61.94,48.8 51,48.8 C40.06,48.8 31.2,39.94 31.2,29 C31.2,18.06 40.06,9.2 51,9.2 C61.94,9.2 70.8,18.06 70.8,29 Z" style="fill:var(--dlSky)"/>',
+      '<path d="M51,58 L44,86" style="fill:none;stroke:var(--dlGrey);stroke-width:11;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M78,32 C78,45.26 67.26,56 54,56 C40.74,56 30,45.26 30,32 C30,18.74 40.74,8 54,8 C67.26,8 78,18.74 78,32 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M70.8,29 C70.8,39.94 61.94,48.8 51,48.8 C40.06,48.8 31.2,39.94 31.2,29 C31.2,18.06 40.06,9.2 51,9.2 C61.94,9.2 70.8,18.06 70.8,29 Z" style="fill:var(--dlGhost)"/>',
       '<path d="M44.5,22 L63,22 L51,44" style="fill:none;stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M46.6,65 L42.6,81" style="fill:none;stroke:var(--dlWhite);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
-    placard: { colour: "Rose", box: [2.9, 3.9, 97.1, 99.1], body: [
+    placard: { box: [2.9, 3.9, 97.1, 99.1], body: [
       '<path d="M15,10 L85,10 C88.31,10 91,12.69 91,16 L91,52 C91,55.31 88.31,58 85,58 L15,58 C11.69,58 9,55.31 9,52 L9,16 C9,12.69 11.69,10 15,10 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M46,55 L54,55 C55.66,55 57,56.34 57,58 L57,90 C57,91.66 55.66,93 54,93 L46,93 C44.34,93 43,91.66 43,90 L43,58 C43,56.34 44.34,55 46,55 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M15,10 L85,10 C88.31,10 91,12.69 91,16 L91,52 C91,55.31 88.31,58 85,58 L15,58 C11.69,58 9,55.31 9,52 L9,16 C9,12.69 11.69,10 15,10 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M46,55 L54,55 C55.66,55 57,56.34 57,58 L57,90 C57,91.66 55.66,93 54,93 L46,93 C44.34,93 43,91.66 43,90 L43,58 C43,56.34 44.34,55 46,55 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M46,55 L54,55 C55.66,55 57,56.34 57,58 L57,90 C57,91.66 55.66,93 54,93 L46,93 C44.34,93 43,91.66 43,90 L43,58 C43,56.34 44.34,55 46,55 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M15,10 L85,10 C88.31,10 91,12.69 91,16 L91,52 C91,55.31 88.31,58 85,58 L15,58 C11.69,58 9,55.31 9,52 L9,16 C9,12.69 11.69,10 15,10 Z" style="fill:var(--dlRose)"/>',
+      '<path d="M46,55 L54,55 C55.66,55 57,56.34 57,58 L57,90 C57,91.66 55.66,93 54,93 L46,93 C44.34,93 43,91.66 43,90 L43,58 C43,56.34 44.34,55 46,55 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M15,10 L85,10 C88.31,10 91,12.69 91,16 L91,52 C91,55.31 88.31,58 85,58 L15,58 C11.69,58 9,55.31 9,52 L9,16 C9,12.69 11.69,10 15,10 Z" style="fill:var(--dlGhost)"/>',
       '<path d="M22,27 L76,27" style="fill:none;stroke:var(--dlWhite);stroke-width:6.4;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M22,41 L52,41" style="fill:none;stroke:var(--dlWhite);stroke-width:6.4;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
-    cart: { colour: "Mint", box: [0.9, 2.9, 98.1, 95.6], body: [
+    cart: { box: [0.9, 2.9, 98.1, 95.6], body: [
       '<path d="M11,13 L23,23" style="fill:none;stroke:var(--dlInk);stroke-width:20.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M22,26 L92,26 L83,59 L33,59 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M33,60 L83,60 C84.66,60 86,61.34 86,63 L86,65 C86,66.66 84.66,68 83,68 L33,68 C31.34,68 30,66.66 30,65 L30,63 C30,61.34 31.34,60 33,60 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -4240,46 +4354,59 @@ window.PT_FACTS = {
       '<path d="M33,60 L83,60 C84.66,60 86,61.34 86,63 L86,65 C86,66.66 84.66,68 83,68 L33,68 C31.34,68 30,66.66 30,65 L30,63 C30,61.34 31.34,60 33,60 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M50.5,80 C50.5,85.25 46.25,89.5 41,89.5 C35.75,89.5 31.5,85.25 31.5,80 C31.5,74.75 35.75,70.5 41,70.5 C46.25,70.5 50.5,74.75 50.5,80 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M84.5,80 C84.5,85.25 80.25,89.5 75,89.5 C69.75,89.5 65.5,85.25 65.5,80 C65.5,74.75 69.75,70.5 75,70.5 C80.25,70.5 84.5,74.75 84.5,80 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M11,13 L23,23" style="fill:none;stroke:var(--dlMintWord);stroke-width:8;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M22,26 L92,26 L83,59 L33,59 Z" style="fill:var(--dlMint)"/>',
-      '<path d="M33,60 L83,60 C84.66,60 86,61.34 86,63 L86,65 C86,66.66 84.66,68 83,68 L33,68 C31.34,68 30,66.66 30,65 L30,63 C30,61.34 31.34,60 33,60 Z" style="fill:var(--dlMintWord)"/>',
+      '<path d="M11,13 L23,23" style="fill:none;stroke:var(--dlGrey);stroke-width:8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M22,26 L92,26 L83,59 L33,59 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M33,60 L83,60 C84.66,60 86,61.34 86,63 L86,65 C86,66.66 84.66,68 83,68 L33,68 C31.34,68 30,66.66 30,65 L30,63 C30,61.34 31.34,60 33,60 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M47,33 L48,52" style="fill:none;stroke:var(--dlWhite);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M58,33 L58,52" style="fill:none;stroke:var(--dlWhite);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M69,33 L68,52" style="fill:none;stroke:var(--dlWhite);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M50.5,80 C50.5,85.25 46.25,89.5 41,89.5 C35.75,89.5 31.5,85.25 31.5,80 C31.5,74.75 35.75,70.5 41,70.5 C46.25,70.5 50.5,74.75 50.5,80 Z" style="fill:var(--dlInk)"/>',
-      '<circle cx="41" cy="80" r="3.8" style="fill:var(--dlMint)"/>',
+      '<circle cx="41" cy="80" r="3.8" style="fill:var(--dlGhost)"/>',
       '<path d="M84.5,80 C84.5,85.25 80.25,89.5 75,89.5 C69.75,89.5 65.5,85.25 65.5,80 C65.5,74.75 69.75,70.5 75,70.5 C80.25,70.5 84.5,74.75 84.5,80 Z" style="fill:var(--dlInk)"/>',
-      '<circle cx="75" cy="80" r="3.8" style="fill:var(--dlMint)"/>'
+      '<circle cx="75" cy="80" r="3.8" style="fill:var(--dlGhost)"/>'
     ].join("") },
-    gavel: { colour: "Amber", box: [1.9, 4.5, 84.35, 98.1], body: [
+    gavel: { box: [1.9, 4.5, 84.35, 98.1], body: [
       '<path d="M10.72,39.99 L51.17,10.6 L65.28,30.01 L24.83,59.4 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M38,35 L73.27,83.54" style="fill:none;stroke:var(--dlInk);stroke-width:22.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M12,76 L48,76 C50.21,76 52,77.79 52,80 L52,88 C52,90.21 50.21,92 48,92 L12,92 C9.79,92 8,90.21 8,88 L8,80 C8,77.79 9.79,76 12,76 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M10.72,39.99 L51.17,10.6 L65.28,30.01 L24.83,59.4 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M38,35 L73.27,83.54" style="fill:none;stroke:var(--dlWhite);stroke-width:17;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M12,76 L48,76 C50.21,76 52,77.79 52,80 L52,88 C52,90.21 50.21,92 48,92 L12,92 C9.79,92 8,90.21 8,88 L8,80 C8,77.79 9.79,76 12,76 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M38,35 L73.27,83.54" style="fill:none;stroke:var(--dlAmberWord);stroke-width:10;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M10.72,39.99 L51.17,10.6 L65.28,30.01 L24.83,59.4 Z" style="fill:var(--dlAmber)"/>',
+      '<path d="M38,35 L73.27,83.54" style="fill:none;stroke:var(--dlGrey);stroke-width:10;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M10.72,39.99 L51.17,10.6 L65.28,30.01 L24.83,59.4 Z" style="fill:var(--dlGhost)"/>',
       '<path d="M22.56,37.57 L45.21,21.11" style="fill:none;stroke:var(--dlWhite);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M12,76 L48,76 C50.21,76 52,77.79 52,80 L52,88 C52,90.21 50.21,92 48,92 L12,92 C9.79,92 8,90.21 8,88 L8,80 C8,77.79 9.79,76 12,76 Z" style="fill:var(--dlAmber)"/>',
+      '<path d="M12,76 L48,76 C50.21,76 52,77.79 52,80 L52,88 C52,90.21 50.21,92 48,92 L12,92 C9.79,92 8,90.21 8,88 L8,80 C8,77.79 9.79,76 12,76 Z" style="fill:var(--dlGhost)"/>',
       '<path d="M15,81 L40,81" style="fill:none;stroke:var(--dlWhite);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
-    bars: { colour: "Lilac", box: [7.9, 7.9, 92.1, 98.1], body: [
+    bars: { box: [7.9, 7.9, 92.1, 98.1], body: [
       '<path d="M17.5,66 L32.5,66 C34.43,66 36,67.57 36,69.5 L36,88.5 C36,90.43 34.43,92 32.5,92 L17.5,92 C15.57,92 14,90.43 14,88.5 L14,69.5 C14,67.57 15.57,66 17.5,66 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M42.5,42 L57.5,42 C59.43,42 61,43.57 61,45.5 L61,88.5 C61,90.43 59.43,92 57.5,92 L42.5,92 C40.57,92 39,90.43 39,88.5 L39,45.5 C39,43.57 40.57,42 42.5,42 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M67.5,14 L82.5,14 C84.43,14 86,15.57 86,17.5 L86,88.5 C86,90.43 84.43,92 82.5,92 L67.5,92 C65.57,92 64,90.43 64,88.5 L64,17.5 C64,15.57 65.57,14 67.5,14 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M17.5,66 L32.5,66 C34.43,66 36,67.57 36,69.5 L36,88.5 C36,90.43 34.43,92 32.5,92 L17.5,92 C15.57,92 14,90.43 14,88.5 L14,69.5 C14,67.57 15.57,66 17.5,66 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M42.5,42 L57.5,42 C59.43,42 61,43.57 61,45.5 L61,88.5 C61,90.43 59.43,92 57.5,92 L42.5,92 C40.57,92 39,90.43 39,88.5 L39,45.5 C39,43.57 40.57,42 42.5,42 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M67.5,14 L82.5,14 C84.43,14 86,15.57 86,17.5 L86,88.5 C86,90.43 84.43,92 82.5,92 L67.5,92 C65.57,92 64,90.43 64,88.5 L64,17.5 C64,15.57 65.57,14 67.5,14 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M17.5,66 L32.5,66 C34.43,66 36,67.57 36,69.5 L36,88.5 C36,90.43 34.43,92 32.5,92 L17.5,92 C15.57,92 14,90.43 14,88.5 L14,69.5 C14,67.57 15.57,66 17.5,66 Z" style="fill:var(--dlLilac)"/>',
-      '<path d="M33,66 L34,66 C35.1,66 36,66.9 36,68 L36,90 C36,91.1 35.1,92 34,92 L33,92 C31.9,92 31,91.1 31,90 L31,68 C31,66.9 31.9,66 33,66 Z" style="fill:var(--dlLilacWord)"/>',
+      '<path d="M17.5,66 L32.5,66 C34.43,66 36,67.57 36,69.5 L36,88.5 C36,90.43 34.43,92 32.5,92 L17.5,92 C15.57,92 14,90.43 14,88.5 L14,69.5 C14,67.57 15.57,66 17.5,66 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M33,66 L34,66 C35.1,66 36,66.9 36,68 L36,90 C36,91.1 35.1,92 34,92 L33,92 C31.9,92 31,91.1 31,90 L31,68 C31,66.9 31.9,66 33,66 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M19.5,73 L19.5,82" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M42.5,42 L57.5,42 C59.43,42 61,43.57 61,45.5 L61,88.5 C61,90.43 59.43,92 57.5,92 L42.5,92 C40.57,92 39,90.43 39,88.5 L39,45.5 C39,43.57 40.57,42 42.5,42 Z" style="fill:var(--dlLilac)"/>',
-      '<path d="M58,42 L59,42 C60.1,42 61,42.9 61,44 L61,90 C61,91.1 60.1,92 59,92 L58,92 C56.9,92 56,91.1 56,90 L56,44 C56,42.9 56.9,42 58,42 Z" style="fill:var(--dlLilacWord)"/>',
+      '<path d="M42.5,42 L57.5,42 C59.43,42 61,43.57 61,45.5 L61,88.5 C61,90.43 59.43,92 57.5,92 L42.5,92 C40.57,92 39,90.43 39,88.5 L39,45.5 C39,43.57 40.57,42 42.5,42 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M58,42 L59,42 C60.1,42 61,42.9 61,44 L61,90 C61,91.1 60.1,92 59,92 L58,92 C56.9,92 56,91.1 56,90 L56,44 C56,42.9 56.9,42 58,42 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M44.5,49 L44.5,70" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M67.5,14 L82.5,14 C84.43,14 86,15.57 86,17.5 L86,88.5 C86,90.43 84.43,92 82.5,92 L67.5,92 C65.57,92 64,90.43 64,88.5 L64,17.5 C64,15.57 65.57,14 67.5,14 Z" style="fill:var(--dlLilac)"/>',
-      '<path d="M83,14 L84,14 C85.1,14 86,14.9 86,16 L86,90 C86,91.1 85.1,92 84,92 L83,92 C81.9,92 81,91.1 81,90 L81,16 C81,14.9 81.9,14 83,14 Z" style="fill:var(--dlLilacWord)"/>',
+      '<path d="M67.5,14 L82.5,14 C84.43,14 86,15.57 86,17.5 L86,88.5 C86,90.43 84.43,92 82.5,92 L67.5,92 C65.57,92 64,90.43 64,88.5 L64,17.5 C64,15.57 65.57,14 67.5,14 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M83,14 L84,14 C85.1,14 86,14.9 86,16 L86,90 C86,91.1 85.1,92 84,92 L83,92 C81.9,92 81,91.1 81,90 L81,16 C81,14.9 81.9,14 83,14 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M69.5,21 L69.5,42" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    lock: { box: [15.9, 0.4, 84.1, 98.1], body: [
+      '<path d="M28,56 L72,56 C75.31,56 78,58.69 78,62 L78,86 C78,89.31 75.31,92 72,92 L28,92 C24.69,92 22,89.31 22,86 L22,62 C22,58.69 24.69,56 28,56 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M30,62.5 L30,26.5 C30,4.5 70,4.5 70,26.5 L70,62.5" style="fill:none;stroke:var(--dlInk);stroke-width:19.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M28,56 L72,56 C75.31,56 78,58.69 78,62 L78,86 C78,89.31 75.31,92 72,92 L28,92 C24.69,92 22,89.31 22,86 L22,62 C22,58.69 24.69,56 28,56 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M30,62.5 L30,26.5 C30,4.5 70,4.5 70,26.5 L70,62.5" style="fill:none;stroke:var(--dlWhite);stroke-width:14;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M30,62.5 L30,26.5 C30,4.5 70,4.5 70,26.5 L70,62.5" style="fill:none;stroke:var(--dlGrey);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M28.6,54.5 L28.6,28.5" style="fill:none;stroke:var(--dlWhite);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M28,56 L72,56 C75.31,56 78,58.69 78,62 L78,86 C78,89.31 75.31,92 72,92 L28,92 C24.69,92 22,89.31 22,86 L22,62 C22,58.69 24.69,56 28,56 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M74,56 L74,56 C76.21,56 78,57.79 78,60 L78,88 C78,90.21 76.21,92 74,92 L74,92 C71.79,92 70,90.21 70,88 L70,60 C70,57.79 71.79,56 74,56 Z" style="fill:var(--dlGrey)"/>',
+      '<circle cx="50" cy="69" r="5" style="fill:var(--dlInk)"/>',
+      '<path d="M47.5,71 L52.5,71 L54,84 L46,84 Z" style="fill:var(--dlInk)"/>',
+      '<path d="M28.5,63 L28.5,84" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
     move: { box: [17.9, 0.9, 82.1, 99.1], body: [
       '<path d="M50,7 L76,36 L60,36 L60,64 L76,64 L50,93 L24,64 L40,64 L40,36 L24,36 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',

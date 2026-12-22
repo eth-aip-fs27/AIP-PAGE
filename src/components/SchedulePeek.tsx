@@ -1,4 +1,5 @@
 import type { Weekend, Session } from '../types';
+import { isSeminar } from '../lib/seminar';
 
 /** Headline sessions only, so the hover preview stays compact. */
 const mainSessions = (sessions: Session[]): Session[] =>
@@ -11,7 +12,7 @@ function PeekDay({ label, sessions }: { label: string; sessions: Session[] }) {
     <>
       <div className="wpeek__day">{label}</div>
       {items.map((s, i) => (
-        <div className="wpeek__row" key={`${label}-${i}`}>
+        <div className={`wpeek__row${isSeminar(s.title) ? ' wpeek__row--seminar' : ''}`} key={`${label}-${i}`}>
           <span className="wpeek__time">{s.time}</span>
           <span className="wpeek__title">{s.title}</span>
         </div>

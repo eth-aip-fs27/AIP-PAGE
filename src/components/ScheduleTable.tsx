@@ -2,6 +2,7 @@ import type { Session } from '../types';
 import { SessionTypeChip } from './SessionTypeChip';
 import { downloadKind } from '../lib/links';
 import type { MaterialsIndex } from '../lib/materials';
+import { isSeminar } from '../lib/seminar';
 
 interface Props {
   day: string;
@@ -37,8 +38,9 @@ export function ScheduleTable({ day, date, sessions, room, materials }: Props) {
           const isFile = !!url && downloadKind(url) !== null;
           const quiet = s.type === 'break' || s.type === 'tba';
           const links = (s.links ?? []).filter((l) => cx || l.keepWithGames || !materials.hidden(l.url));
+          const seminar = isSeminar(s.title);
           return (
-            <div key={i} className={`srow${quiet ? ` srow--${s.type}` : ''}`}>
+            <div key={i} className={`srow${quiet ? ` srow--${s.type}` : ''}${seminar ? ' srow--seminar' : ''}`}>
               <div className="srow__time">{s.time}</div>
               <div className="srow__body">
                 {url ? (

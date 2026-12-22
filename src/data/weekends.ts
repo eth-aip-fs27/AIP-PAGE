@@ -174,9 +174,10 @@ export const weekends: Weekend[] = [
         type: 'exercise',
         links: [{ label: 'Notebook', url: DRW_NOTEBOOK }],
       },
-      { time: '15:00', title: 'Quantum computing', type: 'lecture', who: 'Carlos' },
+      // An AI seminar: a row whose title starts with "AI seminar" is highlighted (src/lib/seminar.ts).
+      { time: '15:00', title: 'AI seminar: quantum computing', type: 'lecture', who: 'Carlos' },
       { time: '15:30', title: 'Coffee break', type: 'break' },
-      { time: '16:00', title: 'Quantum computing', type: 'lecture', who: 'Carlos' },
+      { time: '16:00', title: 'AI seminar: quantum computing', type: 'lecture', who: 'Carlos' },
     ],
     saturday: [
       {

@@ -9,6 +9,8 @@
   --eth-red: #b7352d;
   --eth-green: #627313;
   --eth-grey: #6f6f6f;
+  --eth-purple: #a30774;
+  --seminar-tint: #f8e9f3;
 
   --ink: #1a1a1a;
   --ink-soft: #3c3c3c;
@@ -720,6 +722,21 @@ a.srow__title--link:hover {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+/* An AI seminar (src/lib/seminar.ts): tinted, a purple bar at its left, its title purple. The negative margin keeps
+   its time and title in line with the other rows. */
+.srow--seminar {
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  background: var(--seminar-tint);
+  box-shadow: inset 3px 0 0 var(--eth-purple);
+}
+.srow--seminar .srow__title {
+  color: var(--eth-purple);
+}
+.wpeek__row--seminar .wpeek__title {
+  color: var(--eth-purple);
 }
 /* Who gives the session, after its type tag. */
 .srow__who {

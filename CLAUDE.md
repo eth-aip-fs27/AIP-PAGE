@@ -110,7 +110,12 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 Carlos, 22 December 2026 (dictated): Friday 08:00 "Recap: linear algebra and neural networks", 10:00 stochastic
 gradient descent, 12:00 the competition with the PyTorch 1 visualization, 14:00 the competition continued, 15:00 to
 17:00 quantum computing; Saturday 08:00 to 10:00 flop poker, 10:30 to 13:00 one block "Project work", nothing else
-in it. Foundation models and PyTorch 2 left weekend 1's agenda. The master spreadsheet is unchanged.
+in it. Foundation models and PyTorch 2 left weekend 1's agenda. The master spreadsheet holds the same rows.
+
+AI seminars (Carlos, 22 December 2026): a special block, this time on quantum computing, highlighted in a colour of
+its own. A row whose title starts with "AI seminar" gets the class `srow--seminar` (`src/lib/seminar.ts`): a purple
+tint, a purple bar at its left and a purple title; the hover preview colours its title. The master spreadsheet has
+the same rule, a conditional format on text that starts with "AI seminar".
 
 | Row | Chips, left to right |
 |---|---|
@@ -122,9 +127,9 @@ in it. Foundation models and PyTorch 2 left weekend 1's agenda. The master sprea
 | Friday 12:00, PyTorch 1 | Visualization |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX PyTorch 1 | Notebook |
-| Friday 15:00, Quantum computing | |
+| Friday 15:00, AI seminar: quantum computing | |
 | Friday 15:30, Coffee break | |
-| Friday 16:00, Quantum computing | |
+| Friday 16:00, AI seminar: quantum computing | |
 | Saturday 08:00, Flop poker (Project, TAs) | Visualization |
 | Saturday 09:00, CX Flop poker | Notebook, Script |
 | Saturday 10:00, Coffee break | |
@@ -301,3 +306,6 @@ Visualizations, Coding exercises.
   every step; `scripts/copy-materials.sh`, section 2, its files.
 - 2026-12-22: every page recopied, w1-cx-private `4b25d15` (R13): the stool in Azure, painted, no brown (the kit's
   tokens Azure, AzureWord, AzureHalo; setup `102b731`), inlined; words, numbers and motions unchanged.
+- 2026-12-22: the quantum computing rows renamed "AI seminar: quantum computing" and highlighted, with any row whose
+  title starts with "AI seminar" (`src/lib/seminar.ts`, `.srow--seminar`, `--eth-purple`), as in the master
+  spreadsheet.

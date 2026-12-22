@@ -4951,9 +4951,21 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     return D.line(x, OY - s, x, AREA.cy + 0.362 * FIG + AREA.gap, V("Ghost"), T.GhostLine) + D.circ(x, OY - s, 4, V("Ghost")) +
       D.fig(x, AREA.cy, txt, FIG, V("Ink"));
   }
+  /* the grid (Carlos, 22 December 2026: "Yes, add it", after REQUEST.md, section 15; PLAN.md, decision 58): part 1's
+     grid (bab.js, gridMk; decision 52) at K px a unit, cells of 1: lines a unit apart inside each square, under its
+     edge; UnlitFig on the paper and on a white square, White on the shaded square, GW px. gridMk(g, fill): inside the
+     square of side g on fill */
+  var GW = 1.5;
+  function gridMk(g, fill) {
+    var s = g * K, c = V(fill === "UnlitFig" ? "White" : "UnlitFig"), out = "";
+    for (var u = 1; u < g - 1e-9; u += 1) {
+      out += D.line(OX + u * K, OY - s, OX + u * K, OY, c, GW) + D.line(OX, OY - u * K, OX + s, OY - u * K, c, GW);
+    }
+    return out;
+  }
   function sqMk(g, fill) {
     var s = g * K;
-    return D.rect(OX, OY - s, s, s, V(fill), { stroke: V("Ink"), sw: EDGE });
+    return D.rect(OX, OY - s, s, s, V(fill)) + gridMk(g, fill) + D.rect(OX, OY - s, s, s, "none", { stroke: V("Ink"), sw: EDGE });
   }
   function bandMk(g, sq) {
     var a = Math.min(g, sq) * K, b = Math.max(g, sq) * K, e = EDGE / 2, x = OX, y = OY;
@@ -4996,6 +5008,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var hasY = isNum(sq) && sq <= TMAX, hasT = isNum(th) && th > 0 && th <= TMAX;
     var hasO = hasT && isNum(old) && old > 0 && old <= TMAX && Math.abs(old - th) * K >= MIN;
     var band = !!sp.band && hasY && hasT && Math.abs(th - sq) * K >= MIN, sqs = [];
+    if (hasY) P.add("y-grid", gridMk(sq, "Paper"));
     if (hasY) P.add("y-lb", edgesLB(sq));
     if (hasT) sqs.push(["sq-t-", th, "White"]);
     if (hasO) sqs.push(["sq-o-", old, "UnlitFig"]);

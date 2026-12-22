@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `fa2172b` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `6e85a37` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `76d7dc4` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `25f1228` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `357d044` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -362,3 +362,5 @@ Visualizations, Coding exercises.
 - 2026-12-22: the module recopied, w1-cx-private `fa2172b` (RH): no blank between two pieces of a recap, the next piece
   loaded hidden under the shown one and shown once it has drawn its first frame, the next page of the engine loaded
   ahead; every page rebuilt with the new `piece.js`, words, numbers and motions unchanged; only this folder copied.
+- 2026-12-22: the Babylonian square root recopied, w1-lecture-material `25f1228` (Carlos, 22 December 2026: "Yes, add
+  it"): the grid of cells of 1 in the live coding's squares as well; only this folder copied.

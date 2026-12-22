@@ -3892,22 +3892,29 @@ window.AIP_MARKET = {
                  row); faces per column (an item's index, or a colour token: "Lime"; items 0, 1, ... by default); heads
                  per column above it (an item's index: its head; a name: a drawing or an icon; false: none; the faces
                  that are items by default); nums: the row numbers right of the block
-       stacks    [{ W, rows, icons, icons2, units, b, res, lamps, at, colours, tubes, sym } or { dots: true }], left to
-                 right; stack k + 1 takes the result row of stack k as its input. W: the parameter block at the top
-                 right, one row per input entry (its faces those of the input's columns); rows: the heads before its
-                 rows (an item's index or a name; the input's heads by default); icons: above its columns, over the
-                 unit words units; icons2: the icons the columns take when their entries turn into lamps, at the same
-                 places (a cross-fade: pouch into discount); b: the bias row under W, "+" before it; res: the result
-                 row on the baseline under it (none: its places, unlit panels; dark lamps when the lamps stand in
-                 place); lamps: the lamp row, at "place" (the result's box, a figure flips into
-                 a lamp) or "below" (a box of its own under the result row; request 11); colours: per column the face
-                 of its entries and lit lamps (White by default); tubes { full, limits }: between the input and the
-                 result, one per row and column, full the value of a full tube per column, limits per column (stack 1
-                 only); sym: the width kept for the symbol of W left of its heads (SHAPE.falk.sym). dots: three ink
-                 dots on the baseline, layers left out.
-       fee       { v, c, y, icon }: the charges v, a row under the last stack's lamp row (or result row), one entry
-                 under each lamp; "+" and c, "=" and y on its right, the icon (donkey) above y
+       stacks    [{ W, rows, icons, icons2, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
+                 { dots: true }], left to right; stack k + 1 takes the result row of stack k as its input. W: the
+                 parameter block at the top right, one row per input entry (its faces those of the input's columns);
+                 rows: the heads before its rows (an item's index or a name; stack 1: the input's heads; stack k + 1:
+                 the lampIcons of stack k, else its icons2, else its icons); icons: above its columns, over the unit
+                 words units; icons2 (kept until the pages and the shell leave it; R23 removes it if unused): the
+                 icons the columns take when their entries turn into lamps, at the same places (a cross-fade: pouch
+                 into discount); lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
+                 box (lamps "below": their own box; in "place": the result's), centred on its column, at the size
+                 head; b: the bias row under W, "+" before it; res: the result row on the baseline under it (none:
+                 its places, unlit panels; dark lamps when the lamps stand in place); lamps: the lamp row, at "place"
+                 (the result's box, a figure flips into a lamp) or "below" (a box of its own under the result row;
+                 request 11); colours: per column the face of its entries and lit lamps (White by default); tubes
+                 { full, limits }: between the input and the result, one per row and column, full the value of a
+                 full tube per column, limits per column (stack 1 only); sym: the width kept for the symbol of W left
+                 of its heads (SHAPE.falk.sym). dots: three ink dots on the baseline, layers left out.
+       fee       (kept until the pages and the shell leave it; R23 removes it if unused) { v, c, y, icon }: the
+                 charges v, a row under the last stack's lamp row (or result row), one entry under each lamp; "+" and
+                 c, "=" and y on its right, the icon (donkey) above y
        gap       between blocks one over the other (G.gap); head: the size of heads and icons (Head)
+     The fee as a stack (R15; round 5, decision 8): one more stack, right of a stack whose lamps stand in place: W the
+     charges v, one column; b the entry c; res the entry y; icons the donkey above v's column; no lamps. The heads of
+     its rows are the lamps' icons of the stack before (the default); y stands on the baseline, right of the lamps.
      An entry: a number (a lit panel; 0 an unlit one), null (a missing partner: the dashed outline), false (a place:
      an unlit panel, no figure), "..." (three dots, UnlitFig). A lamp: 0 unlit, null its housing with a dashed lamp, false a
      dark place.
@@ -3915,8 +3922,10 @@ window.AIP_MARKET = {
      DL.innerFly), rows[r], cols[j] (the boxes of a row's and a column's cells), frame (the box's markup), entries[r][j]
      (one markup each) }. F.input; F.stacks[k]: { W, b, res, lamps (a block of lamps: entries the lit or unlit lamps,
      places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], icons2[j], iconBox[j], units[j],
-     plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns it }), sym: { W, res, lamps } (the
-     anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows left-aligned), right }; F.fee: { v, c,
+     lampIcons[j] and lampIconBox[j] (parts "stack k lamp icon j"), lift (from the lamps "below" to their place: the
+     result row's height plus gap; S.eclipse's lift), plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns
+     it }), sym: { W, res, lamps } (the anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows
+     left-aligned), right }; F.fee: { v, c,
      y (blocks), plus, eq, icon, iconBox, sym: { v, y } }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
      the order of drawing; F.svg: all of it; F.boxes: [name, [x, y, w, h]] of every part's outer box and of the room
      kept for symbols, for tools/check_stack.py. Every markup is SVG in stage px: an element of its own on a page
@@ -4098,6 +4107,21 @@ window.AIP_MARKET = {
         S.sym.lamps = [xW + wW + 24, ly + rb / 2];
         lampRow = S.lamps;
       }
+      /* the lamps' icons (R15): under the lamp row, 16 px under its box (the lamps below: their own box; in place: the
+         result's), centred on its columns, at the size head; the eclipse glides them with the lamps by S.lift */
+      S.lampIcons = []; S.lampIconBox = [];
+      if (st.lampIcons) {
+        var lt = lampRow.y + lampRow.h + 16;
+        range(nc).forEach(function (j) {
+          var nm = st.lampIcons[j];
+          if (nm == null) return;
+          var lw = headWOf(nm, hs), lx = lampRow.cx[j];
+          S.lampIcons[j] = headOf(nm, lx, lt, hs);
+          S.lampIconBox[j] = [lx - lw / 2, lt, lw, hs];
+          put(pre + "lamp icon " + (j + 1), S.lampIcons[j], S.lampIconBox[j]);
+        });
+      }
+      S.lift = rb + gap;
       S.tubes = [];
       if (S.tx != null) {
         var th = Math.min(T.TubeH, Math.floor((G.rowH() - (nc - 1) * SF.tubeGap) / nc)), tb = st.tubes;
@@ -4121,7 +4145,7 @@ window.AIP_MARKET = {
       }
       S.right = xW + wW;
       S.lampRow = lampRow;
-      prev = { block: lampRow, faces: colours, heads: st.icons2 || st.icons || null, right: S.right };
+      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons2 || st.icons || null, right: S.right };
       last = S;
       return S;
     });
@@ -4695,7 +4719,9 @@ window.AIP_MARKET = {
       it.el.style.opacity = vis ? 1 : 0;
       if (!/\blayer\b/.test(it.el.className)) it.el.style.pointerEvents = vis ? "" : "none";
       if (appear) switchOn(it, animate && !kept && !mine.some(function (p) { return p.role === "new"; }));
-      if (go && (it.shown || pl.open) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
+      /* a glide of an element shown, of one with o.open as its scene opens, or of one that enters on its click
+         (enters: the fast eclipse) */
+      if (go && (it.shown || pl.open || pl.enters) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
       it.shown = vis;
       mine.forEach(function (p) { queue.push([it, p]); });
     });
@@ -4811,7 +4837,9 @@ window.AIP_MARKET = {
        them. A glide on a scene's first click is the element's place from that click and plays no motion; with
        o.open it plays as the scene opens, from the element's place before it (the place where the scene before left
        it: the market's picture glides aside as its scene opens, G6, 18 December 2026); the ink of the scene before at
-       that place shows at once and glides (R8, 22 December 2026).
+       that place shows at once and glides (R8, 22 December 2026). With o.enters it plays on the click the element
+       enters, from its place before the glide (S.eclipse, fast; R15).
+     - Applying a function, S.eclipse(rise, under, at, { lift, fast, step }): below.
      - Exits, S.leave(it, at, name or { name, ... }): shrink (to the point o.to, its middle by default), crossFade
        (fades out in place, T.CrossFade or o.dur).
      - Replacements in place, S.swap(old, nu, at, name or { name, ... }): flip (old turns away about its vertical
@@ -4901,10 +4929,52 @@ window.AIP_MARKET = {
       var p = self.placeAt(it, at - 1);
       if (p.at === at) throw new Error("DL: two glides of one element on click " + at);
       it.places.push({ at: at, x: ab[0] + s * (p.x - ab[0]) + by[0], y: ab[1] + s * (p.y - ab[1]) + by[1], s: p.s * s,
-        name: name, path: path, times: o.times || null, delay: o.delay || 0, open: at === 1 && !!o.open });
+        name: name, path: path, times: o.times || null, delay: o.delay || 0, open: at === 1 && !!o.open,
+        enters: !!o.enters });
       it.places.sort(function (a, b) { return a.at - b.at; });
     });
     this.beats = Math.max(this.beats, at);
+  };
+  /* ==== applying a function (R15, 22 December 2026; weekend 1's conventions, "Applying a function"; README.md, rule
+     Applying a function): S.eclipse(rise, under, at, { lift, fast, step }). rise: the elements of the outcome (its
+     row's box, places and values, the icons under it, its name), placed lift px under their place over the
+     argument; under: the argument's entries and any other ink the outcome covers, but the argument's box. On click
+     at the elements rise glide up by lift over the argument, whose box stays under the outcome's box; the elements
+     under leave by a cross-fade, gone as the row lands.
+       full (o.fast false, the default; the first time a function is applied): the page shows the outcome on the click
+         before (box Fade; places popIn, o.delay k * Stagger; values flip, o.delay k * Stagger; walls: crossFade over
+         LightOn, bands LightStep apart); on click at the glide (glideAside, GlideAside) and the cross-fades of under
+         from GlideAside - CrossFade.
+       fast (o.fast true; every later time): on click at the elements rise come in (crossFade, CrossFade; o.step ms
+         apart, 0 by default; walls: LightStep), stand InnerHold, then glide along [[0, -lift]] (glidePath,
+         GlidePath); under cross-fades out from the glide's start + GlidePath - CrossFade (100 ms after it starts).
+     Every time is a token or a sum of tokens. S.eclipses lists them for ?audit (the outcome's glide, the argument's
+     exits, the ink left under the outcome; tools/check_nojump.py). */
+  Stage.prototype.eclipse = function (rise, under, at, o) {
+    o = o || {};
+    var self = this, lift = o.lift, fast = !!o.fast, step = o.step || 0, start, off;
+    rise = Array.isArray(rise) ? rise : [rise];
+    under = Array.isArray(under) ? under : (under ? [under] : []);
+    if (!(lift > 0)) throw new Error("DL: an eclipse needs its lift (px)");
+    if (fast) {
+      rise.forEach(function (it, k) {
+        enter(self, it, at);
+        self.motion(it, at, { name: "crossFade", delay: k * step }, { role: "in" });
+      });
+      start = (rise.length - 1) * step + T.CrossFade + T.InnerHold;
+      this.glide(rise, at, { path: [[0, -lift]], delay: start, enters: true });
+      off = start + T.GlidePath - T.CrossFade;
+    } else {
+      rise.forEach(function (it) {
+        if (it.inB >= at) throw new Error("DL: the full eclipse on click " + at + " glides an outcome shown before it");
+      });
+      start = 0;
+      this.glide(rise, at, { by: [0, -lift] });
+      off = T.GlideAside - T.CrossFade;
+    }
+    under.forEach(function (it) { self.leave(it, at, { name: "crossFade", delay: off }); });
+    (this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, start: start,
+      lands: start + (fast ? T.GlidePath : T.GlideAside), gone: off + T.CrossFade });
   };
   Stage.prototype.burst = function (hops, figs, at, o) {
     o = o || {};
@@ -5770,9 +5840,9 @@ window.AIP_MARKET = {
   }
 
   /* ==== the method card (G6, 18 December 2026): a card that tells a method a line at a time, the line at hand lit
-     (the market's "Nanni's method"). new DL.Card(o): the card o.x, o.y, o.w x o.h (Paper, an Ink edge of o.edge px:
-     2.5), its title o.title (Inter Black, o.titleSize px: 32, its capitals centred o.titleY px under the card's top:
-     36), its lines o.lines (HTML: words and DL.m), Inter Medium o.size px (30); the band of line k (from 1) o.top +
+     (the market's card "The Babylonian method"). new DL.Card(o): the card o.x, o.y, o.w x o.h (Paper, an Ink edge of
+     o.edge px: 2.5), its title o.title (Inter Black, o.titleSize px: 32, its capitals centred o.titleY px under the
+     card's top: 36), its lines o.lines (HTML: words and DL.m), Inter Medium o.size px (30); the band of line k (from 1) o.top +
      o.pitch (k - 1) px under the card's top (68, 46) and o.band px high (42), the line's capitals centred on it; the
      words o.pad px right of the card's left edge (18.5), the band o.inset px inside its edges (8.5). Inter's ascent and
      descent (0.96875, 0.2412 em) place the lines. Markup (HTML, at the card's top left): c.frame() the card and its
@@ -5866,6 +5936,23 @@ window.AIP_MARKET = {
     box.classList.add("say");
     return box;
   }
+  /* the road (R15, 22 December 2026; round 5, decision 10): the titles of a module's parts numbered 1 to N, Formula
+     size in the Black face, Grey, title n (from 1) in Ink, lines ROAD.pitch px apart (line height 1.1), a column of
+     ROAD.num px for the numbers, its top left at (o.x, o.y), ROAD.x and ROAD.y by default; one element (o.in: its
+     click). As the shell's part slide (.sl-road in 02_live_coding's shell.css). A part's first scene: the numeral and
+     the running head as every scene, the title "Part N", one sentence (what the part calculates), the road; one
+     click (README.md, "A part's first scene"). */
+  var ROAD = { x: 680, y: 300, pitch: 96, num: 64 };
+  function road(S, titles, n, o) {
+    o = o || {};
+    var lh = Math.round(1.1 * T.Formula), lines = titles.map(function (t, k) {
+      return '<div style="display:grid; grid-template-columns:' + ROAD.num + "px auto; align-items:baseline; color:" +
+        V(k + 1 === n ? "Ink" : "Grey") + (k < titles.length - 1 ? "; margin-bottom:" + (ROAD.pitch - lh) + "px" : "") +
+        '"><span class="tn">' + (k + 1) + "</span><span>" + t + "</span></div>";
+    }).join("");
+    return S.add('<div class="t black" style="font-size:' + T.Formula + "px; line-height:" + lh + 'px; letter-spacing:-0.02em;">' +
+      lines + "</div>", o.x == null ? ROAD.x : o.x, o.y == null ? ROAD.y : o.y, { in: o.in || 1 });
+  }
   /* a step or progress square of the foot: filled ink when done */
   function square(s, on) {
     return '<svg width="' + s + '" height="' + s + '"><rect x="1.25" y="1.25" width="' + (s - 2.5) + '" height="' + (s - 2.5) +
@@ -5918,7 +6005,7 @@ window.AIP_MARKET = {
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
-    say: say, square: square, colX: colX,
+    say: say, road: road, ROAD: ROAD, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
     placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
 })(window);
@@ -6524,6 +6611,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var ed = this;
     if (this.timer) return;
     if (LC.fast) { this.flush(); return; }
+    /* a typing run starts: the shell redraws its buttons (on the last frame Skip ends a typing run; buttons.mjs; R15,
+       the port of w1-lecture-material a1bca7c) */
+    if (this.onbusy) this.onbusy();
     function tick() {
       ed.timer = null;
       var item = ed.q[0];
@@ -7654,7 +7744,15 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       else cells += D.panel(!pend && at && she ? "ghost" : "dark", 0, cx, cy, G.w, G.h);
       ids.push("c0_" + j);
     }
-    P.add((hbad ? "k-hx" : lamps !== null ? "k-h" : res !== null ? "k-r-" + (sp.z ? "z" : "xw") : "k-pl") + tg, cells);
+    /* eclipse (R15, off by default; R21 turns it on): the lamps by the fast form of applying a function (the kit's
+       S.eclipse, fast; style/README.md, rule Applying a function): their row, its box with them, lit St.lift px under
+       its place (CrossFade), InnerHold there, then its glide to its place (GlidePath); the entries it covers (x W or
+       z, the places, lamps before) leave by a cross-fade, gone as it lands; the row's name cross-fades as they leave;
+       the fee's products start as it lands (LC.paint) */
+    var ecl = sp.eclipse === true && lamps !== null && !hbad;
+    if (ecl) ["k-r-", "k-pl", "k-h"].forEach(function (q) { P.gone(q, { m: "crossFade", d: T.InnerHold + T.GlidePath }); });
+    P.add((hbad ? "k-hx" : lamps !== null ? "k-h" : res !== null ? "k-r-" + (sp.z ? "z" : "xw") : "k-pl") + tg,
+      ecl ? partOf(Fk, "stack 1 result") + cells : cells, ecl ? { m: "eclipse", on: "both", lift: St.lift } : undefined);
     if (!pend && she) P.fact(she, shown !== null ? (col !== null ? rnd(shown) : fmt(shown)) : "not defined");
     if (!pend && sp.h && h !== null) P.fact(sp.h, col !== null ? rnd(h) : fmt(h));
     else if (hbad) P.fact(sp.h, "not defined");
@@ -7664,7 +7762,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     P.gone("k-rn-", { m: "fade" });
     if (rname && rname.length <= (fee0 ? 14 : 19)) {
       P.add("k-rn-" + tg + "-" + rname, D.mono(LC.esc(rname), St.res.x + St.res.w + 24, St.res.cy[0], T.Code, V("Ink"), "start", 700),
-        { m: "crossFade", on: "swap", swap: "k-rn-" });
+        ecl ? { m: "crossFade", on: "swap", swap: "k-rn-", d: T.InnerHold + T.GlidePath } : { m: "crossFade", on: "swap", swap: "k-rn-" });
     }
     /* single steps and results under the input: the code, then a lamp or a panel; with a fee row (the presenter: the
        row of v under the input's right end) above the input instead, each code centred over its lamp or panel, the
@@ -7870,7 +7968,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       }
       var changed = !!g, on = animate && applies(mo, changed, swapped(mo));
       if (g) {
-        if (on && (mo.m === "crossFade" || mo.m === "flip")) { leaving.push([g, mo]); was = g; }
+        if (on && (mo.m === "crossFade" || mo.m === "flip" || mo.m === "eclipse")) { leaving.push([g, mo]); was = g; }
         else g.parentNode.removeChild(g);
       }
       g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -7908,9 +8006,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       each(lts, function (l) { l.style.transition = "none"; l.style.opacity = 0; });
     });
     void svg.getBoundingClientRect();
+    /* a part that eclipses (R15): the products of the same paint start as it lands */
+    var eclipsed = fresh.some(function (g) { return g.lcPlay && g.lcPlay.m === "eclipse"; }) ? T.CrossFade + T.InnerHold + T.GlidePath : 0;
     fresh.forEach(function (g) {
       if (g.lcNow) { void g.getBoundingClientRect(); g.style.transition = ""; return; }
-      if (g.lcPlay) { play(g, g.lcPlay, boxes); return; }
+      if (g.lcPlay) { play(g, g.lcPlay, boxes, g.lcPlay.m === "innerFly" ? eclipsed : 0); return; }
       var d0 = g.lcDelay;
       g.style.transition = "";
       if (d0) g.style.transitionDelay = d0 + "ms";
@@ -7969,6 +8069,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
       return;
     }
+    if (mo.m === "eclipse") {
+      a = anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: T.CrossFade, delay: d + T.InnerHold + T.GlidePath, fill: "forwards" });
+      a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+      return;
+    }
     if (mo.m === "flip") {
       var c = centre(g);
       a = anim(g, [{ transform: about(c, "scale(1, 1)") }, { transform: about(c, "scale(0.001, 1)") }],
@@ -7976,8 +8081,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     } else a = anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: T.CrossFade, delay: d, fill: "forwards" });
     a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
   }
-  function play(g, mo, boxes) {
-    var d = mo.d || 0, SH = D.SHAPE, c;
+  function play(g, mo, boxes, after) {
+    var d = (mo.d || 0) + (after || 0), SH = D.SHAPE, c;
     if (mo.m === "popIn") {
       var kids = mo.each ? Array.prototype.filter.call(g.children, function (k) { return k.classList.contains("mo"); }) : [g];
       if (mo.each) {
@@ -8056,6 +8161,11 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       if (mo.from) emerge(g, mo.from, 0.7 * T.Burst, d + 0.3 * T.Burst, 0.3);
       else anim(g, eased([{ offset: 0, transform: "translate(0px, 0px)" }, { offset: 0.3, transform: "translate(0px, " + (-SH.hop) + "px)" },
         { offset: 0.6, transform: "translate(0px, 0px)" }, { offset: 1, transform: "translate(0px, 0px)" }]), { duration: T.Burst, delay: d });
+    } else if (mo.m === "eclipse") {
+      /* the fast form of applying a function (R15; the kit's S.eclipse): the part lit mo.lift px under its place
+         (CrossFade), InnerHold there, then its glide to its place (GlidePath) */
+      anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.CrossFade, delay: d });
+      glide(g, [[0, mo.lift], [0, 0]], T.GlidePath, d + T.CrossFade + T.InnerHold);
     } else if (mo.m === "innerFly") {
       innerPlay(g, mo, d);
     } else if (mo.m === "movie") {
@@ -9997,11 +10107,18 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     else if (R.on && R.prev) R.leave("prev");
   }
   /* the button beside Run: Next lights a given step's next beat or goes on; Skip goes on without what is pending
-     (show leaves it behind); inactive while Python works */
+     (show leaves it behind); inactive while Python works. On the last frame (nothing follows) Skip ends a typing run
+     or a play at its end on the same step, as PageDown does (style/PRINCIPLES.md 2, G14: "Skip goes on to the next
+     frame without what is pending: ... the rest of a play"; R15, 22 December 2026: the port of w1-lecture-material
+     a1bca7c, the Babylonian copy) */
   function nextButton() {
     var x = expect();
     if (!x.next) return;
     if (x.act === "beat") { beat(S.beat + 1); return; }
+    if (!(S.f < S.F.length - 1 || onward()) && step()) {
+      if (ed.busy()) { ed.flush(); return; }
+      if (LC.playing()) { LC.endPlay($("lc-stage")); return; }
+    }
     next();
   }
   /* PageDown and ArrowRight (the presenter's clicker), in both modes: the expected action (PRINCIPLES.md, 2): type the
@@ -10068,11 +10185,12 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (S.running || S.queued) return { act: null, pend: true, next: false, busy: true };
     var typed = !st.given && !EX;
     if (st.given && !EX && S.beat < st.beats.length - 1) return { act: "beat", pend: false, next: true, busy: false };
-    if (typed && ed.busy()) return { act: "type", pend: true, next: nextOn, busy: false };
+    if (typed && ed.busy()) return { act: "type", pend: true, next: true, busy: false };
     var r = S.last, same = !!(r && r.st === st.id && r.code === ed.value()), ran = same && (EX ? passed(st, r.r) : r.ok);
     /* a run's picture plays: nothing to press, also after an exercise's run that fails a check (R6: exercise 1 to 3,
-       step 4, the starting code's product stops at the missing partner) */
-    if (same && LC.playing()) return { act: null, pend: true, next: nextOn, busy: false };
+       step 4, the starting code's product stops at the missing partner). Skip active during a typing run and a play,
+       also on the last frame, where it ends them on the step (nextButton; R15) */
+    if (same && LC.playing()) return { act: null, pend: true, next: true, busy: false };
     if (ran) return { act: nextOn ? "next" : null, pend: false, next: nextOn, busy: false };
     if (typed && !ed.progress().complete) return { act: "type", pend: true, next: nextOn, busy: false };
     return { act: ed.value().trim() ? "run" : null, pend: true, next: nextOn, busy: false };
@@ -10473,6 +10591,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       note();
       buttons();
     };
+    ed.onbusy = buttons;
     $("prev").onclick = function () { $("prev").blur(); back(); };
     $("next").onclick = function () { $("next").blur(); nextButton(); };
     $("lc-run").onclick = function () { $("lc-run").blur(); run(); };

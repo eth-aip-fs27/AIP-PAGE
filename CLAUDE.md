@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `def0402` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `9b166a4` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `a1bca7c` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `22a17bf` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -325,3 +325,6 @@ Visualizations, Coding exercises.
   only this folder copied.
 - 2026-12-22: `drw_prepare.py` of PyTorch 1's notebook recopied, setup `a21823c`: Kaggle's tool's notice of a newer
   version left out of the notebook's output; the notebook and `drw_finish.py` unchanged.
+- 2026-12-22: the Babylonian square root recopied, w1-lecture-material `22a17bf` (Carlos, 22 December 2026): no blank
+  frame between its pieces (the piece shown stays until the next one has drawn its first frame; the next piece loaded
+  ahead), as PyTorch 1's holder; only this folder copied.

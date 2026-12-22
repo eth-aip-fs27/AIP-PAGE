@@ -3873,7 +3873,6 @@ window.PT_FACTS = {
  "example submission": "(1, 0.12), (2, -0.05), (3, 0.31)",
  "example walk": "100.2, 100.14, 100.12, 100.22, 100.4, 100.52, 100.65, 100.65, 100.58, 100.61, 100.55, 100.56, 100.64, 100.66, 100.74, 100.85, 100.92, 100.86, 100.88, 101, 101.17, 101.29, 101.24, 101.06, 101.24, 101.3, 100.99, 101.09, 101.11, 101.19, 101.31, 101.27, 101.36, 101.49, 101.37, 101.43, 101.5, 101.66, 101.68, 101.69, 101.8",
  "example y": "-0.31",
- "exercise": "16:00",
  "features": "785",
  "fit seconds": "9",
  "groups": "20",
@@ -5169,8 +5168,8 @@ window.PT_PIECES = [
 
   /* ==== scene 2: scene 1's ink as it ends, then the small plot */
   PT.scene(2, { title: "The task", build: function (S) {
-    PT.say(S, [{ text: "At minute " + F(S, "example minute") + ", the move that follows is unknown." },
-      { text: "Known at minute " + F(S, "example minute") + ": " + F(S, "features") + " numbers about the market, from DRW, a trading firm.",
+    PT.say(S, [{ text: "The move that follows is unknown." },
+      { text: "Known: " + F(S, "features") + " numbers about the market, from DRW, a trading firm.",
         in: 2 }]);
     var p = price(S), g1 = graph(p), g = graph(p, true);
     /* the plot shrinks: drawn small, it starts at scene 1's size (resize about PIVOT) */

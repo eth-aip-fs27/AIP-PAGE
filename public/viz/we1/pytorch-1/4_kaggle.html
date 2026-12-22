@@ -3873,7 +3873,6 @@ window.PT_FACTS = {
  "example submission": "(1, 0.12), (2, -0.05), (3, 0.31)",
  "example walk": "100.2, 100.14, 100.12, 100.22, 100.4, 100.52, 100.65, 100.65, 100.58, 100.61, 100.55, 100.56, 100.64, 100.66, 100.74, 100.85, 100.92, 100.86, 100.88, 101, 101.17, 101.29, 101.24, 101.06, 101.24, 101.3, 100.99, 101.09, 101.11, 101.19, 101.31, 101.27, 101.36, 101.49, 101.37, 101.43, 101.5, 101.66, 101.68, 101.69, 101.8",
  "example y": "-0.31",
- "exercise": "16:00",
  "features": "785",
  "fit seconds": "9",
  "groups": "20",
@@ -5333,7 +5332,7 @@ window.PT_PIECES = [
   PT.scene(10, { title: "Your turn", build: function (S) {
     var board = F(S, "leaderboard").split(", ").map(function (e) { return e.split(" "); });
     var rank = F(S, "rank"), pri = F(S, "private");
-    PT.say(S, [{ text: "At " + F(S, "exercise") + ": open the notebook, save a copy, follow its setup, Run all." },
+    PT.say(S, [{ text: "Open the notebook, save a copy, follow its setup, Run all." },
       { text: "Then improve it with Claude Code; the " + board[0][0] + " team reached " + board[0][1] + ".", in: 2 }]);
     /* scene 9's last click fades: click 1 shows the link alone */
     S.leave(lay(S, upper(), DX, 0), 1, "crossFade");

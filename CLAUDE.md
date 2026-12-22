@@ -56,7 +56,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `ca6703d` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `ca6703d` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `e14888f` |
-| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `f6f1aa6` |
+| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `2990e88` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -293,3 +293,5 @@ Visualizations, Coding exercises.
   09:00 (Exercise 7 there), stochastic gradient descent at 10:00 and 11:00, PyTorch 1 at 12:00 and 14:00, quantum
   computing at 15:00 and 16:00; Saturday flop poker at 08:00 and 09:00, "Project work" at 10:30. Materials entries of
   flop poker named "Flop poker".
+- 2026-12-22: flop poker recopied, w1-lecture-material `0fa6c48`: no clock time on the page (Carlos, 22 December
+  2026): scene 8 without the clock, scene 10 without it; 99 clicks.

@@ -3870,7 +3870,6 @@ window.PT_FACTS = {
  "card counts": "17",
  "check situations": "2,000",
  "chips per 100": "random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)",
- "clock": "11:05, 11:35, 12:05, 12:20",
  "cpu ms": "0.5",
  "epochs": "10",
  "example bets": "raise 2, raise 2; 3, 5, 1",
@@ -5563,19 +5562,18 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_arena.js: the scenes of "The arena" (4_arena.html), scenes 7 to 10 of plan/PLAN.md, "4_arena.html", 13 clicks
-   (3, 3, 5, 2), at the places of its tables (the places it leaves open and the places moved: README.md, "Scenes 7 to
+/* scenes_arena.js: the scenes of "The arena" (4_arena.html), scenes 7 to 10 of plan/PLAN.md, "4_arena.html", 11 clicks
+   (3, 2, 5, 1), at the places of its tables (the places it leaves open and the places moved: README.md, "Scenes 7 to
    10"). Every number through PT.F with its key of model.py; the drawings from drawings.js (PTD); the lamp, the empty
    result panels and the lit panel from the kit.
    A scene starts from the ink the scene before ends with, built again element by element with the same markup and
    places; the ink it drops leaves on its click 1 (Fade).
    - Scene 7: bot.zip (the file drawing) and the key with "token"; the arrow, the arena; the check's lamp lights on the
      arrow; a bot comes out of bot.zip and flies into the arena.
-   - Scene 8: the clock, 10:30 to 12:30 in proportion, and its four marks; the board, eight empty rows; the house bots
-     in its last four rows (rule first, then by the baseline's chips against them, fewest first), the rule row framed.
+   - Scene 8: the board, eight empty rows; the house bots in its last four rows (rule first, then by the baseline's chips against them, fewest first), the rule row framed.
    - Scene 9: the notebook and the terminal; the loop: from the board up, under the two, down to bot.zip, to the arena,
      to the board; the terminal resizes into a window with three requests; the log of round 1; its line of code.
-   - Scene 10: the two links (a elements that open a new tab); the clock again, 11:05 lit. */
+   - Scene 10: the two links (a elements that open a new tab). No clock time on the page (REQUEST.md, section 2). */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, F = PT.F;
@@ -5597,16 +5595,6 @@ window.PT_PIECES = [
   var CODE = 28;
   function code(x, base, s, anchor) {
     return D.text(x, base, s, CODE, V("Ink"), { family: "Incon", weight: 400, anchor: anchor || "middle", ls: "0" });
-  }
-  /* the width of an SVG text as the page draws it */
-  function textWidth(S, markup) {
-    var d = document.createElement("div");
-    d.style.cssText = "position:absolute; left:0; top:0; visibility:hidden";
-    d.innerHTML = '<svg width="10" height="10">' + markup + "</svg>";
-    S.root.appendChild(d);
-    var w = d.querySelector("text").getComputedTextLength();
-    S.root.removeChild(d);
-    return w;
   }
 
   /* ==== drawings: { name, cx, top, s } as PTD.drawing takes them */
@@ -5691,34 +5679,6 @@ window.PT_PIECES = [
     S.add(b.html, b.x, b.y, { in: 3, motion: { name: "fly", from: mid(box(FILE7)), k: 0.6 } });
   } });
 
-  /* ==== the clock (scenes 8 and 10): 10:30 to 12:30 over x 700 to 1800 at y 330 */
-  var CLOCK = { x0: 700, x1: 1800, from: "10:30", to: "12:30", y: 330, tick: 12, word: 304, time: 386, fs: 38 };
-  function minutes(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
-  function clockX(t) {
-    return CLOCK.x0 + (minutes(t) - minutes(CLOCK.from)) * (CLOCK.x1 - CLOCK.x0) / (minutes(CLOCK.to) - minutes(CLOCK.from));
-  }
-  /* the four marks [{ t, w }] from the facts clock and rounds */
-  function marks(clock, rounds) {
-    var t = items(clock), r = items(rounds);
-    if (t.length !== 4 || r.length !== 2) throw new Error("scenes_arena.js: the clock's marks " + clock + "; rounds " + rounds);
-    var w = ["round " + r[0], "round " + r[1], "final", "awards"];
-    return t.map(function (s, i) { return { t: s, w: w[i] }; });
-  }
-  /* the line (Grey 3 px) and the ticks (Ink 4 px), dy below y 330 */
-  function clockLine(M, dy) {
-    var y = CLOCK.y + dy, out = D.line(CLOCK.x0, y, CLOCK.x1, y, V("Grey"), 3);
-    M.forEach(function (m) { var x = clockX(m.t); out += D.line(x, y - CLOCK.tick, x, y + CLOCK.tick, V("Ink"), 4); });
-    return out;
-  }
-  /* mark i: its word over the line, its time under it; lit: the time on a result panel (White, RHalo) that switches on
-     lit.d ms after the mark appears */
-  function clockMark(S, M, i, dy, lit) {
-    var m = M[i], x = clockX(m.t), cy = CLOCK.time + dy - 0.362 * CLOCK.fs, out = name(x, CLOCK.word + dy, m.w);
-    if (!lit) return out + D.fig(x, cy, m.t, CLOCK.fs, V("Ink"));
-    var w = Math.round(textWidth(S, D.fig(x, cy, m.t, CLOCK.fs, V("Ink")))) + 20;
-    return out + D.panel("res", 0, x, cy, w, 40, m.t, { fs: CLOCK.fs, d: lit.d });
-  }
-
   /* ==== the board (scene 8): a Box of eight rows, each a Ghost name bar and an empty result panel */
   var BOARD = { x: 900, y: 460, w: 700, h: 440, pad: 16, rowH: 44, gap: 8, barW: 494, pw: 158, head: 444, rows: 8, house: 4 };
   var BAR_X = BOARD.x + BOARD.pad, PANEL_X1 = BOARD.x + BOARD.w - BOARD.pad;
@@ -5752,9 +5712,7 @@ window.PT_PIECES = [
   }
   /* scene 8's last click, static */
   function ink8(S) {
-    var M = marks(PT.value("clock"), PT.value("rounds")), h = house(PT.value("chips per 100")), out = [S.svg(clockLine(M, 0))];
-    M.forEach(function (m, i) { out.push(S.svg(clockMark(S, M, i, 0))); });
-    out.push(S.svg(boardBox()), S.svg(boardHead(PT.value("per 100"))));
+    var h = house(PT.value("chips per 100")), out = [S.svg(boardBox()), S.svg(boardHead(PT.value("per 100")))];
     for (var k = 0; k < BOARD.rows; k += 1) out.push(S.svg(boardRow(k)));
     h.order.forEach(function (b, i) { out.push(S.svg(houseName(BOARD.rows - BOARD.house + i, b.name))); });
     out.push(S.svg(ruleFrame(BOARD.rows - BOARD.house)));
@@ -5762,30 +5720,27 @@ window.PT_PIECES = [
   }
 
   PT.scene(8, { title: "Rounds and the board", build: function (S) {
-    var M = marks(F(S, "clock"), F(S, "rounds")), per = F(S, "per 100");
+    var r = items(F(S, "rounds")), per = F(S, "per 100");
     F(S, "chips per 100");
     var h = house(PT.value("chips per 100")), v = +h.rule.v, size = h.rule.v.replace(/^[+-]/, ""), first = BOARD.rows - BOARD.house;
     if (!v) throw new Error("scenes_arena.js: the baseline against rule: " + h.rule.v);
     PT.say(S, [
-      { text: "Rounds at " + M[0].t + " and " + M[1].t + ", the final at " + M[2].t + "; the latest bot you uploaded plays.", out: 3 },
-      { text: "The board ranks the bots by the chips they win per " + per + " hands, the mean over all their opponents.", in: 2, out: 3 },
-      { text: cap(spell(h.bots.length)) + " house bots play too; " + h.rule.name + ", the strongest, is the benchmark.", in: 3 },
-      { text: "The baseline " + (v > 0 ? "wins " : "loses ") + size + " chips per " + per + " hands against it.", in: 3 }]);
+      { text: "Rounds " + r[0] + " and " + r[1] + ", then the final: each plays the latest bot you uploaded.", out: 2 },
+      { text: "The board ranks the bots by the chips they win per " + per + " hands, the mean over all their opponents.", out: 2 },
+      { text: cap(spell(h.bots.length)) + " house bots play too; " + h.rule.name + ", the strongest, is the benchmark.", in: 2 },
+      { text: "The baseline " + (v > 0 ? "wins " : "loses ") + size + " chips per " + per + " hands against it.", in: 2 }]);
     ink7(S).forEach(function (it) { S.leave(it, 1, FADE); });
-    /* click 1: the line and its ticks (drawOn); each mark's word and time (popIn, stagger) */
-    S.svg(clockLine(M, 0), { motion: "drawOn" });
-    M.forEach(function (m, i) { S.svg(clockMark(S, M, i, 0), { motion: { name: "popIn", delay: T.DrawOn + i * T.Stagger } }); });
-    /* click 2: the board's Box and head (popIn); its rows (cascade) */
-    S.svg(boardBox(), { in: 2, motion: "popIn" });
-    S.svg(boardHead(per), { in: 2, motion: "popIn" });
+    /* click 1: the board's Box and head (popIn); its rows (cascade) */
+    S.svg(boardBox(), { motion: "popIn" });
+    S.svg(boardHead(per), { motion: "popIn" });
     var rows = [];
-    for (var k = 0; k < BOARD.rows; k += 1) rows.push(S.svg(boardRow(k), { in: 2 }));
-    S.cascade(rows, 2, { delay: T.PopIn });
-    /* click 3: the house bots' names (popIn, stagger); the rule row's frame (popIn) */
+    for (var k = 0; k < BOARD.rows; k += 1) rows.push(S.svg(boardRow(k)));
+    S.cascade(rows, 1, { delay: T.PopIn });
+    /* click 2: the house bots' names (popIn, stagger); the rule row's frame (popIn) */
     h.order.forEach(function (b, i) {
-      S.svg(houseName(first + i, b.name), { in: 3, motion: { name: "popIn", delay: i * T.Stagger } });
+      S.svg(houseName(first + i, b.name), { in: 2, motion: { name: "popIn", delay: i * T.Stagger } });
     });
-    S.svg(ruleFrame(first), { in: 3, motion: { name: "popIn", delay: BOARD.house * T.Stagger + T.PopIn } });
+    S.svg(ruleFrame(first), { in: 2, motion: { name: "popIn", delay: BOARD.house * T.Stagger + T.PopIn } });
   } });
 
   /* ==== scene 9: the two drawings, the loop, the window, the log */
@@ -5869,17 +5824,16 @@ window.PT_PIECES = [
     S.svg(logCode(r[0]), { in: 5, motion: "popIn" });
   } });
 
-  /* ==== scene 10: the links and the clock */
+  /* ==== scene 10: the links */
   var LINKS = [{ word: "the notebook, in Colab", base: 300 }, { word: "the script", base: 500 }], LINK_X = 700, LINK_DY = 16;
-  var CLOCK10 = 430;
   PT.scene(10, { title: "Your turn", build: function (S) {
-    var M = marks(F(S, "clock"), F(S, "rounds")), r = items(PT.value("rounds"));
+    var r = items(F(S, "rounds"));
     F(S, "links");
     var links = items(PT.value("links"));
     if (links.length !== LINKS.length) throw new Error("scenes_arena.js: the links " + links.length);
     PT.say(S, [
       { text: "Now: open the notebook in Colab, or download the script, and run it to the end." },
-      { text: "Upload your first bot before round " + r[0] + ", at " + M[0].t + ".", in: 2 }]);
+      { text: "Upload your first bot before round " + r[0] + "." }]);
     ink9(S).forEach(function (it) { S.leave(it, 1, FADE); });
     /* click 1: each word and its link (popIn): an a element that opens a new tab, its text in two lines broken after
        "AIP-PAGE/" */
@@ -5890,12 +5844,6 @@ window.PT_PIECES = [
       S.add('<div class="t mono" style="font-size:' + T.Code + "px; line-height:1.35; color:" + V("Ink") + '"><a href="' + link +
         '" target="_blank" rel="noopener" style="color:' + V("Ink") + '; text-decoration:none">' + link.slice(0, cut) + "<br>" +
         link.slice(cut) + "</a></div>", LINK_X, l.base + LINK_DY, { motion: m });
-    });
-    /* click 2: the clock at y 760 (drawOn), its marks (popIn, stagger); 11:05 on a lit panel */
-    S.svg(clockLine(M, CLOCK10), { in: 2, motion: "drawOn" });
-    M.forEach(function (m, i) {
-      var d = T.DrawOn + i * T.Stagger;
-      S.svg(clockMark(S, M, i, CLOCK10, i === 0 ? { d: d + T.PopIn } : null), { in: 2, motion: { name: "popIn", delay: d } });
     });
   } });
 })();

@@ -207,34 +207,34 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
   the runs of sessions 2 and 3 play epoch by epoch, then the sealed prices beside the found ones; theta one column of
   20 on the wall; page 3's theta hat one column of 20, the sealed theta beside it in G.4; the shell paints the picture
   before a step still; the products' live coding page and the exercises with that shell.
-- 2026-12-20: the recaps copied from w1-cx-private `d2fd1bb`: chips "Linear algebra" and "Neural networks" in the 08:00
+- 2026-12-20: the recaps copied from w1-cx-private `1a05084`: chips "Linear algebra" and "Neural networks" in the 08:00
   row, "Exercises 1 to 6" in the 09:00 row, "Market" after "Babylonian square root" in the 10:00 row, in place of the
   chips of the parts, the sessions, exercises 1 to 6 and the market's pages; "Any curve" and "Live coding 7" in the
   neural networks' recap. The Materials list links the same pages; the separate pages stay, as the recaps load them.
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb`: the kit of round 4's R1 (setup b2280e6) inlined, its
+- 2026-12-21: every page recopied, w1-cx-private `a96f148`: the kit of round 4's R1 (setup b2280e6) inlined, its
   new colours, goods and icons used by no page yet.
 - 2026-12-21: `scripts/copy-materials.sh` copies the Babylonian square root from w1-lecture-material `72990f2` while
   its new version is built there; the copy on the site unchanged.
 - 2026-12-21: the notebook of PyTorch 1 and its two helper files copied, setup `af85a49`: chip "Notebook" in the
   16:00 row (CX PyTorch 1), which opens it in Colab; in the Materials list under Coding exercises (Carlos: "publish
   them"). The model without dropout; the setup steps in the notebook's first cell.
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb`: round 4's R4, the goods of Ur (oil, raisins, stool),
+- 2026-12-21: every page recopied, w1-cx-private `61fd046`: round 4's R4, the goods of Ur (oil, raisins, stool),
   shekels, purchases and the carrier in the parts, the sessions and the exercises.
 - 2026-12-21: the Babylonian square root copied anew, w1-lecture-material `1214cdc`, in AIP's kit: parts 1 to 3 and a
   live coding whose loop plays line by line, held by `index.html` (Carlos: "Convert everything into the visual style
   format that we have for the AIP"); `css/`, `js/`, `fonts/` and `img/` removed.
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb` (G19): the coding exercise sessions off the recaps' main
+- 2026-12-21: every page recopied, w1-cx-private `a254145` (G19): the coding exercise sessions off the recaps' main
   track, detours from their parts; "Coding exercise session N" on screen; Materials and weekends.ts comments and
   labels.
 - 2026-12-21: the Babylonian square root's live coding recopied, w1-lecture-material `2990e88`: the label 47 above
   the squares, a line from it to the square of 47, clear of every square's edge; one marked row in the play.
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb` (F1): Back and Next faded per click; the coding exercise
+- 2026-12-21: every page recopied, w1-cx-private `f0a7cf7` (F1): Back and Next faded per click; the coding exercise
   sessions' Prompt row inside the margin in a recap's frame.
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb`: the kit of round 4's R2 (the inner product motion, the
+- 2026-12-21: every page recopied, w1-cx-private `0dd7225`: the kit of round 4's R2 (the inner product motion, the
   dimension lines) inlined, used by no page yet.
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb` (G20): the market's page 1 with the inner product motion and
+- 2026-12-21: every page recopied, w1-cx-private `cd053bd` (G20): the market's page 1 with the inner product motion and
   the envelope's reveal; page 2 anew (two purchases, the heat map, a guess, the losses, the toy run).
-- 2026-12-21: every page recopied, w1-cx-private `d2fd1bb`: the kit of round 4's R3 (the stack) inlined, used by no
+- 2026-12-21: every page recopied, w1-cx-private `b03857e`: the kit of round 4's R3 (the stack) inlined, used by no
   page yet.
 - 2026-12-21: every page recopied, w1-cx-private `d2fd1bb` (R5): parts 1 to 3 with the math first, the inner product
   motion, dimension lines and the icons of the totals.

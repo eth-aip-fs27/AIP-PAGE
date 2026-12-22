@@ -3870,7 +3870,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 window.AIP_MODEL = {
   "U": [[10, 9], [5, 2], [20, 7]],
   "U_short": [[10, 9], [5, 2]],
-  "W2": [[1, -1], [0, 1]],
+  "W2": [[1, 0], [-1, 1]],
   "b": [-50, -30],
   "b2": [0, 0],
   "c": 8,
@@ -3888,15 +3888,10 @@ window.AIP_MODEL = {
   "facts": {
     "U": "10, 9; 5, 2; 20, 7",
     "U_short": "10, 9; 5, 2",
-    "W": "10, 5, 20; 9, 2, 7",
-    "W2": "1, -1; 0, 1",
-    "W2h1": "0, 1",
-    "Wh1": "not defined",
+    "W": "10, 9; 5, 2; 20, 7",
+    "W2": "1, 0; -1, 1",
     "Wtwice": "not defined",
-    "Wx1": "75, 38",
-    "Wx1+b": "25, 8",
-    "Wx2": "30, 22",
-    "Wx2+b": "-20, -8",
+    "Wv": "55, -10, -55",
     "X": "2, 3, 2; 2, 2, 0",
     "XU": "75, 38; 30, 22",
     "XU_short": "not defined",
@@ -3911,6 +3906,8 @@ window.AIP_MODEL = {
     "fee1": "15",
     "fee1new": "23",
     "fee2": "8",
+    "h1W": "not defined",
+    "h1W2": "0, 1",
     "h2_1": "0, 1",
     "h2_1_1": "0",
     "h2_1_2": "1",
@@ -3925,9 +3922,13 @@ window.AIP_MODEL = {
     "names": "Oil, Raisins, Stool",
     "newrule1": "8, 15, 23",
     "nostep1": "-72",
+    "phi(x1W+b)": "1, 1",
+    "phi(x1W+b)_1": "1",
+    "phi(x2W+b)": "0, 0",
+    "phi(x2W+b)_1": "0",
     "rows_short": "2",
     "shekels axis": "0, 50, 100",
-    "size(W)": "2, 3",
+    "size(W)": "3, 2",
     "size(W2)": "2, 2",
     "stair": "8, 23",
     "stair height": "15",
@@ -3937,7 +3938,7 @@ window.AIP_MODEL = {
     "stairs every 2": "19, 8.8",
     "stairs every 5": "7, 21.25",
     "stairs19 miss": "8.8",
-    "stairs3 W": "1; 1; 1",
+    "stairs3 W": "1, 1, 1",
     "stairs3 Wx+b": "15, 5, -5",
     "stairs3 b": "-10, -20, -30",
     "stairs3 c": "0",
@@ -3949,17 +3950,12 @@ window.AIP_MODEL = {
     "stairs7 limits": "5, 10, 15, 20, 25, 30, 35",
     "stairs7 miss": "21.25",
     "stairs7 v": "21.25, 18.75, 16.25, 13.75, 11.25, 8.75, 6.25",
-    "step(Wx1+b)": "1, 1",
-    "step(Wx1+b)_1": "1",
-    "step(Wx2+b)": "0, 0",
-    "step(Wx2+b)_1": "0",
     "tolerance": "5",
     "u": "10, 5, 20",
     "u1": "10, 5, 20",
     "u2": "9, 2, 7",
     "u_short": "10, 5",
     "v": "-8, 15",
-    "vW": "55, -10, -55",
     "weight": "25",
     "x1": "2, 3, 2",
     "x1*u": "20, 15, 40",
@@ -3968,11 +3964,15 @@ window.AIP_MODEL = {
     "x1.u+b_1": "25",
     "x1.u2": "38",
     "x1.u_short": "not defined",
+    "x1W": "75, 38",
+    "x1W+b": "25, 8",
     "x2": "2, 2, 0",
     "x2*u": "20, 10, 0",
     "x2*u2": "18, 4, 0",
     "x2.u": "30",
     "x2.u2": "22",
+    "x2W": "30, 22",
+    "x2W+b": "-20, -8",
     "x_11": "2",
     "x_12": "3",
     "x_13": "2",
@@ -4931,417 +4931,533 @@ window.AIP_MODEL = {
     }), { in: o.in, pop: o.pop });
   }
 
-  /* ==== page 4: the step activation (P10, 17 December 2026). Each scene: a title, one or two sentences without
-     numbers (DL.say) and one picture; one click adds one thing: a part of the picture with the sentence that names
-     it, or a formula. W: the prices and the weights as its rows (U turned on its side); b, v and c of model.js (the
-     carrier's rule: 8 shekels, free over 50 shekels, 15 shekels more over 30 kg); the fee y = v . step(W x + b) + c. */
-  var Wm = [u1, w], B = M.b, VA = M.v, C0 = M.c, FULL = [100, 40], UNITS = [CUR, KG];
+  /* ==== pages 4 and 5 in rows (R7, 21 December 2026; round 4 PLAN.md, decisions 12 and 13, "Scenes of parts 4 to 7";
+     REQUEST.md 10 and 11): the stack, the kit's DL.Falk. Every vector a row, no transpose. The purchase at the bottom
+     left (x 776), the goods' heads above it; W = U at the top right, the goods' heads before its rows, the icons of its
+     columns above it (pouch, weight; discount, extra once the lamps stand); b a row under W, "+" before it; the result
+     row on the baseline (y 610) right of the purchase: x W, then x W + b; the lamps phi(x W + b) a row under it, lamp 1
+     White, lamp 2 Lime; the charges v a row under the lamps, "+" c "=" y on its right, the donkey above y. W in one of
+     two places: WIDE (x 1490; between the purchase and the result the room of the two thin tubes, price and weight,
+     with their limits; no fee row) and FEE (x 1174; the fee row to x 1784). In FEE the scenes with formulas leave W out
+     (the icons over b), their formulas above the picture (middles y 170, 260, 350). Panels 88 x 72, lamps of radius 36
+     (their figure 38 px), heads and icons 60 px. Every inner product by the kit's S.innerFly, fast. */
+  var B = M.b, VA = M.v, C0 = M.c, COL = ["White", "Lime"], WR = U.map(function (r) { return r.slice(); });
+  var LIM = B.map(function (t) { return -t; }), G4 = new D.Geo({ w: 88, h: 72, rw: 88 });
+  var K4 = { x: 776, y: 610, top: 120, f: [170, 260, 350], w: [430, 430], low: [790, 880] };
   function stepOf(t) { return t > 0 ? 1 : 0; }
   function plus(a, b) { return a.map(function (t, i) { return t + b[i]; }); }
   function tup(v) { return "(" + v.join(",\\ ") + ")"; }
   var MINUS = "&#8722;";
+  function seq(n) { var a = []; for (var k = 0; k < n; k += 1) a.push(k); return a; }
   /* a formula, its left edge at x, its middle at cy */
   function texL(S, src, x, cy, size, o) {
     o = o || {};
     return S.add(D.tex(src, size, "position:absolute; left:0; top:" + (-size * 0.52) + "px;"), x, cy, { in: o.in, delay: o.delay });
   }
-  /* the pipeline of a purchase, right-aligned: its cost (row 0) and its weight (row 1) in tubes with their units before
-     them and W x after them, the limits on the tubes, how far the lights pass them under the tubes, a lamp per row
-     (the step), the amount of each lamp after it; under them the fee's tube (shekels, full at 40) and the fee y. The
-     formulas under the picture, from x PIC (f: their middles). */
-  var L4 = (function () {
-    var r = 36, hr = r + T.Halo + T.BoxPad, xm = RIGHT - 190, lx = xm - 24 - hr;
-    var rx = lx - hr - 30 - G2.boxW(1, G2.rw), tx = rx - 26 - (T.TubeLen + 2 * T.TubeEnd);
-    return { r: r, hr: hr, xm: xm, lx: lx, rx: rx, tx: tx, cy: [290, 470], fy: 650, f: [810, 900], g: [660, 770] };
-  })();
-  /* a tube of the pipeline on the middle y cy: its unit, its tube, its lights (the counts x times the row, full at
-     o.full, from o.d ms), its box and the result in white, one element each (o.bare: no box, no result); o.fly: the
-     result flies from the end of the lights to its box as they are done (fly), else it shows with them. Returns the
-     tube */
-  function pipe(S, cy, x, row, unit, o) {
+  /* the row x A: per column j of A the inner product of x with it (null: x has not one entry per row of A) */
+  function vecmat(x, A) { return x.length === A.length ? A[0].map(function (c, j) { return D.inner(x, col(A, j)); }) : null; }
+  function lampsOf(x) { return plus(vecmat(x, WR), B).map(stepOf); }
+  /* the stack of purchase x: o.res the result row (none: its places), o.lamps the lamp row under it, o.fee { v, c, y },
+     o.wide: W in its place WIDE (the room of the tubes), else FEE */
+  function falk4(x, o) {
     o = o || {};
-    var full = o.full || 100, runs = D.runs(x, row), t = D.tube(L4.tx, cy, runs, { full: full, d: o.d });
-    S.svg(D.label(L4.tx - 20, cy, unit, T.Label, V("Grey"), "end"));
-    S.svg(D.tube(L4.tx, cy, [], { full: full }).svg);
-    S.svg(D.tube(L4.tx, cy, runs, { full: full, d: o.d, lights: true }).svg);
-    if (!o.bare) {
-      var y0 = cy - G2.boxH(1) / 2;
-      S.svg(boxRect(G2, L4.rx, y0, 1, 1, G2.rw));
-      S.svg(panels(G2, L4.rx, y0, [[0, 0, t.total]], { res: true, d: 0 }), { delay: t.done + 60,
-        motion: o.fly ? { name: "fly", from: [t.end, cy] } : null });
+    var st = { W: WR, icons: ["pouch", "weight"], icons2: ["discount", "extra"], b: B, res: o.res ? [o.res] : null,
+      lamps: o.lamps ? [o.lamps] : null, at: "below", colours: COL };
+    if (o.wide) st.tubes = { full: [100, 40], limits: LIM };
+    return new D.Falk(G4, { x: K4.x, y: K4.y, input: { rows: [x] }, stacks: [st], fee: o.fee || null });
+  }
+  /* the parts of Fk named names, one element each (els: o.in, o.pop, o.delay, o.motion) */
+  function fps(S, Fk, names, o) { return els(S, names.map(function (n) { return fp(Fk, n); }), o || {}); }
+  /* the purchase of Fk from click o.in: its box and its symbol src, its heads popping in from o.pop ms, its entries
+     from o.popE ms (T.PopIn / 2 after the heads). Ink that stands from the scene before takes no motion (the kit's
+     S.kept) */
+  function in4(S, Fk, src, o) {
+    o = o || {};
+    var n = Fk.input.cx.length, pe = o.popE != null ? o.popE : (o.pop == null ? null : o.pop + POP);
+    S.svg(fp(Fk, "input"), { in: o.in });
+    fps(S, Fk, seq(n).map(function (j) { return "input head " + (j + 1); }), { in: o.in, pop: o.pop });
+    fps(S, Fk, seq(n).map(function (j) { return "input 1," + (j + 1); }), { in: o.in, pop: pe });
+    D.sym(S, src, Fk.sym.input[0], Fk.sym.input[1], T.Symbol, { in: o.in });
+  }
+  /* W of Fk from click o.in: its box and its symbol, the heads before its rows popping in from o.pop ms, its entries
+     T.PopIn / 2 later, the icons above its columns (o.icons2: the lamps'). Returns the icons' elements */
+  function w4(S, Fk, o) {
+    o = o || {};
+    var St = Fk.stacks[0], p = o.pop;
+    S.svg(fp(Fk, "stack 1 W"), { in: o.in });
+    fps(S, Fk, seq(3).map(function (i) { return "stack 1 head " + (i + 1); }), { in: o.in, pop: p });
+    fps(S, Fk, cells(WR).map(function (c) { return "stack 1 W " + (c[0] + 1) + "," + (c[1] + 1); }),
+      { in: o.in, pop: p == null ? null : p + POP });
+    D.sym(S, "W", St.sym.W[0], St.sym.W[1], T.SymbolM, { in: o.in });
+    return els(S, o.icons2 ? St.icons2 : St.icons, { in: o.in, pop: p });
+  }
+  /* b of Fk from click o.in: "+" and its box (from o.delay ms), its entries popping in from o.pop ms. Returns the
+     entries' elements */
+  function b4(S, Fk, o) {
+    o = o || {};
+    S.svg(fp(Fk, "stack 1 plus") + fp(Fk, "stack 1 b"), { in: o.in, delay: o.delay });
+    return fps(S, Fk, ["stack 1 b 1", "stack 1 b 2"], { in: o.in, pop: o.pop });
+  }
+  /* the lamps' icons of Fk over b (W left out) */
+  function icons4(S, Fk, o) {
+    var St = Fk.stacks[0], dy = St.b.y - St.W.y;
+    return els(S, St.icons2.map(function (mk) { return '<g transform="translate(0,' + dy + ')">' + mk + "</g>"; }), o || {});
+  }
+  /* the result row of Fk from click o.in: its box and its places, popping in from o.pop ms */
+  function place4(S, Fk, o) {
+    o = o || {};
+    S.svg(fp(Fk, "stack 1 result"), { in: o.in });
+    return fps(S, Fk, ["stack 1 place 1,1", "stack 1 place 1,2"], { in: o.in, pop: o.pop });
+  }
+  /* the entries of the result row of Fk (made with res), one element each; o.only: those columns */
+  function res4(S, Fk, o) {
+    o = o || {};
+    return fps(S, Fk, (o.only || [0, 1]).map(function (j) { return "stack 1 result 1," + (j + 1); }), o);
+  }
+  /* the symbol src of the result row of Fk, right of it (FEE) */
+  function resSym(S, Fk, src, o) { var a = Fk.stacks[0].sym.res; return texL(S, src, a[0], a[1], T.Symbol, o); }
+  /* the tubes of the purchase of Fk (WIDE): per column j its body, its lights and its limit, one element each, from
+     click o.ins[j] (o.in); the limit once the lights are done */
+  function tubes4(S, Fk, o) {
+    o = o || {};
+    Fk.stacks[0].tubes[0].forEach(function (tu, j) {
+      var n = "1," + (j + 1), at = o.ins ? o.ins[j] : o.in;
+      S.svg(fp(Fk, "stack 1 tube " + n), { in: at });
+      S.svg(fp(Fk, "stack 1 lights " + n), { in: at });
+      S.svg(fp(Fk, "stack 1 limit " + n), { in: at, delay: o.ins ? tu.t.done + 60 : 0 });
+    });
+  }
+  /* a lamp of the stack at (cx, cy), face f, value v: its place (the housing and the unlit disc) and its value (the 0 on
+     the place, or the lit lamp), as the kit's DL.lamp draws them */
+  function lamp4(cx, cy, f, v) {
+    var r = G4.h / 2, house = D.circ(cx, cy, r + G4.halo + G4.pad, V("Box")), place = house + D.circ(cx, cy, r, V("Unlit"));
+    var mk = D.lamp(cx, cy, r, D.num(v), { on: v !== 0, colour: f, halo: G4.halo, pad: G4.pad });
+    var val = mk.slice((v === 0 ? place : house).length);
+    if ((v === 0 ? place : house) + val !== mk) throw new Error("lamp4: the parts differ from DL.lamp");
+    return { place: place, val: val };
+  }
+  /* the lamp row of the stack of purchase x (o.wide: WIDE): its box and its places from click o.in, popping in from
+     o.pop ms; the values vals (null: none) from click o.vin (o.in), turning in on their places from o.flip ms (flip),
+     T.Stagger apart (o.turn: only those columns turn, the others stand). Returns { places, vals, F (the stack) } */
+  function lamps4(S, x, vals, o) {
+    o = o || {};
+    var Fk = falk4(x, { lamps: [false, false], wide: o.wide }), L = Fk.stacks[0].lamps, vs = [], k = 0;
+    S.svg(fp(Fk, "stack 1 lamp row"), { in: o.in });
+    var places = els(S, L.cx.map(function (cx, j) { return lamp4(cx, L.cy[0], COL[j], 0).place; }), { in: o.in, pop: o.pop });
+    (vals || []).forEach(function (v, j) {
+      if (v === null || v === undefined) return;
+      var turn = o.flip != null && (!o.turn || o.turn.indexOf(j) >= 0);
+      vs[j] = S.svg(lamp4(L.cx[j], L.cy[0], COL[j], v).val, { in: o.vin || o.in,
+        motion: turn ? { name: "flip", delay: o.flip + k * T.Stagger } : null });
+      if (turn) k += 1;
+    });
+    return { places: places, vals: vs, F: Fk };
+  }
+  /* the symbol src of the lamp row of a stack made by lamps4 (Lm), right of it */
+  function lampSym(S, Lm, src, o) { var a = Lm.F.stacks[0].sym.lamps; return texL(S, src, a[0], a[1], T.Symbol, o); }
+  /* the fee row of Fk (made with fee): v's box and its places on click o.box from o.d ms, the charges popping in on
+     click o.v (with v's symbol); "+", c's box and entry, "=", y's box and place and the donkey from click o.c; y's entry
+     from click o.y (shown by the inner product, feeFly). o.stand: the row stands from the scene before, nothing pops.
+     Returns y's entry */
+  function fee4(S, Fk, o) {
+    var Fe = Fk.fee, d = o.d || 0, dv = o.v === o.box ? d + 2 * T.Stagger : 0, dc = o.c === o.v ? dv + 2 * T.Stagger : 0;
+    function pop(t) { return o.stand ? null : t; }
+    S.svg(fp(Fk, "fee v"), { in: o.box, delay: d });
+    els(S, Fe.v.places[0], { in: o.box, pop: pop(d) });
+    fps(S, Fk, ["fee v 1", "fee v 2"], { in: o.v, pop: pop(dv) });
+    D.sym(S, "v", Fe.sym.v[0], Fe.sym.v[1], T.Symbol, { in: o.v, delay: dv });
+    S.svg(fp(Fk, "fee plus") + fp(Fk, "fee c") + fp(Fk, "fee eq") + fp(Fk, "fee y"), { in: o.c, delay: dc });
+    fps(S, Fk, ["fee c entry", "fee y place", "fee icon"], { in: o.c, pop: pop(dc) });
+    return S.svg(fp(Fk, "fee y entry"), { in: o.y });
+  }
+  /* the inner product of row 0 of the block row of Fk (the lamps; without them the result row), entries h, with the
+     charges, fast, into y (el: its entry, shown as the last product lands) */
+  function feeFly(Fk, row, h, el) {
+    var Fe = Fk.fee;
+    return { mode: "fast", slot: [Fe.y.cx[0], Fe.y.cy[0]], result: el,
+      a: { cells: row.cells[0], figs: h, faces: COL, box: row.rows[0] },
+      b: { cells: Fe.v.cells[0], figs: VA, faces: COL, box: Fe.v.rows[0] } };
+  }
+  /* the inner product of the purchase x of Fk with column j of W, fast, into the result's cell j (el: its entry) */
+  function colFly(Fk, x, j, el) {
+    var St = Fk.stacks[0];
+    return { mode: "fast", slot: [St.res.cx[j], St.res.cy[0]], result: el,
+      a: { cells: Fk.input.cells[0], figs: x, faces: FACES, box: Fk.input.rows[0] },
+      b: { cells: St.W.cells.map(function (r) { return r[j]; }), figs: col(WR, j), faces: FACES, box: St.W.cols[j] } };
+  }
+  /* b's entries (o.only: those columns) fly down onto the entries olds of x W in the result row of purchase x on click
+     at, from o.d ms (fly), T.Stagger apart; where each lands, its entry of x W + b (z) turns in (flip): olds turn away
+     (S.swap), or, with o.cover (olds of the same click), stay under it. Returns the elements of x W + b */
+  function flyB(S, x, olds, z, at, o) {
+    o = o || {};
+    var Fb = falk4(x, { res: B, wide: o.wide }), Fz = falk4(x, { res: z, wide: o.wide }), Sb = Fb.stacks[0];
+    var only = o.only || [0, 1], d = o.d || 0, out = [];
+    only.forEach(function (j, k) {
+      S.svg(fp(Fb, "stack 1 result 1," + (j + 1)), { in: at,
+        motion: { name: "fly", from: [Sb.b.cx[j], Sb.b.cy[0]], delay: d + k * T.Stagger } });
+    });
+    only.forEach(function (j, k) {
+      var mk = fp(Fz, "stack 1 result 1," + (j + 1)), t = d + T.Fly + k * T.Stagger, nu;
+      if (o.cover) nu = S.svg(mk, { in: at, motion: { name: "flip", delay: t } });
+      else { nu = S.svg(mk, { in: at }); S.swap(olds[k], nu, at, { name: "flip", delay: t }); }
+      out.push(nu);
+    });
+    return out;
+  }
+  /* FEE without W, as the scene opens: the purchase x (symbol src), b, the lamps' icons over b, the result row z (zs its
+     symbol), the lamps h (none: no lamp row; o.h their symbol). Returns the lamps (lamps4) */
+  function view4(S, x, src, z, zs, h, o) {
+    o = o || {};
+    var Fk = falk4(x, { res: z }), Lm = null;
+    in4(S, Fk, src);
+    b4(S, Fk);
+    icons4(S, Fk);
+    place4(S, Fk);
+    res4(S, Fk);
+    resSym(S, Fk, zs);
+    if (h) {
+      Lm = lamps4(S, x, h);
+      if (o.h) lampSym(S, Lm, o.h);
     }
-    return t;
+    return Lm;
   }
-  /* row k of purchase x (pipe): the unit, the tube, the lights, the box and W x */
-  function row4(S, k, x, o) {
-    o = o || {};
-    return pipe(S, L4.cy[k], x, Wm[k], UNITS[k], { full: FULL[k], d: o.d, bare: o.bare, fly: o.fly });
+  /* a ring round the box b, as the inner product's rings: White, SHAPE.ringW px, SHAPE.ring px off its edge */
+  function ring4(b) {
+    var g = D.SHAPE.ring;
+    return D.rect(b[0] - g, b[1] - g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V("White"), sw: D.SHAPE.ringW });
   }
-  /* purchase r (0 or 1) in the pipeline: its two rows (o.fly: W x flies to its boxes); declares x, W x and the limits.
-     Returns the tubes, W x, the limits and W x + b. */
-  function purchase4(S, r, o) {
-    o = o || {};
-    var n = r + 1, x = F(S, "x" + n, X[r]), t0 = row4(S, 0, x, { fly: o.fly });
-    var ts = [t0, row4(S, 1, x, { d: t0.done + 120, fly: o.fly })];
-    var wx = F(S, "Wx" + n, [ts[0].total, ts[1].total]), lim = F(S, "limits", B.map(function (t) { return -t; }));
-    return { n: n, ts: ts, wx: wx, lim: lim, z: plus(wx, B) };
-  }
-  /* the limits on the tubes of purchase c (as purchase4 returns it) and how far its lights pass them, one element each, from
-     o.delay ms; declares W x + b */
-  function marks4(S, c, o) {
-    o = o || {};
-    F(S, "Wx" + c.n + "+b", c.z);
-    c.ts.forEach(function (t, k) { S.svg(D.limit(t, c.lim[k]), { delay: o.delay }); });
-    c.ts.forEach(function (t, k) { S.svg(D.past(t, c.lim[k]), { delay: o.delay }); });
-  }
-  /* the lamps of the steps s, one per row (lampSet) */
-  function lamps4(S, s, o) { return lampSet(S, L4.cy.map(function (cy) { return [L4.lx, cy]; }), L4.r, s, o); }
-  /* the amount of lamp k after it: times (-8), times 15 */
-  function amount4(S, k, o) {
-    var a = VA[k];
-    texL(S, "\\times\\," + (a < 0 ? "(" + a + ")" : String(a)), L4.xm, L4.cy[k], T.Formula, o);
-  }
-  /* the fee's tube, the place of y and its symbol after it, one element each; the lamps s add their amounts: the
-     starting fee c lights on click o.c, the weight's lamp adds its amount on click o.w (a light after c), the cost's
-     lamp takes its amount away on click o.v (the last lights switched off), y on click o.y; all from o.delay ms. The
-     place pops in; y flies from the end of the lights that stay lit once they are done. Returns y as the lights show
-     it. */
-  function fee4(S, s, o) {
-    var cy = L4.fy, y0 = cy - G2.boxH(1) / 2, d = o.delay || 0, c1 = [[-1, C0, 1]], t = D.tube(L4.tx, cy, c1, { full: 40 });
-    S.svg(D.label(L4.tx - 20, cy, CUR, T.Label, V("Grey"), "end"), { in: o.c, delay: d });
-    S.svg(D.tube(L4.tx, cy, [], { full: 40 }).svg, { in: o.c, delay: d });
-    S.svg(D.tube(L4.tx, cy, c1, { full: 40, lights: true }).svg, { in: o.c, delay: d });
-    S.svg(boxRect(G2, L4.rx, y0, 1, 1, G2.rw), { in: o.c, delay: d });
-    S.svg(panels(G2, L4.rx, y0, [[0, 0, 0]], { dark: true }), { in: o.c, delay: d, motion: "popIn" });
-    if (s[1]) {
-      t = D.tube(L4.tx, cy, [[-1, C0, 1], [-1, VA[1] * s[1], 1]], { full: 40 });
-      var sp = t.spans[1], ins = Math.round(T.LightInset * t.h / T.TubeH);
-      S.svg(D.rect(sp.x0 + T.LightGap / 2, cy - t.h / 2 + ins, sp.x1 - sp.x0 - T.LightGap, t.h - 2 * ins, V("White"),
-        { cls: "lt", extra: ' data-d="' + T.Fade + '"' }), { in: o.w, delay: d });
-    }
-    var off = s[0] ? -VA[0] * s[0] : 0;
-    if (off) S.svg(D.off(t, off, { d: T.Fade }), { in: o.v, delay: d });
-    var y = t.total - off;
-    S.svg(panels(G2, L4.rx, y0, [[0, 0, y]], { res: true, d: 0 }), { in: o.y, delay: d + T.Fade + T.LightOn + 60,
-      motion: { name: "fly", from: [t.end - off * t.k, cy] } });
-    texL(S, "y", L4.rx + G2.boxW(1, G2.rw) + 30, cy, T.Symbol, { in: o.c, delay: d });
-    return y;
+  /* y = h_1 v_1 + h_2 v_2 + c with its figures */
+  function feeTex(h, a, c, y) {
+    return "y = " + h[0] + " \\cdot (" + a[0] + ") + " + h[1] + " \\cdot " + a[1] + " + " + c + " = " + y;
   }
 
   var P4 = [
-    { title: "Cost and weight", build: function (S) {
-      var Wv = F(S, "W", Wm), x = F(S, "x1", X[0]), p = F(S, "Wx1", Wv.map(function (r) { return D.inner(r, x); }));
+    { title: "Price and weight", build: function (S) {
+      var Wv = F(S, "W", WR), x = F(S, "x1", X[0]), p = F(S, "x1W", vecmat(x, Wv));
       say(S, this, [
-        { text: "The prices and the weights as the rows of a matrix " + m("W") + ".", in: 1 },
-        { text: m("W") + " times purchase" + NB + "1: its cost, " + money(p[0]) + ", and its weight, " + p[1] + NB + KG + ".", in: 2 }
+        { text: "The prices and the weights as the columns of a matrix " + m("W") + ": the " + m("U") + " of part" + NB + "3.", in: 1 },
+        { text: m("x_1 W") + ": its price, " + money(p[0]) + ", and its weight, " + p[1] + NB + KG + ".", in: 3 }
       ]);
-      var xR = RIGHT - 90 - G2.boxW(1, G2.rw), tx = xR - 26 - (T.TubeLen + 2 * T.TubeEnd), xW = tx - 40 - G2.boxW(3);
-      var yW = 600, yx = yW - 30 - G2.boxH(3), hx = xR - 20 - L2.hw / 2;
-      var cyW = [0, 1].map(function (i) { return G2.cy(yW, i); });
-      /* click 1, Falk's scheme as page 3's scene 14: W's heads pop in, then its entries row by row; x_1's heads, then
-         its entries; the places of W x_1. Click 2: per row its tube, its lights one per unit, then its entry of W x_1
-         flies from the end of the lights to its place (fly); its unit fades in as it lands */
-      S.svg(boxRect(G2, xW, yW, 2, 3));
-      els(S, pans(G2, xW, yW, cells(Wv)), { pop: POP });
-      els(S, IT.map(function (it, j) { return D.head(j, G2.cx(xW, j), yW - 16 - HEAD2, HEAD2); }), { pop: 0 });
-      D.sym(S, "W", xW - 22, yW + G2.boxH(2) / 2, T.SymbolM);
-      S.svg(boxRect(G2, xR, yx, 3, 1));
-      els(S, pans(G2, xR, yx, x.map(function (c, r) { return [r, 0, c]; }), { byRow: true }), { pop: 2 * POP + 3 * T.Stagger });
-      els(S, IT.map(function (it, r) { return D.head(r, hx, G2.cy(yx, r) - HEAD2 / 2, HEAD2); }), { pop: POP + 3 * T.Stagger });
-      D.sym(S, "x_1", hx - L2.hw / 2 - 26, yx + G2.boxH(3) / 2, T.Symbol);
-      S.svg(boxRect(G2, xR, yW, 2, 1, G2.rw));
-      els(S, pans(G2, xR, yW, [[0, 0, 0], [1, 0, 0]], { dark: true }), { pop: 2 * POP + 6 * T.Stagger });
-      var d = T.Fade, done = [], tot = [], ends = [];
-      Wv.forEach(function (row, r) {
-        var t = D.tube(tx, cyW[r], D.runs(x, row), { full: FULL[r], d: d });
-        S.svg(t.svg, { in: 2 });
-        done.push(t.done + 60);
-        tot.push(t.total);
-        ends.push([t.end, cyW[r]]);
-        d = t.done + 120;
-      });
-      F(S, "Wx1", tot);
-      pans(G2, xR, yW, [[0, 0, p[0]], [1, 0, p[1]]], { res: true }).forEach(function (mk, r) {
-        S.svg(mk, { in: 2, delay: done[r], motion: { name: "fly", from: ends[r] } });
-        S.svg(D.label(xR + G2.boxW(1, G2.rw) + 20, cyW[r], UNITS[r], T.Label, V("Grey")), { in: 2, delay: done[r] + T.Fly });
-      });
-      texL(S, "Wx_1 = " + tup(p), PIC, 230, T.Formula, { in: 3 });
+      /* click 1: the formula. Click 2: W's heads and icons pop in, its entries from 150 ms; x_1's heads from 360 ms, its
+         entries from 510 ms; the places of x_1 W from 720 ms. Click 3: x_1 times column 1, then column 2, fast */
+      var Fk = falk4(x, { res: p, wide: true });
+      formula(S, "W = " + bmat(Wv, "row"), PIC, K4.top, 1);
+      w4(S, Fk, { in: 2, pop: 0 });
+      in4(S, Fk, "x_1", { in: 2, pop: POP + 3 * T.Stagger });
+      place4(S, Fk, { in: 2, pop: 2 * POP + 6 * T.Stagger });
+      var rs = res4(S, Fk, { in: 3 });
+      [0, 1].forEach(function (j) { innerAt(S, colFly(Fk, x, j, rs[j]), 3, j * (T.InnerFast + 80)); });
+      texL(S, "x_1 W = " + tup(p), PIC, K4.w[1], T.Formula, { in: 4 });
     } },
 
     { title: "The limits", build: function (S) {
-      var c1 = purchase4(S, 0, { fly: true }), lim = c1.lim, a = F(S, "v", VA);
+      var x = F(S, "x1", X[0]), lim = F(S, "limits", LIM), a = F(S, "v", VA);
+      F(S, "W", WR);
       say(S, this, [
         { text: "Carrying is free for purchases over " + money(lim[0]) + ".", in: 1 },
         { text: "Loads over " + lim[1] + NB + KG + " pay " + money(a[1]) + " more.", in: 2 }
       ]);
-      /* click 1: purchase 1's rows, each W x_1 flying from the end of its lights to its box; the limit 50 once the lights
-         are done. Click 2: the limit 30 */
-      S.svg(D.limit(c1.ts[0], lim[0]), { delay: c1.ts[1].done });
-      S.svg(D.limit(c1.ts[1], lim[1]), { in: 2 });
+      var Fk = falk4(x, { res: vecmat(x, WR), wide: true });
+      F(S, "x1W", Fk.stacks[0].tubes[0].map(function (tu) { return tu.t.total; }));
+      /* the stack stands from scene 20. Click 1: the price tube, its lights, then its limit 50 once they are done.
+         Click 2: the weight tube, its lights, then its limit 30 */
+      w4(S, Fk);
+      in4(S, Fk, "x_1");
+      place4(S, Fk);
+      res4(S, Fk);
+      tubes4(S, Fk, { ins: [1, 2] });
     } },
 
     { title: "Past the limits", build: function (S) {
-      var c1 = purchase4(S, 0), b = F(S, "b", B), z = c1.z;
+      var x = F(S, "x1", X[0]), b = F(S, "b", B), p = F(S, "x1W", vecmat(x, F(S, "W", WR))), z = F(S, "x1W+b", plus(p, b));
+      F(S, "limits", LIM);
       say(S, this, [
         { text: "Purchase" + NB + "1 passes the limits by " + money(z[0]) + " and by " + z[1] + NB + KG + ".", in: 1 },
         { text: "The limits with a minus sign: " + m("b = " + tup(b)) + ".", in: 2 }
       ]);
-      /* click 1: the rows and the limits stand from scene 21; how far the lights pass the limits fades in */
-      marks4(S, c1);
-      texL(S, "Wx_1 + b = " + tup(z), PIC, L4.f[0], T.Formula, { in: 3 });
+      /* the stack and the tubes stand from scene 21. Click 2: after the sentence, b's row, its entries popping in.
+         Click 3: b's entries fly down onto 75 and 38, which turn into 25 and 8 (flip); the formula */
+      var Fk = falk4(x, { res: p, wide: true });
+      w4(S, Fk);
+      in4(S, Fk, "x_1");
+      place4(S, Fk);
+      var r1 = res4(S, Fk);
+      tubes4(S, Fk);
+      b4(S, Fk, { in: 2, delay: T.Fade, pop: T.Fade });
+      flyB(S, x, r1, z, 3, { wide: true });
+      texL(S, "x_1 W + b = " + tup(z), PIC, K4.w[1], T.Formula, { in: 3, delay: T.Fly + T.Flip });
     } },
 
     { title: "The lamps", build: function (S) {
-      var c1 = purchase4(S, 0), z = c1.z, s = F(S, "step(Wx1+b)", z.map(stepOf));
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, F(S, "W", WR)), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
+      F(S, "limits", LIM);
       say(S, this, [
-        { text: "A lamp lights when the purchase passes the limit.", in: 1 },
-        { text: "The lamp is the step " + m("\\sigma") + ": 1 past the limit, else 0.", in: 3 }
+        { text: "A lamp lights when the purchase passes its limit.", in: 1 },
+        { text: "The lamp is the step " + m("\\phi") + ": 1 past the limit, else 0.", in: 3 }
       ]);
-      /* click 1: the places of the lamps pop in, their 0s turn in. Click 2: each 0 turns away as the lamp's lit face
-         turns in (flip), 70 ms apart */
-      marks4(S, c1);
-      var z0 = lamps4(S, [0, 0], { pop: 0, flip: T.PopIn }).vals;
-      s.forEach(function (v, k) {
-        if (v) S.swap(z0[k], S.svg(lampMk(L4.lx, L4.cy[k], L4.r, v).lit, { in: 2 }), 2, { name: "flip", delay: k * T.Stagger });
-      });
-      D.symC(S, "\\sigma", L4.lx, L4.cy[0] - L4.hr - 54, T.Symbol, { in: 3 });
-      texL(S, "\\sigma(" + z[0] + ") = " + s[0] + ", \\quad \\sigma(" + z[1] + ") = " + s[1], PIC, L4.f[0], T.Formula, { in: 4 });
+      /* the stack stands from scene 22. Click 1: the lamp row under the result row, its places popping in. Click 2: the
+         lamps light, 70 ms apart (flip); the icons cross-fade into the lamps' icons */
+      var Fz = falk4(x, { res: z, wide: true }), St = Fz.stacks[0];
+      var ic = w4(S, Fz);
+      in4(S, Fz, "x_1");
+      b4(S, Fz);
+      place4(S, Fz);
+      res4(S, Fz);
+      tubes4(S, Fz);
+      var Lm = lamps4(S, x, h, { wide: true, in: 1, pop: 0, vin: 2, flip: 0 });
+      ic.forEach(function (it, j) { S.swap(it, S.svg(St.icons2[j], { in: 2 }), 2, "crossFade"); });
+      lampSym(S, Lm, "\\phi", { in: 3 });
+      texL(S, "\\phi(" + z[0] + ") = " + h[0] + ", \\quad \\phi(" + z[1] + ") = " + h[1], PIC, K4.w[1], T.Formula, { in: 4 });
     } },
 
     { title: "The fee", build: function (S) {
-      var c1 = purchase4(S, 0), a = F(S, "v", VA), c = F(S, "c", C0), s = F(S, "step(Wx1+b)", c1.z.map(stepOf));
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
+      var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee1", D.inner(h, a) + c);
       say(S, this, [
         { text: "A carrier takes the purchase home: the fee " + m("y") + " starts at " + money(c) + ".", in: 1 },
-        { text: "Each lit lamp adds its amount: " + money(a[1]) + " for the load, " + MINUS + (-a[0]) +
-          " for the price.", in: 2 }
+        { text: "Each lit lamp adds its charge: " + money(a[1]) + " for the load, " + MINUS + (-a[0]) + " for the price.", in: 2 }
       ]);
-      /* click 1: the pipeline stands from scene 23; the fee's tube and its 8 lights, the place of y pops in. Click 2:
-         x 15 and its light. Click 3: x (-8), the last 8 lights switch off, then y flies from the end of the lights
-         to its place */
-      marks4(S, c1);
-      lamps4(S, s);
-      amount4(S, 1, { in: 2 });
-      amount4(S, 0, { in: 3 });
-      var y = F(S, "fee1", fee4(S, s, { c: 1, w: 2, v: 3, y: 3 }));
-      texL(S, "y = (" + a[0] + ") \\cdot " + s[0] + " + " + a[1] + " \\cdot " + s[1] + " + " + c + " = " + y, PIC, L4.f[0],
-        T.Formula, { in: 4 });
+      /* the purchase, b, x_1 W + b and the lamps, W left out. Click 1: the places of v, c, the place of y and the donkey
+         pop in. Click 2: the charges pop in; the lamps times the charges, fast, into y: 15 */
+      view4(S, x, "x_1", z, "x_1 W + b", h);
+      var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } }), ye = fee4(S, Ff, { box: 1, v: 2, c: 1, y: 2 });
+      innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 2, T.PopIn + T.Stagger);
+      texL(S, feeTex(h, a, c, y), PIC, K4.f[1], T.Formula, { in: 3 });
     } },
 
     { title: "A second purchase", build: function (S) {
-      var c2 = purchase4(S, 1, { fly: true }), a = F(S, "v", VA), c = F(S, "c", C0), s = F(S, "step(Wx2+b)", c2.z.map(stepOf));
+      var x = F(S, "x2", X[1]), p = F(S, "x2W", vecmat(x, WR)), z = F(S, "x2W+b", plus(p, F(S, "b", B))), h = F(S, "phi(x2W+b)", z.map(stepOf));
+      var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee2", D.inner(h, a) + c);
       say(S, this, [
         { text: "Purchase" + NB + "2 stays below both limits: no lamp lights.", in: 1 },
         { text: "The fee stays " + money(c) + ".", in: 2 }
       ]);
-      /* click 1: the units, the tubes, the boxes, the limits and the lamps' places stand from scene 24; purchase 2's lights,
-         each W x_2 flying to its box; how far the lights stay below the limits once they are done; then the lamps'
-         0s turn in. Click 2: the amounts, the fee's tube and 8 lights, the place of y pops in, y flies to it */
-      var t1 = c2.ts[1].done + 60;
-      marks4(S, c2, { delay: t1 });
-      lamps4(S, s, { flip: t1 + T.Fade });
-      amount4(S, 0, { in: 2 });
-      amount4(S, 1, { in: 2 });
-      var y = F(S, "fee2", fee4(S, s, { c: 2, y: 2 }));
-      texL(S, "y = (" + a[0] + ") \\cdot " + s[0] + " + " + a[1] + " \\cdot " + s[1] + " + " + c + " = " + y, PIC, L4.f[0],
-        T.Formula, { in: 3 });
+      /* the boxes, b, the places and the fee row stand from scene 24. Click 1: purchase 2's entries pop in; x_2 W pops in
+         on the result row; b's entries fly down onto it, x_2 W + b turns in over it (flip); the lamps' 0s turn in.
+         Click 2: the lamps times the charges, fast, into y: 8 */
+      var Fp = falk4(x, { res: p }), t1 = POP + 3 * T.Stagger, t2 = t1 + POP + T.Stagger, t3 = t2 + T.Fly + T.Flip;
+      in4(S, Fp, "x_2", { popE: 0 });
+      b4(S, Fp);
+      icons4(S, Fp);
+      place4(S, Fp);
+      flyB(S, x, res4(S, Fp, { pop: t1 }), z, 1, { cover: true, d: t2 });
+      resSym(S, Fp, "x_2 W + b", { delay: t3 });
+      lamps4(S, x, h, { flip: t3 });
+      var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } });
+      var ye = fee4(S, Ff, { box: 1, v: 1, c: 1, y: 2, stand: true });
+      innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 2);
+      texL(S, feeTex(h, a, c, y), PIC, K4.f[1], T.Formula, { in: 3 });
     } },
 
     { title: "An activation: the step", build: function (S) {
-      var lim = F(S, "limits", B.map(function (t) { return -t; }));
-      var z1 = F(S, "Wx1+b", plus(matvec(Wm, F(S, "x1", X[0])), B)), z2 = F(S, "Wx2+b", plus(matvec(Wm, F(S, "x2", X[1])), B));
-      var s1 = F(S, "step(Wx1+b)_1", stepOf(z1[0])), s2 = F(S, "step(Wx2+b)_1", stepOf(z2[0]));
+      var z1 = F(S, "x1W+b", plus(vecmat(F(S, "x1", X[0]), WR), B)), z2 = F(S, "x2W+b", plus(vecmat(F(S, "x2", X[1]), WR), B));
+      var s1 = F(S, "phi(x1W+b)_1", stepOf(z1[0])), s2 = F(S, "phi(x2W+b)_1", stepOf(z2[0]));
       say(S, this, [
-        { text: "The step " + m("\\sigma") + " of a number " + m("z") + ": 1 when " + m("z") + " is above 0, else 0.", in: 1 }
+        { text: "The step " + m("\\phi") + " of a number " + m("z") + ": 1 when " + m("z") + " is above 0, else 0.", in: 1 }
       ]);
-      /* click 1: the cost tubes of purchases 1 and 2 (the first tube, its unit and its limit stand from scene 25), their
-         lights; the second limit and how far the lights pass the limits once they are done; the lamps' places pop
-         in, the lamps turn in */
-      var t1 = row4(S, 0, X[0], { bare: true }), t2 = pipe(S, L4.cy[1], X[1], Wm[0], CUR, { d: t1.done + 120, bare: true });
-      [t1, t2].forEach(function (t) { S.svg(D.limit(t, lim[0]), { delay: t2.done }); });
-      [t1, t2].forEach(function (t) { S.svg(D.past(t, lim[0]), { delay: t2.done }); });
-      var lx = t1.x + t1.w + 30 + L4.hr;
-      lampSet(S, [[lx, L4.cy[0]], [lx, L4.cy[1]]], L4.r, [s1, s2], { pop: t2.done + T.Fade, flip: t2.done + T.Fade + T.PopIn });
-      texL(S, "\\sigma(" + z1[0] + ") = " + s1 + ", \\quad \\sigma(" + z2[0] + ") = " + s2, PIC, L4.g[0], T.Formula, { in: 2 });
-      texL(S, "\\sigma(z) = \\begin{cases} 1 & \\text{if } z > 0 \\\\ 0 & \\text{if } z \\le 0 \\end{cases}", PIC, L4.g[1] + 30,
-        T.Formula, { in: 3 });
+      /* click 1: the two numbers, each in a box of its own, popping in; a lamp under each: its place pops in, its value
+         turns in */
+      [[z1[0], s1], [z2[0], s2]].forEach(function (q, k) {
+        var x0 = 1060 + 300 * k, cx = G4.cx(x0, 0), yL = K4.y + G4.boxH(1) + G4.gap, lp = lamp4(cx, G4.cy(yL, 0), "White", q[1]);
+        S.svg(boxRect(G4, x0, K4.y, 1, 1, G4.w) + boxRect(G4, x0, yL, 1, 1, G4.w));
+        els(S, [D.panel("res", 0, cx, G4.cy(K4.y, 0), G4.w, G4.h, D.num(q[0]), { halo: G4.halo, fs: G4.fs, d: 0 })], { pop: k * T.Stagger });
+        els(S, [lp.place], { pop: T.PopIn + k * T.Stagger });
+        S.svg(lp.val, { motion: { name: "flip", delay: 2 * T.PopIn + k * T.Stagger } });
+      });
+      texL(S, "\\phi(" + z1[0] + ") = " + s1 + ", \\quad \\phi(" + z2[0] + ") = " + s2, PIC, K4.f[0], T.Formula, { in: 2 });
+      formula(S, "\\phi(z) = \\begin{cases} 1 & \\text{if } z > 0 \\\\ 0 & \\text{if } z \\le 0 \\end{cases}", PIC,
+        K4.f[1] - 30, 3);
     } },
 
-    { title: "The step of a vector", build: function (S) {
-      var z = F(S, "Wx1+b", plus(matvec(Wm, X[0]), B)), s = F(S, "step(Wx1+b)", z.map(stepOf));
+    { title: "The step of a row", build: function (S) {
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
       say(S, this, [
-        { text: "The step of a vector: the step of each entry.", in: 1 }
+        { text: "The step of a row: the step of each entry.", in: 1 }
       ]);
-      /* click 1: the box of W x_1 + b, its entries pop in; the lamps' places pop in under them, then the lamps turn
-         in */
-      var Gv = G2, bw = Gv.boxW(2, Gv.rw), x0 = Math.round((PIC + RIGHT) / 2 - bw / 2), y0 = 250;
-      S.svg(boxRect(Gv, x0, y0, 1, 2, Gv.rw));
-      els(S, pans(Gv, x0, y0, [[0, 0, z[0]], [0, 1, z[1]]], { res: true }), { pop: 0 });
-      var cyL = y0 + Gv.boxH(1) + 40 + L4.hr;
-      lampSet(S, s.map(function (v, j) { return [Gv.cx(x0, j, Gv.rw), cyL]; }), L4.r, s,
-        { pop: 2 * T.Stagger, flip: 2 * T.Stagger + T.PopIn });
-      texL(S, "\\sigma(" + tup(z) + ") = " + tup(s), PIC, L4.g[0], T.Formula, { in: 2 });
-      texL(S, "\\sigma((z_1, \\ldots, z_m)) = (\\sigma(z_1), \\ldots, \\sigma(z_m))", PIC, L4.g[1], T.Formula, { in: 3 });
+      /* click 1: the purchase, b and x_1 W + b (W left out); the lamp row under the result row, its places popping in,
+         then the lamps turn in */
+      view4(S, x, "x_1", z, "x_1 W + b");
+      lamps4(S, x, h, { pop: T.Fade, flip: T.Fade + T.PopIn });
+      texL(S, "\\phi(" + tup(z) + ") = " + tup(h), PIC, K4.f[0], T.Formula, { in: 2 });
+      texL(S, "\\phi((z_1, \\ldots, z_m)) = (\\phi(z_1), \\ldots, \\phi(z_m))", PIC, K4.f[1], T.Formula, { in: 3 });
     } },
 
     { title: "The fee as a formula", build: function (S) {
-      var c1 = purchase4(S, 0, { fly: true }), a = F(S, "v", VA), c = F(S, "c", C0), s = F(S, "step(Wx1+b)", c1.z.map(stepOf));
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
+      var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee1", D.inner(h, a) + c);
       say(S, this, [
-        { text: "The amounts of the lamps as a vector " + m("v = " + tup(a)) + ".", in: 1 },
+        { text: "The charges as a row " + m("v") + ".", in: 1 },
         { text: "The fee with no lamp lit: " + m("c = " + c) + ".", in: 2 }
       ]);
-      /* click 1, the whole pipeline in reading order: purchase 1's rows, each W x_1 flying to its box; the limits and how
-         far the lights pass them once the lights are done; the lamps' places pop in, the lamps turn in, their amounts
-         fade in; then the fee: its tube and lights, its place, y flying from the end of the lights. Click 4: the
-         button pops in */
-      var t1 = c1.ts[1].done, t2 = t1 + T.PopIn;
-      marks4(S, c1, { delay: t1 });
-      lamps4(S, s, { pop: t1, flip: t2 });
-      amount4(S, 0, { delay: t2 });
-      amount4(S, 1, { delay: t2 });
-      var y = F(S, "fee1", fee4(S, s, { c: 1, w: 1, v: 1, y: 1, delay: t2 }));
-      texL(S, "y = " + tup(a) + " \\cdot " + tup(s) + " + " + c + " = " + y, PIC, L4.f[0], T.Formula, { in: 3 });
-      texL(S, "y = v \\cdot \\sigma(Wx + b) + c", PIC, L4.f[1], T.Formula, { in: 4 });
+      /* the purchase, b, x_1 W + b and the lamps stand from scene 27. Click 1: the formula of v, then v's row, the charges
+         popping in. Click 2: c, the place of y and the donkey. Click 3: the lamps times the charges, fast, into y: 15;
+         the formula. Click 4: the formula, the button */
+      view4(S, x, "x_1", z, "x_1 W + b", h);
+      texL(S, "v = " + tup(a), PIC, K4.f[0], T.Formula, { in: 1 });
+      var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } }), ye = fee4(S, Ff, { box: 1, v: 1, c: 2, y: 3, d: T.Fade + 100 });
+      innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 3);
+      texL(S, "y = " + tup(h) + " \\cdot " + tup(a) + " + " + c + " = " + y, PIC, K4.f[1], T.Formula, { in: 3, delay: T.InnerFast });
+      texL(S, "y = \\phi(x W + b) \\cdot v + c", PIC, K4.f[2], T.Formula, { in: 4 });
       session(S, 4, 4, "popIn");
     } }
   ];
 
-  /* ==== page 5: the layer (N1, 17 December 2026). The fee of page 4 read as a chain (the kit's DL.Chain), left to
-     right: purchase 1 as a sign box of one column with the heads before its rows, a column of two lamps (a layer), the
-     fee in a result panel; one line from every entry to every lamp, one from every lamp to the fee. Without the step:
-     result panels in the lamps' place. Then v W in Falk's scheme, as page 3 draws X U. The symbols of the matrices
-     over their lines (y 276), those of the columns under them on one line (ny), each only from the click whose
-     formula or sentence uses it. */
-  var L5 = { purchase: 996, lamp: 1381, fee: RIGHT - G2.boxW(1, G2.rw) / 2, cy: 450, ny: 690, f: [810, 900] };
-  /* the chain of page 5; mid: "lamp" (a layer) or "res" (without the step) */
-  function chain5(mid) {
-    return new D.Chain(G2, [{ kind: "box", cx: L5.purchase, n: 3 }, { kind: mid, cx: L5.lamp, n: 2 },
-      { kind: "res", cx: L5.fee, n: 1 }], { cy: L5.cy });
-  }
-  /* the symbol of column c under it, on the line of names */
-  function name5(S, ch, c, src, o) { D.symC(S, src, ch.cols[c].cx, L5.ny, T.Symbol, o); }
-  /* a symbol centred over the lines between columns a and b */
-  function over5(S, ch, a, b, src, o) {
-    var p = ch.between(a, b);
-    D.symC(S, src, p.x, p.top - 70, T.Symbol, o);
-  }
-
-  /* v W in Falk's scheme: W at the top right with the heads over its columns, v as a row at the left, v W under W.
-     Panels 136 px wide: a figure of four characters (-305) at 46 px. */
-  var G5 = new D.Geo({ w: 136, h: 82, rw: 136 });
-  var F5 = (function () {
-    var xW = RIGHT - G5.boxW(3), yW = 250, yR = yW + G5.boxH(2) + 30, xv = xW - 40 - G5.boxW(2, G5.rw);
-    return { xW: xW, yW: yW, yR: yR, xv: xv, cyR: G5.cy(yR, 0) };
+  /* ==== page 5 (N1; in rows, R7, 21 December 2026): the layer, on the stack of page 4. Scene 29 the whole stack, W in
+     its place FEE, and the fee row, the rings of the two steps; scenes 30 and 31 W in its place WIDE without the tubes
+     (a lamp; a layer, its W and b first as formulas); scenes 32 and 33 FEE without W (the fee; without the step, the
+     result row times the charges, the lamps' row left empty); scene 34 W v: v a row above W's columns, W at the left,
+     W v the row of one amount per good right of W, the goods' heads above it. */
+  var K34 = (function () {
+    var xW = 960, yv = 300, yW = yv + G4.boxH(1) + G4.gap, yR = yW + G4.boxH(3) - G4.boxH(1);
+    var hw = Math.max.apply(null, IT.map(function (it, i) { return D.headW(i, T.Head); }));
+    return { xW: xW, yv: yv, yW: yW, xR: 1420, yR: yR, hx: xW - 20 - hw / 2, hw: hw };
   })();
+  /* a panel of the face f (White or Lime) at (cx, cy) with the figure v, as the stack's entries */
+  function facePanel(f, cx, cy, v) {
+    var Fk = new D.Falk(G4, { x: cx - G4.boxW(1) / 2, y: cy - G4.boxH(1) / 2, input: { rows: [[v]], faces: [f], heads: false } });
+    return fp(Fk, "input 1,1");
+  }
 
   var P5 = [
     { title: "From purchase to fee", build: function (S) {
-      var x = F(S, "x1", X[0]), s = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf));
-      var y = F(S, "fee1", D.inner(VA, s) + C0), ch = chain5("lamp");
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, F(S, "W", WR)), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
+      var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee1", D.inner(h, a) + c);
       say(S, this, [
-        { text: "The fee of purchase" + NB + "1, drawn as a chain.", in: 1 },
-        { text: "The lamps take the whole purchase; the fee takes only the lamps.", in: 4 }
+        { text: "The fee of purchase" + NB + "1 in two steps.", in: 1 },
+        { text: "The lamps take the whole purchase; the fee takes only the lamps.", in: 2 }
       ]);
-      /* click 1: the purchase's heads pop in, then its entries. Click 2: the lines draw on, the lamps' places pop in, the
-         lamps turn in as the lines arrive. Click 3: the lines to the fee draw on, then the fee pops in */
-      purchaseCh(S, ch, x, { pop: 0 });
-      linesCh(S, ch, 0, 1, { in: 2, draw: 0 });
-      lampsCh(S, ch, 1, s, { in: 2, pop: 0, flip: T.DrawOn });
-      feeCh(S, ch, y, { in: 3, draw: 0, pop: T.DrawOn });
+      /* click 1: the stack and the fee row stand from scene 28; W's heads and the lamps' icons pop in, its entries from
+         150 ms. Click 2: rings round x_1 and W, then round the lamps and the charges */
+      var Fk = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } }), St = Fk.stacks[0];
+      w4(S, Fk, { pop: 0, icons2: true });
+      in4(S, Fk, "x_1");
+      b4(S, Fk);
+      place4(S, Fk);
+      res4(S, Fk);
+      resSym(S, Fk, "x_1 W + b");
+      lamps4(S, x, h);
+      fee4(S, Fk, { box: 1, v: 1, c: 1, y: 1, stand: true });
+      S.svg(ring4(Fk.input.box) + ring4(St.W.box), { in: 2 });
+      S.svg(ring4(St.lamps.box) + ring4(Fk.fee.v.box), { in: 2, delay: 600 });
     } },
 
     { title: "A lamp", build: function (S) {
-      var x = F(S, "x1", X[0]), lim = F(S, "limits", B.map(function (t) { return -t; }));
+      var x = F(S, "x1", X[0]), lim = F(S, "limits", LIM), b = F(S, "b", B), p = F(S, "x1.u", D.inner(x, col(F(S, "W", WR), 0)));
+      var z = F(S, "x1.u+b_1", p + b[0]), s = F(S, "phi(x1W+b)_1", stepOf(z));
       say(S, this, [
-        { text: "A lamp takes the inner product of the purchase with one row of " + m("W") + ".", in: 1 },
-        { text: "Each row of " + m("W") + ", with its limit, makes one lamp.", in: 4 }
+        { text: "A lamp takes the inner product of the purchase with one column of " + m("W") + ".", in: 1 },
+        { text: "Each column of " + m("W") + ", with its limit, makes one lamp.", in: 4 }
       ]);
-      var cy = L5.cy, t = D.tube(L4.tx, cy, D.runs(x, Wm[0]), { full: FULL[0] });
-      var p = F(S, "x1.u", t.total), z = F(S, "x1.u+b_1", p + B[0]), s = F(S, "step(Wx1+b)_1", stepOf(z));
-      /* click 1: the cost tube and its lights, then 75 flies from their end to its box; the limit and how far the
-         lights pass it once they are done. Click 2: the lamp's place pops in, the lamp turns in */
-      pipe(S, cy, x, Wm[0], CUR, { full: FULL[0], fly: true });
-      S.svg(D.limit(t, lim[0]) + D.past(t, lim[0]), { delay: t.done });
-      lampSet(S, [[L4.lx, cy]], L4.r, [s], { in: 2, pop: 0, flip: T.PopIn });
-      texL(S, "\\sigma(" + p + " - " + lim[0] + ") = \\sigma(" + z + ") = " + s, PIC, L5.f[0], T.Formula, { in: 3 });
+      /* W in its place WIDE, without the tubes. Click 1: x_1 times column 1 of W, fast: 75. Click 2: b_1 flies down onto
+         it, 25 turns in (flip); the lamp lights */
+      var Fp = falk4(x, { res: [p, false], wide: true });
+      w4(S, Fp, { icons2: true });
+      in4(S, Fp, "x_1");
+      b4(S, Fp);
+      place4(S, Fp);
+      lamps4(S, x, [s, null], { wide: true, only: [0], vin: 2, flip: T.Fly + T.Flip });
+      var r1 = res4(S, Fp, { only: [0], in: 1 });
+      innerAt(S, colFly(Fp, x, 0, r1[0]), 1);
+      flyB(S, x, r1, [z, false], 2, { wide: true, only: [0] });
+      texL(S, "\\phi(" + p + " - " + lim[0] + ") = \\phi(" + z + ") = " + s, PIC, K4.w[1], T.Formula, { in: 3 });
     } },
 
     { title: "A layer", build: function (S) {
-      var x = F(S, "x1", X[0]), z = F(S, "Wx1+b", plus(matvec(Wm, x), B)), s = F(S, "step(Wx1+b)", z.map(stepOf));
-      var ch = chain5("lamp"), t1 = POP + 3 * T.Stagger;
+      var Wv = F(S, "W", WR), b = F(S, "b", B), x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, Wv), b));
+      var h = F(S, "phi(x1W+b)", z.map(stepOf));
       say(S, this, [
         { text: "A layer: a matrix, its limits, then the step of each entry.", in: 1 },
-        { text: "Its lamps make the vector " + m("h") + ".", in: 3 }
+        { text: "Its lamps make the row " + m("h") + ".", in: 3 }
       ]);
-      /* click 1: the purchase's heads pop in, then its entries; the lines draw on, the lamps' places pop in, the lamps
-         turn in as the lines arrive */
-      purchaseCh(S, ch, x, { pop: 0 });
-      name5(S, ch, 0, "x_1", { in: 2 });
-      linesCh(S, ch, 0, 1, { draw: t1 });
-      lampsCh(S, ch, 1, s, { pop: t1, flip: t1 + T.DrawOn });
-      over5(S, ch, 0, 1, "W,\\ b", { in: 2 });
-      texL(S, "\\sigma(Wx_1 + b) = \\sigma(" + tup(z) + ") = " + tup(s), PIC, L5.f[0], T.Formula, { in: 2 });
-      name5(S, ch, 1, "h", { in: 3 });
-      texL(S, "h = \\sigma(Wx + b)", PIC, L5.f[1], T.Formula, { in: 4 });
+      /* click 1: the formulas of W and b, then the stack with these entries: it stands from scene 30, x_1 W + b's second
+         entry pops in, the second lamp turns in. Click 2: the formula. Click 3: h right of the lamps. Click 4: the
+         formula */
+      var Fk = falk4(x, { res: z, wide: true }), t = 2 * T.Fade;
+      formula(S, "W = " + bmat(Wv, "row"), PIC, K4.top, 1);
+      texL(S, "b = " + tup(b), PIC, K4.w[0], T.Formula, { in: 1, delay: T.Fade });
+      w4(S, Fk, { icons2: true });
+      in4(S, Fk, "x_1");
+      b4(S, Fk);
+      place4(S, Fk);
+      res4(S, Fk, { only: [0] });
+      res4(S, Fk, { only: [1], pop: t });
+      var Lm = lamps4(S, x, h, { wide: true, turn: [1], flip: t + T.PopIn });
+      texL(S, "h = \\phi(x_1 W + b) = " + tup(h), PIC, K4.low[0], T.Formula, { in: 2 });
+      lampSym(S, Lm, "h", { in: 3 });
+      texL(S, "h = \\phi(x W + b)", PIC, K4.low[1], T.Formula, { in: 4 });
     } },
 
     { title: "The fee", build: function (S) {
-      var x = F(S, "x1", X[0]), s = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf));
-      var y = F(S, "fee1", D.inner(VA, s) + C0), ch = chain5("lamp");
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
+      var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee1", D.inner(h, a) + c);
       say(S, this, [
-        { text: "The fee: the inner product of the lamps with " + m("v") + ", plus " + m("c") + ".", in: 1 },
+        { text: "The fee: the inner product of the lamps with the charges " + m("v") + ", plus " + m("c") + ".", in: 1 },
         { text: "Two multiplications, with the step between them.", in: 4 }
       ]);
-      /* click 1: the purchase, the lines and the lamps stand from scene 31; the lines to the fee draw on, then the fee
-         pops in */
-      purchaseCh(S, ch, x);
-      linesCh(S, ch, 0, 1);
-      lampsCh(S, ch, 1, s);
-      feeCh(S, ch, y, { draw: 0, pop: T.DrawOn });
-      over5(S, ch, 1, 2, "v,\\ c", { in: 1 });
-      texL(S, "v \\cdot " + tup(s) + " + c = " + y, PIC, L5.f[0], T.Formula, { in: 2 });
-      name5(S, ch, 1, "h", { in: 3 });
-      name5(S, ch, 2, "y", { in: 3 });
-      texL(S, "y = v \\cdot h + c", PIC, L5.f[1], T.Formula, { in: 3 });
+      /* the purchase, b, x_1 W + b and the lamps h (W left out). Click 1: the fee row pops in; the lamps times the
+         charges, fast, into y: 15. Clicks 2 and 3: the formulas */
+      view4(S, x, "x_1", z, "x_1 W + b", h, { h: "h" });
+      var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } }), ye = fee4(S, Ff, { box: 1, v: 1, c: 1, y: 1 });
+      innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 1, T.PopIn + 5 * T.Stagger);
+      texL(S, tup(h) + " \\cdot " + tup(a) + " + " + c + " = " + y, PIC, K4.f[0], T.Formula, { in: 2 });
+      texL(S, "y = h \\cdot v + c", PIC, K4.f[1], T.Formula, { in: 3 });
     } },
 
     { title: "Without the step", build: function (S) {
-      var x = F(S, "x1", X[0]), z = F(S, "Wx1+b", plus(matvec(Wm, x), B));
-      var y = F(S, "nostep1", D.inner(VA, z) + C0), ch = chain5("res"), t2 = T.DrawOn + T.PopIn + T.Stagger;
+      var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B)));
+      var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "nostep1", D.inner(z, a) + c);
       say(S, this, [
         { text: "Without the step, the carrier would pay purchase" + NB + "1.", in: 1 }
       ]);
-      /* click 1: the purchase, the fee's box and the unit stand from scene 32; the lines draw on, W x_1 + b pops in where the
-         lamps stood; then the lines to the fee draw on and the fee pops in */
-      purchaseCh(S, ch, x);
-      linesCh(S, ch, 0, 1, { draw: 0 });
-      resCh(S, ch, 1, z, { pop: T.DrawOn });
-      feeCh(S, ch, y, { draw: t2, pop: t2 + T.DrawOn });
-      texL(S, "v \\cdot " + tup(z) + " + c = " + y, PIC, L5.f[0], T.Formula, { in: 2 });
+      /* the purchase, b, x_1 W + b and the fee row stand from scene 32; the lamps go. Click 1: x_1 W + b times the
+         charges, fast, into y: -72. Click 2: the formula */
+      var Fk = falk4(x, { res: z, lamps: [false, false], fee: { v: a, c: c, y: y } });
+      in4(S, Fk, "x_1");
+      b4(S, Fk);
+      icons4(S, Fk);
+      place4(S, Fk);
+      res4(S, Fk);
+      resSym(S, Fk, "x_1 W + b");
+      var ye = fee4(S, Fk, { box: 1, v: 1, c: 1, y: 1, stand: true });
+      innerAt(S, feeFly(Fk, Fk.stacks[0].res, z, ye), 1, T.Fade);
+      texL(S, tup(z) + " \\cdot " + tup(a) + " + " + c + " = " + y, PIC, K4.f[0], T.Formula, { in: 2 });
     } },
 
     { title: "Two multiplications make one", build: function (S) {
-      var a = F(S, "v", VA), Wv = F(S, "W", Wm), p = F(S, "vW", matmat([a], Wv)[0]);
+      var a = F(S, "v", VA), Wv = F(S, "W", WR), p = F(S, "Wv", Wv.map(function (r) { return D.inner(r, a); }));
       say(S, this, [
         { text: "Without the step, the two multiplications make one: an amount per good.", in: 1 },
         { text: "So a network puts a step between every two multiplications.", in: 4 }
       ]);
-      /* click 1, Falk's scheme as scene 20: W's heads pop in, then its entries; v's entries pop in; then each entry of
-         v W flies out of v to its place, 200 ms apart (fly). Click 4: the button pops in */
-      S.svg(boxRect(G5, F5.xW, F5.yW, 2, 3));
-      els(S, pans(G5, F5.xW, F5.yW, cells(Wv)), { pop: POP });
-      els(S, IT.map(function (it, j) { return D.head(j, G5.cx(F5.xW, j), F5.yW - 16 - HEAD2, HEAD2); }), { pop: 0 });
-      S.svg(boxRect(G5, F5.xv, F5.yR, 1, 2, G5.rw));
-      var t1 = 2 * POP + 3 * T.Stagger, t2 = t1 + T.Stagger + T.PopIn;
-      els(S, pans(G5, F5.xv, F5.yR, a.map(function (t, j) { return [0, j, D.num(t)]; }), { res: true }), { pop: t1 });
-      S.svg(boxRect(G5, F5.xW, F5.yR, 1, 3, G5.rw));
-      pans(G5, F5.xW, F5.yR, p.map(function (t, j) { return [0, j, D.num(t)]; }), { res: true }).forEach(function (mk, j) {
-        S.svg(mk, { delay: t2 + 200 * j, motion: { name: "fly", from: [F5.xv + G5.boxW(2, G5.rw), F5.cyR] } });
+      /* click 1: the charges' icons pop in, then the charges; W's heads, then its entries; the places of W v and the
+         goods' heads above them; then row by row W times the charges, fast: 55, -10, -55. Click 2: the symbols and the
+         formula. Click 3: the formula. Click 4: the button */
+      var k = K34, cxs = [0, 1].map(function (j) { return G4.cx(k.xW, j); }), cyv = G4.cy(k.yv, 0);
+      var cyW = [0, 1, 2].map(function (i) { return G4.cy(k.yW, i); }), cxR = [0, 1, 2].map(function (i) { return G4.cx(k.xR, i); });
+      var cyR = G4.cy(k.yR, 0), t0 = 4 * POP + 12 * T.Stagger;
+      function rowBox(cy) { return [k.xW + G4.pad, cy - G4.rowH() / 2, G4.boxW(2) - 2 * G4.pad, G4.rowH()]; }
+      S.svg(boxRect(G4, k.xW, k.yv, 1, 2, G4.w));
+      els(S, ["discount", "extra"].map(function (nm, j) { return D.drawing(nm, cxs[j], k.yv - 16 - T.Head, T.Head); }), { pop: 0 });
+      els(S, a.map(function (t, j) { return facePanel(COL[j], cxs[j], cyv, t); }), { pop: POP });
+      S.svg(boxRect(G4, k.xW, k.yW, 3, 2, G4.w));
+      els(S, IT.map(function (it, i) { return D.head(i, k.hx, cyW[i] - T.Head / 2, T.Head); }), { pop: POP + 2 * T.Stagger });
+      els(S, cells(Wv).map(function (q) { return D.entry(q[0], cxs[q[1]], cyW[q[0]], G4, q[2], { d: 0 }); }),
+        { pop: 2 * POP + 2 * T.Stagger });
+      S.svg(boxRect(G4, k.xR, k.yR, 1, 3, G4.w));
+      els(S, IT.map(function (it, i) { return D.head(i, cxR[i], k.yR - 16 - T.Head, T.Head); }), { pop: 3 * POP + 8 * T.Stagger });
+      els(S, cxR.map(function (cx) { return D.panel("dark", 0, cx, cyR, G4.w, G4.h); }), { pop: 3 * POP + 9 * T.Stagger });
+      p.forEach(function (t, i) {
+        var el = S.svg(D.panel("res", 0, cxR[i], cyR, G4.w, G4.h, D.num(t), { halo: G4.halo, fs: G4.fs, d: 0 }), { in: 1 });
+        innerAt(S, { mode: "fast", slot: [cxR[i], cyR], result: el,
+          a: { cells: cxs.map(function (cx) { return cellBox(G4, cx, cyW[i]); }), figs: Wv[i], faces: [FACES[i], FACES[i]], box: rowBox(cyW[i]) },
+          b: { cells: cxs.map(function (cx) { return cellBox(G4, cx, cyv); }), figs: a, faces: COL, box: rowBox(cyv) } },
+          1, t0 + i * (T.InnerFast + 80));
       });
-      D.sym(S, "W", F5.xW - 22, F5.yW + G5.boxH(2) / 2, T.SymbolM, { in: 2 });
-      D.sym(S, "v", F5.xv - 22, F5.cyR, T.Symbol, { in: 2 });
-      D.symC(S, "vW", F5.xW + G5.boxW(3, G5.rw) / 2, F5.yR + G5.boxH(1) + 62, T.Symbol, { in: 2 });
-      texL(S, "vW = " + tup(p), PIC, L5.f[0], T.Formula, { in: 2 });
-      texL(S, "v \\cdot (Wx + b) + c = (vW) \\cdot x + v \\cdot b + c", PIC, L5.f[1], T.Formula, { in: 3 });
+      D.sym(S, "v", k.xW - 22, cyv, T.Symbol, { in: 2 });
+      D.sym(S, "W", k.hx - k.hw / 2 - 26, k.yW + G4.boxH(3) / 2, T.SymbolM, { in: 2 });
+      D.sym(S, "W v", k.xR - 22, cyR, T.Symbol, { in: 2 });
+      texL(S, "W v = " + tup(p), PIC, K4.low[0], T.Formula, { in: 2 });
+      texL(S, "(x W + b) \\cdot v + c = x \\cdot (W v) + b \\cdot v + c", PIC, K4.low[1], T.Formula, { in: 3 });
       session(S, 5, 4, "popIn");
     } }
   ];
@@ -5349,12 +5465,12 @@ window.AIP_MODEL = {
   /* ==== page 6 (N2, 17 December 2026): the neural network. Page 5's chain with a second layer between the lamps and
      the fee, left to right: purchase 1 as a sign box of one column with the heads before its rows, the lamps h_1, the new
      lamps h_2, the fee in a result panel with the unit above it (scene 35: without h_2, the lines from h_1 to the fee). The
-     figures of a row of W_2 on the lines into its lamp (scenes 37, 38); the general chain with three dots (scene 40);
-     the sizes of the matrices over their lines and a second layer that is not defined (scene 41). The symbols of the
-     matrices over their lines (y over), those of the columns under them on one line (ny), each only from the click whose
-     formula uses it; the formulas under the picture (f: their middles). Columns 168 px apart; the symbols over the
-     lines at the size of a formula. */
-  var W2 = M.W2, B2 = M.b2;
+     figures of a column of W_2 (W2c; R7: W_2 in rows) on the lines into its lamp (scenes 37, 38); the general chain
+     with three dots (scene 40); the sizes of the matrices over their lines and a second layer that is not defined
+     (scene 41). The symbols of the matrices over their lines (y over), those of the columns under them on one line
+     (ny), each only from the click whose formula uses it; the formulas under the picture (f: their middles). Columns
+     168 px apart; the symbols over the lines at the size of a formula. */
+  var W2 = M.W2, W2c = [col(M.W2, 0), col(M.W2, 1)], B2 = M.b2;
   var L6 = { purchase: 890, h1: 1183, h2: 1461, fee: RIGHT - G2.boxW(1, G2.rw) / 2, cy: 400, ny: 625, over: 204,
     f: [740, 825, 910] };
   /* the chain of page 6: the purchase, the lamps h_1, the new lamps h_2 (two: false, none, as page 5's chain), the fee */
@@ -5409,7 +5525,7 @@ window.AIP_MODEL = {
 
   var P6 = [
     { title: "A new rule", build: function (S) {
-      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf));
+      var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x));
       var y = F(S, "fee1", D.inner(VA, h1) + C0), lim = F(S, "limits", B.map(function (t) { return -t; }));
       var r = F(S, "newrule1", [C0, VA[1], C0 + VA[1]]), ch = chain6(false);
       say(S, this, [
@@ -5422,7 +5538,7 @@ window.AIP_MODEL = {
     } },
 
     { title: "A layer between", build: function (S) {
-      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), ch = chain6(true);
+      var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x)), ch = chain6(true);
       say(S, this, [
         { text: "A second layer makes new lamps from the first lamps.", in: 1 },
         { text: "The first new lamp means free carrying, the second a heavy load.", in: 2 }
@@ -5439,13 +5555,14 @@ window.AIP_MODEL = {
     } },
 
     { title: "The first new lamp", build: function (S) {
-      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
-      var z = F(S, "W2h1", matvec(w, h1)), h2 = F(S, "h2_1_1", stepOf(z[0] + B2[0])), ch = chain6(true);
+      var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x)), w = W2c;
+      F(S, "W2", W2);
+      var z = F(S, "h1W2", vecmat(h1, W2)), h2 = F(S, "h2_1_1", stepOf(z[0] + B2[0])), ch = chain6(true);
       say(S, this, [
         { text: "The first new lamp adds the price lamp and takes away the weight lamp.", in: 1 },
         { text: "So it lights only over the price limit and up to the weight limit.", in: 4 }
       ]);
-      /* click 1: the chain stands from scene 36; the figures of W_2's first row pop in on the lines into the first new
+      /* click 1: the chain stands from scene 36; the figures of W_2's first column pop in on the lines into the first new
          lamp. Click 2: its 0 turns in on its place */
       purchaseCh(S, ch, x);
       linesCh(S, ch, 0, 1);
@@ -5459,7 +5576,8 @@ window.AIP_MODEL = {
     } },
 
     { title: "The new fee", build: function (S) {
-      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x)), w = W2c;
+      F(S, "W2", W2);
       var h2 = F(S, "h2_1", matvec(w, h1).map(function (t, i) { return stepOf(t + B2[i]); }));
       var a = F(S, "v", VA), y = F(S, "fee1new", D.inner(a, h2) + C0), ch = chain6(true);
       F(S, "h2_1_1", h2[0]);
@@ -5468,7 +5586,7 @@ window.AIP_MODEL = {
         { text: "The second new lamp repeats the weight lamp.", in: 1 },
         { text: "The fee reads the new lamps as it read the old ones.", in: 5 }
       ]);
-      /* click 1: the chain stands from scene 37, the first new lamp with its 0; the figures of W_2's second row pop in
+      /* click 1: the chain stands from scene 37, the first new lamp with its 0; the figures of W_2's second column pop in
          on the lines into the second new lamp. Click 2: its lit face turns in. Click 3: the fee pops in on its
          place */
       purchaseCh(S, ch, x);
@@ -5485,7 +5603,8 @@ window.AIP_MODEL = {
     } },
 
     { title: "Two layers", build: function (S) {
-      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x)), w = W2c;
+      F(S, "W2", W2);
       var b2 = F(S, "b2", B2), h2 = F(S, "h2_1", matvec(w, h1).map(function (t, i) { return stepOf(t + b2[i]); }));
       var y = F(S, "fee1new", D.inner(VA, h2) + C0), ch = chain6(true);
       say(S, this, [
@@ -5542,18 +5661,19 @@ window.AIP_MODEL = {
     } },
 
     { title: "Sizes", build: function (S) {
-      var x = F(S, "x1", X[0]), h1 = F(S, "step(Wx1+b)", plus(matvec(Wm, x), B).map(stepOf)), w = F(S, "W2", W2);
+      var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x)), w = W2c;
+      F(S, "W2", W2);
       var h2 = F(S, "h2_1", matvec(w, h1).map(function (t, i) { return stepOf(t + B2[i]); }));
-      var y = F(S, "fee1new", D.inner(VA, h2) + C0), s1 = F(S, "size(W)", [Wm.length, Wm[0].length]);
-      var s2 = F(S, "size(W2)", [w.length, w[0].length]), bad = F(S, "Wh1", matvec(Wm, h1));
+      var y = F(S, "fee1new", D.inner(VA, h2) + C0), s1 = F(S, "size(W)", [WR.length, WR[0].length]);
+      var s2 = F(S, "size(W2)", [w.length, w[0].length]), bad = F(S, "h1W", vecmat(h1, WR));
       F(S, "Wtwice", null);
-      if (bad !== null) throw new Error("W h_1 is defined");
+      if (bad !== null) throw new Error("h_1 W is defined");
       var ch = chain6(true);
       say(S, this, [
-        { text: "A layer's matrix has one column for each entry it takes.", in: 1 }
+        { text: "A layer's matrix has one row for each entry it takes.", in: 1 }
       ]);
       /* click 1: the chain of scene 39 in reading order (wave6), the sizes. Click 2: W in the place of W_2, its third
-         column from a missing lamp (a dashed outline past the last lamp of h_1, its dashed lines to the new lamps); the
+         row from a missing lamp (a dashed outline past the last lamp of h_1, its dashed lines to the new lamps); the
          new lamps and the fee cross-fade into dashed outlines (not defined), the size of W_2 into Ghost (400 ms), the
          size of W over it. Click 3: the formula, the button pops in */
       var nl = wave6(S, ch, x, [h1, h2], y), k3 = ch.cols[3];
@@ -5567,7 +5687,7 @@ window.AIP_MODEL = {
         S.leave(nl[1].vals[i], 2, "crossFade");
       });
       S.swap(nl[2], S.svg(D.panel("ghost", 0, k3.cx, k3.cy[0], G2.rw, G2.h), { in: 2 }), 2, "crossFade");
-      texL(S, undefinedTex("Wh_1"), PIC, L6.f[1], T.Formula, { in: 3 });
+      texL(S, undefinedTex("h_1 W"), PIC, L6.f[1], T.Formula, { in: 3 });
       session(S, 6, 3, "popIn");
     } }
   ];

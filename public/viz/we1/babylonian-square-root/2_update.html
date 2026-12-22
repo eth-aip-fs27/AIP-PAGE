@@ -4063,9 +4063,10 @@ window.BAB_FACTS = {
         say(S, this, [{ text: "How can we check if this is good or bad?", in: 2 }, { text: sq + " is " + word + " 47.", in: 5 }]);
         /* guess 2: the formula of guess 1 fades as the scene opens */
         if (old) S.leave(formula(S, [old.text, "\\times", old.text, "=", old.square].join(" ")), 1, { name: "crossFade", dur: T.Fade });
-        /* scene 4: the grid, on the paper inside the square of area y where it passes the guesses' squares */
-        var grid = i === 1;
-        if (grid && SQ > Math.max(g.f, old.f)) S.svg(gridMk(v, SQ, "Paper"));
+        /* the grid (scene 4: decision 52; scenes 2 and 3: REQUEST.md, section 15, decision 57), on the paper inside the
+           square of area y where it passes the square on screen at click 1 (scene 4: guess 1's; scene 3: none) */
+        var grid = true;
+        if (SQ > (old ? old.f : 0)) S.svg(gridMk(v, SQ, "Paper"));
         S.svg(edgesLB(v));
         /* the squares, the larger under: the guess before shaded, the guess turned up from its side after its dimension
            line has drawn (click 3) */
@@ -4271,6 +4272,8 @@ window.BAB_FACTS = {
       var v = view([]), c = [v.ox + SQ * v.k / 2, v.oy - SQ * v.k / 2];
       F(S, "y", "47");
       say(S, this, [{ text: "Guess the square root of 47.", in: 3 }]);
+      /* the grid inside the square of area y, on the paper (REQUEST.md, section 15; decision 57) */
+      S.svg(gridMk(v, SQ, "Paper"), { motion: { name: "popIn", pivot: c } });
       S.svg(edgesLB(v), { motion: { name: "popIn", pivot: c } });
       S.svg(edgesTR(v, "Ink"), { motion: { name: "popIn", pivot: c } });
       S.svg(dimV(v, SQ, "?", "Ink"), { in: 2, motion: "drawOn" });

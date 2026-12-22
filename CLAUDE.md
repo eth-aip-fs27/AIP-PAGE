@@ -50,11 +50,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `fa2172b` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `fa2172b` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `fa2172b` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `fa2172b` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `fa2172b` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `5b052f7` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_curve.html` | `w1-cx-private`, `01_products/` | `5b052f7` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `5b052f7` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `5b052f7` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `5b052f7` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `6e85a37` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `e0df871` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
@@ -372,3 +372,5 @@ Visualizations, Coding exercises.
   2): scenes 1 to 6 reworked from a review of how to teach the game (a recap of poker, whose cards are whose, the
   bets as rows of chips, each of the four actions played out on the table); 11 scenes, 106 clicks; no blank between
   its pieces, as PyTorch 1's holder; only this folder copied.
+- 2026-12-22: the module recopied, w1-cx-private `5b052f7` (K1): the kit of setup `a1c29b0` inlined (colours by role,
+  `DL.Wall`'s `shades`), the pages' words, numbers, colours and motions unchanged; only this folder copied.

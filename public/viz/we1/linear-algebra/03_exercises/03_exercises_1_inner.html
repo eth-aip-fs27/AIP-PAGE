@@ -593,7 +593,9 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
    Items are parameters: DL.items([{ colour, shape, init }, ...]) or DL.items([{ colour, drawing, init }, ...]) sets
    each item's colour (Sky, Amber, Rose, Mint, Lilac, Olive, Plum, Azure, Lime), shape (circle, square, triangle,
    diamond) or drawing (a name of DRAWINGS: barley, dates, fish, leeks, wool, oil, raisins, stool, weight) and
-   initial; the components take an item by its index. An icon of items/ (ICONS: pouch, envelope,
+   initial; the components take an item by its index. On a page without item colours the panels take a role's
+   colour by its name (DL.ROLES: data Sky, parameters Amber, predictions Mint, losses Rose; K1, 22 December 2026).
+   An icon of items/ (ICONS: pouch, envelope,
    envelope_open, discount, extra, donkey) has no item colour: DL.drawing draws it by name.
    Drawing functions return SVG markup in stage coordinates (1920 x 1080 px); a Stage places it, click by click. */
 (function (global) {
@@ -1045,10 +1047,16 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     }
     return ITEMS;
   }
-  function itemFill(i) { return V(ITEMS[i].colour); }
-  function itemHalo(i) { return V(ITEMS[i].colour + "Halo"); }
-  function itemWord(i) { return V(ITEMS[i].colour + "Word"); }
-  function itemWordHex(i) { return C[ITEMS[i].colour + "Word"]; }
+  /* the colour of i: an item's index, or an item colour's name (a role's colour: K1, 22 December 2026), as DL.Falk's
+     faces; DL.panel, DL.entry, DL.signBox's items, DL.tube's runs, DL.values and DL.tc take either */
+  function colourOf(i) { return COLOURS.indexOf(i) >= 0 ? i : ITEMS[i].colour; }
+  function itemFill(i) { return V(colourOf(i)); }
+  function itemHalo(i) { return V(colourOf(i) + "Halo"); }
+  function itemWord(i) { return V(colourOf(i) + "Word"); }
+  function itemWordHex(i) { return C[colourOf(i) + "Word"]; }
+  /* colours by role (K1, 22 December 2026; README.md, Rules, Colours by role): on a page without item colours, the
+     colour of each role; a page shows item colours or role colours, one kind per page */
+  var ROLES = Object.freeze({ data: "Sky", parameters: "Amber", predictions: "Mint", losses: "Rose" });
 
   /* ==== arithmetic: a scene computes what it shows; S.fact compares it with the number it must show */
   function inner(x, u) {
@@ -1218,7 +1226,8 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
   Geo.prototype.cx = function (x0, j, w) { return x0 + this.pad + this.cell(w) / 2 + j * (this.cell(w) + this.gap); };
   Geo.prototype.cy = function (y0, r) { return y0 + this.pad + this.rowH() / 2 + r * (this.rowH() + this.gap); };
 
-  /* one panel centred on (cx, cy). kind: "lit" (item i, with halo; it switches on d ms after its element appears),
+  /* one panel centred on (cx, cy). kind: "lit" (item i, with halo; it switches on d ms after its element appears; i
+     an item's index or an item colour's name, a role's colour: the face that colour, its Halo, an Ink figure),
      "zero" (unlit, its figure in --dlUnlitFig), "ghost" (a missing partner: the dashed outline), "res" (a result:
      white, with the grey halo; it switches on d ms after its element appears), "dark" (unlit, no figure) */
   function panel(kind, i, cx, cy, w, h, v, o) {
@@ -1244,7 +1253,8 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
       { halo: G.halo, fs: G.fs, d: o && o.d });
   }
 
-  /* a sign box at (x, y) holding rows of entries; o.items: the item of each column (0, 1, 2, ...). o.d: when the
+  /* a sign box at (x, y) holding rows of entries; o.items: the item of each column (0, 1, 2, ...), or an item
+     colour's name (a role's colour: ["Amber", "Amber"]). o.d: when the
      first panel switches on (ms after the element appears); the panels follow one another by --dlStagger.
      Returns the markup and the geometry: box x, y, w, h and the centres cx[j], cy[r]. */
   function signBox(G, x, y, rows, o) {
@@ -2125,10 +2135,12 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
 
   /* ==== the wall (G11, 19 December 2026; the market's section F, then G): a ledger too big for figures, its purchases
      as rows and its goods as columns of cells in a Box, a cell's shade its count: 0 blank (the Box shows through), 1
-     Ghost, 2 UnlitFig, 3 and more White (o.fills, one per count from 1); no figures (4000 figures would break the type
-     floors).
+     Ghost, 2 UnlitFig, 3 and more White; no figures (4000 figures would break the type floors).
      new DL.Wall(o): o.rows by o.cols cells (200 by 20), the Box's top left at (o.x, o.y); a cell o.cw x o.ch px (20 x 2),
-     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8).
+     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8);
+     o.shades (K1, 22 December 2026): the colour tokens of the counts from 1, the last for that count and more;
+     Wall.SHADES.counts ["Ghost", "UnlitFig", "White"] by default, Wall.SHADES.data ["Ghost", "Sky", "White"] the
+     data's (README.md, Rules, Colours by role); o.fills: the older name of o.shades. w.shades: the shades drawn.
      w.box: x, y, w, h; w.nrows, w.ncols; w.cx(j), w.cy(k): the middle of column j, of row k; w.rowBox(k): [x, y, w, h] of
      row k's cells.
      The markup: w.frame() the Box; w.row(k, counts) the cells of row k, a rect per count above 0; w.rows(X) the rows
@@ -2140,10 +2152,14 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     this.nrows = o.rows || 200; this.ncols = o.cols || 20;
     this.cw = o.cw || 20; this.ch = o.ch || 2; this.gx = o.gx == null ? 5 : o.gx; this.gy = o.gy == null ? 1 : o.gy;
     this.pad = o.pad == null ? 8 : o.pad;
-    this.fills = o.fills || ["Ghost", "UnlitFig", "White"];
+    this.shades = (o.shades || o.fills || Wall.SHADES.counts).slice();
+    this.shades.forEach(function (s) { if (!C[s]) throw new Error("DL.Wall: shade " + s + " is no colour token"); });
+    this.fills = this.shades;
     this.box = { x: o.x || 0, y: o.y || 0, w: 2 * this.pad + this.ncols * this.cw + (this.ncols - 1) * this.gx,
       h: 2 * this.pad + this.nrows * this.ch + (this.nrows - 1) * this.gy };
   }
+  Wall.SHADES = Object.freeze({ counts: Object.freeze(["Ghost", "UnlitFig", "White"]),
+    data: Object.freeze(["Ghost", ROLES.data, "White"]) });
   Wall.prototype.left = function (j) { return this.box.x + this.pad + j * (this.cw + this.gx); };
   Wall.prototype.top = function (k) { return this.box.y + this.pad + k * (this.ch + this.gy); };
   Wall.prototype.cx = function (j) { return this.left(j) + this.cw / 2; };
@@ -2153,7 +2169,7 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
   Wall.prototype.row = function (k, counts) {
     var w = this, y = this.top(k), out = "";
     counts.forEach(function (c, j) {
-      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.fills[Math.min(c, w.fills.length) - 1]));
+      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.shades[Math.min(c, w.shades.length) - 1]));
     });
     return out;
   };
@@ -2186,7 +2202,8 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     return '<div class="tex" style="font-size:' + size + "px;" + (style || "") + '">' + html + "</div>";
   }
   function m(src) { return global.katex ? global.katex.renderToString(src, { throwOnError: false }) : src; }
-  /* a figure in a formula in the word colour of item i */
+  /* a figure in a formula in the word colour of item i; a role's symbol in its Word colour:
+     DL.tc(DL.ROLES.data, "X") */
   function tc(i, s) { return "\\textcolor{" + itemWordHex(i) + "}{" + s + "}"; }
 
   /* ==== the stage. Every element has its place from the scene's first click: it appears at click "in" and fades
@@ -3551,8 +3568,8 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
   }
 
   global.DL = { C: C, T: T, RAW: RAW, NAMES: NAMES, V: V, items: items, itemFill: itemFill, itemHalo: itemHalo,
-    itemWord: itemWord, itemWordHex: itemWordHex, inner: inner, matvec: matvec, matmat: matmat, f2: f2, rect: rect,
-    circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
+    itemWord: itemWord, itemWordHex: itemWordHex, ROLES: ROLES, inner: inner, matvec: matvec, matmat: matmat, f2: f2,
+    rect: rect, circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,

@@ -87,7 +87,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   scores are those of a run of the published notebook.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
-  `e16ff3b`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
+  `a21823c`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 5),
@@ -323,3 +323,5 @@ Visualizations, Coding exercises.
   whole nabla's step, then alpha's; A.17 round 2 with a positive nabla, the prices flying into the TeX row; A.18 theta*
   and theta hat with nearly the same price, too little data; session 1 and the market's recap with page 1's numbers;
   only this folder copied.
+- 2026-12-22: `drw_prepare.py` of PyTorch 1's notebook recopied, setup `a21823c`: Kaggle's tool's notice of a newer
+  version left out of the notebook's output; the notebook and `drw_finish.py` unchanged.

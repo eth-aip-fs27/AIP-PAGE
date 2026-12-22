@@ -26,6 +26,7 @@ FEATURES = None  # the feature columns, in the order of the columns of X
 MEAN = None      # each feature's mean and standard deviation over the training minutes
 STD = None
 TEST_IDS = None  # the ID of each row of load_test_data()
+OUTDATED = "Warning: Looks like you're using an outdated"  # kaggle_cli() leaves out the lines that start so
 _signed_in = False
 
 
@@ -85,7 +86,9 @@ def kaggle_cli(*args):
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", "kaggle==2.2.5"], check=True)
         _signed_in = True
     p = subprocess.run(["kaggle", *args], capture_output=True, text=True)
-    return p.stdout + p.stderr
+    said = p.stdout + p.stderr
+    # the tool's notice that a newer version exists: the version pinned above is the one this notebook was run with
+    return "".join(line for line in said.splitlines(True) if not line.startswith(OUTDATED))
 
 
 def _sign_in():

@@ -3355,7 +3355,6 @@ window.BAB_FACTS = {
  "alpha": "0.05",
  "band 1": "2",
  "band 2": "0.76",
- "base": "60",
  "differences": "-97, +0.76, +43, -0.61, +22",
  "gaps Ana": "-97.00, -4.12, -1.22, -0.38, -0.11, -0.03, 0.00",
  "gaps Kofi": "+0.76, +0.24, +0.08, +0.02, +0.01, 0.00",
@@ -3364,14 +3363,14 @@ window.BAB_FACTS = {
  "gaps Omar": "-0.61, -0.18, -0.06, -0.02, 0.00",
  "guess 1": "7",
  "guess 2": "6.8",
+ "guess updates": "-0.2, +0.06, -0.004, -0.0003",
  "guesses": "12, 6.8, 2, 6.9, 5",
- "ideal": "-5.14, +0.0557, +4.86, -0.0443, +1.86",
+ "ideal": "-5.1443, +0.0557, +4.8557, -0.0443, +1.8557",
  "more guesses": "6.86, 6.856, 6.8557",
  "more squares": "47.0596, 47.004736, 47.00062249",
  "negative people": "Ana, Omar",
  "people": "Ana, Kofi, Mei, Omar, Lena",
  "positive people": "Kofi, Mei, Lena",
- "result digits": "6, 51, 20",
  "root": "6.8557",
  "rows": "1, 2, 3, 4, 5",
  "side 1": "above",
@@ -3752,8 +3751,7 @@ window.BAB_FACTS = {
   function minus(s) { return String(s).replace(/^-/, "&#8722;"); }
   var PP = PEOPLE.map(function (p, i) {
     var v = dec(p.guess);
-    return { i: i, name: p.name, text: p.guess, value: v, ideal: N.toSigned(N.sqrtMinus(Y, v, IDEAL)),
-      square: N.toString(N.square(v)), diff: N.toSigned(N.difference(Y, v)) };
+    return { i: i, name: p.name, text: p.guess, value: v, square: N.toString(N.square(v)), diff: N.toSigned(N.difference(Y, v)) };
   });
   /* theta*: the square root of y half up to the fewest decimals with which theta* - theta, to 3 significant digits, is
      every person's ideal update (the page before's rule): 6.8557 */
@@ -3766,6 +3764,9 @@ window.BAB_FACTS = {
     }
     return N.sqrtRounded(Y, 4);
   })();
+  /* the ideal update: theta* - theta exactly (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 60),
+     the subtraction scene 6 works on screen (6.8557 - 12 = -5.1443); before, sqrt(47) - theta to 3 significant digits */
+  PP.forEach(function (p) { p.ideal = N.toSigned(N.sub(dec(STAR), p.value)); });
   function names(l) { return l.map(function (p) { return p.name; }).join(", "); }
   function col(l, k) { return l.map(function (p) { return p[k]; }).join(", "); }
 
@@ -4226,23 +4227,6 @@ window.BAB_FACTS = {
     it.ground = true;
     return it;
   }
-  /* scene 10's click 5 (touch 2, decision 55): sqrt(47) as a scribe would write it, to two places in base 60, RESULT:
-     round(sqrt(47) x 60^2) = 24680 = 6;51,20, whose value 6.8556 is 6.856 to 3 decimals, where the five tables end
-     (model.py, result). Its wedges Ink, a band RH px high, DGAP in proportion between digits, on a tablet in the left
-     column RPX px left and right of them and RPY px above and below, its top RTOP, its edge with its bow and stroke
-     from x 96 (T.Margin + 5) */
-  var RESULT = (function () { var s = Math.round(SQ * 3600); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60]; })();
-  var RH = WH, RPX = 30, RPY = 18, RTOP = 526;
-  function resultBox() {
-    var ws = RESULT.map(function (d) { return digitMk(d, 0, 0, RH).w; }), w = DGAP * RH / WH * (RESULT.length - 1);
-    ws.forEach(function (v) { w += v; });
-    return [T.Margin + 5, RTOP, w + 2 * RPX, RH + 2 * RPY, 28, 6];
-  }
-  function resultMk(box) {
-    var x = box[0] + RPX, out = "";
-    RESULT.forEach(function (d) { var m = digitMk(d, x, box[1] + RPY, RH); out += m.mk; x += m.w + DGAP * RH / WH; });
-    return out;
-  }
   /* the tablet: disc, square, diagonals; the wedges above the horizontal diagonal, the gap between the second and the
      third digit on the vertical diagonal. Returns the markup and the middle of the wedges */
   var DGAP = 26;
@@ -4284,26 +4268,47 @@ window.BAB_FACTS = {
     { title: "Three more guesses", build: function (S) {
       var gs = [guessOf(0), guessOf(1)], more = N.steps(Y, gs[1].value, 3);
       var rows = gs.map(function (g) { return [g.text, g.square]; }).concat(more.map(function (s) { return [s.text, N.toString(N.square(s.value))]; }));
+      /* each guess's update to the next guess (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 59):
+         -0.2, +0.06, -0.004, -0.0003; the last guess has none */
+      var vals = gs.map(function (g) { return g.value; }).concat(more.map(function (s) { return s.value; }));
+      var ups = vals.slice(1).map(function (v, k) { return N.toSigned(N.sub(v, vals[k])); });
       gs.forEach(function (g, k) { F(S, "guess " + (k + 1), g.text, true); F(S, "square " + (k + 1), g.square, true); });
       F(S, "more guesses", more.map(function (s) { return s.text; }).join(", "), true);
       F(S, "more squares", rows.slice(2).map(function (r) { return r[1]; }).join(", "), true);
       F(S, "rows", rows.map(function (r, k) { return String(k + 1); }).join(", "), true);
-      say(S, this, []);
-      var tb = new Table({ x: 860, y: 300, cols: [190, 344], rows: rows.length }), dark = [];
-      /* the tablet (decision 54): 30 px left of the box and right of the row numbers, 24 px above the heads (their top
-         18 px above their middle) and under the box */
-      var t0 = HEADB - 0.362 * T.Label - 18 - 24, x0 = tb.x - 30, x1 = tb.x + tb.w + 24 + textW(String(rows.length), "700 " + T.RowNum + "px Inter") + 30;
-      slab(S, [x0, t0, x1 - x0, tb.y + tb.hh + 24 - t0]);
+      F(S, "guess updates", ups.join(", "), true);
+      say(S, this, [{ text: "Observe that after each guess, we add or subtract an update to our guess.", in: 3 }], SAY_W);
+      /* t2: the table of clicks 1 to 3 (guess, square); tb: with the column update of click 4, its first two columns
+         t2's */
+      var t2 = new Table({ x: 860, y: 300, cols: [190, 344], rows: rows.length }), dark = [];
+      var tb = new Table({ x: 860, y: 300, cols: [190, 344, 220], rows: rows.length });
+      /* the tablets (decision 54): 30 px left of the box and right of the row numbers, 24 px above the heads (their top
+         18 px above their middle) and under the box; the wider one comes in over the other on click 4 (under()) */
+      var nw = textW(String(rows.length), "700 " + T.RowNum + "px Inter"), t0 = HEADB - 0.362 * T.Label - 18 - 24, x0 = tb.x - 30;
+      function tablet(t) { var x1 = t.x + t.w + 24 + nw + 30; return [x0, t0, x1 - x0, t.y + t.hh + 24 - t0]; }
+      var narrow = slab(S, tablet(t2));
+      slab(S, tablet(tb), { in: 4, motion: "crossFade" });
+      under(S, narrow, 4, 0);
       for (var r = 2; r < rows.length; r += 1) dark.push([r, 0], [r, 1]);
-      S.svg(tb.frame(dark) + headWords(tb, 0, "guess") + headWords(tb, 1, "square"));
-      /* click 2: the three further guesses, one row after the other */
-      var later = [];
+      S.svg(t2.frame(dark) + headWords(t2, 0, "guess") + headWords(t2, 1, "square"));
+      /* click 2: the three further guesses, one row after the other, each with its row number */
+      var later = [], nums = [], laterNums = [];
       rows.forEach(function (row, k) {
-        var it = S.svg(tb.cell("res", 0, k, 0, row[0]) + tb.cell("res", 0, k, 1, row[1]) +
-          D.label(tb.x + tb.w + 24, tb.cy(k), String(k + 1), T.RowNum, V("Grey"), "start"));
-        if (k >= 2) later.push(it);
+        var it = S.svg(t2.cell("res", 0, k, 0, row[0]) + t2.cell("res", 0, k, 1, row[1]));
+        var nu = S.svg(D.label(t2.x + t2.w + 24, t2.cy(k), String(k + 1), T.RowNum, V("Grey"), "start"));
+        nums.push(nu);
+        if (k >= 2) { later.push(it); laterNums.push(nu); }
       });
       S.cascade(later, 2);
+      S.cascade(laterNums, 2, { delay: T.CrossFade });
+      /* click 3: the sentence. Click 4: the column update: the row numbers glide right, its piece of the box and its
+         head come in, then each guess's update, a row after the other */
+      S.glide(nums, 4, { by: [tb.w - t2.w, 0] });
+      S.svg(tb.piece(tb.seam(1) - OV, tb.x + tb.w, [2]), { in: 4, delay: T.GlideAside, motion: "crossFade" });
+      S.svg(headWords(tb, 2, "update"), { in: 4, delay: T.GlideAside, motion: "crossFade" });
+      ups.forEach(function (u, k) {
+        S.svg(tb.cell("res", 0, k, 2, u), { in: 4, motion: { name: "flip", delay: T.GlideAside + T.CrossFade + k * 3 * T.Stagger } });
+      });
     } }
   ];
 
@@ -4338,6 +4343,32 @@ window.BAB_FACTS = {
   var YX = 1420, TOPB = 180;
   function rootTex(S, o) { return D.texAt(S, "\\sqrt{47} \\approx " + STAR, TB4.x, TOPB, T.Formula, o); }
   function yTex(S, o) { return D.texAt(S, "y = 47", YX, TOPB, T.Formula, o); }
+  /* scene 6's subtraction (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 60): on the click of a
+     person's ideal update, theta* - guess worked in the left column, its left at x 96, its baseline SUBB (T.Formula, in
+     parts): 6.8557 flies from sqrt(47) ~ 6.8557, the minus comes in, the guess flies from its panel, then "= the ideal
+     update"; the ideal update then flies from there to its place in the table, its panel's face coming in under it as
+     it lands. The line stays until the next person comes in; scene 7 takes the last one over as it opens */
+  var SUBB = 560;
+  function subParts(p) { return [STAR, "-", p.text, "=", p.ideal]; }
+  /* the middle of the ink of a formula src placed at x, base, as S.inkLocal measures it: a measure, no element left */
+  function inkMid(S, src, x, base, size) {
+    var it = D.texAt(S, src, x, base, size), b = S.inkLocal(it);
+    S.items.pop();
+    it.el.remove();
+    return [x + b[0] + b[2] / 2, base + b[1] + b[3] / 2];
+  }
+  /* the middle of 6.8557 in sqrt(47) ~ 6.8557 placed at x, base: the formula's right end (inkTex), the width and height
+     of 6.8557 alone (the radical of a phantom would count as ink) */
+  function starMid(S, x, base) {
+    var it = D.texAt(S, ROOT_SRC, x, base, T.Formula), b = inkTex(S, it), c;
+    S.items.pop();
+    it.el.remove();
+    it = D.texAt(S, STAR, 0, 0, T.Formula);
+    c = S.inkLocal(it);
+    S.items.pop();
+    it.el.remove();
+    return [x + b[0] + b[2] - c[2] / 2, base + c[1] + c[3] / 2];
+  }
   /* the dimming (principle 21) of the rows ra to rb of a table of four columns, from the people's heads (VX0: their left
      edge, 16 px out) to the box's right edge, moved by (dx, dy): the tablet's colour (CLAY, decision 54) at DIM over the
      box, the heads and the lit panels,
@@ -4375,12 +4406,20 @@ window.BAB_FACTS = {
      px, stand at the floor of words, 28 px); ROOT_AT, Y_AT: where sqrt(47) and y = 47 go (the left column) */
   var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 210, GLB = 280;
   var ASIDE = [0, 94], ROOT_AT = [T.Margin, 560], Y_AT = [T.Margin, 650];
-  /* the parts lit, from click at to click to (0: the last click, 6; scene 9 takes the lit part, its line and the
-     dimming over as it opens) */
+  /* the parts lit, from click at to click to (0: the last click, 8; scene 9 takes the lit part, its line and the lit
+     cells over as it opens). The signs (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 61): in
+     place of "Positive: increase theta." and "Negative: decrease theta.", the cells of y - theta x theta of one sign
+     lit with their line, then their ideal updates */
+  var POS = "When this is positive, the update is positive.", NEG = "When this is negative, the update is negative.";
   var LIT = [{ k: [0], at: 3, to: 4, gloss: [["What to add to the guess.", 3, 4]] },
     { k: [1], at: 4, to: 5, gloss: [["Proportional to: a fixed multiple of.", 4, 5]] },
-    { k: [2, 3, 4, 5, 6], at: 5, to: 0, gloss: [["Positive: increase " + m("\\theta") + ".", 5, 6], ["Negative: decrease " + m("\\theta") + ".", 6, 0]] }];
-  var NEG = "Negative: decrease " + m("\\theta") + ".";
+    { k: [2, 3, 4, 5, 6], at: 5, to: 0, gloss: [[POS, 5, 7], [NEG, 7, 0]] }];
+  /* cell (r, j) of a table lit, moved by (dx, dy): an Ink band 2 px past its halo, its figure White (principle 10) */
+  function cellLitMk(tb, r, j, v, dx, dy) {
+    var b = tb.box(r, j), g = tb.halo + 2;
+    return D.rect(b[0] - g + dx, b[1] - g + dy, b[2] + 2 * g, b[3] + 2 * g, V("Ink")) +
+      D.fig(tb.cx[j] + dx, tb.cy(r) + dy, minus(v), tb.fsOf(j, v), V("White"));
+  }
   /* the width of words in a face (the middle of "update" in the head "ideal update") */
   var CTX = null;
   function textW(s, font) {
@@ -4494,8 +4533,14 @@ window.BAB_FACTS = {
     return i === 0 && j ? [ANA[j - 1].r + RPAD, c.r + RPAD] : [c.l - RPAD, c.r + RPAD];
   }
   function ruleMk(i, js, r, mid) {
-    var y = rowY(r) - RP / 2;
-    return '<g class="bab-rule">' + D.line(seg(i, js[0], mid)[0], y, seg(i, js[js.length - 1], mid)[1], y, V("Grey"), RW) + "</g>";
+    var y = rowY(r) - RP / 2, out = D.line(seg(i, js[0], mid)[0], y, seg(i, js[js.length - 1], mid)[1], y, V("Grey"), RW);
+    /* Ana's columns set apart (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 62): left of each of
+       her columns 1 to 3 a vertical rule in the middle of the gap, over row r from its rule to the next row's (row 0:
+       from the rule under the heads), with the rule of that column */
+    if (i === 0) {
+      js.forEach(function (j) { if (j) { var x = ANA[j - 1].r + RG / 2; out += D.line(x, y, x, y + RP, V("Grey"), RW); } });
+    }
+    return '<g class="bab-rule">' + out + "</g>";
   }
   /* the head of column j over table i with the rule under it: [the rule (and the word update), the symbol] */
   var CHEADS = ["\\theta", "\\theta \\times \\theta", "y - \\theta \\times \\theta"];
@@ -4606,7 +4651,10 @@ window.BAB_FACTS = {
       S.glide(nm, 1, { by: [SPREAD[r] - w / 2 - 846 - AX, NAMEY - (cy + AY)], open: true, delay: GO });
       others[r].push(hd, nm);
     });
-    dimRuns(signed(-1)).forEach(function (u) { S.leave(S.svg(veilMk(tb, u[0], u[1], AX, AY)), 1, FAST); });
+    signed(-1).forEach(function (p) {
+      var r = PP.indexOf(p);
+      S.leave(S.svg(cellLitMk(tb, r, 2, p.diff, AX, AY) + cellLitMk(tb, r, 3, p.ideal, AX, AY)), 1, FAST);
+    });
     /* the derived rule as scene 8 left it, y - theta x theta lit with its line */
     var f0 = D.texAt(S, parts(UG, [0]), GX, GB, GS, { motion: NOW });
     var fP = D.texAt(S, parts(UG, [1]), GX, GB, GS, { motion: NOW });
@@ -4700,8 +4748,7 @@ window.BAB_FACTS = {
     F(S, "guesses", col(PP, "text"));
     TABS.forEach(function (t, i) { F(S, "thetas " + PP[i].name, colOf(t, "theta")); });
     ["squares", "gaps", "updates"].forEach(function (key, j) { F(S, key + " Ana", colOf(ana, KEYS[j + 1])); });
-    var base = F(S, "base", "60");
-    say(S, this, [{ text: "Every guess ends at " + ana[LASTS[0]].theta + ".", in: 4 }, { text: "A scribe would write it in base " + base + ".", in: 5 }], SAY_W);
+    say(S, this, [{ text: "Every guess ends at " + ana[LASTS[0]].theta + ".", in: 4 }], SAY_W);
     slab(S, TAB9, { motion: NOW });
     /* click 1, as the scene opens from scene 9's last click with nothing erased: its ink at its places; Ana's working
        columns, the lit row, the lit sqrt(47) and the dimming leave; then the four other tables glide back, spread
@@ -4756,23 +4803,8 @@ window.BAB_FACTS = {
       band.band = true;
     });
     rootLit(S, rootEl, VALS[0], 4, "crossFade");
-    /* click 5 (Carlos, 22 December 2026: REQUEST.md, section 12, touch 2; PLAN.md, decision 55): 6.856 as a scribe
-       would write it, 6;51,20 in wedges on a tablet in the left column, one element with its tablet (it pops in as
-       scene 1's) */
-    F(S, "result digits", RESULT.join(", "));
-    var rb = resultBox();
-    S.svg(slabMk(rb[0], rb[1], rb[2], rb[3], rb[4], rb[5]) + resultMk(rb), { in: 5, motion: { name: "popIn", pivot: [rb[0] + rb[2] / 2, rb[1] + rb[3] / 2] } });
   } };
 
-  /* the rows of the people not in the list l, in runs of neighbours [[from, to], ...] (the rows that scene 8 dims) */
-  function dimRuns(l) {
-    var runs = [];
-    PP.forEach(function (p, r) {
-      if (l.indexOf(p) >= 0) return;
-      if (runs.length && runs[runs.length - 1][1] === r - 1) runs[runs.length - 1][1] = r; else runs.push([r, r]);
-    });
-    return runs;
-  }
 
   var P2 = [
     { title: "The update", build: function (S) {
@@ -4782,7 +4814,10 @@ window.BAB_FACTS = {
       F(S, "guesses", col(PP, "text"));
       F(S, "ideal", col(PP, "ideal"));
       say(S, this, [{ text: "What is the update for each?", in: 1 }]);
-      var tb = TB2;
+      /* the flights of the subtraction: the guess from its panel starts at KG (Inter's figures 0.727 of 47 px high,
+         Computer Modern's 0.644 of 60 px), the ideal update from the line at 1 / KG; T1 to T3 their delays */
+      var tb = TB2, OUT = { name: "crossFade", dur: T.CrossFade }, KG = 0.88;
+      var T1 = T.Fly / 2, T2 = T1 + T.Fly + 100, T3 = T2 + T.CrossFade + 250;
       slab(S, TAB6);
       /* the box in two pieces and the heads one by one: scene 7 takes them apart */
       S.svg(boxL());
@@ -4791,12 +4826,22 @@ window.BAB_FACTS = {
       S.svg(headWords(tb, 1, "ideal update"));
       /* click 2: the square root of 47, the reference (Carlos, 21 December 2026) */
       rootTex(S, { in: 2, motion: "crossFade" });
-      /* clicks 3 to 12: a person and the guess, then the ideal update */
+      var star = starMid(S, TB4.x, TOPB);
+      /* clicks 3 to 12: a person and the guess, then the ideal update worked as theta* - guess (decision 60) */
       PP.forEach(function (p, r) {
-        var at = 3 + 2 * r;
+        var at = 3 + 2 * r, to = at + 1, L = subParts(p);
         S.svg(person(p, tb.cy(r)), { in: at, motion: "popIn" });
         S.svg(tb.cell("lit", p.i, r, 0, p.text), { in: at, motion: { name: "flip", delay: T.Stagger } });
-        S.svg(tb.cell("res", 0, r, 1, p.ideal), { in: at + 1, motion: "flip" });
+        var line = [
+          D.texAt(S, parts(L, [0]), T.Margin, SUBB, T.Formula, { in: to, motion: { name: "fly", from: star, ink: true } }),
+          D.texAt(S, parts(L, [1]), T.Margin, SUBB, T.Formula, { in: to, delay: T1, motion: "crossFade" }),
+          D.texAt(S, parts(L, [2]), T.Margin, SUBB, T.Formula, { in: to, motion: { name: "fly", from: [tb.cx[0], tb.cy(r)], k: KG,
+            ink: true, delay: T1 } }),
+          D.texAt(S, parts(L, [3, 4]), T.Margin, SUBB, T.Formula, { in: to, delay: T2, motion: "crossFade" })];
+        S.svg(tb.cell("res", 0, r, 1, ""), { in: to, delay: T3 + 0.3 * T.Fly, motion: "crossFade" });
+        S.svg(D.fig(tb.cx[1], tb.cy(r), minus(p.ideal), tb.fsOf(1, p.ideal), V("Ink")), { in: to, motion: { name: "fly",
+          from: inkMid(S, parts(L, [4]), T.Margin, SUBB, T.Formula), k: 1 / KG, ink: true, delay: T3 } });
+        if (r < PP.length - 1) line.forEach(function (it) { S.leave(it, at + 2, OUT); });
       });
     } },
     { title: "Can the update be automated?", build: function (S) {
@@ -4821,6 +4866,8 @@ window.BAB_FACTS = {
       S.swap(S.svg(headWords(a, 0, "guess")), headTex(S, tb, 0, "\\theta", {}), 1, "crossFade");
       right.push(S.svg(headWords(a, 1, "ideal update"), { motion: NOW }));
       rootTex(S);
+      S.leave(D.texAt(S, subParts(PP[PP.length - 1]).join(" "), T.Margin, SUBB, T.Formula, { motion: NOW }), 1,
+        { name: "crossFade", dur: T.CrossFade });
       PP.forEach(function (p, r) {
         S.svg(person(p, tb.cy(r)));
         S.svg(tb.cell("lit", p.i, r, 0, p.text));
@@ -4893,8 +4940,8 @@ window.BAB_FACTS = {
       D.texAt(S, parts(UG, [0]), GX, GB, GS, { in: 2, motion: { name: "fly", from: from, k: T.Label / GS * 1.2, ink: true } });
       D.texAt(S, parts(UG, [2, 3, 4, 5, 6]), GX, GB, GS, { in: 2, delay: 2 * T.Stagger, motion: { name: "fly", from: hDiff, k: HEADM / GS, ink: true } });
       D.texAt(S, parts(UG, [1]), GX, GB, GS, { in: 2, delay: T.Fly, motion: "popIn" });
-      /* clicks 3 to 6: a part lit at a time with its line; with the signs (clicks 5 and 6) the table lights the rows of
-         that sign and dims the others */
+      /* clicks 3 to 8: a part lit at a time with its line; y - theta x theta stays lit from click 5 on, its line one
+         for each sign */
       LIT.forEach(function (l) {
         var lt = litPart(S, UG, l.k, GX, GB, GS, l.at, SW);
         if (l.to) { S.leave(lt[0], l.to, SW); S.leave(lt[1], l.to, SW); }
@@ -4903,10 +4950,14 @@ window.BAB_FACTS = {
           if (g[2]) S.leave(w, g[2], SW);
         });
       });
-      [[5, pos], [6, neg]].forEach(function (q) {
-        dimRuns(q[1]).forEach(function (u) {
-          var vl = S.svg(veilMk(tb, u[0], u[1], ASIDE[0], ASIDE[1]), { in: q[0], motion: SW });
-          if (q[0] < 6) S.leave(vl, q[0] + 1, SW);
+      /* clicks 5 and 6: the positive cells of y - theta x theta lit, a row after the other, then their ideal updates;
+         clicks 7 and 8 the same for the negative ones, as the positive ones go out */
+      [[5, pos], [7, neg]].forEach(function (q) {
+        q[1].forEach(function (p, k) {
+          var r = PP.indexOf(p), d = k * 2 * T.Stagger;
+          var a = S.svg(cellLitMk(tb, r, 2, p.diff, ASIDE[0], ASIDE[1]), { in: q[0], delay: d, motion: "crossFade" });
+          var b = S.svg(cellLitMk(tb, r, 3, p.ideal, ASIDE[0], ASIDE[1]), { in: q[0] + 1, delay: d, motion: "crossFade" });
+          if (q[0] === 5) { S.leave(a, 7, SW); S.leave(b, 7, SW); }
         });
       });
     } },

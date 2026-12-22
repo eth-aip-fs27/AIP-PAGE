@@ -3355,6 +3355,7 @@ window.BAB_FACTS = {
  "alpha": "0.05",
  "band 1": "2",
  "band 2": "0.76",
+ "base": "60",
  "differences": "-97, +0.76, +43, -0.61, +22",
  "gaps Ana": "-97.00, -4.12, -1.22, -0.38, -0.11, -0.03, 0.00",
  "gaps Kofi": "+0.76, +0.24, +0.08, +0.02, +0.01, 0.00",
@@ -3370,6 +3371,7 @@ window.BAB_FACTS = {
  "negative people": "Ana, Omar",
  "people": "Ana, Kofi, Mei, Omar, Lena",
  "positive people": "Kofi, Mei, Lena",
+ "result digits": "6, 51, 20",
  "root": "6.8557",
  "rows": "1, 2, 3, 4, 5",
  "side 1": "above",
@@ -3528,10 +3530,10 @@ window.BAB_FACTS = {
        clips it). Units: each element of the stage (S.items), the title
        and each sentence of DL.say; the elements of one group (it.group: the parts of one formula, the lit copy and its
        band) one unit. Two units' marks CLEAR px apart at least, but an element and those it lies over (it.over: a band
-       and its White copy over what they light) and the dimming (it.veil); a rule of a table (class bab-rule) 1 px from
-       every other mark at least, the rules among themselves free (they meet). Every mark but those of the running head
-       and the numeral (it.chrome) and of the bands (it.band, their margins round the ink) inside REGION: the page's
-       margins, the foot from y 982 */
+       and its White copy over what they light), the dimming (it.veil) and a tablet under the tables (it.ground, with
+       every unit: the ink stands on it); a rule of a table (class bab-rule) 1 px from every other mark at least, the
+       rules among themselves free (they meet). Every mark but those of the running head and the numeral (it.chrome)
+       and of the bands (it.band, their margins round the ink) inside REGION: the page's margins, the foot from y 982 */
     var CLEAR = 4, RULE_GAP = 1, REGION = [96, 90, 1824, 970], gcx = null, unclear = 0;
     function gapOf(a, b) { return Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]); }
     function box(q, sr) { return [q.left - sr.left, q.top - sr.top, q.right - sr.left, q.bottom - sr.top]; }
@@ -3622,6 +3624,7 @@ window.BAB_FACTS = {
         }
         units.slice(i + 1).forEach(function (v) {
           if (u.it.group && u.it.group === v.it.group) return;
+          if (u.it.ground || v.it.ground) return;
           if ((u.it.over || []).indexOf(v.it) >= 0 || (v.it.over || []).indexOf(u.it) >= 0) return;
           u.marks.forEach(function (m) {
             v.marks.forEach(function (w) {
@@ -3795,6 +3798,7 @@ window.BAB_FACTS = {
     var n = sc.num, k = S.items.length;
     D.chrome(S, (n < 10 ? "0" : "") + n, KICK);
     S.items.slice(k).forEach(function (it) { it.chrome = true; });
+    S.svg(numeralMk(n));
     D.say(S, l, { title: sc.title, w: w });
   }
   /* words on a baseline (the market's wordsAt): Inter in a line of height 1 has its baseline 0.8638 of its size under
@@ -4155,36 +4159,86 @@ window.BAB_FACTS = {
   }
   /* the wedges: a vertical wedge (one) of height h, its head a triangle and its stem a line, its top middle at (x, y);
      a corner wedge (ten) of height h, an angle open to the right, its point at (x, y + h / 2) */
-  function wedgeV(x, y, h) {
-    var w = 0.42 * h;
-    return D.poly([[x - w / 2, y], [x + w / 2, y], [x, y + 0.42 * h]], V("Ink")) + D.line(x, y + 0.3 * h, x, y + h, V("Ink"), 0.12 * h);
+  function wedgeV(x, y, h, col) {
+    var w = 0.42 * h, c = V(col || "Ink");
+    return D.poly([[x - w / 2, y], [x + w / 2, y], [x, y + 0.42 * h]], c) + D.line(x, y + 0.3 * h, x, y + h, c, 0.12 * h);
   }
-  function wedgeC(x, y, h) {
+  function wedgeC(x, y, h, col) {
     var w = 0.8 * h;
-    return D.poly([[x, y + h / 2], [x + w, y], [x + 0.62 * w, y + h / 2], [x + w, y + h]], V("Ink"));
+    return D.poly([[x, y + h / 2], [x + w, y], [x + 0.62 * w, y + h / 2], [x + w, y + h]], V(col || "Ink"));
   }
-  /* n wedges of a kind in tiers of at most 3 (4: 2 over 2; 5: 3 over 2), their left edge x, in the band top to top +
-     H: one tier stands as high as the band (a corner wedge 0.65 of it, centred), two tiers each (H - 4) / 2 */
+  /* n wedges of a kind in one tier (3 or fewer) or two (4: 2 over 2; 5: 3 over 2; 9: 5 over 4), their left edge x, in
+     the band top to top + H (WH by default), WGAP px apart at WH and in proportion at another height: one tier stands as
+     high as the band (a corner wedge 0.65 of it, centred), two tiers each (H - gap) / 2; col: their colour (Ink) */
   var WH = 48, WGAP = 4;
-  function wedges(kind, n, x, top) {
-    var rows = n <= 3 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)], h = rows.length > 1 ? (WH - WGAP) / 2 : (kind === "V" ? WH : 0.65 * WH);
-    var w = kind === "V" ? 0.42 * h : 0.8 * h, out = "", wd = 0;
+  function wedges(kind, n, x, top, H, col) {
+    H = H || WH;
+    var g = WGAP * H / WH, rows = n <= 3 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
+    var h = rows.length > 1 ? (H - g) / 2 : (kind === "V" ? H : 0.65 * H), w = kind === "V" ? 0.42 * h : 0.8 * h, out = "", wd = 0;
     rows.forEach(function (k, t) {
-      var y = rows.length > 1 ? top + t * (h + WGAP) : top + (WH - h) / 2;
+      var y = rows.length > 1 ? top + t * (h + g) : top + (H - h) / 2;
       for (var i = 0; i < k; i += 1) {
-        var x0 = x + i * (w + WGAP);
-        out += kind === "V" ? wedgeV(x0 + w / 2, y, h) : wedgeC(x0, y, h);
+        var x0 = x + i * (w + g);
+        out += kind === "V" ? wedgeV(x0 + w / 2, y, h, col) : wedgeC(x0, y, h, col);
       }
-      wd = Math.max(wd, k * w + (k - 1) * WGAP);
+      wd = Math.max(wd, k * w + (k - 1) * g);
     });
     return { mk: out, w: wd };
   }
-  /* a digit (0 to 59): its tens in corner wedges, then its units in vertical wedges */
-  function digitMk(d, x, top) {
-    var t = Math.floor(d / 10), u = d % 10, out = "", w = 0;
-    if (t) { var c = wedges("C", t, x, top); out += c.mk; w = c.w + (u ? 8 : 0); }
-    if (u) { var v = wedges("V", u, x + w, top); out += v.mk; w += v.w; }
+  /* a digit (0 to 59): its tens in corner wedges, then its units in vertical wedges, 8 px apart at WH */
+  function digitMk(d, x, top, H, col) {
+    var t = Math.floor(d / 10), u = d % 10, out = "", w = 0, sp = 8 * (H || WH) / WH;
+    if (t) { var c = wedges("C", t, x, top, H, col); out += c.mk; w = c.w + (u ? sp : 0); }
+    if (u) { var v = wedges("V", u, x + w, top, H, col); out += v.mk; w += v.w; }
     return { mk: out, w: w };
+  }
+  /* the scene's number also in wedges (Carlos, 22 December 2026: REQUEST.md, section 12, touch 3; PLAN.md, decision
+     53): right of the kit's numeral, its left edge NX, its band NH px high standing on the numeral's baseline NB (Inter
+     Black 200 px from y 48, line height 0.8); Grey */
+  var NX = 372, NH = 72, NB = 200;
+  function numeralMk(n) { return digitMk(n, NX, NB - NH, NH, "Grey").mk; }
+  /* a clay tablet under a table (Carlos, 22 December 2026: REQUEST.md, section 12, touch 1; PLAN.md, decision 54): the
+     box x, y, w, h, its corners rounded (radius r, SLAB_R) and its sides bowed out (b, SLAB_B: the control points of
+     their curves b px out, the sides b / 2 px out at their middles); CLAY (Line), an Ink edge 3 px, a White rim 2 px
+     SLAB_RIM px inside (a cut line, as on the tablet of scene 1). slab(): the tablet as the scene's ground, under the
+     ink added after it and left out of the check of clear ink (it.ground) */
+  var SLAB_R = 44, SLAB_B = 8, SLAB_RIM = 8, CLAY = "Line";
+  function slabPath(x, y, w, h, r, b) {
+    var f = D.f2;
+    return "M" + f(x + r) + "," + f(y) + "Q" + f(x + w / 2) + "," + f(y - b) + " " + f(x + w - r) + "," + f(y) +
+      "Q" + f(x + w) + "," + f(y) + " " + f(x + w) + "," + f(y + r) + "Q" + f(x + w + b) + "," + f(y + h / 2) + " " + f(x + w) + "," + f(y + h - r) +
+      "Q" + f(x + w) + "," + f(y + h) + " " + f(x + w - r) + "," + f(y + h) + "Q" + f(x + w / 2) + "," + f(y + h + b) + " " + f(x + r) + "," + f(y + h) +
+      "Q" + f(x) + "," + f(y + h) + " " + f(x) + "," + f(y + h - r) + "Q" + f(x - b) + "," + f(y + h / 2) + " " + f(x) + "," + f(y + r) +
+      "Q" + f(x) + "," + f(y) + " " + f(x + r) + "," + f(y) + "Z";
+  }
+  function slabMk(x, y, w, h, r, b) {
+    r = r || SLAB_R;
+    b = b == null ? SLAB_B : b;
+    var i = SLAB_RIM;
+    return '<path d="' + slabPath(x, y, w, h, r, b) + '" style="fill:' + V(CLAY) + ";stroke:" + V("Ink") + ';stroke-width:3"/>' +
+      '<path d="' + slabPath(x + i, y + i, w - 2 * i, h - 2 * i, r - i, b) + '" style="fill:none;stroke:' + V("White") + ';stroke-width:2"/>';
+  }
+  function slab(S, box, o) {
+    var it = S.svg(slabMk(box[0], box[1], box[2], box[3], box[4], box[5]), o);
+    it.ground = true;
+    return it;
+  }
+  /* scene 10's click 5 (touch 2, decision 55): sqrt(47) as a scribe would write it, to two places in base 60, RESULT:
+     round(sqrt(47) x 60^2) = 24680 = 6;51,20, whose value 6.8556 is 6.856 to 3 decimals, where the five tables end
+     (model.py, result). Its wedges Ink, a band RH px high, DGAP in proportion between digits, on a tablet in the left
+     column RPX px left and right of them and RPY px above and below, its top RTOP, its edge with its bow and stroke
+     from x 96 (T.Margin + 5) */
+  var RESULT = (function () { var s = Math.round(SQ * 3600); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60]; })();
+  var RH = WH, RPX = 30, RPY = 18, RTOP = 526;
+  function resultBox() {
+    var ws = RESULT.map(function (d) { return digitMk(d, 0, 0, RH).w; }), w = DGAP * RH / WH * (RESULT.length - 1);
+    ws.forEach(function (v) { w += v; });
+    return [T.Margin + 5, RTOP, w + 2 * RPX, RH + 2 * RPY, 28, 6];
+  }
+  function resultMk(box) {
+    var x = box[0] + RPX, out = "";
+    RESULT.forEach(function (d) { var m = digitMk(d, x, box[1] + RPY, RH); out += m.mk; x += m.w + DGAP * RH / WH; });
+    return out;
   }
   /* the tablet: disc, square, diagonals; the wedges above the horizontal diagonal, the gap between the second and the
      third digit on the vertical diagonal. Returns the markup and the middle of the wedges */
@@ -4231,6 +4285,10 @@ window.BAB_FACTS = {
       F(S, "rows", rows.map(function (r, k) { return String(k + 1); }).join(", "), true);
       say(S, this, []);
       var tb = new Table({ x: 860, y: 300, cols: [190, 344], rows: rows.length }), dark = [];
+      /* the tablet (decision 54): 30 px left of the box and right of the row numbers, 24 px above the heads (their top
+         18 px above their middle) and under the box */
+      var t0 = HEADB - 0.362 * T.Label - 18 - 24, x0 = tb.x - 30, x1 = tb.x + tb.w + 24 + textW(String(rows.length), "700 " + T.RowNum + "px Inter") + 30;
+      slab(S, [x0, t0, x1 - x0, tb.y + tb.hh + 24 - t0]);
       for (var r = 2; r < rows.length; r += 1) dark.push([r, 0], [r, 1]);
       S.svg(tb.frame(dark) + headWords(tb, 0, "guess") + headWords(tb, 1, "square"));
       /* click 2: the three further guesses, one row after the other */
@@ -4253,6 +4311,13 @@ window.BAB_FACTS = {
   var TB2 = new Table({ x: 980, y: 300, cols: [120, 220], rows: PP.length });
   var TB4 = new Table({ x: 980, y: 300, cols: [120, 160, 210, 220], rows: PP.length });
   var SHIFT = TB4.cx[3] - TB2.cx[1], PITCH = TB4.h + 2 * TB4.halo + TB4.gap;
+  /* the tablets under the table of scenes 6 to 8 (decision 54): 28 px left of the people's heads, 22 px right of the
+     box, 20 px above the column heads (their top 240), 22 px under the box; TAB6 for scene 6's box of two columns,
+     TAB68 for the box of four (scenes 7 and 8). A tablet that takes another's place comes in over it (on top of it,
+     under the rest), so that their common edges stay; the one under leaves once covered (under()) */
+  var TABX = 800 - HEAD / 2 - 28, TAB6 = [TABX, 220, TB2.x + TB2.w + 22 - TABX, TB2.y + TB2.hh + 22 - 220];
+  var TAB68 = [TABX, 220, TB4.x + TB4.w + 22 - TABX, TB4.y + TB4.hh + 22 - 220];
+  function under(S, old, at, delay) { S.leave(old, at, { name: "crossFade", dur: 1, delay: delay + T.CrossFade }); }
   /* the box in pieces: left of column 1 and from column 1 on (scene 6), the two new columns (scene 7); pieces overlap
      by OV px so that no seam shows at any scale */
   var OV = 2;
@@ -4263,12 +4328,14 @@ window.BAB_FACTS = {
      its panels without switching on (still) */
   var NOW = { name: "crossFade", dur: 1 };
   function still(mk) { return mk.replace(/<g class="pn" data-d="\d+">/g, "<g>"); }
-  /* the reference above the table: sqrt(47) from x 980, y = 47 from YX (scene 7), on the baseline 200 */
-  var YX = 1420;
-  function rootTex(S, o) { return D.texAt(S, "\\sqrt{47} \\approx " + STAR, TB4.x, 200, T.Formula, o); }
-  function yTex(S, o) { return D.texAt(S, "y = 47", YX, 200, T.Formula, o); }
+  /* the reference above the table: sqrt(47) from x 980, y = 47 from YX (scene 7), on the baseline TOPB (180: 20 px
+     higher than before the tablet, decision 54) */
+  var YX = 1420, TOPB = 180;
+  function rootTex(S, o) { return D.texAt(S, "\\sqrt{47} \\approx " + STAR, TB4.x, TOPB, T.Formula, o); }
+  function yTex(S, o) { return D.texAt(S, "y = 47", YX, TOPB, T.Formula, o); }
   /* the dimming (principle 21) of the rows ra to rb of a table of four columns, from the people's heads (VX0: their left
-     edge, 16 px out) to the box's right edge, moved by (dx, dy): Paper at DIM over the box, the heads and the lit panels,
+     edge, 16 px out) to the box's right edge, moved by (dx, dy): the tablet's colour (CLAY, decision 54) at DIM over the
+     box, the heads and the lit panels,
      White at DIM over the faces of the white panels (columns 1 to 3), so that a white face stays white and its figure
      fades as the rest; the look of the elements at 0.35 (setup's kit, R2: SHAPE.inner.dim) */
   var DIM = 0.65, VX0 = 800 - HEAD / 2 - 16;
@@ -4283,7 +4350,7 @@ window.BAB_FACTS = {
         white += D.rect(x, y, b[2], b[3], V("White"), { extra: ' opacity="' + DIM + '"' });
       }
     }
-    return '<path d="' + d + '" style="fill:' + V("Paper") + ';fill-rule:evenodd" opacity="' + DIM + '"/>' + white;
+    return '<path d="' + d + '" style="fill:' + V(CLAY) + ';fill-rule:evenodd" opacity="' + DIM + '"/>' + white;
   }
   /* row r's pair lit (scene 7, clicks 6 to 10): one Ink band behind its y - theta x theta and ideal update cells, 2 px
      past their halos, their figures White (the lit look of scene 8's parts, principle 10) */
@@ -4301,8 +4368,8 @@ window.BAB_FACTS = {
      part lit at a time (White on an Ink band) with its line under the formula (Gloss, Grey, baseline GLB): principle
      10, as the market's A.16. ASIDE: the table's glide (scale 1: the initials of the heads, 28.2 px, and the names, 30
      px, stand at the floor of words, 28 px); ROOT_AT, Y_AT: where sqrt(47) and y = 47 go (the left column) */
-  var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 220, GLB = 316;
-  var ASIDE = [32, 94], ROOT_AT = [T.Margin, 560], Y_AT = [T.Margin, 650];
+  var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 210, GLB = 280;
+  var ASIDE = [0, 94], ROOT_AT = [T.Margin, 560], Y_AT = [T.Margin, 650];
   /* the parts lit, from click at to click to (0: the last click, 6; scene 9 takes the lit part, its line and the
      dimming over as it opens) */
   var LIT = [{ k: [0], at: 3, to: 4, gloss: [["What to add to the guess.", 3, 4]] },
@@ -4375,18 +4442,18 @@ window.BAB_FACTS = {
      A column { xp, l, r }: its decimal point and the left and right ends of its widest figures, ni characters before
      the point and nf after it */
   var TV = T.Value, DIG = 0.63625 * TV, PT = 0.26 * TV, RPAD = 8, RG = 28, RW = 1.5, BEAT = 600;
-  var HTOP = 266, NAMEY = 356, COLB = 424, ROW0 = 474, RP = 46;
+  var HTOP = 280, NAMEY = 370, COLB = 438, ROW0 = 488, RP = 44;
   function rowY(r) { return ROW0 + r * RP; }
   function column(xp, ni, nf) { return { xp: xp, l: xp - ni * DIG, r: xp + (nf ? PT + nf * DIG : 0) }; }
   /* a theta column by the middle of its figures of one digit and three decimals ("6.856"), under its head; Ana's
      holds "12", two digits */
   var HALF = (PT + 2 * DIG) / 2;
   function thetaCol(i, mid) { return column(mid - HALF, i === 0 ? 2 : 1, 3); }
-  /* SPREAD: the middles of the five theta columns, evenly from x 650 (Ana's rules from x 560) to 1759 (Lena's to
-     x 1824 with their stroke); ANA: Ana's four columns, RG px between their figures; SQUEEZE: Ana's table open, the four others from her
+  /* SPREAD: the middles of the five theta columns, evenly from x 650 (Ana's rules from x 560) to 1735 (Lena's to
+     x 1800 with their stroke, the tablet's edge at 1824); ANA: Ana's four columns, RG px between their figures; SQUEEZE: Ana's table open, the four others from her
      last rule to Lena's, the same gap SQ_GAP between all rules (Lena does not move). TW: the width of a theta column's
      rules */
-  var MID0 = 650, MIDN = 1759, TW = PT + 4 * DIG + 2 * RPAD;
+  var MID0 = 650, MIDN = 1735, TW = PT + 4 * DIG + 2 * RPAD;
   var SPREAD = [0, 1, 2, 3, 4].map(function (i) { return MID0 + i * (MIDN - MID0) / 4; });
   var ANA = (function () {
     var out = [thetaCol(0, MID0)];
@@ -4443,13 +4510,20 @@ window.BAB_FACTS = {
     return D.rect(x0 - 10, rowY(r) - 20, x1 - x0 + 20, 40, V("Ink"));
   }
   function rowWhiteMk(i, r, js, mid) { return js.map(function (j) { return figCell(i, j, r, mid, "White"); }).join(""); }
-  /* the dimming over the four other tables while Ana's is worked (principle 21): Paper at DIM from half the gap right
-     of her last rule, over the heads and row 0 */
+  /* the dimming over the four other tables while Ana's is worked (principle 21): the tablet's colour at DIM from half
+     the gap right of her last rule, over the heads and row 0, to 4 px inside the tablet's rim */
   function veilOthers() {
-    var x = ANA[3].r + RPAD + SQ_GAP / 2;
-    return '<path d="M' + D.f2(x) + "," + (HTOP - 10) + "H1840V" + (rowY(0) + 24) + "H" + D.f2(x) + 'Z" style="fill:' + V("Paper") +
+    var x = ANA[3].r + RPAD + SQ_GAP / 2, t = TAB9, x1 = t[0] + t[2] - SLAB_RIM - 4;
+    return '<path d="M' + D.f2(x) + "," + (HTOP - 8) + "H" + D.f2(x1) + "V" + (rowY(0) + 24) + "H" + D.f2(x) + 'Z" style="fill:' + V(CLAY) +
       '" opacity="' + DIM + '"/>';
   }
+  /* the tablet under the five tables (decision 54): 22 px left of Ana's rules, 18 px right of Lena's, 20 px above the
+     heads and under Mei's last row */
+  var TAB9 = (function () {
+    var x0 = ANA[0].l - RPAD - 22, x1 = thetaCol(4, MIDN).r + RPAD + RW / 2 + 18, y0 = HTOP - 20;
+    var y1 = rowY(Math.max.apply(null, LASTS)) + 0.362 * TV + 20;
+    return [x0, y0, x1 - x0, y1 - y0];
+  })();
   /* the left column: the title and the sentences (SAY_W px wide), then sqrt(47) ~ 6.8557, y = 47 and alpha = 0.05 on
      the baselines VALS. Scene 9's sentences are elements of their own (three, the oldest leaving): the look of
      DL.say's, the first SY0 (40 px under the title's two lines), a line LINE high, SGAP between two */
@@ -4501,6 +4575,11 @@ window.BAB_FACTS = {
     F(S, "alpha", ALPHA);
     ["thetas", "squares", "gaps", "updates"].forEach(function (key, j) { F(S, key + " Ana", colOf(ana, KEYS[j])); });
     say(S, this, [], SAY_W);
+    /* the tablets (decision 54): the tablet of the five tables comes in over scene 8's (where it glided) as the heads
+       glide */
+    var t8 = slab(S, [TAB68[0] + AX, TAB68[1] + AY, TAB68[2], TAB68[3]], { motion: NOW });
+    slab(S, TAB9, { delay: GO, motion: "crossFade" });
+    under(S, t8, 1, GO);
     /* click 1, as the scene opens from scene 8's last click with nothing erased: scene 8's ink at its places; the lit
        part, its line and the dimming leave; the box, the column heads and the other cells leave; each person's head
        and name glide to the head of their own table, the guess flies out of its panel to row 0 of the table, the
@@ -4616,7 +4695,9 @@ window.BAB_FACTS = {
     F(S, "guesses", col(PP, "text"));
     TABS.forEach(function (t, i) { F(S, "thetas " + PP[i].name, colOf(t, "theta")); });
     ["squares", "gaps", "updates"].forEach(function (key, j) { F(S, key + " Ana", colOf(ana, KEYS[j + 1])); });
-    say(S, this, [{ text: "Every guess ends at " + ana[LASTS[0]].theta + ".", in: 4 }], SAY_W);
+    var base = F(S, "base", "60");
+    say(S, this, [{ text: "Every guess ends at " + ana[LASTS[0]].theta + ".", in: 4 }, { text: "A scribe would write it in base " + base + ".", in: 5 }], SAY_W);
+    slab(S, TAB9, { motion: NOW });
     /* click 1, as the scene opens from scene 9's last click with nothing erased: its ink at its places; Ana's working
        columns, the lit row, the lit sqrt(47) and the dimming leave; then the four other tables glide back, spread
        evenly as in scene 9's clicks 1 to 3. The rule stays: it stands clear of the tables */
@@ -4670,6 +4751,12 @@ window.BAB_FACTS = {
       band.band = true;
     });
     rootLit(S, rootEl, VALS[0], 4, "crossFade");
+    /* click 5 (Carlos, 22 December 2026: REQUEST.md, section 12, touch 2; PLAN.md, decision 55): 6.856 as a scribe
+       would write it, 6;51,20 in wedges on a tablet in the left column, one element with its tablet (it pops in as
+       scene 1's) */
+    F(S, "result digits", RESULT.join(", "));
+    var rb = resultBox();
+    S.svg(slabMk(rb[0], rb[1], rb[2], rb[3], rb[4], rb[5]) + resultMk(rb), { in: 5, motion: { name: "popIn", pivot: [rb[0] + rb[2] / 2, rb[1] + rb[3] / 2] } });
   } };
 
   /* the rows of the people not in the list l, in runs of neighbours [[from, to], ...] (the rows that scene 8 dims) */
@@ -4691,6 +4778,7 @@ window.BAB_FACTS = {
       F(S, "ideal", col(PP, "ideal"));
       say(S, this, [{ text: "What is the update for each?", in: 1 }]);
       var tb = TB2;
+      slab(S, TAB6);
       /* the box in two pieces and the heads one by one: scene 7 takes them apart */
       S.svg(boxL());
       S.svg(boxR());
@@ -4716,6 +4804,9 @@ window.BAB_FACTS = {
       F(S, "ideal", col(PP, "ideal"));
       say(S, this, [{ text: "The update should be proportional to " + m("y - \\theta \\times \\theta") + ".", in: 5 }]);
       var a = TB2, tb = TB4, right = [], SW = { name: "crossFade", dur: T.Switch }, LATE = T.GlideAside / 2;
+      var t6 = slab(S, TAB6, { motion: NOW });
+      slab(S, TAB68, { motion: "crossFade" });
+      under(S, t6, 1, 0);
       /* click 1, as the scene opens from scene 6's last click: its ink at its places (the same markup shows at once);
          the ideal update column and its piece of the box glide right, the head guess becomes theta, the dark places of
          the two new columns come in between as the gap opens */
@@ -4772,6 +4863,7 @@ window.BAB_FACTS = {
       var tb = TB4, list = [], SW = { name: "crossFade", dur: T.Switch }, GS = T.Symbol, last = PP.length - 1;
       /* click 1, as the scene opens from scene 7's last click: the table at its places (NOW), the lit row and the
          dimming leave, then the table glides aside, sqrt(47) and y = 47 to the left column */
+      list.push(slab(S, TAB68, { motion: NOW }));
       list.push(S.svg(tb.piece(tb.x, tb.x + tb.w, [0, 1, 2, 3]), { motion: NOW }));
       list.push(headTex(S, tb, 0, "\\theta", { motion: NOW }));
       list.push(headTex(S, tb, 1, "\\theta \\times \\theta", { motion: NOW }));
@@ -4784,8 +4876,8 @@ window.BAB_FACTS = {
           tb.cell("res", 0, r, 3, p.ideal)), { motion: NOW }));
       });
       S.glide(list, 1, { by: ASIDE, open: true, delay: T.Fade });
-      S.glide(rootTex(S, { motion: NOW }), 1, { by: [ROOT_AT[0] - TB4.x, ROOT_AT[1] - 200], open: true, delay: T.Fade });
-      S.glide(yTex(S, { motion: NOW }), 1, { by: [Y_AT[0] - YX, Y_AT[1] - 200], open: true, delay: T.Fade });
+      S.glide(rootTex(S, { motion: NOW }), 1, { by: [ROOT_AT[0] - TB4.x, ROOT_AT[1] - TOPB], open: true, delay: T.Fade });
+      S.glide(yTex(S, { motion: NOW }), 1, { by: [Y_AT[0] - YX, Y_AT[1] - TOPB], open: true, delay: T.Fade });
       [veilMk(tb, 0, last, 0, 0), pairBandMk(tb, last), person(PP[last], tb.cy(last)), pairFigsMk(tb, PP[last], last)].forEach(function (mk) {
         S.leave(S.svg(mk), 1, { name: "crossFade", dur: T.Fade });
       });

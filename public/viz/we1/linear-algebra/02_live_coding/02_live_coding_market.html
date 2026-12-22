@@ -6015,15 +6015,26 @@ window.AIP_MARKET = {
    01_products, 05_market and the live coding shell inline it into every page they build. Opened with ?recap in the
    frame of a recap, the page
    - tells the recap its address after each change (history.replaceState, hashchange): "at";
+   - tells the recap once that it has drawn its first frame: "ready", after the engine or the shell has shown the frame
+     of its address (the engine: its first address after AIPR.engine; the shell: its first address, which no
+     AIPR.engine follows), then document.fonts.ready, then two animation frames. A page that writes no address of its
+     own: two animation frames after its load event. The recap shows a piece once it is ready, so that no blank frame
+     shows between two pieces (RH, 22 December 2026: the port of w1-lecture-material 8267643, PyTorch 1, block 09);
+   - with ?recap&hold (the recap loads the piece hidden, under the piece shown): the engine's first click with its
+     motions (DL.Stage's apply with animate) waits for the recap's "show", so that the motions play once the piece is
+     shown; the frame drawn before "show" is the engine's click 0, the stage empty. The page's writes to its storage
+     (Storage's setItem, removeItem, clear) wait for "show" too: the shell keeps its place in sessionStorage and an
+     exercise its code in localStorage, and a piece loaded ahead and never shown leaves them as the room left them;
    - hands the recap the ends it reaches: Next on its last frame and Back on its first ("leave"), the kit's engine
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open");
-   - takes the keys that reach the recap's own document ("key": a keydown on this document) and a new address of its
-     own ("hash": location.replace, no entry in the history);
+   - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
+     own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
      also allows no full screen: allow="fullscreen 'none'").
    ?recap=p: the recap has a piece before this one, so Back on the first frame of a session or an exercise is active.
+   "hello" says ready: 1 (this page posts "ready"), so that a recap can tell it from a page built before RH.
    Messages go with "*" to window.parent only and come from it only (a file:// page is an origin of its own for every
    other: postMessage, no access across frames). Without ?recap, or outside a frame, the page is the separate page. */
 (function (global) {
@@ -6039,7 +6050,22 @@ window.AIP_MARKET = {
     try { global.parent.postMessage(m, "*"); } catch (e) { /* the recap is gone */ }
   }
 
-  /* the address: after every change the page makes (the engine and the shell write it with replaceState) */
+  /* ready: the first frame of the page's address drawn, said once */
+  var engine = false, drawn = false;
+  function shown() {
+    if (drawn) return;
+    drawn = true;
+    var fonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+    fonts.then(function () {
+      global.requestAnimationFrame(function () {
+        global.requestAnimationFrame(function () { post({ t: "ready", hash: global.location.hash }); });
+      });
+    });
+  }
+
+  /* the address: after every change the page makes (the engine and the shell write it with replaceState). A page of
+     the engine writes #end over before AIPR.engine (products.js, market.js: recap): an address that no AIPR.engine
+     follows in the same task is the shell's frame */
   var said = null;
   function at() {
     var h = global.location.hash;
@@ -6049,9 +6075,53 @@ window.AIP_MARKET = {
   global.history.replaceState = function () {
     var r = replace.apply(global.history, arguments);
     at();
+    if (!drawn) {
+      if (engine) shown();
+      else Promise.resolve().then(function () { if (!engine) shown(); });
+    }
     return r;
   };
   global.addEventListener("hashchange", at);
+  global.addEventListener("load", function () {
+    global.requestAnimationFrame(function () {
+      global.requestAnimationFrame(function () { if (!drawn) shown(); });
+    });
+  });
+
+  /* the hold: the engine's first click with its motions, and the writes to the page's storage, kept until "show" */
+  var hold = q.has("hold"), held = null, writes = [];
+  if (hold && global.Storage && global.Storage.prototype) {
+    ["setItem", "removeItem", "clear"].forEach(function (k) {
+      var SP = global.Storage.prototype, f = SP[k];
+      if (typeof f !== "function") return;
+      SP[k] = function () {
+        if (!hold) return f.apply(this, arguments);
+        writes.push([this, f, arguments]);
+        return undefined;
+      };
+    });
+  }
+  function holdEngine() {
+    var St = global.DL && global.DL.Stage, apply = St && St.prototype && St.prototype.apply;
+    if (!apply || apply.aipHold) return;
+    St.prototype.apply = function (b, animate) {
+      if (hold && animate) {
+        var self = this, args = arguments;
+        held = function () { apply.apply(self, args); };
+        return undefined;
+      }
+      return apply.apply(this, arguments);
+    };
+    St.prototype.apply.aipHold = true;
+  }
+  function release() {
+    hold = false;
+    var h = held, w = writes;
+    held = null;
+    writes = [];
+    w.forEach(function (x) { try { x[1].apply(x[0], x[2]); } catch (e) { /* full or blocked */ } });
+    if (h) global.requestAnimationFrame(h);
+  }
 
   /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there, made absolute
      against this page's address (a page's own relative link, 01_products_4_step.html, names a file beside it; G19) */
@@ -6075,9 +6145,11 @@ window.AIP_MARKET = {
   /* the kit's engine (01_products, 05_market): o.first and o.last, the addresses of the page's first and last click
      as the engine writes them (#N, #N.b); o.prev and o.next, the pages it would open there (AIPR.ends, for the
      checks). Its keys and its Back and Next buttons on those clicks go to the recap, caught before the engine's own
-     handlers */
+     handlers. The page calls it before DL.run: the engine's first address follows */
   R.engine = function (o) {
     R.ends = o;
+    engine = true;
+    if (hold) holdEngine();
     function dirOf(k) {
       if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") return 1;
       if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") return -1;
@@ -6101,7 +6173,7 @@ window.AIP_MARKET = {
     }, true);
   };
 
-  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page */
+  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page; show */
   global.addEventListener("message", function (e) {
     var d = e.data;
     if (e.source !== global.parent || !d || d.aip !== "recap-host") return;
@@ -6110,6 +6182,8 @@ window.AIP_MARKET = {
         ctrlKey: !!d.ctrl, metaKey: !!d.meta, altKey: !!d.alt, bubbles: true, cancelable: true }));
     } else if (d.t === "hash" && /^#[A-Za-z0-9=&.-]*$/.test(d.hash)) {
       global.location.replace(d.hash);
+    } else if (d.t === "show") {
+      release();
     }
   });
 
@@ -6118,7 +6192,7 @@ window.AIP_MARKET = {
   st.id = "aip-recap-piece-style";
   st.textContent = ".btn.full, #lc-full { display: none !important; }";
   (doc.head || doc.documentElement).appendChild(st);
-  post({ t: "hello", hash: global.location.hash });
+  post({ t: "hello", hash: global.location.hash, ready: 1 });
 })(window);
 </script>
 <script id="lc-data">

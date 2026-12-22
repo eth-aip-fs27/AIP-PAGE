@@ -27,15 +27,15 @@
   --dlEditor: #E3E8EC;                       /* the code editor and the hint strip (live coding) */
   --dlLine: #D5DCE2;                         /* the current line of the editor */
   /* ==== the item colours: lit colour, words on the paper, halo (the lit colour mixed half with the box) */
-  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle, or the drawing aqua or fish) */
-  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper; the dark parts of the drawings aqua and fish */
+  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle, or the drawing fish) */
+  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper; the dark parts of the drawing fish */
   --dlSkyHalo: #3B5D8A;                      /* the halo of a panel lit in item colour 1 */
-  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square, or the drawing kaffee or barley) */
-  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper; the dark parts of the drawings kaffee and barley */
+  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square, or the drawing barley) */
+  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper; the dark parts of the drawing barley */
   --dlAmberHalo: #85662C;                    /* the halo of a panel lit in item colour 2 */
-  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle, or the drawing game or dates) */
-  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper; the dark parts of the drawings game and dates */
-  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3; a shade of the drawings game and dates */
+  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle, or the drawing dates) */
+  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper; the dark parts of the drawing dates */
+  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3; a shade of the drawing dates */
   --dlMint: #34DBB9;                         /* item colour 4: lit panel, light in a tube, head (D, a diamond, or the drawing leeks) */
   --dlMintWord: #0B6E5C;                     /* words and figures of item colour 4 on the paper; the dark parts of the drawing leeks */
   --dlMintHalo: #277D70;                     /* the halo of a panel lit in item colour 4 */
@@ -102,7 +102,7 @@
   --dlPopIn: 300ms;                          /* pop-in: an element grows from 0.6 of its size as it fades in */
   --dlDropIn: 400ms;                         /* drop-in: an element drops from 40 px above and settles */
   --dlEmerge: 600ms;                         /* emerge: elements come out of a point, the envelope's mouth, to their places */
-  --dlPairFly: 900ms;                        /* pair light-up and sum fly, per pair: two panels light up, their product flies to the sum */
+  --dlPairFly: 900ms;                        /* pair light-up and sum fly, per pair: read by the Babylonian page's own shell (w1-lecture-material); the kit's motion takes InnerFast */
   --dlGapSquare: 800ms;                      /* gap to square: a segment turns up about its end into a square */
   --dlResize: 600ms;                         /* square resize: a square grows or shrinks about its corner */
   --dlShrink: 600ms;                         /* shrink: a shape shrinks to a point */
@@ -591,8 +591,8 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
    40 kg); a sum is the lights end to end; a result is a white panel in a sign box.
    Items are parameters: DL.items([{ colour, shape, init }, ...]) or DL.items([{ colour, drawing, init }, ...]) sets
    each item's colour (Sky, Amber, Rose, Mint, Lilac, Olive, Plum, Rust, Lime), shape (circle, square, triangle,
-   diamond) or drawing (a name of DRAWINGS: aqua, kaffee, game, barley, dates, fish, leeks, wool, oil, raisins, stool,
-   weight) and initial; the components take an item by its index. An icon of items/ (ICONS: pouch, envelope,
+   diamond) or drawing (a name of DRAWINGS: barley, dates, fish, leeks, wool, oil, raisins, stool, weight) and
+   initial; the components take an item by its index. An icon of items/ (ICONS: pouch, envelope,
    envelope_open, discount, extra, donkey) has no item colour: DL.drawing draws it by name.
    Drawing functions return SVG markup in stage coordinates (1920 x 1080 px); a Stage places it, click by click. */
 (function (global) {
@@ -634,26 +634,6 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
      and its markup, each colour a token; ICONS: per icon (no item colour) its extent and its markup; CAPS:
      the ink of the capitals and figures of Inter Bold (700) and Black (900), [left, right] in em */
   var DRAWINGS = {
-    aqua: { colour: "Sky", box: [1.15, 0.9, 98.85, 99.1], body: [
-      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M16.9,7 L26.1,7 C27.87,7 29.3,8.43 29.3,10.2 L29.3,15.3 C29.3,17.07 27.87,18.5 26.1,18.5 L16.9,18.5 C15.13,18.5 13.7,17.07 13.7,15.3 L13.7,10.2 C13.7,8.43 15.13,7 16.9,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M45.4,7 L54.6,7 C56.37,7 57.8,8.43 57.8,10.2 L57.8,15.3 C57.8,17.07 56.37,18.5 54.6,18.5 L45.4,18.5 C43.63,18.5 42.2,17.07 42.2,15.3 L42.2,10.2 C42.2,8.43 43.63,7 45.4,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M73.9,7 L83.1,7 C84.87,7 86.3,8.43 86.3,10.2 L86.3,15.3 C86.3,17.07 84.87,18.5 83.1,18.5 L73.9,18.5 C72.13,18.5 70.7,17.07 70.7,15.3 L70.7,10.2 C70.7,8.43 72.13,7 73.9,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M16.9,7 L26.1,7 C27.87,7 29.3,8.43 29.3,10.2 L29.3,15.3 C29.3,17.07 27.87,18.5 26.1,18.5 L16.9,18.5 C15.13,18.5 13.7,17.07 13.7,15.3 L13.7,10.2 C13.7,8.43 15.13,7 16.9,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M45.4,7 L54.6,7 C56.37,7 57.8,8.43 57.8,10.2 L57.8,15.3 C57.8,17.07 56.37,18.5 54.6,18.5 L45.4,18.5 C43.63,18.5 42.2,17.07 42.2,15.3 L42.2,10.2 C42.2,8.43 43.63,7 45.4,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M73.9,7 L83.1,7 C84.87,7 86.3,8.43 86.3,10.2 L86.3,15.3 C86.3,17.07 84.87,18.5 83.1,18.5 L73.9,18.5 C72.13,18.5 70.7,17.07 70.7,15.3 L70.7,10.2 C70.7,8.43 72.13,7 73.9,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlSky)"/>',
-      '<rect x="13.7" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
-      '<rect x="42.2" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
-      '<rect x="70.7" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
-      '<path d="M35.75,40 L35.75,90" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.25,40 L64.25,90" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<rect x="7.25" y="62" width="85.5" height="15" style="fill:var(--dlSkyWord)"/>',
-      '<rect x="11.9" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>',
-      '<rect x="40.4" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>',
-      '<rect x="68.9" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>'
-    ].join("") },
     barley: { colour: "Amber", box: [3.9, 0.9, 96.1, 99.1], body: [
       '<path d="M50,47 C43.18,41 43.8,19 50,7 C56.2,19 56.82,41 50,47 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M42,50 C33.29,50.48 19.21,35.03 15.6,22.67 C27.84,26.7 42.79,41.32 42,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -742,56 +722,6 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
       '<circle cx="24" cy="46" r="6.6" style="fill:var(--dlWhite)"/>',
       '<circle cx="22.6" cy="46" r="3.6" style="fill:var(--dlInk)"/>',
       '<path d="M10.5,57 C14,58.5 17,58.5 20,56.5" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
-    ].join("") },
-    game: { colour: "Rose", box: [0.9, 1.1, 99.1, 99.1], body: [
-      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M17.75,71.38 L28.5,66.5 L39.25,71.38 L28.5,76.25 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,81.12 L50,76.25 L60.75,81.12 L50,86 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M17.75,61.62 L28.5,56.75 L39.25,61.62 L28.5,66.5 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,71.38 L50,66.5 L60.75,71.38 L50,76.25 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,61.62 L50,56.75 L60.75,61.62 L50,66.5 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M60.75,71.38 L71.5,66.5 L82.25,71.38 L71.5,76.25 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,51.88 L50,47 L60.75,51.88 L50,56.75 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M60.75,61.62 L71.5,56.75 L82.25,61.62 L71.5,66.5 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlRoseHalo)"/>',
-      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlRoseHalo)"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M53,39 L57.6,39 C57.6,51 64,58 68,68 L69.18,65.75 L70.27,66.9 L70.87,68.11 L70.98,69.34 L70.6,70.56 L69.72,71.75 L68.39,72.87 L66.61,73.89 L64.45,74.81 L61.94,75.58 L59.15,76.2 L56.15,76.65 L53,76.92 L53,39 Z" style="fill:var(--dlRoseWord)"/>',
-      '<circle cx="44.4" cy="16.4" r="3.8" style="fill:var(--dlWhite)"/>'
-    ].join("") },
-    kaffee: { colour: "Amber", box: [11.9, 3.4, 88.1, 99.1], body: [
-      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlAmber)"/>',
-      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlAmberWord)"/>',
-      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlInk)"/>',
-      '<ellipse cx="50" cy="61" rx="10.5" ry="15.5" transform="rotate(28 50 61)" style="fill:var(--dlAmberWord)"/>',
-      '<path d="M44.37,71.6 C50.59,65.85 49.41,56.15 55.63,50.4" style="fill:none;stroke:var(--dlAmber);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
     leeks: { colour: "Mint", box: [4.05, 2.65, 95.95, 96.25], body: [
       '<path d="M51.06,88.26 L38.2,50.81 L51.28,47.25 L64.14,84.7 C65.31,88.1 52.23,91.66 51.06,88.26 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -2406,10 +2336,11 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
        popIn: grows from 0.6 of its size about its middle (o.pivot) as it fades in; stagger: o.delay k * T.Stagger.
        dropIn: drops from 40 px above, passes its place by 6 px and settles.
        emerge: comes out of the point o.from (the envelope's mouth) at 0.15 of its size to its place.
-       pairFly (on the sum): o.pairs [{ a, b, fig, from }] in turn, T.PairFly each: White rings light up on the
-         boxes a and b ([x, y, w, h]), the product fig flies from o.from (between a and b) to o.to, the sum's middle;
-         o.sums: the running sums shown there; o.ghost: each product a Ghost chip without a figure (prices not known
-         yet); the sum itself shows when the last product lands.
+       pairFly (on the sum; R9: an alias of the inner product's fast mode, kept for pages that name it): o.pairs
+         [{ a, b, fig, from }]: per pair the boxes a and b ([x, y, w, h]) and the product fig; White rings round the
+         boxes of the a's and of the b's, each product forms at from (between a and b by default) and flies to o.to,
+         the sum's middle, one after another, o.sums the running sums shown there; the sum itself shows as the last
+         product lands (innerRun, fast: InnerFast at most).
        gapSquare: a segment from o.p, o.len px long (o.dir 1 to the right, -1 to the left), o.w px wide (4), turns up
          about o.p (o.down: down; DL.lossTurn gives the options for a square hanging from a gap line); then the
          element, the square, sweeps open from that side.
@@ -2452,7 +2383,7 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     popIn: { plan: "pop-in", token: "PopIn" },
     dropIn: { plan: "drop-in", token: "DropIn" },
     emerge: { plan: "emerge", token: "Emerge" },
-    pairFly: { plan: "pair light-up and sum fly", token: "PairFly" },
+    pairFly: { plan: "pair light-up and sum fly", token: "InnerFast" },
     gapSquare: { plan: "gap to square", token: "GapSquare" },
     resize: { plan: "square resize", token: "Resize" },
     shrink: { plan: "shrink", token: "Shrink" },
@@ -2648,19 +2579,6 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     fitLayers([d]);
     return d;
   }
-  /* a figure on a white chip with the grey halo (a result) centred on (cx, cy), hidden until its motion shows it */
-  function chip(cls, cx, cy, s) {
-    var size = T.Value, w = Math.max(size, String(s).length * 0.64 * size) + 24, h = size + 18, g = 4;
-    return '<g class="' + cls + '" style="opacity:0">' + rect(cx - w / 2 - g, cy - h / 2 - g, w + 2 * g, h + 2 * g, V("RHalo")) +
-      rect(cx - w / 2, cy - h / 2, w, h, V("White")) + fig(cx, cy, String(s), size, V("Ink"), { weight: 700 }) + "</g>";
-  }
-  /* a chip without a figure: the dashed outline of a missing partner (Ghost) at the size of a one-figure chip, centred
-     on (cx, cy), hidden until its motion shows it (pairFly with o.ghost: products of prices not known yet) */
-  function ghostChip(cls, cx, cy) {
-    var w = T.Value + 24, h = T.Value + 18, g = T.GhostLine;
-    return '<g class="' + cls + '" style="opacity:0">' + rect(cx - w / 2 + g / 2, cy - h / 2 + g / 2, w - g, h - g, "none",
-      { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff }) + "</g>";
-  }
   /* a clip polygon in the element's coordinates */
   /* a clip-path of the box x0 to x1, y0 to y1 of element it (S.local's coordinates). A layer's S.local is in stage px
      and its clip-path counts from the corner of its box, which fitLayers moves to (left, top) */
@@ -2705,33 +2623,24 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
       { duration: D, delay: d });
   }
   RUN.emerge = function (S, it, o, p) { outOf(S, it, o.from, SHAPE.emerge, T.Emerge, dl(it, p), job(S, restore(it))); };
+  /* pairFly (R9): an alias of the inner product's fast mode (innerRun below). The boxes of the pairs are the cells of
+     two vectors without entries (spec.prods: the products, the pairs' figs), the boxes round them the vectors' rings;
+     the element is the result. The Babylonian page names it (w1-lecture-material); the module's pages, the market and
+     the demos use S.innerFly */
+  function hull(bs) {
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    bs.forEach(function (b) { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
+    return [x0, y0, x1 - x0, y1 - y0];
+  }
   RUN.pairFly = function (S, it, o, p) {
-    var P = T.PairFly, d0 = dl(it, p), pairs = o.pairs, n = pairs.length, svg = "", g = SHAPE.ring, to = o.to;
-    pairs.forEach(function (q, k) {
-      [q.a, q.b].forEach(function (b) {
-        svg += rect(b[0] - g, b[1] - g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V("White"), sw: SHAPE.ringW, cls: "r" + k,
-          extra: ' opacity="0"' });
-      });
-      var F = q.from || [(q.a[0] + q.a[2] / 2 + q.b[0] + q.b[2] / 2) / 2, (q.a[1] + q.a[3] / 2 + q.b[1] + q.b[3] / 2) / 2];
-      q.F = F;
-      svg += o.ghost ? ghostChip("c" + k, F[0], F[1]) : chip("c" + k, F[0], F[1], q.fig);
-      if (o.sums && k < n - 1) svg += chip("s" + k, to[0], to[1], o.sums[k]);
-    });
-    var ov = overlay(S, svg), j = job(S, restore(it, function () { ov.remove(); }));
-    var land = d0 + (n - 1) * P + 0.9 * P;
-    anim(j, it.el, [{ opacity: 0 }, { opacity: 0 }], { duration: land, delay: 0, fill: "none" });
-    pairs.forEach(function (q, k) {
-      var t0 = d0 + k * P;
-      each(ov.querySelectorAll(".r" + k), function (r) {
-        anim(j, r, [{ opacity: 0 }, { offset: 0.15, opacity: 1 }, { offset: 0.85, opacity: 1 }, { opacity: 0 }], { duration: P, delay: t0, fill: "none" });
-      });
-      var c = ov.querySelector(".c" + k), dx = to[0] - q.F[0], dy = to[1] - q.F[1];
-      anim(j, c, eased([{ offset: 0, transform: "translate(0px,0px)", opacity: 0 }, { offset: 0.3, transform: "translate(0px,0px)", opacity: 1 },
-        { offset: 0.4, transform: "translate(0px,0px)", opacity: 1 }, { offset: 0.9, transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 1 },
-        { offset: 1, transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 0 }]), { duration: P, delay: t0, fill: "none" });
-      var s = ov.querySelector(".s" + k);
-      if (s) anim(j, s, [{ opacity: 1 }, { opacity: 1 }], { duration: P, delay: t0 + 0.9 * P, fill: "none" });
-    });
+    var pairs = o.pairs, H = null, j = job(S, restore(it, function () { if (H && H.root.parentNode) H.root.parentNode.removeChild(H.root); }));
+    var as = pairs.map(function (q) { return q.a; }), bs = pairs.map(function (q) { return q.b; });
+    H = stageHost(S, j);
+    innerRun(H, { mode: "fast", a: { cells: as, box: hull(as) }, b: { cells: bs, box: hull(bs) },
+      prods: pairs.map(function (q) { return q.fig; }), sums: o.sums, slot: o.to, result: it,
+      meet: pairs.map(function (q) { return q.from || [(q.a[0] + q.a[2] / 2 + q.b[0] + q.b[2] / 2) / 2, (q.a[1] + q.a[3] / 2 + q.b[1] + q.b[3] / 2) / 2]; }) },
+      dl(it, p));
+    if (!j.anims.length) { j.done = true; j.clean(); }
   };
   RUN.gapSquare = function (S, it, o, p) {
     var D = T.GapSquare, d0 = dl(it, p), P = o.p, L = o.len, dir = o.dir || 1, pl = S.placeAt(it, S.beat), m = 12;
@@ -2945,6 +2854,9 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
                a pulse
        only    the terms played (the others stand from before); dim: elements dimmed to SHAPE.inner.dim while it
                plays (PRINCIPLES.md 21); ring: the colour token of the rings (White round sign boxes; symbolic: Ink)
+       prods   per term the product's figure (R9, pairFly's alias): a vector without figs and tex then has no chips
+               and no missing partner, and each product forms at its meeting point; sums: the running sums shown in
+               the slot (by default the products added up)
      Rings round both whole vectors from the start to the end, rings round the entries of the pair at hand. A pair
      with a missing partner stops the product: its entry flies to the meeting point, the partner's place a dashed
      outline (Ghost), no product, no total. The chips, rings and sums fly in an overlay that leaves at the end; the
@@ -3020,10 +2932,12 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
   function eqMk() { return rect(-13, -9, 26, 5, V("Ink")) + rect(-13, 4, 26, 5, V("Ink")); }
   function cellsOf(Vv) { return Vv && Vv.cells ? Vv.cells : []; }
   function entryOf(Vv, j) { var l = Vv ? Vv.tex || Vv.figs || [] : []; return j < l.length && l[j] != null ? l[j] : null; }
+  /* a vector without entries beside the products sp.prods (pairFly's alias): no chips, no missing partner */
+  function bare(sp, Vv) { return !!sp.prods && !(Vv && (Vv.tex || Vv.figs)); }
   /* the pair at which a product stops (a missing partner), or -1 */
   function innerStop(sp) {
-    var n = Math.max(cellsOf(sp.a).length, cellsOf(sp.b).length);
-    for (var j = 0; j < n; j += 1) if (entryOf(sp.a, j) === null || entryOf(sp.b, j) === null) return j;
+    var n = Math.max(cellsOf(sp.a).length, cellsOf(sp.b).length), ma = !bare(sp, sp.a), mb = !bare(sp, sp.b);
+    for (var j = 0; j < n; j += 1) if ((ma && entryOf(sp.a, j) === null) || (mb && entryOf(sp.b, j) === null)) return j;
     return -1;
   }
   /* the key frames of spec sp on the host H (the stage's or the shell's), d0 ms after the click; returns the time of
@@ -3065,7 +2979,8 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     /* fast: the two chips of a pair meet one over the other, each on the side of its cell, so that
        neighbouring pairs keep clear of each other */
     var stackDy = (T.Value + 18 + 8 + SI.sep) / 2, acc = 0, sums = [];
-    if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += entryOf(A, j) * entryOf(B, j); sums.push(acc); }
+    function prod(j) { return sp.prods ? sp.prods[j] : entryOf(A, j) * entryOf(B, j); }
+    if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += Number(prod(j)); sums.push(sp.sums && sp.sums[j] != null ? sp.sums[j] : acc); }
     var vr = [A && A.box, B && B.box].filter(Boolean).map(function (b) { return ring(b).set(0, { o: 0 }).go(0, Lo, { o: 1 }); });
     /* a pair with a missing partner: its entry's chip pops up and flies to its place at M, the dashed outline pops in
        at the partner's place; both stand, then go */
@@ -3136,11 +3051,12 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
       J.forEach(function (j) {
         var M = meet(j);
         if (j === stop) { stopped(j, R, M, 0, R + Fl + X); return; }
-        var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
+        var c = prod(j), ca = cellC(A, j), cb = cellC(B, j);
         var t1 = R + Fl, tk = t1 + X + k * gap, tl = tk + Sd, S0 = slotOf(j);
         var up = ca[1] <= cb[1] ? -1 : 1;
-        [[chipOf(A, j, ca[0], ca[1]), M[1] + up * stackDy], [chipOf(B, j, cb[0], cb[1]), M[1] - up * stackDy]].forEach(function (q) {
-          q[0].set(R, { o: 0 }).set(R + 1, { o: 1 }).arc(R + 1, t1, M[0], q[1]).go(t1, t1 + X, { o: 0 });
+        [[A, ca, M[1] + up * stackDy], [B, cb, M[1] - up * stackDy]].forEach(function (q) {
+          if (bare(sp, q[0])) return;
+          chipOf(q[0], j, q[1][0], q[1][1]).set(R, { o: 0 }).set(R + 1, { o: 1 }).arc(R + 1, t1, M[0], q[2]).go(t1, t1 + X, { o: 0 });
         });
         var tc = mark("svg", chipMk(c, "White"), M[0], M[1]).set(t1, { o: 0 }).go(t1, t1 + X, { o: 1 });
         if (S0) { tc.arc(tk, tl, S0[0], S0[1]).go(tl, tl + Math.min(F, Pd / 2), { o: 0 }); lands.push([j, tl]); } else tc.go(tk, tk + X, { o: 0 });
@@ -5442,12 +5358,11 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
      part mo.from, as it was before this paint, about the new part's top right corner), roulette (over the places
      mo.boxes, stopping at mo.stop), movie (the children g.mv, one after the other, D.movieTimes, or mo.times for the
      first states (G16); the last stays), burst (G10: the part hops up by SHAPE.hop and back; with mo.from it comes out
-     of that point at 0.3 of its size, a nabla out of its entry), pairFly (G10: below), inner (G16: below). Without
-     animate (?fast, ?audit, a reload) every part stands at its end at once. A part drawn as before is kept (g.lcFresh
-     false); a new or changed one is fresh (G16: inner dims the kept parts only). The kept parts are appended again in
-     the order of parts; a part that leaves by a motion stands right under the part that replaces it (its new markup,
-     or the part whose mo.swap begins its key), so that the parts drawn over it (the tube over its lights, a box over
-     its panel) do not cover it while it leaves (G16). */
+     of that point at 0.3 of its size, a nabla out of its entry), innerFly (R6: below; the market's pictures since R9).
+     Without animate (?fast, ?audit, a reload) every part stands at its end at once. A part drawn as before is kept. The kept parts are appended again in the order of parts; a part that
+     leaves by a motion stands right under the part that replaces it (its new markup, or the part whose mo.swap begins
+     its key), so that the parts drawn over it (the tube over its lights, a box over its panel) do not cover it while
+     it leaves (G16). */
   LC.paint = function (svg, parts, animate, outs) {
     var old = {}, seen = {}, boxes = {}, swaps = [], keys = {};
     outs = outs || [];
@@ -5479,7 +5394,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       var key = p[0], g = old[key], mo = p[2] || null, was = null;
       seen[key] = 1;
       if (g && g.getAttribute("data-src") === String(p[1].length) && g.lcSrc === p[1]) {
-        g.lcFresh = false;
         svg.appendChild(g);
         made[key] = g;
         return;
@@ -5491,7 +5405,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       }
       g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.lcChanged = changed;
-      g.lcFresh = true;
       g.lcPlay = on && mo.m !== "fade" ? mo : null;
       g.lcNow = !!(on && mo.m === "now");
       g.lcDelay = on && mo.m === "fade" ? mo.d || 0 : 0;
@@ -5500,7 +5413,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       g.setAttribute("class", "pg");
       g.lcSrc = p[1];
       g.innerHTML = p[1];
-      if (!g.lcPlay) strip(g);
       svg.appendChild(g);
       if (was) svg.insertBefore(was, g);
       made[key] = g;
@@ -5674,10 +5586,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       if (mo.from) emerge(g, mo.from, 0.7 * T.Burst, d + 0.3 * T.Burst, 0.3);
       else anim(g, eased([{ offset: 0, transform: "translate(0px, 0px)" }, { offset: 0.3, transform: "translate(0px, " + (-SH.hop) + "px)" },
         { offset: 0.6, transform: "translate(0px, 0px)" }, { offset: 1, transform: "translate(0px, 0px)" }]), { duration: T.Burst, delay: d });
-    } else if (mo.m === "pairFly") {
-      pairFly(g, mo, d);
-    } else if (mo.m === "inner") {
-      inner(g, mo, d);
     } else if (mo.m === "innerFly") {
       innerPlay(g, mo, d);
     } else if (mo.m === "movie") {
@@ -5756,62 +5664,9 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
         .onfinish = function () { e.style.strokeDasharray = ""; };
     });
   }
-  /* pairFly (G10; the kit's RUN.pairFly, y hat of the ledger, section E): the part's g.pb (the result), g.pr (White rings
-     round the pair: a row of X and the box of theta hat) and g.pc (a chip with the figure, drawn at mo.from), the rings
-     and the chip hidden at rest. Over PairFly the rings light up and go; the chip shows at 0.3, flies to mo.to (the
-     result's middle) from 0.4 to 0.9 and goes; the result shows as the chip lands */
-  function pairFly(g, mo, d) {
-    var P = T.PairFly, body = g.querySelector(".pb"), chip = g.querySelector(".pc");
-    each(g.querySelectorAll(".pr"), function (r) {
-      anim(r, [{ opacity: 0 }, { offset: 0.15, opacity: 1 }, { offset: 0.85, opacity: 1 }, { opacity: 0 }], { duration: P, delay: d, fill: "none" });
-    });
-    if (chip) {
-      var t = "translate(" + (mo.to[0] - mo.from[0]) + "px, " + (mo.to[1] - mo.from[1]) + "px)", o = "translate(0px, 0px)";
-      anim(chip, eased([{ offset: 0, transform: o, opacity: 0 }, { offset: 0.3, transform: o, opacity: 1 }, { offset: 0.4, transform: o, opacity: 1 },
-        { offset: 0.9, transform: t, opacity: 1 }, { offset: 1, transform: t, opacity: 0 }]), { duration: P, delay: d, fill: "none" })
-        .onfinish = function () { strip(g); };
-    }
-    if (body) anim(body, [{ opacity: 0 }, { opacity: 0 }], { duration: d + 0.9 * P, delay: 0, fill: "none" });
-  }
-  /* inner (G16; PRINCIPLES.md 17, 18, 21; setup/w1-linear-algebra/round4/PLAN.md, "The inner product motion", fast): theta
-     . x in about one second. The part's g.pr (White rings round the two vectors) and g.pc (chips, data-i the good,
-     data-r a, b or p: the entry of theta, the entry of x, their product) are hidden at rest. mo.ip: R (rings), F (the
-     pairs fly together), X (each pair cross-fades into its product), S (a product flies to its slot), gap (between the
-     products); mo.pairs[i]: a and b, the offsets where the chips of pair i meet, to, the offset of its slot; mo.keep:
-     the prefixes of the keys that stay lit. The rings and the dimming (the other parts that stood before, at 0.35 of
-     their opacity) hold for the whole product. Its helpers go when the last product lands (strip). */
-  var DIM = 0.35;
-  function inner(g, mo, d) {
-    var I = mo.ip, svg = g.ownerSVGElement || g.parentNode, n = mo.pairs.length;
-    var t1 = I.R + I.F, t2 = t1 + I.X, end = t2 + (n - 1) * I.gap + I.S;
-    function tr(p) { return "translate(" + p[0] + "px, " + p[1] + "px)"; }
-    function hold(a, b) {
-      return [{ opacity: a }, { offset: I.R / end, opacity: b }, { offset: (end - I.R) / end, opacity: b }, { opacity: a }];
-    }
-    each(g.querySelectorAll(".pr"), function (r) { anim(r, hold(0, 1), { duration: end, delay: d, fill: "none" }); });
-    each(svg.querySelectorAll("g[data-key]"), function (o) {
-      var k = o.getAttribute("data-key");
-      if (o === g || o.lcFresh || mo.keep.some(function (p) { return k.indexOf(p) === 0; })) return;
-      anim(o, hold(1, DIM), { duration: end, delay: d, fill: "none" });
-    });
-    var O = "translate(0px, 0px)", left = n;
-    each(g.querySelectorAll(".pc"), function (c) {
-      var p = mo.pairs[+c.getAttribute("data-i")], r = c.getAttribute("data-r"), a;
-      if (r === "p") {
-        var i = +c.getAttribute("data-i"), dur = I.X + i * I.gap + I.S, f = I.X / dur, h = (I.X + i * I.gap) / dur;
-        a = anim(c, eased([{ offset: 0, transform: O, opacity: 0 }, { offset: f, transform: O, opacity: 1 }, { offset: h, transform: O, opacity: 1 },
-          { offset: 1, transform: tr(p.to), opacity: 1 }]), { duration: dur, delay: d + t1, fill: "none" });
-        a.onfinish = function () { left -= 1; if (!left) strip(g); };
-      } else {
-        var m = r === "a" ? p.a : p.b;
-        anim(c, eased([{ offset: 0, transform: O, opacity: 1 }, { offset: I.F / (I.F + I.X), transform: tr(m), opacity: 1 },
-          { offset: 1, transform: tr(m), opacity: 0 }]), { duration: I.F + I.X, delay: d + I.R, fill: "none" });
-      }
-    });
-  }
-  /* innerFly (R6): the products of mo.list one after another, IP_GAP ms apart, each the kit's DL.innerFly, fast, its
-     marks in the motion's part (so that the play lasts as long as they do); runs and result name the groups data-ip of
-     the parts drawn */
+  /* innerFly (R6; the market's purchase and ledger since R9, lc-market.js): the products of mo.list one after another,
+     IP_GAP ms apart, each the kit's DL.innerFly, fast, its marks in the motion's part (so that the play lasts as long
+     as they do); runs and result name the groups data-ip of the parts drawn (a part that leaves has no data-key) */
   function innerPlay(g, mo, d) {
     var svg = g.ownerSVGElement || g.parentNode, t = d;
     function el(id) { return id ? svg.querySelector('g[data-key] [data-ip="' + id + '"]') : null; }
@@ -5823,9 +5678,6 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       t += D.innerFly(g, sp, { delay: t }).dur + IP_GAP;
     });
   }
-  /* the helpers of pairFly (g.pr, g.pc) stand only while it plays: a part painted without it, or after it, has none, so
-     that its box is its result's (the audit's exits) */
-  function strip(g) { each(g.querySelectorAll(".pr, .pc"), function (e) { e.parentNode.removeChild(e); }); }
   /* the path of a roulette over n places to stop: one lap and on to stop, at most 12 places (aip-kit.js) */
   function roulettePath(n, stop) {
     var m = Math.min(n + stop + 1, 12), out = [];

@@ -101,3 +101,11 @@ rm -rf "$NOTEBOOKS/drw"
 DRW_FILES="drw_template.ipynb drw_prepare.py drw_finish.py"
 copy "$TMP/setup/w1-pytorch/drw-template" "$NOTEBOOKS/drw" $DRW_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $DRW_FILES | wc -w | tr -d ' ') files to public/exercises/we1/drw/"
+
+# 4. PyTorch 1: index.html, which holds the problem, the method, the code and Kaggle one at a time, and the four
+# pages it loads from its own folder. Each page is one file.
+snapshot "$LECTURE" pytorch pytorch-1
+rm -rf "$DEST/pytorch-1"
+PT_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_kaggle.html"
+copy "$TMP/pytorch/pytorch-1" "$DEST/pytorch-1" $PT_FILES
+echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $PT_FILES | wc -w | tr -d ' ') files to public/viz/we1/pytorch-1/"

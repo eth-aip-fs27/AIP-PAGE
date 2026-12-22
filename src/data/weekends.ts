@@ -87,6 +87,11 @@ const EXERCISES = linearAlgebra('03_exercises/03_exercises.html');
 const EXERCISE_7 = linearAlgebra('03_exercises/03_exercises_7_curve.html');
 const BABYLONIAN = viz(1, 'babylonian-square-root');
 /**
+ * PyTorch 1: index.html holds the problem, the method, the code and Kaggle one at a time; `#part-1`, `#part-2`,
+ * `#session-1` or `#part-4` opens a piece, `&` and the piece's own address after it a place in the piece.
+ */
+const PYTORCH_1 = viz(1, 'pytorch-1');
+/**
  * The notebook of PyTorch 1 (DRW Crypto Market Prediction), opened in Colab from this repository on GitHub. Its
  * first cell downloads its two helper files from this site, public/exercises/we1/drw/.
  */
@@ -145,7 +150,13 @@ export const weekends: Weekend[] = [
       { time: '12:00', title: 'Foundation models', type: 'lecture', who: 'Carlos' },
       { time: '13:00', title: 'Lunch break', type: 'break' },
       { time: '14:00', title: 'Foundation models', type: 'exercise' },
-      { time: '15:00', title: 'PyTorch 1', type: 'lecture', who: 'Carlos' },
+      {
+        time: '15:00',
+        title: 'PyTorch 1',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [{ label: 'Visualization', url: PYTORCH_1 }],
+      },
       { time: '15:30', title: 'Coffee break', type: 'break' },
       {
         time: '16:00',
@@ -167,6 +178,7 @@ export const weekends: Weekend[] = [
       { group: 'Recaps', label: 'Neural networks: parts 4 to 7', url: NEURAL_NETWORKS },
       { group: 'Recaps', label: 'The market: pages 1 to 4', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
+      { group: 'Visualizations', label: 'PyTorch 1', url: PYTORCH_1 },
       { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },
       { group: 'Coding exercises', label: 'PyTorch 1: the notebook, in Colab', url: DRW_NOTEBOOK },

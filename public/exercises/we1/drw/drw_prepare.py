@@ -35,7 +35,7 @@ def load_data():
     each feature standardized; y: the label of each minute."""
     X, y = _load_train(DEVICE)
     n_train = int(0.8 * len(X))
-    torch.manual_seed(0)  # the same weights, mini-batches and dropout in every first run
+    torch.manual_seed(0)  # the same weights and mini-batches in every first run
     return X[:n_train], y[:n_train], X[n_train:], y[n_train:]
 
 

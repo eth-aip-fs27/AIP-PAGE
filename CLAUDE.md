@@ -53,6 +53,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `2b5d056` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `2b5d056` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `2b5d056` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `e14888f` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `2990e88` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -66,7 +67,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   networks; the market, neural networks at part 7; neural networks, the exercises.
 - The recaps load the separate pages from `../01_products/`, `../02_live_coding/`, `../03_exercises/` and
   `../05_market/`, so all of them stay, in sibling folders. The agenda and the Materials list link the recaps,
-  exercise 7 and the Babylonian square root only.
+  exercise 7, the Babylonian square root and PyTorch 1 only.
 - The pages of the coding exercise sessions and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run
   in a session shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -75,9 +76,15 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   piece opens at `#part-1` to `#part-3` or `#session-1`, its own address after `&`. It finds its pieces by the folder's
   name, so the folder keeps the name `babylonian-square-root`. The live coding loads Python from cdn.jsdelivr.net;
   offline, Run shows the build's recorded run.
+- PyTorch 1: `index.html` holds the problem (`1_problem.html`, scenes 1 to 4), the method (`2_method.html`, scene
+  5), the code (`3_code.html`, the notebook's code in 12 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
+  6 to 10) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
+  `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 10 links the notebook in Colab (a new tab).
+  The pages load nothing from the network and show no data of the competition: the examples are invented, the
+  scores are those of a run of the published notebook.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
-  `af85a49`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
+  `737db6e`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
@@ -92,6 +99,7 @@ The block of each material is still Carlos's decision. Until he decides:
 | Friday 09:00, CX Intro and recap | Exercises 1 to 6 |
 | Friday 10:00, SGD and universal approximation | Babylonian square root, Market |
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
+| Friday 15:00, PyTorch 1 | Visualization |
 | Friday 16:00, CX PyTorch 1 | Notebook |
 
 Carlos, 19 December 2026: one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the
@@ -236,3 +244,6 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
   below the row, the charges v a row, the step phi); sessions 4 and 5 and exercises 4 and 5 alike.
 - 2026-12-22: every page recopied, w1-cx-private `2b5d056` (R8): parts 6 and 7 in rows on the stack, sessions 6
   and 7 and exercises 6 and 7 alike; the kit without `DL.Chain` (setup `4289b4b`) inlined.
+- 2026-12-22: PyTorch 1's visualization copied, w1-lecture-material `e14888f`: `public/viz/we1/pytorch-1/` (the
+  problem, the method, the code, Kaggle); chip "Visualization" in the Friday 15:00 row, Materials under
+  Visualizations. `drw_prepare.py` recopied from setup `737db6e` (its seed comment without dropout).

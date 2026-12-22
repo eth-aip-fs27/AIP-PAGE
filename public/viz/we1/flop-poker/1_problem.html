@@ -3753,16 +3753,27 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    01_products, 05_market and the live coding shell inline it into every page they build. Opened with ?recap in the
    frame of a recap, the page
    - tells the recap its address after each change (history.replaceState, hashchange): "at";
+   - tells the recap once that it has drawn its first frame: "ready", after document.fonts.ready, after the engine or
+     the shell has shown the frame of its address (the engine: its first address after AIPR.engine; the shell: its
+     first address, which no AIPR.engine follows), then two animation frames (PyTorch 1, block 09, 22 December 2026:
+     the recap shows a piece once it is ready, so that no blank frame shows between two pieces). A page that writes no
+     address of its own: two animation frames after its load event;
+   - with ?recap&hold (the recap loads the piece hidden, under the piece shown): the engine's first click with its
+     motions (DL.Stage's apply with animate) waits for the recap's "show", so that the motions play once the piece is
+     shown; the frame drawn before "show" is the engine's click 0, the stage empty. The page's writes to its storage
+     (Storage's setItem, removeItem, clear) wait for "show" too: the shell keeps its place in sessionStorage, and a
+     piece loaded ahead and never shown leaves the place where the room left it;
    - hands the recap the ends it reaches: Next on its last frame and Back on its first ("leave"), the kit's engine
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
      opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 10);
-   - takes the keys that reach the recap's own document ("key": a keydown on this document) and a new address of its
-     own ("hash": location.replace, no entry in the history);
+   - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
+     own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
      also allows no full screen: allow="fullscreen 'none'").
    ?recap=p: the recap has a piece before this one, so Back on the first frame of a session or an exercise is active.
+   "hello" says ready: 1 (this page posts "ready"), so that a recap can tell it from a page built before block 09.
    Messages go with "*" to window.parent only and come from it only (a file:// page is an origin of its own for every
    other: postMessage, no access across frames). Without ?recap, or outside a frame, the page is the separate page. */
 (function (global) {
@@ -3778,7 +3789,22 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     try { global.parent.postMessage(m, "*"); } catch (e) { /* the recap is gone */ }
   }
 
-  /* the address: after every change the page makes (the engine and the shell write it with replaceState) */
+  /* ready: the first frame of the page's address drawn, said once */
+  var engine = false, drawn = false;
+  function shown() {
+    if (drawn) return;
+    drawn = true;
+    var fonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+    fonts.then(function () {
+      global.requestAnimationFrame(function () {
+        global.requestAnimationFrame(function () { post({ t: "ready", hash: global.location.hash }); });
+      });
+    });
+  }
+
+  /* the address: after every change the page makes (the engine and the shell write it with replaceState). The
+     engine's page writes #end and #first over before AIPR.engine (pt.js, ends): an address that no AIPR.engine follows
+     in the same task is the shell's frame */
   var said = null;
   function at() {
     var h = global.location.hash;
@@ -3788,9 +3814,53 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   global.history.replaceState = function () {
     var r = replace.apply(global.history, arguments);
     at();
+    if (!drawn) {
+      if (engine) shown();
+      else Promise.resolve().then(function () { if (!engine) shown(); });
+    }
     return r;
   };
   global.addEventListener("hashchange", at);
+  global.addEventListener("load", function () {
+    global.requestAnimationFrame(function () {
+      global.requestAnimationFrame(function () { if (!drawn) shown(); });
+    });
+  });
+
+  /* the hold: the engine's first click with its motions, and the writes to the page's storage, kept until "show" */
+  var hold = q.has("hold"), held = null, writes = [];
+  if (hold && global.Storage && global.Storage.prototype) {
+    ["setItem", "removeItem", "clear"].forEach(function (k) {
+      var SP = global.Storage.prototype, f = SP[k];
+      if (typeof f !== "function") return;
+      SP[k] = function () {
+        if (!hold) return f.apply(this, arguments);
+        writes.push([this, f, arguments]);
+        return undefined;
+      };
+    });
+  }
+  function holdEngine() {
+    var St = global.DL && global.DL.Stage, apply = St && St.prototype && St.prototype.apply;
+    if (!apply || apply.aipHold) return;
+    St.prototype.apply = function (b, animate) {
+      if (hold && animate) {
+        var self = this, args = arguments;
+        held = function () { apply.apply(self, args); };
+        return undefined;
+      }
+      return apply.apply(this, arguments);
+    };
+    St.prototype.apply.aipHold = true;
+  }
+  function release() {
+    hold = false;
+    var h = held, w = writes;
+    held = null;
+    writes = [];
+    w.forEach(function (x) { try { x[1].apply(x[0], x[2]); } catch (e) { /* full or blocked */ } });
+    if (h) global.requestAnimationFrame(h);
+  }
 
   /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
   R.leave = function (dir, href) {
@@ -3813,9 +3883,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   /* the kit's engine (01_products, 05_market): o.first and o.last, the addresses of the page's first and last click
      as the engine writes them (#N, #N.b); o.prev and o.next, the pages it would open there (AIPR.ends, for the
      checks). Its keys and its Back and Next buttons on those clicks go to the recap, caught before the engine's own
-     handlers */
+     handlers. The page calls it before DL.run: the engine's first address follows */
   R.engine = function (o) {
     R.ends = o;
+    engine = true;
+    if (hold) holdEngine();
     function dirOf(k) {
       if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") return 1;
       if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") return -1;
@@ -3839,7 +3911,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     }, true);
   };
 
-  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page */
+  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page; show */
   global.addEventListener("message", function (e) {
     var d = e.data;
     if (e.source !== global.parent || !d || d.aip !== "recap-host") return;
@@ -3848,6 +3920,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         ctrlKey: !!d.ctrl, metaKey: !!d.meta, altKey: !!d.alt, bubbles: true, cancelable: true }));
     } else if (d.t === "hash" && /^#[A-Za-z0-9=&.-]*$/.test(d.hash)) {
       global.location.replace(d.hash);
+    } else if (d.t === "show") {
+      release();
     }
   });
 
@@ -3856,7 +3930,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   st.id = "aip-recap-piece-style";
   st.textContent = ".btn.full, #lc-full { display: none !important; }";
   (doc.head || doc.documentElement).appendChild(st);
-  post({ t: "hello", hash: global.location.hash });
+  post({ t: "hello", hash: global.location.hash, ready: 1 });
 })(window);
 
 </script>
@@ -3873,12 +3947,14 @@ window.PT_FACTS = {
  "cpu ms": "0.5",
  "epochs": "10",
  "example bets": "raise 2, raise 2; 3, 5, 1",
- "example cards": "2h 2d, Ad Kc, 8s 3s 9c",
- "example hands": "a pair of 2s, ace high, you",
+ "example cards": "Js 4d, 3c 5d, Ts 9h Jh",
+ "example hands": "a pair of jacks, jack high, you",
+ "example pair": "jack; Js, Jh",
+ "example playouts": "fold: -3; pass: 5, +5; raise 1: 5, 6, 6, +6; raise 2: 5, 7, 7, +7",
  "example requests": "800,000 hands, 20 epochs, 128 wide",
- "example row": "10,025",
+ "example row": "1,934",
  "example shuffled": "298074, 333927, 94966, 269296, 36790, 255894",
- "example x": "2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 2, 3, 5, 1",
+ "example x": "0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 2, 1, 3, 5, 1",
  "example y": "-3, +5, +6, +7",
  "feature blocks": "13, 4, 13, 4, 1, 1, 1",
  "features": "37",
@@ -3959,7 +4035,7 @@ window.PT_FACTS = {
    one element of words (a sentence, the title, the numeral, words of the kit's txt, a formula, an SVG text), its box
    per line the ink of its text (the line's box from the layout, its top and bottom from the canvas metrics of its
    face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by more than
-   1 px both ways. Added for scene 6 (block 04): no label over a wall or an arrow of net.js on any click (a wall, a
+   1 px both ways. Added for scene 7 (block 04): no label over a wall or an arrow of net.js on any click (a wall, a
    band of lamps or a panel, g.ptn-keep: its box; an arrow, g.ptn-arrow: its line's segments as wide as the stroke,
    its head's box), by the same rule.
    window.PT_AUDIT(scenes, first): pt.js calls it in ?audit. */
@@ -4427,17 +4503,21 @@ window.PT_FACTS = {
    - PTC.stack(x, bottom, n): n chips from x to x + 56, the lowest chip's bottom at bottom: slices 56 x 6 px at a pitch
      of 8 (2 px apart), Amber with an AmberWord edge 1.5 px inside the slice, radius 2. <g class="pc-stack"
      data-n="n">, one <g class="pc-chip"> per chip, the lowest first. PTC.chipTop(bottom, k): the top of chip k (0 the
-     lowest) of a stack on bottom.
+     lowest) of a stack on bottom. Unused since block 10 (the rows of chips).
+   - PTC.chip(x, cy): a chip of the rows of chips (block 10), a disc 26 px across from x to x + 26, centred on cy:
+     White, an Ink edge 2.5 px inside the disc; a Grey ring 14 px across, 2 px wide, in its middle. <g class="pc-disc">.
    - PTC.token(word, x, y, lit): an action token, a capsule 140 x 56 px, its top left at (x, y): Paper, an Ink edge 3 px,
      the word (Label 30, Inter Bold, its capitals centred on the capsule's middle) Ink; lit: the face White, a halo of
      RHalo Halo px (7) wide around the edge. <g class="pc-token" data-word="fold">, the halo <rect class="pc-halo">.
    - PTC.W, PTC.H: 92, 128 (a card); PTC.TOKEN_W, PTC.TOKEN_H: 140, 56; PTC.CHIP_W, PTC.CHIP_H, PTC.CHIP_PITCH: 56, 6,
-     8; PTC.RANKS: "23456789TJQKA"; PTC.SUITS: the four paths on a square of 100. */
+     8 (a stack); PTC.CHIP_D: 26 (a chip of the rows); PTC.RANKS: "23456789TJQKA"; PTC.SUITS: the four paths on a
+     square of 100. */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2, T = D.T;
   var W = 92, H = 128, RADIUS = 8, EDGE = 3;
   var TOKEN_W = 140, TOKEN_H = 56, CHIP_W = 56, CHIP_H = 6, CHIP_PITCH = 8, CHIP_EDGE = 1.5;
+  var CHIP_D = 26, DISC_EDGE = 2.5, RING_D = 14, RING_W = 2;
   var RANKS = "23456789TJQKA";
   /* the suits on a square of 100, each from y 6 to y 94 */
   var SUITS = {
@@ -4504,6 +4584,12 @@ window.PT_FACTS = {
     }
     return out + "</g>";
   }
+  /* a chip of the rows: the disc's edge and the ring drawn inside their outer diameters */
+  function chip(x, cy) {
+    var r = CHIP_D / 2;
+    return '<g class="pc-disc">' + D.circ(x + r, cy, r - DISC_EDGE / 2, V("White"), { stroke: V("Ink"), sw: DISC_EDGE }) +
+      D.circ(x + r, cy, RING_D / 2 - RING_W / 2, "none", { stroke: V("Grey"), sw: RING_W }) + "</g>";
+  }
   function token(word, x, y, lit) {
     var hl = T.Halo;
     return '<g class="pc-token" data-word="' + word + '">' +
@@ -4514,8 +4600,8 @@ window.PT_FACTS = {
   }
 
   global.PTC = { card: card, named: named, back: back, suit: suit, colour: colour, rank: rank, stack: stack, chipTop: chipTop,
-    token: token, W: W, H: H, TOKEN_W: TOKEN_W, TOKEN_H: TOKEN_H, CHIP_W: CHIP_W, CHIP_H: CHIP_H, CHIP_PITCH: CHIP_PITCH,
-    RANKS: RANKS, SUITS: SUITS };
+    chip: chip, token: token, W: W, H: H, TOKEN_W: TOKEN_W, TOKEN_H: TOKEN_H, CHIP_W: CHIP_W, CHIP_H: CHIP_H,
+    CHIP_PITCH: CHIP_PITCH, CHIP_D: CHIP_D, RANKS: RANKS, SUITS: SUITS };
 })(window);
 
 </script>
@@ -4777,7 +4863,7 @@ window.PT_FACTS = {
    the panel back to W_L, ..., W_1 as one trunk with branches. Walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (cells 3 px, 1 px apart) and the code page's pictures
    (cells 2 px, 1 px apart) use it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the places of PLAN.md's tables (the method's scene 6; the code picture), in stage px, each
+   - PTN.METHOD, PTN.CODE: the places of PLAN.md's tables (the method's scene 7; the code picture), in stage px, each
      part as [x0, x1, y0, y1] (the band's parts as [x0, x1]: on the band X's rows give). Keys: cell, gap (the cells'
      side and the space between two cells); sizes ([37, 64, 64, 4]: in, the hidden layers, out); X and at (the band
      and the y of its break mark); W[k - 1], b[k - 1]; Y; l (null: no column l); panel (l bar's Box, 106 x 94);
@@ -4787,7 +4873,7 @@ window.PT_FACTS = {
      code text), at (per part key [x, cy, anchor]: cy null the base) }; arrows { w (the line, px), head (a head's
      length and width), tip (px between a head's tip and its wall), trunk (its points: from the panel to the last
      branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
-     right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 5's X_train; Y seed + 1, scene 5's
+     right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
      Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
@@ -4845,7 +4931,7 @@ window.PT_FACTS = {
   var D = global.DL, T = D.T, V = D.V, f2 = D.f2, P = global.PTW;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 }, NS = "http://www.w3.org/2000/svg";
 
-  /* ==== the places of PLAN.md: the method (scene 6) and the code picture */
+  /* ==== the places of PLAN.md: the method (scene 7) and the code picture */
   var METHOD = {
     cell: 3, gap: 1, sizes: [37, 64, 64, 4],
     X: [730, 881, 640, 800], at: 720,
@@ -5002,7 +5088,7 @@ window.PT_FACTS = {
       if (!b) throw new Error("PTN: no part " + part + (k ? " " + k : ""));
       return b;
     }
-    /* the seeds: X the spec's (7: scene 5's X_train), Y the next (scene 5's Y), l, then W_k and b_k */
+    /* the seeds: X the spec's (7: scene 6's X_train), Y the next (scene 6's Y), l, then W_k and b_k */
     function seedOf(part, k) {
       return part === "X" ? seed : part === "Y" ? seed + 1 : part === "l" ? seed + 2 : part === "W" ? seed + 10 + 2 * k : seed + 11 + 2 * k;
     }
@@ -5314,7 +5400,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    1,
-   5
+   6
   ],
   "js": "scenes_problem.js"
  },
@@ -5325,8 +5411,8 @@ window.PT_PIECES = [
   "title": "The method",
   "kind": "engine",
   "scenes": [
-   6,
-   6
+   7,
+   7
   ],
   "js": "scenes_method.js"
  },
@@ -5346,8 +5432,8 @@ window.PT_PIECES = [
   "title": "The arena",
   "kind": "engine",
   "scenes": [
-   7,
-   10
+   8,
+   11
   ],
   "js": "scenes_arena.js"
  }
@@ -5357,7 +5443,7 @@ window.PT_PIECES = [
    kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py, window.PT_PIECES from pieces.py), audit.js
    and the drawing files, and before the piece's scene file; the scene file fills the registry (PT.scene), then the
    page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (10).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (11).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("6,852", "-3"), or the whole value of a list fact whose
@@ -5375,9 +5461,9 @@ window.PT_PIECES = [
    - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 10); n 0: a scene outside the count (the stand-in of
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 11); n 0: a scene outside the count (the stand-in of
      the code page).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 10" (first and total from the pieces; a piece outside
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 11" (first and total from the pieces; a piece outside
      the count: "1 of 1"); Next on its last click opens the next piece at its first frame (an engine piece
      <file>#<first scene>.1, a session <file>#session-N&first), Back on its first click the piece before at its last
      frame (<file>#end, <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece
@@ -5562,21 +5648,27 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_problem.js: the scenes of "The problem" (1_problem.html), scenes 1 to 5 of plan/PLAN.md, "1_problem.html",
-   22 clicks (3, 5, 5, 6, 3), at the places of its tables (the places moved: README.md, "Scenes 1 to 5"). The example
-   of source/example.json through model.py's keys "example ...": its cards, the actions before the decision, the
-   chips, x, y and the hands; PLAN.md's sentences in the same patterns with its values. Every number through PT.F;
-   the cards, stacks and tokens from cards.js (PTC), the drawings from drawings.js (PTD), the walls from walls.js
-   (PTW).
+/* scenes_problem.js: the scenes of "The problem" (1_problem.html), scenes 1 to 6 of plan/PLAN.md, "1_problem.html",
+   29 clicks (3, 4, 5, 5, 9, 3), at the places of its table "Places of scenes 1 to 6" (the places moved and the motions
+   the kit cannot play as written: README.md, "Scenes 1 to 6"). The example of source/example.json through model.py's
+   keys "example ...": its cards, the actions before the decision, the chips, the pair, the names of both players' five
+   cards, x, y and the play-outs; PLAN.md's sentences in the same patterns with its values. Every number through PT.F;
+   the cards, chips and tokens from cards.js (PTC), the drawings from drawings.js (PTD), the walls from walls.js (PTW).
    A scene starts from the ink the scene before ends with, built again element by element with the same markup and
-   places (the engine shows it at once); ink of the scene before that this scene drops leaves on its click 1.
-   - Scene 1: the seven cards; the arrow, the bot; the arrow, the arena and the board.
-   - Scene 2: the stacks of 1 chip, "the other" and "you"; the flop pulses; the four tokens; the actions before the
-     decision (the actor's new chips, its figure, the action's token); the outline of your hand of five.
-   - Scene 3: the row x (37 panels, symbol, dimension line 37); your cards' blocks: heads, halos, the copies of
-     ranks and suits that fly into their panels, the 17 counts; the flop's the same; the chips and first; the goal.
-   - Scene 4: y's four panels; the other's cards face up; the four outcomes; the largest, its token lit and framed.
-   - Scene 5: X (the row x shrinks into its row, lit), Y the same; the cut after the training rows. */
+   places (the engine shows it at once); ink of the scene before that this scene drops leaves on its click 1 (Fade).
+   - Scene 1: the seven cards and their names; the arrow, the bot; the arrow, the arena and the board.
+   - Scene 2: a chip in each player's row with its count, the brace and "pot"; the outline of your five cards; your
+     pair risen, joined by a line, named; the ladder (pair above high card, "better").
+   - Scene 3: the four tokens at the top right, each pulsing as its sentence names it; your raise (the token's copy
+     beside your row, two chips, the count); the other's raise (the copy beside their row, two chips to match, the
+     guide, two more, the count); the four tokens pulse.
+   - Scene 4: the row x (37 panels, symbol, dimension line 37); your cards' blocks: heads, halos, the copies of ranks
+     and suits that fly into their panels, the 17 counts; the flop's the same; the chips (copies of the rows' counts)
+     and first; the goal.
+   - Scene 5: your five cards, their pair; the other's cards face up; their five cards; y's four empty panels under the
+     tokens; the four play-outs, each played out on the table until its result flies into its panel; the largest, its
+     token lit and framed.
+   - Scene 6: X (the row x shrinks into its row, lit), Y the same; the cut after the training rows. */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, F = PT.F;
@@ -5588,36 +5680,78 @@ window.PT_PIECES = [
     if (!NUM[n]) throw new Error("scenes_problem.js: no word for " + n);
     return NUM[n];
   }
-  function unsigned(s) { return String(s).replace(/^[+-]/, ""); }
+  function fade() { return { name: "crossFade", dur: T.Fade }; }
   /* the example, its facts declared: cards { yours, theirs, flop }, before (the actions before the decision, from the
      hand's first), mine, other (the other's chips), first */
   function example(S) {
     F(S, "example cards");
     F(S, "example bets");
+    /* a ten's face reads 10 (`PTC.rank`): the ranks declared, as the card codes hold no 10 */
+    if (/(^|\s)T[cdhs]/.test(PT.value("example cards"))) F(S, "ranks");
     var c = items(PT.value("example cards")).map(function (g) { return g.split(" "); });
     var b = PT.value("example bets").split("; "), n = items(b[1]).map(Number);
     return { yours: c[0], theirs: c[1], flop: c[2], before: b[0] === "none" ? [] : items(b[0]), mine: n[0], other: n[1],
       first: n[2] };
   }
+  /* the pair of your five cards (example pair, "jack; Js, Jh": its rank as the page names a card, your card, then the
+     flop's card or your other one): { rank, cards: [[who, i], [who, i]], own (both cards yours: the fallback) } */
+  function pairOf(e) {
+    var p = PT.value("example pair").split("; "), names = items(p[1]), a = e.yours.indexOf(names[0]), b = e.flop.indexOf(names[1]);
+    if (names.length !== 2 || a < 0) throw new Error("scenes_problem.js: the pair " + PT.value("example pair"));
+    if (b >= 0) return { rank: p[0], cards: [["yours", a], ["flop", b]], own: false };
+    b = e.yours.indexOf(names[1]);
+    if (b < 0 || b === a) throw new Error("scenes_problem.js: the pair " + PT.value("example pair"));
+    return { rank: p[0], cards: [["yours", a], ["yours", b]], own: true };
+  }
+  /* a rank in the plural as the page names cards: "9s", "jacks" */
+  function plural(rank) { return rank + "s"; }
   /* the four actions as the tokens name them, the raises from the model */
   function actions(S) {
     var r = items(F(S, "raises"));
     return ["fold", "pass", "raise " + r[0], "raise " + r[1]];
   }
+  /* the chips after the actions before the decision: { chips { yours, theirs }, steps [{ who, from, to, token, match }],
+     ante }; each action's actor, its chips before and after, its token and the other's chips it matches */
+  function bets(S, e, acts) {
+    var ante = +F(S, "ante"), chips = { yours: ante, theirs: ante }, who = e.first ? "yours" : "theirs", steps = [];
+    e.before.forEach(function (a) {
+      var other = who === "yours" ? "theirs" : "yours", m = /^raise (\d+)$/.exec(a);
+      var n = a === "pass" ? chips[other] : m ? chips[other] + Number(m[1]) : NaN;
+      if (!(n >= chips[who]) || acts.indexOf(a) < 0) throw new Error("scenes_problem.js: the action " + a);
+      steps.push({ who: who, from: chips[who], to: n, token: acts.indexOf(a), match: chips[other] });
+      chips[who] = n;
+      who = other;
+    });
+    if (chips.yours !== e.mine || chips.theirs !== e.other) throw new Error("scenes_problem.js: the bets do not give the chips");
+    return { chips: chips, steps: steps, ante: ante };
+  }
 
-  /* ==== the table: cards, halos, chip stacks, words, tokens (plan/PLAN.md, "Places of scenes 1 to 5") */
-  var PLACE = { theirs: [[760, 214], [864, 214]], flop: [[760, 382], [864, 382], [968, 382]], yours: [[760, 550], [864, 550]] };
-  var STACK_X = 980, BOTTOM = { theirs: 342, yours: 678 }, FIG_X = 1048, WORD = { theirs: [760, 196], yours: [760, 718] };
-  var TOKEN_X = [1200, 1356, 1512, 1668], TOKEN_Y = 300;
+  /* ==== the table (plan/PLAN.md, "Places of scenes 1 to 6"): cards, names, labels, rows of chips and their counts,
+     the guide, the brace and "pot", the tokens and their copies, the outlines, the pair */
+  var PLACE = { theirs: [[830, 214], [934, 214]], flop: [[830, 382], [934, 382], [1038, 382]], yours: [[830, 550], [934, 550]] };
+  var NAMES = { theirs: ["the other", 830, 184, "start"], flop: ["the flop", 806, 457, "end"], yours: ["you", 830, 722, "start"] };
+  var L = 1192, STEP = 30, MID = { theirs: 338, yours: 554 }, GUIDE = [322, 570], LABEL_GAP = 20, RISE = 6, MARGIN = 12;
+  var BRACE = { tip: [1162, 446], top: 338, bottom: 554, x: 1180 }, POT = [1196, 457];
+  var TOKEN_X = [1200, 1356, 1512, 1668], TOKEN_Y = 110, COPY_X = 1540, COPY_Y = { theirs: 310, yours: 526 };
+  var LADDER = { x: 1300, pair: 136, high: 196, arrow: [1276, 204, 112], head: 12, better: [1260, 168] };
+  /* a layer as S.svg makes it, placed at (0, dy): the same markup, so that the engine keeps it across a scene's start */
+  function layer(S, markup, dy, o) {
+    var p = {}, k;
+    for (k in o || {}) if (Object.prototype.hasOwnProperty.call(o, k)) p[k] = o[k];
+    p.cls = "layer";
+    return S.add('<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + markup + "</svg>", 0, dy, p);
+  }
+  function word(x, base, s, col, anchor) { return D.text(x, base, s, T.Label, V(col), { anchor: anchor || "start", weight: 700, ls: "0" }); }
   /* the seven cards, one element each: the other's backs (o.open: faces), the flop, yours; o.motion: an entry,
-     staggered */
+     staggered; o.up: the cards [who, i] 6 px up (the pair risen) */
   function cards(S, e, o) {
     o = o || {};
     var out = { theirs: [], flop: [], yours: [] }, k = 0;
     ["theirs", "flop", "yours"].forEach(function (who) {
       e[who].forEach(function (name, i) {
         var p = PLACE[who][i], m = who === "theirs" && !o.open ? PTC.back(p[0], p[1]) : PTC.named(name, p[0], p[1]);
-        out[who].push(S.svg(m, o.motion ? { motion: { name: o.motion, delay: k * T.Stagger } } : {}));
+        var up = (o.up || []).some(function (q) { return q[0] === who && q[1] === i; });
+        out[who].push(layer(S, m, up ? -RISE : 0, o.motion ? { motion: { name: o.motion, delay: k * T.Stagger } } : {}));
         k += 1;
       });
     });
@@ -5630,62 +5764,126 @@ window.PT_PIECES = [
       return D.rect(p[0] - h / 2, p[1] - h / 2, PTC.W + h, PTC.H + h, "none", { stroke: V(col), sw: h, extra: ' rx="' + (8 + h / 2) + '"' });
     }).join("");
   }
-  /* chip k of a stack (0 the lowest), a stack of its own; the figure of n chips from FIG_X, centred on the stack */
-  function chip(who, k) { return PTC.stack(STACK_X, BOTTOM[who] - PTC.CHIP_PITCH * k, 1); }
-  function figMid(who, n) { return [FIG_X, (BOTTOM[who] + PTC.chipTop(BOTTOM[who], n - 1)) / 2]; }
-  function stackFig(who, n) {
-    var m = figMid(who, n);
-    return D.fig(m[0], m[1], String(n), T.Value, V("Ink"), { anchor: "start" });
+  /* a group's name (Grey) and the label of a player's five cards (Ink) 20 px after the name */
+  function nameMark(who) { var n = NAMES[who]; return word(n[1], n[2], n[0], "Grey", n[3]); }
+  function labelMark(S, who, s) {
+    var n = NAMES[who];
+    return word(n[1] + textWidth(S, nameMark(who)) + LABEL_GAP, n[2], s, "Ink");
   }
-  function word(who, s) {
-    var p = WORD[who];
-    return D.text(p[0], p[1], s, T.Label, V("Grey"), { anchor: "start", weight: 700, ls: "0" });
+  /* chip k of who's row (from x L + 30k); a count (Value 40, Ink) from x on cy, the row's count of n chips from x
+     L + 30n + 8, centred on the row; the guide (Grey, dashed as GhostLine) in the gap after n chips of both rows */
+  function chipMark(who, k) { return PTC.chip(L + STEP * k, MID[who]); }
+  function countX(n) { return L + STEP * n + 8; }
+  function countAt(x, cy, s) { return D.fig(x, cy, s, T.Value, V("Ink"), { anchor: "start" }); }
+  function countMark(who, n) { return countAt(countX(n), MID[who], String(n)); }
+  function guideMark(n) {
+    var x = L + STEP * n - 1;
+    return D.line(x, GUIDE[0], x, GUIDE[1], V("Grey"), T.GhostLine, T.GhostOn + " " + T.GhostOff);
   }
+  /* the brace (Ink 3 px, open to the right: its arms' ends on the rows' middles, its tip between them) and "pot" */
+  function braceMark() {
+    var x1 = BRACE.x, x0 = BRACE.tip[0], ym = BRACE.tip[1], xm = (x0 + x1) / 2, r = x1 - xm, y0 = BRACE.top, y1 = BRACE.bottom;
+    var d = ["M", x1, y0, "Q", xm, y0, xm, y0 + r, "L", xm, ym - r, "Q", xm, ym, x0, ym, "Q", xm, ym, xm, ym + r, "L", xm, y1 - r,
+      "Q", xm, y1, x1, y1].join(" ");
+    return '<path d="' + d + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/>';
+  }
+  function potMark() { return word(POT[0], POT[1], "pot", "Grey"); }
   function token(acts, i, lit) { return PTC.token(acts[i], TOKEN_X[i], TOKEN_Y, lit); }
-  /* the chips after the actions before the decision: { yours, theirs }; each action's actor, chips and token */
-  function bets(S, e, acts) {
-    var ante = +F(S, "ante"), chips = { yours: ante, theirs: ante }, who = e.first ? "yours" : "theirs", steps = [];
-    e.before.forEach(function (a) {
-      var other = who === "yours" ? "theirs" : "yours", m = /^raise (\d+)$/.exec(a);
-      var n = a === "pass" ? chips[other] : m ? chips[other] + Number(m[1]) : NaN;
-      if (!(n >= chips[who]) || acts.indexOf(a) < 0) throw new Error("scenes_problem.js: the action " + a);
-      steps.push({ who: who, from: chips[who], to: n, token: acts.indexOf(a) });
-      chips[who] = n;
-      who = other;
-    });
-    if (chips.yours !== e.mine || chips.theirs !== e.other) throw new Error("scenes_problem.js: the bets do not give the chips");
-    return { chips: chips, steps: steps, ante: ante };
+  /* a copy of a token beside who's row */
+  function copyMark(acts, i, who) { return PTC.token(acts[i], COPY_X, COPY_Y[who], false); }
+  /* the outline of who's five cards (yours or the other's: 2 cards and the flop's 3), 12 px round them, Ink 3 px */
+  function outline(who) {
+    var f = PLACE.flop, a = PLACE[who], m = MARGIN, W = PTC.W, H = PTC.H;
+    var fl = f[0][0] - m, fr = f[2][0] + W + m, ft = f[0][1] - m, fb = f[0][1] + H + m, ar = a[1][0] + W + m;
+    var pts = who === "yours" ? [[fl, ft], [fr, ft], [fr, fb], [ar, fb], [ar, a[0][1] + H + m], [fl, a[0][1] + H + m], [fl, ft]] :
+      [[fl, a[0][1] - m], [ar, a[0][1] - m], [ar, ft], [fr, ft], [fr, fb], [fl, fb], [fl, a[0][1] - m]];
+    return D.pline(pts, V("Ink"), 3);
   }
-  /* the table as scene 2 ends: the cards, the stacks and their figures, the words, the tokens (o.open: the other's
-     cards face up; o.lit: that token lit); the elements by part */
+  /* the pair's line, Ink 3 px, both cards risen: from the top middle of your card to the bottom middle of the flop's
+     (the fallback, both cards yours: from top middle to top middle) */
+  function pairLine(pp) {
+    var ends = pp.cards.map(function (q, i) {
+      var p = PLACE[q[0]][q[1]];
+      return [p[0] + PTC.W / 2, (i && q[0] === "flop" ? p[1] + PTC.H : p[1]) - RISE];
+    });
+    return D.line(ends[0][0], ends[0][1], ends[1][0], ends[1][1], V("Ink"), 3);
+  }
+  /* the ladder: "pair" above "high card" (Ink), the arrow up beside them (Ink 3 px, head 12 px), "better" (Grey) */
+  function ladder() {
+    var a = LADDER.arrow, h = LADDER.head;
+    return { pair: word(LADDER.x, LADDER.pair, "pair", "Ink"), high: word(LADDER.x, LADDER.high, "high card", "Ink"),
+      line: D.line(a[0], a[1], a[0], a[2] + h, V("Ink"), 3),
+      head: D.poly([[a[0], a[2]], [a[0] + h / 2, a[2] + h], [a[0] - h / 2, a[2] + h]], V("Ink")),
+      better: word(LADDER.better[0], LADDER.better[1], "better", "Grey", "end") };
+  }
+  /* the table as a scene ends, built again element by element: the cards (o.open, o.up), the names, the rows of chips
+     o.chips { theirs, yours } with their counts, the brace and "pot" (with o.chips), the tokens (o.tokens; o.lit: that
+     token lit); its elements by part */
   function table(S, e, o) {
     o = o || {};
-    var acts = actions(S), b = bets(S, e, acts), t = { cards: cards(S, e, { open: o.open }), chips: [], figs: {}, words: [], tokens: [] };
-    ["theirs", "yours"].forEach(function (who) {
-      for (var k = 0; k < b.chips[who]; k += 1) t.chips.push(S.svg(chip(who, k)));
-      t.figs[who] = S.svg(stackFig(who, b.chips[who]));
-      t.words.push(S.svg(word(who, who === "yours" ? "you" : "the other")));
-    });
-    for (var i = 0; i < 4; i += 1) t.tokens.push(S.svg(token(acts, i, o.lit === i)));
+    var t = { cards: cards(S, e, { open: o.open, up: o.up }), names: [], chips: [], counts: {}, tokens: [], marks: [] };
+    ["theirs", "flop", "yours"].forEach(function (who) { t.names.push(S.svg(nameMark(who))); });
+    if (o.chips) {
+      ["theirs", "yours"].forEach(function (who) {
+        for (var k = 0; k < o.chips[who]; k += 1) t.chips.push(S.svg(chipMark(who, k)));
+        t.counts[who] = S.svg(countMark(who, o.chips[who]));
+      });
+      t.marks.push(S.svg(braceMark()), S.svg(potMark()));
+    }
+    if (o.tokens) {
+      var acts = actions(S);
+      for (var i = 0; i < 4; i += 1) t.tokens.push(S.svg(token(acts, i, o.lit === i)));
+    }
     return t;
   }
-  /* the outline of your hand of five (your 2 cards and the flop's 3), 12 px round them, Ink 3 px */
-  function outline() {
-    var f = PLACE.flop, y = PLACE.yours, m = 12, W = PTC.W, H = PTC.H;
-    return D.pline([[f[0][0] - m, f[0][1] - m], [f[2][0] + W + m, f[0][1] - m], [f[2][0] + W + m, f[0][1] + H + m],
-      [y[1][0] + W + m, f[0][1] + H + m], [y[1][0] + W + m, y[0][1] + H + m], [y[0][0] - m, y[0][1] + H + m],
-      [f[0][0] - m, f[0][1] - m]], V("Ink"), 3);
+  /* the table as scene 5 ends, for scene 6's click 1, which fades it: table() with the other's cards face up, the pair
+     risen, the rows of chips home and the token lit, both labels (h), the pair's line (pp) and the frame, in three
+     elements, each fading as one: the cards, names, labels and the pair's line; the rows, their counts, the brace and
+     "pot"; the tokens and the frame. Fewer and smaller layers in WebKit than its 30 elements apart (block 12) */
+  function tableAtEnd(S, e, pp, h, lit) {
+    var a = "", b = "", c = "", acts = actions(S);
+    ["theirs", "flop", "yours"].forEach(function (who) {
+      e[who].forEach(function (name, i) {
+        var p = PLACE[who][i], m = PTC.named(name, p[0], p[1]);
+        var up = pp.cards.some(function (q) { return q[0] === who && q[1] === i; });
+        a += up ? '<g transform="translate(0,' + (-RISE) + ')">' + m + "</g>" : m;
+      });
+    });
+    ["theirs", "flop", "yours"].forEach(function (who) { a += nameMark(who); });
+    a += labelMark(S, "yours", h[0]) + labelMark(S, "theirs", h[1]) + pairLine(pp);
+    [["theirs", e.other], ["yours", e.mine]].forEach(function (r) {
+      for (var k = 0; k < r[1]; k += 1) b += chipMark(r[0], k);
+      b += countMark(r[0], r[1]);
+    });
+    b += braceMark() + potMark();
+    for (var i = 0; i < 4; i += 1) c += token(acts, i, lit === i);
+    c += frame(lit);
+    return [S.svg(a), S.svg(b), S.svg(c)];
+  }
+  /* chips from..to - 1 drop into who's row on click at, from delay d, Stagger apart; the time the last one lands */
+  function drop(S, who, from, to, at, d) {
+    for (var k = from; k < to; k += 1) S.svg(chipMark(who, k), { in: at, motion: { name: "dropIn", delay: d + (k - from) * T.Stagger } });
+    return d + Math.max(0, to - from - 1) * T.Stagger + T.DropIn;
+  }
+  /* who's count from its element old through the values of steps [{ n, at }] on click at: each a new element at the
+     row's new end that turns in as the one before turns away (flip, delay at). The swaps are declared last first: a
+     count shown for a time within the click holds its turning in over its turning away (the motion declared later is
+     drawn over), so that it stays hidden until its turn. Returns the last count */
+  function recount(S, who, old, at, steps) {
+    var els = steps.map(function (s) { return S.svg(countMark(who, s.n), { in: at }); });
+    for (var i = steps.length - 1; i >= 0; i -= 1) S.swap(i ? els[i - 1] : old, els[i], at, { name: "flip", delay: steps[i].at });
+    return els[els.length - 1];
   }
 
   /* ==== scene 1's arrows and drawings */
   var HEAD = 18;
   function arrowLine(x0, x1, y) { return D.line(x0, y, x1 - HEAD, y, V("Ink"), 5); }
   function arrowHead(x1, y) { return D.poly([[x1, y], [x1 - HEAD, y - HEAD / 2], [x1 - HEAD, y + HEAD / 2]], V("Ink")); }
-  var ARROWS = [[1100, 1240, 446], [1440, 1570, 446]];
-  var BOT = ["bot", 1340, 356, 180], ARENA = ["arena", 1690, 300, 180], BOARD = ["board", 1690, 520, 140];
+  var ARROWS = [[1160, 1260, 446], [1480, 1580, 446]];
+  var BOT = ["bot", 1370, 356, 180], ARENA = ["arena", 1690, 300, 180], BOARD = ["board", 1690, 520, 140];
   function drawing(a) { return PTD.drawing(a[0], a[1], a[2], a[3]); }
 
-  /* ==== the row x (scenes 3 to 5) */
+  /* ==== the row x (scenes 4 to 6) */
   var ROW = [180, 812, 1644, 76], PTOP = 824, PH = 52, PMID = 850, GROUP_BASE = 760, HEAD_BASE = 806, SUIT_MID = 792;
   var BLOCK_X = [192, 722, 906, 1436, 1620, 1688, 1760], BLOCK_W = [34, 34, 34, 34, 52, 52, 52], PITCH = 40;
   var GROUP = ["Sky", "Sky", "Mint", "Mint", "Amber", "Amber", "Lilac"], SUITS = "cdhs";   /* flop_poker.SUIT_CHARS */
@@ -5728,18 +5926,26 @@ window.PT_PIECES = [
   }
   function xSym(S, o) { return D.texAt(S, "x", 96, 872, T.Symbol, o); }
   function rowDims(S) { return PTW.dims(ROW, "bottom", F(S, "features"), { size: FS, off: 28 }); }
-  /* the row x as scene 3 ends, static: the Box and its empty panels, the symbol, the dimension line, the heads and
-     the panels of each block (chips: face and figure apart); returns them by part */
-  function row(S, x) {
+  /* the row x as scene 4 ends, static: the Box and its empty panels, the symbol, the dimension line, the heads and
+     the panels of each block (chips: face and figure apart); returns them by part. o.joined (scene 6, whose click 1
+     moves them together): the dimension line and the heads one element (r.dims; r.heads empty), each chips panel's
+     face and figure one element: fewer layers in WebKit (block 12) */
+  function row(S, x, o) {
+    o = o || {};
     var P = panels(S), R = items(F(S, "ranks")), r = { box: S.svg(rowBox(P)), panels: [], heads: [] };
+    var hd = [cardHeads(0, "your cards", R), cardHeads(2, "the flop", R), chipHeads()];
+    function head(k) { if (!o.joined) r.heads.push(S.svg(hd[k])); }
     r.sym = xSym(S, {});
-    r.dims = S.svg(rowDims(S));
-    r.heads.push(S.svg(cardHeads(0, "your cards", R)));
+    r.dims = S.svg(rowDims(S) + (o.joined ? hd.join("") : ""));
+    head(0);
     P.slice(0, 17).forEach(function (p, j) { r.panels.push([S.svg(panel(p, x[j])), j]); });
-    r.heads.push(S.svg(cardHeads(2, "the flop", R)));
+    head(1);
     P.slice(17, 34).forEach(function (p, j) { r.panels.push([S.svg(panel(p, x[17 + j])), 17 + j]); });
-    r.heads.push(S.svg(chipHeads()));
-    [34, 35].forEach(function (j) { r.panels.push([S.svg(face(P[j])), j]); r.panels.push([S.svg(figure(P[j], x[j])), j]); });
+    head(2);
+    [34, 35].forEach(function (j) {
+      if (o.joined) r.panels.push([S.svg(face(P[j]) + figure(P[j], x[j])), j]);
+      else { r.panels.push([S.svg(face(P[j])), j]); r.panels.push([S.svg(figure(P[j], x[j])), j]); }
+    });
     r.panels.push([S.svg(panel(P[36], x[36])), 36]);
     return r;
   }
@@ -5748,8 +5954,8 @@ window.PT_PIECES = [
     return items(PT.value("example x")).map(Number);
   }
 
-  /* ==== the goal (scene 3) */
-  var GOAL = [1410, 470, 220, 140], PATH_X = 1605, BRACKET = [1200, 1808, 372];
+  /* ==== the goal (scene 4) */
+  var GOAL = [1410, 470, 220, 140], PATH_X = 1605, BRACKET = [1200, 1808, 180];
   function goalBox() {
     var g = T.GhostLine;
     return D.rect(GOAL[0] + g / 2, GOAL[1] + g / 2, GOAL[2] - g, GOAL[3] - g, "none",
@@ -5766,21 +5972,21 @@ window.PT_PIECES = [
       { join: "miter", cap: "butt" });
   }
 
-  /* ==== y (scene 4): result panels under the tokens, the symbol, the dimension line */
-  var YX = [1202, 1358, 1514, 1670], YTOP = 420, YH = 82, YDIMS = 540;
+  /* ==== y (scene 5): result panels under the tokens, the symbol, the dimension line */
+  var YX = [1202, 1358, 1514, 1670], YTOP = 184, YH = 72, YDIMS = 294, YSYM = [1130, 245];
   function yPanel(i, s) {
     var x = YX[i], h = T.Halo, w = T.ResultW;
     return D.rect(x - h, YTOP - h, w + 2 * h, YH + 2 * h, V("RHalo")) + D.rect(x, YTOP, w, YH, V("White")) +
       (s ? D.fig(x + w / 2, YTOP + YH / 2, PT.minus(s), T.Figure, V("Ink")) : "");
   }
-  function ySym(S, o) { return D.texAt(S, "y", 1130, 486, T.Symbol, o); }
+  function ySym(S, o) { return D.texAt(S, "y", YSYM[0], YSYM[1], T.Symbol, o); }
   function yDims(S) {
     var h = T.Halo, x0 = YX[0] - h, b = [x0, YTOP - h, YX[3] + T.ResultW + h - x0, YH + 2 * h];
     return PTW.dims(b, "bottom", F(S, "outputs"), { size: FS, off: YDIMS - (YTOP + YH + h) });
   }
-  /* the frame round the largest outcome's token and panel: Ink 4 px, radius 12, 3 px outside their halos */
+  /* the frame round the largest outcome's token and panel: Ink 4 px, radius 12, its line 5 px outside their halos */
   function frame(i) {
-    var h = T.Halo, g = 3 + 2, x0 = TOKEN_X[i] - h - g, x1 = TOKEN_X[i] + PTC.TOKEN_W + h + g;
+    var h = T.Halo, g = 5, x0 = TOKEN_X[i] - h - g, x1 = TOKEN_X[i] + PTC.TOKEN_W + h + g;
     return D.rect(x0, TOKEN_Y - h - g, x1 - x0, YTOP + YH + h + g - (TOKEN_Y - h - g), "none", { stroke: V("Ink"), sw: 4, extra: ' rx="12"' });
   }
   function exampleY(S) {
@@ -5796,11 +6002,16 @@ window.PT_PIECES = [
   PT.scene(1, { title: "The project", build: function (S) {
     var e = example(S);
     PT.say(S, [
-      { text: "A small poker game for two: " + spell(+F(S, "hole cards")) + " cards each, " + spell(+F(S, "flop cards")) +
-        " face up on the table, bets in chips.", out: 3 },
+      { text: "Flop poker: a small poker game for two players, you and the other.", out: 3 },
       { text: "Each team trains a network in PyTorch that decides how to bet: its bot.", in: 2 },
-      { text: "In the arena the bots play each other in rounds, and a board ranks them.", in: 3 }]);
+      { text: "In the arena the bots play each other, and a board ranks them by the chips they win.", in: 3 }]);
+    /* click 1: the seven cards (dropIn, stagger); each group's name as its last card lands (popIn) */
     cards(S, e, { motion: "dropIn" });
+    var k = 0;
+    ["theirs", "flop", "yours"].forEach(function (who) {
+      k += e[who].length;
+      S.svg(nameMark(who), { motion: { name: "popIn", delay: (k - 1) * T.Stagger + T.DropIn } });
+    });
     /* click 2: the arrow (drawOn), its head and the bot (popIn) as it lands */
     var a = ARROWS[0];
     S.svg(arrowLine(a[0], a[1], a[2]), { in: 2, motion: "drawOn" });
@@ -5815,58 +6026,115 @@ window.PT_PIECES = [
   } });
 
   /* ==== scene 2 */
-  PT.scene(2, { title: "The game", build: function (S) {
-    var e = example(S), acts = actions(S), b = bets(S, e, acts), hole = F(S, "hole cards"), flop = F(S, "flop cards");
-    var r = items(F(S, "raises"));
-    function past(a) { return a === "pass" ? "passed" : a.replace(/^raise/, "raised"); }
-    var turn = "your turn, at " + e.mine + " chips against " + e.other + ".";
-    var said = e.before.length === 2 ? (e.first ? "You " + past(e.before[0]) + ", the other " + past(e.before[1]) :
-      "The other " + past(e.before[0]) + ", you " + past(e.before[1])) + ": " + turn :
-      e.before.length ? "Your turn, at " + e.mine + " chips against " + e.other + "." : "Your turn first, at " + e.mine + " chip each.";
+  PT.scene(2, { title: "Poker", build: function (S) {
+    var e = example(S), hole = F(S, "hole cards"), flop = F(S, "flop cards"), ante = +F(S, "ante"), pp = pairOf(e);
+    var five = spell(+hole + +flop), rank = F(S, "example pair").split("; ")[0], h = items(F(S, "example hands"));
     PT.say(S, [
-      { text: "Each player puts " + b.ante + " chip in the pot and gets " + hole + " cards, hidden from the other.", out: 3 },
-      { text: "Then " + spell(+flop) + " cards, the flop, lie face up for both.", in: 2, out: 3 },
-      { text: "In turn: fold gives up the hand; pass matches the other's chips.", in: 3, out: 4 },
-      { text: "Raise " + r[0] + " and raise " + r[1] + " match, then add " + r[0] + " or " + r[1] + " chips.", in: 3, out: 4 },
-      { text: said, in: 4, out: 5 },
-      { text: "A pass after the first action ends the betting.", in: 5 },
-      { text: "Then the better hand of " + spell(+hole + +flop) + ", a player's " + hole + " cards and the flop's " + flop +
-        ", wins the pot.", in: 5 }]);
+      { text: "Poker: two players bet chips on whose cards are better.", out: 2 },
+      { text: "Each puts " + ante + " chip in the pot to start; the winner of the hand takes the pot.", out: 2 },
+      { text: "Your " + five + " cards: your " + hole + " and the flop's " + flop + ".", in: 2, out: 4 },
+      { text: "The other's " + five + ": their " + hole + " and the same flop.", in: 2, out: 3 },
+      { text: "Two cards of the same rank make a pair: " + (pp.own ? "your two " + plural(rank) + "." :
+        "your " + rank + " and the flop's " + rank + "."), in: 3, out: 4 },
+      { text: "High card: " + five + " cards with nothing better, named by the highest, as ace high.", in: 4 },
+      { text: "A pair beats any high card.", in: 4 }]);
     var c = cards(S, e);
-    /* click 1: scene 1's arrows and drawings fade; the stacks of the ante, their figures, the words (dropIn) */
+    ["theirs", "flop", "yours"].forEach(function (who) { S.svg(nameMark(who)); });
+    /* click 1: scene 1's arrows and drawings fade; a chip drops into each player's row (dropIn, stagger), each count
+       as its chip lands (popIn); the brace (drawOn), "pot" (popIn) */
     ARROWS.forEach(function (a) {
-      S.leave(S.svg(arrowLine(a[0], a[1], a[2])), 1, { name: "crossFade", dur: T.Fade });
-      S.leave(S.svg(arrowHead(a[1], a[2])), 1, { name: "crossFade", dur: T.Fade });
+      S.leave(S.svg(arrowLine(a[0], a[1], a[2])), 1, fade());
+      S.leave(S.svg(arrowHead(a[1], a[2])), 1, fade());
     });
-    [BOT, ARENA, BOARD].forEach(function (d) { S.leave(S.svg(drawing(d)), 1, { name: "crossFade", dur: T.Fade }); });
-    var figs = {};
+    [BOT, ARENA, BOARD].forEach(function (d) { S.leave(S.svg(drawing(d)), 1, fade()); });
+    var land = 0;
     ["theirs", "yours"].forEach(function (who, i) {
-      var m = { name: "dropIn", delay: i * T.Stagger };
-      S.svg(chip(who, 0), { motion: m });
-      figs[who] = S.svg(stackFig(who, b.ante), { motion: m });
-      S.svg(word(who, who === "yours" ? "you" : "the other"), { motion: m });
+      var t = drop(S, who, 0, ante, 1, T.Fade + i * T.Stagger);
+      S.svg(countMark(who, ante), { motion: { name: "popIn", delay: t } });
+      land = Math.max(land, t);
     });
-    /* click 2: the flop pulses */
-    c.flop.forEach(function (it, i) { S.play(it, 2, { name: "pulse", delay: i * T.Stagger }); });
-    /* click 3: the four tokens */
-    var tok = acts.map(function (a, i) { return S.svg(token(acts, i, false), { in: 3, motion: { name: "popIn", delay: i * T.Stagger } }); });
-    /* click 4: the actions before the decision, one after another: the actor's new chips (dropIn), its figure (flip),
-       the action's token (pulse); a token's later pulse registered first, so that each shows */
-    var t = 0, pulses = [];
-    b.steps.forEach(function (st) {
-      for (var k = st.from; k < st.to; k += 1) S.svg(chip(st.who, k), { in: 4, motion: { name: "dropIn", delay: t + (k - st.from) * T.Stagger } });
-      var land = t + Math.max(0, st.to - st.from - 1) * T.Stagger + T.DropIn, nu = S.svg(stackFig(st.who, st.to), { in: 4 });
-      S.swap(figs[st.who], nu, 4, { name: "flip", delay: land });
-      figs[st.who] = nu;
-      pulses.push([st.token, land]);
-      t = land + T.Pulse;
-    });
-    pulses.reverse().forEach(function (p) { S.play(tok[p[0]], 4, { name: "pulse", delay: p[1] }); });
-    /* click 5: the outline of your hand of five */
-    S.svg(outline(), { in: 5, motion: "drawOn" });
+    S.svg(braceMark(), { motion: { name: "drawOn", delay: land } });
+    S.svg(potMark(), { motion: { name: "popIn", delay: land + T.DrawOn } });
+    /* click 2: the outline round your five cards */
+    S.svg(outline("yours"), { in: 2, motion: "drawOn" });
+    /* click 3: your pair's two cards rise (glide); the line joins them (drawOn); the name of your five cards (popIn) */
+    S.glide(pp.cards.map(function (q) { return c[q[0]][q[1]]; }), 3, { by: [0, -RISE] });
+    S.svg(pairLine(pp), { in: 3, motion: { name: "drawOn", delay: T.GlideAside } });
+    S.svg(labelMark(S, "yours", h[0]), { in: 3, motion: { name: "popIn", delay: T.GlideAside + T.DrawOn } });
+    /* click 4: the ladder: "pair" and "high card" (popIn, stagger), the arrow (drawOn, its head as it lands), "better" */
+    var ld = ladder(), a0 = T.PopIn + T.Stagger;
+    S.svg(ld.pair, { in: 4, motion: "popIn" });
+    S.svg(ld.high, { in: 4, motion: { name: "popIn", delay: T.Stagger } });
+    S.svg(ld.line, { in: 4, motion: { name: "drawOn", delay: a0 } });
+    S.svg(ld.head, { in: 4, motion: { name: "popIn", delay: a0 + T.DrawOn } });
+    S.svg(ld.better, { in: 4, motion: { name: "popIn", delay: a0 + T.DrawOn + T.Stagger } });
   } });
 
   /* ==== scene 3 */
+  PT.scene(3, { title: "The betting", build: function (S) {
+    var e = example(S), acts = actions(S), r = items(F(S, "raises")), b = bets(S, e, acts), pp = pairOf(e);
+    var h = items(F(S, "example hands")), k = r[1], five = spell(+F(S, "hole cards") + +F(S, "flop cards"));
+    /* the sentences of clicks 4 and 5 tell raise 2, then raise 2, you first */
+    if (e.before.join(", ") !== "raise " + k + ", raise " + k || e.first !== 1 || b.steps.length !== 2) {
+      throw new Error("scenes_problem.js: scene 3 tells raise " + k + ", then raise " + k + ", you first; the bets: " +
+        PT.value("example bets"));
+    }
+    var mine = b.steps[0], theirs = b.steps[1];
+    PT.say(S, [
+      { text: "Then the players take turns; on a turn, one of " + spell(+F(S, "outputs")) + " actions.", out: 2 },
+      { text: "Fold: give up the hand; the other takes the pot.", out: 2 },
+      { text: "Pass: put in chips until yours match the other's.", in: 2, out: 3 },
+      { text: "Once both have acted and the chips match, the cards are shown: the better " + five + " cards win.", in: 2, out: 3 },
+      { text: "Raise " + r[0] + " or raise " + r[1] + ": match, then add " + r[0] + " or " + r[1] + " more.", in: 3, out: 5 },
+      { text: "Then the other answers.", in: 3, out: 4 },
+      { text: "In this hand you act first and raise " + k + ", to " + e.mine + " chips.", in: 4, out: 5 },
+      { text: "The other raises " + k + ": matches your " + theirs.match + ", then adds " + k + ".", in: 5 },
+      { text: "Your turn, at " + e.mine + " chips against " + e.other + ": what would you do?", in: 5 }]);
+    var t = table(S, e, { up: pp.cards, chips: { theirs: b.ante, yours: b.ante } });
+    S.svg(labelMark(S, "yours", h[0]));
+    /* click 1: the outline, the pair's line and the ladder fade; the pair's cards settle as the scene opens, each shown
+       at once by a play of 1 ms (the engine keeps the ink of the scene before by its place on click 1, which a glide
+       as the scene opens moves, so that the two cards would fade in); the four tokens (popIn, stagger), then fold's
+       pulse (declared before fold's pop-in, so that the pop-in is drawn over the pulse's first state) */
+    S.leave(S.svg(outline("yours")), 1, fade());
+    S.leave(S.svg(pairLine(pp)), 1, fade());
+    var ld = ladder();
+    ["pair", "high", "line", "head", "better"].forEach(function (p) { S.leave(S.svg(ld[p]), 1, fade()); });
+    pp.cards.forEach(function (q) {
+      var it = t.cards[q[0]][q[1]];
+      S.glide(it, 1, { by: [0, RISE], open: true });
+      S.play(it, 1, { name: "crossFade", dur: 1 });
+    });
+    var tok = acts.map(function (a, i) {
+      var it = S.svg(token(acts, i, false));
+      if (i === 0) S.play(it, 1, { name: "pulse", delay: T.Fade + 3 * T.Stagger + T.PopIn });
+      S.motion(it, 1, { name: "popIn", delay: T.Fade + i * T.Stagger }, { role: "in" });
+      return it;
+    });
+    /* click 2: pass's token pulses; click 3: raise 1's and raise 2's (stagger) */
+    S.play(tok[1], 2, "pulse");
+    S.play(tok[2], 3, "pulse");
+    S.play(tok[3], 3, { name: "pulse", delay: T.Stagger });
+    /* click 4: your raise: the token's copy beside your row (popIn); its chips drop (dropIn, stagger); the count turns
+       to the new total at the row's new end as they fall (flip) */
+    var copy = S.svg(copyMark(acts, mine.token, "yours"), { in: 4, motion: "popIn" });
+    drop(S, "yours", mine.from, mine.to, 4, T.PopIn);
+    recount(S, "yours", t.counts.yours, 4, [{ n: mine.to, at: T.PopIn }]);
+    /* click 5: your copy fades; the other's raise: its copy beside their row (popIn); the chips that match yours drop,
+       the count turns, the guide at the rows' common end (drawOn); the chips of the raise drop, the count turns, the
+       guide fades; the four tokens pulse (stagger) */
+    S.leave(copy, 5, fade());
+    S.svg(copyMark(acts, theirs.token, "theirs"), { in: 5, motion: { name: "popIn", delay: T.Fade } });
+    var d1 = T.Fade + T.PopIn, dg = d1 + (theirs.match - theirs.from - 1) * T.Stagger + 0.6 * T.DropIn, d2 = dg + T.DrawOn;
+    drop(S, "theirs", theirs.from, theirs.match, 5, d1);
+    var g = S.svg(guideMark(theirs.match), { in: 5, motion: { name: "drawOn", delay: dg } });
+    S.leave(g, 5, { name: "crossFade", dur: T.Fade, delay: d2 });
+    var land = drop(S, "theirs", theirs.match, theirs.to, 5, d2);
+    recount(S, "theirs", t.counts.theirs, 5, [{ n: theirs.match, at: d1 }, { n: theirs.to, at: d2 }]);
+    tok.forEach(function (it, i) { S.play(it, 5, { name: "pulse", delay: land + i * T.Stagger }); });
+  } });
+
+  /* ==== scene 4 */
   /* the flights of a card block: from each card a copy of its rank into its rank's panel and a copy of its suit into
      its suit's panel (fly, stagger), each gone as its panel turns in; then the block's 17 panels (flip, stagger) */
   function fill(S, at, who, base, P, x, R) {
@@ -5907,8 +6175,8 @@ window.PT_PIECES = [
     S.root.removeChild(d);
     return w;
   }
-  PT.scene(3, { title: "One decision, one row", build: function (S) {
-    var e = example(S), x = exampleX(S), P = panels(S), R = items(F(S, "ranks"));
+  PT.scene(4, { title: "One decision, one row", build: function (S) {
+    var e = example(S), x = exampleX(S), P = panels(S), R = items(F(S, "ranks")), acts = actions(S), b = bets(S, e, acts);
     PT.say(S, [
       { text: "One decision as a row " + D.m("x") + " of " + F(S, "features") + " numbers.", out: 3 },
       { text: "Your " + spell(+F(S, "hole cards")) + " cards: how many of each rank, " + R[0] + " to " + R[R.length - 1] +
@@ -5916,9 +6184,11 @@ window.PT_PIECES = [
       { text: "The flop: the same " + F(S, "card counts") + " counts.", in: 3, out: 5 },
       { text: "Then your chips in the pot, the other's, and 1 if you act first.", in: 4 },
       { text: "Your goal: a function that takes " + D.m("x") + " and decides how to bet, your bot.", in: 5 }]);
-    table(S, e);
-    S.leave(S.svg(outline()), 1, { name: "crossFade", dur: T.Fade });
-    /* click 1: the row x, its symbol (popIn), its dimension line (drawOn) */
+    table(S, e, { chips: { theirs: e.other, yours: e.mine }, tokens: true });
+    /* click 1: the name of your five cards and the other's copy fade; the row x, its symbol (popIn), its dimension line
+       (drawOn) */
+    S.leave(S.svg(labelMark(S, "yours", items(PT.value("example hands"))[0])), 1, fade());
+    S.leave(S.svg(copyMark(acts, b.steps[b.steps.length - 1].token, "theirs")), 1, fade());
     S.svg(rowBox(P), { motion: "popIn" });
     xSym(S, { motion: "popIn" });
     S.svg(rowDims(S), { motion: { name: "drawOn", delay: T.PopIn } });
@@ -5930,14 +6200,15 @@ window.PT_PIECES = [
     S.svg(cardHeads(2, "the flop", R), { in: 3, motion: "popIn" });
     S.svg(halos("flop", "Mint"), { in: 3 });
     fill(S, 3, "flop", 17, P, { names: e.flop, v: x }, R);
-    /* click 4: the chips' and first's heads (popIn); the stacks' figures fly into the chips panels, whose faces switch
-       on as they land; first (flip) */
+    /* click 4: the chips' and first's heads (popIn); copies of the rows' counts fly into the chips panels, whose faces
+       switch on as they land; first (flip) */
     S.svg(chipHeads(), { in: 4, motion: "popIn" });
     [["yours", 34], ["theirs", 35]].forEach(function (q, i) {
-      var p = P[q[1]], n = x[q[1]], m = figMid(q[0], n), w = textWidth(S, stackFig(q[0], n)), d = T.PopIn + i * T.Stagger;
+      var p = P[q[1]], n = x[q[1]], w = textWidth(S, countMark(q[0], n)), d = T.PopIn + i * T.Stagger;
       if (n !== (q[0] === "yours" ? e.mine : e.other)) throw new Error("scenes_problem.js: x's chips are not the example's");
       S.svg(face(p), { in: 4, motion: { name: "crossFade", dur: T.Switch, delay: d + T.Fly - T.Switch } });
-      S.svg(figure(p, n), { in: 4, motion: { name: "fly", from: [m[0] + w / 2, m[1] + (0.362 - 0.3638) * T.Value], k: T.Value / FS, delay: d } });
+      S.svg(figure(p, n), { in: 4, motion: { name: "fly", from: [countX(n) + w / 2, MID[q[0]] + (0.362 - 0.3638) * T.Value],
+        k: T.Value / FS, delay: d } });
     });
     S.svg(panel(P[36], x[36]), { in: 4, motion: { name: "flip", delay: T.PopIn + T.Stagger + T.Fly } });
     /* click 5: the goal: the dashed box with the bot (popIn), the path into it, then out of it to the bracket under
@@ -5947,45 +6218,247 @@ window.PT_PIECES = [
     S.svg(pathOut(), { in: 5, motion: { name: "drawOn", delay: T.PopIn + T.DrawOn } });
   } });
 
-  /* ==== scene 4 */
-  PT.scene(4, { title: "Four actions, four outcomes", build: function (S) {
-    var e = example(S), x = exampleX(S), y = exampleY(S), r = items(F(S, "raises")), h = items(F(S, "example hands"));
-    if (h[2] !== "you") throw new Error("scenes_problem.js: the example's winner is not you");
-    function bare(n) { return n.replace(/^an? /, ""); }
-    var beats = /^(three|four) /.test(h[0]) ? " beat" : " beats";
-    PT.say(S, [
-      { text: D.m("y") + ": for each action, the chips you end the hand with, won or lost.", out: 3 },
-      { text: "The simulator knows every card and plays each action to the end.", in: 2, out: 4 },
-      { text: "Fold: you lose your " + e.mine + " chips.", in: 3, out: 5 },
-      { text: "Pass: you match " + e.other + " and the betting ends; your " + bare(h[0]) + beats + " their " + bare(h[1]) + ".", in: 4, out: 6 },
-      { text: "Raise " + r[0] + " or " + r[1] + ": the other matches, and you win " + unsigned(y[2]) + " or " + unsigned(y[3]) + ".", in: 5 },
-      { text: "Your network will predict these " + spell(+F(S, "outputs")) + " numbers; the bot plays the largest.", in: 6 }]);
-    if (+y[0] !== -e.mine || +y[1] !== e.other) throw new Error("scenes_problem.js: y does not follow the example's chips");
-    var t = table(S, e);
-    S.svg(halos("yours", "Sky"));
-    S.svg(halos("flop", "Mint"));
+  /* ==== scene 5: the play-outs (plan/PLAN.md, scene 5). The kit glides an element once a click, from its place on
+     the click before; on 5.7 and 5.8 the other's row goes home, then into your band. So a row that moves is a new set
+     of chips each time, flown from the chips it replaces (fly), which fade as it starts, over its fade-in (FLY_IN,
+     the kit's RUN.fly: 0.12 of Fly). An element shown for a time within a click (in and out on that click) has its
+     exit declared before its entry: the motion declared later is drawn over, and holds it hidden until it starts. */
+  var FLY_IN = 0.12 * T.Fly;
+  /* the end of a hand: the loser's row in the winner's band, its first chip at x L + 30w + 52 (w: the winner's chips) */
+  function endX(w) { return L + STEP * w + 52; }
+  /* chips k0 to n - 1 of a row from x (its first chip's left edge), centred on cy: [left edge, middle y] each */
+  function spots(x, cy, n, k0) {
+    var out = [];
+    for (var k = k0 || 0; k < n; k += 1) out.push([x + STEP * k, cy]);
+    return out;
+  }
+  /* the middle of a markup's box as the stage draws it: the point a flown element starts from (RUN.fly's pivot) */
+  function middle(S, markup) {
+    var d = document.createElement("div");
+    d.style.cssText = "position:absolute; left:0; top:0; visibility:hidden";
+    d.innerHTML = '<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + markup + "</svg>";
+    S.root.appendChild(d);
+    var b = d.querySelector("svg").getBBox();
+    S.root.removeChild(d);
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  }
+  /* chips flying on click at from delay t, each from its spot in froms to its spot in tos (fly); until: the delay at
+     which they fade (over FLY_IN, as the flight that takes over from them starts), none: they stay. Returns them */
+  function flyChips(S, at, froms, tos, t, until) {
+    return tos.map(function (p, k) {
+      var it = S.svg(PTC.chip(p[0], p[1]), { in: at });
+      if (until != null) S.leave(it, at, { name: "crossFade", dur: FLY_IN, delay: until });
+      S.motion(it, at, { name: "fly", from: [froms[k][0] + PTC.CHIP_D / 2, froms[k][1]], delay: t }, { role: "in" });
+      return it;
+    });
+  }
+  /* chips from..to - 1 of who's row in its band drop on click at, from delay d, Stagger apart (dropIn); until: as
+     flyChips. Returns them */
+  function dropRow(S, who, from, to, at, d, until) {
+    var out = [];
+    for (var k = from; k < to; k += 1) {
+      var it = S.svg(chipMark(who, k), { in: at });
+      if (until != null) S.leave(it, at, { name: "crossFade", dur: FLY_IN, delay: until });
+      S.motion(it, at, { name: "dropIn", delay: d + (k - from) * T.Stagger }, { role: "in" });
+      out.push(it);
+    }
+    return out;
+  }
+  /* a count through its values on click at, a new element each, turning in (flip) as the one before turns away:
+     steps [{ m: its markup, t: the delay of its turn, in: the entry of the first when no element old stands before
+     it }]; o.out: the delay at which the last fades (CrossFade over o.dur), none: it stays. Declared last first, as
+     recount. Returns the elements */
+  function chain(S, at, old, steps, o) {
+    o = o || {};
+    var els = steps.map(function (s) { return S.svg(s.m, { in: at }); }), k = els.length - 1;
+    if (o.out != null) S.leave(els[k], at, { name: "crossFade", dur: o.dur, delay: o.out });
+    for (var i = k; i >= 1; i -= 1) S.swap(els[i - 1], els[i], at, { name: "flip", delay: steps[i].t });
+    if (old) S.swap(old, els[0], at, { name: "flip", delay: steps[0].t });
+    else S.motion(els[0], at, steps[0].in, { role: "in" });
+    return els;
+  }
+  /* the guide after n chips on click at: drawn from delay t (drawOn), gone at delay out (Fade) */
+  function guideAt(S, at, n, t, out) {
+    var g = S.svg(guideMark(n), { in: at });
+    S.leave(g, at, { name: "crossFade", dur: T.Fade, delay: out });
+    S.motion(g, at, { name: "drawOn", delay: t }, { role: "in" });
+  }
+  /* the end of a hand on click at, from delay tg (its row's flight): the loser's count (markup old, n chips) flies
+     with its row to the row's new end (the row from x0 on cy) and turns to the result res as it lands (flip); the
+     result flies into panel i (fly, from Value to Figure), gone as it lands, where the filled panel takes the empty
+     one's place. Returns the time the panel fills */
+  function settle(S, at, i, old, x0, cy, n, tg, empty, res) {
+    var ex = x0 + STEP * n + 8, tf = tg + T.Fly, tl = tf + T.Flip, rm = countAt(ex, cy, PT.minus(res));
+    chain(S, at, null, [{ m: countAt(ex, cy, String(n)), in: { name: "fly", from: middle(S, old), delay: tg } }, { m: rm, t: tf }],
+      { out: tl, dur: FLY_IN });
+    var c = [YX[i] + T.ResultW / 2, YTOP + YH / 2], fl = flier(S, D.fig(c[0], c[1], PT.minus(res), T.Figure, V("Ink")), c, { in: at });
+    S.leave(fl, at, { name: "crossFade", dur: 1, delay: tl + T.Fly });
+    S.motion(fl, at, { name: "fly", from: middle(S, rm), k: T.Value / T.Figure, delay: tl }, { role: "in" });
+    S.swap(empty, S.svg(yPanel(i, res), { in: at }), at, { name: "crossFade", dur: 1, delay: tl + T.Fly });
+    return tl + T.Fly;
+  }
+  /* the play-outs of the example (example playouts), declared: per action its figures (fold: its result; pass: your
+     match, its result; a raise: your match, your chips, the other's chips after its answer, its result), as numbers;
+     checked against the chips, the raises and y: the four scene 5 plays out, and only those */
+  function playouts(S, e, acts, y) {
+    F(S, "example playouts");
+    var all = PT.value("example playouts"), out = {}, r = items(PT.value("raises")).map(Number);
+    function bad(why) { throw new Error("scenes_problem.js: example playouts " + all + ": " + why); }
+    all.split("; ").forEach(function (p) {
+      var m = /^([a-z]+(?: \d+)?): (.+)$/.exec(p);
+      if (!m) bad(p);
+      out[m[1]] = items(m[2]).map(Number);
+    });
+    acts.forEach(function (a, i) {
+      var f = out[a];
+      if (!f || f[f.length - 1] !== +y[i]) bad(a + " does not end with y's " + y[i]);
+    });
+    if (out.fold.join() !== String(-e.mine)) bad("fold: you lose your " + e.mine + " chips");
+    if (out.pass.join() !== [e.other, e.other].join()) bad("pass: you match " + e.other + ", a showdown you win");
+    r.forEach(function (k, j) {
+      var c = e.other + k;
+      if (out[acts[2 + j]].join() !== [e.other, c, c, c].join()) {
+        bad(acts[2 + j] + ": your match, your chips, the other's pass, a showdown you win");
+      }
+    });
+    return out;
+  }
+  PT.scene(5, { title: "Four actions, four outcomes", build: function (S) {
+    var e = example(S), x = exampleX(S), y = exampleY(S), acts = actions(S), h = items(F(S, "example hands")), pp = pairOf(e);
+    var five = spell(+F(S, "hole cards") + +F(S, "flop cards")), rank = F(S, "example pair").split("; ")[0];
+    var po = playouts(S, e, acts, y), m = e.mine, n = e.other, r = items(F(S, "raises"));
+    if (h[2] !== "you" || !/ high$/.test(h[1])) {
+      throw new Error("scenes_problem.js: scene 5 tells your pair against a high card, you the winner: " + PT.value("example hands"));
+    }
+    function res(i) { return PT.minus(y[i]); }
+    var lines = [
+      { text: "Your " + five + " cards: " + h[0] + (pp.own ? ", both in your own two cards." : ", your " + rank + " and the flop's " + rank +
+        "."), out: 3 },
+      { text: "The simulator knows every card and plays each action to the end.", in: 2, out: 3 },
+      { text: "The other's " + five + " cards: " + h[1] + ", a high card.", in: 3, out: 4 },
+      { text: "If the cards are shown, your pair wins.", in: 3, out: 5 },
+      { text: D.m("y") + ": for each action, the chips you would win or lose by the end of the hand.", in: 4, out: 5 },
+      { text: "Fold: you give up, and the other takes the pot.", in: 5, out: 6 },
+      { text: "You lose your " + m + " chips: " + res(0) + ".", in: 5, out: 6 },
+      { text: "Pass: you match " + po.pass[0] + ", and the betting ends.", in: 6, out: 7 },
+      { text: "Your pair wins the pot: the other's " + n + " chips, " + res(1) + ".", in: 6, out: 7 }];
+    [0, 1].forEach(function (j) {
+      var f = po[acts[2 + j]];
+      lines.push({ text: "Raise " + r[j] + ": you go to " + f[1] + ", and the other passes, matching " + f[2] + ".", in: 7 + j, out: 8 + j });
+      lines.push({ text: "Your pair wins their " + f[2] + " chips: " + res(2 + j) + ".", in: 7 + j, out: j ? 0 : 8 });
+    });
+    lines.push({ text: "Your network will predict these " + spell(+F(S, "outputs")) + " numbers; the bot plays the largest.", in: 9 });
+    PT.say(S, lines);
+    var t = table(S, e, { chips: { theirs: n, yours: m }, tokens: true }), tok = t.tokens;
     row(S, x);
-    /* click 1: the goal fades; y's four panels, empty, and its symbol (popIn); its dimension line (drawOn) */
-    [goalBox(), pathIn(), pathOut()].forEach(function (m) { S.leave(S.svg(m), 1, { name: "crossFade", dur: T.Fade }); });
-    var empty = [0, 1, 2, 3].map(function (i) { return S.svg(yPanel(i, ""), { motion: { name: "popIn", delay: i * T.Stagger } }); });
-    ySym(S, { motion: "popIn" });
-    S.svg(yDims(S), { motion: { name: "drawOn", delay: T.PopIn + 3 * T.Stagger } });
+    /* click 1: the goal and the halos of 4.2 and 4.3 fade; the outline round your five cards (drawOn); your pair's two
+       cards rise (glide; each shown at once by a play of 1 ms, as on 3.1), the line (drawOn), {pair} (popIn) */
+    [goalBox(), pathIn(), pathOut(), halos("yours", "Sky"), halos("flop", "Mint")].forEach(function (mk) { S.leave(S.svg(mk), 1, fade()); });
+    S.leave(S.svg(outline("yours"), { motion: { name: "drawOn", delay: T.Fade } }), 3, fade());
+    var rise = T.Fade + T.DrawOn;
+    pp.cards.forEach(function (q) {
+      var it = t.cards[q[0]][q[1]];
+      S.glide(it, 1, { by: [0, -RISE], open: true, delay: rise });
+      S.play(it, 1, { name: "crossFade", dur: 1 });
+    });
+    S.svg(pairLine(pp), { motion: { name: "drawOn", delay: rise + T.GlideAside } });
+    var pair = S.svg(labelMark(S, "yours", h[0]), { motion: { name: "popIn", delay: rise + T.GlideAside + T.DrawOn } });
     /* click 2: the other's cards turn face up */
     t.cards.theirs.forEach(function (it, i) {
       var p = PLACE.theirs[i];
       S.swap(it, S.svg(PTC.named(e.theirs[i], p[0], p[1]), { in: 2 }), 2, { name: "flip", delay: i * T.Stagger });
     });
-    /* clicks 3 to 5: the outcomes */
-    [[3, 0], [4, 1], [5, 2], [5, 3]].forEach(function (q) {
-      S.swap(empty[q[1]], S.svg(yPanel(q[1], y[q[1]]), { in: q[0] }), q[0], { name: "flip", delay: q[1] === 3 ? T.Stagger : 0 });
-    });
-    /* click 6: the largest: its token lit, the frame round the token and its panel (popIn) */
+    /* click 3: your outline fades; the outline round the other's five cards (drawOn), {theirs} (popIn) */
+    S.leave(S.svg(outline("theirs"), { in: 3, motion: { name: "drawOn", delay: T.Fade } }), 4, fade());
+    S.svg(labelMark(S, "theirs", h[1]), { in: 3, motion: { name: "popIn", delay: T.Fade + T.DrawOn } });
+    /* click 4: the other's outline fades; y's four empty panels (popIn, stagger) and its symbol (popIn); its dimension
+       line (drawOn) */
+    var empty = [0, 1, 2, 3].map(function (i) { return S.svg(yPanel(i, ""), { in: 4, motion: { name: "popIn", delay: T.Fade + i * T.Stagger } }); });
+    ySym(S, { in: 4, motion: "popIn", delay: T.Fade });
+    S.svg(yDims(S), { in: 4, motion: { name: "drawOn", delay: T.Fade + T.PopIn + 3 * T.Stagger } });
+    /* click 5, fold: its token pulses; your row and its count fly into the other's band (from x endX(5)); the count
+       turns to the result, which flies into fold's panel */
+    S.play(tok[0], 5, "pulse");
+    var tg = T.Pulse, wx = endX(n);
+    t.chips.slice(n).concat([t.counts.yours]).forEach(function (it) { S.leave(it, 5, { name: "crossFade", dur: FLY_IN, delay: tg }); });
+    /* each row at the end of the click built last: its first chips (els, from x on cy), the chips that click added,
+       its count (none: it flew into a panel) */
+    var st = {
+      yours: { els: flyChips(S, 5, spots(L, MID.yours, m), spots(wx, MID.theirs, m), tg), x: wx, cy: MID.theirs, n: m, added: [], count: null },
+      theirs: { els: t.chips.slice(0, n), x: L, cy: MID.theirs, n: n, added: [], count: t.counts.theirs }
+    };
+    settle(S, 5, 0, countMark("yours", m), wx, MID.theirs, m, tg, empty[0], y[0]);
+    /* from the decision, on clicks 6 to 9: the chips the click before added fade (Fade); the row it moved flies home,
+       the other's for good or until it flies on (until). Returns whether the other's row flew */
+    var R = T.Fly;
+    function restore(at, until) {
+      var flown = false;
+      ["yours", "theirs"].forEach(function (who) {
+        var q = st[who];
+        q.added.forEach(function (it) { S.leave(it, at, fade()); });
+        q.added = [];
+        if (q.x === L && q.cy === MID[who]) return;
+        q.els.forEach(function (it) { S.leave(it, at, { name: "crossFade", dur: FLY_IN, delay: 0 }); });
+        q.els = flyChips(S, at, spots(q.x, q.cy, q.n), spots(L, MID[who], q.n), 0, who === "theirs" ? until : null);
+        q.x = L;
+        q.cy = MID[who];
+        flown = flown || who === "theirs";
+      });
+      return flown;
+    }
+    /* clicks 6 to 8, pass, raise 1, raise 2 (action i): from the decision (a count that flew pops in as its row lands);
+       the token pulses; your chips to the other's (dropIn), your count turning at the row's new end as the first falls
+       (flip), the guide (drawOn); a raise: your chips of the raise, the guide gone, the count; the copy of pass beside
+       the other's row (popIn), their chips to yours, their count, the guide; {pair} pulses; the copy and the guide fade
+       as the other's row and its count fly into your band (from x endX(c)); the count turns to the result, which flies
+       into the action's panel */
+    function playOut(at, i) {
+      var f = po[acts[i]], raise = i > 1, c = raise ? f[1] : n, back = { name: "popIn", delay: R - T.PopIn };
+      var t1 = R + T.Pulse, g1 = t1 + (n - m - 1) * T.Stagger + 0.6 * T.DropIn, t2 = g1 + T.DrawOn;
+      var land2 = t2 + (c - n - 1) * T.Stagger + T.DropIn, tO = land2 + T.PopIn, g2 = tO + (c - n - 1) * T.Stagger + 0.6 * T.DropIn;
+      var tp = raise ? g2 + T.DrawOn : t2, tg = tp + T.Pulse, you = st.yours, other = st.theirs;
+      var flown = restore(at, tg);
+      S.play(tok[i], at, { name: "pulse", delay: R });
+      var added = dropRow(S, "yours", m, n, at, t1), yourSteps = [{ m: countMark("yours", m), t: 0, in: back }, { m: countMark("yours", n), t: t1 }];
+      var theirSteps = [{ m: countMark("theirs", n), t: 0, in: back }];
+      guideAt(S, at, n, g1, raise ? t2 : tg);
+      if (raise) {
+        added = added.concat(dropRow(S, "yours", n, c, at, t2));
+        yourSteps.push({ m: countMark("yours", c), t: t2 });
+        var cp = S.svg(copyMark(acts, 1, "theirs"), { in: at });
+        S.leave(cp, at, { name: "crossFade", dur: T.Fade, delay: tg });
+        S.motion(cp, at, { name: "popIn", delay: land2 }, { role: "in" });
+        dropRow(S, "theirs", n, c, at, tO, tg);
+        theirSteps.push({ m: countMark("theirs", c), t: tO });
+        guideAt(S, at, c, g2, tg);
+      }
+      var yc = chain(S, at, you.count, yourSteps);
+      if (other.count) theirSteps.shift();
+      if (theirSteps.length) chain(S, at, other.count, theirSteps, { out: tg, dur: FLY_IN });
+      else S.leave(other.count, at, { name: "crossFade", dur: FLY_IN, delay: tg });
+      if (!flown) other.els.forEach(function (it) { S.leave(it, at, { name: "crossFade", dur: FLY_IN, delay: tg }); });
+      S.play(pair, at, { name: "pulse", delay: tp });
+      var wx = endX(c), moved = flyChips(S, at, spots(L, MID.theirs, c), spots(wx, MID.yours, c), tg);
+      settle(S, at, i, countMark("theirs", c), wx, MID.yours, c, tg, empty[i], y[i]);
+      you.added = added;
+      you.count = yc[yc.length - 1];
+      other.els = moved.slice(0, n);
+      other.added = moved.slice(n);
+      other.x = wx;
+      other.cy = MID.yours;
+      other.count = null;
+    }
+    [1, 2, 3].forEach(function (i) { playOut(5 + i, i); });
+    /* click 9: from the decision; raise 2's token lit and the frame round it and its panel (popIn) */
+    restore(9, null);
+    chain(S, 9, st.yours.count, [{ m: countMark("yours", m), t: 0 }]);
+    S.svg(countMark("theirs", n), { in: 9, motion: { name: "popIn", delay: R - T.PopIn } });
     var best = largest(y);
-    S.swap(t.tokens[best], S.svg(token(actions(S), best, true), { in: 6 }), 6, { name: "crossFade", dur: T.Switch });
-    S.svg(frame(best), { in: 6, motion: "popIn" });
+    S.swap(tok[best], S.svg(token(acts, best, true), { in: 9 }), 9, { name: "crossFade", dur: T.Switch, delay: R });
+    S.svg(frame(best), { in: 9, motion: { name: "popIn", delay: R } });
   } });
 
-  /* ==== scene 5 */
+  /* ==== scene 6 */
   var XB = [900, 262, 0, 600], YB = [1110, 262, 0, 600], CELLS = { cell: 3, gap: 1 }, DROP = 40, OFF = 24;
   var X_RIGHT = 852, Y_LEFT = 1190, VALID_SHIFT = 40;
   function part(b, y0, y1) { return [b[0], y0, b[2], y1 - y0]; }
@@ -6003,7 +6476,7 @@ window.PT_PIECES = [
     var x0 = w.wall.left(0) - 2.5, x1 = w.wall.left(w.ncols - 1) + w.cell + 2.5, y0 = w.wall.top(k) - 2.5;
     return D.rect(x0, y0, x1 - x0, w.cell + 5, "none", { stroke: V("White"), sw: 3 });
   }
-  PT.scene(5, { title: "The data", build: function (S) {
+  PT.scene(6, { title: "The data", build: function (S) {
     var e = example(S), x = exampleX(S), y = exampleY(S), sh = items(F(S, "shares"));
     PT.say(S, [
       { text: D.m("X") + ": one row " + D.m("x") + " per decision, from " + F(S, "hands") + " hands against the arena's four house bots.",
@@ -6013,7 +6486,7 @@ window.PT_PIECES = [
       { text: D.m("X_{\\mathrm{valid}}, Y_{\\mathrm{valid}}") + ": the last " + sh[1] + "%, to check.", in: 3 }]);
     var rows = +F(S, "rows").replace(/,/g, ""), train = +F(S, "train rows").replace(/,/g, ""), at = +F(S, "example row").replace(/,/g, "");
     F(S, "valid rows");
-    var nx = +F(S, "features"), ny = +F(S, "outputs"), fade = { name: "crossFade", dur: T.Fade };
+    var nx = +F(S, "features"), ny = +F(S, "outputs");
     var xb = XB.slice(), yb = YB.slice();
     xb[2] = PTW.size(nx, CELLS);
     yb[2] = PTW.size(ny, CELLS);
@@ -6021,17 +6494,19 @@ window.PT_PIECES = [
     var X = PTW.wall({ x: xb[0], y: top, w: xb[2], h: xb[3], role: "data", seed: 7, cut: CUT, cell: 3, gap: 1 });
     var Y = PTW.wall({ x: yb[0], y: top, w: yb[2], h: yb[3], role: "data", seed: 8, cut: CUT, cell: 3, gap: 1 });
     var kx = rowNear(X, yEx), ky = rowNear(Y, yEx);
-    /* scene 4's ink */
-    var t = table(S, e, { open: true, lit: largest(y) }), out = [];
-    out = out.concat(t.cards.theirs, t.cards.flop, t.cards.yours, t.chips, [t.figs.theirs, t.figs.yours], t.words, t.tokens);
-    out.push(S.svg(halos("yours", "Sky")), S.svg(halos("flop", "Mint")));
-    var rw = row(S, x);
+    /* scene 5's ink: y's panels filled, its symbol and dimension line first, as they stay through click 1 (under the
+       ink that moves, WebKit draws them into the stage's layer); the table (tableAtEnd); the row x (joined). Block 12:
+       built element by element, click 1 took WebKit at 844 x 390, DPR 3, to 213 MB of layer bitmaps, now 192 MB; the
+       pictures at rest the same */
+    var pp = pairOf(e), h = items(F(S, "example hands"));
     var yp = [0, 1, 2, 3].map(function (i) { return S.svg(yPanel(i, y[i])); });
     var ys = ySym(S, {}), yd = S.svg(yDims(S));
-    out.push(S.svg(frame(largest(y))));
-    /* click 1: the table, the row's heads, symbol and dimension line fade; its Box and panels shrink into its row of
+    var out = tableAtEnd(S, e, pp, h, largest(y));
+    var rw = row(S, x, { joined: true });
+    /* click 1: the table (cards, names, labels, the pair's line, the rows and their counts, the brace and "pot", the
+       tokens), the frame, the row's heads, symbol and dimension line fade; its Box and panels shrink into its row of
        X, which shows lit; the rest of X (cascade), its dimension lines (drawOn), the symbol X (popIn) */
-    out.concat(rw.heads, [rw.sym, rw.dims]).forEach(function (it) { S.leave(it, 1, fade); });
+    out.concat(rw.heads, [rw.sym, rw.dims]).forEach(function (it) { S.leave(it, 1, fade()); });
     var xc = x.map(function (v, j) { return v > 0 ? GROUP[j < 17 ? 0 : j < 34 ? 2 : j < 36 ? 4 : 6] : "Unlit"; });
     S.leave(rw.box, 1, { name: "shrink", to: [X.wall.left(0) + (xb[2] - 2 * X.padX) / 2, X.wall.cy(kx)] });
     rw.panels.forEach(function (q) { S.leave(q[0], 1, { name: "shrink", to: [X.wall.cx(q[1]), X.wall.cy(kx)] }); });
@@ -6050,8 +6525,8 @@ window.PT_PIECES = [
     var FSZ = T.Formula, mid = function (a, b) { return (a + b) / 2 + 0.34 * FSZ; };
     var symX = D.texAt(S, "X", X_RIGHT, mid(top, bot), FSZ, { anchor: "end", motion: "popIn", delay: T.Shrink });
     /* click 2: y's symbol and dimension line fade; its panels shrink into their row of Y, lit; the rest of Y */
-    S.leave(ys, 2, fade);
-    S.leave(yd, 2, fade);
+    S.leave(ys, 2, fade());
+    S.leave(yd, 2, fade());
     yp.forEach(function (it, i) { S.leave(it, 2, { name: "shrink", to: [Y.wall.cx(i), Y.wall.cy(ky)] }); });
     S.svg(Y.frame(top, CUT + 1), { in: 2 });
     gone.push(S.svg(Y.frame(CUT, bot), { in: 2 }));
@@ -6065,8 +6540,8 @@ window.PT_PIECES = [
     var symY = D.texAt(S, "Y", Y_LEFT, mid(top, bot), FSZ, { in: 2, motion: "popIn", delay: T.Shrink });
     /* click 3: the lit frames fade; the part under the cut glides down; the rows' dimension lines glide into the
        training rows and the validation rows; the symbols cross-fade */
-    S.leave(fx, 3, fade);
-    S.leave(fy, 3, fade);
+    S.leave(fx, 3, fade());
+    S.leave(fy, 3, fade());
     S.glide(gone, 3, { by: [0, DROP] });
     [[xb, "left", xRows], [yb, "right", yRows]].forEach(function (q) {
       var tr = S.svg(PTW.dims(part(q[0], top, CUT), q[1], F(S, "train rows"), dims));

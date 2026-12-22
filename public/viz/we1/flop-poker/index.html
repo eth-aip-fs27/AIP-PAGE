@@ -233,6 +233,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 /* the frame fills its box; width and height as minimums: an iPhone's Safari sizes a frame to its content otherwise */
 .rc-box iframe { position: absolute; left: 0; top: 0; display: block; width: 1px; min-width: 100%; height: 1px;
   min-height: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+/* a frame that loads under the one shown (the next piece, or the piece loaded ahead), and the shown one while a swap
+   waits for it (recap.js, block 09) */
+.rc-box iframe.rc-off { visibility: hidden; }
+.rc-box iframe.rc-wait { pointer-events: none; }
 </style>
 </head>
 <body>
@@ -249,18 +253,31 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
    that Back on the first frame opens, in the recap before this one, or null), map (every piece of every recap by its
    file, "folder/file.html" and "#session-N" for a session: { r: the recap's address from here, "" for this one; id;
    kind }).
-   - The frame: a new iframe per piece, the old one removed first (one piece in memory at a time), allow="fullscreen
-     'none'" (the piece draws no Full screen button); the piece's address: its file with ?recap (=p: a piece before
-     it), the flags offline, fast, static and motion of this page's address, its own address after #.
-   - The pieces talk by postMessage (piece.js): "at" (the piece's address: this page's address follows it),
-     "leave" (Next on its last frame: the piece after it at its first frame, after the last piece the page the piece
-     itself would open; Back on its first frame: the piece before it at its last frame, before the first piece prev),
-     "open" (a tab of the shell: its piece in this recap, in place when it is the same page; a piece of another recap
-     opens that recap; a page of no recap opens itself).
-   - Keys that reach this page's document (the focus on the bar, or on nothing) go to the piece as "key"; after a
-     piece loads, the frame takes the focus, so that a clicker's keys reach the piece itself.
+   - The frames (PyTorch 1, block 09, 22 December 2026: no blank frame between two pieces): the piece shown stays on
+     screen while the next one loads in a new iframe, hidden under it (class rc-off: visibility hidden); the two swap
+     once the new piece says "ready" (piece.js: its first frame drawn), or after WAIT ms (8 s) all the same; two
+     animation frames later the old iframe goes. While a swap is pending the shown iframe takes no clicks (class
+     rc-wait) and gives the focus to this page, whose keys wait: one more Next or Back does nothing, and a second
+     "leave" is dropped. Each iframe allow="fullscreen 'none'" (the piece draws no Full screen button); the piece's
+     address: its file with ?recap (=p: a piece before it), hold, the flags offline, fast, static and motion of this
+     page's address, its own address after #. hold: the engine's first click with its motions waits for "show", sent
+     as the iframe is shown, so that the motions play on screen.
+   - The piece loaded ahead: AHEAD ms (1.5 s) after the shown piece is ready, the next piece in the room's order loads
+     hidden at its first frame (first(i)); Next on the shown piece's last frame shows it at once (or on its "ready",
+     when it is not ready yet). Any other press that opens a piece (Back on a first frame, a bar button, an address, a
+     tab of the shell) drops it. The piece before is not loaded ahead. Two pieces in memory at most (README.md, the
+     holder: WebKit's figures).
+   - The pieces talk by postMessage (piece.js): "hello" (ready: 1, the piece says "ready"; a page without it is ready
+     at its load event), "at" (the piece's address: this page's address follows the shown piece), "ready", "leave"
+     (Next on its last frame: the piece after it at its first frame, after the last piece the page the piece itself
+     would open; Back on its first frame: the piece before it at its last frame, before the first piece prev), "open"
+     (a tab of the shell: its piece in this recap, in place when it is the same page; a piece of another recap opens
+     that recap; a page of no recap opens itself). Only the shown piece leaves and opens.
+   - Keys that reach this page's document (the focus on the bar, or on nothing) go to the shown piece as "key"; once a
+     piece is shown, its frame takes the focus, so that a clicker's keys reach the piece itself.
    - The address: #<id> and, after &, the piece's own address (#part-2&10.3, #session-2&step=4, #page-3&28.2,
-     #exercise-3&step-2); first and end open a piece's first and last frame (#session-2&end, #part-2&end).
+     #exercise-3&step-2); first and end open a piece's first and last frame (#session-2&end, #part-2&end). It follows
+     the shown piece.
    - Full screen as the shell's (lc-app.js): the Fullscreen API on this page, on a computer and an iPad; no button
      opened from an iPad's Home Screen (the meta tags), without the API, or while the page is full screen. A piece
      changes inside the page, so full screen stays on.
@@ -270,7 +287,8 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
   "use strict";
   var RC = window.RECAP, P = RC.pieces, MAP = RC.map, doc = document;
   var bar = doc.getElementById("rc-bar"), box = doc.getElementById("rc-box");
-  var frame = null, cur = -1, loading = false;
+  var WAIT = 8000, AHEAD = 1500;
+  var frame = null, cur = -1, want = null, ahead = null, aheadTimer = 0, made = 0;
   var PASS = ["offline", "fast", "static", "motion"];
   var KEYS = { ArrowRight: 1, ArrowLeft: 1, PageDown: 1, PageUp: 1, " ": 1, Enter: 1, Backspace: 1, Home: 1, End: 1 };
   function esc(s) {
@@ -305,24 +323,86 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
     }
   }
 
-  /* ==== the frame */
-  function load(i, h) {
-    var old = frame, f = doc.createElement("iframe");
-    cur = i;
-    loading = true;
-    frame = f;
+  /* ==== the frames: the one shown (frame, piece cur), the one a swap waits for (want.f), the one loaded ahead */
+  function make(i, h) {
+    var f = doc.createElement("iframe");
+    made += 1;
+    f.name = "rc-" + made;
+    f.className = "rc-off";
     f.setAttribute("allow", "fullscreen 'none'");
     f.setAttribute("title", P[i].title);
+    f.setAttribute("aria-hidden", "true");
+    f.setAttribute("tabindex", "-1");
+    f.rc = { i: i, at: h, h: h, says: false, ready: false, shown: false };
+    /* a page that never says "ready" (no hello with ready: 1 by its load) is ready at its load */
     f.addEventListener("load", function () {
-      if (f !== frame) return;
-      loading = false;
-      focusPiece();
+      setTimeout(function () { if (!f.rc.says) ready(f); }, 100);
     });
-    f.src = P[i].file + "?recap" + (i > 0 || RC.prev ? "=p" : "") + pass() + (h || "");
-    if (old) old.parentNode.removeChild(old);
-    box.appendChild(f);
-    address(recapHash(i, h || ""));
+    f.src = P[i].file + "?recap" + (i > 0 || RC.prev ? "=p" : "") + "&hold" + pass() + h;
+    if (frame && frame.parentNode === box) box.insertBefore(f, frame); else box.appendChild(f);
+    return f;
+  }
+  function drop(f) {
+    if (f && f.parentNode) f.parentNode.removeChild(f);
+  }
+  /* piece i at address h (its own, after #); next: Next on the shown piece's last frame, which takes the piece loaded
+     ahead when it is piece i at that address */
+  function load(i, h, next) {
+    var f = null;
+    h = h || "";
+    clearTimeout(aheadTimer);
+    if (next && ahead && ahead.rc.i === i && ahead.rc.at === h) f = ahead;
+    else drop(ahead);
+    ahead = null;
+    if (want) {
+      clearTimeout(want.timer);
+      drop(want.f);
+      want = null;
+    }
+    if (!f) f = make(i, h);
+    want = { f: f, timer: setTimeout(function () { swap(f); }, WAIT) };
+    if (frame) {
+      frame.classList.add("rc-wait");
+      try { frame.blur(); } catch (e) { /* none */ }
+      try { window.focus(); } catch (e) { /* not allowed */ }
+    }
+    if (f.rc.ready) swap(f);
+  }
+  /* f shown: on top of nothing, or under the shown one, which goes two animation frames later (f drawn by then) */
+  function swap(f) {
+    if (!want || want.f !== f) return;
+    clearTimeout(want.timer);
+    want = null;
+    var old = frame;
+    frame = f;
+    cur = f.rc.i;
+    f.rc.shown = true;
+    f.classList.remove("rc-off");
+    f.removeAttribute("aria-hidden");
+    f.removeAttribute("tabindex");
+    send({ t: "show" });
+    at(f.rc.h);
     paint();
+    function done() {
+      drop(old);
+      if (!want && frame === f) focusPiece();
+      soon();
+    }
+    if (old) window.requestAnimationFrame(function () { window.requestAnimationFrame(done); });
+    else done();
+  }
+  function ready(f) {
+    if (f.rc.ready) return;
+    f.rc.ready = true;
+    if (want && want.f === f) swap(f);
+    else if (f === frame) soon();
+  }
+  /* the next piece in the room's order, loaded ahead at its first frame, AHEAD ms after the shown piece is ready */
+  function soon() {
+    clearTimeout(aheadTimer);
+    var ok = function () { return frame && frame.rc.ready && !want && !ahead && cur >= 0 && cur < P.length - 1; };
+    if (!ok()) return;
+    aheadTimer = setTimeout(function () { if (ok()) ahead = make(cur + 1, first(cur + 1)); }, AHEAD);
   }
   function focusPiece() {
     if (!frame) return;
@@ -334,7 +414,7 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
     if (frame && frame.contentWindow) frame.contentWindow.postMessage(m, "*");
   }
 
-  /* ==== what the piece says */
+  /* ==== what the pieces say */
   function at(h) {
     var p = P[cur], m = /^#session-(\d+)/.exec(h);
     if (p.kind === "session" && m && +m[1] !== p.n) {
@@ -346,7 +426,7 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
   }
   function leave(dir, href) {
     if (dir === "next") {
-      if (cur < P.length - 1) load(cur + 1, first(cur + 1));
+      if (cur < P.length - 1) load(cur + 1, first(cur + 1), true);
       else if (href) open(href);
     } else if (dir === "prev") {
       if (cur > 0) load(cur - 1, end(cur - 1));
@@ -379,12 +459,23 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
       : "#" + e.id + (u.hash.length > 1 ? "&" + u.hash.slice(1) : "");
     window.location.href = e.r + to;
   }
+  function which(src) {
+    var l = [frame, want && want.f, ahead];
+    for (var k = 0; k < l.length; k += 1) if (l[k] && l[k].contentWindow === src) return l[k];
+    return null;
+  }
   window.addEventListener("message", function (e) {
-    var d = e.data;
-    if (!frame || e.source !== frame.contentWindow || !d || d.aip !== "recap-piece") return;
-    if (d.t === "hello" || d.t === "at") at(String(d.hash || ""));
-    else if (d.t === "leave") leave(d.dir, String(d.href || ""));
-    else if (d.t === "open") open(String(d.href || ""));
+    var d = e.data, f = d && d.aip === "recap-piece" ? which(e.source) : null;
+    if (!f) return;
+    if (d.t === "hello" || d.t === "at" || d.t === "ready") f.rc.h = String(d.hash || "");
+    if (d.t === "hello") f.rc.says = d.ready === 1;
+    if (f === frame) {
+      if (d.t === "hello" || d.t === "at") at(f.rc.h);
+      if (d.t === "hello") send({ t: "show" });
+      else if (d.t === "leave") { if (!want) leave(d.dir, String(d.href || "")); }
+      else if (d.t === "open") open(String(d.href || ""));
+    }
+    if (d.t === "ready") ready(f);
   });
 
   /* ==== this page's address: #<id>, then & and the piece's own address */
@@ -438,13 +529,14 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
   fb.addEventListener("click", function () { fb.blur(); full(); });
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { doc.addEventListener(ev, syncFull); });
 
-  /* ==== keys that reach this page go to the piece; Enter and Space on a button of the bar (reached by Tab) press it */
+  /* ==== keys that reach this page go to the shown piece, and wait while a swap is pending; Enter and Space on a
+     button of the bar (reached by Tab) press it */
   doc.addEventListener("keydown", function (e) {
     if (!KEYS[e.key] || ((e.metaKey || e.ctrlKey || e.altKey) && e.key !== "Enter")) return;
     var a = doc.activeElement;
     if ((e.key === "Enter" || e.key === " ") && a && a !== doc.body && bar.contains(a)) return;
     e.preventDefault();
-    if (loading) return;
+    if (want) return;
     send({ t: "key", key: e.key, code: e.code, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
   });
 
@@ -463,9 +555,12 @@ window.RECAP = {"map":{"flop-poker/1_problem.html":{"id":"part-1","kind":"engine
   }
   window.addEventListener("resize", layout);
 
-  /* for the checks (tools/buttons.mjs, tools/screen.mjs): the open piece, whether it loads */
+  /* for the checks (tools/buttons.mjs, tools/screen.mjs, walk.mjs, wk_plan.swift): the shown piece, whether a swap is
+     pending, the name of the shown iframe (tools/cdp.mjs evaluates there), the piece loaded ahead */
   window.AIPRH = { piece: function () { return P[cur] ? P[cur].id : null; }, index: function () { return cur; },
-    loading: function () { return loading; }, go: function (i, h) { load(i, h || ""); } };
+    loading: function () { return !!want; }, go: function (i, h) { load(i, h || ""); },
+    name: function () { return frame ? frame.name : null; },
+    ahead: function () { return ahead ? { id: P[ahead.rc.i].id, ready: ahead.rc.ready } : null; } };
   layout();
   syncFull();
   route(window.location.hash);

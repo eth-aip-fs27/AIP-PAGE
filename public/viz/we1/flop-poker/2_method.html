@@ -3753,16 +3753,27 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    01_products, 05_market and the live coding shell inline it into every page they build. Opened with ?recap in the
    frame of a recap, the page
    - tells the recap its address after each change (history.replaceState, hashchange): "at";
+   - tells the recap once that it has drawn its first frame: "ready", after document.fonts.ready, after the engine or
+     the shell has shown the frame of its address (the engine: its first address after AIPR.engine; the shell: its
+     first address, which no AIPR.engine follows), then two animation frames (PyTorch 1, block 09, 22 December 2026:
+     the recap shows a piece once it is ready, so that no blank frame shows between two pieces). A page that writes no
+     address of its own: two animation frames after its load event;
+   - with ?recap&hold (the recap loads the piece hidden, under the piece shown): the engine's first click with its
+     motions (DL.Stage's apply with animate) waits for the recap's "show", so that the motions play once the piece is
+     shown; the frame drawn before "show" is the engine's click 0, the stage empty. The page's writes to its storage
+     (Storage's setItem, removeItem, clear) wait for "show" too: the shell keeps its place in sessionStorage, and a
+     piece loaded ahead and never shown leaves the place where the room left it;
    - hands the recap the ends it reaches: Next on its last frame and Back on its first ("leave"), the kit's engine
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
      opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 10);
-   - takes the keys that reach the recap's own document ("key": a keydown on this document) and a new address of its
-     own ("hash": location.replace, no entry in the history);
+   - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
+     own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
      also allows no full screen: allow="fullscreen 'none'").
    ?recap=p: the recap has a piece before this one, so Back on the first frame of a session or an exercise is active.
+   "hello" says ready: 1 (this page posts "ready"), so that a recap can tell it from a page built before block 09.
    Messages go with "*" to window.parent only and come from it only (a file:// page is an origin of its own for every
    other: postMessage, no access across frames). Without ?recap, or outside a frame, the page is the separate page. */
 (function (global) {
@@ -3778,7 +3789,22 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     try { global.parent.postMessage(m, "*"); } catch (e) { /* the recap is gone */ }
   }
 
-  /* the address: after every change the page makes (the engine and the shell write it with replaceState) */
+  /* ready: the first frame of the page's address drawn, said once */
+  var engine = false, drawn = false;
+  function shown() {
+    if (drawn) return;
+    drawn = true;
+    var fonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+    fonts.then(function () {
+      global.requestAnimationFrame(function () {
+        global.requestAnimationFrame(function () { post({ t: "ready", hash: global.location.hash }); });
+      });
+    });
+  }
+
+  /* the address: after every change the page makes (the engine and the shell write it with replaceState). The
+     engine's page writes #end and #first over before AIPR.engine (pt.js, ends): an address that no AIPR.engine follows
+     in the same task is the shell's frame */
   var said = null;
   function at() {
     var h = global.location.hash;
@@ -3788,9 +3814,53 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   global.history.replaceState = function () {
     var r = replace.apply(global.history, arguments);
     at();
+    if (!drawn) {
+      if (engine) shown();
+      else Promise.resolve().then(function () { if (!engine) shown(); });
+    }
     return r;
   };
   global.addEventListener("hashchange", at);
+  global.addEventListener("load", function () {
+    global.requestAnimationFrame(function () {
+      global.requestAnimationFrame(function () { if (!drawn) shown(); });
+    });
+  });
+
+  /* the hold: the engine's first click with its motions, and the writes to the page's storage, kept until "show" */
+  var hold = q.has("hold"), held = null, writes = [];
+  if (hold && global.Storage && global.Storage.prototype) {
+    ["setItem", "removeItem", "clear"].forEach(function (k) {
+      var SP = global.Storage.prototype, f = SP[k];
+      if (typeof f !== "function") return;
+      SP[k] = function () {
+        if (!hold) return f.apply(this, arguments);
+        writes.push([this, f, arguments]);
+        return undefined;
+      };
+    });
+  }
+  function holdEngine() {
+    var St = global.DL && global.DL.Stage, apply = St && St.prototype && St.prototype.apply;
+    if (!apply || apply.aipHold) return;
+    St.prototype.apply = function (b, animate) {
+      if (hold && animate) {
+        var self = this, args = arguments;
+        held = function () { apply.apply(self, args); };
+        return undefined;
+      }
+      return apply.apply(this, arguments);
+    };
+    St.prototype.apply.aipHold = true;
+  }
+  function release() {
+    hold = false;
+    var h = held, w = writes;
+    held = null;
+    writes = [];
+    w.forEach(function (x) { try { x[1].apply(x[0], x[2]); } catch (e) { /* full or blocked */ } });
+    if (h) global.requestAnimationFrame(h);
+  }
 
   /* the ends: Next on the last frame, Back on the first; href: the link the page itself follows there */
   R.leave = function (dir, href) {
@@ -3813,9 +3883,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   /* the kit's engine (01_products, 05_market): o.first and o.last, the addresses of the page's first and last click
      as the engine writes them (#N, #N.b); o.prev and o.next, the pages it would open there (AIPR.ends, for the
      checks). Its keys and its Back and Next buttons on those clicks go to the recap, caught before the engine's own
-     handlers */
+     handlers. The page calls it before DL.run: the engine's first address follows */
   R.engine = function (o) {
     R.ends = o;
+    engine = true;
+    if (hold) holdEngine();
     function dirOf(k) {
       if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") return 1;
       if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") return -1;
@@ -3839,7 +3911,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     }, true);
   };
 
-  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page */
+  /* what the recap sends: a key pressed while its own document had the focus; a new address of this page; show */
   global.addEventListener("message", function (e) {
     var d = e.data;
     if (e.source !== global.parent || !d || d.aip !== "recap-host") return;
@@ -3848,6 +3920,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         ctrlKey: !!d.ctrl, metaKey: !!d.meta, altKey: !!d.alt, bubbles: true, cancelable: true }));
     } else if (d.t === "hash" && /^#[A-Za-z0-9=&.-]*$/.test(d.hash)) {
       global.location.replace(d.hash);
+    } else if (d.t === "show") {
+      release();
     }
   });
 
@@ -3856,7 +3930,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   st.id = "aip-recap-piece-style";
   st.textContent = ".btn.full, #lc-full { display: none !important; }";
   (doc.head || doc.documentElement).appendChild(st);
-  post({ t: "hello", hash: global.location.hash });
+  post({ t: "hello", hash: global.location.hash, ready: 1 });
 })(window);
 
 </script>
@@ -3873,12 +3947,14 @@ window.PT_FACTS = {
  "cpu ms": "0.5",
  "epochs": "10",
  "example bets": "raise 2, raise 2; 3, 5, 1",
- "example cards": "2h 2d, Ad Kc, 8s 3s 9c",
- "example hands": "a pair of 2s, ace high, you",
+ "example cards": "Js 4d, 3c 5d, Ts 9h Jh",
+ "example hands": "a pair of jacks, jack high, you",
+ "example pair": "jack; Js, Jh",
+ "example playouts": "fold: -3; pass: 5, +5; raise 1: 5, 6, 6, +6; raise 2: 5, 7, 7, +7",
  "example requests": "800,000 hands, 20 epochs, 128 wide",
- "example row": "10,025",
+ "example row": "1,934",
  "example shuffled": "298074, 333927, 94966, 269296, 36790, 255894",
- "example x": "2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 2, 3, 5, 1",
+ "example x": "0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 2, 1, 3, 5, 1",
  "example y": "-3, +5, +6, +7",
  "feature blocks": "13, 4, 13, 4, 1, 1, 1",
  "features": "37",
@@ -3959,7 +4035,7 @@ window.PT_FACTS = {
    one element of words (a sentence, the title, the numeral, words of the kit's txt, a formula, an SVG text), its box
    per line the ink of its text (the line's box from the layout, its top and bottom from the canvas metrics of its
    face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by more than
-   1 px both ways. Added for scene 6 (block 04): no label over a wall or an arrow of net.js on any click (a wall, a
+   1 px both ways. Added for scene 7 (block 04): no label over a wall or an arrow of net.js on any click (a wall, a
    band of lamps or a panel, g.ptn-keep: its box; an arrow, g.ptn-arrow: its line's segments as wide as the stroke,
    its head's box), by the same rule.
    window.PT_AUDIT(scenes, first): pt.js calls it in ?audit. */
@@ -4427,17 +4503,21 @@ window.PT_FACTS = {
    - PTC.stack(x, bottom, n): n chips from x to x + 56, the lowest chip's bottom at bottom: slices 56 x 6 px at a pitch
      of 8 (2 px apart), Amber with an AmberWord edge 1.5 px inside the slice, radius 2. <g class="pc-stack"
      data-n="n">, one <g class="pc-chip"> per chip, the lowest first. PTC.chipTop(bottom, k): the top of chip k (0 the
-     lowest) of a stack on bottom.
+     lowest) of a stack on bottom. Unused since block 10 (the rows of chips).
+   - PTC.chip(x, cy): a chip of the rows of chips (block 10), a disc 26 px across from x to x + 26, centred on cy:
+     White, an Ink edge 2.5 px inside the disc; a Grey ring 14 px across, 2 px wide, in its middle. <g class="pc-disc">.
    - PTC.token(word, x, y, lit): an action token, a capsule 140 x 56 px, its top left at (x, y): Paper, an Ink edge 3 px,
      the word (Label 30, Inter Bold, its capitals centred on the capsule's middle) Ink; lit: the face White, a halo of
      RHalo Halo px (7) wide around the edge. <g class="pc-token" data-word="fold">, the halo <rect class="pc-halo">.
    - PTC.W, PTC.H: 92, 128 (a card); PTC.TOKEN_W, PTC.TOKEN_H: 140, 56; PTC.CHIP_W, PTC.CHIP_H, PTC.CHIP_PITCH: 56, 6,
-     8; PTC.RANKS: "23456789TJQKA"; PTC.SUITS: the four paths on a square of 100. */
+     8 (a stack); PTC.CHIP_D: 26 (a chip of the rows); PTC.RANKS: "23456789TJQKA"; PTC.SUITS: the four paths on a
+     square of 100. */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2, T = D.T;
   var W = 92, H = 128, RADIUS = 8, EDGE = 3;
   var TOKEN_W = 140, TOKEN_H = 56, CHIP_W = 56, CHIP_H = 6, CHIP_PITCH = 8, CHIP_EDGE = 1.5;
+  var CHIP_D = 26, DISC_EDGE = 2.5, RING_D = 14, RING_W = 2;
   var RANKS = "23456789TJQKA";
   /* the suits on a square of 100, each from y 6 to y 94 */
   var SUITS = {
@@ -4504,6 +4584,12 @@ window.PT_FACTS = {
     }
     return out + "</g>";
   }
+  /* a chip of the rows: the disc's edge and the ring drawn inside their outer diameters */
+  function chip(x, cy) {
+    var r = CHIP_D / 2;
+    return '<g class="pc-disc">' + D.circ(x + r, cy, r - DISC_EDGE / 2, V("White"), { stroke: V("Ink"), sw: DISC_EDGE }) +
+      D.circ(x + r, cy, RING_D / 2 - RING_W / 2, "none", { stroke: V("Grey"), sw: RING_W }) + "</g>";
+  }
   function token(word, x, y, lit) {
     var hl = T.Halo;
     return '<g class="pc-token" data-word="' + word + '">' +
@@ -4514,8 +4600,8 @@ window.PT_FACTS = {
   }
 
   global.PTC = { card: card, named: named, back: back, suit: suit, colour: colour, rank: rank, stack: stack, chipTop: chipTop,
-    token: token, W: W, H: H, TOKEN_W: TOKEN_W, TOKEN_H: TOKEN_H, CHIP_W: CHIP_W, CHIP_H: CHIP_H, CHIP_PITCH: CHIP_PITCH,
-    RANKS: RANKS, SUITS: SUITS };
+    chip: chip, token: token, W: W, H: H, TOKEN_W: TOKEN_W, TOKEN_H: TOKEN_H, CHIP_W: CHIP_W, CHIP_H: CHIP_H,
+    CHIP_PITCH: CHIP_PITCH, CHIP_D: CHIP_D, RANKS: RANKS, SUITS: SUITS };
 })(window);
 
 </script>
@@ -4777,7 +4863,7 @@ window.PT_FACTS = {
    the panel back to W_L, ..., W_1 as one trunk with branches. Walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (cells 3 px, 1 px apart) and the code page's pictures
    (cells 2 px, 1 px apart) use it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the places of PLAN.md's tables (the method's scene 6; the code picture), in stage px, each
+   - PTN.METHOD, PTN.CODE: the places of PLAN.md's tables (the method's scene 7; the code picture), in stage px, each
      part as [x0, x1, y0, y1] (the band's parts as [x0, x1]: on the band X's rows give). Keys: cell, gap (the cells'
      side and the space between two cells); sizes ([37, 64, 64, 4]: in, the hidden layers, out); X and at (the band
      and the y of its break mark); W[k - 1], b[k - 1]; Y; l (null: no column l); panel (l bar's Box, 106 x 94);
@@ -4787,7 +4873,7 @@ window.PT_FACTS = {
      code text), at (per part key [x, cy, anchor]: cy null the base) }; arrows { w (the line, px), head (a head's
      length and width), tip (px between a head's tip and its wall), trunk (its points: from the panel to the last
      branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
-     right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 5's X_train; Y seed + 1, scene 5's
+     right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
      Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
@@ -4845,7 +4931,7 @@ window.PT_FACTS = {
   var D = global.DL, T = D.T, V = D.V, f2 = D.f2, P = global.PTW;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 }, NS = "http://www.w3.org/2000/svg";
 
-  /* ==== the places of PLAN.md: the method (scene 6) and the code picture */
+  /* ==== the places of PLAN.md: the method (scene 7) and the code picture */
   var METHOD = {
     cell: 3, gap: 1, sizes: [37, 64, 64, 4],
     X: [730, 881, 640, 800], at: 720,
@@ -5002,7 +5088,7 @@ window.PT_FACTS = {
       if (!b) throw new Error("PTN: no part " + part + (k ? " " + k : ""));
       return b;
     }
-    /* the seeds: X the spec's (7: scene 5's X_train), Y the next (scene 5's Y), l, then W_k and b_k */
+    /* the seeds: X the spec's (7: scene 6's X_train), Y the next (scene 6's Y), l, then W_k and b_k */
     function seedOf(part, k) {
       return part === "X" ? seed : part === "Y" ? seed + 1 : part === "l" ? seed + 2 : part === "W" ? seed + 10 + 2 * k : seed + 11 + 2 * k;
     }
@@ -5314,7 +5400,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    1,
-   5
+   6
   ],
   "js": "scenes_problem.js"
  },
@@ -5325,8 +5411,8 @@ window.PT_PIECES = [
   "title": "The method",
   "kind": "engine",
   "scenes": [
-   6,
-   6
+   7,
+   7
   ],
   "js": "scenes_method.js"
  },
@@ -5346,8 +5432,8 @@ window.PT_PIECES = [
   "title": "The arena",
   "kind": "engine",
   "scenes": [
-   7,
-   10
+   8,
+   11
   ],
   "js": "scenes_arena.js"
  }
@@ -5357,7 +5443,7 @@ window.PT_PIECES = [
    kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py, window.PT_PIECES from pieces.py), audit.js
    and the drawing files, and before the piece's scene file; the scene file fills the registry (PT.scene), then the
    page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (10).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (11).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("6,852", "-3"), or the whole value of a list fact whose
@@ -5375,9 +5461,9 @@ window.PT_PIECES = [
    - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 10); n 0: a scene outside the count (the stand-in of
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 11); n 0: a scene outside the count (the stand-in of
      the code page).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 10" (first and total from the pieces; a piece outside
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 11" (first and total from the pieces; a piece outside
      the count: "1 of 1"); Next on its last click opens the next piece at its first frame (an engine piece
      <file>#<first scene>.1, a session <file>#session-N&first), Back on its first click the piece before at its last
      frame (<file>#end, <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece
@@ -5562,7 +5648,7 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_method.js: the scene of "The method" (2_method.html), scene 6 of plan/PLAN.md, "2_method.html", 12 clicks:
+/* scenes_method.js: the scene of "The method" (2_method.html), scene 7 of plan/PLAN.md, "2_method.html", 12 clicks:
    the network 37, 64, 64, 4 one cell a number in Falk's scheme (net.js, PTN.METHOD: cells 3 px, 1 px apart), its
    forward pass, the loss against Y_train, the gradients and the step. Every number through PT.F with its key of
    model.py: features (the sentences of clicks 1 and 2, the dimension line over X_train), sizes (the labels, the
@@ -5592,7 +5678,7 @@ window.PT_PIECES = [
   var NB = 13, ROW = 5, COL0 = 20;   // bands of rows of a column of the band; the row of X_train; W_1's column from
   var XT = "X_{\\mathrm{train}}", YT = "Y_{\\mathrm{train}}";
 
-  PT.scene(6, { title: "The method", build: function (S) {
+  PT.scene(7, { title: "The method", build: function (S) {
     var sz = PT.Ftex(S, "sizes").split(", "), feat = F(S, "features"), outs = F(S, "outputs"), L = sz.length - 1, k;
     PT.say(S, [
       { text: m(XT) + ": one row per decision, " + feat + " numbers each.", out: 2 },

@@ -97,6 +97,20 @@ const PYTORCH_1 = viz(1, 'pytorch-1');
  */
 const DRW_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb';
+/**
+ * Flop poker, the opening of the in-class project: index.html holds the problem, the method, the code and the arena
+ * one at a time; `#part-1`, `#part-2`, `#session-1` or `#part-4` opens a piece, `&` and the piece's own address
+ * after it a place in the piece.
+ */
+const FLOP_POKER = viz(1, 'flop-poker');
+/**
+ * The in-class project's notebook (flop poker), opened in Colab from this repository on GitHub. Its first cell
+ * downloads its three helper files from this site, public/exercises/we1/poker/.
+ */
+const POKER_NOTEBOOK =
+  'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb';
+/** The notebook as the script it is built from, for Claude Code or a terminal: `python3 poker_template.py`. */
+const POKER_SCRIPT = exercise(1, 'poker/poker_template.py');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -169,8 +183,22 @@ export const weekends: Weekend[] = [
       { time: '08:00', title: 'PyTorch 2', type: 'lecture', who: 'Carlos' },
       { time: '09:00', title: 'PyTorch 2', type: 'exercise' },
       { time: '10:00', title: 'Coffee break', type: 'break' },
-      { time: '10:30', title: 'In-class project', type: 'project', who: 'TAs' },
-      { time: '11:00', title: 'In-class project', type: 'exercise' },
+      {
+        time: '10:30',
+        title: 'In-class project',
+        type: 'project',
+        who: 'TAs',
+        links: [{ label: 'Visualization', url: FLOP_POKER }],
+      },
+      {
+        time: '11:00',
+        title: 'In-class project',
+        type: 'exercise',
+        links: [
+          { label: 'Notebook', url: POKER_NOTEBOOK },
+          { label: 'Script', url: POKER_SCRIPT },
+        ],
+      },
       { time: '12:00', title: 'In-class project', type: 'exercise' },
     ],
     resources: [
@@ -179,9 +207,12 @@ export const weekends: Weekend[] = [
       { group: 'Recaps', label: 'The market: pages 1 to 4', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Visualizations', label: 'PyTorch 1', url: PYTORCH_1 },
+      { group: 'Visualizations', label: 'In-class project: flop poker', url: FLOP_POKER },
       { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },
       { group: 'Coding exercises', label: 'PyTorch 1: the notebook, in Colab', url: DRW_NOTEBOOK },
+      { group: 'Coding exercises', label: 'In-class project: the notebook, in Colab', url: POKER_NOTEBOOK },
+      { group: 'Coding exercises', label: 'In-class project: the script', url: POKER_SCRIPT },
     ],
   },
   {

@@ -109,3 +109,21 @@ rm -rf "$DEST/pytorch-1"
 PT_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_kaggle.html"
 copy "$TMP/pytorch/pytorch-1" "$DEST/pytorch-1" $PT_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $PT_FILES | wc -w | tr -d ' ') files to public/viz/we1/pytorch-1/"
+
+# 5. Flop poker, the opening of the in-class project: index.html, which holds the problem, the method, the code and
+# the arena one at a time, and the four pages it loads from its own folder, found by the folder's name. Each page is
+# one file.
+snapshot "$LECTURE" flop flop-poker
+rm -rf "$DEST/flop-poker"
+FP_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_arena.html"
+copy "$TMP/flop/flop-poker" "$DEST/flop-poker" $FP_FILES
+echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $FP_FILES | wc -w | tr -d ' ') files to public/viz/we1/flop-poker/"
+
+# 6. The in-class project's notebook (flop poker), the script it is built from and the three helper files its first
+# cell downloads from this site: public/exercises/we1/poker/. Colab opens the notebook from this repository on
+# GitHub; the script runs with python3 (Claude Code, a terminal).
+snapshot "$SETUP" poker w1-project/template
+rm -rf "$NOTEBOOKS/poker"
+POKER_FILES="poker_template.ipynb poker_template.py flop_poker.py poker_prepare.py poker_finish.py"
+copy "$TMP/poker/w1-project/template" "$NOTEBOOKS/poker" $POKER_FILES
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $POKER_FILES | wc -w | tr -d ' ') files to public/exercises/we1/poker/"

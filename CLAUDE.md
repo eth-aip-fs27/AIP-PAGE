@@ -39,8 +39,9 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 
 ## Materials
 
-Copies, byte for byte, of built pages, under `public/viz/we1/`, and of the notebook of PyTorch 1 with its helper
-files, under `public/exercises/we1/drw/`. `bash scripts/copy-materials.sh` recopies all of them from the clones of
+Copies, byte for byte, of built pages, under `public/viz/we1/`, of the notebook of PyTorch 1 with its helper
+files, under `public/exercises/we1/drw/`, and of the in-class project's notebook with its script and helper files,
+under `public/exercises/we1/poker/`. `bash scripts/copy-materials.sh` recopies all of them from the clones of
 `eth-aip-fs27/w1-cx-private`, `eth-aip-fs27/w1-lecture-material` and `eth-aip-fs27/setup`, which sit beside this
 folder, compares each copy with `cmp` and prints each repository's commit. It copies what is committed at each
 clone's HEAD (`git archive`), so uncommitted work in a clone stays off the site, and it names a clone whose copied
@@ -54,6 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `195da20` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `195da20` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `e14888f` |
+| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `f6f1aa6` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `2990e88` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -67,7 +69,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   networks; the market, neural networks at part 7; neural networks, the exercises.
 - The recaps load the separate pages from `../01_products/`, `../02_live_coding/`, `../03_exercises/` and
   `../05_market/`, so all of them stay, in sibling folders. The agenda and the Materials list link the recaps,
-  exercise 7, the Babylonian square root and PyTorch 1 only.
+  exercise 7, the Babylonian square root, PyTorch 1 and flop poker only.
 - The pages of the coding exercise sessions and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run
   in a session shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -87,6 +89,19 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `737db6e`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
+- Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 5),
+  the method (`2_method.html`, scene 6), the code (`3_code.html`, the template's code in 11 steps, typed by itself)
+  and the arena (`4_arena.html`, scenes 7 to 10) one at a time under a bar of their buttons, with one Full screen
+  button. A piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`, its own address after `&`. It finds its
+  pieces by the folder's name, so the folder keeps the name `flop-poker`. Scene 10 links the notebook in Colab and
+  the script (a new tab). The pages load nothing from the network; the scores are those of a run of the published
+  template. The arena, its address and the teams' tokens stay off the site.
+- The in-class project's notebook (flop poker), the script it is built from and its three helper files:
+  `public/exercises/we1/poker/` (`poker_template.ipynb`, `poker_template.py`, `flop_poker.py`, `poker_prepare.py`,
+  `poker_finish.py`), from `setup`, `w1-project/template/`, commit `64bab24`. The agenda links the notebook as Colab
+  opens it from this repository on GitHub (`POKER_NOTEBOOK` in `src/data/weekends.ts`) and the script as a file of
+  this site (`POKER_SCRIPT`); the notebook's first cell, and the script's, download the three helper files from the
+  site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## The materials on weekend 1's agenda: a default
@@ -101,6 +116,8 @@ The block of each material is still Carlos's decision. Until he decides:
 | Friday 11:00, CX SGD and universal approximation | Exercise 7 |
 | Friday 15:00, PyTorch 1 | Visualization |
 | Friday 16:00, CX PyTorch 1 | Notebook |
+| Saturday 10:30, In-class project | Visualization |
+| Saturday 11:00, CX In-class project | Notebook, Script |
 
 Carlos, 19 December 2026: one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the
 visualizations, and a coding exercise session is a detour from its part. Linear algebra: parts 1 to 3; Neural
@@ -250,3 +267,9 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
 - 2026-12-22: every page recopied, w1-cx-private `195da20` (R9): the market on the kit's inner product (page 1:
   A.5 symbolic, A.9 fast; the market's live coding fast); the kit without the drawings aqua, kaffee and game, its
   `pairFly` an alias of the fast mode (setup `58f87cb`), inlined.
+- 2026-12-22: the in-class project's flop poker copied. The visualization, w1-lecture-material `f6f1aa6`:
+  `public/viz/we1/flop-poker/` (the problem, the method, the code, the arena); chip "Visualization" in the Saturday
+  10:30 row, Materials under Visualizations. The notebook, its script and its three helper files, setup `64bab24`:
+  `public/exercises/we1/poker/`; chips "Notebook" and "Script" in the Saturday 11:00 row, Materials under Coding
+  exercises (the notebook's entry left off the page, as the visualization opens it). `copy-materials.sh` sections 5
+  and 6.

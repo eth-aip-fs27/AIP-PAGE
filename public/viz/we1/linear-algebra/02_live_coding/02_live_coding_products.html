@@ -520,12 +520,12 @@ window.AIP_MODEL = {
     "stairs every 5": "7, 21.25",
     "stairs19 miss": "8.8",
     "stairs3 W": "1, 1, 1",
-    "stairs3 Wx+b": "15, 5, -5",
     "stairs3 b": "-10, -20, -30",
     "stairs3 c": "0",
     "stairs3 lamps": "1, 1, 0",
     "stairs3 limits": "10, 20, 30",
     "stairs3 v": "40, 30, 20",
+    "stairs3 xW+b": "15, 5, -5",
     "stairs3 y": "70",
     "stairs39 miss": "4.45",
     "stairs7 limits": "5, 10, 15, 20, 25, 30, 35",
@@ -1507,184 +1507,6 @@ window.AIP_MODEL = {
     return { p: [xb, y], len: Math.abs(b - a) * t.k, dir: a < b ? -1 : 1, down: true, w: 3, pivot: [xb, y] };
   }
 
-  /* ==== the chain (N1, 17 December 2026): a network drawn left to right, columns of nodes joined by straight lines.
-     new DL.Chain(G, cols, o): G a geometry (DL.Geo); cols [{ kind, cx, n, pitch }], each column centred on x cx.
-     Kinds: "box", a sign box of n panels in one column (the input: a cart); "lamp", n lamps of radius o.r (36) on
-     their housings (a layer); "res", n result panels, each in a box of its own (a layer without the step; the
-     output). The nodes stand around the middle o.cy: the panels of a box as its rows, the lamps and result boxes
-     pitch apart (by default two rows of a box). Each column: cx, cy[i] (its nodes), x0 and x1 (its left and right
-     edges), top and bottom. The markup: ch.box(c, vals, o) the panels of a box column, lit by row (item i in row i),
-     a zero unlit, no vals: unlit panels without figures; ch.heads(c, s) the heads before its rows, centred on one
-     axis 20 px left of the box, ch.headsLeft(c, s) their left edge; ch.lamps(c, vals, o) lamps, lit when not 0 (a
-     null value: a dark place, the housing and an unlit lamp without figure); ch.res(c, vals, o) result boxes (null:
-     an unlit panel without figure); ch.lines(a, b, o) one line from every node of column a to every node of column b
-     (o.col a token name, Grey by default; o.w its width, 3 px): at a box column from the edge of the box at the
-     row's middle; at a lamp or a result aimed at its middle and ending on its housing or its box, so that no node
-     covers a line, and a result box drawn in a lamp's place (it holds the housing) covers the lamp's lines.
-     ch.edge(a, i, b, j): the ends of the line from node i of column a to node j of column b, [x1, y1, x2, y2];
-     ch.between(a, b): the middle x between two columns and the top of their nodes, for the symbols over the lines.
-     o.d of each markup: when its first panel or lamp switches on.
-     Part 6 (N2, 17 December 2026), layers one after the other: ch.at(c, i) the middle y of node i of column c, also
-     past its last node (i >= n: the places of missing partners, at the column's pitch); ch.lines(a, b, o) with o.from
-     and o.to, the nodes of column a and of column b (all by default), and o.dash, dashed lines in Ghost (from a
-     missing partner); ch.weights(a, b, j, vals, o) the figures of one row of a matrix on the lines into node j of
-     column b, vals[i] on the line from node i, at o.at (0.75) of the line from column a, on a ground of Paper (o.chars
-     figures wide; "": the ground alone), in Ink, Inter Bold, o.size (Value); ch.dots(a, b, o) three ink dots between two columns at the middle (o.cy), the layers
-     left out; ch.ghosts(c, list) the nodes of column c in list (all by default) not defined: a lamp's housing with
-     the dashed outline of its lamp, a result's box with the dashed outline of its panel, a node past the last (a
-     missing partner) the dashed outline of a housing alone.
-     Part 7 (U1, 17 December 2026), one input: a "res" column as the input (a result panel, its unit above it); ch.lamps(c,
-     vals, o) with o.nodes, the nodes drawn (all by default); ch.vdots(c, i) three ink dots one above the other in the
-     place of node i, the lamps left out. */
-  function Chain(G, cols, o) {
-    o = o || {};
-    var r = o.r || 36, hr = r + T.Halo + T.BoxPad, pitch = 2 * (G.rowH() + G.gap);
-    this.G = G; this.r = r; this.hr = hr; this.cy0 = o.cy;
-    this.cols = cols.map(function (c) {
-      var k = { kind: c.kind, cx: c.cx, n: c.n, cy: [] }, j, half;
-      if (c.kind === "box") {
-        k.w = G.boxW(1); k.h = G.boxH(c.n); k.y = o.cy - k.h / 2; k.pitch = G.rowH() + G.gap;
-        for (j = 0; j < c.n; j += 1) k.cy.push(G.cy(k.y, j));
-        k.top = k.y; k.bottom = k.y + k.h;
-      } else {
-        k.pitch = c.pitch || pitch;
-        for (j = 0; j < c.n; j += 1) k.cy.push(o.cy + (j - (c.n - 1) / 2) * k.pitch);
-        k.w = c.kind === "res" ? G.boxW(1, G.rw) : 2 * hr;
-        half = c.kind === "res" ? G.boxH(1) / 2 : hr;
-        k.top = k.cy[0] - half; k.bottom = k.cy[c.n - 1] + half;
-      }
-      k.x0 = c.cx - k.w / 2; k.x1 = c.cx + k.w / 2;
-      return k;
-    });
-  }
-  Chain.prototype.box = function (c, vals, o) {
-    o = o || {};
-    var k = this.cols[c], G = this.G, d0 = o.d == null ? T.Fade : o.d;
-    return rect(k.x0, k.y, k.w, k.h, V("Box")) + k.cy.map(function (cy, i) {
-      return vals ? entry(i, k.cx, cy, G, vals[i], { d: d0 + T.Stagger * i }) : panel("dark", 0, k.cx, cy, G.w, G.h);
-    }).join("");
-  };
-  Chain.prototype.headsLeft = function (c, s) {
-    var k = this.cols[c], hw = 0;
-    for (var i = 0; i < k.n; i += 1) hw = Math.max(hw, headW(i, s));
-    return k.x0 - 20 - hw;
-  };
-  Chain.prototype.heads = function (c, s) {
-    var k = this.cols[c], left = this.headsLeft(c, s), hx = (left + k.x0 - 20) / 2;
-    return k.cy.map(function (cy, i) { return head(i, hx, cy - s / 2, s); }).join("");
-  };
-  Chain.prototype.lamps = function (c, vals, o) {
-    o = o || {};
-    var k = this.cols[c], r = this.r, hr = this.hr, d0 = o.d == null ? T.Fade : o.d;
-    return k.cy.map(function (cy, i) {
-      if (o.nodes && o.nodes.indexOf(i) < 0) return "";
-      var v = vals ? vals[i] : null;
-      if (v === null || v === undefined) return circ(k.cx, cy, hr, V("Box")) + circ(k.cx, cy, r, V("Unlit"));
-      return lamp(k.cx, cy, r, num(v), { on: v !== 0, d: d0 + 120 * i });
-    }).join("");
-  };
-  Chain.prototype.res = function (c, vals, o) {
-    o = o || {};
-    var k = this.cols[c], G = this.G, h = G.boxH(1), d0 = o.d == null ? T.Fade : o.d;
-    return k.cy.map(function (cy, i) {
-      var v = vals ? vals[i] : null, box = rect(k.x0, cy - h / 2, k.w, h, V("Box"));
-      if (v === null || v === undefined) return box + panel("dark", 0, k.cx, cy, G.rw, G.h);
-      return box + panel("res", 0, k.cx, cy, G.rw, G.h, num(v), { halo: G.halo, fs: G.fs, d: d0 + 120 * i });
-    }).join("");
-  };
-  /* the point a line aims at, at node i of column c on side 1 (right) or -1 (left), and the part of the line left out
-     around it: [x, y, rx, ry, round]; a box column: the box's edge at the row's middle, nothing; a lamp: its middle,
-     the housing's circle; a result: its middle, its box */
-  Chain.prototype.port = function (c, i, side) {
-    var k = this.cols[c], y = this.at(c, i);
-    if (k.kind === "box") return [side > 0 ? k.x1 : k.x0, y, 0, 0, false];
-    if (k.kind === "lamp" || i >= k.n) return [k.cx, y, this.hr, this.hr, true];
-    return [k.cx, y, k.w / 2, this.G.boxH(1) / 2, false];
-  };
-  /* the middle y of node i of column c; past the last node, the places of missing partners at the column's pitch */
-  Chain.prototype.at = function (c, i) {
-    var k = this.cols[c];
-    return i < k.n ? k.cy[i] : k.cy[k.n - 1] + (i - k.n + 1) * k.pitch;
-  };
-  /* the nodes of column k that list names, all of them by default */
-  function chainNodes(k, list) {
-    if (list) return list;
-    var a = [];
-    for (var i = 0; i < k.n; i += 1) a.push(i);
-    return a;
-  }
-  /* the share of the line from p in direction (dx, dy) that p's node leaves out */
-  function chainCut(p, dx, dy) {
-    if (!p[2]) return 0;
-    if (p[4]) return p[2] / (Math.sqrt(dx * dx + dy * dy) || 1);
-    return Math.min(dx ? p[2] / Math.abs(dx) : Infinity, dy ? p[3] / Math.abs(dy) : Infinity);
-  }
-  Chain.prototype.edge = function (a, i, b, j) {
-    var p = this.port(a, i, 1), q = this.port(b, j, -1), dx = q[0] - p[0], dy = q[1] - p[1];
-    var s = chainCut(p, dx, dy), t = 1 - chainCut(q, dx, dy);
-    return [p[0] + dx * s, p[1] + dy * s, p[0] + dx * t, p[1] + dy * t];
-  };
-  Chain.prototype.lines = function (a, b, o) {
-    o = o || {};
-    var self = this, col = V(o.col || (o.dash ? "Ghost" : "Grey")), sw = o.w || (o.dash ? T.GhostLine : 3), out = "";
-    var dash = o.dash ? T.GhostOn + " " + T.GhostOff : null;
-    chainNodes(this.cols[a], o.from).forEach(function (i) {
-      chainNodes(self.cols[b], o.to).forEach(function (j) {
-        var e = self.edge(a, i, b, j);
-        out += line(e[0], e[1], e[2], e[3], col, sw, dash);
-      });
-    });
-    return out;
-  };
-  Chain.prototype.between = function (a, b) {
-    var A = this.cols[a], B = this.cols[b];
-    return { x: (A.x1 + B.x0) / 2, top: Math.min(A.cy[0], B.cy[0]) };
-  };
-  /* the figures of one row of a matrix on the lines into node j of column b (part 6): vals[i] on the line from node i
-     of column a, at o.at of the line's visible part, on a ground of Paper that cuts the line, as wide as o.chars
-     figures (the figure's own length by default); an empty figure ("") leaves the ground alone, the place of a figure
-     not yet known */
-  Chain.prototype.weights = function (a, b, j, vals, o) {
-    o = o || {};
-    var self = this, at = o.at == null ? 0.75 : o.at, size = o.size || T.Value, out = "";
-    vals.forEach(function (v, i) {
-      if (v === null || v === undefined) return;
-      var e = self.edge(a, i, b, j), x = e[0] + (e[2] - e[0]) * at, y = e[1] + (e[3] - e[1]) * at;
-      var w = (o.chars || String(v).length) * 0.64 * size + 0.3 * size, h = 1.1 * size;
-      out += rect(x - w / 2, y - h / 2, w, h, V("Paper")) + (v === "" ? "" : fig(x, y, num(v), size, V("Ink"), { weight: 700 }));
-    });
-    return out;
-  };
-  /* three ink dots between columns a and b, at the middle o.cy (the chain's by default): layers left out (part 6) */
-  Chain.prototype.dots = function (a, b, o) {
-    o = o || {};
-    var x = (this.cols[a].x1 + this.cols[b].x0) / 2, y = o.cy == null ? this.cy0 : o.cy, out = "";
-    for (var k = -1; k <= 1; k += 1) out += circ(x + 24 * k, y, 6, V("Ink"));
-    return out;
-  };
-  /* the nodes of column c in list (all by default) not defined (part 6): a lamp's housing with the dashed outline of
-     its lamp, a result's box with the dashed outline of its panel; a node past the last one, a missing partner: the
-     dashed outline of a housing alone */
-  Chain.prototype.ghosts = function (c, list) {
-    var self = this, k = this.cols[c], G = this.G, g = T.GhostLine, out = "";
-    var st = { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff };
-    chainNodes(k, list).forEach(function (i) {
-      var cy = self.at(c, i);
-      if (i >= k.n) out += circ(k.cx, cy, self.hr - g / 2, "none", st);
-      else if (k.kind === "lamp") out += circ(k.cx, cy, self.hr, V("Box")) + circ(k.cx, cy, self.r - g / 2, "none", st);
-      else if (k.kind === "res") out += rect(k.x0, cy - G.boxH(1) / 2, k.w, G.boxH(1), V("Box")) + panel("ghost", 0, k.cx, cy, G.rw, G.h);
-      else out += panel("ghost", 0, k.cx, cy, G.w, G.h);
-    });
-    return out;
-  };
-
-  /* three ink dots one above the other in the place of node i of column c: lamps left out (part 7) */
-  Chain.prototype.vdots = function (c, i) {
-    var k = this.cols[c], y = this.at(c, i), out = "";
-    for (var j = -1; j <= 1; j += 1) out += circ(k.cx, y + 24 * j, 6, V("Ink"));
-    return out;
-  };
-
   /* ==== the stack (R3, 21 December 2026; setup/w1-linear-algebra/round4/PLAN.md, decisions 12 and 13, "Scenes of parts
      4 to 7"; REQUEST.md 10 and 11): Falk's scheme in rows. Every vector a row, no transpose.
      new DL.Falk(G, spec): the places and the markup of a stack, G a geometry (DL.Geo; every panel G.w wide). spec:
@@ -2483,7 +2305,9 @@ window.AIP_MODEL = {
     this.items.forEach(function (it) {
       var vis = b >= it.inB && !(it.outB && b >= it.outB), appear = vis && !it.shown, pl = self.placeAt(it, b);
       var mine = go ? it.plays.filter(function (p) { return p.at === b; }) : [];
-      var tf = placeTf(pl), key = it.sig + "|" + tf;
+      /* the ink of the scene before is matched at its place there: for a glide with o.open, the place before it (R8,
+         22 December 2026: before, that ink faded in while it glided) */
+      var tf = placeTf(pl), key = it.sig + "|" + (go && pl.open && pl.at === b ? placeTf(self.placeAt(it, b - 1)) : tf);
       var kept = !!animate && appear && !mine.length && !!self.kept && self.kept[key] > 0;
       if (kept) { self.kept[key] -= 1; held.push(it); }
       it.el.style.transform = tf;
@@ -2608,7 +2432,8 @@ window.AIP_MODEL = {
        travelled by default; a companion takes the times of the point it goes with). Declared places: ?audit takes
        them. A glide on a scene's first click is the element's place from that click and plays no motion; with
        o.open it plays as the scene opens, from the element's place before it (the place where the scene before left
-       it: the market's picture glides aside as its scene opens, G6, 18 December 2026).
+       it: the market's picture glides aside as its scene opens, G6, 18 December 2026); the ink of the scene before at
+       that place shows at once and glides (R8, 22 December 2026).
      - Exits, S.leave(it, at, name or { name, ... }): shrink (to the point o.to, its middle by default), crossFade
        (fades out in place, T.CrossFade or o.dur).
      - Replacements in place, S.swap(old, nu, at, name or { name, ... }): flip (old turns away about its vertical
@@ -3725,7 +3550,7 @@ window.AIP_MODEL = {
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Falk: Falk, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Falk: Falk, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
     ghostRun: ghostRun, goods: goods, units: units, pouch: pouch, gapLine: gapLine, lossSquare: lossSquare, lossTurn: lossTurn,
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
@@ -3847,7 +3672,7 @@ window.AIP_MODEL = {
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":{"href":"../01_products/01_products_2_matvec.html","label":"Visualization, part 2"},"parts":[{"note":"A purchase and the prices of the stall as Python lists.","title":"Lists"},{"note":"What a purchase costs: each count times its price, added up.","title":"The inner product"},{"note":"The inner product needs one price per count.","title":"Lengths"}],"plain":true,"steps":[{"after":"Python numbers its entries 0, 1 and 2.","back":null,"beats":[],"clear":false,"code":"purchase = [2, 3, 2]\nprint(purchase)\n","do":"Type the counts of the purchase, in the order oil, raisins, stool, and print them.","expect":null,"exprs":["purchase","prices"],"facts":{"purchase":"x1"},"given":false,"id":"s1-the-purchase-as-a-list","limit":null,"n":1,"part":0,"picture":{"facts":{"purchase":"x1"},"kind":"vector","u":"prices","x":["purchase"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[2, 3, 2]\n","values":{"prices":{"error":"NameError: name 'prices' is not defined","ok":false},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"The purchase as a list"},{"after":"`purchase[0]` is the count of oil: 2.","back":null,"beats":[],"clear":false,"code":"print(purchase[0])\n","do":"Print entry 0 of the purchase.","expect":null,"exprs":["purchase","prices","purchase[0]"],"facts":{"purchase":"x1","purchase[0]":"x_11"},"given":false,"id":"s1-an-entry","limit":null,"n":2,"part":null,"picture":{"facts":{"purchase":"x1","purchase[0]":"x_11"},"kind":"vector","ring":["purchase[0]"],"u":"prices","x":["purchase"]},"rec":{"checks":[],"error":null,"ok":true,"out":"2\n","values":{"prices":{"error":"NameError: name 'prices' is not defined","ok":false},"purchase":{"ok":true,"v":[2,3,2]},"purchase[0]":{"ok":true,"v":2}}},"states":[],"title":"An entry"},{"after":"Entry 0 of `purchase` and entry 0 of `prices` belong to oil.","back":null,"beats":[[[1],"`prices` lists the prices in the order of the purchase."],[[2],"The last line prints the list."]],"clear":false,"code":"prices = [10, 5, 20]\nprint(prices)\n","do":"The prices are given, one per good, in shekels.","expect":null,"exprs":["purchase","prices"],"facts":{"prices":"u","purchase":"x1"},"given":true,"id":"s1-the-prices-as-a-list","limit":null,"n":3,"part":null,"picture":{"facts":{"prices":"u","purchase":"x1"},"kind":"vector","u":"prices","x":["purchase"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[10, 5, 20]\n","values":{"prices":{"ok":true,"v":[10,5,20]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[null,null],"title":"The prices as a list"},{"after":"The purchase costs 75 shekels.","back":null,"beats":[],"clear":false,"code":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\nprint(inner(purchase, prices))\n","do":"Write `inner(x, u)`: add up the products `x[i] * u[i]`.","expect":null,"exprs":["purchase","prices","inner(purchase, prices)"],"facts":{"inner(purchase, prices)":"x1.u","prices":"u","purchase":"x1"},"given":false,"id":"s1-the-inner-product","limit":null,"n":4,"part":1,"picture":{"facts":{"inner(purchase, prices)":"x1.u","prices":"u","purchase":"x1"},"kind":"inner","result":"inner(purchase, prices)","u":"prices","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"75\n","values":{"inner(purchase, prices)":{"ok":true,"v":75},"prices":{"ok":true,"v":[10,5,20]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"The inner product"},{"after":"`short` has no entry 2: Python stops at `u[2]`.","back":null,"beats":[],"clear":false,"code":"short = [10, 5]\nprint(inner(purchase, short))\n","do":"Print `inner` with `short`, two prices.","expect":"IndexError","exprs":["purchase","short","inner(purchase, short)"],"facts":{"inner(purchase, short)":"x1.u_short","purchase":"x1","short":"u_short"},"given":false,"id":"s1-lengths","limit":null,"n":5,"part":2,"picture":{"facts":{"inner(purchase, short)":"x1.u_short","purchase":"x1","short":"u_short"},"kind":"inner","result":"inner(purchase, short)","u":"short","x":"purchase"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"inner(purchase, short)":{"error":"IndexError: list index out of range","ok":false},"purchase":{"ok":true,"v":[2,3,2]},"short":{"ok":true,"v":[10,5]}}},"states":[],"title":"Lengths"}],"summary":{"points":["`inner(purchase, prices)` gives the cost of the purchase: 75 shekels.","With a shorter list, `inner` stops at the missing entry with an IndexError."],"title":"A purchase and its cost"},"title":"Purchases as lists; the inner product"},{"n":2,"next":{"href":"../01_products/01_products_3_matmat.html","label":"Visualization, part 3"},"parts":[{"note":"The purchases as the rows of a matrix: a list of lists.","title":"Lists of lists"},{"note":"One inner product per row: the cost of each purchase.","title":"The matrix-vector product"},{"note":"The product needs one price per column of `X`.","title":"Columns and entries"}],"plain":true,"steps":[{"after":"`purchases` holds two rows of three counts: a 2 x 3 matrix.","back":null,"beats":[],"clear":false,"code":"purchases = [[2, 3, 2],\n             [2, 2, 0]]\nprint(purchases)\n","do":"Type both purchases, a row per line.","expect":null,"exprs":["purchases"],"facts":{"purchases":"X"},"given":false,"id":"s2-the-purchases-as-a-matrix","limit":null,"n":1,"part":0,"picture":{"X":"purchases","facts":{"purchases":"X"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[2, 3, 2], [2, 2, 0]]\n","values":{"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"The purchases as a matrix"},{"after":"Purchase 2 is row 1 and oil entry 0: Python counts from 0.","back":null,"beats":[],"clear":false,"code":"print(purchases[1][0])\n","do":"Print the count of oil in purchase 2.","expect":null,"exprs":["purchases","purchases[1][0]"],"facts":{"purchases":"X","purchases[1][0]":"x_21"},"given":false,"id":"s2-an-entry-of-the-matrix","limit":null,"n":2,"part":null,"picture":{"X":"purchases","facts":{"purchases":"X","purchases[1][0]":"x_21"},"kind":"matrix","ring":["purchases[1][0]"]},"rec":{"checks":[],"error":null,"ok":true,"out":"2\n","values":{"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"purchases[1][0]":{"ok":true,"v":2}}},"states":[],"title":"An entry of the matrix"},{"after":"Row 1 is purchase 2: it costs 30 shekels.","back":null,"beats":[],"clear":false,"code":"print(inner(purchases[1], prices))\n","do":"Print the inner product of row 1 with the prices.","expect":null,"exprs":["prices","purchases","inner(purchases[1], prices)"],"facts":{"inner(purchases[1], prices)":"x2.u","prices":"u","purchases":"X"},"given":false,"id":"s2-a-row-and-the-prices","limit":null,"n":3,"part":null,"picture":{"X":"purchases","facts":{"inner(purchases[1], prices)":"x2.u","prices":"u","purchases":"X"},"kind":"matrix","play":["inner(purchases[1], prices)"],"u":"prices"},"rec":{"checks":[],"error":null,"ok":true,"out":"30\n","values":{"inner(purchases[1], prices)":{"ok":true,"v":30},"prices":{"ok":true,"v":[10,5,20]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"A row and the prices"},{"after":"Purchase 1 costs 75 shekels, purchase 2 30 shekels.","back":null,"beats":[],"clear":false,"code":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nprint(matvec(purchases, prices))\n","do":"Write `matvec(X, u)`: the inner product of each row with `u`.","expect":null,"exprs":["prices","purchases","matvec(purchases, prices)"],"facts":{"matvec(purchases, prices)":"Xu","prices":"u","purchases":"X"},"given":false,"id":"s2-the-matrix-vector-product","limit":null,"n":4,"part":1,"picture":{"X":"purchases","facts":{"matvec(purchases, prices)":"Xu","prices":"u","purchases":"X"},"kind":"matvec","name":"p","result":"matvec(purchases, prices)","u":"prices"},"rec":{"checks":[],"error":null,"ok":true,"out":"[75, 30]\n","values":{"matvec(purchases, prices)":{"ok":true,"v":[75,30]},"prices":{"ok":true,"v":[10,5,20]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"The matrix-vector product"},{"after":"`short` has no entry for column 2: `inner` stops at `u[2]`.","back":null,"beats":[],"clear":false,"code":"short = [10, 5]\nprint(matvec(purchases, short))\n","do":"Print `matvec` with `short`, two prices.","expect":"IndexError","exprs":["short","purchases","matvec(purchases, short)"],"facts":{"matvec(purchases, short)":"Xu_short","purchases":"X","short":"u_short"},"given":false,"id":"s2-columns-and-entries","limit":null,"n":5,"part":2,"picture":{"X":"purchases","facts":{"matvec(purchases, short)":"Xu_short","purchases":"X","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(purchases, short)","u":"short"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"matvec(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[10,5]}}},"states":[],"title":"Columns and entries"}],"summary":{"points":["`matvec(purchases, prices)` gives the cost of each purchase: 75 and 30 shekels.","With fewer prices than columns, `inner` stops with an IndexError."],"title":"The cost of each purchase"},"title":"Matrices as lists of lists; the matrix-vector product"},{"n":3,"next":{"href":"../01_products/01_products_4_step.html","label":"Visualization, part 4"},"parts":[{"note":"The prices and the weights as the two columns of a matrix.","title":"Prices and weights"},{"note":"Each row of `X` times each column of `U`: one inner product per pair.","title":"The matrix-matrix product"},{"note":"The product `XU` needs one row of `U` per column of `X`.","title":"Columns and rows"}],"plain":true,"steps":[{"after":"Column 0 of `U` holds the prices, column 1 the weights.","back":null,"beats":[[[1,2,3],"Each row holds the price in shekels and the weight in kg of a good."],[[4],"The last line prints the matrix."]],"clear":false,"code":"U = [[10, 9],\n     [5, 2],\n     [20, 7]]\nprint(U)\n","do":"`U` is given: a row per good.","expect":null,"exprs":["purchases","U"],"facts":{"U":"U","purchases":"X"},"given":true,"id":"s3-prices-and-weights","limit":null,"n":1,"part":0,"picture":{"U":"U","X":"purchases","facts":{"U":"U","purchases":"X"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[10, 9], [5, 2], [20, 7]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[null,null],"title":"Prices and weights"},{"after":"Column 1 holds the weights: 9, 2 and 7 kg.","back":null,"beats":[],"clear":false,"code":"def column(U, j):\n    col = []\n    for row in U:\n        col.append(row[j])\n    return col\n\nprint(column(U, 1))\n","do":"Write `column(U, j)`: entry `j` of each row of `U`.","expect":null,"exprs":["purchases","U","column(U, 1)"],"facts":{"U":"U","column(U, 1)":"u2","purchases":"X"},"given":false,"id":"s3-a-column-of-u","limit":null,"n":2,"part":null,"picture":{"U":"U","X":"purchases","facts":{"U":"U","column(U, 1)":"u2","purchases":"X"},"kind":"matrix","ring":["column(U, 1)"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[9, 2, 7]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 1)":{"ok":true,"v":[9,2,7]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"A column of U"},{"after":"Purchase 1 costs 75 shekels and weighs 38 kg; purchase 2, 30 shekels and 22 kg.","back":null,"beats":[],"clear":false,"code":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        for j in range(len(U[0])):\n            u = column(U, j)\n            new_row.append(inner(row, u))\n        XU.append(new_row)\n    return XU\n\nprint(matmat(purchases, U))\n","do":"Write `matmat(X, U)`: the inner product of each row of `X` with each column of `U`.","expect":null,"exprs":["purchases","U","matmat(purchases, U)"],"facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"given":false,"id":"s3-the-matrix-matrix-product","limit":null,"n":3,"part":1,"picture":{"U":"U","X":"purchases","facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"kind":"matmat","name":"XU","result":"matmat(purchases, U)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[75, 38], [30, 22]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"ok":true,"v":[[75,38],[30,22]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"The matrix-matrix product"},{"after":"`short` has no row for column 2: `inner` stops at `u[2]`.","back":null,"beats":[],"clear":false,"code":"short = [[10, 9],\n         [5, 2]]\nprint(matmat(purchases, short))\n","do":"Print `matmat` with `short`, two rows of `U`.","expect":"IndexError","exprs":["purchases","short","matmat(purchases, short)"],"facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"given":false,"id":"s3-columns-and-rows","limit":null,"n":4,"part":2,"picture":{"U":"short","X":"purchases","facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"kind":"matmat","name":"XU","result":"matmat(purchases, short)"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}},"states":[],"title":"Columns and rows"}],"summary":{"points":["`matmat(purchases, U)`: the cost and weight of each purchase, 75 shekels and 38 kg, 30 shekels and 22 kg.","With fewer rows of `U` than columns of `X`, `inner` stops with an IndexError."],"title":"The cost and weight of each purchase"},"title":"The matrix-matrix product"},{"n":4,"next":{"href":"../01_products/01_products_5_layer.html","label":"Visualization, part 5"},"parts":[{"note":"The price and the weight of a purchase against the carrier's limits.","title":"The limits"},{"note":"A lamp per limit: 1 past the limit, else 0.","title":"The step"},{"note":"The lamps times the charges `v`, plus the starting fee `c`.","title":"The fee"}],"plain":true,"steps":[{"after":"Purchase 1 costs 75 shekels and weighs 38 kg: the row `x W`.","back":null,"beats":[],"clear":false,"code":"W = U\n\ndef vecmat(x, W):\n    out = []\n    for j in range(len(W[0])):\n        col = column(W, j)\n        out.append(inner(col, x))\n    return out\n\nprint(vecmat(purchase, W))\n","do":"`W` is `U`; write `vecmat(x, W)`: the inner product of `x` with each column of `W`.","expect":null,"exprs":["purchase","W","vecmat(purchase, W)"],"facts":{"W":"W","purchase":"x1","vecmat(purchase, W)":"x1W"},"given":false,"id":"s4-price-and-weight","limit":null,"n":1,"part":0,"picture":{"W":"W","facts":{"W":"W","purchase":"x1","vecmat(purchase, W)":"x1W"},"kind":"stack","x":"purchase","xw":"vecmat(purchase, W)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[75, 38]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"purchase":{"ok":true,"v":[2,3,2]},"vecmat(purchase, W)":{"ok":true,"v":[75,38]}}},"states":[],"title":"Price and weight"},{"after":"Purchase 1 passes 50 shekels by 25 and 30 kg by 8.","back":null,"beats":[],"clear":false,"code":"b = [-50, -30]\n\ndef add(a, b):\n    out = []\n    for i in range(len(a)):\n        out.append(a[i] + b[i])\n    return out\n\nz = add(vecmat(purchase, W), b)\nprint(z)\n","do":"Type the limits with a minus sign as the row `b`, then write `add(a, b)`, entry by entry.","expect":null,"exprs":["purchase","W","b","z"],"facts":{"W":"W","b":"b","purchase":"x1","z":"x1W+b"},"given":false,"id":"s4-past-the-limits","limit":null,"n":2,"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","purchase":"x1","z":"x1W+b"},"kind":"stack","x":"purchase","z":"z"},"rec":{"checks":[],"error":null,"ok":true,"out":"[25, 8]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"purchase":{"ok":true,"v":[2,3,2]},"z":{"ok":true,"v":[25,8]}}},"states":[],"title":"Past the limits"},{"after":"Past the limit the step gives 1, below it 0.","back":null,"beats":[],"clear":false,"code":"def step(t):\n    if t > 0:\n        return 1\n    return 0\n\nprint(step(25))\nprint(step(-20))\n","do":"Write `step(t)`: 1 when `t` is above 0, else 0.","expect":null,"exprs":["purchase","W","step(25)","step(-20)","b","z"],"facts":{"W":"W","b":"b","purchase":"x1","step(-20)":"phi(x2W+b)_1","step(25)":"phi(x1W+b)_1","z":"x1W+b"},"given":false,"id":"s4-the-step","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","purchase":"x1","step(-20)":"phi(x2W+b)_1","step(25)":"phi(x1W+b)_1","z":"x1W+b"},"kind":"stack","steps":["step(25)","step(-20)"],"x":"purchase","z":"z"},"rec":{"checks":[],"error":null,"ok":true,"out":"1\n0\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"purchase":{"ok":true,"v":[2,3,2]},"step(-20)":{"ok":true,"v":0},"step(25)":{"ok":true,"v":1},"z":{"ok":true,"v":[25,8]}}},"states":[],"title":"The step"},{"after":"Purchase 1 passes both limits: both lamps light.","back":null,"beats":[],"clear":false,"code":"def step_all(z):\n    out = []\n    for t in z:\n        out.append(step(t))\n    return out\n\nprint(step_all(z))\n","do":"Write `step_all(z)`: the step of each entry of `z`.","expect":null,"exprs":["purchase","W","b","step_all(z)"],"facts":{"W":"W","b":"b","purchase":"x1","step_all(z)":"phi(x1W+b)"},"given":false,"id":"s4-the-step-of-each-entry","limit":null,"n":4,"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","purchase":"x1","step_all(z)":"phi(x1W+b)"},"h":"step_all(z)","kind":"stack","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 1]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"purchase":{"ok":true,"v":[2,3,2]},"step_all(z)":{"ok":true,"v":[1,1]}}},"states":[],"title":"The step of each entry"},{"after":"Purchase 1 pays 15 shekels, purchase 2 8 shekels.","back":null,"beats":[],"clear":false,"code":"v = [-8, 15]\nc = 8\n\ndef fee(x):\n    z = add(vecmat(x, W), b)\n    return inner(step_all(z), v) + c\n\nprint(fee(purchases[0]))\nprint(fee(purchases[1]))\n","do":"Type the charges `v` and the starting fee `c`, then write `fee(x)`.","expect":null,"exprs":["purchase","W","fee(purchases[1])","b","step_all(z)","v","c","fee(purchases[0])"],"facts":{"W":"W","b":"b","c":"c","fee(purchases[0])":"fee1","fee(purchases[1])":"fee2","purchase":"x1","step_all(z)":"phi(x1W+b)","v":"v"},"given":false,"id":"s4-the-fee","limit":null,"n":5,"part":2,"picture":{"W":"W","also":["fee(purchases[1])"],"b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","fee(purchases[0])":"fee1","fee(purchases[1])":"fee2","purchase":"x1","step_all(z)":"phi(x1W+b)","v":"v"},"h":"step_all(z)","kind":"stack","v":"v","x":"purchase","y":"fee(purchases[0])"},"rec":{"checks":[],"error":null,"ok":true,"out":"15\n8\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(purchases[0])":{"ok":true,"v":15},"fee(purchases[1])":{"ok":true,"v":8},"purchase":{"ok":true,"v":[2,3,2]},"step_all(z)":{"ok":true,"v":[1,1]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"The fee"}],"summary":{"points":["`fee(x)` takes the step of each entry of `x W + b`, then its inner product with `v`, plus `c`.","Purchase 1 pays 15 shekels, purchase 2 8 shekels."],"title":"The carrier's fee of each purchase"},"title":"The step and the carrier's fee"},{"n":5,"next":{"href":"../01_products/01_products_6_network.html","label":"Visualization, part 6"},"parts":[{"note":"Each column of `W`, with its limit and the step, makes one lamp.","title":"The layer"},{"note":"The fee: the inner product of the lamps with `v`, plus `c`.","title":"The fee"},{"note":"Without the step, the two multiplications make one.","title":"Without the step"}],"plain":true,"steps":[{"after":"The purchase costs 75 shekels, past the limit of 50 shekels: the lamp lights.","back":null,"beats":[],"clear":false,"code":"price = inner(column(W, 0), purchase)\nlamp = step(price + b[0])\nprint(lamp)\n","do":"Light the first lamp: `purchase` times column 0 of `W`, plus the limit `b[0]`, then the step.","expect":null,"exprs":["purchase","W","price","price + b[0]","b","lamp"],"facts":{"W":"W","b":"b","lamp":"phi(x1W+b)_1","price":"x1.u","price + b[0]":"x1.u+b_1","purchase":"x1"},"given":false,"id":"s5-one-lamp","limit":null,"n":1,"part":0,"picture":{"W":"W","also":["price + b[0]"],"b":"b","col":0,"facts":{"W":"W","b":"b","lamp":"phi(x1W+b)_1","price":"x1.u","price + b[0]":"x1.u+b_1","purchase":"x1"},"h":"lamp","kind":"stack","x":"purchase","xw":"price"},"rec":{"checks":[],"error":null,"ok":true,"out":"1\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"lamp":{"ok":true,"v":1},"price":{"ok":true,"v":75},"price + b[0]":{"ok":true,"v":25},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"One lamp"},{"after":"Both lamps of `purchase` light: the row `h`.","back":null,"beats":[],"clear":false,"code":"def layer(x, W, b):\n    return step_all(add(vecmat(x, W), b))\n\nprint(layer(purchase, W, b))\n","do":"Write `layer`: `vecmat`, then `add` the limits, then `step_all`.","expect":null,"exprs":["purchase","W","b","layer(purchase, W, b)"],"facts":{"W":"W","b":"b","layer(purchase, W, b)":"phi(x1W+b)","purchase":"x1"},"given":false,"id":"s5-a-layer","limit":null,"n":2,"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","layer(purchase, W, b)":"phi(x1W+b)","purchase":"x1"},"h":"layer(purchase, W, b)","kind":"stack","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 1]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"layer(purchase, W, b)":{"ok":true,"v":[1,1]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"A layer"},{"after":"The same fee as before: a layer, then an inner product.","back":null,"beats":[],"clear":false,"code":"h = layer(purchase, W, b)\nprint(inner(h, v) + c)\n","do":"Take the lamps `h` of `purchase`; the fee is `inner(h, v) + c`.","expect":null,"exprs":["purchase","W","b","h","v","c","inner(h, v) + c"],"facts":{"W":"W","b":"b","c":"c","h":"phi(x1W+b)","inner(h, v) + c":"fee1","purchase":"x1","v":"v"},"given":false,"id":"s5-the-fee","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","h":"phi(x1W+b)","inner(h, v) + c":"fee1","purchase":"x1","v":"v"},"h":"h","kind":"stack","v":"v","x":"purchase","y":"inner(h, v) + c"},"rec":{"checks":[],"error":null,"ok":true,"out":"15\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"h":{"ok":true,"v":[1,1]},"inner(h, v) + c":{"ok":true,"v":15},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"The fee"},{"after":"A negative fee: the carrier would pay the purchase.","back":null,"beats":[],"clear":false,"code":"z = add(vecmat(purchase, W), b)\nprint(inner(z, v) + c)\n","do":"Leave out the step: the fee of `z` itself.","expect":null,"exprs":["purchase","W","b","z","v","c","inner(z, v) + c"],"facts":{"W":"W","b":"b","c":"c","inner(z, v) + c":"nostep1","purchase":"x1","v":"v","z":"x1W+b"},"given":false,"id":"s5-without-the-step","limit":null,"n":4,"part":2,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","inner(z, v) + c":"nostep1","purchase":"x1","v":"v","z":"x1W+b"},"kind":"stack","v":"v","x":"purchase","y":"inner(z, v) + c","z":"z"},"rec":{"checks":[],"error":null,"ok":true,"out":"-72\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"inner(z, v) + c":{"ok":true,"v":-72},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[25,8]}}},"states":[],"title":"Without the step"},{"after":"One amount per good: the two multiplications make one.","back":null,"beats":[],"clear":true,"code":"print(matvec(W, v))\n","do":"Multiply `W` by the charges `v`: each row of `W` with `v`.","expect":null,"exprs":["matvec(W, v)","W","v"],"facts":{"W":"W","matvec(W, v)":"Wv","v":"v"},"given":false,"id":"s5-two-make-one","limit":null,"n":5,"part":null,"picture":{"W":"W","facts":{"W":"W","matvec(W, v)":"Wv","v":"v"},"kind":"wv","result":"matvec(W, v)","v":"v"},"rec":{"checks":[],"error":null,"ok":true,"out":"[55, -10, -55]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matvec(W, v)":{"ok":true,"v":[55,-10,-55]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"Two make one"}],"summary":{"points":["`layer(x, W, b)`: the row `x W`, the limits, then the step of each entry.","The fee: a layer, then `inner(h, v) + c`; without the step, one amount per good."],"title":"The fee in two steps"},"title":"The layer"},{"n":6,"next":{"href":"../01_products/01_products_7_curve.html","label":"Visualization, part 7"},"parts":[{"note":"Free carrying only for loads up to 30 kg: a second layer between the lamps and the fee.","title":"The new rule"},{"note":"Each layer takes the lamps of the layer before it; then the fee.","title":"A network"},{"note":"A layer's matrix has one row for each entry it takes.","title":"Sizes"}],"plain":true,"steps":[{"after":"Over both limits: only the second new lamp lights.","back":null,"beats":[],"clear":false,"code":"W2 = [[1, 0],\n      [-1, 1]]\nb2 = [0, 0]\nh1 = layer(purchase, W, b)\nprint(layer(h1, W2, b2))\n","do":"Column 0 of `W2`: the price lamp minus the weight lamp; column 1: the weight lamp.","expect":null,"exprs":["purchase","W","b","h1","W2","b2","layer(h1, W2, b2)"],"facts":{"W":"W","W2":"W2","b":"b","b2":"b2","h1":"phi(x1W+b)","layer(h1, W2, b2)":"h2_1","purchase":"x1"},"given":false,"id":"s6-a-layer-between","limit":null,"n":1,"part":0,"picture":{"W":"W","W2":"W2","b":"b","b2":"b2","deep":true,"facts":{"W":"W","W2":"W2","b":"b","b2":"b2","h1":"phi(x1W+b)","layer(h1, W2, b2)":"h2_1","purchase":"x1"},"figures":true,"h":"h1","h2":"layer(h1, W2, b2)","kind":"chain","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"[0, 1]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"W2":{"ok":true,"v":[[1,0],[-1,1]]},"b":{"ok":true,"v":[-50,-30]},"b2":{"ok":true,"v":[0,0]},"h1":{"ok":true,"v":[1,1]},"layer(h1, W2, b2)":{"ok":true,"v":[0,1]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"A layer between"},{"after":"23 shekels: carrying and the heavy load.","back":null,"beats":[],"clear":false,"code":"h2 = layer(h1, W2, b2)\nprint(inner(h2, v) + c)\n","do":"The fee reads the new lamps with the same `v` and `c`.","expect":null,"exprs":["purchase","W","b","h1","W2","b2","h2","v","c","inner(h2, v) + c"],"facts":{"W":"W","W2":"W2","b":"b","b2":"b2","c":"c","h1":"phi(x1W+b)","h2":"h2_1","inner(h2, v) + c":"fee1new","purchase":"x1","v":"v"},"given":false,"id":"s6-the-new-fee","limit":null,"n":2,"part":null,"picture":{"W":"W","W2":"W2","b":"b","b2":"b2","c":"c","deep":true,"facts":{"W":"W","W2":"W2","b":"b","b2":"b2","c":"c","h1":"phi(x1W+b)","h2":"h2_1","inner(h2, v) + c":"fee1new","purchase":"x1","v":"v"},"figures":true,"h":"h1","h2":"h2","kind":"chain","v":"v","x":"purchase","y":"inner(h2, v) + c"},"rec":{"checks":[],"error":null,"ok":true,"out":"23\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"W2":{"ok":true,"v":[[1,0],[-1,1]]},"b":{"ok":true,"v":[-50,-30]},"b2":{"ok":true,"v":[0,0]},"c":{"ok":true,"v":8},"h1":{"ok":true,"v":[1,1]},"h2":{"ok":true,"v":[0,1]},"inner(h2, v) + c":{"ok":true,"v":23},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"The new fee"},{"after":"With the first layer alone: the fee of session 5.","back":null,"beats":[],"clear":true,"code":"def network(layers, v, c, x):\n    h = x\n    for W, b in layers:\n        h = layer(h, W, b)\n    return inner(h, v) + c\n\nprint(network([[W, b]], v, c, purchase))\n","do":"Write `network`: a layer for each pair `W, b` of `layers`, then the fee.","expect":null,"exprs":["purchase","W","b","layer(purchase, W, b)","v","c","network([[W, b]], v, c, purchase)"],"facts":{"W":"W","b":"b","c":"c","layer(purchase, W, b)":"phi(x1W+b)","network([[W, b]], v, c, purchase)":"fee1","purchase":"x1","v":"v"},"given":false,"id":"s6-a-network","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","c":"c","deep":true,"facts":{"W":"W","b":"b","c":"c","layer(purchase, W, b)":"phi(x1W+b)","network([[W, b]], v, c, purchase)":"fee1","purchase":"x1","v":"v"},"h":"layer(purchase, W, b)","kind":"chain","v":"v","x":"purchase","y":"network([[W, b]], v, c, purchase)"},"rec":{"checks":[],"error":null,"ok":true,"out":"15\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"layer(purchase, W, b)":{"ok":true,"v":[1,1]},"network([[W, b]], v, c, purchase)":{"ok":true,"v":15},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"A network"},{"after":"The fee of the new rule, from the network.","back":null,"beats":[],"clear":true,"code":"layers = [[W, b],\n          [W2, b2]]\nprint(network(layers, v, c, purchase))\n","do":"Both layers in `layers`, one after the other.","expect":null,"exprs":["purchase","W","b","layer(purchase, W, b)","W2","b2","layer(layer(purchase, W, b), W2, b2)","v","c","network(layers, v, c, purchase)"],"facts":{"W":"W","W2":"W2","b":"b","b2":"b2","c":"c","layer(layer(purchase, W, b), W2, b2)":"h2_1","layer(purchase, W, b)":"phi(x1W+b)","network(layers, v, c, purchase)":"fee1new","purchase":"x1","v":"v"},"given":false,"id":"s6-two-layers","limit":null,"n":4,"part":null,"picture":{"W":"W","W2":"W2","b":"b","b2":"b2","c":"c","deep":true,"facts":{"W":"W","W2":"W2","b":"b","b2":"b2","c":"c","layer(layer(purchase, W, b), W2, b2)":"h2_1","layer(purchase, W, b)":"phi(x1W+b)","network(layers, v, c, purchase)":"fee1new","purchase":"x1","v":"v"},"h":"layer(purchase, W, b)","h2":"layer(layer(purchase, W, b), W2, b2)","kind":"chain","v":"v","x":"purchase","y":"network(layers, v, c, purchase)"},"rec":{"checks":[],"error":null,"ok":true,"out":"23\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"W2":{"ok":true,"v":[[1,0],[-1,1]]},"b":{"ok":true,"v":[-50,-30]},"b2":{"ok":true,"v":[0,0]},"c":{"ok":true,"v":8},"layer(layer(purchase, W, b), W2, b2)":{"ok":true,"v":[0,1]},"layer(purchase, W, b)":{"ok":true,"v":[1,1]},"network(layers, v, c, purchase)":{"ok":true,"v":23},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"Two layers"},{"after":"Python stops in `inner`: a column of `W` has three entries, `h` two.","back":null,"beats":[],"clear":false,"code":"bad = [[W, b],\n       [W, b]]\nprint(network(bad, v, c, purchase))\n","do":"`W` in the second layer too: three rows for two lamps.","expect":"IndexError","exprs":["purchase","W","b","layer(purchase, W, b)","layer(layer(purchase, W, b), W, b)","v","c","network(bad, v, c, purchase)"],"facts":{"W":"W","b":"b","c":"c","layer(layer(purchase, W, b), W, b)":"h1W","layer(purchase, W, b)":"phi(x1W+b)","network(bad, v, c, purchase)":"Wtwice","purchase":"x1","v":"v"},"given":false,"id":"s6-sizes","limit":null,"n":5,"part":2,"picture":{"W":"W","W2":"W","b":"b","b2":"b","c":"c","deep":true,"facts":{"W":"W","b":"b","c":"c","layer(layer(purchase, W, b), W, b)":"h1W","layer(purchase, W, b)":"phi(x1W+b)","network(bad, v, c, purchase)":"Wtwice","purchase":"x1","v":"v"},"h":"layer(purchase, W, b)","h2":"layer(layer(purchase, W, b), W, b)","kind":"chain","v":"v","x":"purchase","y":"network(bad, v, c, purchase)"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"layer(layer(purchase, W, b), W, b)":{"error":"IndexError: list index out of range","ok":false},"layer(purchase, W, b)":{"ok":true,"v":[1,1]},"network(bad, v, c, purchase)":{"error":"IndexError: list index out of range","ok":false},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"Sizes"}],"summary":{"points":["`network(layers, v, c, x)`: each layer takes the lamps of the one before, then `inner(v, h) + c`.","A layer's matrix has one column for each entry it takes."],"title":"The neural network"},"title":"The neural network"},{"n":7,"next":{"href":"../03_exercises/03_exercises_1_inner.html","label":"Exercises"},"parts":[{"note":"The load's weight `x` in kg, from 0 to 40.","title":"One input"},{"note":"The largest gap between the curve and the stairs.","title":"The miss"}],"plain":true,"steps":[{"after":"81.25 shekels for 25 kg.","back":null,"beats":[],"clear":false,"code":"def f(x):\n    return x * (90 - x) / 20\n\nprint(f(25))\n","do":"A second carrier's price for `x` kg: `f(x)`.","expect":null,"exprs":["[f(_t / 4) for _t in range(161)]","[0, 10, 20, 30, 40]","[0, 50, 100]","25"],"facts":{"25":"weight","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis"},"given":false,"id":"s7-the-curve","limit":null,"n":1,"part":0,"picture":{"f":"f","facts":{"25":"weight","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis"},"kind":"graph"},"rec":{"checks":[],"error":null,"ok":true,"out":"81.25\n","values":{"25":{"ok":true,"v":25},"[0, 10, 20, 30, 40]":{"ok":true,"v":[0,10,20,30,40]},"[0, 50, 100]":{"ok":true,"v":[0,50,100]},"[f(_t / 4) for _t in range(161)]":{"ok":true,"v":[0.0,1.121875,2.2375,3.346875,4.45,5.546875,6.6375,7.721875,8.8,9.871875,10.9375,11.996875,13.05,14.096875,15.1375,16.171875,17.2,18.221875,19.2375,20.246875,21.25,22.246875,23.2375,24.221875,25.2,26.171875,27.1375,28.096875,29.05,29.996875,30.9375,31.871875,32.8,33.721875,34.6375,35.546875,36.45,37.346875,38.2375,39.121875,40.0,40.871875,41.7375,42.596875,43.45,44.296875,45.1375,45.971875,46.8,47.621875,48.4375,49.246875,50.05,50.846875,51.6375,52.421875,53.2,53.971875,54.7375,55.496875,56.25,56.996875,57.7375,58.471875,59.2,59.921875,60.6375,61.346875,62.05,62.746875,63.4375,64.121875,64.8,65.471875,66.1375,66.796875,67.45,68.096875,68.7375,69.371875,70.0,70.621875,71.2375,71.846875,72.45,73.046875,73.6375,74.221875,74.8,75.371875,75.9375,76.496875,77.05,77.596875,78.1375,78.671875,79.2,79.721875,80.2375,80.746875,81.25,81.746875,82.2375,82.721875,83.2,83.671875,84.1375,84.596875,85.05,85.496875,85.9375,86.371875,86.8,87.221875,87.6375,88.046875,88.45,88.846875,89.2375,89.621875,90.0,90.371875,90.7375,91.096875,91.45,91.796875,92.1375,92.471875,92.8,93.121875,93.4375,93.746875,94.05,94.346875,94.6375,94.921875,95.2,95.471875,95.7375,95.996875,96.25,96.496875,96.7375,96.971875,97.2,97.421875,97.6375,97.846875,98.05,98.246875,98.4375,98.621875,98.8,98.971875,99.1375,99.296875,99.45,99.596875,99.7375,99.871875,100.0]}}},"states":[],"title":"The curve"},{"after":"25 kg lights two lamps: 70 shekels, below the curve's 81.25.","back":null,"beats":[],"clear":true,"code":"W = [[1, 1, 1]]\nb = [-10, -20, -30]\nv = [40, 30, 20]\nc = 0\nprint(layer([25], W, b))\nprint(network([[W, b]], v, c, [25]))\n","do":"Three lamps on the weight, at 10, 20 and 30 kg, as high as the curve's rises.","expect":null,"exprs":["[25]","W","b","layer([25], W, b)","v","c","network([[W, b]], v, c, [25])"],"facts":{"W":"stairs3 W","[25]":"weight","b":"stairs3 b","c":"stairs3 c","layer([25], W, b)":"stairs3 lamps","network([[W, b]], v, c, [25])":"stairs3 y","v":"stairs3 v"},"given":false,"id":"s7-stairs","limit":null,"n":2,"part":null,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"stairs3 W","[25]":"weight","b":"stairs3 b","c":"stairs3 c","layer([25], W, b)":"stairs3 lamps","network([[W, b]], v, c, [25])":"stairs3 y","v":"stairs3 v"},"h":"layer([25], W, b)","kind":"chain","v":"v","x":"[25]","y":"network([[W, b]], v, c, [25])"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 1, 0]\n70\n","values":{"W":{"ok":true,"v":[[1,1,1]]},"[25]":{"ok":true,"v":[25]},"b":{"ok":true,"v":[-10,-20,-30]},"c":{"ok":true,"v":0},"layer([25], W, b)":{"ok":true,"v":[1,1,0]},"network([[W, b]], v, c, [25])":{"ok":true,"v":70},"v":{"ok":true,"v":[40,30,20]}}},"states":[],"title":"Stairs"},{"after":"40 shekels, at 10 kg: there the first lamp is still dark.","back":null,"beats":[],"clear":true,"code":"def miss(W, b, v, c):\n    worst = 0\n    for x in range(41):\n        y = network([[W, b]], v, c, [x])\n        gap = abs(f(x) - y)\n        if gap > worst:\n            worst = gap\n    return round(worst, 2)\n\nprint(miss(W, b, v, c))\n","do":"Every kg from 0 to 40: the largest gap, to two decimals.","expect":null,"exprs":["[f(_t / 4) for _t in range(161)]","W","b","v","c","miss(W, b, v, c)","[0, 10, 20, 30, 40]","[0, 50, 100]"],"facts":{"[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, c)":"miss3"},"given":false,"id":"s7-the-miss","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","c":"c","f":"f","facts":{"[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, c)":"miss3"},"kind":"graph","miss":"miss(W, b, v, c)","v":"v"},"rec":{"checks":[],"error":null,"ok":true,"out":"40.0\n","values":{"W":{"ok":true,"v":[[1,1,1]]},"[0, 10, 20, 30, 40]":{"ok":true,"v":[0,10,20,30,40]},"[0, 50, 100]":{"ok":true,"v":[0,50,100]},"[f(_t / 4) for _t in range(161)]":{"ok":true,"v":[0.0,1.121875,2.2375,3.346875,4.45,5.546875,6.6375,7.721875,8.8,9.871875,10.9375,11.996875,13.05,14.096875,15.1375,16.171875,17.2,18.221875,19.2375,20.246875,21.25,22.246875,23.2375,24.221875,25.2,26.171875,27.1375,28.096875,29.05,29.996875,30.9375,31.871875,32.8,33.721875,34.6375,35.546875,36.45,37.346875,38.2375,39.121875,40.0,40.871875,41.7375,42.596875,43.45,44.296875,45.1375,45.971875,46.8,47.621875,48.4375,49.246875,50.05,50.846875,51.6375,52.421875,53.2,53.971875,54.7375,55.496875,56.25,56.996875,57.7375,58.471875,59.2,59.921875,60.6375,61.346875,62.05,62.746875,63.4375,64.121875,64.8,65.471875,66.1375,66.796875,67.45,68.096875,68.7375,69.371875,70.0,70.621875,71.2375,71.846875,72.45,73.046875,73.6375,74.221875,74.8,75.371875,75.9375,76.496875,77.05,77.596875,78.1375,78.671875,79.2,79.721875,80.2375,80.746875,81.25,81.746875,82.2375,82.721875,83.2,83.671875,84.1375,84.596875,85.05,85.496875,85.9375,86.371875,86.8,87.221875,87.6375,88.046875,88.45,88.846875,89.2375,89.621875,90.0,90.371875,90.7375,91.096875,91.45,91.796875,92.1375,92.471875,92.8,93.121875,93.4375,93.746875,94.05,94.346875,94.6375,94.921875,95.2,95.471875,95.7375,95.996875,96.25,96.496875,96.7375,96.971875,97.2,97.421875,97.6375,97.846875,98.05,98.246875,98.4375,98.621875,98.8,98.971875,99.1375,99.296875,99.45,99.596875,99.7375,99.871875,100.0]},"b":{"ok":true,"v":[-10,-20,-30]},"c":{"ok":true,"v":0},"miss(W, b, v, c)":{"ok":true,"v":40.0},"v":{"ok":true,"v":[40,30,20]}}},"states":[],"title":"The miss"},{"after":"Twice the lamps, about half the miss: 39 lamps stay within 5 shekels.","back":null,"beats":[],"clear":false,"code":"for d in [10, 5, 2, 1]:\n    W = [[]]\n    b = []\n    v = []\n    for t in range(d, 40, d):\n        W[0].append(1)\n        b.append(-t)\n        v.append(f(t) - f(t - d))\n    print([len(v), miss(W, b, v, 0)])\n","do":"A lamp every `d` kg, as high as the curve's rise over the `d` kg before it.","expect":null,"exprs":["[f(_t / 4) for _t in range(161)]","W","b","v","c","miss(W, b, v, c)","5","[0, 10, 20, 30, 40]","[0, 50, 100]"],"facts":{"5":"tolerance","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, c)":"stairs39 miss"},"given":false,"id":"s7-more-lamps","limit":null,"n":4,"part":null,"picture":{"W":"W","b":"b","band":"5","c":"c","f":"f","facts":{"5":"tolerance","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, c)":"stairs39 miss"},"kind":"graph","miss":"miss(W, b, v, c)","v":"v"},"rec":{"checks":[],"error":null,"ok":true,"out":"[3, 40.0]\n[7, 21.25]\n[19, 8.8]\n[39, 4.45]\n","values":{"5":{"ok":true,"v":5},"W":{"ok":true,"v":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]},"[0, 10, 20, 30, 40]":{"ok":true,"v":[0,10,20,30,40]},"[0, 50, 100]":{"ok":true,"v":[0,50,100]},"[f(_t / 4) for _t in range(161)]":{"ok":true,"v":[0.0,1.121875,2.2375,3.346875,4.45,5.546875,6.6375,7.721875,8.8,9.871875,10.9375,11.996875,13.05,14.096875,15.1375,16.171875,17.2,18.221875,19.2375,20.246875,21.25,22.246875,23.2375,24.221875,25.2,26.171875,27.1375,28.096875,29.05,29.996875,30.9375,31.871875,32.8,33.721875,34.6375,35.546875,36.45,37.346875,38.2375,39.121875,40.0,40.871875,41.7375,42.596875,43.45,44.296875,45.1375,45.971875,46.8,47.621875,48.4375,49.246875,50.05,50.846875,51.6375,52.421875,53.2,53.971875,54.7375,55.496875,56.25,56.996875,57.7375,58.471875,59.2,59.921875,60.6375,61.346875,62.05,62.746875,63.4375,64.121875,64.8,65.471875,66.1375,66.796875,67.45,68.096875,68.7375,69.371875,70.0,70.621875,71.2375,71.846875,72.45,73.046875,73.6375,74.221875,74.8,75.371875,75.9375,76.496875,77.05,77.596875,78.1375,78.671875,79.2,79.721875,80.2375,80.746875,81.25,81.746875,82.2375,82.721875,83.2,83.671875,84.1375,84.596875,85.05,85.496875,85.9375,86.371875,86.8,87.221875,87.6375,88.046875,88.45,88.846875,89.2375,89.621875,90.0,90.371875,90.7375,91.096875,91.45,91.796875,92.1375,92.471875,92.8,93.121875,93.4375,93.746875,94.05,94.346875,94.6375,94.921875,95.2,95.471875,95.7375,95.996875,96.25,96.496875,96.7375,96.971875,97.2,97.421875,97.6375,97.846875,98.05,98.246875,98.4375,98.621875,98.8,98.971875,99.1375,99.296875,99.45,99.596875,99.7375,99.871875,100.0]},"b":{"ok":true,"v":[-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27,-28,-29,-30,-31,-32,-33,-34,-35,-36,-37,-38,-39]},"c":{"ok":true,"v":0},"miss(W, b, v, c)":{"ok":true,"v":4.45},"v":{"ok":true,"v":[4.45,4.3500000000000005,4.25,4.149999999999999,4.050000000000001,3.9499999999999993,3.8500000000000014,3.7499999999999964,3.6500000000000057,3.549999999999997,3.450000000000003,3.3499999999999943,3.25,3.1500000000000057,3.049999999999997,2.950000000000003,2.8499999999999943,2.75,2.6500000000000057,2.549999999999997,2.450000000000003,2.3499999999999943,2.25,2.1500000000000057,2.049999999999997,1.9500000000000028,1.8499999999999943,1.75,1.6500000000000057,1.5499999999999972,1.4500000000000028,1.3499999999999943,1.25,1.1500000000000057,1.0499999999999972,0.9500000000000028,0.8499999999999943,0.75,0.6500000000000057]}}},"states":[],"title":"More lamps"}],"summary":{"points":["One input, a lamp every `d` kg: stairs along the curve.","`miss`: the largest gap; twice the lamps, about half the miss."],"title":"Any curve"},"title":"Any curve"}],"store":"aip-w1-lc-v2","tabs":[{"href":"#session-1","label":"Coding exercise session 1"},{"href":"#session-2","label":"Coding exercise session 2"},{"href":"#session-3","label":"Coding exercise session 3"},{"href":"#session-4","label":"Coding exercise session 4"},{"href":"#session-5","label":"Coding exercise session 5"},{"href":"#session-6","label":"Coding exercise session 6"},{"href":"#session-7","label":"Coding exercise session 7"}]};
+window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}]. Nothing here reads a clock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    res[\"out\"] = buf.getvalue()[-2000:]\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":{"href":"../01_products/01_products_2_matvec.html","label":"Visualization, part 2"},"parts":[{"note":"A purchase and the prices of the stall as Python lists.","title":"Lists"},{"note":"What a purchase costs: each count times its price, added up.","title":"The inner product"},{"note":"The inner product needs one price per count.","title":"Lengths"}],"plain":true,"steps":[{"after":"Python numbers its entries 0, 1 and 2.","back":null,"beats":[],"clear":false,"code":"purchase = [2, 3, 2]\nprint(purchase)\n","do":"Type the counts of the purchase, in the order oil, raisins, stool, and print them.","expect":null,"exprs":["purchase","prices"],"facts":{"purchase":"x1"},"given":false,"id":"s1-the-purchase-as-a-list","limit":null,"n":1,"part":0,"picture":{"facts":{"purchase":"x1"},"kind":"vector","u":"prices","x":["purchase"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[2, 3, 2]\n","values":{"prices":{"error":"NameError: name 'prices' is not defined","ok":false},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"The purchase as a list"},{"after":"`purchase[0]` is the count of oil: 2.","back":null,"beats":[],"clear":false,"code":"print(purchase[0])\n","do":"Print entry 0 of the purchase.","expect":null,"exprs":["purchase","prices","purchase[0]"],"facts":{"purchase":"x1","purchase[0]":"x_11"},"given":false,"id":"s1-an-entry","limit":null,"n":2,"part":null,"picture":{"facts":{"purchase":"x1","purchase[0]":"x_11"},"kind":"vector","ring":["purchase[0]"],"u":"prices","x":["purchase"]},"rec":{"checks":[],"error":null,"ok":true,"out":"2\n","values":{"prices":{"error":"NameError: name 'prices' is not defined","ok":false},"purchase":{"ok":true,"v":[2,3,2]},"purchase[0]":{"ok":true,"v":2}}},"states":[],"title":"An entry"},{"after":"Entry 0 of `purchase` and entry 0 of `prices` belong to oil.","back":null,"beats":[[[1],"`prices` lists the prices in the order of the purchase."],[[2],"The last line prints the list."]],"clear":false,"code":"prices = [10, 5, 20]\nprint(prices)\n","do":"The prices are given, one per good, in shekels.","expect":null,"exprs":["purchase","prices"],"facts":{"prices":"u","purchase":"x1"},"given":true,"id":"s1-the-prices-as-a-list","limit":null,"n":3,"part":null,"picture":{"facts":{"prices":"u","purchase":"x1"},"kind":"vector","u":"prices","x":["purchase"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[10, 5, 20]\n","values":{"prices":{"ok":true,"v":[10,5,20]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[null,null],"title":"The prices as a list"},{"after":"The purchase costs 75 shekels.","back":null,"beats":[],"clear":false,"code":"def inner(x, u):\n    total = 0\n    for i in range(len(x)):\n        total = total + x[i] * u[i]\n    return total\n\nprint(inner(purchase, prices))\n","do":"Write `inner(x, u)`: add up the products `x[i] * u[i]`.","expect":null,"exprs":["purchase","prices","inner(purchase, prices)"],"facts":{"inner(purchase, prices)":"x1.u","prices":"u","purchase":"x1"},"given":false,"id":"s1-the-inner-product","limit":null,"n":4,"part":1,"picture":{"facts":{"inner(purchase, prices)":"x1.u","prices":"u","purchase":"x1"},"kind":"inner","result":"inner(purchase, prices)","u":"prices","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"75\n","values":{"inner(purchase, prices)":{"ok":true,"v":75},"prices":{"ok":true,"v":[10,5,20]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"The inner product"},{"after":"`short` has no entry 2: Python stops at `u[2]`.","back":null,"beats":[],"clear":false,"code":"short = [10, 5]\nprint(inner(purchase, short))\n","do":"Print `inner` with `short`, two prices.","expect":"IndexError","exprs":["purchase","short","inner(purchase, short)"],"facts":{"inner(purchase, short)":"x1.u_short","purchase":"x1","short":"u_short"},"given":false,"id":"s1-lengths","limit":null,"n":5,"part":2,"picture":{"facts":{"inner(purchase, short)":"x1.u_short","purchase":"x1","short":"u_short"},"kind":"inner","result":"inner(purchase, short)","u":"short","x":"purchase"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"inner(purchase, short)":{"error":"IndexError: list index out of range","ok":false},"purchase":{"ok":true,"v":[2,3,2]},"short":{"ok":true,"v":[10,5]}}},"states":[],"title":"Lengths"}],"summary":{"points":["`inner(purchase, prices)` gives the cost of the purchase: 75 shekels.","With a shorter list, `inner` stops at the missing entry with an IndexError."],"title":"A purchase and its cost"},"title":"Purchases as lists; the inner product"},{"n":2,"next":{"href":"../01_products/01_products_3_matmat.html","label":"Visualization, part 3"},"parts":[{"note":"The purchases as the rows of a matrix: a list of lists.","title":"Lists of lists"},{"note":"One inner product per row: the cost of each purchase.","title":"The matrix-vector product"},{"note":"The product needs one price per column of `X`.","title":"Columns and entries"}],"plain":true,"steps":[{"after":"`purchases` holds two rows of three counts: a 2 x 3 matrix.","back":null,"beats":[],"clear":false,"code":"purchases = [[2, 3, 2],\n             [2, 2, 0]]\nprint(purchases)\n","do":"Type both purchases, a row per line.","expect":null,"exprs":["purchases"],"facts":{"purchases":"X"},"given":false,"id":"s2-the-purchases-as-a-matrix","limit":null,"n":1,"part":0,"picture":{"X":"purchases","facts":{"purchases":"X"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[2, 3, 2], [2, 2, 0]]\n","values":{"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"The purchases as a matrix"},{"after":"Purchase 2 is row 1 and oil entry 0: Python counts from 0.","back":null,"beats":[],"clear":false,"code":"print(purchases[1][0])\n","do":"Print the count of oil in purchase 2.","expect":null,"exprs":["purchases","purchases[1][0]"],"facts":{"purchases":"X","purchases[1][0]":"x_21"},"given":false,"id":"s2-an-entry-of-the-matrix","limit":null,"n":2,"part":null,"picture":{"X":"purchases","facts":{"purchases":"X","purchases[1][0]":"x_21"},"kind":"matrix","ring":["purchases[1][0]"]},"rec":{"checks":[],"error":null,"ok":true,"out":"2\n","values":{"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"purchases[1][0]":{"ok":true,"v":2}}},"states":[],"title":"An entry of the matrix"},{"after":"Row 1 is purchase 2: it costs 30 shekels.","back":null,"beats":[],"clear":false,"code":"print(inner(purchases[1], prices))\n","do":"Print the inner product of row 1 with the prices.","expect":null,"exprs":["prices","purchases","inner(purchases[1], prices)"],"facts":{"inner(purchases[1], prices)":"x2.u","prices":"u","purchases":"X"},"given":false,"id":"s2-a-row-and-the-prices","limit":null,"n":3,"part":null,"picture":{"X":"purchases","facts":{"inner(purchases[1], prices)":"x2.u","prices":"u","purchases":"X"},"kind":"matrix","play":["inner(purchases[1], prices)"],"u":"prices"},"rec":{"checks":[],"error":null,"ok":true,"out":"30\n","values":{"inner(purchases[1], prices)":{"ok":true,"v":30},"prices":{"ok":true,"v":[10,5,20]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"A row and the prices"},{"after":"Purchase 1 costs 75 shekels, purchase 2 30 shekels.","back":null,"beats":[],"clear":false,"code":"def matvec(X, u):\n    p = []\n    for row in X:\n        p.append(inner(row, u))\n    return p\n\nprint(matvec(purchases, prices))\n","do":"Write `matvec(X, u)`: the inner product of each row with `u`.","expect":null,"exprs":["prices","purchases","matvec(purchases, prices)"],"facts":{"matvec(purchases, prices)":"Xu","prices":"u","purchases":"X"},"given":false,"id":"s2-the-matrix-vector-product","limit":null,"n":4,"part":1,"picture":{"X":"purchases","facts":{"matvec(purchases, prices)":"Xu","prices":"u","purchases":"X"},"kind":"matvec","name":"p","result":"matvec(purchases, prices)","u":"prices"},"rec":{"checks":[],"error":null,"ok":true,"out":"[75, 30]\n","values":{"matvec(purchases, prices)":{"ok":true,"v":[75,30]},"prices":{"ok":true,"v":[10,5,20]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"The matrix-vector product"},{"after":"`short` has no entry for column 2: `inner` stops at `u[2]`.","back":null,"beats":[],"clear":false,"code":"short = [10, 5]\nprint(matvec(purchases, short))\n","do":"Print `matvec` with `short`, two prices.","expect":"IndexError","exprs":["short","purchases","matvec(purchases, short)"],"facts":{"matvec(purchases, short)":"Xu_short","purchases":"X","short":"u_short"},"given":false,"id":"s2-columns-and-entries","limit":null,"n":5,"part":2,"picture":{"X":"purchases","facts":{"matvec(purchases, short)":"Xu_short","purchases":"X","short":"u_short"},"kind":"matvec","name":"p","result":"matvec(purchases, short)","u":"short"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"matvec(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[10,5]}}},"states":[],"title":"Columns and entries"}],"summary":{"points":["`matvec(purchases, prices)` gives the cost of each purchase: 75 and 30 shekels.","With fewer prices than columns, `inner` stops with an IndexError."],"title":"The cost of each purchase"},"title":"Matrices as lists of lists; the matrix-vector product"},{"n":3,"next":{"href":"../01_products/01_products_4_step.html","label":"Visualization, part 4"},"parts":[{"note":"The prices and the weights as the two columns of a matrix.","title":"Prices and weights"},{"note":"Each row of `X` times each column of `U`: one inner product per pair.","title":"The matrix-matrix product"},{"note":"The product `XU` needs one row of `U` per column of `X`.","title":"Columns and rows"}],"plain":true,"steps":[{"after":"Column 0 of `U` holds the prices, column 1 the weights.","back":null,"beats":[[[1,2,3],"Each row holds the price in shekels and the weight in kg of a good."],[[4],"The last line prints the matrix."]],"clear":false,"code":"U = [[10, 9],\n     [5, 2],\n     [20, 7]]\nprint(U)\n","do":"`U` is given: a row per good.","expect":null,"exprs":["purchases","U"],"facts":{"U":"U","purchases":"X"},"given":true,"id":"s3-prices-and-weights","limit":null,"n":1,"part":0,"picture":{"U":"U","X":"purchases","facts":{"U":"U","purchases":"X"},"kind":"matrix"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[10, 9], [5, 2], [20, 7]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[null,null],"title":"Prices and weights"},{"after":"Column 1 holds the weights: 9, 2 and 7 kg.","back":null,"beats":[],"clear":false,"code":"def column(U, j):\n    col = []\n    for row in U:\n        col.append(row[j])\n    return col\n\nprint(column(U, 1))\n","do":"Write `column(U, j)`: entry `j` of each row of `U`.","expect":null,"exprs":["purchases","U","column(U, 1)"],"facts":{"U":"U","column(U, 1)":"u2","purchases":"X"},"given":false,"id":"s3-a-column-of-u","limit":null,"n":2,"part":null,"picture":{"U":"U","X":"purchases","facts":{"U":"U","column(U, 1)":"u2","purchases":"X"},"kind":"matrix","ring":["column(U, 1)"]},"rec":{"checks":[],"error":null,"ok":true,"out":"[9, 2, 7]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"column(U, 1)":{"ok":true,"v":[9,2,7]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"A column of U"},{"after":"Purchase 1 costs 75 shekels and weighs 38 kg; purchase 2, 30 shekels and 22 kg.","back":null,"beats":[],"clear":false,"code":"def matmat(X, U):\n    XU = []\n    for row in X:\n        new_row = []\n        for j in range(len(U[0])):\n            u = column(U, j)\n            new_row.append(inner(row, u))\n        XU.append(new_row)\n    return XU\n\nprint(matmat(purchases, U))\n","do":"Write `matmat(X, U)`: the inner product of each row of `X` with each column of `U`.","expect":null,"exprs":["purchases","U","matmat(purchases, U)"],"facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"given":false,"id":"s3-the-matrix-matrix-product","limit":null,"n":3,"part":1,"picture":{"U":"U","X":"purchases","facts":{"U":"U","matmat(purchases, U)":"XU","purchases":"X"},"kind":"matmat","name":"XU","result":"matmat(purchases, U)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[[75, 38], [30, 22]]\n","values":{"U":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matmat(purchases, U)":{"ok":true,"v":[[75,38],[30,22]]},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]}}},"states":[],"title":"The matrix-matrix product"},{"after":"`short` has no row for column 2: `inner` stops at `u[2]`.","back":null,"beats":[],"clear":false,"code":"short = [[10, 9],\n         [5, 2]]\nprint(matmat(purchases, short))\n","do":"Print `matmat` with `short`, two rows of `U`.","expect":"IndexError","exprs":["purchases","short","matmat(purchases, short)"],"facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"given":false,"id":"s3-columns-and-rows","limit":null,"n":4,"part":2,"picture":{"U":"short","X":"purchases","facts":{"matmat(purchases, short)":"XU_short","purchases":"X","short":"U_short"},"kind":"matmat","name":"XU","result":"matmat(purchases, short)"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"matmat(purchases, short)":{"error":"IndexError: list index out of range","ok":false},"purchases":{"ok":true,"v":[[2,3,2],[2,2,0]]},"short":{"ok":true,"v":[[10,9],[5,2]]}}},"states":[],"title":"Columns and rows"}],"summary":{"points":["`matmat(purchases, U)`: the cost and weight of each purchase, 75 shekels and 38 kg, 30 shekels and 22 kg.","With fewer rows of `U` than columns of `X`, `inner` stops with an IndexError."],"title":"The cost and weight of each purchase"},"title":"The matrix-matrix product"},{"n":4,"next":{"href":"../01_products/01_products_5_layer.html","label":"Visualization, part 5"},"parts":[{"note":"The price and the weight of a purchase against the carrier's limits.","title":"The limits"},{"note":"A lamp per limit: 1 past the limit, else 0.","title":"The step"},{"note":"The lamps times the charges `v`, plus the starting fee `c`.","title":"The fee"}],"plain":true,"steps":[{"after":"Purchase 1 costs 75 shekels and weighs 38 kg: the row `x W`.","back":null,"beats":[],"clear":false,"code":"W = U\n\ndef vecmat(x, W):\n    out = []\n    for j in range(len(W[0])):\n        col = column(W, j)\n        out.append(inner(col, x))\n    return out\n\nprint(vecmat(purchase, W))\n","do":"`W` is `U`; write `vecmat(x, W)`: the inner product of `x` with each column of `W`.","expect":null,"exprs":["purchase","W","vecmat(purchase, W)"],"facts":{"W":"W","purchase":"x1","vecmat(purchase, W)":"x1W"},"given":false,"id":"s4-price-and-weight","limit":null,"n":1,"part":0,"picture":{"W":"W","facts":{"W":"W","purchase":"x1","vecmat(purchase, W)":"x1W"},"kind":"stack","x":"purchase","xw":"vecmat(purchase, W)"},"rec":{"checks":[],"error":null,"ok":true,"out":"[75, 38]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"purchase":{"ok":true,"v":[2,3,2]},"vecmat(purchase, W)":{"ok":true,"v":[75,38]}}},"states":[],"title":"Price and weight"},{"after":"Purchase 1 passes 50 shekels by 25 and 30 kg by 8.","back":null,"beats":[],"clear":false,"code":"b = [-50, -30]\n\ndef add(a, b):\n    out = []\n    for i in range(len(a)):\n        out.append(a[i] + b[i])\n    return out\n\nz = add(vecmat(purchase, W), b)\nprint(z)\n","do":"Type the limits with a minus sign as the row `b`, then write `add(a, b)`, entry by entry.","expect":null,"exprs":["purchase","W","b","z"],"facts":{"W":"W","b":"b","purchase":"x1","z":"x1W+b"},"given":false,"id":"s4-past-the-limits","limit":null,"n":2,"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","purchase":"x1","z":"x1W+b"},"kind":"stack","x":"purchase","z":"z"},"rec":{"checks":[],"error":null,"ok":true,"out":"[25, 8]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"purchase":{"ok":true,"v":[2,3,2]},"z":{"ok":true,"v":[25,8]}}},"states":[],"title":"Past the limits"},{"after":"Past the limit the step gives 1, below it 0.","back":null,"beats":[],"clear":false,"code":"def step(t):\n    if t > 0:\n        return 1\n    return 0\n\nprint(step(25))\nprint(step(-20))\n","do":"Write `step(t)`: 1 when `t` is above 0, else 0.","expect":null,"exprs":["purchase","W","step(25)","step(-20)","b","z"],"facts":{"W":"W","b":"b","purchase":"x1","step(-20)":"phi(x2W+b)_1","step(25)":"phi(x1W+b)_1","z":"x1W+b"},"given":false,"id":"s4-the-step","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","purchase":"x1","step(-20)":"phi(x2W+b)_1","step(25)":"phi(x1W+b)_1","z":"x1W+b"},"kind":"stack","steps":["step(25)","step(-20)"],"x":"purchase","z":"z"},"rec":{"checks":[],"error":null,"ok":true,"out":"1\n0\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"purchase":{"ok":true,"v":[2,3,2]},"step(-20)":{"ok":true,"v":0},"step(25)":{"ok":true,"v":1},"z":{"ok":true,"v":[25,8]}}},"states":[],"title":"The step"},{"after":"Purchase 1 passes both limits: both lamps light.","back":null,"beats":[],"clear":false,"code":"def step_all(z):\n    out = []\n    for t in z:\n        out.append(step(t))\n    return out\n\nprint(step_all(z))\n","do":"Write `step_all(z)`: the step of each entry of `z`.","expect":null,"exprs":["purchase","W","b","step_all(z)"],"facts":{"W":"W","b":"b","purchase":"x1","step_all(z)":"phi(x1W+b)"},"given":false,"id":"s4-the-step-of-each-entry","limit":null,"n":4,"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","purchase":"x1","step_all(z)":"phi(x1W+b)"},"h":"step_all(z)","kind":"stack","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 1]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"purchase":{"ok":true,"v":[2,3,2]},"step_all(z)":{"ok":true,"v":[1,1]}}},"states":[],"title":"The step of each entry"},{"after":"Purchase 1 pays 15 shekels, purchase 2 8 shekels.","back":null,"beats":[],"clear":false,"code":"v = [-8, 15]\nc = 8\n\ndef fee(x):\n    z = add(vecmat(x, W), b)\n    return inner(step_all(z), v) + c\n\nprint(fee(purchases[0]))\nprint(fee(purchases[1]))\n","do":"Type the charges `v` and the starting fee `c`, then write `fee(x)`.","expect":null,"exprs":["purchase","W","fee(purchases[1])","b","step_all(z)","v","c","fee(purchases[0])"],"facts":{"W":"W","b":"b","c":"c","fee(purchases[0])":"fee1","fee(purchases[1])":"fee2","purchase":"x1","step_all(z)":"phi(x1W+b)","v":"v"},"given":false,"id":"s4-the-fee","limit":null,"n":5,"part":2,"picture":{"W":"W","also":["fee(purchases[1])"],"b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","fee(purchases[0])":"fee1","fee(purchases[1])":"fee2","purchase":"x1","step_all(z)":"phi(x1W+b)","v":"v"},"h":"step_all(z)","kind":"stack","v":"v","x":"purchase","y":"fee(purchases[0])"},"rec":{"checks":[],"error":null,"ok":true,"out":"15\n8\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"fee(purchases[0])":{"ok":true,"v":15},"fee(purchases[1])":{"ok":true,"v":8},"purchase":{"ok":true,"v":[2,3,2]},"step_all(z)":{"ok":true,"v":[1,1]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"The fee"}],"summary":{"points":["`fee(x)` takes the step of each entry of `x W + b`, then its inner product with `v`, plus `c`.","Purchase 1 pays 15 shekels, purchase 2 8 shekels."],"title":"The carrier's fee of each purchase"},"title":"The step and the carrier's fee"},{"n":5,"next":{"href":"../01_products/01_products_6_network.html","label":"Visualization, part 6"},"parts":[{"note":"Each column of `W`, with its limit and the step, makes one lamp.","title":"The layer"},{"note":"The fee: the inner product of the lamps with `v`, plus `c`.","title":"The fee"},{"note":"Without the step, the two multiplications make one.","title":"Without the step"}],"plain":true,"steps":[{"after":"The purchase costs 75 shekels, past the limit of 50 shekels: the lamp lights.","back":null,"beats":[],"clear":false,"code":"price = inner(column(W, 0), purchase)\nlamp = step(price + b[0])\nprint(lamp)\n","do":"Light the first lamp: `purchase` times column 0 of `W`, plus the limit `b[0]`, then the step.","expect":null,"exprs":["purchase","W","price","price + b[0]","b","lamp"],"facts":{"W":"W","b":"b","lamp":"phi(x1W+b)_1","price":"x1.u","price + b[0]":"x1.u+b_1","purchase":"x1"},"given":false,"id":"s5-one-lamp","limit":null,"n":1,"part":0,"picture":{"W":"W","also":["price + b[0]"],"b":"b","col":0,"facts":{"W":"W","b":"b","lamp":"phi(x1W+b)_1","price":"x1.u","price + b[0]":"x1.u+b_1","purchase":"x1"},"h":"lamp","kind":"stack","x":"purchase","xw":"price"},"rec":{"checks":[],"error":null,"ok":true,"out":"1\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"lamp":{"ok":true,"v":1},"price":{"ok":true,"v":75},"price + b[0]":{"ok":true,"v":25},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"One lamp"},{"after":"Both lamps of `purchase` light: the row `h`.","back":null,"beats":[],"clear":false,"code":"def layer(x, W, b):\n    return step_all(add(vecmat(x, W), b))\n\nprint(layer(purchase, W, b))\n","do":"Write `layer`: `vecmat`, then `add` the limits, then `step_all`.","expect":null,"exprs":["purchase","W","b","layer(purchase, W, b)"],"facts":{"W":"W","b":"b","layer(purchase, W, b)":"phi(x1W+b)","purchase":"x1"},"given":false,"id":"s5-a-layer","limit":null,"n":2,"part":null,"picture":{"W":"W","b":"b","facts":{"W":"W","b":"b","layer(purchase, W, b)":"phi(x1W+b)","purchase":"x1"},"h":"layer(purchase, W, b)","kind":"stack","x":"purchase"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 1]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"layer(purchase, W, b)":{"ok":true,"v":[1,1]},"purchase":{"ok":true,"v":[2,3,2]}}},"states":[],"title":"A layer"},{"after":"The same fee as before: a layer, then an inner product.","back":null,"beats":[],"clear":false,"code":"h = layer(purchase, W, b)\nprint(inner(h, v) + c)\n","do":"Take the lamps `h` of `purchase`; the fee is `inner(h, v) + c`.","expect":null,"exprs":["purchase","W","b","h","v","c","inner(h, v) + c"],"facts":{"W":"W","b":"b","c":"c","h":"phi(x1W+b)","inner(h, v) + c":"fee1","purchase":"x1","v":"v"},"given":false,"id":"s5-the-fee","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","h":"phi(x1W+b)","inner(h, v) + c":"fee1","purchase":"x1","v":"v"},"h":"h","kind":"stack","v":"v","x":"purchase","y":"inner(h, v) + c"},"rec":{"checks":[],"error":null,"ok":true,"out":"15\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"h":{"ok":true,"v":[1,1]},"inner(h, v) + c":{"ok":true,"v":15},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"The fee"},{"after":"A negative fee: the carrier would pay the purchase.","back":null,"beats":[],"clear":false,"code":"z = add(vecmat(purchase, W), b)\nprint(inner(z, v) + c)\n","do":"Leave out the step: the fee of `z` itself.","expect":null,"exprs":["purchase","W","b","z","v","c","inner(z, v) + c"],"facts":{"W":"W","b":"b","c":"c","inner(z, v) + c":"nostep1","purchase":"x1","v":"v","z":"x1W+b"},"given":false,"id":"s5-without-the-step","limit":null,"n":4,"part":2,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","inner(z, v) + c":"nostep1","purchase":"x1","v":"v","z":"x1W+b"},"kind":"stack","v":"v","x":"purchase","y":"inner(z, v) + c","z":"z"},"rec":{"checks":[],"error":null,"ok":true,"out":"-72\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"inner(z, v) + c":{"ok":true,"v":-72},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]},"z":{"ok":true,"v":[25,8]}}},"states":[],"title":"Without the step"},{"after":"One amount per good: the two multiplications make one.","back":null,"beats":[],"clear":true,"code":"print(matvec(W, v))\n","do":"Multiply `W` by the charges `v`: each row of `W` with `v`.","expect":null,"exprs":["matvec(W, v)","W","v"],"facts":{"W":"W","matvec(W, v)":"Wv","v":"v"},"given":false,"id":"s5-two-make-one","limit":null,"n":5,"part":null,"picture":{"W":"W","facts":{"W":"W","matvec(W, v)":"Wv","v":"v"},"kind":"wv","result":"matvec(W, v)","v":"v"},"rec":{"checks":[],"error":null,"ok":true,"out":"[55, -10, -55]\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"matvec(W, v)":{"ok":true,"v":[55,-10,-55]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"Two make one"}],"summary":{"points":["`layer(x, W, b)`: the row `x W`, the limits, then the step of each entry.","The fee: a layer, then `inner(h, v) + c`; without the step, one amount per good."],"title":"The fee in two steps"},"title":"The layer"},{"n":6,"next":{"href":"../01_products/01_products_7_curve.html","label":"Visualization, part 7"},"parts":[{"note":"Free carrying only for loads up to 30 kg: a second layer between the lamps and the fee.","title":"The new rule"},{"note":"Each layer takes the lamps of the layer before it; then the fee.","title":"A network"},{"note":"A layer's matrix has one row for each entry it takes.","title":"Sizes"}],"plain":true,"steps":[{"after":"Over both limits: only the second new lamp lights.","back":null,"beats":[],"clear":false,"code":"W2 = [[1, 0],\n      [-1, 1]]\nb2 = [0, 0]\nh1 = layer(purchase, W, b)\nprint(layer(h1, W2, b2))\n","do":"Column 0 of `W2`: the price lamp minus the weight lamp; column 1: the weight lamp.","expect":null,"exprs":["h1","W2","b2","layer(h1, W2, b2)","b"],"facts":{"W2":"W2","b":"b","b2":"b2","h1":"phi(x1W+b)","layer(h1, W2, b2)":"h2_1"},"given":false,"id":"s6-a-layer-between","limit":null,"n":1,"part":0,"picture":{"W":"W2","b":"b2","facts":{"W2":"W2","b":"b","b2":"b2","h1":"phi(x1W+b)","layer(h1, W2, b2)":"h2_1"},"h":"layer(h1, W2, b2)","kind":"stack","x":"h1"},"rec":{"checks":[],"error":null,"ok":true,"out":"[0, 1]\n","values":{"W2":{"ok":true,"v":[[1,0],[-1,1]]},"b":{"ok":true,"v":[-50,-30]},"b2":{"ok":true,"v":[0,0]},"h1":{"ok":true,"v":[1,1]},"layer(h1, W2, b2)":{"ok":true,"v":[0,1]}}},"states":[],"title":"A layer between"},{"after":"23 shekels: carrying and the heavy load.","back":null,"beats":[],"clear":false,"code":"h2 = layer(h1, W2, b2)\nprint(inner(h2, v) + c)\n","do":"The fee reads the new lamps with the same `v` and `c`.","expect":null,"exprs":["h1","W2","b2","h2","v","c","inner(h2, v) + c","b"],"facts":{"W2":"W2","b":"b","b2":"b2","c":"c","h1":"phi(x1W+b)","h2":"h2_1","inner(h2, v) + c":"fee1new","v":"v"},"given":false,"id":"s6-the-new-fee","limit":null,"n":2,"part":null,"picture":{"W":"W2","b":"b2","c":"c","facts":{"W2":"W2","b":"b","b2":"b2","c":"c","h1":"phi(x1W+b)","h2":"h2_1","inner(h2, v) + c":"fee1new","v":"v"},"h":"h2","kind":"stack","v":"v","x":"h1","y":"inner(h2, v) + c"},"rec":{"checks":[],"error":null,"ok":true,"out":"23\n","values":{"W2":{"ok":true,"v":[[1,0],[-1,1]]},"b":{"ok":true,"v":[-50,-30]},"b2":{"ok":true,"v":[0,0]},"c":{"ok":true,"v":8},"h1":{"ok":true,"v":[1,1]},"h2":{"ok":true,"v":[0,1]},"inner(h2, v) + c":{"ok":true,"v":23},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"The new fee"},{"after":"With the first layer alone: the fee of session 5.","back":null,"beats":[],"clear":true,"code":"def network(layers, v, c, x):\n    h = x\n    for W, b in layers:\n        h = layer(h, W, b)\n    return inner(h, v) + c\n\nprint(network([[W, b]], v, c, purchase))\n","do":"Write `network`: a layer for each pair `W, b` of `layers`, then the fee.","expect":null,"exprs":["purchase","W","b","layer(purchase, W, b)","v","c","network([[W, b]], v, c, purchase)"],"facts":{"W":"W","b":"b","c":"c","layer(purchase, W, b)":"phi(x1W+b)","network([[W, b]], v, c, purchase)":"fee1","purchase":"x1","v":"v"},"given":false,"id":"s6-a-network","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","layer(purchase, W, b)":"phi(x1W+b)","network([[W, b]], v, c, purchase)":"fee1","purchase":"x1","v":"v"},"h":"layer(purchase, W, b)","kind":"stack","v":"v","x":"purchase","y":"network([[W, b]], v, c, purchase)"},"rec":{"checks":[],"error":null,"ok":true,"out":"15\n","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"layer(purchase, W, b)":{"ok":true,"v":[1,1]},"network([[W, b]], v, c, purchase)":{"ok":true,"v":15},"purchase":{"ok":true,"v":[2,3,2]},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"A network"},{"after":"The fee of the new rule, from the network.","back":null,"beats":[],"clear":true,"code":"layers = [[W, b],\n          [W2, b2]]\nprint(network(layers, v, c, purchase))\n","do":"Both layers in `layers`, one after the other.","expect":null,"exprs":["h1","W2","b2","layer(h1, W2, b2)","v","c","network(layers, v, c, purchase)","b"],"facts":{"W2":"W2","b":"b","b2":"b2","c":"c","h1":"phi(x1W+b)","layer(h1, W2, b2)":"h2_1","network(layers, v, c, purchase)":"fee1new","v":"v"},"given":false,"id":"s6-two-layers","limit":null,"n":4,"part":null,"picture":{"W":"W2","b":"b2","c":"c","facts":{"W2":"W2","b":"b","b2":"b2","c":"c","h1":"phi(x1W+b)","layer(h1, W2, b2)":"h2_1","network(layers, v, c, purchase)":"fee1new","v":"v"},"h":"layer(h1, W2, b2)","kind":"stack","v":"v","x":"h1","y":"network(layers, v, c, purchase)"},"rec":{"checks":[],"error":null,"ok":true,"out":"23\n","values":{"W2":{"ok":true,"v":[[1,0],[-1,1]]},"b":{"ok":true,"v":[-50,-30]},"b2":{"ok":true,"v":[0,0]},"c":{"ok":true,"v":8},"h1":{"ok":true,"v":[1,1]},"layer(h1, W2, b2)":{"ok":true,"v":[0,1]},"network(layers, v, c, purchase)":{"ok":true,"v":23},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"Two layers"},{"after":"Python stops in `inner`: a column of `W` has three entries, `h` two.","back":null,"beats":[],"clear":false,"code":"bad = [[W, b],\n       [W, b]]\nprint(network(bad, v, c, purchase))\n","do":"`W` in the second layer too: three rows for two lamps.","expect":"IndexError","exprs":["h1","W","b","layer(h1, W, b)","v","c","network(bad, v, c, purchase)"],"facts":{"W":"W","b":"b","c":"c","h1":"phi(x1W+b)","layer(h1, W, b)":"h1W","network(bad, v, c, purchase)":"Wtwice","v":"v"},"given":false,"id":"s6-sizes","limit":null,"n":5,"part":2,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"W","b":"b","c":"c","h1":"phi(x1W+b)","layer(h1, W, b)":"h1W","network(bad, v, c, purchase)":"Wtwice","v":"v"},"h":"layer(h1, W, b)","kind":"stack","v":"v","x":"h1","y":"network(bad, v, c, purchase)"},"rec":{"checks":[],"error":{"func":"inner","line":4,"message":"list index out of range","step":"s1-the-inner-product","text":"IndexError: list index out of range","title":"The inner product","type":"IndexError"},"ok":false,"out":"","values":{"W":{"ok":true,"v":[[10,9],[5,2],[20,7]]},"b":{"ok":true,"v":[-50,-30]},"c":{"ok":true,"v":8},"h1":{"ok":true,"v":[1,1]},"layer(h1, W, b)":{"error":"IndexError: list index out of range","ok":false},"network(bad, v, c, purchase)":{"error":"IndexError: list index out of range","ok":false},"v":{"ok":true,"v":[-8,15]}}},"states":[],"title":"Sizes"}],"summary":{"points":["`network(layers, v, c, x)`: each layer takes the lamps of the one before, then `inner(h, v) + c`.","A layer's matrix has one row for each entry it takes."],"title":"The neural network"},"title":"The neural network"},{"n":7,"next":{"href":"../03_exercises/03_exercises_1_inner.html","label":"Exercises"},"parts":[{"note":"The load's weight `x` in kg, from 0 to 40.","title":"One input"},{"note":"The largest gap between the curve and the stairs.","title":"The miss"}],"plain":true,"steps":[{"after":"81.25 shekels for 25 kg.","back":null,"beats":[],"clear":false,"code":"def f(x):\n    return x * (90 - x) / 20\n\nprint(f(25))\n","do":"A second carrier's price for `x` kg: `f(x)`.","expect":null,"exprs":["[f(_t / 4) for _t in range(161)]","25","[0, 10, 20, 30, 40]","[0, 50, 100]","f(25)"],"facts":{"25":"weight","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","f(25)":"f(25)"},"given":false,"id":"s7-the-curve","limit":null,"n":1,"part":0,"picture":{"f":"f","facts":{"25":"weight","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","f(25)":"f(25)"},"kind":"graph","mark":"25"},"rec":{"checks":[],"error":null,"ok":true,"out":"81.25\n","values":{"25":{"ok":true,"v":25},"[0, 10, 20, 30, 40]":{"ok":true,"v":[0,10,20,30,40]},"[0, 50, 100]":{"ok":true,"v":[0,50,100]},"[f(_t / 4) for _t in range(161)]":{"ok":true,"v":[0.0,1.121875,2.2375,3.346875,4.45,5.546875,6.6375,7.721875,8.8,9.871875,10.9375,11.996875,13.05,14.096875,15.1375,16.171875,17.2,18.221875,19.2375,20.246875,21.25,22.246875,23.2375,24.221875,25.2,26.171875,27.1375,28.096875,29.05,29.996875,30.9375,31.871875,32.8,33.721875,34.6375,35.546875,36.45,37.346875,38.2375,39.121875,40.0,40.871875,41.7375,42.596875,43.45,44.296875,45.1375,45.971875,46.8,47.621875,48.4375,49.246875,50.05,50.846875,51.6375,52.421875,53.2,53.971875,54.7375,55.496875,56.25,56.996875,57.7375,58.471875,59.2,59.921875,60.6375,61.346875,62.05,62.746875,63.4375,64.121875,64.8,65.471875,66.1375,66.796875,67.45,68.096875,68.7375,69.371875,70.0,70.621875,71.2375,71.846875,72.45,73.046875,73.6375,74.221875,74.8,75.371875,75.9375,76.496875,77.05,77.596875,78.1375,78.671875,79.2,79.721875,80.2375,80.746875,81.25,81.746875,82.2375,82.721875,83.2,83.671875,84.1375,84.596875,85.05,85.496875,85.9375,86.371875,86.8,87.221875,87.6375,88.046875,88.45,88.846875,89.2375,89.621875,90.0,90.371875,90.7375,91.096875,91.45,91.796875,92.1375,92.471875,92.8,93.121875,93.4375,93.746875,94.05,94.346875,94.6375,94.921875,95.2,95.471875,95.7375,95.996875,96.25,96.496875,96.7375,96.971875,97.2,97.421875,97.6375,97.846875,98.05,98.246875,98.4375,98.621875,98.8,98.971875,99.1375,99.296875,99.45,99.596875,99.7375,99.871875,100.0]},"f(25)":{"ok":true,"v":81.25}}},"states":[],"title":"The curve"},{"after":"25 kg lights two lamps: 70 shekels, below the curve's 81.25.","back":null,"beats":[],"clear":true,"code":"W = [[1, 1, 1]]\nb = [-10, -20, -30]\nv = [40, 30, 20]\nc = 0\nprint(layer([25], W, b))\nprint(network([[W, b]], v, c, [25]))\n","do":"Three lamps on the weight, at 10, 20 and 30 kg, as high as the curve's rises.","expect":null,"exprs":["[25]","W","b","layer([25], W, b)","v","c","network([[W, b]], v, c, [25])"],"facts":{"W":"stairs3 W","[25]":"weight","b":"stairs3 b","c":"stairs3 c","layer([25], W, b)":"stairs3 lamps","network([[W, b]], v, c, [25])":"stairs3 y","v":"stairs3 v"},"given":false,"id":"s7-stairs","limit":null,"n":2,"part":null,"picture":{"W":"W","b":"b","c":"c","facts":{"W":"stairs3 W","[25]":"weight","b":"stairs3 b","c":"stairs3 c","layer([25], W, b)":"stairs3 lamps","network([[W, b]], v, c, [25])":"stairs3 y","v":"stairs3 v"},"h":"layer([25], W, b)","kind":"stack","v":"v","x":"[25]","y":"network([[W, b]], v, c, [25])"},"rec":{"checks":[],"error":null,"ok":true,"out":"[1, 1, 0]\n70\n","values":{"W":{"ok":true,"v":[[1,1,1]]},"[25]":{"ok":true,"v":[25]},"b":{"ok":true,"v":[-10,-20,-30]},"c":{"ok":true,"v":0},"layer([25], W, b)":{"ok":true,"v":[1,1,0]},"network([[W, b]], v, c, [25])":{"ok":true,"v":70},"v":{"ok":true,"v":[40,30,20]}}},"states":[],"title":"Stairs"},{"after":"40 shekels, at 10 kg: there the first lamp is still dark.","back":null,"beats":[],"clear":true,"code":"def miss(W, b, v, c):\n    worst = 0\n    for x in range(41):\n        y = network([[W, b]], v, c, [x])\n        gap = abs(f(x) - y)\n        if gap > worst:\n            worst = gap\n    return round(worst, 2)\n\nprint(miss(W, b, v, c))\n","do":"Every kg from 0 to 40: the largest gap, to two decimals.","expect":null,"exprs":["[f(_t / 4) for _t in range(161)]","W","b","v","c","miss(W, b, v, c)","[0, 10, 20, 30, 40]","[0, 50, 100]"],"facts":{"[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, c)":"miss3"},"given":false,"id":"s7-the-miss","limit":null,"n":3,"part":1,"picture":{"W":"W","b":"b","c":"c","f":"f","facts":{"[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, c)":"miss3"},"kind":"graph","miss":"miss(W, b, v, c)","v":"v"},"rec":{"checks":[],"error":null,"ok":true,"out":"40.0\n","values":{"W":{"ok":true,"v":[[1,1,1]]},"[0, 10, 20, 30, 40]":{"ok":true,"v":[0,10,20,30,40]},"[0, 50, 100]":{"ok":true,"v":[0,50,100]},"[f(_t / 4) for _t in range(161)]":{"ok":true,"v":[0.0,1.121875,2.2375,3.346875,4.45,5.546875,6.6375,7.721875,8.8,9.871875,10.9375,11.996875,13.05,14.096875,15.1375,16.171875,17.2,18.221875,19.2375,20.246875,21.25,22.246875,23.2375,24.221875,25.2,26.171875,27.1375,28.096875,29.05,29.996875,30.9375,31.871875,32.8,33.721875,34.6375,35.546875,36.45,37.346875,38.2375,39.121875,40.0,40.871875,41.7375,42.596875,43.45,44.296875,45.1375,45.971875,46.8,47.621875,48.4375,49.246875,50.05,50.846875,51.6375,52.421875,53.2,53.971875,54.7375,55.496875,56.25,56.996875,57.7375,58.471875,59.2,59.921875,60.6375,61.346875,62.05,62.746875,63.4375,64.121875,64.8,65.471875,66.1375,66.796875,67.45,68.096875,68.7375,69.371875,70.0,70.621875,71.2375,71.846875,72.45,73.046875,73.6375,74.221875,74.8,75.371875,75.9375,76.496875,77.05,77.596875,78.1375,78.671875,79.2,79.721875,80.2375,80.746875,81.25,81.746875,82.2375,82.721875,83.2,83.671875,84.1375,84.596875,85.05,85.496875,85.9375,86.371875,86.8,87.221875,87.6375,88.046875,88.45,88.846875,89.2375,89.621875,90.0,90.371875,90.7375,91.096875,91.45,91.796875,92.1375,92.471875,92.8,93.121875,93.4375,93.746875,94.05,94.346875,94.6375,94.921875,95.2,95.471875,95.7375,95.996875,96.25,96.496875,96.7375,96.971875,97.2,97.421875,97.6375,97.846875,98.05,98.246875,98.4375,98.621875,98.8,98.971875,99.1375,99.296875,99.45,99.596875,99.7375,99.871875,100.0]},"b":{"ok":true,"v":[-10,-20,-30]},"c":{"ok":true,"v":0},"miss(W, b, v, c)":{"ok":true,"v":40.0},"v":{"ok":true,"v":[40,30,20]}}},"states":[],"title":"The miss"},{"after":"Twice the lamps, about half the miss: 39 lamps stay within 5 shekels.","back":null,"beats":[],"clear":false,"code":"for d in [10, 5, 2, 1]:\n    W = [[]]\n    b = []\n    v = []\n    for t in range(d, 40, d):\n        W[0].append(1)\n        b.append(-t)\n        v.append(f(t) - f(t - d))\n    print([len(v), miss(W, b, v, 0)])\n","do":"A lamp every `d` kg, as high as the curve's rise over the `d` kg before it.","expect":null,"exprs":["[f(_t / 4) for _t in range(161)]","W","b","v","c","miss(W, b, v, 0)","5","[10, 5, 2, 1]","[0, 10, 20, 30, 40]","[0, 50, 100]"],"facts":{"5":"tolerance","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, 0)":"stairs39 miss"},"given":false,"id":"s7-more-lamps","limit":null,"n":4,"part":null,"picture":{"W":"W","b":"b","band":"5","c":"c","every":"[10, 5, 2, 1]","f":"f","facts":{"5":"tolerance","[0, 10, 20, 30, 40]":"kg axis","[0, 50, 100]":"shekels axis","miss(W, b, v, 0)":"stairs39 miss"},"kind":"graph","miss":"miss(W, b, v, 0)","v":"v"},"rec":{"checks":[],"error":null,"ok":true,"out":"[3, 40.0]\n[7, 21.25]\n[19, 8.8]\n[39, 4.45]\n","values":{"5":{"ok":true,"v":5},"W":{"ok":true,"v":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]},"[0, 10, 20, 30, 40]":{"ok":true,"v":[0,10,20,30,40]},"[0, 50, 100]":{"ok":true,"v":[0,50,100]},"[10, 5, 2, 1]":{"ok":true,"v":[10,5,2,1]},"[f(_t / 4) for _t in range(161)]":{"ok":true,"v":[0.0,1.121875,2.2375,3.346875,4.45,5.546875,6.6375,7.721875,8.8,9.871875,10.9375,11.996875,13.05,14.096875,15.1375,16.171875,17.2,18.221875,19.2375,20.246875,21.25,22.246875,23.2375,24.221875,25.2,26.171875,27.1375,28.096875,29.05,29.996875,30.9375,31.871875,32.8,33.721875,34.6375,35.546875,36.45,37.346875,38.2375,39.121875,40.0,40.871875,41.7375,42.596875,43.45,44.296875,45.1375,45.971875,46.8,47.621875,48.4375,49.246875,50.05,50.846875,51.6375,52.421875,53.2,53.971875,54.7375,55.496875,56.25,56.996875,57.7375,58.471875,59.2,59.921875,60.6375,61.346875,62.05,62.746875,63.4375,64.121875,64.8,65.471875,66.1375,66.796875,67.45,68.096875,68.7375,69.371875,70.0,70.621875,71.2375,71.846875,72.45,73.046875,73.6375,74.221875,74.8,75.371875,75.9375,76.496875,77.05,77.596875,78.1375,78.671875,79.2,79.721875,80.2375,80.746875,81.25,81.746875,82.2375,82.721875,83.2,83.671875,84.1375,84.596875,85.05,85.496875,85.9375,86.371875,86.8,87.221875,87.6375,88.046875,88.45,88.846875,89.2375,89.621875,90.0,90.371875,90.7375,91.096875,91.45,91.796875,92.1375,92.471875,92.8,93.121875,93.4375,93.746875,94.05,94.346875,94.6375,94.921875,95.2,95.471875,95.7375,95.996875,96.25,96.496875,96.7375,96.971875,97.2,97.421875,97.6375,97.846875,98.05,98.246875,98.4375,98.621875,98.8,98.971875,99.1375,99.296875,99.45,99.596875,99.7375,99.871875,100.0]},"b":{"ok":true,"v":[-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27,-28,-29,-30,-31,-32,-33,-34,-35,-36,-37,-38,-39]},"c":{"ok":true,"v":0},"miss(W, b, v, 0)":{"ok":true,"v":4.45},"v":{"ok":true,"v":[4.45,4.3500000000000005,4.25,4.149999999999999,4.050000000000001,3.9499999999999993,3.8500000000000014,3.7499999999999964,3.6500000000000057,3.549999999999997,3.450000000000003,3.3499999999999943,3.25,3.1500000000000057,3.049999999999997,2.950000000000003,2.8499999999999943,2.75,2.6500000000000057,2.549999999999997,2.450000000000003,2.3499999999999943,2.25,2.1500000000000057,2.049999999999997,1.9500000000000028,1.8499999999999943,1.75,1.6500000000000057,1.5499999999999972,1.4500000000000028,1.3499999999999943,1.25,1.1500000000000057,1.0499999999999972,0.9500000000000028,0.8499999999999943,0.75,0.6500000000000057]}}},"states":[],"title":"More lamps"}],"summary":{"points":["One input, a lamp every `d` kg: stairs along the curve.","`miss`: the largest gap; twice the lamps, about half the miss."],"title":"Any curve"},"title":"Any curve"}],"store":"aip-w1-lc-v2","tabs":[{"href":"#session-1","label":"Coding exercise session 1"},{"href":"#session-2","label":"Coding exercise session 2"},{"href":"#session-3","label":"Coding exercise session 3"},{"href":"#session-4","label":"Coding exercise session 4"},{"href":"#session-5","label":"Coding exercise session 5"},{"href":"#session-6","label":"Coding exercise session 6"},{"href":"#session-7","label":"Coding exercise session 7"}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -4509,16 +4334,13 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       y: "fee(purchase)"}    the purchase, a tube per row of W, W x, the limits, how far past them, the lamps, the fee
      {kind: "fee", row: 0, W: "W", x: "purchase", wx: "inner(W[0], purchase)", b: "b", z: "...", s: "lamp"}   one row of W:
                          its tube, the inner product, the limit, how far past it, one lamp (N1)
-     {kind: "chain", x: "purchase", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(v, h) + c"}    the fee as a chain:
-                         the purchase, the lamps of a layer (z in place of h: result panels, without the step), the fee
-     {kind: "chain", deep: true, x: "purchase", W: "W", b: "b", h: "h1", W2: "W2", b2: "b2", h2: "h2", v: "v", c: "c",
-      y: "inner(v, h2) + c", figures: true}   two layers (N2): the purchase, the lamps h, the new lamps h2, the fee; the
-                         figures of the rows of W2 on the lines into its lamps; without W2 the lines run from h to the fee
+     {kind: "stack", x: "purchase", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(h, v) + c"}    the stack in rows
+                         (R7): the purchase, W, b, the lamps of a layer (z in place of h: without the step), the fee;
+                         x "h1" and W "W2": the second layer on the lamps of the first; x "[25]": one input (R8)
      {kind: "rowmat", v: "v", W: "W", result: "matmat([v], W)"}   Falk's scheme of the row v times W, no tubes (N1)
-     {kind: "chain", x: "[25]", W: "W", b: "b", h: "layer(W, b, [25])", v: "v", c: "c", y: "..."}   one input (U1):
-                         the weight in a result panel, kg above it, the heights v on the lines into the fee
      {kind: "graph", f: "f", W: "W", b: "b", v: "v", c: "c", miss: "miss(W, b, v, c)", band: "5"}   part 7 (U1): the
-                         curve f, the stairs of the lamps, the miss where the gap is largest, the band
+                         curve f, the stairs of the lamps, the miss where the gap is largest, the band; mark: a point
+                         of the curve; every: the networks of a loop, played (R8)
    x and result of "inner" may be lists (one per purchase); units (vector, inner: unit; matrix, matmat: units) default to
    the model's shekels and kg; facts: {expression: key of model FACTS} for the audit.
    values: {expression: {ok, v} or {ok: false, error}}, as lc_runtime.run returns them. A field whose value is missing
@@ -5155,142 +4977,6 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     } else P.add("r-lamp", D.circ(FE.lx, cy, FE.hr, V("Box")) + D.circ(FE.lx, cy, FE.r, V("Unlit")));
   }
 
-  /* ==== chain (N1, 17 December 2026): the fee drawn as a chain, left to right (the kit's DL.Chain; the pictures of
-     01_products page 5). The purchase x as a sign box of one column, the heads before its rows, its name above it; a
-     layer: a column of lamps (h, steps of 0 and 1), or without the step result panels in their place (z); the fee y
-     in a result panel, the unit above it, its name (name) under it; one line from every entry of the purchase to every node of
-     the layer, the names of W and b over them; one line from every node to the fee, the names of v and c over them.
-     Before the values (o.pending, or lamps that are no steps): dark places. Panels 84 x 80, results 120 wide: a
-     result box holds a lamp's housing, and the lines aim at the nodes' centres, so that results drawn in the lamps'
-     place cover the lamps (the no-jump check); the lines to lamps and to results have keys of their own, and the
-     names over the lines stand where they stand over lamps (the places audit). */
-  var GC = new D.Geo({ w: 84, h: 80, rw: 120 }), CH = { purchase: 1010, lamp: 1390 };
-  CH.fee = RIGHT - GC.boxW(1, GC.rw) / 2;
-  /* a matrix turned on its side (null stays null) */
-  function tr(A) { return A ? A[0].map(function (c, j) { return A.map(function (r) { return r[j]; }); }) : null; }
-  function names(vs, list) {
-    var es = list.filter(function (e) { return e && got(vs, e) !== undefined; });
-    return es.length ? es.join(", ") : "";
-  }
-  function chain(P) {
-    if (P.spec.deep) { chain2(P); return; }
-    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
-    var y0 = ex ? 200 : 250, cy0 = y0 + 44 + GC.boxH(NI) / 2;
-    var x = sp.x ? vec(got(vs, sp.x)) : null;
-    if (!x) return;
-    /* one input (U1, part 7): the input in a result panel, its unit above it; the lamps 150 px apart; the heights v
-       on the lines into the fee (the kit's ch.weights); W's entries left out */
-    var one = x.length === 1;
-    /* W in rows (R7): a row per input entry, a column per lamp; the chain draws a node per column */
-    var W = sp.W ? tr(mat(got(vs, sp.W))) : null, res = !!sp.z, me = sp.z || sp.h, mv = me ? vec(got(vs, me)) : null;
-    if (mv && !res && !mv.every(bit)) mv = null;
-    var n = mv ? mv.length : (W ? W.length : 2);
-    var ch = new D.Chain(GC, [one ? { kind: "res", cx: CH.purchase, n: 1 } : { kind: "box", cx: CH.purchase, n: NI },
-      { kind: res ? "res" : "lamp", cx: CH.lamp, n: n, pitch: one ? 150 : 0 }, { kind: "res", cx: CH.fee, n: 1 }], { cy: cy0 });
-    var c0 = ch.cols[0], xv = [];
-    for (var r = 0; r < NI; r += 1) xv.push(r < x.length ? x[r] : null);
-    if (one) P.add("ch-x", ch.res(0, [x[0]]) + D.label(c0.cx, c0.top - 30, sp.unit || M.weight_unit, T.Label, V("Grey"), "middle"));
-    else P.add("ch-x", ch.box(0, xv) + ch.heads(0, T.Head) +
-      D.mono(LC.esc(sp.x), c0.cx, c0.top - 28, T.Code, V("Ink"), "middle", 700));
-    P.fact(sp.x, fmt(x));
-    ["W", "b", "v", "c"].forEach(function (k) {
-      var v = sp[k] ? got(vs, sp[k]) : undefined;
-      if (v !== undefined) P.fact(sp[k], Array.isArray(v) ? fmt(v) : rnd(v));
-    });
-    if (!me) return;
-    var top = ch.between(0, 1).top, n1 = names(vs, [sp.W, sp.b]);
-    P.add(res ? "ch-l1z" : "ch-l1", ch.lines(0, 1));
-    if (n1) P.add("ch-n1", D.mono(LC.esc(n1), (c0.x1 + CH.lamp - FE.hr) / 2, top - 44, T.Code, V("Ink"), "middle", 700));
-    var live = mv && !pend;
-    P.add("ch-mid", res ? ch.res(1, live ? mv : null) : ch.lamps(1, live ? mv : null));
-    if (live) P.fact(me, fmt(mv));
-    if (!sp.y) return;
-    var y = got(vs, sp.y), yok = isNum(y) && !pend, c2 = ch.cols[2], n2 = names(vs, [sp.v, sp.c]);
-    P.add(res ? "ch-l2z" : "ch-l2", ch.lines(1, 2));
-    var hv = one && sp.v ? vec(got(vs, sp.v)) : null;
-    if (hv && hv.length === n && !pend) P.add("ch-wf", ch.weights(1, 2, 0, hv.map(function (h) { return +rnd(h); }), { at: 0.5 }));
-    if (n2) P.add("ch-n2", D.mono(LC.esc(n2), (CH.lamp + FE.hr + c2.x0) / 2, top - 44, T.Code, V("Ink"), "middle", 700));
-    P.add("ch-y", ch.res(2, [yok ? y : null], { d: T.Fade + 400 }) +
-      D.label(c2.cx, c2.top - 30, M.currency, T.Label, V("Grey"), "middle"));
-    if (yok) P.fact(sp.y, rnd(y));
-    if (sp.name) P.add("ch-yname", D.mono(LC.esc(sp.name), c2.cx, c2.bottom + 34, T.Code, V("Ink"), "middle", 700));
-  }
-
-  /* ==== two layers (N2, 17 December 2026): "deep", the layout of two layers (session 6, exercise 6; the pictures of
-     01_products page 6): the purchase, the lamps h, the place of the new lamps h2 and the fee, 125 px apart, in the same
-     places on every step; without W2 the lines run from h to the fee. W2, b2, h2: the second layer, the names of W2
-     and b2 over its lines, its lamps; h2 raised: not defined, the dashed lamps (the kit's ch.ghosts); the columns of
-     W2 past the lamps of h: missing partners, dashed outlines past the last lamp of h, dashed lines from them (in an
-     exercise the lamps 140 px apart, so that a missing partner ends above the head of the checks);
-     "figures": the rows of W2 on the lines into its lamps (ch.weights), on grounds two figures wide that stand before
-     W2 is known (the no-jump check: the grounds cut the lines from the start). A fee that raised: the dashed panel. */
-  var CH2 = { purchase: CH.purchase, fee: CH.fee };
-  (function () {
-    var gap = (CH.fee - GC.boxW(1, GC.rw) / 2 - (CH.purchase + GC.boxW(1) / 2) - 4 * FE.hr) / 3;
-    CH2.h1 = CH.purchase + GC.boxW(1) / 2 + gap + FE.hr;
-    CH2.h2 = CH2.h1 + 2 * FE.hr + gap;
-  })();
-  function chain2(P) {
-    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
-    var y0 = ex ? 200 : 250, cy0 = y0 + 44 + GC.boxH(NI) / 2;
-    var x = sp.x ? vec(got(vs, sp.x)) : null;
-    if (!x) return;
-    var W = sp.W ? mat(got(vs, sp.W)) : null, hv = sp.h ? vec(got(vs, sp.h)) : null;
-    if (hv && !hv.every(bit)) hv = null;
-    /* W and W2 in rows (R7): a row per lamp taken, a column per new lamp; the chain draws them turned (a node per column,
-       the figures of a column on the lines into its lamp) */
-    var W2 = sp.W2 ? tr(mat(got(vs, sp.W2))) : null, h2 = sp.h2 ? vec(got(vs, sp.h2)) : null;
-    W = tr(W);
-    if (h2 && !h2.every(bit)) h2 = null;
-    var n = hv ? hv.length : (W ? W.length : 2), n2 = h2 ? h2.length : (W2 ? W2.length : 2), two = !!sp.W2;
-    var lp = ex ? 140 : undefined;
-    var ch = new D.Chain(GC, [{ kind: "box", cx: CH2.purchase, n: NI }, { kind: "lamp", cx: CH2.h1, n: n, pitch: lp },
-      { kind: "lamp", cx: CH2.h2, n: n2, pitch: lp }, { kind: "res", cx: CH2.fee, n: 1 }], { cy: cy0 });
-    var c0 = ch.cols[0], c3 = ch.cols[3], xv = [], top = ch.between(0, 1).top;
-    function over(a, b, s) { return D.mono(LC.esc(s), ch.between(a, b).x, top - 44, T.Code, V("Ink"), "middle", 700); }
-    for (var r = 0; r < NI; r += 1) xv.push(r < x.length ? x[r] : null);
-    P.add("ch-x", ch.box(0, xv) + ch.heads(0, T.Head) +
-      D.mono(LC.esc(sp.x), c0.cx, c0.top - 28, T.Code, V("Ink"), "middle", 700));
-    P.fact(sp.x, fmt(x));
-    ["W", "b", "W2", "b2", "v", "c"].forEach(function (k) {
-      var v = sp[k] ? got(vs, sp[k]) : undefined;
-      if (v !== undefined) P.fact(sp[k], Array.isArray(v) ? fmt(v) : rnd(v));
-    });
-    if (!sp.h) return;
-    var n1 = names(vs, [sp.W, sp.b]), live = hv && !pend, last = 1;
-    P.add("ch-l1", ch.lines(0, 1));
-    if (n1) P.add("ch-n1", over(0, 1, n1));
-    P.add("ch-mid", ch.lamps(1, live ? hv : null));
-    if (live) P.fact(sp.h, fmt(hv));
-    if (two) {
-      var extra = [], nh = names(vs, [sp.W2, sp.b2]), bad2 = failed(vs, sp.h2) && !pend;
-      for (var e = n; W2 && hv && !pend && e < W2[0].length; e += 1) extra.push(e);
-      P.add("ch-lh", ch.lines(1, 2));
-      if (extra.length) P.add("ch-gh", ch.ghosts(1, extra) + ch.lines(1, 2, { from: extra, dash: true }));
-      if (nh) P.add("ch-nh", over(1, 2, nh));
-      if (sp.figures && !(W2 && W2[0].length !== n)) {
-        var known = W2 && W2.length === n2 && !pend, rows = [];
-        for (var j = 0; j < n2; j += 1) {
-          rows.push(ch.weights(1, 2, j, known ? W2[j] : W2 ? W2[0].map(function () { return ""; }) : ["", ""], { chars: 2 }));
-        }
-        P.add("ch-wf", rows.join(""));
-      }
-      P.add("ch-h2", bad2 ? ch.ghosts(2) : ch.lamps(2, h2 && !pend ? h2 : null));
-      if (h2 && !pend) P.fact(sp.h2, fmt(h2));
-      if (bad2) P.fact(sp.h2, "not defined");
-      last = 2;
-    }
-    if (!sp.y) return;
-    var y = got(vs, sp.y), yok = isNum(y) && !pend, bad = failed(vs, sp.y) && !pend, nv = names(vs, [sp.v, sp.c]);
-    P.add(two ? "ch-l3" : "ch-l2", ch.lines(last, 3));
-    if (nv) P.add(two ? "ch-n3" : "ch-n2", over(last, 3, nv));
-    P.add("ch-y", (bad ? ch.ghosts(3) : ch.res(3, [yok ? y : null], { d: T.Fade + 400 })) +
-      D.label(c3.cx, c3.top - 30, M.currency, T.Label, V("Grey"), "middle"));
-    if (yok) P.fact(sp.y, rnd(y));
-    if (bad) P.fact(sp.y, "not defined");
-    if (sp.name) P.add("ch-yname", D.mono(LC.esc(sp.name), c3.cx, c3.bottom + 34, T.Code, V("Ink"), "middle", 700));
-  }
-
   /* ==== rowmat (N1, 17 December 2026): Falk's scheme of a row vector v times a matrix W whose columns are the items,
      as 01_products scene 34: W at the top right with the heads over its columns and its name before it; v as a row
      of white panels left of the result, its name before it; the result v W under W (a matrix of one row, or a
@@ -5338,9 +5024,14 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      minus it, dashed. With a miss, no heights (two figures side by side). The plot at x 922 (840 px wide), its
      values from y 302 in the presenter (4 px per shekel) and from y 252 in an exercise (3 px per shekel, above the checks;
      a top edge of 56 px, where the miss of the third carrier, at 40 kg, has its figure above it). The figures of
-     the axes are facts (kg axis, shekels axis). Parts:
-     gr-plot, gr-curve, gr-band, and the stairs, heights and miss keyed by their values: a network or a miss of other
-     values is another part, that fades in where the old one goes. */
+     the axes are facts (kg axis, shekels axis). mark (R8): a weight; the curve's point there (with y: the network's,
+     y its value there), a White dot, its legs to the axes, the weight under the kg axis and the price left of the
+     shekels axis (the price a fact of the expression f(<mark>), or of y). every (R8): the widths d of a loop that puts a lamp every d kg (lamps at d, 2d, ... below
+     40 kg, each as high as the curve's rise over the d kg before it); when the last is the run's W, b and v, the
+     networks play one after another, each its stairs and its miss, 2 Movie apart, the run's last (P.plays: Skip
+     while it plays; each a fact "stairs every <d>": the lamps and the miss). Parts:
+     gr-plot, gr-curve, gr-band, and the mark, stairs, heights and miss keyed by their values: a network or a miss of
+     other values is another part, that fades in where the old one goes; gr-every, the networks of every. */
   LC.curveExpr = function (name) { return "[" + name + "(_t / 4) for _t in range(161)]"; };
   function stairs1(W, b, v, c, x0, x1) {
     if (!Array.isArray(W) || !Array.isArray(b) || !Array.isArray(v) || !isNum(c)) return null;
@@ -5360,6 +5051,34 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     var plain = n <= 3 && W.every(function (r) { return r[0] === 1; }) &&
       b.every(function (q, j) { return -q > x0 && -q < x1 && (j === 0 || -q > -b[j - 1]); });
     return { y: y, limits: limits, jumps: jumps, c: lv[0], plain: plain };
+  }
+  /* the largest gap between the curve and the stairs st over the whole kg: {gap, x} (the first such weight) */
+  function bestGap(curve, st, g) {
+    var best = null;
+    for (var x = g.x0; x <= g.x1; x += 1) {
+      var gap = Math.abs(curve[4 * x][1] - st.y(x));
+      if (!best || gap > best.gap + 1e-9) best = { gap: gap, x: x };
+    }
+    return best;
+  }
+  /* the networks of every: for each width d, the lamps at d, 2d, ... below x1, each as high as the curve's rise over
+     the d kg before it; null unless the widths are whole kg and the last network is the run's (W as columns, b, v) */
+  function everyNets(curve, ds, x1, W, b, v) {
+    if (!Array.isArray(ds) || ds.length < 2 || ds.length > 8) return null;
+    if (!ds.every(function (d) { return isNum(d) && d >= 1 && Math.round(d) === d; })) return null;
+    var nets = ds.map(function (d) {
+      var ts = [];
+      for (var t = d; t < x1; t += d) ts.push(t);
+      return { d: d, W: ts.map(function () { return [1]; }), b: ts.map(function (t) { return -t; }),
+        v: ts.map(function (t) { return curve[4 * t][1] - curve[4 * (t - d)][1]; }) };
+    });
+    var L = nets[nets.length - 1];
+    if (!Array.isArray(W) || !Array.isArray(b) || !Array.isArray(v) || W.length !== L.b.length || b.length !== L.b.length ||
+        v.length !== L.b.length) return null;
+    for (var k = 0; k < L.b.length; k += 1) {
+      if (!Array.isArray(W[k]) || W[k][0] !== 1 || b[k] !== L.b[k] || !same(v[k], L.v[k])) return null;
+    }
+    return nets;
   }
   function axisFact(P, key, ticks) {
     var e = Object.keys(P.keys).filter(function (k) { return P.keys[k] === key; })[0];
@@ -5383,10 +5102,37 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       [tol, -tol].forEach(function (d) { lines.push(curve.map(function (p) { return [p[0], p[1] + d]; })); });
     }
     if (pend) return;
+    var mx = sp.mark ? got(vs, sp.mark) : undefined, ym = sp.y ? got(vs, sp.y) : undefined;
+    if (curve && isNum(mx) && mx >= g.x0 && mx <= g.x1 && Math.round(4 * mx) === 4 * mx && (!sp.y || isNum(ym))) {
+      var my = sp.y ? Math.max(g.y0, Math.min(g.y1, ym)) : curve[4 * mx][1], lg = g.legs([g.x0, my], [mx, g.y0]);
+      P.add("gr-mark-" + rnd(mx) + "-" + rnd(my), lg.across + lg.down + g.dot(mx, my) +
+        D.fig(g.X(mx), g.figY(), D.num(+rnd(mx)), g.size, V("Ink"), { weight: 700 }) +
+        D.fig(g.figX(), g.Y(my), D.num(+rnd(my)), g.size, V("Ink"), { weight: 700, anchor: "end" }));
+      P.fact(sp.mark, rnd(mx));
+      P.fact(sp.y || sp.f + "(" + sp.mark + ")", rnd(sp.y ? ym : my));
+    }
     var Wg = got(vs, sp.W);
     if (Array.isArray(Wg) && Wg.length === 1 && Array.isArray(Wg[0])) Wg = Wg[0].map(function (w) { return [w]; });
     var st = stairs1(Wg, got(vs, sp.b), got(vs, sp.v), got(vs, sp.c), g.x0, g.x1);
     if (!st) return;
+    var m = sp.miss ? got(vs, sp.miss) : undefined;
+    var nets = curve && sp.every ? everyNets(curve, got(vs, sp.every), g.x1, Wg, got(vs, sp.b), got(vs, sp.v)) : null;
+    if (nets) {
+      var states = nets.map(function (net, q) {
+        var s1 = stairs1(net.W, net.b, net.v, st.c, g.x0, g.x1), best = bestGap(curve, s1, g);
+        var mv = q === nets.length - 1 && isNum(m) ? m : Math.round(best.gap * 100) / 100;
+        var ln = lines.concat([g.stairPts(s1.limits, s1.jumps, s1.c)]);
+        if (M.facts["stairs every " + net.d] !== undefined) P.facts.push(["stairs every " + net.d, net.b.length + ", " + rnd(mv)]);
+        return g.stairs(s1.limits, s1.jumps, s1.c).join("") + g.miss(best.x, s1.y(best.x), curve[4 * best.x][1],
+          D.num(+rnd(mv)), { dx: s1.limits.indexOf(best.x) >= 0 ? -14 : 0, lines: ln });
+      });
+      P.add("gr-every-" + nets.map(function (net) { return net.d; }).join("_"), states.map(function (svg, q) {
+        return '<g class="mv"' + (q < states.length - 1 ? ' style="opacity:0"' : "") + ">" + svg + "</g>";
+      }).join(""), { m: "movie", times: nets.slice(1).map(function () { return 2 * T.Movie; }) });
+      P.plays({ keys: ["gr-every-"] });
+      if (isNum(m)) P.fact(sp.miss, rnd(m));
+      return;
+    }
     var key = st.limits.map(rnd).join("_") + ":" + st.jumps.map(rnd).join("_") + ":" + rnd(st.c);
     P.add("gr-st-" + key, g.stairs(st.limits, st.jumps, st.c).join(""));
     lines.push(g.stairPts(st.limits, st.jumps, st.c));
@@ -5399,43 +5145,56 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       }
       if (hs) { P.add("gr-h-" + v.map(rnd).join("_"), hs); P.fact(sp.v, fmt(v.map(function (h) { return +rnd(h); }))); }
     }
-    var m = sp.miss ? got(vs, sp.miss) : undefined;
     if (!isNum(m) || !curve) return;
-    var best = null;
-    for (var x = g.x0; x <= g.x1; x += 1) {
-      var gap = Math.abs(curve[4 * x][1] - st.y(x));
-      if (!best || gap > best.gap + 1e-9) best = { gap: gap, x: x };
-    }
+    var best = bestGap(curve, st, g);
     var at = st.limits.indexOf(best.x) >= 0;
     P.add("gr-miss-" + best.x + "-" + rnd(m), g.miss(best.x, st.y(best.x), curve[4 * best.x][1], D.num(+rnd(m)),
       { dx: at ? -14 : 0, lines: lines }));
     P.fact(sp.miss, rnd(m));
   }
 
-  /* ==== stack (R7, 21 December 2026): parts 4 and 5 in rows, the kit's DL.Falk (the stack of 01_products pages 4 and
-     5; round 4 PLAN.md, decision 13; REQUEST.md 11). Every vector a row. The purchase x at the bottom left, the goods'
-     heads above it, its name above them; W at the top right, the goods' heads before its rows, the icons of the
-     quantities above its columns (pouch and weight; discount and extra once the lamps stand), its name over its heads;
-     b, a row under W, "+" before it; the result row on the baseline under b: x W (xw), or x W + b (z) in its place,
-     its name after it when it fits; the lamps h in the result row's places (a figure turns into a lamp); the charges v,
-     a row under the lamp row, "+" c "=" y on its right, the donkey above y. col (0 or 1): one column of W at work (One
-     lamp): W, b and the result's places whole, xw and z numbers, the lamp h a number. steps: expressions of single
-     steps, each a lamp with its code before it, under the purchase; also: expressions of results (a fee), each a
+  /* ==== stack (R7, 21 December 2026; R8, 22 December 2026): parts 4 to 7 in rows, the kit's DL.Falk (the stack of
+     01_products pages 4 to 7; round 4 PLAN.md, decision 13; REQUEST.md 11). Every vector a row. The input x at the
+     bottom left, its heads above it, its name above them; by its length: the purchase (three: the goods' heads and
+     faces), the lamps of a layer before (two: lamps, the discount and the extra above them; R8), the weight (one:
+     Lime, the weight above it; R8). W at the top right, the input's heads before its rows (a W of other rows than the
+     input has entries: the goods' heads, when it has a row per good), the icons of the quantities above its columns
+     (pouch and weight; discount and extra once the lamps stand; the second layer: discount and extra; the weight:
+     the weight, then the extra), its name over its heads; b, a row under W, "+" before it; the result row on the
+     baseline under b: x W (xw), or x W + b (z) in its place, its name after it when it fits (14 characters before the
+     donkey of a fee, 19 without); the lamps h in the result
+     row's places (a figure turns into a lamp; h that raised: dashed lamps); the charges v, a row under the lamp row,
+     "+" c "=" y on its right, the donkey above y (y that raised: the dashed outline). col (0 or 1): one column of W at
+     work (One lamp): W, b and the result's places whole, xw and z numbers, the lamp h a number. steps: expressions of
+     single steps, each a lamp with its code before it, under the input; also: expressions of results (a fee), each a
      panel with its code before it, there. In an exercise (the checks from y 690) W's block and its heads stand left
-     out: the purchase, b, the result row, the lamps and the fee (414 px from the icons to v); the icons above b.
+     out where the picture has a fee or the input is a purchase: the input, b, the result row, the lamps and the fee;
+     the icons above b. Without them W stands (R8: the second layer's W of exercise 6), its name left of its heads; a
+     W of three rows without the icons above it and without b, its name above it. A long name of the input ends 10 px
+     before W's column.
      Plays (the kit's DL.innerFly, fast): x W column by column into the result row, where xw stands and equals x W;
-     the lamp row (or z) with v into y, where y stands and equals that product plus c. Panels 84 x 72 (figures 41 px,
-     lamps of radius 36: the lamp's figure at the floor of 38 px), heads and icons 60 px; no tubes (the fee row needs
-     the width). */
+     the lamp row (or z) with v into y, where y stands and equals that product plus c. A W with other rows than the
+     input has entries (Sizes, R8): the dimension lines of the input's entries (under it; in an exercise above its
+     name, W's rows without heads) and of W's rows (on its right); where the lamps or the fee raised, the product of the input with W's column 0 stops at its missing
+     partner (Python stops in inner). Panels 84 x 72 (figures 41 px, lamps of radius 36: the lamp's figure at the
+     floor of 38 px), heads and icons 60 px; no tubes (the fee row needs the width). The keys of the parts carry the
+     input's length (and "w" where an exercise draws W) and W's rows where they differ from the input's: the parts
+     keep their places on every step (the shell's audit). */
   var GK = new D.Geo({ w: 84, h: 72, rw: 84 }), KCOL = ["White", "Lime"];
-  var KS = { xW: 1254, join: 60, head: T.Head };
-  KS.wW = GK.boxW(2);
-  KS.xIn = KS.xW - KS.join - GK.boxW(NI);
-  function stackSpec(o) {
-    return { x: KS.xIn, y: o.y, head: KS.head, input: { rows: [o.x] },
-      stacks: [{ W: o.W, icons: ["pouch", "weight"], icons2: ["discount", "extra"], b: o.b, res: o.res ? [o.res] : null,
-        lamps: o.h ? [o.h] : null, at: "place", colours: KCOL }],
-      fee: o.fee ? { v: o.fee.v, c: o.fee.c, y: o.fee.y } : null };
+  var KS = { xW: 1254, xW1: 1150, join: 60, head: T.Head, dims: 150 };
+  function nOf(n, f) { var a = []; for (var k = 0; k < n; k += 1) a.push(f(k)); return a; }
+  /* the input by its length: its faces, its heads, the icons above W's columns (before and once the lamps stand) and
+     the faces of the result row and the lamps */
+  function inputOf(n, nc) {
+    if (n === 1) {
+      return { kind: "weight", faces: ["Lime"], heads: ["weight"], icons: nOf(nc, function () { return "weight"; }),
+        icons2: nOf(nc, function () { return "extra"; }), colours: nOf(nc, function () { return "Lime"; }) };
+    }
+    var two = nc === 2, lamps = n === 2;
+    return { kind: lamps ? "lamps" : "purchase", faces: lamps ? KCOL : nOf(n, function (j) { return j; }),
+      heads: lamps ? ["discount", "extra"] : nOf(n, function (j) { return j; }),
+      icons: two ? (lamps ? ["discount", "extra"] : ["pouch", "weight"]) : null, icons2: two ? ["discount", "extra"] : null,
+      colours: two ? KCOL : nOf(nc, function () { return "White"; }) };
   }
   function partOf(Fk, name) {
     for (var k = 0; k < Fk.parts.length; k += 1) if (Fk.parts[k][0] === name) return Fk.parts[k][1];
@@ -5444,111 +5203,152 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   function bits(v) { return Array.isArray(v) && v.length > 0 && v.every(bit); }
   function stack(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending, col = isNum(sp.col) ? sp.col : null;
-    var y = ex ? 392 : 754;
     var x = sp.x ? vec(got(vs, sp.x)) : null, W = sp.W ? mat(got(vs, sp.W)) : null;
     if (W) P.fact(sp.W, fmt(W));
-    if (!x || x.length !== NI) return;
+    if (!x || [1, 2, NI].indexOf(x.length) < 0) return;
     P.fact(sp.x, fmt(x));
-    var Wd = W && W.length === NI && W[0].length === 2 ? W : [[0, 0], [0, 0], [0, 0]];
+    var n = x.length, nc = W ? W[0].length : (n === 1 ? 3 : 2);
+    var In = inputOf(n, nc), Wd = W || nOf(n, function () { return nOf(nc, function () { return false; }); });
+    var cut = W !== null && W.length !== n, fee0 = !!(sp.v || sp.c || sp.y);
+    /* in an exercise W stands only without a fee, for an input other than a purchase (its places before the run) */
+    var showW = !ex ? W !== null : !fee0 && In.kind !== "purchase", G = GK, tall = ex && showW && Wd.length > 2;
+    var y = !ex ? 754 : showW ? 565 : 392, xW = n === 1 ? KS.xW1 : KS.xW, xIn = xW - KS.join - G.boxW(n);
+    /* the keys: by the input's length, the layout and W's rows */
+    var tg = (n === NI ? "" : "-" + n) + (ex && showW ? "w" : ""), tw = tg + (cut ? "-r" + W.length : "");
     var b = sp.b ? vec(got(vs, sp.b)) : null;
-    if (b && b.length !== 2) b = null;
+    if (b && b.length !== nc) b = null;
     /* the result row: xw, or z in its place; with col one entry, the other place dark */
     function row(e) {
       var v = e ? got(vs, e) : undefined;
       if (col !== null) return isNum(v) ? v : null;
-      return vec(v) && v.length === 2 ? v : null;
+      return vec(v) && v.length === nc ? v : null;
     }
     var xw = row(sp.xw), z = row(sp.z), shown = sp.z ? z : xw, she = sp.z || sp.xw;
-    var hv = sp.h ? got(vs, sp.h) : undefined, h = null;
-    if (col !== null ? bit(hv) : bits(hv) && hv.length === 2) h = hv;
+    var hv = sp.h ? got(vs, sp.h) : undefined, h = null, hbad = !pend && failed(vs, sp.h);
+    if (col !== null ? bit(hv) : bits(hv) && hv.length === nc) h = hv;
     var res = null, lamps = null;
     if (!pend && shown !== null && !(sp.h && h !== null)) res = col !== null ? [col ? false : shown, col ? shown : false] : shown;
     if (!pend && h !== null) lamps = col !== null ? [col ? false : h, col ? h : false] : h;
+    else if (hbad) lamps = nOf(nc, function () { return null; });
     var v = sp.v ? vec(got(vs, sp.v)) : null, c = sp.c ? got(vs, sp.c) : undefined, yv = sp.y ? got(vs, sp.y) : undefined;
-    if (v && v.length !== 2) v = null;
-    var fee = sp.v || sp.c || sp.y ? { v: v || [false, false], c: isNum(c) ? c : null, y: !pend && isNum(yv) ? yv : null } : null;
-    var Fk = new D.Falk(GK, stackSpec({ y: y, x: x, W: Wd, b: b || [false, false], res: res, h: lamps, fee: fee }));
-    var St = Fk.stacks[0];
-    /* the purchase: its box, entries, heads and name */
-    P.add("k-x", Fk.only(["input"]) + D.mono(LC.esc(sp.x), Fk.input.x + Fk.input.w / 2, y - 16 - KS.head - 30, T.Code,
-      V("Ink"), "middle", 700));
-    if (W && !ex) {
-      P.add("k-W", Fk.only(["stack 1 W", "stack 1 head"]) + D.mono(LC.esc(sp.W), St.sym.W[0], St.sym.W[1], T.Code,
-        V("Ink"), "end", 700));
+    if (v && v.length !== nc) v = null;
+    var fee = fee0 ? { v: v || nOf(nc, function () { return false; }), c: isNum(c) ? c : null, y: !pend && isNum(yv) ? yv : null } : null;
+    var rowsW = cut ? (W.length === NI && !ex ? nOf(NI, function (i) { return i; }) : false) : null;
+    var Fk = new D.Falk(G, { x: xIn, y: y, head: KS.head, input: { rows: [x], faces: In.faces, heads: In.heads },
+      stacks: [{ W: Wd, rows: rowsW, icons: In.icons, icons2: In.icons2, b: tall ? null : b || nOf(nc, function () { return false; }),
+        res: res ? [res] : null, lamps: lamps ? [lamps] : null, at: "place", colours: In.colours }],
+      fee: fee });
+    var St = Fk.stacks[0], ic = Fk.input.cy[0];
+    /* the input: its box, entries (the lamps of a layer before as lamps), heads and name */
+    var inMk = In.kind === "lamps" && bits(x) ? partOf(Fk, "input") + x.map(function (q, j) {
+      return D.lamp(Fk.input.cx[j], ic, G.h / 2, q, { on: q !== 0, colour: In.faces[j], halo: G.halo, pad: G.pad });
+    }).join("") + Fk.only(["input head"]) : Fk.only(["input"]);
+    var nx = Math.min(Fk.input.x + Fk.input.w / 2, xW - 10 - sp.x.length * T.Code / 4);
+    P.add("k-x" + tg, inMk + D.mono(LC.esc(sp.x), nx, y - 16 - KS.head - 30, T.Code, V("Ink"), "middle", 700));
+    if (showW) {
+      /* W's entries: the faces of the input's columns; a W of a row per good in another place: the goods' faces */
+      var wMk = cut ? partOf(Fk, "stack 1 W") + W.map(function (r, i) {
+        return r.map(function (q, j) { return D.entry(i < NI ? i : 0, St.W.cx[j], St.W.cy[i], G, q === 0 ? 0 : rnd(q)); }).join("");
+      }).join("") : Fk.only(["stack 1 W"]);
+      /* its name over its heads; in an exercise left of them at its middle, or above W when it stands without icons */
+      var hl = St.headBox.reduce(function (a, q) { return q ? Math.min(a, q[0]) : a; }, xW);
+      var wn = !ex ? [St.sym.W[0], St.sym.W[1], "end"] : tall ? [xW, St.W.y - 30, "start"] : [hl - 20, St.W.y + St.W.h / 2, "end"];
+      P.add("k-W" + tw, wMk + Fk.only(["stack 1 head"]) + D.mono(LC.esc(sp.W), wn[0], wn[1], T.Code, V("Ink"), wn[2], 700));
     }
-    /* the icons above W's columns (above b in an exercise): the lamps' where the picture has lamps (h), also before
-       an exercise's run (its lamps' places stand); one set cross-fades into the other (a declared exit) */
-    var icons = sp.h ? St.icons2 : St.icons, dy = ex && St.b ? St.b.y - St.W.y : 0;
-    P.add(sp.h ? "k-ic2" : "k-ic", dy ? '<g transform="translate(0,' + dy + ')">' + icons.join("") + "</g>" : icons.join(""),
-      { m: "crossFade", on: "swap", swap: "k-ic" });
-    if (b) {
-      P.add("k-b", Fk.only(["stack 1 b", "stack 1 plus"]));
+    /* the icons above W's columns (above b in an exercise without W): the lamps' where the picture has lamps (h), also
+       before an exercise's run (its lamps' places stand); one set cross-fades into the other (a declared exit) */
+    var icons = sp.h ? St.icons2 : St.icons, dy = !showW && St.b ? St.b.y - St.W.y : 0;
+    if (icons && icons.length && !tall) {
+      P.add((sp.h ? "k-ic2" : "k-ic") + tw, dy ? '<g transform="translate(0,' + dy + ')">' + icons.join("") + "</g>" : icons.join(""),
+        { m: "crossFade", on: "swap", swap: "k-ic" });
+    }
+    if (b && !tall) {
+      P.add("k-b" + tg, Fk.only(["stack 1 b", "stack 1 plus"]));
       P.fact(sp.b, fmt(b));
     }
     /* the result row: its box, then the figures (xw or z), the lamps, or the places */
-    P.add("k-rb", partOf(Fk, "stack 1 result"));
+    P.add("k-rb" + tg, partOf(Fk, "stack 1 result"));
     var cells = "", ids = [];
-    for (var j = 0; j < 2; j += 1) {
+    for (var j = 0; j < nc; j += 1) {
       var cx = St.res.cx[j], cy = St.res.cy[0], at = col === null || col === j;
       if (lamps !== null && at) cells += wrap("c0_" + j, partOf(Fk, "stack 1 lamp 1," + (j + 1)));
       else if (res !== null && at) cells += wrap("c0_" + j, partOf(Fk, "stack 1 result 1," + (j + 1)));
-      else if (sp.h && (pend || at)) cells += D.circ(cx, cy, GK.h / 2 + GK.halo + GK.pad, V("Box")) + D.circ(cx, cy, GK.h / 2, V("Unlit"));
-      else cells += D.panel(!pend && at && she ? "ghost" : "dark", 0, cx, cy, GK.w, GK.h);
+      else if (sp.h && (pend || at)) cells += D.circ(cx, cy, G.h / 2 + G.halo + G.pad, V("Box")) + D.circ(cx, cy, G.h / 2, V("Unlit"));
+      else cells += D.panel(!pend && at && she ? "ghost" : "dark", 0, cx, cy, G.w, G.h);
       ids.push("c0_" + j);
     }
-    P.add(lamps !== null ? "k-h" : res !== null ? "k-r-" + (sp.z ? "z" : "xw") : "k-pl", cells);
+    P.add((hbad ? "k-hx" : lamps !== null ? "k-h" : res !== null ? "k-r-" + (sp.z ? "z" : "xw") : "k-pl") + tg, cells);
     if (!pend && she) P.fact(she, shown !== null ? (col !== null ? rnd(shown) : fmt(shown)) : "not defined");
     if (!pend && sp.h && h !== null) P.fact(sp.h, col !== null ? rnd(h) : fmt(h));
+    else if (hbad) P.fact(sp.h, "not defined");
     /* the name of the result row; a name no longer drawn fades out, or cross-fades into the name that replaces it
        (declared exits) */
     var rname = sp.name || (lamps !== null ? sp.h : she);
     P.gone("k-rn-", { m: "fade" });
-    if (rname && rname.length <= 19) {
-      P.add("k-rn-" + rname, D.mono(LC.esc(rname), St.res.x + St.res.w + 24, St.res.cy[0], T.Code, V("Ink"), "start", 700),
+    if (rname && rname.length <= (fee0 ? 14 : 19)) {
+      P.add("k-rn-" + tg + "-" + rname, D.mono(LC.esc(rname), St.res.x + St.res.w + 24, St.res.cy[0], T.Code, V("Ink"), "start", 700),
         { m: "crossFade", on: "swap", swap: "k-rn-" });
     }
-    /* single steps and results under the purchase: the code, then a lamp or a panel */
-    var bx = Fk.input.x, by = y + GK.boxH(1) + GK.gap + GK.boxH(1) / 2, items = "";
+    /* single steps and results under the input: the code, then a lamp or a panel */
+    var bx = Fk.input.x, by = y + G.boxH(1) + G.gap + G.boxH(1) / 2, items = "";
     list(sp.steps).concat(list(sp.also)).forEach(function (e, k) {
       var isStep = k < list(sp.steps).length, val = got(vs, e), w = e.length * T.Code * 0.5;
       items += D.mono(LC.esc(e), bx + w, by, T.Code, V("Ink"), "end", 700);
-      var cx = bx + w + 20 + GK.boxW(1) / 2;
-      items += D.rect(cx - GK.boxW(1) / 2, by - GK.boxH(1) / 2, GK.boxW(1), GK.boxH(1), V("Box"));
-      if (pend) items += isStep ? D.circ(cx, by, GK.h / 2, V("Unlit")) : D.panel("dark", 0, cx, by, GK.w, GK.h);
-      else if (isStep && bit(val)) { items += D.lamp(cx, by, GK.h / 2, val, { on: val === 1, halo: GK.halo, pad: GK.pad }); P.fact(e, rnd(val)); }
-      else if (!isStep && isNum(val)) { items += D.panel("res", 0, cx, by, GK.w, GK.h, D.num(rnd(val)), { halo: GK.halo, fs: GK.fs }); P.fact(e, rnd(val)); }
-      else items += D.panel("ghost", 0, cx, by, GK.w, GK.h);
-      bx = cx + GK.boxW(1) / 2 + 40;
+      var cx = bx + w + 20 + G.boxW(1) / 2;
+      items += D.rect(cx - G.boxW(1) / 2, by - G.boxH(1) / 2, G.boxW(1), G.boxH(1), V("Box"));
+      if (pend) items += isStep ? D.circ(cx, by, G.h / 2, V("Unlit")) : D.panel("dark", 0, cx, by, G.w, G.h);
+      else if (isStep && bit(val)) { items += D.lamp(cx, by, G.h / 2, val, { on: val === 1, halo: G.halo, pad: G.pad }); P.fact(e, rnd(val)); }
+      else if (!isStep && isNum(val)) { items += D.panel("res", 0, cx, by, G.w, G.h, D.num(rnd(val)), { halo: G.halo, fs: G.fs }); P.fact(e, rnd(val)); }
+      else items += D.panel("ghost", 0, cx, by, G.w, G.h);
+      bx = cx + G.boxW(1) / 2 + 40;
     });
     /* keyed by their code, so that each set keeps its place; a set no longer drawn fades out (a declared exit) */
     P.gone("k-more", { m: "fade" });
-    if (items) P.add("k-more " + list(sp.steps).concat(list(sp.also)).join(" "), items);
+    if (items) P.add("k-more" + tg + " " + list(sp.steps).concat(list(sp.also)).join(" "), items);
     /* x W played column by column, where xw stands and is x W */
     var list2 = [];
-    if (!pend && W && !ex && !sp.z && xw !== null && lamps === null) {
-      [0, 1].forEach(function (j) {
+    if (!pend && showW && !cut && !sp.z && xw !== null && lamps === null) {
+      nOf(nc, function (q) { return q; }).forEach(function (j) {
         if (col !== null && col !== j) return;
         var cw = W.map(function (r) { return r[j]; }), want = dot(x, cw);
         if (!same(col !== null ? xw : xw[j], want)) return;
-        list2.push({ a: side(Fk.input.cells[0], x, FACES, Fk.input.rows[0]),
-          b: side(St.W.cells.map(function (r) { return r[j]; }), cw, FACES, St.W.cols[j]),
+        list2.push({ a: side(Fk.input.cells[0], x, In.faces, Fk.input.rows[0]),
+          b: side(St.W.cells.map(function (r) { return r[j]; }), cw, In.faces, St.W.cols[j]),
           slot: [St.res.cx[j], St.res.cy[0]], result: "c0_" + j });
       });
     }
+    /* Sizes: the dimension lines; the product with column 0 stops at its missing partner */
+    if (cut && showW && !pend) {
+      P.add("k-dm" + tw, D.dims(Fk.input.box, ex ? "top" : "bottom", n, ex ? { off: KS.dims } : {}) +
+        D.dims(St.W.box, "right", W.length));
+      if (hbad || failed(vs, sp.y)) {
+        var m = Math.max(n, W.length), xc = [], xf = [], wc = [], wf = [], wfa = [];
+        for (var k = 0; k < m; k += 1) {
+          xc.push(cellB(G, G.cx(xIn, k), ic));
+          xf.push(k < n ? x[k] : null);
+          wc.push(cellB(G, St.W.cx[0], G.cy(St.W.y, Math.min(k, W.length - 1))));
+          wf.push(k < W.length ? W[k][0] : null);
+          wfa.push(k < NI && W.length === NI ? FACES[k] : "White");
+        }
+        list2.push({ a: side(xc, xf, xc.map(function (q, k) { return k < n ? In.faces[k] : "White"; }), Fk.input.rows[0]),
+          b: side(wc, wf, wfa, St.W.cols[0]), slot: [St.res.cx[0], St.res.cy[0]], result: null });
+      }
+    }
     if (!fee) { plays(P, list2); return; }
     /* the fee row: v, "+", c, "=", y and the donkey; the lamps (or z) with v into y */
-    P.add("k-v", Fk.only(["fee v"]) + D.mono(LC.esc(sp.v || "v"), Fk.fee.sym.v[0], Fk.fee.sym.v[1], T.Code, V("Ink"), "end", 700));
+    P.add("k-v" + tg, Fk.only(["fee v"]) + D.mono(LC.esc(sp.v || "v"), Fk.fee.sym.v[0], Fk.fee.sym.v[1], T.Code, V("Ink"), "end", 700));
     if (v) P.fact(sp.v, fmt(v));
-    P.add("k-c", Fk.only(["fee plus", "fee c", "fee eq", "fee icon"]));
+    P.add("k-c" + tg, Fk.only(["fee plus", "fee c", "fee eq", "fee icon"]));
     if (isNum(c)) P.fact(sp.c, rnd(c));
-    P.add("k-yb", partOf(Fk, "fee y"));
-    var yok = !pend && isNum(yv);
-    P.add(yok ? "k-y" : "k-yp", yok ? wrap("y", partOf(Fk, "fee y entry")) : partOf(Fk, "fee y place"));
+    P.add("k-yb" + tg, partOf(Fk, "fee y"));
+    var yok = !pend && isNum(yv), ybad = !pend && sp.y && failed(vs, sp.y);
+    P.add((yok ? "k-y" : ybad ? "k-yx" : "k-yp") + tg, yok ? wrap("y", partOf(Fk, "fee y entry")) :
+      ybad ? D.panel("ghost", 0, Fk.fee.y.cx[0], Fk.fee.y.cy[0], G.w, G.h) : partOf(Fk, "fee y place"));
     if (yok) P.fact(sp.y, rnd(yv));
-    else if (!pend && sp.y && failed(vs, sp.y)) P.fact(sp.y, "not defined");
-    var left = lamps !== null && col === null ? h : (sp.z && z !== null && col === null ? z : null);
+    else if (ybad) P.fact(sp.y, "not defined");
+    var left = lamps !== null && !hbad && col === null ? h : (sp.z && z !== null && col === null ? z : null);
     if (yok && v && left && isNum(c) && same(yv, dot(left, v) + c)) {
-      list2.push({ a: side(St.res.cells[0], left, KCOL, St.res.rows[0]), b: side(Fk.fee.v.cells[0], v, KCOL, Fk.fee.v.rows[0]),
+      list2.push({ a: side(St.res.cells[0], left, In.colours, St.res.rows[0]), b: side(Fk.fee.v.cells[0], v, In.colours, Fk.fee.v.rows[0]),
         slot: [Fk.fee.y.cx[0], Fk.fee.y.cy[0]], result: "y" });
     }
     plays(P, list2);
@@ -5617,7 +5417,6 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (LC.layouts[spec.kind]) LC.layouts[spec.kind](P);
     else if (spec.kind === "vector" || spec.kind === "inner") stall(P);
     else if (spec.kind === "fee") fee(P);
-    else if (spec.kind === "chain") chain(P);
     else if (spec.kind === "rowmat") rowmat(P);
     else if (spec.kind === "stack") stack(P);
     else if (spec.kind === "wv") wv(P);
@@ -5625,7 +5424,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     else falk(P);
     return P;
   };
-  LC.KINDS = ["vector", "inner", "matrix", "matvec", "matmat", "fee", "chain", "rowmat", "graph", "stack", "wv"];
+  LC.KINDS = ["vector", "inner", "matrix", "matvec", "matmat", "fee", "rowmat", "graph", "stack", "wv"];
 
   /* the parts in the svg: kept, changed or new (fading in and switching on), or gone. A part's motion mo (the third
      entry of a part; lc-market.js) plays when it applies: mo.on "new" (the key was not drawn; the default), "change"

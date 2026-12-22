@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `4b25d15` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `9b166a4` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `43143e6` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `a1bca7c` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -314,3 +314,8 @@ Visualizations, Coding exercises.
 - 2026-12-22: the notebook of PyTorch 1 recopied, setup `e16ff3b`: the visible cells inline, without functions
   (Carlos, 22 December 2026); `show_results(predictions, labels)`, one plot; the submission's message without a
   duration.
+- 2026-12-22: the Babylonian square root recopied, w1-lecture-material `a1bca7c` (Carlos, 22 December 2026,
+  its `REQUEST.md` section 12): scenes 9 "A new guess from the old" and 10 "Five tables" (the rule theta_new =
+  theta_old + alpha (y - theta_old x theta_old); Ana's table in full, the five tables to 6.856); the live coding one
+  step, the loop, the rule on its picture; only this folder copied (the other folders' newer commits are their
+  sessions' to publish).

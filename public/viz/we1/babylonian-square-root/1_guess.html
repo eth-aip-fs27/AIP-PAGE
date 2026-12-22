@@ -3276,9 +3276,15 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </script>
 <script id="bab-facts">
 window.BAB_FACTS = {
+ "alpha": "0.05",
  "band 1": "2",
  "band 2": "0.76",
  "differences": "-97, +0.76, +43, -0.61, +22",
+ "gaps Ana": "-97.00, -4.12, -1.22, -0.38, -0.11, -0.03, 0.00",
+ "gaps Kofi": "+0.76, +0.24, +0.08, +0.02, +0.01, 0.00",
+ "gaps Lena": "+22.00, +9.79, +3.57, +1.18, +0.38, +0.12, +0.04, +0.01, 0.00",
+ "gaps Mei": "+43.00, +29.78, +15.20, +6.05, +2.08, +0.68, +0.21, +0.06, +0.02, +0.01, 0.00",
+ "gaps Omar": "-0.61, -0.18, -0.06, -0.02, 0.00",
  "guess 1": "7",
  "guess 2": "6.8",
  "guesses": "12, 6.8, 2, 6.9, 5",
@@ -3295,9 +3301,24 @@ window.BAB_FACTS = {
  "square 1": "49",
  "square 2": "46.24",
  "squares": "144, 46.24, 4, 47.61, 25",
+ "squares Ana": "144.00, 51.12, 48.22, 47.38, 47.11, 47.03, 47.00",
+ "squares Kofi": "46.24, 46.76, 46.92, 46.98, 46.99, 47.00",
+ "squares Lena": "25.00, 37.21, 43.43, 45.82, 46.62, 46.88, 46.96, 46.99, 47.00",
+ "squares Mei": "4.00, 17.22, 31.80, 40.95, 44.92, 46.32, 46.79, 46.94, 46.98, 46.99, 47.00",
+ "squares Omar": "47.61, 47.18, 47.06, 47.02, 47.00",
  "tablet digits": "1, 24, 51, 10",
  "tablet value": "1.41421296",
  "tablet year": "1800",
+ "thetas Ana": "12, 7.150, 6.944, 6.883, 6.864, 6.858, 6.856",
+ "thetas Kofi": "6.8, 6.838, 6.850, 6.854, 6.855, 6.856",
+ "thetas Lena": "5, 6.100, 6.590, 6.769, 6.828, 6.847, 6.853, 6.855, 6.856",
+ "thetas Mei": "2, 4.150, 5.639, 6.399, 6.702, 6.806, 6.840, 6.851, 6.854, 6.855, 6.856",
+ "thetas Omar": "6.9, 6.869, 6.860, 6.857, 6.856",
+ "updates Ana": "-4.850, -0.206, -0.061, -0.019, -0.006, -0.002, 0.000",
+ "updates Kofi": "+0.038, +0.012, +0.004, +0.001, +0.001, 0.000",
+ "updates Lena": "+1.100, +0.490, +0.179, +0.059, +0.019, +0.006, +0.002, +0.001, 0.000",
+ "updates Mei": "+2.150, +1.489, +0.760, +0.303, +0.104, +0.034, +0.011, +0.003, +0.001, +0.001, 0.000",
+ "updates Omar": "-0.031, -0.009, -0.003, -0.001, 0.000",
  "y": "47",
  "zoom 1": "1",
  "zoom 2": "10"
@@ -3306,10 +3327,12 @@ window.BAB_FACTS = {
 <script id="bab-audit">
 /* audit.js: the extra audit of the pages of parts 1 and 2 (?audit, after the engine's), a copy of the function
    extraAudit of w1-cx-private/05_market/source/market.js (at w1-cx-private 1796bf7, 21 December 2026), unchanged but
-   for this header, the names D and T, and the last line: per scene its title; every colour drawn on every click
-   (style/tools/color_audit.py --dom); the smallest type of words, figures and math, at the size it shows; every
-   number of 4 or more in its words that no number it declares covers ("stray"); per click the sentences and the
-   symbols on screen (the minimal rule).
+   for this header, the names D and T, the last line, the sentences counted only where they show (22 December 2026:
+   scene 9's sentences are elements of their own) and the check of clear ink (clear(), 22 December 2026, scenes 9 and
+   10): per scene its title; every colour drawn on every click (style/tools/color_audit.py --dom); the smallest type of
+   words, figures and math, at the size it shows; every number of 4 or more in its words that no number it declares
+   covers ("stray"); per click the sentences and the symbols on screen (the minimal rule); on every click of a scene
+   marked clear, every mark clear of the others and inside the page's region.
    window.BAB_AUDIT(scenes, first): bab.js calls it in ?audit. */
 (function (global) {
   "use strict";
@@ -3421,10 +3444,129 @@ window.BAB_FACTS = {
         into[(hat ? "hat " : "") + (name.length > 1 ? "\\" + name : name) + tail] = 1;
       }
     }
+    /* the check of clear ink (scenes 9 and 10, 22 December 2026; their brief: every caption, figure and head clear of
+       every other ink in every state). On every click of a scene marked clear (sc.clear), the marks of what shows: a
+       word or a figure of SVG by its glyphs (DL.inkBox), a glyph of KaTeX by its glyphs (the canvas metrics of its
+       face), words of HTML by their lines (each line's box, its height the ink of the words' glyphs), a band of HTML
+       by its box, a shape of SVG by its box with half its stroke (a shape of KaTeX, the radical, inside the box that
+       clips it). Units: each element of the stage (S.items), the title
+       and each sentence of DL.say; the elements of one group (it.group: the parts of one formula, the lit copy and its
+       band) one unit. Two units' marks CLEAR px apart at least, but an element and those it lies over (it.over: a band
+       and its White copy over what they light) and the dimming (it.veil); a rule of a table (class bab-rule) 1 px from
+       every other mark at least, the rules among themselves free (they meet). Every mark but those of the running head
+       and the numeral (it.chrome) and of the bands (it.band, their margins round the ink) inside REGION: the page's
+       margins, the foot from y 982 */
+    var CLEAR = 4, RULE_GAP = 1, REGION = [96, 90, 1824, 970], gcx = null, unclear = 0;
+    function gapOf(a, b) { return Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]); }
+    function box(q, sr) { return [q.left - sr.left, q.top - sr.top, q.right - sr.left, q.bottom - sr.top]; }
+    function glyphInk(el, sr) {
+      var cs = global.getComputedStyle(el), rg = document.createRange();
+      rg.selectNodeContents(el);
+      var rr = rg.getBoundingClientRect();
+      gcx = gcx || document.createElement("canvas").getContext("2d");
+      gcx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+      var mt = gcx.measureText(el.textContent), x = rr.left - sr.left, base = rr.top - sr.top + mt.fontBoundingBoxAscent;
+      return [x - mt.actualBoundingBoxLeft, base - mt.actualBoundingBoxAscent, x + mt.actualBoundingBoxRight, base + mt.actualBoundingBoxDescent];
+    }
+    /* the box q cut by the HTML elements round el that clip it (overflow hidden: KaTeX's radical) */
+    function clipped(el, q, st, sr) {
+      for (var e = el.parentElement; e && e !== st; e = e.parentElement) {
+        if (e instanceof SVGElement) continue;
+        var cs = global.getComputedStyle(e);
+        if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+          var c = box(e.getBoundingClientRect(), sr);
+          q = [Math.max(q[0], c[0]), Math.max(q[1], c[1]), Math.min(q[2], c[2]), Math.min(q[3], c[3])];
+        }
+      }
+      return q;
+    }
+    /* the marks of the element el shown on the stage st: [[box, rule], ...] in stage px (the stage at scale 1) */
+    function marksOf(el, st) {
+      var sr = st.getBoundingClientRect(), out = [];
+      [el].concat(Array.prototype.slice.call(el.querySelectorAll("*"))).forEach(function (e) {
+        if (e.closest(".katex-mathml") || !shown(e, st)) return;
+        var cs = global.getComputedStyle(e), q;
+        if (e instanceof SVGElement) {
+          if (/^(svg|g|tspan|defs|clipPath|mask)$/.test(e.tagName) || +cs.opacity === 0) return;
+          if (e.tagName === "text") {
+            if (!/[^\s\u200b]/.test(e.textContent) || !hex(cs.fill)) return;
+            q = D.inkBox(e, st);
+          } else {
+            var fill = cs.fill !== "none" && hex(cs.fill), stroke = cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0 && hex(cs.stroke);
+            if (!fill && !stroke) return;
+            var h = stroke ? parseFloat(cs.strokeWidth) / 2 : 0, r = box(e.getBoundingClientRect(), sr);
+            q = clipped(e, [r[0] - h, r[1] - h, r[2] + h, r[3] + h], st, sr);
+          }
+          if (q[2] > q[0] || q[3] > q[1]) out.push([q, !!e.closest(".bab-rule")]);
+          return;
+        }
+        if (e.closest(".katex-html")) {
+          if (!e.children.length && /[^\s\u200b]/.test(e.textContent) && hex(cs.color)) out.push([glyphInk(e, sr), false]);
+          return;
+        }
+        Array.prototype.forEach.call(e.childNodes, function (c) {
+          if (c.nodeType !== 3 || !/[^\s\u200b]/.test(c.textContent) || !hex(cs.color)) return;
+          var rg = document.createRange();
+          rg.selectNodeContents(c);
+          gcx = gcx || document.createElement("canvas").getContext("2d");
+          gcx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+          var mt = gcx.measureText(c.textContent);
+          Array.prototype.forEach.call(rg.getClientRects(), function (l) {
+            var base = l.top - sr.top + mt.fontBoundingBoxAscent;
+            if (l.width && l.height) out.push([[l.left - sr.left, base - mt.actualBoundingBoxAscent, l.right - sr.left, base + mt.actualBoundingBoxDescent], false]);
+          });
+        });
+        if (hex(cs.backgroundColor)) { q = box(e.getBoundingClientRect(), sr); if (q[2] > q[0] && q[3] > q[1]) out.push([q, false]); }
+      });
+      return out;
+    }
+    function label(el) {
+      var an = el.querySelector("annotation"), s = an ? an.textContent : el.textContent;
+      s = s.replace(/\s+/g, " ").trim();
+      return JSON.stringify(s.slice(0, 32) || el.firstElementChild && el.firstElementChild.tagName || "");
+    }
+    function clear(S, st, num, b, near) {
+      var units = [];
+      S.items.forEach(function (it, n) {
+        if (it.el.style.opacity === "0" || it.veil) return;
+        units.push({ it: it, name: "e" + n + " " + label(it.el), marks: marksOf(it.el, st) });
+      });
+      Array.prototype.forEach.call(st.querySelectorAll(":scope > .stmts .title, :scope > .stmts .stmt.on"), function (el) {
+        if (shown(el, st)) units.push({ it: {}, name: label(el), marks: marksOf(el, st) });
+      });
+      var bad = [];
+      units.forEach(function (u, i) {
+        if (!u.it.chrome && !u.it.band) {
+          u.marks.forEach(function (m) {
+            var q = m[0];
+            if (q[0] < REGION[0] - 0.5 || q[1] < REGION[1] - 0.5 || q[2] > REGION[2] + 0.5 || q[3] > REGION[3] + 0.5) {
+              bad.push(num + " click " + b + ": " + u.name + " NOT CLEAR of the region, its ink " + q.map(Math.round).join(" "));
+            }
+          });
+        }
+        units.slice(i + 1).forEach(function (v) {
+          if (u.it.group && u.it.group === v.it.group) return;
+          if ((u.it.over || []).indexOf(v.it) >= 0 || (v.it.over || []).indexOf(u.it) >= 0) return;
+          u.marks.forEach(function (m) {
+            v.marks.forEach(function (w) {
+              if (m[1] && w[1]) return;
+              var g = gapOf(m[0], w[0]), floor = m[1] || w[1] ? RULE_GAP : CLEAR;
+              var nk = floor === CLEAR ? "gap" : "rule";
+              if (g < near[nk][0]) near[nk] = [g, num + " click " + b + ", " + u.name + " and " + v.name];
+              if (g < floor) bad.push(num + " click " + b + ": " + u.name + " NOT CLEAR of " + v.name + ", " + (Math.round(g * 10) / 10) + " px (floor " + floor + ")");
+            });
+          });
+        });
+      });
+      bad.filter(function (s, k) { return bad.indexOf(s) === k; }).slice(0, 12).forEach(function (s) { lines.push(s); });
+      if (bad.length) unclear += 1;
+      near.clicks += 1;
+      near.marks = Math.max(near.marks, units.reduce(function (n, u) { return n + u.marks.length; }, 0));
+    }
     var most = { s: [-1, ""], k: [-1, ""] };
     function minimal(st, num, b) {
       var sent = 0, syms = {};
-      Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { sent += sentences(el); });
+      Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { if (shown(el, st)) sent += sentences(el); });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);
       });
@@ -3435,6 +3577,7 @@ window.BAB_FACTS = {
     }
     scenes.forEach(function (sc, a) {
       var num = "scene " + (first + a), st = D.newStage(0, 0, 1), S = new D.Stage(st), b, texts = [], ok = {}, seen = {};
+      var near = { gap: [1e9, ""], rule: [1e9, ""], clicks: 0, marks: 0 };
       st.classList.add("static");
       sc.build(S);
       lines.push(num + " title: " + sc.title);
@@ -3442,6 +3585,12 @@ window.BAB_FACTS = {
         S.apply(b, false);
         look(st, num, texts);
         minimal(st, num, b);
+        if (sc.clear) clear(S, st, num, b, near);
+      }
+      if (sc.clear) {
+        lines.push(num + " clear: " + near.clicks + " clicks checked, at most " + near.marks + " marks a click; the nearest two marks " +
+          (Math.round(near.gap[0] * 10) / 10) + " px apart (" + near.gap[1] + "); a rule and the nearest mark " +
+          (Math.round(near.rule[0] * 10) / 10) + " px apart (" + near.rule[1] + ")");
       }
       S.facts.forEach(function (f) { ints(f.shown).forEach(function (v) { ok[v] = 1; }); });
       texts.forEach(function (s) {
@@ -3478,8 +3627,9 @@ window.BAB_FACTS = {
     });
     lines.push("MINIMAL most sentences " + most.s[0] + " (" + most.s[1] + "), most symbols " + most.k[0] + " (" + most.k[1] + ")");
     var nt = Object.keys(used).filter(function (h) { return !tokens[h]; }).length;
-    lines.push("EXTRA " + (bad + stray + nt === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length + " colours, " + nt +
-      " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray + " stray numbers");
+    lines.push("EXTRA " + (bad + stray + nt + unclear === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length + " colours, " + nt +
+      " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray + " stray numbers; " +
+      unclear + " clicks not clear");
     pre.textContent += "\n" + lines.join("\n");
   }
   global.BAB_AUDIT = extraAudit;
@@ -3488,12 +3638,14 @@ window.BAB_FACTS = {
 </script>
 <script id="bab-page">
 /* bab.js: the Babylonian square root in AIP's kit, parts 1 and 2 (weekend 1, AIP FS27; 21 and 22 December 2026). Part
-   1, "Guess the square root": scenes 1 to 5; part 2, "The update": scenes 6 to 8 (PLAN.md, "Parts 1 and 2"). The texts,
+   1, "Guess the square root": scenes 1 to 5; part 2, "The update": scenes 6 to 10 (PLAN.md, "Parts 1 and 2"). The texts,
    the order and the numbers of the page before (archive/babylonian-square-root-v1), redrawn with the kit
    (style/page/aip-kit.js, aip-engine.js), with Carlos's three changes of 21 December 2026 (the square root on screen
    through part 2; no theta* column, sqrt(47) above the table; update \propto y - theta x theta) and his changes of 22
    December 2026 (REQUEST.md, section 11): scene 1, the Babylonian tablet; parts 2 and 3 one part, scene 7 opening from
-   scene 6's table with nothing erased, each row's y - theta x theta and ideal update lit as a pair.
+   scene 6's table with nothing erased, each row's y - theta x theta and ideal update lit as a pair; and (REQUEST.md,
+   section 12) scenes 9 and 10: a table for each guess, the rule theta_new = theta_old + alpha (y - theta_old x
+   theta_old), Ana's table worked in full, the five tables to 6.856.
    Every scene by the kit's minimal rule: a title, at most two sentences, one picture; one click adds one thing, each
    with its motion (DL.MOTIONS). build.py puts the kit, numbers.js (exact decimals), the model's facts
    (window.BAB_FACTS, model.py), audit.js, piece.js and this file into one HTML file per part, which calls BAB.page(n).
@@ -3563,10 +3715,11 @@ window.BAB_FACTS = {
   }
 
   /* ==== words and formulas */
-  function say(S, sc, l) {
-    var n = sc.num;
+  function say(S, sc, l, w) {
+    var n = sc.num, k = S.items.length;
     D.chrome(S, (n < 10 ? "0" : "") + n, KICK);
-    D.say(S, l, { title: sc.title });
+    S.items.slice(k).forEach(function (it) { it.chrome = true; });
+    D.say(S, l, { title: sc.title, w: w });
   }
   /* words on a baseline (the market's wordsAt): Inter in a line of height 1 has its baseline 0.8638 of its size under
      its top */
@@ -3957,11 +4110,12 @@ window.BAB_FACTS = {
     } }
   ];
 
-  /* ==== part 2: scenes 6 to 8 (Carlos, 22 December 2026: REQUEST.md, section 11). Scene 6 builds the table of guess
-     and ideal update. Scene 7 opens from scene 6's last click with nothing erased: the ideal update column glides right,
-     theta x theta and y - theta x theta come between, then each row's y - theta x theta and ideal update light as a
-     pair. Scene 8 moves the table aside for the update rule. TB2: scene 6's table; TB4: scenes 7 and 8's (column 0 and
-     the rows the same); SHIFT: the glide of the ideal update column (414 px); PITCH: a row's (106 px) */
+  /* ==== part 2: scenes 6 to 10 (Carlos, 22 December 2026: REQUEST.md, sections 11 and 12). Scene 6 builds the table
+     of guess and ideal update. Scene 7 opens from scene 6's last click with nothing erased: the ideal update column
+     glides right, theta x theta and y - theta x theta come between, then each row's y - theta x theta and ideal update
+     light as a pair. Scene 8 moves the table aside for the update rule; scenes 9 and 10 (P9 and P10) take it apart into
+     a table for each guess. TB2: scene 6's table; TB4: scenes 7 and 8's (column 0 and the rows the same); SHIFT: the
+     glide of the ideal update column (414 px); PITCH: a row's (106 px) */
   var TB2 = new Table({ x: 980, y: 300, cols: [120, 220], rows: PP.length });
   var TB4 = new Table({ x: 980, y: 300, cols: [120, 160, 210, 220], rows: PP.length });
   var SHIFT = TB4.cx[3] - TB2.cx[1], PITCH = TB4.h + 2 * TB4.halo + TB4.gap;
@@ -4015,15 +4169,383 @@ window.BAB_FACTS = {
      px, stand at the floor of words, 28 px); ROOT_AT, Y_AT: where sqrt(47) and y = 47 go (the left column) */
   var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 220, GLB = 316;
   var ASIDE = [32, 94], ROOT_AT = [T.Margin, 560], Y_AT = [T.Margin, 650];
+  /* the parts lit, from click at to click to (0: the last click, 6; scene 9 takes the lit part, its line and the
+     dimming over as it opens) */
   var LIT = [{ k: [0], at: 3, to: 4, gloss: [["What to add to the guess.", 3, 4]] },
     { k: [1], at: 4, to: 5, gloss: [["Proportional to: a fixed multiple of.", 4, 5]] },
-    { k: [2, 3, 4, 5, 6], at: 5, to: 7, gloss: [["Positive: increase " + m("\\theta") + ".", 5, 6], ["Negative: decrease " + m("\\theta") + ".", 6, 7]] }];
+    { k: [2, 3, 4, 5, 6], at: 5, to: 0, gloss: [["Positive: increase " + m("\\theta") + ".", 5, 6], ["Negative: decrease " + m("\\theta") + ".", 6, 0]] }];
+  var NEG = "Negative: decrease " + m("\\theta") + ".";
   /* the width of words in a face (the middle of "update" in the head "ideal update") */
   var CTX = null;
   function textW(s, font) {
     CTX = CTX || document.createElement("canvas").getContext("2d");
     CTX.font = font;
     return CTX.measureText(s).width;
+  }
+  /* the ink of a formula that shows (S.inkLocal), its right end no further than the formula's box: KaTeX draws the
+     radical as an SVG path 400 em wide, cut by the box round it (the band of sqrt(47) ~ 6.8557, scenes 9 and 10) */
+  function inkTex(S, it) {
+    var b = S.inkLocal(it), h = it.el.querySelector(".katex-html");
+    if (!h) return b;
+    var sr = S.root.getBoundingClientRect(), k = sr.width / 1920, pl = S.placeAt(it, S.beat);
+    var right = ((h.getBoundingClientRect().right - sr.left) / k - pl.x) / pl.s;
+    return [b[0], b[1], Math.min(b[2], right - b[0]), b[3]];
+  }
+  /* a part of a formula in parts lit (principle 10): an Ink band behind it, 14 px past its ink left and right, from
+     1.02 of the size above the baseline to 0.40 below, and the part in White over it, from click at; [band, part] */
+  function litPart(S, pieces, k, x, base, size, at, motion) {
+    var band = S.add('<div style="position:absolute; background:' + V("Ink") + ';"></div>', x, base, { in: at, motion: motion });
+    var cp = D.texAt(S, parts(pieces, k), x, base, size, { col: "White", in: at, motion: motion }), b = inkTex(S, cp), st = band.el.firstChild.style;
+    st.left = D.f2(b[0] - 14) + "px"; st.top = D.f2(-1.02 * size) + "px"; st.width = D.f2(b[2] + 28) + "px"; st.height = D.f2(1.42 * size) + "px";
+    band.band = true;
+    band.over = [cp];
+    return [band, cp];
+  }
+  /* ==== scenes 9 and 10 (Carlos, 22 December 2026: REQUEST.md, section 12; PLAN.md, decisions 39 to 49): the five
+     people spread out, a table each; the derived rule takes alpha; the real rule, theta_new = theta_old + alpha (y -
+     theta_old x theta_old), built from it; Ana's table worked in full (theta, theta x theta, y - theta x theta,
+     update), then the five tables' theta until the update is 0.000: 6.856, sqrt(47) to 3 decimals.
+     tableOf(p): p's table as model.py's table(): theta x theta half up to 2 decimals, y - theta x theta 47 minus that,
+     the update alpha times that half up to 3 decimals (half away from zero), the next theta theta + update; it ends at
+     its first row whose update is 0.000. Each row { theta, square, gap, update } as the page writes it ("-" for the
+     minus sign, "+" before a positive gap or update) */
+  var ALPHA = "0.05", AL = dec(ALPHA), KEYS = ["theta", "square", "gap", "update"];
+  /* a decimal half away from zero to k decimals, in units of 10^-k (a BigInt) */
+  function unitsAt(a, k) {
+    var ten = BigInt(10), zero = BigInt(0);
+    if (a.e <= k) return a.m * ten ** BigInt(k - a.e);
+    var d = ten ** BigInt(a.e - k), mm = a.m < zero ? -a.m : a.m, q = mm / d;
+    if (BigInt(2) * (mm - q * d) >= d) q += BigInt(1);
+    return a.m < zero ? -q : q;
+  }
+  function signedAt(u, k) { return (u > BigInt(0) ? "+" : "") + N.fixed(u, k); }
+  function tableOf(p) {
+    var rows = [], th = p.value, Yd = N.fromInt(Y);
+    for (var k = 0; k <= 40; k += 1) {
+      var sq = unitsAt(N.square(th), 2), gap = N.sub(Yd, N.ofUnits(sq, 2)), up = unitsAt(N.mul(AL, gap), 3);
+      rows.push({ theta: k ? N.fixed(unitsAt(th, 3), 3) : p.text, square: N.fixed(sq, 2), gap: signedAt(unitsAt(gap, 2), 2),
+        update: signedAt(up, 3) });
+      if (up === BigInt(0)) return rows;
+      th = N.add(th, N.ofUnits(up, 3));
+    }
+    throw new Error("bab.js: the table of " + p.name + " does not end");
+  }
+  var TABS = PP.map(tableOf), LASTS = TABS.map(function (t) { return t.length - 1; });
+  function colOf(t, key) { return t.map(function (r) { return r[key]; }).join(", "); }
+
+  /* the tables' look: plain figures on the paper (Inter Bold, T.Value 40 px, Ink), each column aligned on its decimal
+     point (tabular figures: a digit or a sign DIG wide, the point PT; measured in headless Chrome, 22 December 2026);
+     thin rules between the rows (Grey, RW px, RPAD px past the figures; between Ana's columns they meet), the rows RP
+     px apart from ROW0; over each table the person's head (HEAD px, its top HTOP) and name (centred on NAMEY), then the
+     column's head on the baseline COLB (KaTeX, HEADM px; words 4 px higher, as scenes 7 and 8) with a rule under it.
+     A column { xp, l, r }: its decimal point and the left and right ends of its widest figures, ni characters before
+     the point and nf after it */
+  var TV = T.Value, DIG = 0.63625 * TV, PT = 0.26 * TV, RPAD = 8, RG = 28, RW = 1.5, BEAT = 600;
+  var HTOP = 266, NAMEY = 356, COLB = 424, ROW0 = 474, RP = 46;
+  function rowY(r) { return ROW0 + r * RP; }
+  function column(xp, ni, nf) { return { xp: xp, l: xp - ni * DIG, r: xp + (nf ? PT + nf * DIG : 0) }; }
+  /* a theta column by the middle of its figures of one digit and three decimals ("6.856"), under its head; Ana's
+     holds "12", two digits */
+  var HALF = (PT + 2 * DIG) / 2;
+  function thetaCol(i, mid) { return column(mid - HALF, i === 0 ? 2 : 1, 3); }
+  /* SPREAD: the middles of the five theta columns, evenly from x 650 (Ana's rules from x 560) to 1759 (Lena's to
+     x 1824 with their stroke); ANA: Ana's four columns, RG px between their figures; SQUEEZE: Ana's table open, the four others from her
+     last rule to Lena's, the same gap SQ_GAP between all rules (Lena does not move). TW: the width of a theta column's
+     rules */
+  var MID0 = 650, MIDN = 1759, TW = PT + 4 * DIG + 2 * RPAD;
+  var SPREAD = [0, 1, 2, 3, 4].map(function (i) { return MID0 + i * (MIDN - MID0) / 4; });
+  var ANA = (function () {
+    var out = [thetaCol(0, MID0)];
+    [[3, 2], [3, 2], [2, 3]].forEach(function (q) { out.push(column(out[out.length - 1].r + RG + q[0] * DIG, q[0], q[1])); });
+    return out;
+  })();
+  var SQ_GAP = (MIDN - HALF + PT + 3 * DIG + RPAD - (ANA[3].r + RPAD) - 4 * TW) / 4;
+  var SQUEEZE = [0, 1, 2, 3, 4].map(function (k) {
+    return k ? ANA[3].r + RPAD + k * SQ_GAP + (k - 1) * TW + RPAD + DIG + HALF : MID0;
+  });
+  function colAt(i, j, mid) { return i === 0 ? ANA[j] : thetaCol(i, mid); }
+  /* a figure's advance on its column, [left, right] */
+  function figExt(s, c) {
+    var p = s.indexOf("."), ni = p < 0 ? s.length : p, nf = p < 0 ? 0 : s.length - p - 1;
+    return [c.xp - ni * DIG, c.xp + (nf ? PT + nf * DIG : 0)];
+  }
+  function figMk(s, c, r, col) {
+    return D.text(figExt(s, c)[0], rowY(r) + 0.362 * TV, minus(s), TV, V(col || "Ink"), { weight: 700, anchor: "start" });
+  }
+  /* the figure of table i, column j, row r (mid: the middle of the table's theta column) */
+  function figCell(i, j, r, mid, col) { return figMk(TABS[i][r][KEYS[j]], colAt(i, j, mid), r, col); }
+  /* its box, 6 px around it ([x, y, w, h]: a ring of pairFly), and its middle */
+  function figBox(i, j, r, mid) {
+    var e = figExt(TABS[i][r][KEYS[j]], colAt(i, j, mid)), h = 0.727 * TV;
+    return [e[0] - 6, rowY(r) - h / 2 - 6, e[1] - e[0] + 12, h + 12];
+  }
+  function figMid(i, j, r, mid) { var e = figExt(TABS[i][r][KEYS[j]], colAt(i, j, mid)); return [(e[0] + e[1]) / 2, rowY(r)]; }
+  /* a figure on a chip of pairFly: the minus sign as a character */
+  function chipOf(s) { return s.replace(/^-/, "\u2212"); }
+  /* the rule over row r (r 0: the rule under the heads) of the neighbouring columns js of table i, one line */
+  function seg(i, j, mid) {
+    var c = colAt(i, j, mid);
+    return i === 0 && j ? [ANA[j - 1].r + RPAD, c.r + RPAD] : [c.l - RPAD, c.r + RPAD];
+  }
+  function ruleMk(i, js, r, mid) {
+    var y = rowY(r) - RP / 2;
+    return '<g class="bab-rule">' + D.line(seg(i, js[0], mid)[0], y, seg(i, js[js.length - 1], mid)[1], y, V("Grey"), RW) + "</g>";
+  }
+  /* the head of column j over table i with the rule under it: [the rule (and the word update), the symbol] */
+  var CHEADS = ["\\theta", "\\theta \\times \\theta", "y - \\theta \\times \\theta"];
+  function colHead(S, i, j, mid, o) {
+    var c = colAt(i, j, mid), x = j ? (c.l + c.r) / 2 : mid;
+    var words = j === 3 ? D.label(x, COLB - 4 - 0.362 * T.Label, "update", T.Label, V("Grey"), "middle") : "";
+    var out = [S.svg(ruleMk(i, [j], 0, mid) + words, { in: o.in, delay: o.delay, motion: o.motion })];
+    if (j < 3) out.push(D.texAt(S, CHEADS[j], x, COLB, HEADM, { anchor: "middle", in: o.in, delay: o.delay, motion: o.motion }));
+    return out;
+  }
+  function headMk(i, mid) { return D.head(i, mid, HTOP, HEAD); }
+  function nameMk(i, mid) { return D.label(mid, NAMEY, PP[i].name, T.Label, D.itemWord(i), "middle"); }
+  /* row r of table i lit, its columns js: an Ink band 40 px high, 10 px past its figures, and its figures White */
+  function rowBandMk(i, r, js, mid) {
+    var x0 = 1e9, x1 = -1e9;
+    js.forEach(function (j) { var e = figExt(TABS[i][r][KEYS[j]], colAt(i, j, mid)); x0 = Math.min(x0, e[0]); x1 = Math.max(x1, e[1]); });
+    return D.rect(x0 - 10, rowY(r) - 20, x1 - x0 + 20, 40, V("Ink"));
+  }
+  function rowWhiteMk(i, r, js, mid) { return js.map(function (j) { return figCell(i, j, r, mid, "White"); }).join(""); }
+  /* the dimming over the four other tables while Ana's is worked (principle 21): Paper at DIM from half the gap right
+     of her last rule, over the heads and row 0 */
+  function veilOthers() {
+    var x = ANA[3].r + RPAD + SQ_GAP / 2;
+    return '<path d="M' + D.f2(x) + "," + (HTOP - 10) + "H1840V" + (rowY(0) + 24) + "H" + D.f2(x) + 'Z" style="fill:' + V("Paper") +
+      '" opacity="' + DIM + '"/>';
+  }
+  /* the left column: the title and the sentences (SAY_W px wide), then sqrt(47) ~ 6.8557, y = 47 and alpha = 0.05 on
+     the baselines VALS. Scene 9's sentences are elements of their own (three, the oldest leaving): the look of
+     DL.say's, the first SY0 (40 px under the title's two lines), a line LINE high, SGAP between two */
+  var SAY_W = 420, VALS = [700, 790, 880], ROOT_SRC = "\\sqrt{47} \\approx " + STAR;
+  var SY0 = 252 + 2 * 1.02 * T.Title + 40, LINE = 1.25 * T.Statement, SGAP = 26;
+  function sentence(S, text, y, o) {
+    return S.add('<div class="stmts say" style="position:relative; left:0; top:0; width:' + SAY_W + 'px"><div class="stmt on">' +
+      '<span class="n"></span><span>' + text + "</span></div></div>", T.Margin, y, o);
+  }
+  /* sqrt(47) ~ 6.8557 at x 96 on the baseline base lit as a part of a formula (litPart): [band, White copy]; with the
+     formula one group (the check of overlaps) */
+  function rootLit(S, rootEl, base, at, motion) {
+    var lt = litPart(S, [ROOT_SRC], [0], T.Margin, base, T.Formula, at, motion);
+    lt[0].group = lt[1].group = rootEl.group = "root";
+    return lt;
+  }
+  /* the rule: RULE in parts at x RX, on the baseline RB, T.Formula; the derived line of scene 9's click 2 (UG2) in
+     scene 8's place, GX and GB, T.Symbol */
+  var RULE = ["\\theta_{\\text{new}}", "=", "\\theta_{\\text{old}}", "+", "\\alpha\\,(", "y", "-", "\\theta_{\\text{old}}", "\\times",
+    "\\theta_{\\text{old}}", ")"];
+  var UG2 = ["\\text{update}", "=", "\\alpha\\,(", "y", "-", "\\theta", "\\times", "\\theta", ")"];
+  var RX = GX, RB = 210, ALL_RULE = RULE.map(function (p, k) { return k; });
+  /* the left end of the ink that shows of a formula in parts (src) at size, in px from its own left edge */
+  function texX(S, src, size) {
+    var it = D.texAt(S, src, 0, 0, size), x = S.inkLocal(it)[0];
+    S.items.pop();
+    it.el.remove();
+    return x;
+  }
+
+  /* a layer at (x, y): SVG markup in stage coordinates shifted by x, y (scene 8's table where it glided, ASIDE) */
+  function svgAt(S, mk, x, y, o) {
+    o = o || {};
+    return S.add('<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + mk + "</svg>", x, y,
+      { in: o.in, delay: o.delay, motion: o.motion, cls: "layer" });
+  }
+
+  var P9 = { title: "A new guess from the old", clear: true, build: function (S) {
+    var ana = TABS[0], tb = TB4, AX = ASIDE[0], AY = ASIDE[1], GS = T.Symbol, last = LASTS[0];
+    var SW = { name: "crossFade", dur: T.Switch }, OUT = { name: "crossFade", dur: T.CrossFade }, FAST = { name: "crossFade", dur: T.Fade };
+    var GO = T.Fade + 100, LAND = GO + T.GlideAside;
+    F(S, "y", "47");
+    F(S, "root", STAR);
+    F(S, "people", names(PP));
+    F(S, "guesses", col(PP, "text"));
+    F(S, "squares", col(PP, "square"));
+    F(S, "differences", col(PP, "diff"));
+    F(S, "ideal", col(PP, "ideal"));
+    F(S, "alpha", ALPHA);
+    ["thetas", "squares", "gaps", "updates"].forEach(function (key, j) { F(S, key + " Ana", colOf(ana, KEYS[j])); });
+    say(S, this, [], SAY_W);
+    /* click 1, as the scene opens from scene 8's last click with nothing erased: scene 8's ink at its places; the lit
+       part, its line and the dimming leave; the box, the column heads and the other cells leave; each person's head
+       and name glide to the head of their own table, the guess flies out of its panel to row 0 of the table, the
+       panel fades; then the five tables' heads theta with their rules, and the sentence */
+    var gone = [svgAt(S, tb.piece(tb.x, tb.x + tb.w, [0, 1, 2, 3]), AX, AY)];
+    CHEADS.forEach(function (src, j) { gone.push(D.texAt(S, src, tb.cx[j] + AX, HEADB + 4 + AY, HEADM, { anchor: "middle" })); });
+    gone.push(svgAt(S, headWords(tb, 3, "ideal update"), AX, AY));
+    PP.forEach(function (p, r) {
+      gone.push(svgAt(S, still(tb.cell("res", 0, r, 1, p.square) + tb.cell("res", 0, r, 2, p.diff) + tb.cell("res", 0, r, 3, p.ideal)), AX, AY));
+      S.leave(svgAt(S, still(tb.cell("lit", p.i, r, 0, p.text)), AX, AY), 1, { name: "crossFade", dur: T.CrossFade, delay: GO });
+    });
+    gone.forEach(function (it) { S.leave(it, 1, OUT); });
+    var others = [[], [], [], [], []];
+    PP.forEach(function (p, r) {
+      var cy = tb.cy(r), w = textW(p.name, "700 " + T.Label + "px Inter");
+      var hd = svgAt(S, D.head(p.i, 800, cy - HEAD / 2, HEAD), AX, AY, { motion: NOW });
+      var nm = svgAt(S, D.label(846, cy, p.name, T.Label, D.itemWord(p.i), "start"), AX, AY, { motion: NOW });
+      S.glide(hd, 1, { by: [SPREAD[r] - 800 - AX, HTOP - (cy - HEAD / 2 + AY)], open: true, delay: GO });
+      S.glide(nm, 1, { by: [SPREAD[r] - w / 2 - 846 - AX, NAMEY - (cy + AY)], open: true, delay: GO });
+      others[r].push(hd, nm);
+    });
+    dimRuns(signed(-1)).forEach(function (u) { S.leave(S.svg(veilMk(tb, u[0], u[1], AX, AY)), 1, FAST); });
+    /* the derived rule as scene 8 left it, y - theta x theta lit with its line */
+    var f0 = D.texAt(S, parts(UG, [0]), GX, GB, GS, { motion: NOW });
+    var fP = D.texAt(S, parts(UG, [1]), GX, GB, GS, { motion: NOW });
+    var fR = D.texAt(S, parts(UG, [2, 3, 4, 5, 6]), GX, GB, GS, { motion: NOW });
+    litPart(S, UG, [2, 3, 4, 5, 6], GX, GB, GS, 1).forEach(function (it) { S.leave(it, 1, FAST); });
+    S.leave(wordsAt(S, NEG, GX, GLB, T.Gloss, "med", { col: "Grey" }), 1, FAST);
+    var rootEl = D.texAt(S, ROOT_SRC, ROOT_AT[0], ROOT_AT[1], T.Formula, { motion: NOW });
+    var yEl = D.texAt(S, "y = 47", Y_AT[0], Y_AT[1], T.Formula, { motion: NOW });
+    PP.forEach(function (p, i) {
+      var row0 = S.svg(figCell(i, 0, 0, SPREAD[i]), { motion: { name: "fly", from: [tb.cx[0] + AX, tb.cy(i) + AY], k: tb.fs / TV, ink: true, delay: GO } });
+      others[i] = others[i].concat(colHead(S, i, 0, SPREAD[i], { delay: LAND, motion: "crossFade" }), [row0]);
+    });
+    var s1 = sentence(S, "A table for each guess.", SY0, { delay: LAND, motion: "crossFade" });
+    /* click 2: update = alpha (y - theta x theta): \propto becomes =, y - theta x theta glides right, "alpha (" and ")"
+       come in; sqrt(47) and y = 47 glide down, out of the sentences' way, and alpha = 0.05 joins them */
+    var fEq = D.texAt(S, parts(UG2, [1]), GX, GB, GS);
+    S.swap(fP, fEq, 2, "crossFade");
+    S.glide(fR, 2, { by: [texX(S, parts(UG2, [3]), GS) - texX(S, parts(UG, [2]), GS), 0] });
+    var fA = D.texAt(S, parts(UG2, [2]), GX, GB, GS, { in: 2, delay: T.GlideAside, motion: "crossFade" });
+    var fC = D.texAt(S, parts(UG2, [8]), GX, GB, GS, { in: 2, delay: T.GlideAside, motion: "crossFade" });
+    S.glide([rootEl, yEl], 2, { by: [0, VALS[0] - ROOT_AT[1]] });
+    D.texAt(S, "\\alpha = " + ALPHA, T.Margin, VALS[2], T.Formula, { in: 2, delay: T.GlideAside, motion: "crossFade" });
+    /* click 3: the rule built in sight from that line (principle 11): alpha (y - theta_old x theta_old) flies from
+       alpha (y - theta x theta) to the rule's place, then theta_new = theta_old + comes in before it; the line leaves */
+    [f0, fEq].forEach(function (it) { S.leave(it, 3, OUT); });
+    [fR, fA, fC].forEach(function (it) { S.leave(it, 3, SW); });
+    var ia = S.inkLocal(fA), ic = S.inkLocal(fC), from = [GX + (ia[0] + ic[0] + ic[2]) / 2, GB + ia[1] + ia[3] / 2];
+    var rA = D.texAt(S, parts(RULE, [4, 5, 6, 7, 8, 9, 10]), RX, RB, T.Formula, { in: 3, motion: { name: "fly", from: from, k: GS / T.Formula, ink: true } });
+    var rT = D.texAt(S, parts(RULE, [0, 1, 2, 3]), RX, RB, T.Formula, { in: 3, delay: T.Fly, motion: "crossFade" });
+    [f0, fP, fR, fEq, fA, fC, rA, rT].forEach(function (it) { it.group = "rule"; });
+    /* click 4: Ana's table opens: the four other tables glide aside, closer together, and dim (principle 21); then
+       the heads theta x theta, y - theta x theta and update beside her theta column, each with its rule */
+    others.forEach(function (els, i) { if (i) S.glide(els, 4, { by: [SQUEEZE[i] - SPREAD[i], 0] }); });
+    S.svg(veilOthers(), { in: 4, delay: T.GlideAside, motion: "crossFade" }).veil = true;
+    [1, 2, 3].forEach(function (j) { colHead(S, 0, j, MID0, { in: 4, delay: T.GlideAside, motion: "crossFade" }); });
+    /* clicks 5 to 8, row 0 a step a click, the part of the rule in use lit (principle 10): theta x theta from theta
+       (pairFly: the pair is theta with itself), y - theta x theta from it, the update from that; then row 1's theta
+       from row 0's theta and update, the two in turn (theta_old + update). step(r, at, delays): row r and row r + 1's
+       theta; each element with a rule carries the rules of its row (the figures that fly carry none) */
+    var cells = [];
+    for (var k = 0; k <= last; k += 1) cells.push([]);
+    cells[0].push(others[0][others[0].length - 1]);
+    function step(r, at, d) {
+      var b0 = figBox(0, 0, r, MID0), b3 = figBox(0, 3, r, MID0);
+      cells[r].push(S.svg((r ? ruleMk(0, [1, 2, 3], r, MID0) : "") + figCell(0, 1, r, MID0), { in: at[0], motion: { name: "pairFly",
+        to: figMid(0, 1, r, MID0), delay: d[0], pairs: [{ a: b0, b: b0, fig: chipOf(ana[r].square) }] } }));
+      cells[r].push(S.svg(figCell(0, 2, r, MID0), { in: at[1], motion: { name: "fly", from: figMid(0, 1, r, MID0), ink: true, delay: d[1] } }));
+      cells[r].push(S.svg(figCell(0, 3, r, MID0), { in: at[2], motion: { name: "fly", from: figMid(0, 2, r, MID0), ink: true, delay: d[2] } }));
+      cells[r + 1].push(S.svg(ruleMk(0, [0], r + 1, MID0) + figCell(0, 0, r + 1, MID0), { in: at[3], motion: { name: "pairFly",
+        to: figMid(0, 0, r + 1, MID0), delay: d[3], sums: [chipOf(ana[r].theta)], pairs: [
+          { a: b0, b: b0, fig: chipOf(ana[r].theta), from: figMid(0, 0, r, MID0) },
+          { a: b3, b: b3, fig: chipOf(ana[r].update), from: figMid(0, 3, r, MID0) }] } }));
+    }
+    step(0, [5, 6, 7, 8], [0, 0, 0, 0]);
+    [[5, [7, 8, 9]], [6, [5, 6, 7, 8, 9]], [7, [4, 5, 6, 7, 8, 9, 10]], [8, ALL_RULE]].forEach(function (q) {
+      litPart(S, RULE, q[1], RX, RB, T.Formula, q[0], SW).forEach(function (it) { it.group = "rule"; S.leave(it, q[0] + 1, SW); });
+    });
+    var s2 = sentence(S, "Each row: a new guess from the old.", SY0 + LINE + SGAP, { in: 8, delay: 2 * T.PairFly, motion: "crossFade" });
+    /* click 9: row 1 complete, then row 2's theta: the same flights in one click */
+    step(1, [9, 9, 9, 9], [0, T.PairFly, T.PairFly + T.Fly, T.PairFly + 2 * T.Fly]);
+    /* click 10: rows 2 to the last in a cascade, a row a beat: its theta x theta, y - theta x theta and update, then
+       the next row's theta */
+    for (var r = 2; r <= last; r += 1) {
+      cells[r].push(S.svg(ruleMk(0, [1, 2, 3], r, MID0) + figCell(0, 1, r, MID0) + figCell(0, 2, r, MID0) + figCell(0, 3, r, MID0),
+        { in: 10, delay: (r - 2) * BEAT, motion: { name: "cascade", dur: 400 } }));
+      if (r < last) {
+        cells[r + 1].push(S.svg(ruleMk(0, [0], r + 1, MID0) + figCell(0, 0, r + 1, MID0),
+          { in: 10, delay: (r - 2) * BEAT + 400, motion: { name: "cascade", dur: 200 } }));
+      }
+    }
+    /* click 11: the last row lit, its update 0.000: the guess stays; sqrt(47) ~ 6.8557 lit; the oldest sentence
+       leaves, the other glides up, the new one comes under it */
+    var band = S.svg(rowBandMk(0, last, [0, 1, 2, 3], MID0), { in: 11, motion: "crossFade" });
+    var white = S.svg(rowWhiteMk(0, last, [0, 1, 2, 3], MID0), { in: 11, motion: "crossFade" });
+    band.over = cells[last].slice();
+    white.over = cells[last].concat([band]);
+    band.band = true;
+    rootLit(S, rootEl, VALS[0], 11, "crossFade");
+    S.leave(s1, 11, OUT);
+    S.glide(s2, 11, { by: [0, -(LINE + SGAP)], delay: T.CrossFade });
+    sentence(S, "The update is 0: the guess stays at " + ana[last].theta + ".", SY0 + 2 * LINE + SGAP,
+      { in: 11, delay: T.CrossFade + T.GlideAside, motion: "crossFade" });
+  } };
+
+  var P10 = { title: "Five tables", clear: true, build: function (S) {
+    var OUT = { name: "crossFade", dur: T.CrossFade }, FAST = { name: "crossFade", dur: T.Fade }, ana = TABS[0], r;
+    F(S, "y", "47");
+    F(S, "root", STAR);
+    F(S, "alpha", ALPHA);
+    F(S, "people", names(PP));
+    F(S, "guesses", col(PP, "text"));
+    TABS.forEach(function (t, i) { F(S, "thetas " + PP[i].name, colOf(t, "theta")); });
+    ["squares", "gaps", "updates"].forEach(function (key, j) { F(S, key + " Ana", colOf(ana, KEYS[j + 1])); });
+    say(S, this, [{ text: "Every guess ends at " + ana[LASTS[0]].theta + ".", in: 4 }], SAY_W);
+    /* click 1, as the scene opens from scene 9's last click with nothing erased: its ink at its places; Ana's working
+       columns, the lit row, the lit sqrt(47) and the dimming leave; then the four other tables glide back, spread
+       evenly as in scene 9's clicks 1 to 3. The rule stays: it stands clear of the tables */
+    D.texAt(S, parts(RULE, ALL_RULE), RX, RB, T.Formula, { motion: NOW }).group = "rule";
+    var rootEl = D.texAt(S, ROOT_SRC, T.Margin, VALS[0], T.Formula, { motion: NOW });
+    D.texAt(S, "y = 47", T.Margin, VALS[1], T.Formula, { motion: NOW });
+    D.texAt(S, "\\alpha = " + ALPHA, T.Margin, VALS[2], T.Formula, { motion: NOW });
+    rootLit(S, rootEl, VALS[0], 1).forEach(function (it) { S.leave(it, 1, FAST); });
+    var lastRows = [];
+    PP.forEach(function (p, i) {
+      var mid = SQUEEZE[i], els = [S.svg(headMk(i, mid), { motion: NOW }), S.svg(nameMk(i, mid), { motion: NOW })];
+      els = els.concat(colHead(S, i, 0, mid, { motion: NOW }));
+      if (i === 0) {
+        var mk = figCell(0, 0, 0, mid);
+        for (r = 1; r <= LASTS[0]; r += 1) mk += ruleMk(0, [0], r, mid) + figCell(0, 0, r, mid);
+        lastRows.push(S.svg(mk, { motion: NOW }));
+        return;
+      }
+      els.push(S.svg(figCell(i, 0, 0, mid), { motion: NOW }));
+      S.glide(els, 1, { by: [SPREAD[i] - mid, 0], open: true, delay: T.CrossFade });
+      lastRows.push(null);
+    });
+    var work = [], wk = "";
+    [1, 2, 3].forEach(function (j) { work = work.concat(colHead(S, 0, j, MID0, {})); });
+    for (r = 0; r <= LASTS[0]; r += 1) wk += (r ? ruleMk(0, [1, 2, 3], r, MID0) : "") + figCell(0, 1, r, MID0) + figCell(0, 2, r, MID0) + figCell(0, 3, r, MID0);
+    work.push(S.svg(wk));
+    work.forEach(function (it) { S.leave(it, 1, OUT); });
+    [rowBandMk(0, LASTS[0], [0, 1, 2, 3], MID0), rowWhiteMk(0, LASTS[0], [0, 1, 2, 3], MID0), veilOthers()].forEach(function (mk) {
+      S.leave(S.svg(mk), 1, FAST);
+    });
+    /* click 2: row 1 of Kofi, Mei, Omar and Lena, each from its row 0 by the rule: the figure flies down a row */
+    [1, 2, 3, 4].forEach(function (i, k) {
+      var mid = SPREAD[i], d = k * 2 * T.Stagger;
+      S.svg(ruleMk(i, [0], 1, mid), { in: 2, delay: d, motion: "crossFade" });
+      var it = S.svg(figCell(i, 0, 1, mid), { in: 2, motion: { name: "fly", from: figMid(i, 0, 0, mid), ink: true, delay: d } });
+      if (LASTS[i] === 1) lastRows[i] = it;
+    });
+    /* click 3: the other rows, the four tables together, a row a beat; each table stops at its own last row */
+    [1, 2, 3, 4].forEach(function (i) {
+      for (var q = 2; q <= LASTS[i]; q += 1) {
+        var it = S.svg(ruleMk(i, [0], q, SPREAD[i]) + figCell(i, 0, q, SPREAD[i]), { in: 3, delay: (q - 2) * BEAT, motion: { name: "cascade", dur: 300 } });
+        if (q === LASTS[i]) lastRows[i] = it;
+      }
+    });
+    /* click 4: every table's last row lit, 6.856 five times, and sqrt(47) ~ 6.8557 */
+    PP.forEach(function (p, i) {
+      var band = S.svg(rowBandMk(i, LASTS[i], [0], SPREAD[i]), { in: 4, motion: "crossFade" });
+      var white = S.svg(rowWhiteMk(i, LASTS[i], [0], SPREAD[i]), { in: 4, motion: "crossFade" });
+      band.over = [lastRows[i]];
+      white.over = [lastRows[i], band];
+      band.band = true;
+    });
+    rootLit(S, rootEl, VALS[0], 4, "crossFade");
+  } };
+
+  /* the rows of the people not in the list l, in runs of neighbours [[from, to], ...] (the rows that scene 8 dims) */
+  function dimRuns(l) {
+    var runs = [];
+    PP.forEach(function (p, r) {
+      if (l.indexOf(p) >= 0) return;
+      if (runs.length && runs[runs.length - 1][1] === r - 1) runs[runs.length - 1][1] = r; else runs.push([r, r]);
+    });
+    return runs;
   }
 
   var P2 = [
@@ -4112,7 +4634,7 @@ window.BAB_FACTS = {
       F(S, "ideal", col(PP, "ideal"));
       F(S, "positive people", names(pos));
       F(S, "negative people", names(neg));
-      say(S, this, [{ text: "More on this later.", in: 7 }]);
+      say(S, this, []);
       var tb = TB4, list = [], SW = { name: "crossFade", dur: T.Switch }, GS = T.Symbol, last = PP.length - 1;
       /* click 1, as the scene opens from scene 7's last click: the table at its places (NOW), the lit row and the
          dimming leave, then the table glides aside, sqrt(47) and y = 47 to the left column */
@@ -4143,22 +4665,24 @@ window.BAB_FACTS = {
       /* clicks 3 to 6: a part lit at a time with its line; with the signs (clicks 5 and 6) the table lights the rows of
          that sign and dims the others */
       LIT.forEach(function (l) {
-        var band = S.add('<div style="position:absolute; background:' + V("Ink") + ';"></div>', GX, GB, { in: l.at, motion: SW });
-        var cp = D.texAt(S, parts(UG, l.k), GX, GB, GS, { col: "White", in: l.at, motion: SW }), b = S.inkLocal(cp), st = band.el.firstChild.style;
-        st.left = D.f2(b[0] - 14) + "px"; st.top = D.f2(-1.02 * GS) + "px"; st.width = D.f2(b[2] + 28) + "px"; st.height = D.f2(1.42 * GS) + "px";
-        S.leave(band, l.to, SW);
-        S.leave(cp, l.to, SW);
-        l.gloss.forEach(function (g) { S.leave(wordsAt(S, g[0], GX, GLB, T.Gloss, "med", { col: "Grey", in: g[1], motion: SW }), g[2], SW); });
+        var lt = litPart(S, UG, l.k, GX, GB, GS, l.at, SW);
+        if (l.to) { S.leave(lt[0], l.to, SW); S.leave(lt[1], l.to, SW); }
+        l.gloss.forEach(function (g) {
+          var w = wordsAt(S, g[0], GX, GLB, T.Gloss, "med", { col: "Grey", in: g[1], motion: SW });
+          if (g[2]) S.leave(w, g[2], SW);
+        });
       });
       [[5, pos], [6, neg]].forEach(function (q) {
-        var dim = PP.filter(function (p) { return q[1].indexOf(p) < 0; }).map(function (p) { return PP.indexOf(p); }), runs = [];
-        dim.forEach(function (r) { if (runs.length && runs[runs.length - 1][1] === r - 1) runs[runs.length - 1][1] = r; else runs.push([r, r]); });
-        runs.forEach(function (u) { S.leave(S.svg(veilMk(tb, u[0], u[1], ASIDE[0], ASIDE[1]), { in: q[0], motion: SW }), q[0] + 1, SW); });
+        dimRuns(q[1]).forEach(function (u) {
+          var vl = S.svg(veilMk(tb, u[0], u[1], ASIDE[0], ASIDE[1]), { in: q[0], motion: SW });
+          if (q[0] < 6) S.leave(vl, q[0] + 1, SW);
+        });
       });
-    } }
+    } },
+    P9, P10
   ];
 
-  /* ==== the pages: PAGES[n - 1]; FIRST: each page's first scene of the 8; NEXT: where a page's last click leads (part
+  /* ==== the pages: PAGES[n - 1]; FIRST: each page's first scene of the 10; NEXT: where a page's last click leads (part
      2: the live coding's session, where it was left; in the holder, index.html, the live coding's first frame) */
   var PAGES = [{ file: "1_guess.html", title: "Guess the square root", scenes: P1 },
     { file: "2_update.html", title: "The update", scenes: P2 }];

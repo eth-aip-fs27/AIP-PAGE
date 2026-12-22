@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `ca6703d` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `e14888f` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_rule.html`, `4_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `2990e88` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `43143e6` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -74,11 +74,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - The pages of the coding exercise sessions and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run
   in a session shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
-- The Babylonian square root: `index.html` holds parts 1 to 3 (`1_guess.html`, `2_update.html`, `3_rule.html`) and
-  the live coding (`4_live_coding.html`) one at a time under a bar of their buttons, with one Full screen button. A
-  piece opens at `#part-1` to `#part-3` or `#session-1`, its own address after `&`. It finds its pieces by the folder's
-  name, so the folder keeps the name `babylonian-square-root`. The live coding loads Python from cdn.jsdelivr.net;
-  offline, Run shows the build's recorded run.
+- The Babylonian square root: `index.html` holds parts 1 and 2 (`1_guess.html`, `2_update.html`) and the live
+  coding (`3_live_coding.html`) one at a time under a bar of their buttons, with one Full screen button. A piece opens
+  at `#part-1`, `#part-2` or `#session-1`, its own address after `&`. It finds its pieces by the folder's name, so the
+  folder keeps the name `babylonian-square-root`. The live coding loads Python from cdn.jsdelivr.net; offline, Run
+  shows the build's recorded run.
 - PyTorch 1: `index.html` holds the problem (`1_problem.html`, scenes 1 to 4), the method (`2_method.html`, scene
   5), the code (`3_code.html`, the notebook's code in 12 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
   6 to 10) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
@@ -295,3 +295,7 @@ Visualizations, Coding exercises.
   flop poker named "Flop poker".
 - 2026-12-22: flop poker recopied, w1-lecture-material `0fa6c48`: no clock time on the page (Carlos, 22 December
   2026): scene 8 without the clock, scene 10 without it; 99 clicks.
+- 2026-12-22: the Babylonian square root recopied, w1-lecture-material `43143e6` (Carlos, 22 December 2026): scene 1
+  "Babylonian square roots" first (the tablet YBC 7289); parts 2 and 3 one part, `2_update.html` (`3_rule.html`
+  removed); the live coding `3_live_coding.html` (was `4_live_coding.html`), its guess `theta = 3`, its three parts on
+  every step; `scripts/copy-materials.sh`, section 2, its files.

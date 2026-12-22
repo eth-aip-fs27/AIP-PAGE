@@ -87,10 +87,10 @@ LA_PAGES="06_recaps/06_recaps_1_linear_algebra.html
 copy "$TMP/cx" "$DEST/linear-algebra" $LA_PAGES
 echo "w1-cx-private $(commit "$CX" | cut -c1-7): $(echo $LA_PAGES | wc -w | tr -d ' ') files to public/viz/we1/linear-algebra/"
 
-# 2. The Babylonian square root: index.html, which holds parts 1 to 3 and the live coding one at a time, and the four
+# 2. The Babylonian square root: index.html, which holds parts 1 and 2 and the live coding one at a time, and the three
 # pages it loads from its own folder by the folder's name. Each page is one file.
 BABYLONIAN="$TMP/lecture/babylonian-square-root"
-BAB_FILES="index.html 1_guess.html 2_update.html 3_rule.html 4_live_coding.html"
+BAB_FILES="index.html 1_guess.html 2_update.html 3_live_coding.html"
 copy "$BABYLONIAN" "$DEST/babylonian-square-root" $BAB_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $BAB_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root/"
 

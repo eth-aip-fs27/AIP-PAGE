@@ -3278,31 +3278,33 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 window.BAB_FACTS = {
  "band 1": "2",
  "band 2": "0.76",
- "differences": "+43, +22, +0.76, -0.61, -97",
+ "differences": "-97, +0.76, +43, -0.61, +22",
  "guess 1": "7",
  "guess 2": "6.8",
  "guesses": "12, 6.8, 2, 6.9, 5",
  "ideal": "-5.14, +0.0557, +4.86, -0.0443, +1.86",
  "more guesses": "6.86, 6.856, 6.8557",
  "more squares": "47.0596, 47.004736, 47.00062249",
+ "negative people": "Ana, Omar",
  "people": "Ana, Kofi, Mei, Omar, Lena",
+ "positive people": "Kofi, Mei, Lena",
  "root": "6.8557",
  "rows": "1, 2, 3, 4, 5",
  "side 1": "above",
  "side 2": "below",
- "sorted guesses": "2, 5, 6.8, 6.9, 12",
- "sorted ideal": "+4.86, +1.86, +0.0557, -0.0443, -5.14",
- "sorted people": "Mei, Lena, Kofi, Omar, Ana",
  "square 1": "49",
  "square 2": "46.24",
- "squares": "4, 25, 46.24, 47.61, 144",
+ "squares": "144, 46.24, 4, 47.61, 25",
+ "tablet digits": "1, 24, 51, 10",
+ "tablet value": "1.41421296",
+ "tablet year": "1800",
  "y": "47",
  "zoom 1": "1",
  "zoom 2": "10"
 };
 </script>
 <script id="bab-audit">
-/* audit.js: the extra audit of the pages of parts 1 to 3 (?audit, after the engine's), a copy of the function
+/* audit.js: the extra audit of the pages of parts 1 and 2 (?audit, after the engine's), a copy of the function
    extraAudit of w1-cx-private/05_market/source/market.js (at w1-cx-private 1796bf7, 21 December 2026), unchanged but
    for this header, the names D and T, and the last line: per scene its title; every colour drawn on every click
    (style/tools/color_audit.py --dom); the smallest type of words, figures and math, at the size it shows; every
@@ -3485,25 +3487,26 @@ window.BAB_FACTS = {
 
 </script>
 <script id="bab-page">
-/* bab.js: the Babylonian square root in AIP's kit, parts 1 to 3 (weekend 1, AIP FS27; 21 December 2026). Part 1, "Guess
-   the square root": scenes 1 to 4; part 2, "The update": scene 5; part 3, "Can the update be automated?": scenes 6 and
-   7 (PLAN.md, "Parts 1 to 3"). The texts, the order and the numbers of the page before
-   (archive/babylonian-square-root-v1), redrawn with the kit (style/page/aip-kit.js, aip-engine.js), with Carlos's
-   three changes of 21 December 2026: the square root on screen through part 2; no theta* column in part 3, theta*
-   above the table; update \propto y - theta x theta.
+/* bab.js: the Babylonian square root in AIP's kit, parts 1 and 2 (weekend 1, AIP FS27; 21 and 22 December 2026). Part
+   1, "Guess the square root": scenes 1 to 5; part 2, "The update": scenes 6 to 8 (PLAN.md, "Parts 1 and 2"). The texts,
+   the order and the numbers of the page before (archive/babylonian-square-root-v1), redrawn with the kit
+   (style/page/aip-kit.js, aip-engine.js), with Carlos's three changes of 21 December 2026 (the square root on screen
+   through part 2; no theta* column, sqrt(47) above the table; update \propto y - theta x theta) and his changes of 22
+   December 2026 (REQUEST.md, section 11): scene 1, the Babylonian tablet; parts 2 and 3 one part, scene 7 opening from
+   scene 6's table with nothing erased, each row's y - theta x theta and ideal update lit as a pair.
    Every scene by the kit's minimal rule: a title, at most two sentences, one picture; one click adds one thing, each
    with its motion (DL.MOTIONS). build.py puts the kit, numbers.js (exact decimals), the model's facts
    (window.BAB_FACTS, model.py), audit.js, piece.js and this file into one HTML file per part, which calls BAB.page(n).
    Every number a scene shows passes through F(S, key, shown): declared to ?audit (S.fact) with the model's number
    under the same key. A guess typed by the room (part 1) is checked by the page's own arithmetic only.
-   Notation: y the area (47), theta a guess of its side, theta* the square root of y. */
+   Notation: y the area (47), theta a guess of its side, theta* the square root of y (shown as sqrt(47) ~ 6.8557). */
 (function (global) {
   "use strict";
   var D = global.DL, T = D.T, V = D.V, m = D.m, N = global.Babylon.num, FACTS = global.BAB_FACTS || {};
   var KICK = "Weekend 1", SUFFIX = "AI Project, weekend 1";
   var Y = 47, SQ = Math.sqrt(Y), IDEAL = 3;
 
-  /* ==== the people of parts 2 and 3: the page before's five (people.js), each an item: colour, shape, initial */
+  /* ==== the people of part 2: the page before's five (people.js), each an item: colour, shape, initial */
   var PEOPLE = [
     { name: "Ana", guess: "12", colour: "Sky", shape: "circle" },
     { name: "Kofi", guess: "6.8", colour: "Amber", shape: "square" },
@@ -3521,7 +3524,6 @@ window.BAB_FACTS = {
     return { i: i, name: p.name, text: p.guess, value: v, ideal: N.toSigned(N.sqrtMinus(Y, v, IDEAL)),
       square: N.toString(N.square(v)), diff: N.toSigned(N.difference(Y, v)) };
   });
-  var SORTED = PP.slice().sort(function (a, b) { return N.cmp(a.value, b.value); });
   /* theta*: the square root of y half up to the fewest decimals with which theta* - theta, to 3 significant digits, is
      every person's ideal update (the page before's rule): 6.8557 */
   var STAR = (function () {
@@ -3827,12 +3829,19 @@ window.BAB_FACTS = {
   };
   /* a panel: "lit" in the colour of item i, "res" a result (White); a long figure (a guess the room typed) smaller,
      to fit its panel */
+  Table.prototype.fsOf = function (j, v) { return Math.min(this.fs, Math.floor((this.cols[j] - 16) / (figW(v, 1) || 1))); };
   Table.prototype.cell = function (kind, i, r, j, v) {
-    var fs = Math.min(this.fs, Math.floor((this.cols[j] - 16) / (figW(v, 1) || 1)));
-    return D.panel(kind, i, this.cx[j], this.cy(r), this.cols[j], this.h, minus(v), { halo: this.halo, fs: fs, d: 0 });
+    return D.panel(kind, i, this.cx[j], this.cy(r), this.cols[j], this.h, minus(v), { halo: this.halo, fs: this.fsOf(j, v), d: 0 });
   };
   Table.prototype.box = function (r, j) {
     return [this.cx[j] - this.cols[j] / 2, this.cy(r) - this.h / 2, this.cols[j], this.h];
+  };
+  /* the middle of the gap right of column j; a piece of the box from x0 to x1 with the dark places of the columns js */
+  Table.prototype.seam = function (j) { return this.cx[j] + this.cols[j] / 2 + this.halo + this.gap / 2; };
+  Table.prototype.piece = function (x0, x1, js) {
+    var self = this, out = D.rect(x0, this.y, x1 - x0, this.hh, V("Box"));
+    for (var r = 0; r < this.n; r += 1) js.forEach(function (j) { out += D.panel("dark", 0, self.cx[j], self.cy(r), self.cols[j], self.h); });
+    return out;
   };
   /* a column's head over the box: words (Label, Grey) or a symbol (KaTeX) */
   var HEADB = 276, HEADM = 44;
@@ -3845,7 +3854,76 @@ window.BAB_FACTS = {
     return D.head(p.i, 800, cy - HEAD / 2, HEAD) + D.label(846, cy, p.name, T.Label, D.itemWord(p.i), "start");
   }
 
+  /* ==== scene 1: the tablet YBC 7289 (Yale Babylonian Collection, about 1800 to 1600 BC), drawn: a disc, a square on
+     it with its two diagonals, wedges along the horizontal diagonal for the digits 1;24,51,10 (base 60) of the square
+     root of 2. The kit's grammar of an icon (style/README.md, Grammar): its fill Ghost, its edge Ink, the incised lines
+     White (a cut line), the wedges Ink. Its value 1 + 24/60 + 51/60^2 + 10/60^3, half up to 8 decimals (model.py,
+     tablet) */
+  var TABLET = [1, 24, 51, 10], TAB = { cx: 1000, cy: 560, r: 250, sq: 0.84 };
+  function tabletValue() {
+    var num = BigInt(0), den = BigInt(1), sixty = BigInt(60), two = BigInt(2), e8 = BigInt("100000000");
+    TABLET.forEach(function (d) { num = num * sixty + BigInt(d); den *= sixty; });
+    den /= sixty;
+    return N.fixed((num * e8 * two + den) / (two * den), 8);
+  }
+  /* the wedges: a vertical wedge (one) of height h, its head a triangle and its stem a line, its top middle at (x, y);
+     a corner wedge (ten) of height h, an angle open to the right, its point at (x, y + h / 2) */
+  function wedgeV(x, y, h) {
+    var w = 0.42 * h;
+    return D.poly([[x - w / 2, y], [x + w / 2, y], [x, y + 0.42 * h]], V("Ink")) + D.line(x, y + 0.3 * h, x, y + h, V("Ink"), 0.12 * h);
+  }
+  function wedgeC(x, y, h) {
+    var w = 0.8 * h;
+    return D.poly([[x, y + h / 2], [x + w, y], [x + 0.62 * w, y + h / 2], [x + w, y + h]], V("Ink"));
+  }
+  /* n wedges of a kind in tiers of at most 3 (4: 2 over 2; 5: 3 over 2), their left edge x, in the band top to top +
+     H: one tier stands as high as the band (a corner wedge 0.65 of it, centred), two tiers each (H - 4) / 2 */
+  var WH = 48, WGAP = 4;
+  function wedges(kind, n, x, top) {
+    var rows = n <= 3 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)], h = rows.length > 1 ? (WH - WGAP) / 2 : (kind === "V" ? WH : 0.65 * WH);
+    var w = kind === "V" ? 0.42 * h : 0.8 * h, out = "", wd = 0;
+    rows.forEach(function (k, t) {
+      var y = rows.length > 1 ? top + t * (h + WGAP) : top + (WH - h) / 2;
+      for (var i = 0; i < k; i += 1) {
+        var x0 = x + i * (w + WGAP);
+        out += kind === "V" ? wedgeV(x0 + w / 2, y, h) : wedgeC(x0, y, h);
+      }
+      wd = Math.max(wd, k * w + (k - 1) * WGAP);
+    });
+    return { mk: out, w: wd };
+  }
+  /* a digit (0 to 59): its tens in corner wedges, then its units in vertical wedges */
+  function digitMk(d, x, top) {
+    var t = Math.floor(d / 10), u = d % 10, out = "", w = 0;
+    if (t) { var c = wedges("C", t, x, top); out += c.mk; w = c.w + (u ? 8 : 0); }
+    if (u) { var v = wedges("V", u, x + w, top); out += v.mk; w += v.w; }
+    return { mk: out, w: w };
+  }
+  /* the tablet: disc, square, diagonals; the wedges above the horizontal diagonal, the gap between the second and the
+     third digit on the vertical diagonal. Returns the markup and the middle of the wedges */
+  var DGAP = 26;
+  function tabletMk() {
+    var c = TAB, a = c.sq * c.r, top = c.cy - 10 - WH, out = D.circ(c.cx, c.cy, c.r, V("Ghost"), { stroke: V("Ink"), sw: 3 });
+    out += D.poly([[c.cx - a, c.cy], [c.cx, c.cy - a], [c.cx + a, c.cy], [c.cx, c.cy + a]], "none", { stroke: V("White"), sw: 4 });
+    out += D.line(c.cx - a, c.cy, c.cx + a, c.cy, V("White"), 4) + D.line(c.cx, c.cy - a, c.cx, c.cy + a, V("White"), 4);
+    var ws = TABLET.map(function (d) { return digitMk(d, 0, 0).w; }), left = ws[0] + DGAP + ws[1] + DGAP / 2, x = c.cx - left;
+    var x0 = x;
+    TABLET.forEach(function (d, k) { out += digitMk(d, x, top).mk; x += ws[k] + DGAP; });
+    return { mk: out, mid: [(x0 + x - DGAP) / 2, top + WH / 2] };
+  }
+
   var P1 = [
+    { title: "Babylonian square roots", build: function (S) {
+      var year = F(S, "tablet year", "1800"), val = F(S, "tablet value", tabletValue()), tab = tabletMk();
+      F(S, "tablet digits", TABLET.join(", "));
+      say(S, this, [{ text: "About " + year + " BC, Babylonian scribes wrote square roots on clay tablets.", in: 2 },
+        { text: "Today: the Babylonian method to compute them.", in: 4 }]);
+      S.svg(tab.mk, { motion: { name: "popIn", pivot: [TAB.cx, TAB.cy] } });
+      /* click 3: the tablet's value beside its diagonal, at the height of the wedges; the figures fly from them */
+      var P = ["\\sqrt{2}", "\\approx", val], vx = TAB.cx + TAB.r + 60, vb = TAB.cy - 12;
+      D.texAt(S, parts(P, [0, 1]), vx, vb, T.Formula, { in: 3, delay: T.Fly / 2, motion: "crossFade" });
+      D.texAt(S, parts(P, [2]), vx, vb, T.Formula, { in: 3, motion: { name: "fly", from: tab.mid, k: 0.6, ink: true } });
+    } },
     { title: "The square", build: function (S) {
       var v = view([]), c = [v.ox + SQ * v.k / 2, v.oy - SQ * v.k / 2];
       F(S, "y", "47");
@@ -3879,6 +3957,75 @@ window.BAB_FACTS = {
     } }
   ];
 
+  /* ==== part 2: scenes 6 to 8 (Carlos, 22 December 2026: REQUEST.md, section 11). Scene 6 builds the table of guess
+     and ideal update. Scene 7 opens from scene 6's last click with nothing erased: the ideal update column glides right,
+     theta x theta and y - theta x theta come between, then each row's y - theta x theta and ideal update light as a
+     pair. Scene 8 moves the table aside for the update rule. TB2: scene 6's table; TB4: scenes 7 and 8's (column 0 and
+     the rows the same); SHIFT: the glide of the ideal update column (414 px); PITCH: a row's (106 px) */
+  var TB2 = new Table({ x: 980, y: 300, cols: [120, 220], rows: PP.length });
+  var TB4 = new Table({ x: 980, y: 300, cols: [120, 160, 210, 220], rows: PP.length });
+  var SHIFT = TB4.cx[3] - TB2.cx[1], PITCH = TB4.h + 2 * TB4.halo + TB4.gap;
+  /* the box in pieces: left of column 1 and from column 1 on (scene 6), the two new columns (scene 7); pieces overlap
+     by OV px so that no seam shows at any scale */
+  var OV = 2;
+  function boxL() { return TB2.piece(TB2.x, TB2.seam(0) + OV, [0]); }
+  function boxR() { return TB2.piece(TB2.seam(0) - OV, TB2.x + TB2.w, [1]); }
+  function boxM() { return TB4.piece(TB4.seam(0) - OV, TB4.seam(2) + OV, [1, 2]); }
+  /* ink that the scene before showed at another place: it shows at once as the scene opens (NOW, the market's A.17),
+     its panels without switching on (still) */
+  var NOW = { name: "crossFade", dur: 1 };
+  function still(mk) { return mk.replace(/<g class="pn" data-d="\d+">/g, "<g>"); }
+  /* the reference above the table: sqrt(47) from x 980, y = 47 from YX (scene 7), on the baseline 200 */
+  var YX = 1420;
+  function rootTex(S, o) { return D.texAt(S, "\\sqrt{47} \\approx " + STAR, TB4.x, 200, T.Formula, o); }
+  function yTex(S, o) { return D.texAt(S, "y = 47", YX, 200, T.Formula, o); }
+  /* the dimming (principle 21) of the rows ra to rb of a table of four columns, from the people's heads (VX0: their left
+     edge, 16 px out) to the box's right edge, moved by (dx, dy): Paper at DIM over the box, the heads and the lit panels,
+     White at DIM over the faces of the white panels (columns 1 to 3), so that a white face stays white and its figure
+     fades as the rest; the look of the elements at 0.35 (setup's kit, R2: SHAPE.inner.dim) */
+  var DIM = 0.65, VX0 = 800 - HEAD / 2 - 16;
+  function veilMk(tb, ra, rb, dx, dy) {
+    var x0 = VX0 + dx, x1 = tb.x + tb.w + dx, y0 = (ra === 0 ? tb.y : tb.cy(ra) - PITCH / 2) + dy;
+    var y1 = (rb === tb.n - 1 ? tb.y + tb.hh : tb.cy(rb) + PITCH / 2) + dy, f2 = D.f2, white = "";
+    var d = "M" + f2(x0) + "," + f2(y0) + "H" + f2(x1) + "V" + f2(y1) + "H" + f2(x0) + "Z";
+    for (var r = ra; r <= rb; r += 1) {
+      for (var j = 1; j < tb.cols.length; j += 1) {
+        var b = tb.box(r, j), x = b[0] + dx, y = b[1] + dy;
+        d += "M" + f2(x) + "," + f2(y) + "h" + f2(b[2]) + "v" + f2(b[3]) + "h" + f2(-b[2]) + "Z";
+        white += D.rect(x, y, b[2], b[3], V("White"), { extra: ' opacity="' + DIM + '"' });
+      }
+    }
+    return '<path d="' + d + '" style="fill:' + V("Paper") + ';fill-rule:evenodd" opacity="' + DIM + '"/>' + white;
+  }
+  /* row r's pair lit (scene 7, clicks 6 to 10): one Ink band behind its y - theta x theta and ideal update cells, 2 px
+     past their halos, their figures White (the lit look of scene 8's parts, principle 10) */
+  function pairBandMk(tb, r) {
+    var a = tb.box(r, 2), b = tb.box(r, 3), g = tb.halo + 2;
+    return D.rect(a[0] - g, a[1] - g, b[0] + b[2] - a[0] + 2 * g, a[3] + 2 * g, V("Ink"));
+  }
+  function pairFigsMk(tb, p, r) {
+    return D.fig(tb.cx[2], tb.cy(r), minus(p.diff), tb.fsOf(2, p.diff), V("White")) +
+      D.fig(tb.cx[3], tb.cy(r), minus(p.ideal), tb.fsOf(3, p.ideal), V("White"));
+  }
+  function signed(k) { return PP.filter(function (p) { return N.sign(N.difference(Y, p.value)) === k; }); }
+
+  /* scene 8: update \propto y - theta x theta whole and large (Symbol, 92 px) at x GX, baseline GB, over the table; then a
+     part lit at a time (White on an Ink band) with its line under the formula (Gloss, Grey, baseline GLB): principle
+     10, as the market's A.16. ASIDE: the table's glide (scale 1: the initials of the heads, 28.2 px, and the names, 30
+     px, stand at the floor of words, 28 px); ROOT_AT, Y_AT: where sqrt(47) and y = 47 go (the left column) */
+  var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 220, GLB = 316;
+  var ASIDE = [32, 94], ROOT_AT = [T.Margin, 560], Y_AT = [T.Margin, 650];
+  var LIT = [{ k: [0], at: 3, to: 4, gloss: [["What to add to the guess.", 3, 4]] },
+    { k: [1], at: 4, to: 5, gloss: [["Proportional to: a fixed multiple of.", 4, 5]] },
+    { k: [2, 3, 4, 5, 6], at: 5, to: 7, gloss: [["Positive: increase " + m("\\theta") + ".", 5, 6], ["Negative: decrease " + m("\\theta") + ".", 6, 7]] }];
+  /* the width of words in a face (the middle of "update" in the head "ideal update") */
+  var CTX = null;
+  function textW(s, font) {
+    CTX = CTX || document.createElement("canvas").getContext("2d");
+    CTX.font = font;
+    return CTX.measureText(s).width;
+  }
+
   var P2 = [
     { title: "The update", build: function (S) {
       F(S, "y", "47");
@@ -3887,10 +4034,14 @@ window.BAB_FACTS = {
       F(S, "guesses", col(PP, "text"));
       F(S, "ideal", col(PP, "ideal"));
       say(S, this, [{ text: "What is the update for each?", in: 1 }]);
-      var tb = new Table({ x: 980, y: 300, cols: [120, 220], rows: PP.length });
-      S.svg(tb.frame(tb.all([0, 1])) + headWords(tb, 0, "guess") + headWords(tb, 1, "ideal update"));
+      var tb = TB2;
+      /* the box in two pieces and the heads one by one: scene 7 takes them apart */
+      S.svg(boxL());
+      S.svg(boxR());
+      S.svg(headWords(tb, 0, "guess"));
+      S.svg(headWords(tb, 1, "ideal update"));
       /* click 2: the square root of 47, the reference (Carlos, 21 December 2026) */
-      D.texAt(S, "\\sqrt{47} \\approx " + STAR, tb.x, 200, T.Formula, { in: 2, motion: "crossFade" });
+      rootTex(S, { in: 2, motion: "crossFade" });
       /* clicks 3 to 12: a person and the guess, then the ideal update */
       PP.forEach(function (p, r) {
         var at = 3 + 2 * r;
@@ -3898,57 +4049,99 @@ window.BAB_FACTS = {
         S.svg(tb.cell("lit", p.i, r, 0, p.text), { in: at, motion: { name: "flip", delay: T.Stagger } });
         S.svg(tb.cell("res", 0, r, 1, p.ideal), { in: at + 1, motion: "flip" });
       });
-    } }
-  ];
-
-  /* scene 7: update \propto y - theta x theta whole and large (Symbol, 92 px) at x 680, baseline 560; then a part lit at
-     a time (White on an Ink band) with its line under the formula (Gloss, Grey, baseline 660): principle 10, as the
-     market's A.16 */
-  var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 560, GLB = 660;
-  var LIT = [{ k: [0], at: 3, to: 4, gloss: [["What to add to the guess.", 3, 4]] },
-    { k: [1], at: 4, to: 5, gloss: [["Proportional to: a fixed multiple of.", 4, 5]] },
-    { k: [2, 3, 4, 5, 6], at: 5, to: 7, gloss: [["Positive: increase " + m("\\theta") + ".", 5, 6], ["Negative: decrease " + m("\\theta") + ".", 6, 7]] }];
-
-  var P3 = [
+    } },
     { title: "Can the update be automated?", build: function (S) {
       F(S, "y", "47");
       F(S, "root", STAR);
-      F(S, "sorted people", names(SORTED));
-      F(S, "sorted guesses", col(SORTED, "text"));
-      F(S, "squares", col(SORTED, "square"));
-      F(S, "differences", col(SORTED, "diff"));
-      F(S, "sorted ideal", col(SORTED, "ideal"));
-      say(S, this, [{ text: "The update should be proportional to " + m("y - \\theta \\times \\theta") + ".", in: 7 }]);
-      var tb = new Table({ x: 980, y: 300, cols: [120, 160, 210, 220], rows: SORTED.length });
-      S.svg(tb.frame(tb.all([0, 1, 2, 3])));
-      /* click 2: the people, their guesses theta */
-      headTex(S, tb, 0, "\\theta", { in: 2, motion: "crossFade" });
-      SORTED.forEach(function (p, r) {
-        S.svg(person(p, tb.cy(r)), { in: 2, delay: r * T.Stagger, motion: "popIn" });
-        S.svg(tb.cell("lit", p.i, r, 0, p.text), { in: 2, motion: { name: "flip", delay: r * T.Stagger } });
+      F(S, "people", names(PP));
+      F(S, "guesses", col(PP, "text"));
+      F(S, "squares", col(PP, "square"));
+      F(S, "differences", col(PP, "diff"));
+      F(S, "ideal", col(PP, "ideal"));
+      say(S, this, [{ text: "The update should be proportional to " + m("y - \\theta \\times \\theta") + ".", in: 5 }]);
+      var a = TB2, tb = TB4, right = [], SW = { name: "crossFade", dur: T.Switch }, LATE = T.GlideAside / 2;
+      /* click 1, as the scene opens from scene 6's last click: its ink at its places (the same markup shows at once);
+         the ideal update column and its piece of the box glide right, the head guess becomes theta, the dark places of
+         the two new columns come in between as the gap opens */
+      S.svg(boxL());
+      S.svg(boxM(), { motion: { name: "crossFade", delay: LATE } });
+      right.push(S.svg(boxR(), { motion: NOW }));
+      S.swap(S.svg(headWords(a, 0, "guess")), headTex(S, tb, 0, "\\theta", {}), 1, "crossFade");
+      right.push(S.svg(headWords(a, 1, "ideal update"), { motion: NOW }));
+      rootTex(S);
+      PP.forEach(function (p, r) {
+        S.svg(person(p, tb.cy(r)));
+        S.svg(tb.cell("lit", p.i, r, 0, p.text));
+        right.push(S.svg(still(a.cell("res", 0, r, 1, p.ideal)), { motion: NOW }));
       });
-      /* click 3: y and theta* above the table (Carlos, 21 December 2026: no theta* column) */
-      D.texAt(S, "y = 47", tb.x, 200, T.Formula, { in: 3, motion: "crossFade" });
-      D.texAt(S, "\\theta^* \\approx " + STAR, tb.x + 300, 200, T.Formula, { in: 3, motion: "crossFade" });
-      /* click 4: theta x theta, each theta's square flying from its panel (pairFly: the pair is theta with itself) */
-      headTex(S, tb, 1, "\\theta \\times \\theta", { in: 4, motion: "crossFade" });
-      SORTED.forEach(function (p, r) {
+      S.glide(right, 1, { by: [SHIFT, 0], open: true });
+      /* click 2: y beside the square root of 47 (no theta*: sqrt(47) ~ 6.8557 stands for it) */
+      yTex(S, { in: 2, motion: "crossFade" });
+      /* click 3: theta x theta, each theta's square flying from its panel (pairFly: the pair is theta with itself) */
+      headTex(S, tb, 1, "\\theta \\times \\theta", { in: 3, motion: "crossFade" });
+      PP.forEach(function (p, r) {
         var b = tb.box(r, 0);
-        S.svg(tb.cell("res", 0, r, 1, p.square), { in: 4, motion: { name: "pairFly", to: [tb.cx[1], tb.cy(r)], delay: r * 2 * T.Stagger,
+        S.svg(tb.cell("res", 0, r, 1, p.square), { in: 3, motion: { name: "pairFly", to: [tb.cx[1], tb.cy(r)], delay: r * 2 * T.Stagger,
           pairs: [{ a: b, b: b, fig: p.square }] } });
       });
-      /* clicks 5 and 6: y - theta x theta, then the ideal update */
-      headTex(S, tb, 2, "y - \\theta \\times \\theta", { in: 5, motion: "crossFade" });
-      S.svg(headWords(tb, 3, "ideal update"), { in: 6, motion: "crossFade" });
-      SORTED.forEach(function (p, r) {
-        S.svg(tb.cell("res", 0, r, 2, p.diff), { in: 5, motion: { name: "flip", delay: r * T.Stagger } });
-        S.svg(tb.cell("res", 0, r, 3, p.ideal), { in: 6, motion: { name: "flip", delay: r * T.Stagger } });
+      /* click 4: y - theta x theta */
+      headTex(S, tb, 2, "y - \\theta \\times \\theta", { in: 4, motion: "crossFade" });
+      PP.forEach(function (p, r) {
+        S.svg(tb.cell("res", 0, r, 2, p.diff), { in: 4, motion: { name: "flip", delay: r * T.Stagger } });
+      });
+      /* clicks 6 to 10, a row a click from the top: the table dimmed, the row's head and name over the dimming, its
+         y - theta x theta and ideal update lit as one pair; the band glides down a row a click, the next row's figures
+         and head come as it arrives */
+      S.svg(veilMk(tb, 0, PP.length - 1, 0, 0), { in: 6, motion: "crossFade" });
+      var band = S.svg(pairBandMk(tb, 0), { in: 6, motion: "crossFade" });
+      PP.forEach(function (p, r) {
+        var at = 6 + r, o = r ? { name: "crossFade", dur: T.Switch, delay: LATE } : "crossFade";
+        if (r) S.glide(band, at, { by: [0, PITCH] });
+        var hd = S.svg(person(p, tb.cy(r)), { in: at, motion: o }), fg = S.svg(pairFigsMk(tb, p, r), { in: at, motion: o });
+        if (r < PP.length - 1) { S.leave(hd, at + 1, SW); S.leave(fg, at + 1, SW); }
       });
     } },
     { title: "The update rule", build: function (S) {
-      var SW = { name: "crossFade", dur: T.Switch }, GS = T.Symbol;
+      var pos = signed(1), neg = signed(-1);
+      F(S, "y", "47");
+      F(S, "root", STAR);
+      F(S, "people", names(PP));
+      F(S, "guesses", col(PP, "text"));
+      F(S, "squares", col(PP, "square"));
+      F(S, "differences", col(PP, "diff"));
+      F(S, "ideal", col(PP, "ideal"));
+      F(S, "positive people", names(pos));
+      F(S, "negative people", names(neg));
       say(S, this, [{ text: "More on this later.", in: 7 }]);
-      D.texAt(S, UG.join(" "), GX, GB, GS, { in: 2, motion: "popIn" });
+      var tb = TB4, list = [], SW = { name: "crossFade", dur: T.Switch }, GS = T.Symbol, last = PP.length - 1;
+      /* click 1, as the scene opens from scene 7's last click: the table at its places (NOW), the lit row and the
+         dimming leave, then the table glides aside, sqrt(47) and y = 47 to the left column */
+      list.push(S.svg(tb.piece(tb.x, tb.x + tb.w, [0, 1, 2, 3]), { motion: NOW }));
+      list.push(headTex(S, tb, 0, "\\theta", { motion: NOW }));
+      list.push(headTex(S, tb, 1, "\\theta \\times \\theta", { motion: NOW }));
+      var hDiff = headTex(S, tb, 2, "y - \\theta \\times \\theta", { motion: NOW });
+      list.push(hDiff);
+      list.push(S.svg(headWords(tb, 3, "ideal update"), { motion: NOW }));
+      PP.forEach(function (p, r) {
+        list.push(S.svg(person(p, tb.cy(r)), { motion: NOW }));
+        list.push(S.svg(still(tb.cell("lit", p.i, r, 0, p.text) + tb.cell("res", 0, r, 1, p.square) + tb.cell("res", 0, r, 2, p.diff) +
+          tb.cell("res", 0, r, 3, p.ideal)), { motion: NOW }));
+      });
+      S.glide(list, 1, { by: ASIDE, open: true, delay: T.Fade });
+      S.glide(rootTex(S, { motion: NOW }), 1, { by: [ROOT_AT[0] - TB4.x, ROOT_AT[1] - 200], open: true, delay: T.Fade });
+      S.glide(yTex(S, { motion: NOW }), 1, { by: [Y_AT[0] - YX, Y_AT[1] - 200], open: true, delay: T.Fade });
+      [veilMk(tb, 0, last, 0, 0), pairBandMk(tb, last), person(PP[last], tb.cy(last)), pairFigsMk(tb, PP[last], last)].forEach(function (mk) {
+        S.leave(S.svg(mk), 1, { name: "crossFade", dur: T.Fade });
+      });
+      /* click 2: the rule built in sight (principle 11): update flies from the head ideal update, y - theta x theta from
+         its column's head, then \propto between */
+      var hx = tb.cx[3] + ASIDE[0], f30 = "700 " + T.Label + "px Inter";
+      var from = [hx - textW("ideal update", f30) / 2 + textW("ideal ", f30) + textW("update", f30) / 2, HEADB - 0.362 * T.Label + ASIDE[1]];
+      D.texAt(S, parts(UG, [0]), GX, GB, GS, { in: 2, motion: { name: "fly", from: from, k: T.Label / GS * 1.2, ink: true } });
+      D.texAt(S, parts(UG, [2, 3, 4, 5, 6]), GX, GB, GS, { in: 2, delay: 2 * T.Stagger, motion: { name: "fly", from: hDiff, k: HEADM / GS, ink: true } });
+      D.texAt(S, parts(UG, [1]), GX, GB, GS, { in: 2, delay: T.Fly, motion: "popIn" });
+      /* clicks 3 to 6: a part lit at a time with its line; with the signs (clicks 5 and 6) the table lights the rows of
+         that sign and dims the others */
       LIT.forEach(function (l) {
         var band = S.add('<div style="position:absolute; background:' + V("Ink") + ';"></div>', GX, GB, { in: l.at, motion: SW });
         var cp = D.texAt(S, parts(UG, l.k), GX, GB, GS, { col: "White", in: l.at, motion: SW }), b = S.inkLocal(cp), st = band.el.firstChild.style;
@@ -3957,15 +4150,19 @@ window.BAB_FACTS = {
         S.leave(cp, l.to, SW);
         l.gloss.forEach(function (g) { S.leave(wordsAt(S, g[0], GX, GLB, T.Gloss, "med", { col: "Grey", in: g[1], motion: SW }), g[2], SW); });
       });
+      [[5, pos], [6, neg]].forEach(function (q) {
+        var dim = PP.filter(function (p) { return q[1].indexOf(p) < 0; }).map(function (p) { return PP.indexOf(p); }), runs = [];
+        dim.forEach(function (r) { if (runs.length && runs[runs.length - 1][1] === r - 1) runs[runs.length - 1][1] = r; else runs.push([r, r]); });
+        runs.forEach(function (u) { S.leave(S.svg(veilMk(tb, u[0], u[1], ASIDE[0], ASIDE[1]), { in: q[0], motion: SW }), q[0] + 1, SW); });
+      });
     } }
   ];
 
-  /* ==== the pages: PAGES[n - 1]; FIRST: each page's first scene of the 7; NEXT: where a page's last click leads (part
-     3: the live coding's session, where it was left; in the holder, index.html, the live coding's first frame) */
+  /* ==== the pages: PAGES[n - 1]; FIRST: each page's first scene of the 8; NEXT: where a page's last click leads (part
+     2: the live coding's session, where it was left; in the holder, index.html, the live coding's first frame) */
   var PAGES = [{ file: "1_guess.html", title: "Guess the square root", scenes: P1 },
-    { file: "2_update.html", title: "The update", scenes: P2 },
-    { file: "3_rule.html", title: "Can the update be automated?", scenes: P3 }];
-  var NEXT = ["2_update.html", "3_rule.html", "4_live_coding.html#session-1"];
+    { file: "2_update.html", title: "The update", scenes: P2 }];
+  var NEXT = ["2_update.html", "3_live_coding.html#session-1"];
   var FIRST = [], TOTAL = 0;
   PAGES.forEach(function (p) { FIRST.push(TOTAL + 1); TOTAL += p.scenes.length; });
   PAGES.forEach(function (p, n) { p.scenes.forEach(function (sc, i) { sc.num = FIRST[n] + i; }); });
@@ -3977,7 +4174,7 @@ window.BAB_FACTS = {
     sc.build(S);
     return S.beats;
   }
-  /* page n (1 to 3); 0: every scene on one page (contact sheets). KaTeX's faces load before the first scene: scene 7
+  /* page n (1 or 2); 0: every scene on one page (contact sheets). KaTeX's faces load before the first scene: scene 8
      measures its formula's parts (S.inkLocal) */
   function page(n) {
     var q = new URLSearchParams(global.location.search), scenes = ALL, o = { suffix: SUFFIX, total: TOTAL, first: 1 };

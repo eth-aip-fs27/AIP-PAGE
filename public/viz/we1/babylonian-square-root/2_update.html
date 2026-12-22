@@ -3839,10 +3839,53 @@ window.BAB_FACTS = {
     return D.line(v.ox, v.oy - s, v.ox + s, v.oy - s, V("Ghost"), T.GhostLine, DASH) +
       D.line(v.ox + s, v.oy - s, v.ox + s, v.oy, V("Ghost"), T.GhostLine, DASH) + D.fig(v.ox + s / 2, v.oy - s / 2, "47", FIG, V(c));
   }
-  /* the square of a guess of side g: White, or shaded (UnlitFig) once a later guess is drawn (principle 9) */
-  function sqMk(v, g, fill) {
+  /* the grid of scene 4 (Carlos, 22 December 2026: REQUEST.md, section 13; PLAN.md, decision 52): lines one cell
+     apart, a cell the smallest power of 10 of the units at least GMIN px wide at k px a unit (84 px a unit: cells of 1;
+     the view of the corner, 10 times larger: cells of 0.1), GW px wide; UnlitFig on the paper and on a white square,
+     White on a shaded square; under the squares' edges. cellOf(k): the cell, 10^e units. ticks(a, b, k): the whole
+     multiples of the cell strictly between a and b, in units */
+  var GMIN = 20, GW = 1.5;
+  function cellOf(k) { return Math.ceil(Math.log(GMIN / k) / Math.LN10 - 1e-9); }
+  function ticks(a, b, k) {
+    var e = cellOf(k), u = Math.pow(10, e), out = [];
+    for (var m = Math.floor(a / u + 1e-9) + 1; m < b / u - 1e-9; m += 1) out.push(e < 0 ? m / Math.pow(10, -e) : m * u);
+    return out;
+  }
+  function gridCol(fill) { return fill === "UnlitFig" ? "White" : "UnlitFig"; }
+  /* the lines leave the area 47 free, GPAD px around its figure's ink (gapOf: that box); outside(a, b, c0, c1): the
+     parts of the segment a to b outside c0 to c1 */
+  var GPAD = 8;
+  function gapOf(v) {
+    var cx = v.ox + SQ * v.k / 2, cy = v.oy - SQ * v.k / 2, hw = figW("47", FIG) / 2 + GPAD, hh = 0.3635 * FIG + GPAD;
+    return { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
+  }
+  function outside(a, b, c0, c1) {
+    if (b <= c0 || a >= c1) return [[a, b]];
+    var out = [];
+    if (a < c0) out.push([a, c0]);
+    if (b > c1) out.push([c1, b]);
+    return out;
+  }
+  /* the grid inside the square of side g of the view v, on the fill fill */
+  function gridMk(v, g, fill) {
+    var L = g * v.k, c = V(gridCol(fill)), h = gapOf(v), out = "";
+    ticks(0, g, v.k).forEach(function (u) {
+      var x = v.ox + u * v.k, y = v.oy - u * v.k;
+      (x > h.x0 && x < h.x1 ? outside(v.oy - L, v.oy, h.y0, h.y1) : [[v.oy - L, v.oy]]).forEach(function (s) {
+        out += D.line(x, s[0], x, s[1], c, GW);
+      });
+      (y > h.y0 && y < h.y1 ? outside(v.ox, v.ox + L, h.x0, h.x1) : [[v.ox, v.ox + L]]).forEach(function (s) {
+        out += D.line(s[0], y, s[1], y, c, GW);
+      });
+    });
+    return out;
+  }
+  /* the square of a guess of side g: White, or shaded (UnlitFig) once a later guess is drawn (principle 9); grid: with
+     the grid inside, under its edge */
+  function sqMk(v, g, fill, grid) {
     var s = g * v.k;
-    return D.rect(v.ox, v.oy - s, s, s, V(fill), { stroke: V("Ink"), sw: EDGE });
+    if (!grid) return D.rect(v.ox, v.oy - s, s, s, V(fill), { stroke: V("Ink"), sw: EDGE });
+    return D.rect(v.ox, v.oy - s, s, s, V(fill)) + gridMk(v, g, fill) + D.rect(v.ox, v.oy - s, s, s, "none", { stroke: V("Ink"), sw: EDGE });
   }
   /* the band between the square of side g and the square of area y, an L of Unlit, the guess's edge left free */
   function bandMk(v, g) {
@@ -3891,12 +3934,24 @@ window.BAB_FACTS = {
     var a = Math.max(IN.y, y0), b = Math.min(IN.y + IN.s, y1);
     return b > a && x >= IN.x && x <= IN.x + IN.s ? D.line(x, a, x, b, c, sw, dash) : "";
   }
-  function insetMk(v, z, g, old) {
+  function insetMk(v, z, g, old, grid) {
     var kz = v.k * z, fx = IN.x + IN.fx * IN.s, fy = IN.y + IN.fy * IN.s, ox = fx - SQ * kz, oy = fy + SQ * kz, e = EDGE / 2;
     var out = D.rect(IN.x, IN.y, IN.s, IN.s, V("Paper"));
+    /* the grid inside the square of side side on fill, its cells z times smaller, its lines cut to the frame */
+    function gridIn(side, fill) {
+      var s = side * kz, c = V(gridCol(fill)), lines = "";
+      ticks(Math.max(0, (IN.x - ox) / kz), Math.min(side, (IN.x + IN.s - ox) / kz), kz).forEach(function (u) {
+        lines += cutV(ox + u * kz, oy - s, oy, c, GW);
+      });
+      ticks(Math.max(0, (oy - IN.y - IN.s) / kz), Math.min(side, (oy - IN.y) / kz), kz).forEach(function (u) {
+        lines += cutH(ox, ox + s, oy - u * kz, c, GW);
+      });
+      return lines;
+    }
     function square(side, fill) {
       var s = side * kz;
-      return cutRect(ox, oy - s, s, s, V(fill)) + cutH(ox, ox + s, oy - s, V("Ink"), EDGE) + cutV(ox + s, oy - s, oy, V("Ink"), EDGE);
+      return cutRect(ox, oy - s, s, s, V(fill)) + (grid ? gridIn(side, fill) : "") + cutH(ox, ox + s, oy - s, V("Ink"), EDGE) +
+        cutV(ox + s, oy - s, oy, V("Ink"), EDGE);
     }
     var list = old ? [[old.f, "UnlitFig"], [g.f, "White"]] : [[g.f, "White"]];
     list.sort(function (p, q) { return q[0] - p[0]; }).forEach(function (q) { out += square(q[0], q[1]); });
@@ -4002,12 +4057,15 @@ window.BAB_FACTS = {
         say(S, this, [{ text: "How can we check if this is good or bad?", in: 2 }, { text: sq + " is " + word + " 47.", in: 5 }]);
         /* guess 2: the formula of guess 1 fades as the scene opens */
         if (old) S.leave(formula(S, [old.text, "\\times", old.text, "=", old.square].join(" ")), 1, { name: "crossFade", dur: T.Fade });
+        /* scene 4: the grid, on the paper inside the square of area y where it passes the guesses' squares */
+        var grid = i === 1;
+        if (grid && SQ > Math.max(g.f, old.f)) S.svg(gridMk(v, SQ, "Paper"));
         S.svg(edgesLB(v));
         /* the squares, the larger under: the guess before shaded, the guess turned up from its side after its dimension
            line has drawn (click 3) */
         var list = old ? [[old, "UnlitFig", 1], [g, "White", 3]] : [[g, "White", 3]];
         list.sort(function (p, q) { return q[0].f - p[0].f; }).forEach(function (q) {
-          S.svg(sqMk(v, q[0].f, q[1]), { in: q[2], motion: q[2] === 3 ? { name: "gapSquare", p: [v.ox, v.oy], len: q[0].f * v.k, dir: 1,
+          S.svg(sqMk(v, q[0].f, q[1], grid), { in: q[2], motion: q[2] === 3 ? { name: "gapSquare", p: [v.ox, v.oy], len: q[0].f * v.k, dir: 1,
             down: false, w: EDGE, delay: T.DrawOn } : undefined });
         });
         /* click 6: the band and its area; the corner seen larger when the band is thin */
@@ -4021,7 +4079,7 @@ window.BAB_FACTS = {
         S.svg(labelMk(v, g.f, far, F(S, "band " + n, g.band, true)), { in: 6, delay: T.CrossFade, motion: "popIn" });
         if (z > 1) {
           F(S, "zoom " + n, String(z), true);
-          S.svg(insetMk(v, z, g, old), { in: 6, delay: T.CrossFade, motion: "crossFade" });
+          S.svg(insetMk(v, z, g, old, grid), { in: 6, delay: T.CrossFade, motion: "crossFade" });
         }
         /* click 4: theta x theta, the two figures flying from the side's dimension line (principle 11) */
         var from = [v.ox + g.f * v.k / 2, ROWS[old ? 1 : 0]], P = [g.text, "\\times", g.text, "=", g.square];

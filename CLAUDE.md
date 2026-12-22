@@ -30,8 +30,9 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 | 6 | 16, 17 April 2027 | Carlos, Ami | Team presentations | not out yet |
 
 - The lecturers of a weekend are its `theme` ("Lecturer: Carlos"); who gives a row is its `who`.
-- Weekend 1: each row ends where the next begins; Friday ends at 17:00, Saturday at 13:00 (the weekend template).
-  The spreadsheet's rows that start with "CX" are `type: 'exercise'`, their titles without "CX" (the page adds it).
+- Weekend 1: the agenda is Carlos's of 22 December 2026 ("Weekend 1's agenda" below), in the spreadsheet's time
+  grid: each row ends where the next begins; Friday ends at 17:00, Saturday at 13:00 (the weekend template); the
+  breaks at the spreadsheet's times. Rows of type `exercise` show "CX" before their title (the page adds it).
   "PyTorch" spelled so in both rows.
 - Weekends 2 to 6: date, lecturer and topic; the summary "The agenda is not out yet." and one `tba` row per day,
   shown as "To be announced". Their plans in the spreadsheet are drafts and stay off the site.
@@ -104,25 +105,37 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
-## The materials on weekend 1's agenda: a default
+## Weekend 1's agenda
 
-The block of each material is still Carlos's decision. Until he decides:
+Carlos, 22 December 2026 (dictated): Friday 08:00 "Recap: linear algebra and neural networks", 10:00 stochastic
+gradient descent, 12:00 the competition with the PyTorch 1 visualization, 14:00 the competition continued, 15:00 to
+17:00 quantum computing; Saturday 08:00 to 10:00 flop poker, 10:30 to 13:00 one block "Project work", nothing else
+in it. Foundation models and PyTorch 2 left weekend 1's agenda. The master spreadsheet is unchanged.
 
 | Row | Chips, left to right |
 |---|---|
-| Friday 08:00, Intro and Vapnik's statistical learning theory | Linear algebra, Neural networks |
-| Friday 09:00, CX Intro and recap | Exercises 1 to 6 |
-| Friday 10:00, SGD and universal approximation | Babylonian square root, Market |
-| Friday 11:00, CX SGD and universal approximation | Exercise 7 |
-| Friday 15:00, PyTorch 1 | Visualization |
-| Friday 16:00, CX PyTorch 1 | Notebook |
-| Saturday 10:30, In-class project | Visualization |
-| Saturday 11:00, CX In-class project | Notebook, Script |
+| Friday 08:00, Recap: linear algebra and neural networks | Linear algebra, Neural networks |
+| Friday 09:00, CX Recap: linear algebra and neural networks | Exercises 1 to 6, Exercise 7 |
+| Friday 10:00, Stochastic gradient descent | Babylonian square root, Market |
+| Friday 10:30, Coffee break | |
+| Friday 11:00, CX Stochastic gradient descent | |
+| Friday 12:00, PyTorch 1 | Visualization |
+| Friday 13:00, Lunch break | |
+| Friday 14:00, CX PyTorch 1 | Notebook |
+| Friday 15:00, Quantum computing | |
+| Friday 15:30, Coffee break | |
+| Friday 16:00, Quantum computing | |
+| Saturday 08:00, Flop poker (Project, TAs) | Visualization |
+| Saturday 09:00, CX Flop poker | Notebook, Script |
+| Saturday 10:00, Coffee break | |
+| Saturday 10:30, Project work (Project) | |
 
-Carlos, 19 December 2026: one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the
-visualizations, and a coding exercise session is a detour from its part. Linear algebra: parts 1 to 3; Neural
-networks: parts 4 to 7; Market: the market's pages 1 to 4. No chip and no Materials entry for a session. Each chip is
-also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
+Placement of the chips is the coordinator's call (Carlos, 18 December 2026: "put this into the website, wherever you
+consider pertinent"). Exercise 7 (any curve, part 7) sits with the neural networks recap. Carlos, 19 December 2026:
+one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the visualizations, and a coding exercise
+session is a detour from its part. Linear algebra: parts 1 to 3; Neural networks: parts 4 to 7; Market: the market's
+pages 1 to 4. No chip and no Materials entry for a session. Each chip is also in the weekend's Materials list: Recaps,
+Visualizations, Coding exercises.
 
 ## Changes to AINIT-PAGE's code
 
@@ -276,3 +289,7 @@ also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
 - 2026-12-22: every page recopied, w1-cx-private `ca6703d` (R11): R10's layout defects fixed (the sessions' tabs,
   session 4's step 5, session 7's graph, the ten steps above Back and Next, exercises 5 and 7, scenes 18, 19, 37, 39,
   41 and 46); words, numbers and motions unchanged; the kit unchanged.
+- 2026-12-22: weekend 1's agenda reworked to Carlos's of 22 December ("Weekend 1's agenda"): the recap at 08:00 and
+  09:00 (Exercise 7 there), stochastic gradient descent at 10:00 and 11:00, PyTorch 1 at 12:00 and 14:00, quantum
+  computing at 15:00 and 16:00; Saturday flop poker at 08:00 and 09:00, "Project work" at 10:30. Materials entries of
+  flop poker named "Flop poker".

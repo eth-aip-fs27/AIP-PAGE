@@ -3,9 +3,10 @@ import type { Weekend } from '../types';
 /**
  * Single source of truth for all AIP FS27 weekend content.
  *
- * Dates, lecturers, topics and the agenda of weekend 1: the AIP FS27 master
- * spreadsheet, sheet Course Syllabus, read on 2026-12-17; the topics worded as in
- * the info-session deck of 4 December 2026. Each row ends where the next begins;
+ * Dates, lecturers and topics: the AIP FS27 master spreadsheet, sheet Course
+ * Syllabus, read on 2026-12-17; the topics worded as in the info-session deck of
+ * 4 December 2026. The agenda of weekend 1: Carlos, 22 December 2026, in the
+ * spreadsheet's time grid and breaks. Each row ends where the next begins;
  * Friday ends at 17:00, Saturday at 13:00 (src/data/calendar.ts). The plans of
  * weekends 2 to 6 in the sheet are drafts and stay off the site: their agendas
  * show as not out yet.
@@ -98,13 +99,13 @@ const PYTORCH_1 = viz(1, 'pytorch-1');
 const DRW_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb';
 /**
- * Flop poker, the opening of the in-class project: index.html holds the problem, the method, the code and the arena
+ * Flop poker, the in-class competition: index.html holds the problem, the method, the code and the arena
  * one at a time; `#part-1`, `#part-2`, `#session-1` or `#part-4` opens a piece, `&` and the piece's own address
  * after it a place in the piece.
  */
 const FLOP_POKER = viz(1, 'flop-poker');
 /**
- * The in-class project's notebook (flop poker), opened in Colab from this repository on GitHub. Its first cell
+ * The notebook of flop poker, opened in Colab from this repository on GitHub. Its first cell
  * downloads its three helper files from this site, public/exercises/we1/poker/.
  */
 const POKER_NOTEBOOK =
@@ -124,11 +125,11 @@ export const weekends: Weekend[] = [
     dates: '22-23 January 2027',
     startISO: '2027-01-22',
     summary: '',
-    // The materials on the agenda are a default: the block of each is still Carlos's decision (CLAUDE.md).
+    // Carlos's agenda of 22 December 2026 (CLAUDE.md, "Weekend 1's agenda").
     friday: [
       {
         time: '08:00',
-        title: "Intro and Vapnik's statistical learning theory",
+        title: 'Recap: linear algebra and neural networks',
         type: 'lecture',
         who: 'Carlos',
         // The recaps of the module: parts 1 to 3 and parts 4 to 7; the coding exercise sessions as detours.
@@ -139,13 +140,16 @@ export const weekends: Weekend[] = [
       },
       {
         time: '09:00',
-        title: 'Intro and recap',
+        title: 'Recap: linear algebra and neural networks',
         type: 'exercise',
-        links: [{ label: 'Exercises 1 to 6', url: EXERCISES }],
+        links: [
+          { label: 'Exercises 1 to 6', url: EXERCISES },
+          { label: 'Exercise 7', url: EXERCISE_7 },
+        ],
       },
       {
         time: '10:00',
-        title: 'SGD and universal approximation',
+        title: 'Stochastic gradient descent',
         type: 'lecture',
         who: 'Carlos',
         // The Babylonian square root, then the market's recap (gradient descent, SGD, mini-batches).
@@ -155,51 +159,44 @@ export const weekends: Weekend[] = [
         ],
       },
       { time: '10:30', title: 'Coffee break', type: 'break' },
+      { time: '11:00', title: 'Stochastic gradient descent', type: 'exercise' },
       {
-        time: '11:00',
-        title: 'SGD and universal approximation',
-        type: 'exercise',
-        links: [{ label: 'Exercise 7', url: EXERCISE_7 }],
-      },
-      { time: '12:00', title: 'Foundation models', type: 'lecture', who: 'Carlos' },
-      { time: '13:00', title: 'Lunch break', type: 'break' },
-      { time: '14:00', title: 'Foundation models', type: 'exercise' },
-      {
-        time: '15:00',
+        time: '12:00',
         title: 'PyTorch 1',
         type: 'lecture',
         who: 'Carlos',
         links: [{ label: 'Visualization', url: PYTORCH_1 }],
       },
-      { time: '15:30', title: 'Coffee break', type: 'break' },
+      { time: '13:00', title: 'Lunch break', type: 'break' },
       {
-        time: '16:00',
+        time: '14:00',
         title: 'PyTorch 1',
         type: 'exercise',
         links: [{ label: 'Notebook', url: DRW_NOTEBOOK }],
       },
+      { time: '15:00', title: 'Quantum computing', type: 'lecture', who: 'Carlos' },
+      { time: '15:30', title: 'Coffee break', type: 'break' },
+      { time: '16:00', title: 'Quantum computing', type: 'lecture', who: 'Carlos' },
     ],
     saturday: [
-      { time: '08:00', title: 'PyTorch 2', type: 'lecture', who: 'Carlos' },
-      { time: '09:00', title: 'PyTorch 2', type: 'exercise' },
-      { time: '10:00', title: 'Coffee break', type: 'break' },
       {
-        time: '10:30',
-        title: 'In-class project',
+        time: '08:00',
+        title: 'Flop poker',
         type: 'project',
         who: 'TAs',
         links: [{ label: 'Visualization', url: FLOP_POKER }],
       },
       {
-        time: '11:00',
-        title: 'In-class project',
+        time: '09:00',
+        title: 'Flop poker',
         type: 'exercise',
         links: [
           { label: 'Notebook', url: POKER_NOTEBOOK },
           { label: 'Script', url: POKER_SCRIPT },
         ],
       },
-      { time: '12:00', title: 'In-class project', type: 'exercise' },
+      { time: '10:00', title: 'Coffee break', type: 'break' },
+      { time: '10:30', title: 'Project work', type: 'project' },
     ],
     resources: [
       { group: 'Recaps', label: 'Linear algebra: parts 1 to 3', url: LINEAR_ALGEBRA },
@@ -207,12 +204,12 @@ export const weekends: Weekend[] = [
       { group: 'Recaps', label: 'The market: pages 1 to 4', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Visualizations', label: 'PyTorch 1', url: PYTORCH_1 },
-      { group: 'Visualizations', label: 'In-class project: flop poker', url: FLOP_POKER },
+      { group: 'Visualizations', label: 'Flop poker', url: FLOP_POKER },
       { group: 'Coding exercises', label: 'Exercises 1 to 6', url: EXERCISES },
       { group: 'Coding exercises', label: 'Exercise 7: any curve', url: EXERCISE_7 },
       { group: 'Coding exercises', label: 'PyTorch 1: the notebook, in Colab', url: DRW_NOTEBOOK },
-      { group: 'Coding exercises', label: 'In-class project: the notebook, in Colab', url: POKER_NOTEBOOK },
-      { group: 'Coding exercises', label: 'In-class project: the script', url: POKER_SCRIPT },
+      { group: 'Coding exercises', label: 'Flop poker: the notebook, in Colab', url: POKER_NOTEBOOK },
+      { group: 'Coding exercises', label: 'Flop poker: the script', url: POKER_SCRIPT },
     ],
   },
   {

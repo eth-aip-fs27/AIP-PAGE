@@ -3829,10 +3829,12 @@ window.AIP_MODEL = {
       'style="position:relative; white-space:nowrap; text-decoration:none;">Coding exercise session ' + n + "</a></div>",
       D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB, motion: motion });
   }
-  /* the numeral, the running head, the title and the sentences of a scene: one or two, without numbers (DL.say) */
-  function say(S, sc, list) {
+  /* the numeral, the running head, the title and the sentences of a scene: one or two, without numbers (DL.say); o.w:
+     the sentences' width, the title's 520 px as on every scene (R11: scene 37) */
+  function say(S, sc, list, o) {
     D.chrome(S, (sc.num < 10 ? "0" : "") + sc.num, KICK);
-    D.say(S, list, { title: sc.title });
+    var box = D.say(S, list, { title: sc.title, w: o && o.w });
+    if (o && o.w) box.querySelector(".title").style.maxWidth = "520px";
   }
 
   /* ==== sign boxes from their parts: the box, then its panels by cell [row, column, value] (null: the dashed
@@ -4020,14 +4022,17 @@ window.AIP_MODEL = {
      above its columns and the icons above them (the pouch, the weight); the result under u (U), right of X; between X
      and the result, one tube per row. The formulas stand in the free quarter, top left. */
   var G2 = new D.Geo({ w: 104, h: 82, rw: 104 });
-  var L2 = (function () {
+  /* the layout of the scheme, dy px lower than page 2's; meet: where the pairs meet, above the tubes, left of the heads
+     of u (U) */
+  function lay23(dy) {
     var xR = RIGHT - G2.boxW(2), tx = xR - 26 - (T.TubeLen + 2 * T.TubeEnd), nx = tx - 16, xX = nx - 40 - G2.boxW(3);
-    var yX = 600, yU = yX - 30 - G2.boxH(3), hw = Math.max.apply(null, IT.map(function (it, j) { return D.headW(j, HEAD2); }));
+    var yX = 600 + dy, yU = yX - 30 - G2.boxH(3), hw = Math.max.apply(null, IT.map(function (it, j) { return D.headW(j, HEAD2); }));
     return { xR: xR, tx: tx, nx: nx, xX: xX, yX: yX, yU: yU, yb: yX + G2.boxH(2), hw: hw, hx: xR - 20 - hw / 2,
-      cyX: X.map(function (r, i) { return G2.cy(yX, i); }), fy: [170, 270, 360] };
-  })();
-  /* where the pairs of pages 2 and 3 meet: above the tubes, left of the heads of u (U) */
-  var MEET2 = [1230, 460];
+      cyX: X.map(function (r, i) { return G2.cy(yX, i); }), fy: [170, 270, 360], meet: [1230, 460 + dy] };
+  }
+  /* page 2's layout; page 3's 28 px lower (R11, 22 December 2026: U's column line over the icons 24 px under the
+     running head, its symbol XU 26 px above the foot): each scene of page 3 builds on L3 (P3, below) */
+  var L2P = lay23(0), L3 = lay23(28), L2 = L2P;
   /* the scheme with u's (U's) columns cols, as DL.Falk draws it; o: units, icons, colours, res. The tubes asked for set
      the places only (the tubes drawn: tubeParts) */
   function falk23(cols, o) {
@@ -4094,7 +4099,7 @@ window.AIP_MODEL = {
     return D.sym(S, nc > 1 ? "U" : "u", L2.hx - L2.hw / 2 - 26, L2.yU + G2.boxH(nr) / 2, nc > 1 ? T.SymbolM : T.Symbol, { in: at });
   }
   /* the place of the result: its box, its places (unlit panels) one each (o.bare: the box alone) and its symbol under
-     it (o.dy px lower), from click o.in; o.pop: the places pop in from o.pop ms. Returns the symbol */
+     it (o.side: left of it, side23), from click o.in; o.pop: the places pop in from o.pop ms. Returns the symbol */
   function place23(S, Fk, sym, o) {
     o = o || {};
     var R = Fk.stacks[0].res, nc = R.cx.length;
@@ -4102,8 +4107,12 @@ window.AIP_MODEL = {
     if (!o.bare) els(S, cells(X.map(function () { return new Array(nc).fill(0); })).map(function (c) {
       return fp(Fk, "stack 1 place " + (c[0] + 1) + "," + (c[1] + 1));
     }), { in: o.in, pop: o.pop });
-    return D.symC(S, sym, R.x + R.w / 2, L2.yb + 62 + (o.dy || 0), nc > 1 ? T.SymbolM : T.Symbol, { in: o.in });
+    var at = o.side ? side23(R) : [R.x + R.w / 2, L2.yb + 62];
+    return D.symC(S, sym, at[0], at[1], nc > 1 ? T.SymbolM : T.Symbol, { in: o.in });
   }
+  /* the symbol XU left of the result R, at the middle of its rows (as X's at X's), its ink 26 px from the box; its
+     size under it, right-aligned at the ink's right edge, 80 px lower (as X's and U's sizes) */
+  function side23(R) { return [R.x - DIM.side, R.y + R.h / 2]; }
   /* results on the place, one element each: cells [row, column], from click o.in. Returns the elements */
   function res23(S, Fk, list, o) {
     o = o || {};
@@ -4128,7 +4137,7 @@ window.AIP_MODEL = {
   /* the inner product of row r of X with column j of u (U), its entries vals (null: a missing partner) */
   function spec23(Fk, r, j, vals, mode) {
     var Wb = Fk.stacks[0].W, inp = Fk.input;
-    return { mode: mode, meet: MEET2,
+    return { mode: mode, meet: L2.meet,
       a: { cells: inp.cells[r], figs: X[r], faces: FACES, box: inp.rows[r] },
       b: { cells: Wb.cells.map(function (row) { return row[j]; }), figs: vals, faces: FACES, box: Wb.cols[j] } };
   }
@@ -4145,9 +4154,11 @@ window.AIP_MODEL = {
   }
   /* ==== dimension lines (R5; round 4 PLAN.md, "Dimension lines"; the kit's DL.dims): X's line over its columns (above
      the heads and the column numbers), beside its rows (right of the row numbers), its size under its symbol; u's (U's)
-     beside its rows at the right, U's over its columns above the icons; the result's beside its rows, XU's under its
-     columns, its symbol 16 px lower (it glides there in scene 18) */
-  var DIM = { xTop: 170, xRight: 72, uTop: 142, symDy: 16 };
+     beside its rows at the right, U's over its columns above the icons (uTop 152, R11: the line's figure 24 px under
+     the running head and 25 px above the icons); the result's beside its rows, XU's under its columns, its symbol left
+     of the result (side px from the box to the symbol's middle; it glides there in scene 18; R11: before, 16 px under
+     its place, onto the line) */
+  var DIM = { xTop: 170, xRight: 72, uTop: 152, side: 112 };
   function dimsX(S, Fk, o) {
     var b = Fk.input.box;
     return S.svg(D.dims(b, "top", X[0].length, { off: DIM.xTop }) + D.dims(b, "right", X.length, { off: DIM.xRight }) +
@@ -4530,17 +4541,17 @@ window.AIP_MODEL = {
           " rows and " + m("k") + " columns.", in: 1 },
         { text: "Then " + m("XU") + " has " + m("m") + " rows and " + m("k") + " columns.", in: 3 }
       ]);
-      /* the sizes as dimension lines: click 1 X's; click 2 U's; click 3 XU's, its symbol gliding 16 px down */
+      /* the sizes as dimension lines: click 1 X's; click 2 U's; click 3 XU's, its symbol gliding left of the result */
       x23(S, Fk, { cols: 1 });
-      var su = u23(S, Fk), St = Fk.stacks[0];
+      var su = u23(S, Fk), St = Fk.stacks[0], R = St.res, sd = side23(R);
       var sym = place23(S, Fk, "XU");
       res23(S, Fk, cells(XU));
       dimsX(S, Fk, { in: 1 });
       S.svg(D.dims(St.W.box, "right", n) + D.dims(St.W.box, "top", k, { off: DIM.uTop }) +
         D.dims.size(su.x, L2.yU + G2.boxH(n) / 2 + 80, n, k, { anchor: "end" }), { in: 2 });
-      S.glide(sym, 3, { by: [0, DIM.symDy] });
-      S.svg(D.dims(St.res.box, "right", mm) + D.dims(St.res.box, "bottom", k) +
-        D.dims.size(St.res.x + St.res.w / 2 - 103, L2.yb + 62 + DIM.symDy, mm, k, { anchor: "end" }), { in: 3 });
+      S.glide(sym, 3, { by: [sd[0] - (R.x + R.w / 2), sd[1] - (L2.yb + 62)] });
+      S.svg(D.dims(R.box, "right", mm) + D.dims(R.box, "bottom", k) +
+        D.dims.size(R.x - 26, sd[1] + 80, mm, k, { anchor: "end" }), { in: 3 });
     } },
 
     { title: "Columns and rows", build: function (S) {
@@ -4554,7 +4565,7 @@ window.AIP_MODEL = {
          click 3: the formula and the button */
       x23(S, Fk, { cols: 1 });
       var su = u23(S, Fk, { gone: { from: Us.length, in: 2 } });
-      place23(S, Fk, "XU", { bare: true, dy: DIM.symDy });
+      place23(S, Fk, "XU", { bare: true, side: true });
       var xc = [[0, 0], [0, 1], [1, 0], [1, 1]];
       lose23(S, Fk, res23(S, Fk, xc), xc, 2);
       if (q !== null) throw new Error("XU with the short U is defined");
@@ -4563,13 +4574,21 @@ window.AIP_MODEL = {
         D.dims.size(su.x, L2.yU + G2.boxH(U.length) / 2 + 80, U.length, U[0].length, { anchor: "end" }));
       S.dimsGlide(S.svg(D.dims(St.W.box, "right", U.length)), S.svg(D.dims(rowsBox(St.W, Us.length), "right", Us.length)), 2);
       S.svg(D.dims(St.res.box, "right", X.length) + D.dims(St.res.box, "bottom", U[0].length) +
-        D.dims.size(St.res.x + St.res.w / 2 - 103, L2.yb + 62 + DIM.symDy, X.length, U[0].length, { anchor: "end" }));
+        D.dims.size(St.res.x - 26, side23(St.res)[1] + 80, X.length, U[0].length, { anchor: "end" }));
       var sh = [u1, w].map(function (c) { return c.map(function (v, r) { return r < Us.length ? v : null; }); });
       fastAll(S, Fk, xc, sh, 2, T.CrossFade);
       formula(S, undefinedTex("XU"), PIC, L2.fy[0], 3);
       session(S, 3, 3, "popIn");
     } }
   ];
+  /* page 3 on its layout L3 (28 px lower than page 2's, R11): each scene builds with L2 = L3, then page 2's again */
+  P3.forEach(function (sc) {
+    var build = sc.build;
+    sc.build = function (S) {
+      L2 = L3;
+      try { return build.call(this, S); } finally { L2 = L2P; }
+    };
+  });
 
   /* ==== the motions of pages 4 to 7 (G13b, 19 December 2026; GD-PLAN.md, "H. The motions in parts 1 to 7" and
      "Animations"; the kit's DL.MOTIONS; 01_products/CLAUDE.md, "Motions"). As on pages 1 to 3: a box, a tube, a limit,
@@ -5123,11 +5142,16 @@ window.AIP_MODEL = {
      product of h_1 with W_2's column (S.innerFly, fast) lands in the lamp's place, b_2's entry flies down onto it, the
      sum turns in (flip), then the lamp turns in over it (lampCover). Panels 88 x 72 (G4), lamps of radius 36, heads and
      icons 60 px. Formulas: K6.top (x 680, middle 145) and K6.top2 (x 1026, middle 235) above the stacks, K6.mat (W_2,
-     its top left), K6.low and K6.low2 under the purchase. Scene 40 (GS, panels 64 x 56): the network in general.
+     its top left), K6.low under the purchase; scene 39 (R11): K6.h1 and K6.h2, one line above the stacks (h_2's
+     formula is 780 px wide: at K6.top2 it stood in W_1's icon row); scene 41 (R11): K6.low2 under x_1's symbol, its
+     right end 27 px left of the line of h_1, its foot 29 px above the foot's buttons. Scene 37's sentences 596 px wide
+     (K6.words; the title 520 px, R11): two lines each, the second sentence well above x_1's heads. Scene 40 (GS, panels
+     64 x 56): the network in general.
      Scene 41: dimension lines (the kit's DL.dims), the columns' over the icons, W_1's rows' at its left (at its right
      the line would cross W_2's symbol), W_2's rows' at its right. */
   var W2 = M.W2, B2 = M.b2;
-  var K6 = { x: 414, y: 740, top: [680, 145], top2: [1026, 235], mat: [1080, 130], low: [414, 900], low2: [414, 932] };
+  var K6 = { x: 414, y: 740, top: [680, 145], top2: [1026, 235], mat: [1080, 130], low: [414, 900], low2: [300, 920],
+    h1: [532, 145], h2: [1030, 145], words: 596 };
   /* the stacks of purchase x: stack 1 with the lamps h1 (none: their places); o.two: stack 2, W_2 (o.W: another matrix,
      o.rows: its heads), the lamps o.h2 (none: their places; o.res2: a result row in their place); o.fee { v, c, y } */
   function falk6(x, o) {
@@ -5327,7 +5351,7 @@ window.AIP_MODEL = {
       say(S, this, [
         { text: "The first new lamp adds the price lamp and takes away the weight lamp.", in: 1 },
         { text: "So it lights only over the price limit and up to the weight limit.", in: 4 }
-      ]);
+      ], { w: K6.words });
       /* the stacks and the fee row stand from scene 36. Click 1: the formula of W_2's column 1, then its entries pop in
          on W_2. Click 2: b_2's entry, h_1 times the column, fast, + 0: 0, the lamp dark (newLamp6). Click
          3: the formula */
@@ -5389,9 +5413,9 @@ window.AIP_MODEL = {
       fps(S, Ff, ["stack 2 b 1", "stack 2 b 2"]);
       lamps2(S, Ff, h2);
       texL(S, "h_1", St1.sym.lamps[0], St1.sym.lamps[1] - 8, T.Symbol, { in: 2 });
-      texL(S, "h_1 = \\phi(x W_1 + b_1)", K6.top[0], K6.top[1], T.Formula, { in: 2 });
+      texL(S, "h_1 = \\phi(x W_1 + b_1)", K6.h1[0], K6.h1[1], T.Formula, { in: 2 });
       texL(S, "h_2", St2.sym.lamps[0], St2.sym.lamps[1] - 8, T.Symbol, { in: 3 });
-      texL(S, "h_2 = \\phi(h_1 W_2 + b_2),\\ b_2 = (" + b2.join(", ") + ")", K6.top2[0], K6.top2[1], T.Formula, { in: 3 });
+      texL(S, "h_2 = \\phi(h_1 W_2 + b_2),\\ b_2 = (" + b2.join(", ") + ")", K6.h2[0], K6.h2[1], T.Formula, { in: 3 });
       texL(S, "y = h_2 \\cdot v + c", K6.low[0], K6.low[1], T.Formula, { in: 4 });
     } },
 
@@ -5475,11 +5499,12 @@ window.AIP_MODEL = {
      limit as high as its amount; the stack of one input (scenes 44 and 48; the kit's DL.Falk): the weight x (Lime) at
      (816, 440), the weight above it, W one row with the weight before it and the extra above each column, b, the lamps
      in the result's place, the fee row under them. The graph's box at (L7.gx, L7.gy), 840 x 440, its figures under it
-     and left of it; the formulas under the picture (L7.f, K7.f: their middles). The numbers from model.js (curve): f(x)
+     and left of it; the formulas under the picture (L7.f, K7.f: their middles; L7.tab: scene 46's table, R11, 39 px
+     under the formula and 40 px above the foot's buttons). The numbers from model.js (curve): f(x)
      = x (a - x) / d; the stairs with lamps at the limits, each as high as the curve's rise since the limit before; the
      miss, the largest gap over the whole kg from 0 to 40, to two decimals (as session 7 computes it). */
   var CV = M.curve;
-  var L7 = { gx: 800, gy: 150, f: [720, 805, 890] }, K7 = { x: 816, y: 440, f: [740, 825, 910] };
+  var L7 = { gx: 800, gy: 150, f: [720, 805, 890], tab: 829 }, K7 = { x: 816, y: 440, f: [740, 825, 910] };
   function fCurve(x) { return x * (CV.f[0] - x) / CV.f[1]; }
   function r2(v) { return Math.round(v * 100) / 100; }
   /* the stairs: limits, heights v (the curve's rises), c (the curve at 0 kg) */
@@ -5672,7 +5697,7 @@ window.AIP_MODEL = {
       texL(S, MAXF + mi.gap, PIC, L7.f[0], T.Formula, { in: 4 });
       texL(S, "\\begin{array}{l|llll} \\text{lamps} & " + rows.map(function (r) { return r[0]; }).join(" & ") +
         " \\\\ \\text{miss} & " + rows.map(function (r) { return r[1]; }).join(" & ") + " \\end{array}",
-        PIC, (L7.f[1] + L7.f[2]) / 2, T.Formula, { in: 6 });
+        PIC, L7.tab, T.Formula, { in: 6 });
     } },
 
     { title: "Any curve", build: function (S) {

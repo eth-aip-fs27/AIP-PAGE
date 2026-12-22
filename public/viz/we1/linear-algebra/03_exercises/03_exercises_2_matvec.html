@@ -374,10 +374,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
 /* ==== the tabs (P10, 17 December 2026): a label, "Session" or "Exercise", then a tab per session or exercise with
    its number, as the prompt's row under them (four tabs of "Session N" left the titles too little room); six
-   numbers at 72 px (N2, 17 December 2026) */
+   numbers at 72 px (N2, 17 December 2026); seven at 56 px without padding (R11, 22 December 2026: the titles of
+   session 2, steps 1 and 4, and session 3, step 3, at the floor of 40 px ran into the label) */
 .sh-tabs { align-items: center; }
 .sh-tabs .t { font-size: var(--dlRunHead); width: 132px; }
-.sh-tabs .btn.n { min-width: 72px; }
+.sh-tabs .btn.n { min-width: 56px; padding: 0; }
 
 /* ==== the prompt's control (presenter): under the tabs, flush with their left end (lc-app.js sets left), clear of
    the picture's heads; the open choice solid; its label as wide as the tabs' label, its buttons under theirs */
@@ -5007,8 +5008,9 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
   }
   function graph(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
-    var g = new D.Graph({ x: 922, y: ex ? 196 : 282, padTop: ex ? 56 : 20, ky: ex ? 3 : 4, unitX: M.weight_unit,
-      unitY: M.currency }), k;
+    /* the presenter's graph from x 955, 19 px a kg: the unit "shekels" 24 px right of the words' column (R11) */
+    var g = new D.Graph({ x: ex ? 922 : 955, kx: ex ? 20 : 19, y: ex ? 196 : 282, padTop: ex ? 56 : 20, ky: ex ? 3 : 4,
+      unitX: M.weight_unit, unitY: M.currency }), k;
     P.add("gr-plot", g.plot() + g.axes());
     axisFact(P, "kg axis", g.ticksX);
     axisFact(P, "shekels axis", g.ticksY);
@@ -5025,9 +5027,19 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var mx = sp.mark ? got(vs, sp.mark) : undefined, ym = sp.y ? got(vs, sp.y) : undefined;
     if (curve && isNum(mx) && mx >= g.x0 && mx <= g.x1 && Math.round(4 * mx) === 4 * mx && (!sp.y || isNum(ym))) {
       var my = sp.y ? Math.max(g.y0, Math.min(g.y1, ym)) : curve[4 * mx][1], lg = g.legs([g.x0, my], [mx, g.y0]);
+      /* the price left of the shekels axis; within 24 px of the figure of another tick, inside the plot from 14 px
+         right of its left values, by the leg across on the side away from that tick (its quarter mark), as far from
+         the leg as a height from its flat, White (R11: exercise 7, step 1, a run of 40 under the tick 50) */
+      var nt = null;
+      g.ticksY.forEach(function (t) {
+        var d = Math.abs(g.Y(t) - g.Y(my));
+        if (t !== +rnd(my) && d < 0.73 * g.size + 24 && (nt === null || d < Math.abs(g.Y(nt) - g.Y(my)))) nt = t;
+      });
       P.add("gr-mark-" + rnd(mx) + "-" + rnd(my), lg.across + lg.down + g.dot(mx, my) +
         D.fig(g.X(mx), g.figY(), D.num(+rnd(mx)), g.size, V("Ink"), { weight: 700 }) +
-        D.fig(g.figX(), g.Y(my), D.num(+rnd(my)), g.size, V("Ink"), { weight: 700, anchor: "end" }));
+        (nt !== null ? D.fig(g.X(g.x0) + 14, g.Y(my) + (g.Y(nt) < g.Y(my) ? 1 : -1) * (6 + 0.4 * g.size), D.num(+rnd(my)), g.size,
+          V("White"), { weight: 700, anchor: "start" }) :
+          D.fig(g.figX(), g.Y(my), D.num(+rnd(my)), g.size, V("Ink"), { weight: 700, anchor: "end" })));
       P.fact(sp.mark, rnd(mx));
       P.fact(sp.y || sp.f + "(" + sp.mark + ")", rnd(sp.y ? ym : my));
     }
@@ -5101,7 +5113,7 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
      input's length (and "w" where an exercise draws W) and W's rows where they differ from the input's: the parts
      keep their places on every step (the shell's audit). */
   var GK = new D.Geo({ w: 84, h: 72, rw: 84 }), KCOL = ["White", "Lime"];
-  var KS = { xW: 1254, xW1: 1150, join: 60, head: T.Head, dims: 150 };
+  var KS = { xW: 1254, xW1: 1150, join: 60, head: T.Head, dims: 150, wide: 28 };
   function nOf(n, f) { var a = []; for (var k = 0; k < n; k += 1) a.push(f(k)); return a; }
   /* the input by its length: its faces, its heads, the icons above W's columns (before and once the lamps stand) and
      the faces of the result row and the lamps */
@@ -5132,7 +5144,10 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     var cut = W !== null && W.length !== n, fee0 = !!(sp.v || sp.c || sp.y);
     /* in an exercise W stands only without a fee, for an input other than a purchase (its places before the run) */
     var showW = !ex ? W !== null : !fee0 && In.kind !== "purchase", G = GK, tall = ex && showW && Wd.length > 2;
-    var y = !ex ? 754 : showW ? 565 : 392, xW = n === 1 ? KS.xW1 : KS.xW, xIn = xW - KS.join - G.boxW(n);
+    /* the presenter's stack from y 742, its last row 24 px above the foot's buttons (R11); wide (exercise 5): the stack
+       KS.wide px further left, y's panel as much wider (a figure of four characters, -117) */
+    var wide = sp.wide === true ? KS.wide : 0;
+    var y = !ex ? 742 : showW ? 565 : 392, xW = (n === 1 ? KS.xW1 : KS.xW) - wide, xIn = xW - KS.join - G.boxW(n);
     /* the keys: by the input's length, the layout and W's rows */
     var tg = (n === NI ? "" : "-" + n) + (ex && showW ? "w" : ""), tw = tg + (cut ? "-r" + W.length : "");
     var b = sp.b ? vec(got(vs, sp.b)) : null;
@@ -5209,17 +5224,24 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
       P.add("k-rn-" + tg + "-" + rname, D.mono(LC.esc(rname), St.res.x + St.res.w + 24, St.res.cy[0], T.Code, V("Ink"), "start", 700),
         { m: "crossFade", on: "swap", swap: "k-rn-" });
     }
-    /* single steps and results under the input: the code, then a lamp or a panel */
+    /* single steps and results under the input: the code, then a lamp or a panel; with a fee row (the presenter: the
+       row of v under the input's right end) above the input instead, each code centred over its lamp or panel, the
+       first code at the height of W's name, its panel at W's first row (R11: session 4, step 5) */
+    var up = !!fee && !ex, ux = Fk.input.x + Fk.input.w / 2, uy = St.sym.W[1];
     var bx = Fk.input.x, by = y + G.boxH(1) + G.gap + G.boxH(1) / 2, items = "";
     list(sp.steps).concat(list(sp.also)).forEach(function (e, k) {
-      var isStep = k < list(sp.steps).length, val = got(vs, e), w = e.length * T.Code * 0.5;
-      items += D.mono(LC.esc(e), bx + w, by, T.Code, V("Ink"), "end", 700);
-      var cx = bx + w + 20 + G.boxW(1) / 2;
-      items += D.rect(cx - G.boxW(1) / 2, by - G.boxH(1) / 2, G.boxW(1), G.boxH(1), V("Box"));
-      if (pend) items += isStep ? D.circ(cx, by, G.h / 2, V("Unlit")) : D.panel("dark", 0, cx, by, G.w, G.h);
-      else if (isStep && bit(val)) { items += D.lamp(cx, by, G.h / 2, val, { on: val === 1, halo: G.halo, pad: G.pad }); P.fact(e, rnd(val)); }
-      else if (!isStep && isNum(val)) { items += D.panel("res", 0, cx, by, G.w, G.h, D.num(rnd(val)), { halo: G.halo, fs: G.fs }); P.fact(e, rnd(val)); }
-      else items += D.panel("ghost", 0, cx, by, G.w, G.h);
+      var isStep = k < list(sp.steps).length, val = got(vs, e), w = e.length * T.Code * 0.5, cx = bx + w + 20 + G.boxW(1) / 2, cy = by;
+      if (up) {
+        items += D.mono(LC.esc(e), ux, uy, T.Code, V("Ink"), "middle", 700);
+        cx = ux;
+        cy = uy + St.W.cy[0] - St.sym.W[1];
+        uy = cy + G.boxH(1) / 2 + 60;
+      } else items += D.mono(LC.esc(e), bx + w, by, T.Code, V("Ink"), "end", 700);
+      items += D.rect(cx - G.boxW(1) / 2, cy - G.boxH(1) / 2, G.boxW(1), G.boxH(1), V("Box"));
+      if (pend) items += isStep ? D.circ(cx, cy, G.h / 2, V("Unlit")) : D.panel("dark", 0, cx, cy, G.w, G.h);
+      else if (isStep && bit(val)) { items += D.lamp(cx, cy, G.h / 2, val, { on: val === 1, halo: G.halo, pad: G.pad }); P.fact(e, rnd(val)); }
+      else if (!isStep && isNum(val)) { items += D.panel("res", 0, cx, cy, G.w, G.h, D.num(rnd(val)), { halo: G.halo, fs: G.fs }); P.fact(e, rnd(val)); }
+      else items += D.panel("ghost", 0, cx, cy, G.w, G.h);
       bx = cx + G.boxW(1) / 2 + 40;
     });
     /* keyed by their code, so that each set keeps its place; a set no longer drawn fades out (a declared exit) */
@@ -5258,18 +5280,24 @@ window.LCD = {"exercise":{"given":"def inner(x, u):\n    total = 0\n    for i in
     /* the fee row: v, "+", c, "=", y and the donkey; the lamps (or z) with v into y */
     P.add("k-v" + tg, Fk.only(["fee v"]) + D.mono(LC.esc(sp.v || "v"), Fk.fee.sym.v[0], Fk.fee.sym.v[1], T.Code, V("Ink"), "end", 700));
     if (v) P.fact(sp.v, fmt(v));
-    P.add("k-c" + tg, Fk.only(["fee plus", "fee c", "fee eq", "fee icon"]));
+    /* wide: y's box, its entry, place or dashed outline and the donkey above it drawn here, the panel G.w + wide */
+    var Fy = Fk.fee.y, ycx = Fy.cx[0] + wide / 2, yw = G.w + wide, hs = KS.head;
+    P.add("k-c" + tg, Fk.only(["fee plus", "fee c", "fee eq"].concat(wide ? [] : ["fee icon"])) +
+      (wide ? D.drawing("donkey", ycx, Fy.y - 16 - hs, hs) : ""));
     if (isNum(c)) P.fact(sp.c, rnd(c));
-    P.add("k-yb" + tg, partOf(Fk, "fee y"));
+    P.add("k-yb" + tg, wide ? D.rect(Fy.x, Fy.y, Fy.w + wide, Fy.h, V("Box")) : partOf(Fk, "fee y"));
     var yok = !pend && isNum(yv), ybad = !pend && sp.y && failed(vs, sp.y);
-    P.add((yok ? "k-y" : ybad ? "k-yx" : "k-yp") + tg, yok ? wrap("y", partOf(Fk, "fee y entry")) :
-      ybad ? D.panel("ghost", 0, Fk.fee.y.cx[0], Fk.fee.y.cy[0], G.w, G.h) : partOf(Fk, "fee y place"));
+    var yent = !wide ? partOf(Fk, "fee y entry") :
+      yok && +rnd(yv) === 0 ? D.panel("zero", 0, ycx, Fy.cy[0], yw, G.h, 0, { halo: G.halo, fs: G.fs }) :
+      yok ? D.panel("res", 0, ycx, Fy.cy[0], yw, G.h, D.num(rnd(yv)), { halo: G.halo, fs: G.fs }) : "";
+    P.add((yok ? "k-y" : ybad ? "k-yx" : "k-yp") + tg, yok ? wrap("y", yent) :
+      ybad ? D.panel("ghost", 0, ycx, Fy.cy[0], yw, G.h) : wide ? D.panel("dark", 0, ycx, Fy.cy[0], yw, G.h) : partOf(Fk, "fee y place"));
     if (yok) P.fact(sp.y, rnd(yv));
     else if (ybad) P.fact(sp.y, "not defined");
     var left = lamps !== null && !hbad && col === null ? h : (sp.z && z !== null && col === null ? z : null);
     if (yok && v && left && isNum(c) && same(yv, dot(left, v) + c)) {
       list2.push({ a: side(St.res.cells[0], left, In.colours, St.res.rows[0]), b: side(Fk.fee.v.cells[0], v, In.colours, Fk.fee.v.rows[0]),
-        slot: [Fk.fee.y.cx[0], Fk.fee.y.cy[0]], result: "y" });
+        slot: [ycx, Fy.cy[0]], result: "y" });
     }
     plays(P, list2);
   }

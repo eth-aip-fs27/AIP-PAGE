@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `0a3d6f4` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `6e85a37` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `0fa6c48` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `b044a46` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `4526739` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `fb5fabd` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -351,3 +351,6 @@ Visualizations, Coding exercises.
 - 2026-12-22: the Babylonian square root recopied, w1-lecture-material `b044a46` (Carlos, 22 December 2026: "1, 2
   and 3"): each scene's number also in wedges; the tables of scenes 5 to 10 on clay tablets; scene 10's click 5, the
   square root of 47 in base 60, 6;51,20, in wedges; only this folder copied.
+- 2026-12-22: the Babylonian square root recopied, w1-lecture-material `4526739` (Carlos, 22 December 2026: "The zoom
+  is showing the grid at the exact same scale"): the corner seen 10 times larger shows the squares' cells of 1 10
+  times larger, in place of cells of 0.1; only this folder copied.

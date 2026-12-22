@@ -3845,9 +3845,9 @@ window.BAB_FACTS = {
   }
   /* the grid of scene 4 (Carlos, 22 December 2026: REQUEST.md, section 13; PLAN.md, decision 52): lines one cell
      apart, a cell the smallest power of 10 of the units at least GMIN px wide at k px a unit (84 px a unit: cells of 1;
-     the view of the corner, 10 times larger: cells of 0.1), GW px wide; UnlitFig on the paper and on a white square,
-     White on a shaded square; under the squares' edges. cellOf(k): the cell, 10^e units. ticks(a, b, k): the whole
-     multiples of the cell strictly between a and b, in units */
+     the view of the corner shows the same cells z times larger: section 14, decision 56), GW px wide; UnlitFig on the
+     paper and on a white square, White on a shaded square; under the squares' edges. cellOf(k): the cell, 10^e units.
+     ticks(a, b, k): the whole multiples of the cell strictly between a and b, in units */
   var GMIN = 20, GW = 1.5;
   function cellOf(k) { return Math.ceil(Math.log(GMIN / k) / Math.LN10 - 1e-9); }
   function ticks(a, b, k) {
@@ -3941,13 +3941,15 @@ window.BAB_FACTS = {
   function insetMk(v, z, g, old, grid) {
     var kz = v.k * z, fx = IN.x + IN.fx * IN.s, fy = IN.y + IN.fy * IN.s, ox = fx - SQ * kz, oy = fy + SQ * kz, e = EDGE / 2;
     var out = D.rect(IN.x, IN.y, IN.s, IN.s, V("Paper"));
-    /* the grid inside the square of side side on fill, its cells z times smaller, its lines cut to the frame */
+    /* the grid inside the square of side side on fill: the squares' grid (cells of cellOf(v.k)) seen z times larger
+       (Carlos, 22 December 2026: REQUEST.md, section 14; decision 56), its lines cut to the frame. At 84 px a unit and
+       z = 10 the view spans 0.357 of a unit, inside one cell of 1: no line falls in it */
     function gridIn(side, fill) {
       var s = side * kz, c = V(gridCol(fill)), lines = "";
-      ticks(Math.max(0, (IN.x - ox) / kz), Math.min(side, (IN.x + IN.s - ox) / kz), kz).forEach(function (u) {
+      ticks(Math.max(0, (IN.x - ox) / kz), Math.min(side, (IN.x + IN.s - ox) / kz), v.k).forEach(function (u) {
         lines += cutV(ox + u * kz, oy - s, oy, c, GW);
       });
-      ticks(Math.max(0, (oy - IN.y - IN.s) / kz), Math.min(side, (oy - IN.y) / kz), kz).forEach(function (u) {
+      ticks(Math.max(0, (oy - IN.y - IN.s) / kz), Math.min(side, (oy - IN.y) / kz), v.k).forEach(function (u) {
         lines += cutH(ox, ox + s, oy - u * kz, c, GW);
       });
       return lines;

@@ -2929,9 +2929,14 @@ window.AIP_MODEL = {
                fades in, the result shows and pulses (Pulse).
                "symbolic": the TeX entries pop up over their entries, stand 100 ms and slide down into their term
                (InnerMeet), which cross-fades in as they land (Fade): 1.0 s a term.
-               "fast": the whole product in InnerFast at most: rings (0.09), every pair flies together at once (0.25),
-               each pair cross-fades into its product (0.12), the products fly to their slots one after another (0.22
-               each, 80 ms apart, less where the time asks), the result pulses (0.16).
+               "fast": the whole product in InnerFast at most: rings (0.09 of InnerFast); the walk (R14): the pairs take
+               off one after another, evenly over walk (0.3) of InnerFast, one pair without a walk; each pair flies
+               together (0.25) and cross-fades into its product (0.12); after the last pair's product the products fly
+               to their slots one after another (0.22 each, 80 ms apart, less where the time asks); the result pulses
+               (0.16). The phases after the walk and the gap between sends shrink by one factor, so that a play keeps
+               the length it had with every pair at once: three pairs and more InnerFast, two 920 ms, one 840 ms
+               (three pairs: takeoffs 150 ms apart, flight 168 ms, cross-fade 80, send 147, sends 54 apart, pulse
+               107). DL.innerFast(n): the times of a whole product of n pairs (takeoff, meet, land, end).
        a, b    the two vectors: cells (per entry a box [x, y, w, h] in stage px, or an element: the box of its ink that
                shows), figs (numbers) or tex (TeX, symbolic), an entry null or left out a missing partner; faces (per
                entry the colour token of its chip's face, White by default); box: the outline of the whole vector
@@ -2949,14 +2954,23 @@ window.AIP_MODEL = {
        prods   per term the product's figure (R9, pairFly's alias): a vector without figs and tex then has no chips
                and no missing partner, and each product forms at its meeting point; sums: the running sums shown in
                the slot (by default the products added up)
-     Rings round both whole vectors from the start to the end, rings round the entries of the pair at hand. A pair
+     Rings round both whole vectors from the start to the end (SHAPE.ring, SHAPE.ringW; the rule Two vectors lit).
+     The pair at hand (R14, 23 December 2026; round 5 PLAN.md, decision 4; Carlos, 22 December 2026, round 5
+     REQUEST.md 3: "as they flow, you highlight the two numbers involved in the two vectors"): each of its two entries
+     ringed SHAPE.inner.pairW px (6), 2 px outside the cell's box, in the colour of ring; full and symbolic, the other
+     entries of both vectors under a veil, a rect of the ground over each cell (Box under White rings, round sign
+     boxes; Paper under Ink rings, round TeX) at opacity SHAPE.inner.veil (0.6); rings and veils in and out in
+     LightOn. Spans: full, from the pair's pop to its send (1600 ms; the next pair's rings come as these go);
+     symbolic, from its pop to its meeting (1000 ms); fast, from its takeoff to its meeting, no veil. A pair
      with a missing partner stops the product: its entry flies to the meeting point, the partner's place a dashed
-     outline (Ghost), no product, no total. The chips, rings and sums fly in an overlay that leaves at the end; the
-     elements of the spec appear on the motion's click, hidden until their time, and end at their places (rule No
+     outline (Ghost), no product, no total; its entries ringed until both go. The chips, rings, veils and sums fly in
+     an overlay that leaves at the end (under the rest the vectors' rings and the veils, over them the pair's rings);
+     the elements of the spec appear on the motion's click, hidden until their time, and end at their places (rule No
      jump); Back, an address of a later click, ?static, ?motion=0 and reduced motion show them at once. ?audit plays
      each innerFly and lists its ends (aip-engine.js). */
   SHAPE.falk = FALK;
-  SHAPE.inner = { hold: 100, dim: 0.35, gap: 80, dot: 30, eq: 44, sep: 12, fast: [0.09, 0.25, 0.12, 0.22, 0.16] };
+  SHAPE.inner = { hold: 100, dim: 0.35, gap: 80, dot: 30, eq: 44, sep: 12, fast: [0.09, 0.25, 0.12, 0.22, 0.16],
+    pairW: 6, veil: 0.6, walk: 0.3 };
   /* the easing Ease as a function of the share of the time, for paths sampled in time */
   var EASE = (function () {
     var m = /cubic-bezier\(([^)]*)\)/.exec(RAW.Ease || ""), q = m ? m[1].split(",").map(parseFloat) : [0.22, 0.61, 0.36, 1];
@@ -3003,8 +3017,8 @@ window.AIP_MODEL = {
       return r;
     }) };
   };
-  /* the marks of the motion, centred on their base: a chip (a figure on a face, its halo 4 px), a TeX chip (HTML), the
-     dashed outline of a missing partner, the product's dot and equals sign */
+  /* the marks of the motion, centred on their base: a chip (a figure on a face, its halo 4 px), a TeX chip (HTML on the
+     stage, SVG on the shell's picture), the dashed outline of a missing partner, the product's dot and equals sign */
   function chipW(s) { return Math.max(T.Value, String(s).replace(/&#8722;/, "-").length * 0.64 * T.Value) + 24; }
   function haloOf(face) { return face === "White" ? "RHalo" : face + "Halo"; }
   function chipMk(v, face) {
@@ -3015,6 +3029,56 @@ window.AIP_MODEL = {
   function texChip(src, face) {
     return '<div style="position:absolute; left:0; top:0; transform:translate(-50%,-50%); white-space:nowrap; padding:4px 12px; ' +
       "background:" + V(face) + "; border:4px solid " + V(haloOf(face)) + '; line-height:1;">' + tex(src, T.Formula, "line-height:1.1;") + "</div>";
+  }
+  /* a TeX chip as SVG, for the shell's picture (R14; Hull Tactical's report, 23 December 2026: KaTeX inside a
+     foreignObject, in a positioned div with KaTeX's positioned spans, is drawn at the svg's top left in WebKit, Safari
+     and every browser of an iPad): texChip set once in a hidden box; its halo and face as rects, its glyphs as SVG text
+     where they stand there, KaTeX's rules as rects (the port of w1-lecture-material b663817, pytorch-1's LC.tex). A
+     source that KaTeX draws with an image or an svg (a root, a wide accent) throws. Kept per source and face once
+     the page's faces have loaded */
+  var TEXCHIPS = {};
+  function texChipSvg(src, face) {
+    var key = face + "|" + src, R = TEXCHIPS[key], ink = V("Ink");
+    if (!R) {
+      var hold = document.createElement("div"), nodes = [], node;
+      hold.style.cssText = "position:absolute; left:0; top:0; visibility:hidden; white-space:nowrap; letter-spacing:0";
+      hold.innerHTML = texChip(src, face);
+      document.body.appendChild(hold);
+      var chip = hold.firstChild, line = chip.querySelector(".tex"), html = chip.querySelector(".katex-html");
+      if (!html || html.querySelector("svg, img")) { document.body.removeChild(hold); throw new Error("DL: no SVG text for " + src); }
+      var tw = document.createTreeWalker(html, NodeFilter.SHOW_TEXT, null);
+      while ((node = tw.nextNode())) if (node.nodeValue.replace(/[\s\u200b]/g, "")) nodes.push(node);
+      /* a mark of no width before each run stands on its baseline */
+      var at = nodes.map(function (nd) {
+        var mk = document.createElement("span");
+        mk.style.cssText = "display:inline-block; width:0; height:0; margin:0; padding:0; border:0";
+        nd.parentNode.insertBefore(mk, nd);
+        return mk;
+      });
+      var cr = chip.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+      var own = global.getComputedStyle(line).color;
+      R = { w: cr.width, h: cr.height, runs: [], bars: [] };
+      nodes.forEach(function (nd, i) {
+        var cs = global.getComputedStyle(nd.parentNode), rg = document.createRange();
+        rg.selectNodeContents(nd);
+        R.runs.push({ s: nd.nodeValue.replace(/\u200b/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;"), x: rg.getBoundingClientRect().left - cx,
+          y: at[i].getBoundingClientRect().bottom - cy, size: parseFloat(cs.fontSize), col: cs.color === own ? null : cs.color,
+          face: "font-family:" + cs.fontFamily.replace(/"/g, "'") + ";font-style:" + cs.fontStyle + ";font-weight:" + cs.fontWeight });
+      });
+      each(html.querySelectorAll(".frac-line, .overline-line, .underline-line, .rule"), function (e) {
+        var r = e.getBoundingClientRect(), c = global.getComputedStyle(e).color;
+        R.bars.push({ x: r.left - cx, y: r.top - cy, w: r.width, h: r.height, col: c === own ? null : c });
+      });
+      document.body.removeChild(hold);
+      if (!document.fonts || document.fonts.status === "loaded") TEXCHIPS[key] = R;
+    }
+    var g = 4;
+    return rect(-R.w / 2, -R.h / 2, R.w, R.h, V(haloOf(face))) + rect(-R.w / 2 + g, -R.h / 2 + g, R.w - 2 * g, R.h - 2 * g, V(face)) +
+      R.bars.map(function (b) { return rect(b.x, b.y, b.w, b.h, b.col || ink); }).join("") +
+      R.runs.map(function (r) {
+        return '<text x="' + f2(r.x) + '" y="' + f2(r.y) + '" style="fill:' + (r.col || ink) + ";" + r.face + ";font-size:" + f2(r.size) +
+          'px;letter-spacing:0">' + r.s + "</text>";
+      }).join("");
   }
   function ghostMk() {
     var w = T.Value + 24, h = T.Value + 18, g = T.GhostLine;
@@ -3032,13 +3096,46 @@ window.AIP_MODEL = {
     for (var j = 0; j < n; j += 1) if ((ma && entryOf(sp.a, j) === null) || (mb && entryOf(sp.b, j) === null)) return j;
     return -1;
   }
+  /* the fast play's times (R14; round 5 PLAN.md, decision 4): m pairs take off (a stopped one included), np of them
+     make a product. The vectors' rings take fast[0] of InnerFast; the walk: the takeoffs evenly over walk of
+     InnerFast after them (one pair: none); then flight, cross-fade, the sends one after another from the end of the
+     last pair's cross-fade, and the pulse, the phases of fast and the gap between sends shrunk by one factor f, so
+     that the play keeps the length it had with every pair taking off at once. Returns the phases in ms, takeoff(k)
+     of the k-th pair played, sendAt(i) of the i-th product, sends (the first send) and end */
+  function fastTimes(m, np) {
+    var SI = SHAPE.inner, Q = SI.fast.map(function (q) { return q * T.InnerFast; });
+    var gap = np > 1 ? Math.min(SI.gap, (T.InnerFast - Q[0] - Q[1] - Q[2] - Q[3] - Q[4]) / (np - 1)) : 0;
+    var rest = Q[1] + Q[2] + Q[4] + (np > 0 ? Q[3] + (np - 1) * gap : 0), W = m > 1 ? SI.walk * T.InnerFast : 0, f = (rest - W) / rest;
+    var P = { rings: Q[0], walk: W, step: m > 1 ? W / (m - 1) : 0, fly: f * Q[1], fade: f * Q[2], send: f * Q[3], pulse: f * Q[4],
+      gap: f * gap, f: f };
+    P.sends = Q[0] + W + P.fly + P.fade;
+    P.takeoff = function (k) { return Q[0] + k * P.step; };
+    P.sendAt = function (i) { return P.sends + i * P.gap; };
+    P.end = (np > 0 ? P.sendAt(np - 1) + P.send : P.sends) + P.pulse;
+    return P;
+  }
+  /* DL.innerFast(n) (R14): the fast play of a whole product of n pairs, in ms from its start: per pair its takeoff,
+     the meeting of its chips and the landing of its product; its end (lc-market.js: y hat as the last lands) */
+  function innerFast(n) {
+    var P = fastTimes(n, n), out = { takeoff: [], meet: [], land: [], end: P.end };
+    for (var k = 0; k < n; k += 1) {
+      out.takeoff.push(P.takeoff(k));
+      out.meet.push(P.takeoff(k) + P.fly);
+      out.land.push(P.sendAt(k) + P.send);
+    }
+    return out;
+  }
   /* the key frames of spec sp on the host H (the stage's or the shell's), d0 ms after the click; returns the time of
-     the whole motion in ms. H: make(kind, markup, x, y) a mark hidden at rest ("svg" or "tex"), box(ref), anim(el,
-     frames, timing), show(ref, t, dur), pulse(ref, t, dur), dim(ref, t0, t1) */
+     the whole motion in ms. H: make(kind, markup, x, y, role) a mark hidden at rest ("svg" markup, or "tex" with
+     markup { src, face }; role, R14: "vector" and "veil" under the rest, "pair" over them, "chip", "product", "total",
+     "sum", "ghost", "sign" on top), box(ref), anim(el, frames, timing), show(ref, t, dur), pulse(ref, t, dur),
+     dim(ref, t0, t1) */
   function innerRun(H, sp, d0) {
     var mode = sp.mode || "fast", A = sp.a, B = sp.b, n = Math.max(cellsOf(A).length, cellsOf(B).length), SI = SHAPE.inner;
     var tex = mode === "symbolic", tracks = [], shows = [], pulses = [], lands = [], stop = innerStop(sp), J = [], j;
     var Lo = T.LightOn, F = T.Fade, end = 0, ringCol = sp.ring || (tex ? "Ink" : "White");
+    /* the veils' colour, the ground under the rings (R14): Box under White rings (sign boxes), Paper under Ink (TeX) */
+    var veilCol = ringCol === "Ink" ? "Paper" : "Box", veils = [], handEnd = 0;
     for (j = 0; j < (stop < 0 ? n : stop + 1); j += 1) if (!sp.only || sp.only.indexOf(j) >= 0) J.push(j);
     var whole = stop < 0 && J.length > 0 && J[J.length - 1] === n - 1;
     function box(ref) { return H.box(ref); }
@@ -3051,19 +3148,43 @@ window.AIP_MODEL = {
       return m || [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
     }
     function slotOf(j) { return item(sp.runs, j) ? centre(sp.runs[j]) : sp.slot || null; }
-    function mark(kind, markup, x, y) { var tr = new Track(x, y); tracks.push([H.make(kind, markup, x, y), tr]); return tr; }
+    function mark(kind, markup, x, y, role) { var tr = new Track(x, y); tracks.push([H.make(kind, markup, x, y, role), tr]); return tr; }
     function chipOf(Vv, j, x, y) {
       var v = entryOf(Vv, j), face = (Vv.faces && Vv.faces[j]) || "White";
-      return tex ? mark("tex", texChip(v, face), x, y) : mark("svg", chipMk(v, face), x, y);
+      return tex ? mark("tex", { src: v, face: face }, x, y, "chip") : mark("svg", chipMk(v, face), x, y, "chip");
     }
     function ring(ref) {
       var b = box(ref), g = SHAPE.ring;
-      return mark("svg", rect(-g, -g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V(ringCol), sw: SHAPE.ringW }), b[0], b[1]);
+      return mark("svg", rect(-g, -g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V(ringCol), sw: SHAPE.ringW }), b[0], b[1], "vector");
+    }
+    /* the ring of an entry of the pair at hand (R14): SI.pairW px wide, its inside 2 px outside the cell's box */
+    function pairRing(c) {
+      var b = box(c), g = 2 + SI.pairW / 2;
+      return mark("svg", rect(-g, -g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V(ringCol), sw: SI.pairW }), b[0], b[1], "pair");
     }
     function entryRing(Vv, j, t0, t1) {
       var c = cellsOf(Vv)[j];
       if (!c) return;
-      ring(c).set(t0, { o: 0 }).go(t0, t0 + Lo, { o: 1 }).go(t1, t1 + Lo, { o: 0 });
+      pairRing(c).set(t0, { o: 0 }).go(t0, t0 + Lo, { o: 1 }).go(t1, t1 + Lo, { o: 0 });
+    }
+    /* pair j at hand from t0 to t1 (R14): its two entries ringed; full and symbolic, a veil over each other entry of
+       both vectors, one per cell for the whole play, in as another pair comes, out as its own comes (in and out in
+       LightOn); the veils go as the last pair at hand goes */
+    function hand(j, t0, t1) {
+      entryRing(A, j, t0, t1);
+      entryRing(B, j, t0, t1);
+      if (mode === "fast") return;
+      if (!veils.length) [A, B].forEach(function (Vv) {
+        cellsOf(Vv).forEach(function (c, i) { if (c) veils.push({ j: i, c: c, tr: null, on: false }); });
+      });
+      veils.forEach(function (v) {
+        var want = v.j !== j;
+        if (want === v.on) return;
+        if (!v.tr) { var b = box(v.c); v.tr = mark("svg", rect(0, 0, b[2], b[3], V(veilCol)), b[0], b[1], "veil"); }
+        v.tr.go(t0, t0 + Lo, { o: want ? SI.veil : 0 });
+        v.on = want;
+      });
+      handEnd = t1;
     }
     /* the places of a pair side by side about the point M: [left, gap, right], widths wa, wb and gap w */
     function pairAt(M, wa, wb, w) { var L = M[0] - (wa + w + wb) / 2; return [L + wa / 2, L + wa + w / 2, L + wa + w + wb / 2]; }
@@ -3083,13 +3204,12 @@ window.AIP_MODEL = {
         var o2 = cellC(hasA ? B : A, j), up = !o2 || c[1] <= o2[1] ? -1 : 1;
         px = gx = M[0]; py = M[1] + up * stackDy; gy = M[1] - up * stackDy;
       }
-      entryRing(A, j, t, held);
-      entryRing(B, j, t, held);
+      hand(j, t, held);
       var tg = fly ? t1 + fly : t + 0.6 * (held - t);
       if (fly) tr.pop(t, T.PopIn).arc(t1, tg, px, py);
       else tr.set(t, { o: 0 }).set(t + 1, { o: 1 }).arc(t + 1, tg, px, py);
       tr.go(held, held + Lo, { o: 0 });
-      mark("svg", ghostMk(), gx, gy).pop(tg, Math.min(T.InnerShow, held - tg)).go(held, held + Lo, { o: 0 });
+      mark("svg", ghostMk(), gx, gy, "ghost").pop(tg, Math.min(T.InnerShow, held - tg)).go(held, held + Lo, { o: 0 });
       return held;
     }
     var t = Lo, k;
@@ -3102,11 +3222,10 @@ window.AIP_MODEL = {
         var wa = width(A, j), wb = width(B, j), p = pairAt(M, wa, wb, SI.dot), pe = p[2] + wb / 2 + SI.eq / 2, pc = pe + SI.eq / 2 + chipW(num(c)) / 2;
         var ta = chipOf(A, j, ca[0], ca[1]).pop(t, T.PopIn).arc(t1, tm, p[0], M[1]);
         var tb = chipOf(B, j, cb[0], cb[1]).pop(t, T.PopIn).arc(t1, tm, p[2], M[1]);
-        var td = mark("svg", dotMk(), p[1], M[1]).set(t1 + 0.6 * T.InnerMeet, { o: 0 }).go(t1 + 0.6 * T.InnerMeet, tm, { o: 1 });
-        mark("svg", eqMk(), pe, M[1]).pop(tm, T.InnerShow).go(ts, ts + F, { o: 0 });
-        var tc = mark("svg", chipMk(c, "White"), pc, M[1]).pop(tm, T.InnerShow), S0 = slotOf(j), tl = ts + T.InnerSend;
-        entryRing(A, j, t, ts);
-        entryRing(B, j, t, ts);
+        var td = mark("svg", dotMk(), p[1], M[1], "sign").set(t1 + 0.6 * T.InnerMeet, { o: 0 }).go(t1 + 0.6 * T.InnerMeet, tm, { o: 1 });
+        mark("svg", eqMk(), pe, M[1], "sign").pop(tm, T.InnerShow).go(ts, ts + F, { o: 0 });
+        var tc = mark("svg", chipMk(c, "White"), pc, M[1], "product").pop(tm, T.InnerShow), S0 = slotOf(j), tl = ts + T.InnerSend;
+        hand(j, t, ts);
         if (S0) {
           tc.arc(ts, tl, S0[0], S0[1]).go(tl, tl + 0.4 * T.InnerLand, { y: S0[1] - SHAPE.hop / 2 }).go(tl + 0.4 * T.InnerLand, tl + T.InnerLand,
             { y: S0[1], o: 0 });
@@ -3128,7 +3247,7 @@ window.AIP_MODEL = {
         if (sp.total) shows.push([sp.total, end, F]);
         if (sp.result && item(sp.runs, n - 1)) {
           var from = sp.total ? centre(sp.total) : centre(sp.runs[n - 1]), to = centre(sp.result), tf = end + T.InnerShow;
-          mark("svg", chipMk(acc, "White"), from[0], from[1]).pop(end, T.InnerShow).arc(tf, tf + T.InnerSend, to[0], to[1]).go(tf + T.InnerSend,
+          mark("svg", chipMk(acc, "White"), from[0], from[1], "total").pop(end, T.InnerShow).arc(tf, tf + T.InnerSend, to[0], to[1]).go(tf + T.InnerSend,
             tf + T.InnerSend + F, { o: 0 });
           shows.push([sp.result, tf + T.InnerSend, F]);
           end = tf + T.InnerSend;
@@ -3136,32 +3255,32 @@ window.AIP_MODEL = {
         if (sp.result) { pulses.push([sp.result, end, T.Pulse]); end += T.Pulse; }
       }
     } else if (mode === "fast") {
-      var Q = SI.fast.map(function (f) { return f * T.InnerFast; }), R = Q[0], Fl = Q[1], X = Q[2], Sd = Q[3], Pd = Q[4];
-      var np = J.filter(function (j) { return j !== stop; }).length, gap = np > 1 ? Math.min(SI.gap, (T.InnerFast - R - Fl - X - Sd - Pd) / (np - 1)) : 0;
-      t = R;
+      /* the walk (R14): pair k of J takes off at P.takeoff(k), its entries ringed until its chips meet; product i
+         flies to its slot at P.sendAt(i), after the last pair's product */
+      var np = J.filter(function (j) { return j !== stop; }).length, P = fastTimes(J.length, np);
       k = 0;
-      J.forEach(function (j) {
-        var M = meet(j);
-        if (j === stop) { stopped(j, R, M, 0, R + Fl + X); return; }
-        var c = prod(j), ca = cellC(A, j), cb = cellC(B, j);
-        var t1 = R + Fl, tk = t1 + X + k * gap, tl = tk + Sd, S0 = slotOf(j);
+      J.forEach(function (j, kk) {
+        var M = meet(j), tk = P.takeoff(kk), tm = tk + P.fly, tx = tm + P.fade;
+        if (j === stop) { stopped(j, tk, M, 0, tx); return; }
+        var c = prod(j), ca = cellC(A, j), cb = cellC(B, j), ts = P.sendAt(k), tl = ts + P.send, S0 = slotOf(j);
         var up = ca[1] <= cb[1] ? -1 : 1;
         [[A, ca, M[1] + up * stackDy], [B, cb, M[1] - up * stackDy]].forEach(function (q) {
           if (bare(sp, q[0])) return;
-          chipOf(q[0], j, q[1][0], q[1][1]).set(R, { o: 0 }).set(R + 1, { o: 1 }).arc(R + 1, t1, M[0], q[2]).go(t1, t1 + X, { o: 0 });
+          chipOf(q[0], j, q[1][0], q[1][1]).set(tk, { o: 0 }).set(tk + 1, { o: 1 }).arc(tk + 1, tm, M[0], q[2]).go(tm, tx, { o: 0 });
         });
-        var tc = mark("svg", chipMk(c, "White"), M[0], M[1]).set(t1, { o: 0 }).go(t1, t1 + X, { o: 1 });
-        if (S0) { tc.arc(tk, tl, S0[0], S0[1]).go(tl, tl + Math.min(F, Pd / 2), { o: 0 }); lands.push([j, tl]); } else tc.go(tk, tk + X, { o: 0 });
+        hand(j, tk, tm);
+        var tc = mark("svg", chipMk(c, "White"), M[0], M[1], "product").set(tm, { o: 0 }).go(tm, tx, { o: 1 });
+        if (S0) { tc.arc(ts, tl, S0[0], S0[1]).go(tl, tl + Math.min(F, P.pulse / 2), { o: 0 }); lands.push([j, tl]); } else tc.go(ts, ts + P.fade, { o: 0 });
         end = Math.max(end, tl);
         k += 1;
       });
-      end = Math.max(end, R + Fl + X);
+      end = Math.max(end, P.sends);
       if (whole) {
-        if (sp.total) shows.push([sp.total, end, X]);
-        if (sp.result && item(sp.runs, n - 1)) shows.push([sp.result, end, X]);
-        if (sp.result) pulses.push([sp.result, end, Pd]);
+        if (sp.total) shows.push([sp.total, end, P.fade]);
+        if (sp.result && item(sp.runs, n - 1)) shows.push([sp.result, end, P.fade]);
+        if (sp.result) pulses.push([sp.result, end, P.pulse]);
       }
-      end += Pd;
+      end += P.pulse;
     } else {
       J.forEach(function (j) {
         var M = meet(j), t1 = t + T.PopIn + SI.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
@@ -3172,17 +3291,15 @@ window.AIP_MODEL = {
         else { var p = pairAt(M, width(A, j), width(B, j), SI.sep); tg = [[p[0], M[1]], [p[2], M[1]]]; }
         if (j === stop) {
           var hasA = entryOf(A, j) !== null, Vv = hasA ? A : B, c0 = cellC(Vv, j), g = hasA ? tg[1] : tg[0], h = hasA ? tg[0] : tg[1];
-          entryRing(A, j, t, tl + T.InnerShow + T.InnerHold);
-          entryRing(B, j, t, tl + T.InnerShow + T.InnerHold);
+          hand(j, t, tl + T.InnerShow + T.InnerHold);
           var te = tl + T.InnerShow + 2 * T.InnerHold;
           chipOf(Vv, j, c0[0], c0[1]).pop(t, T.PopIn).arc(t1, tl, h[0], h[1]).go(te, te + Lo, { o: 0 });
-          mark("svg", ghostMk(), g[0], g[1]).pop(tl, T.InnerShow).go(te, te + Lo, { o: 0 });
+          mark("svg", ghostMk(), g[0], g[1], "ghost").pop(tl, T.InnerShow).go(te, te + Lo, { o: 0 });
           end = Math.max(end, te);
           return;
         }
         var ca = cellC(A, j), cb = cellC(B, j);
-        entryRing(A, j, t, tl);
-        entryRing(B, j, t, tl);
+        hand(j, t, tl);
         chipOf(A, j, ca[0], ca[1]).pop(t, T.PopIn).arc(t1, tl, tg[0][0], tg[0][1]).go(tl, tl + F, { o: 0 });
         chipOf(B, j, cb[0], cb[1]).pop(t, T.PopIn).arc(t1, tl, tg[1][0], tg[1][1]).go(tl, tl + F, { o: 0 });
         parts.forEach(function (e) { shows.push([e, tl, F]); });
@@ -3198,8 +3315,10 @@ window.AIP_MODEL = {
       var S0 = slotOf(l[0]), next = i < lands.length - 1 ? lands[i + 1][1] : end;
       if (item(sp.runs, l[0])) { shows.push([sp.runs[l[0]], l[1], Lo]); return; }
       if (whole && i === lands.length - 1 && l[0] === n - 1 && sp.result) { shows.push([sp.result, l[1], mode === "fast" ? Lo : F]); return; }
-      mark("svg", chipMk(sums[l[0]], "White"), S0[0], S0[1]).set(l[1], { o: 1 }).set(Math.max(l[1] + 1, next), { o: 1 });
+      mark("svg", chipMk(sums[l[0]], "White"), S0[0], S0[1], "sum").set(l[1], { o: 1 }).set(Math.max(l[1] + 1, next), { o: 1 });
     });
+    /* the veils go with the last pair at hand (R14) */
+    veils.forEach(function (v) { if (v.on) v.tr.go(handEnd, handEnd + Lo, { o: 0 }); });
     /* the rings go: fast, within its time; else after it */
     if (mode !== "fast") end += Lo;
     vr.forEach(function (r) { r.go(end - Lo, end, { o: 0 }); });
@@ -3214,19 +3333,34 @@ window.AIP_MODEL = {
     var D = Math.max(1, t1 - t0), a = Math.min(0.5, T.LightOn / D), d = SHAPE.inner.dim;
     return { frames: [{ opacity: 1 }, { offset: a, opacity: d }, { offset: 1 - a, opacity: d }, { opacity: 1 }], delay: t0, duration: D };
   }
+  /* the paint order of the marks in a host's root (R14): the veils, then the vectors' rings, then the pair's rings,
+     then the rest (chips, products, sums, signs): three markers in the root part the levels; data-mk the mark's role,
+     data-src a TeX chip's source (demo/inner.html?audit reads both) */
+  function levels(root) {
+    return ["veil", "vector", "pair"].map(function (r) { return root.appendChild(document.createComment(r)); });
+  }
+  function layer(root, lv, el, role) {
+    var i = ["veil", "vector", "pair"].indexOf(role);
+    if (role) el.setAttribute("data-mk", role);
+    if (i >= 0) root.insertBefore(el, lv[i]);
+    else root.appendChild(el);
+  }
   /* the host of the stage: the marks in an overlay of their own (each mark a small box at its base, so that a browser
      composites small bitmaps), the elements of the spec stage elements */
   function stageHost(S, j) {
-    var root = document.createElement("div");
+    var root = document.createElement("div"), lv;
     root.className = "e mo";
+    lv = levels(root);
     S.root.appendChild(root);
     return {
       root: root,
-      make: function (kind, markup, x, y) {
+      make: function (kind, markup, x, y, role) {
         var d = document.createElement("div");
         d.style.cssText = "position:absolute; left:" + f2(x) + "px; top:" + f2(y) + "px; opacity:0; transform-origin:0 0;";
-        d.innerHTML = kind === "tex" ? markup : '<svg width="1" height="1" style="position:absolute; left:0; top:0; overflow:visible">' + markup + "</svg>";
-        root.appendChild(d);
+        d.innerHTML = kind === "tex" ? texChip(markup.src, markup.face) :
+          '<svg width="1" height="1" style="position:absolute; left:0; top:0; overflow:visible">' + markup + "</svg>";
+        if (kind === "tex") d.setAttribute("data-src", markup.src);
+        layer(root, lv, d, role);
         return d;
       },
       box: function (ref) {
@@ -3244,11 +3378,12 @@ window.AIP_MODEL = {
       dim: function (ref, t0, t1) { var q = dimFrames(t0, t1); anim(j, ref.el, q.frames, { duration: q.duration, delay: q.delay, fill: "none" }); }
     };
   }
-  /* the host of the shell: the marks in a group appended to the picture's SVG (user units), a TeX chip in a
-     foreignObject; the elements of the spec SVG elements of the picture */
+  /* the host of the shell: the marks in a group appended to the picture's SVG (user units), a TeX chip as SVG
+     (texChipSvg, R14); the elements of the spec SVG elements of the picture */
   function svgHost(svg, list) {
-    var NS = "http://www.w3.org/2000/svg", root = document.createElementNS(NS, "g");
+    var NS = "http://www.w3.org/2000/svg", root = document.createElementNS(NS, "g"), lv;
     root.setAttribute("class", "dl-inner");
+    lv = levels(root);
     svg.appendChild(root);
     function a(el, frames, t) {
       list.push(el.animate(frames, { duration: Math.max(1, t.duration), delay: t.delay || 0, fill: t.fill || "backwards",
@@ -3257,16 +3392,16 @@ window.AIP_MODEL = {
     function box(ref) { if (Array.isArray(ref)) return ref; var b = ref.getBBox(); return [b.x, b.y, b.width, b.height]; }
     return {
       root: root,
-      make: function (kind, markup, x, y) {
+      make: function (kind, markup, x, y, role) {
         var o = document.createElementNS(NS, "g"), g = document.createElementNS(NS, "g");
         o.setAttribute("transform", "translate(" + f2(x) + " " + f2(y) + ")");
         g.style.opacity = 0;
         g.style.transformBox = "view-box";
         g.style.transformOrigin = "0px 0px";
-        g.innerHTML = kind === "tex" ? '<foreignObject x="-400" y="-100" width="800" height="200"><div xmlns="http://www.w3.org/1999/xhtml" ' +
-          'style="position:relative; left:400px; top:100px; width:0; height:0">' + markup + "</div></foreignObject>" : markup;
+        g.innerHTML = kind === "tex" ? texChipSvg(markup.src, markup.face) : markup;
+        if (kind === "tex") o.setAttribute("data-src", markup.src);
         o.appendChild(g);
-        root.appendChild(o);
+        layer(root, lv, o, role);
         return g;
       },
       box: box,
@@ -3374,10 +3509,14 @@ window.AIP_MODEL = {
     var dn = set(b.el.querySelector(".dn")), oc = [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2], nc = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
     anim(j, d0, eased([{ transform: tr(a.x0 - b.x0, a.y0 - b.y0) }, { transform: tr(0, 0) }]), { duration: D });
     anim(j, d1, eased([{ transform: tr(a.x1 - b.x1, a.y1 - b.y1) }, { transform: tr(0, 0) }]), { duration: D });
-    var L = b.h ? b.x1 - b.x0 : b.y1 - b.y0, k = L ? (b.h ? a.x1 - a.x0 : a.y1 - a.y0) / L : 1;
-    var from = "translate(" + f2(a.x0) + "px," + f2(a.y0) + "px) scale(" + (b.h ? f2(k) + ",1" : "1," + f2(k)) + ") translate(" +
-      f2(-b.x0) + "px," + f2(-b.y0) + "px)";
-    anim(j, ln, eased([{ transform: from }, { transform: "translate(0px,0px) scale(1,1) translate(0px,0px)" }]), { duration: D });
+    /* the line: its new start moved to the old and scaled about it; the two key frames alike term by term (R14; Hull
+       Tactical's report, 23 December 2026), so that half way its ends stand on the bars: the last key frame
+       translate(b0) scale(1) translate(-b0), with translate(0) scale(1) translate(0) a change of length took the
+       line's start to (a + b) / 2 + b (k - 1) / 4 */
+    var L = b.h ? b.x1 - b.x0 : b.y1 - b.y0, k = L ? (b.h ? a.x1 - a.x0 : a.y1 - a.y0) / L : 1, back = " translate(" + f2(-b.x0) + "px," + f2(-b.y0) + "px)";
+    var from = "translate(" + f2(a.x0) + "px," + f2(a.y0) + "px) scale(" + (b.h ? f2(k) + ",1" : "1," + f2(k)) + ")" + back;
+    var to = "translate(" + f2(b.x0) + "px," + f2(b.y0) + "px) scale(1,1)" + back;
+    anim(j, ln, eased([{ transform: from }, { transform: to }]), { duration: D });
     anim(j, dn, eased([{ transform: tr(oc[0] - nc[0], oc[1] - nc[1]), opacity: 0 }, { transform: tr(0, 0), opacity: 1 }]), { duration: D });
     var od = a.el.querySelector(".dn").cloneNode(true);
     b.el.appendChild(od);
@@ -3668,7 +3807,7 @@ window.AIP_MODEL = {
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
     say: say, caption: caption, capMarkup: capMarkup, CAP: CAP, road: road, ROAD: ROAD, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
-    placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
+    placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, innerFast: innerFast, dims: dims };
 })(window);
 </script>
 <script id="aip-recap-piece">

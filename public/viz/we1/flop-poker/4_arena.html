@@ -4079,7 +4079,7 @@ window.PT_FACTS = {
  "example playouts": "fold: -3; pass: 5, +5; raise 1: 5, 6, 6, +6; raise 2: 5, 7, 7, +7",
  "example requests": "800,000 hands, 20 epochs, 128 wide",
  "example row": "1,934",
- "example shuffled": "298074, 333927, 94966, 269296, 36790, 255894",
+ "example shuffled": "159443, 74749, 353301, 295109, 406317, 19187",
  "example x": "0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 2, 1, 3, 5, 1",
  "example y": "-3, +5, +6, +7",
  "feature blocks": "13, 4, 13, 4, 1, 1, 1",
@@ -4773,7 +4773,7 @@ window.PT_FACTS = {
      Sky, 0.45 on average), "net" (the network's W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (predictions:
      every cell Mint), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), and with no role's colour "product"
      (X W + b before its function: every cell UnlitFig), "back" (a gradient: Ghost and UnlitFig, o.share UnlitFig,
-     0.3), "blank" (no cells: the Box alone); o.seed (1). Returns w:
+     0.3), "zero" (a gradient at 0: Unlit, every cell), "blank" (no cells: the Box alone); o.seed (1). Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.cell, w.gap, w.pitch; w.counts; w.wall:
        the DL.Wall that holds the places of the cells (w.wall.left(j), w.wall.top(k), w.wall.cx(j), w.wall.cy(k),
        w.wall.cw, w.wall.ch);
@@ -4782,23 +4782,29 @@ window.PT_FACTS = {
        w.rowsIn(y0, y1): [k0, k1], the rows whose cells start at y0 or below and above y1;
        w.bands(n, y0, y1): the rows between y0 and y1 (the whole wall by default) in n bands of about equal rows, the
        markup of each (the rows of an S.cascade);
-       w.markup(): the Box and all its cells.
+       w.markup(): the Box and all its cells; w.spec: the options it was made from.
    - PTW.vector(o): a wall one cell wide: o.w = o.cell + 2 x PAD (8 px for cells of 4); the other options as PTW.wall.
    - PTW.band(o): the rows band of a big matrix: PTW.wall(o) with the break mark across it at o.at (the middle of the
      Box by default): a Paper zigzag 12 px high (its points 6 px above and below o.at, 6 px apart across), its stroke
      4 px, from 6 px left of the Box to 6 px right of it. Returns the wall with w.mark (the zigzag's markup); its
      w.markup() draws the mark over the cells.
    - PTW.lamps(o): a band of lamps in a Box o.w x o.h px at (o.x, o.y), each lit (o.fill, White) or 0 (Unlit), o.share
-     of them lit (0.5), o.seed. Round (default): dots of radius 1.7 x o.cell / 4 px on a pitch of o.cell + o.gap px (6), as
-     many as fit, centred. o.square: squares of o.cell px at the pitch of a wall with the same cells, placed as the
+     of them lit (0.5), o.seed. Round (default): dots of radius 1.7 x o.cell / 4 px on a pitch of o.cell + o.gap px (6),
+     as many as fit, centred. o.square: squares of o.cell px at the pitch of a wall with the same cells, placed as the
      cells of PTW.wall(o) (the same count and pads), so that they stand under a wall's columns. Returns l: l.box,
-     l.ncols, l.nrows, l.cx(j), l.cy(k), l.lit(k, j) (true or false), l.frame(), l.dots(k0, k1, dark) (rows k0 to
-     k1 - 1, one path per fill; dark: all Unlit, the lamps before they light), l.bands(n, dark), l.markup(dark).
+     l.ncols, l.nrows, l.cx(j), l.cy(k), l.lit(k, j) (true or false), l.frame(), l.dots(k0, k1, dark) (rows k0 to k1 -
+     1, one path per fill; dark: all Unlit, the lamps before they light), l.bands(n, dark), l.markup(dark).
    - PTW.dims(box, side, n, o): a dimension line as the kit's DL.dims (Grey 3 px, a bar of 24 px across each end, the
      figure n in KaTeX_Main, o.size px (38), Ink, on a ground of Paper that cuts the line; o.off px from the side, 24);
      on the sides "left" and "right" the figure turned, reading upward. A figure whose ground and two bars are longer
      than the line stands beside the line, outside it (pad 10 px). Its parts as DL.dims's (g.d0, g.d1, line.dl, g.dn,
      data-dims), so that S.dimsGlide works on it; "top" and "bottom" with the figure on the line: DL.dims itself.
+   - The code page's: PTW.after(w, o): the wall w after a step: the same places, o.share of its cells (0.12) changed,
+     the dim fill for the bright one and back, chosen by PTW.rand(o.seed); also of a wall that PTW.after made. Returns
+     the wall with w.flash(fill), the cells that changed, in one fill, and w.turned(), the same in their new fills.
+     PTW.pick(w, rows, x, y): the rows of w given, stacked in that order as a wall at (x, y): { box, rows: [{ markup, dy
+     }] }: a row its strip of Box with its cells, at its place in the stack; dy: the px from there down to its place in
+     w.
    - PTW.rand(seed): the generator, numbers in [0, 1). PTW.CELL, PTW.GAP, PTW.PAD: 4, 2, 2 (the defaults). */
 (function (global) {
   "use strict";
@@ -4811,6 +4817,7 @@ window.PT_FACTS = {
     loss: { fills: ["Unlit", R.losses], share: 0.5 },
     product: { fills: ["Ghost", "UnlitFig"], share: 1 },
     back: { fills: ["Ghost", "UnlitFig"], share: 0.3 },
+    zero: { fills: ["Ghost", "Unlit"], share: 1 },
     blank: { fills: [], share: 0 }
   };
 
@@ -4871,7 +4878,7 @@ window.PT_FACTS = {
       counts.push(row);
     }
     var w = { box: { x: o.x, y: o.y, w: o.w, h: o.h }, ncols: m, nrows: n, padX: cx[1], padTop: cy[1], padBottom: cy[2], wall: dw,
-      counts: counts, cell: g.cell, gap: g.gap, pitch: g.pitch };
+      counts: counts, cell: g.cell, gap: g.gap, pitch: g.pitch, spec: o, fills: role.fills };
     w.frame = function (y0, y1) {
       var a = y0 == null ? o.y : y0, b = y1 == null ? o.y + o.h : y1;
       return D.rect(o.x, a, o.w, b - a, V("Box"));
@@ -4920,6 +4927,35 @@ window.PT_FACTS = {
     }
     w.mark = D.pline(pts, V("Paper"), 4, { join: "miter", cap: "butt" });
     return w;
+  }
+
+  /* ==== a wall after a step, rows of a wall stacked */
+  function after(w, o) {
+    o = o || {};
+    var nw = wall(w.spec), r = rand(o.seed), share = o.share == null ? 0.12 : o.share, moved = [];
+    nw.counts.forEach(function (row, k) {
+      row.forEach(function (c, j) {
+        var v = w.counts[k][j], turn = r() < share && v > 0;
+        row[j] = turn ? 3 - v : v;
+        if (turn) moved.push([k, j]);
+      });
+    });
+    nw.flash = function (fill) { return squarePath(moved.map(function (p) { return [nw.wall.left(p[1]), nw.wall.top(p[0])]; }), fill, nw.cell); };
+    nw.turned = function () {
+      var by = nw.fills.map(function () { return []; });
+      moved.forEach(function (p) { by[nw.counts[p[0]][p[1]] - 1].push([nw.wall.left(p[1]), nw.wall.top(p[0])]); });
+      return by.map(function (pts, i) { return squarePath(pts, nw.fills[i], nw.cell); }).join("");
+    };
+    return nw;
+  }
+  function pick(w, rows, x, y) {
+    var H = 2 * PAD + w.cell, dx = x - w.box.x;
+    return { box: { x: x, y: y, w: w.box.w, h: (rows.length - 1) * w.pitch + H }, rows: rows.map(function (k, i) {
+      var top = y + i * w.pitch, by = w.fills.map(function () { return []; });
+      w.counts[k].forEach(function (c, j) { if (c > 0) by[c - 1].push([w.wall.left(j) + dx, top + PAD]); });
+      return { markup: D.rect(x, top, w.box.w, H, V("Box")) + by.map(function (pts, q) { return squarePath(pts, w.fills[q], w.cell); }).join(""),
+        dy: w.wall.top(k) - PAD - top };
+    }) };
   }
 
   /* ==== a band of lamps: round dots centred in the Box, or (o.square) squares placed as a wall's cells */
@@ -5005,8 +5041,8 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, size: size, CELL: CELL, GAP: GAP,
-    PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, size: size, after: after, pick: pick,
+    CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 
 </script>
@@ -5018,19 +5054,20 @@ window.PT_FACTS = {
    the panel back to W_L, ..., W_1 as one trunk with branches. Walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (cells 3 px, 1 px apart) and the code page's pictures
    (cells 2 px, 1 px apart) use it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the places of PLAN.md's tables (the method's scene 7; the code picture), in stage px, each
-     part as [x0, x1, y0, y1] (the band's parts as [x0, x1]: on the band X's rows give). Keys: cell, gap (the cells'
-     side and the space between two cells); sizes ([37, 64, 64, 4]: in, the hidden layers, out); X and at (the band
-     and the y of its break mark); W[k - 1], b[k - 1]; Y; l (null: no column l); panel (l bar's Box, 106 x 94);
-     labels { size, sizes (true: "W_k: r x c", false: "W_k"), at: per W [x, baseline, anchor] }; names { face ("tex":
-     KaTeX; "code": Inconsolata), size, base (the baseline under the band), drop (code: a name that would come within
-     8 px of the one before on its line goes drop px lower), src (the names drawn by default, per part key: TeX or
-     code text), at (per part key [x, cy, anchor, size]: cy null the base; size: another than the names') }; arrows { w (the line, px), head (a head's
-     length and width), tip (px between a head's tip and its wall), trunk (its points: from the panel's top to the last
-     branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
-     right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
-     Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit); lift
-     (px: the lamps of an eclipse under H_k's place: 176, in PTN.CODE 132).
+   - PTN.METHOD, PTN.CODE, PTN.FOCUS: the places of PLAN.md's tables (the method's scene 7; the code picture; the code
+     picture in focus, a slot 12 px right of each W and b for its gradient, no arrows), in stage px, each part as [x0,
+     x1, y0, y1] (the band's parts as [x0, x1]: on the band X's rows give). Keys: cell, gap (the cells' side and the
+     space between two cells); sizes ([37, 64, 64, 4]: in, the hidden layers, out); X and at (the band and the y of its
+     break mark); W[k - 1], b[k - 1]; Y; l (null: no column l); panel (l bar's Box, 106 x 94); labels { size, sizes
+     (true: "W_k: r x c", false: "W_k"), at: per W [x, baseline, anchor] }; names { face ("tex": KaTeX; "code":
+     Inconsolata), size, base (the baseline under the band), drop (code: a name that would come within 8 px of the one
+     before on its line goes drop px lower), src (the names drawn by default, per part key: TeX or code text), at (per
+     part key [x, cy, anchor, size]: cy null the base; size: another than the names') }; arrows { w (the line, px), head
+     (a head's length and width), tip (px between a head's tip and its wall), trunk (its points: from the panel's top to
+     the last branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands
+     on W_k's right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1,
+     scene 6's Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps
+     lit); lift (px: the lamps of an eclipse under H_k's place: 176, in PTN.CODE and PTN.FOCUS 132).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
      l (null), panel, result (the result panel in the Box, 72 x 60, its halo 7 px), band { top, h, at, x0, x1 } (the
@@ -5038,33 +5075,32 @@ window.PT_FACTS = {
      arrows (the geometry of PTN.arrows); L (the layers, 3), sizes, cell, gap. A wall's width that is not its count
      of cells at the spec's cell and gap: an error.
    - PTN.net(spec, o): the builder of the parts, n: n.P its places, n.o the options (spec with o). Walls (PTW, role and
-     seed held as w.role, w.seed): n.X (role data, the band), n.W[k - 1], n.b[k - 1] (role net, o.share Amber, 0.8),
-     n.Y (role data), n.l (role loss, share 0.5); n.H[k - 1]: the lamps of layer k on X's rows and W_k's columns
-     (PTW.lamps, square: o.cell px, at the walls' pitch), lit by a seeded generator, o.share of them (0.5): White
-     above 0, Unlit at 0; n.H[L - 1], the output: every cell lit (Mint, the role of predictions), dark Unlit.
-     n.wall(part, k, q): a wall in the place of part ("X", "W", "b", "Y", "l") in the state q.state: "front" (the
-     cells as guessed), "back" (the gradient: role back, Ghost and UnlitFig, 0.3 UnlitFig), "blank" (the Box alone);
-     q.steps (0): the front after that many steps, each changing q.share (0.12) of the cells (the dim fill for the
-     bright one and back), chosen by PTW.rand.
-     n.markup(key, q): a part's markup (SVG, stage px) in a group <g class="ptn ..." data-part="key">: walls and
-     lamps carry the class ptn-keep (a label keeps clear of their box; audit.js); q.walls ("front", "back", "blank";
-     or per layer), q.steps (or per layer), q.lamps ("dark", "lit"; or per layer, the output's the last), q.light
-     ({ d, step, bands }: the lit lamps or cells in q.light.bands bands of rows, each a group class lt with data-d
-     d + i x step ms: the kit's lights switch on one after another), q.l ("dark": the Box alone; "lit").
-     n.rows(key, nb): a data wall (X, Y, l) as its frame and nb bands of rows: { frame, bands } (the rows of a
-     cascade). n.mark(): the break mark across the band (PTW.band's zigzag, Paper). n.panel(): the loss's panel (Rose,
-     RoseHalo) in its Box, no figure. n.labelTex(k, q): "W_k: r x c" (q.figs: the sizes as shown, PT.Ftex), "W_k" (spec labels
-     without sizes, or q.sizes false), q.back: "\nabla W_k". n.label(k, q), n.name(key, src): the markup of a label
-     or a name in SVG (PTN.tex; a code name in Inconsolata).
-     n.lit(k, i, j): lamp (i, j) of layer k lit. n.litBands(key, nb): the lights of H1, H2, out (the lit lamps, White; the output's cells, Mint)
-     or l (its cells) in nb bands of rows, the markup of each (the bands of a light, LightStep apart). n.rowCells(i), n.row(i): the boxes of X's row i and their box;
-     n.colCells(k, j), n.col(k, j): of W_k's column j; n.bCell(k, j): b_k's cell j; n.meet(k, i, j): the middle of
-     H_k's cell (i, j), where row i of X (or of H_{k - 1}) and column j of W_k meet. n.boxes(): the boxes a label and
-     an arrow keep clear of, per part key. n.crossings(): the arrows' segments that cross a part's box
-     ([] in PTN.METHOD and PTN.CODE).
-     n.markOf(key, dy): the piece of the break mark over the column key, dy px lower. For applying ReLU as the kit draws
-     it (S.eclipse): n.product(k, nb): the cells of X W + b in H_k's place (UnlitFig) in nb bands; n.under(k, nb):
-     layer k's lamps spec.lift px under H_k's place, { box, bands, mark }.
+     seed held as w.role, w.seed): n.X (role data, the band), n.W[k - 1], n.b[k - 1] (role net, o.share Amber, 0.8), n.Y
+     (role data), n.l (role loss, share 0.5); n.H[k - 1]: the lamps of layer k on X's rows and W_k's columns (PTW.lamps,
+     square: o.cell px, at the walls' pitch), lit by a seeded generator, o.share of them (0.5): White above 0, Unlit at
+     0; n.H[L - 1], the output: every cell lit (Mint, the role of predictions), dark Unlit. n.wall(part, k, q): a wall
+     in the place of part ("X", "W", "b", "Y", "l") in the state q.state: "front" (the cells as guessed), "back" (the
+     gradient: role back, Ghost and UnlitFig, 0.3 UnlitFig), "blank" (the Box alone); q.steps (0): the front after that
+     many steps, each changing q.share (0.12) of the cells (the dim fill for the bright one and back), chosen by
+     PTW.rand. n.markup(key, q): a part's markup (SVG, stage px) in a group <g class="ptn ..." data-part="key">: walls
+     and lamps carry the class ptn-keep (a label keeps clear of their box; audit.js); q.walls ("front", "back", "blank";
+     or per layer), q.steps (or per layer), q.lamps ("dark", "lit"; or per layer, the output's the last), q.light ({ d,
+     step, bands }: the lit lamps or cells in q.light.bands bands of rows, each a group class lt with data-d d + i x
+     step ms: the kit's lights switch on one after another), q.l ("dark": the Box alone; "lit"). n.rows(key, nb): a data
+     wall (X, Y, l) as its frame and nb bands of rows: { frame, bands } (the rows of a cascade). n.mark(): the break
+     mark across the band (PTW.band's zigzag, Paper). n.panel(): the loss's panel (Rose, RoseHalo) in its Box, no
+     figure. n.labelTex(k, q): "W_k: r x c" (q.figs: the sizes as shown, PT.Ftex), "W_k" (spec labels without sizes, or
+     q.sizes false), q.back: "\nabla W_k". n.label(k, q), n.name(key, src): the markup of a label or a name in SVG
+     (PTN.tex; a code name in Inconsolata). n.lit(k, i, j): lamp (i, j) of layer k lit. n.litBands(key, nb): the lights
+     of H1, H2, out (the lit lamps, White; the output's cells, Mint) or l (its cells) in nb bands of rows, the markup of
+     each (the bands of a light, LightStep apart). n.lampBands(k, nb): every lamp of layer k in nb bands, White or
+     Unlit. n.rowCells(i), n.row(i): the boxes of X's row i and their box; n.colCells(k, j), n.col(k, j): of W_k's
+     column j; n.bCell(k, j): b_k's cell j; n.meet(k, i, j): the middle of H_k's cell (i, j), where row i of X (or of
+     H_{k - 1}) and column j of W_k meet. n.boxes(): the boxes a label and an arrow keep clear of, per part key.
+     n.crossings(): the arrows' segments that cross a part's box ([] in PTN.METHOD and PTN.CODE). n.markOf(key, dy): the
+     piece of the break mark over the column key, dy px lower. For applying ReLU as the kit draws it (S.eclipse):
+     n.product(k, nb): the cells of X W + b in H_k's place (UnlitFig) in nb bands; n.under(k, nb): layer k's lamps
+     spec.lift px under H_k's place, { box, bands, mark }.
    - PTN.scheme(target, spec, o): draws the parts on target and returns { parts, n, P }: parts[key] the part. target
      a Stage (S.svg and DL.texAt: each part an element of the stage, for the motions: S.play, S.swap, S.leave), an SVG
      element (each part a <g> appended to it), or null (each part its markup). Keys in drawing order (PTN.KEYS): X,
@@ -5082,8 +5118,9 @@ window.PT_FACTS = {
      a triangle; o.ghost: Ghost, dashed; o.in, o.out (a Stage); o.motion false: no motion.
    - PTN.tex(src, x, base, size, anchor): a formula on its baseline, its left end ("start", the default), its middle or
      its right end ("end") at x: KaTeX's line as SVG text, a group of class tx, its scripts of class ts; the faces of
-     KaTeX loaded before (pt.js, lc-app.js). No foreignObject: WebKit (Safari, every browser of an iPad) draws KaTeX's
-     positioned spans in one at the corner of the svg. PTN.code(text, x, base, size, anchor): a name in the code's face.
+     KaTeX loaded before (pt.js, lc-app.js); PTN.texW(src, size): its width, px. No foreignObject: WebKit (Safari, every
+     browser of an iPad) draws KaTeX's positioned spans in one at the corner of the svg. PTN.code(text, x, base, size,
+     anchor): a name in the code's face.
    - PTN.stagger(list, base, drop, pad): the baselines of names under columns, [{ x0, x1 }] from left to right: base,
      or base + drop where a name would come within pad px (8) of the one before on its line.
    - PTN.union(boxes): the box [x, y, w, h] that holds the boxes [x, y, w, h] or { x, y, w, h }. */
@@ -5115,11 +5152,24 @@ window.PT_FACTS = {
     W: [[1290, 1485, 554, 668], [1509, 1704, 473, 668], [1728, 1743, 473, 668]],
     b: [[1290, 1485, 674, 680], [1509, 1704, 674, 680], [1728, 1743, 674, 680]],
     Y: [1775, 1790], l: null,
-    panel: [1560, 1666, 870, 964], lift: 132,
+    panel: [1718, 1824, 870, 964], lift: 132,
     labels: { size: 38, sizes: false, at: [[1387.5, 540, "middle"], [1606.5, 459, "middle"], [1735.5, 459, "middle"]] },
-    names: { face: "code", size: 28, base: 852, drop: 40, src: {}, at: { Y: [1824, null, "end"], lbar: [1544, 917, "end"] } },
-    arrows: { w: 4, head: 14, tip: 2, trunk: [[1666, 917], [1812, 917], [1812, 404], [1450, 404]],
+    names: { face: "code", size: 34, base: 852, src: {} },
+    arrows: { w: 4, head: 14, tip: 2, trunk: [[1812, 870], [1812, 404], [1450, 404]],
       branches: [[3, 1812, 560, "right"], [2, 1680, 404, "top"], [1, 1450, 404, "top"]] },
+    seed: 7, share: 0.5
+  };
+  /* the code picture in focus: the same cells, room for a gradient as wide 12 px right of each W and b; the arrows are the
+     code page's own (lc-poker-train.js) */
+  var FOCUS = {
+    cell: 2, gap: 1, sizes: [37, 64, 64, 4],
+    X: [724, 838, 690, 810], at: 750,
+    W: [[862, 1057, 554, 668], [1288, 1483, 473, 668], [1714, 1729, 473, 668]],
+    b: [[862, 1057, 674, 680], [1288, 1483, 674, 680], [1714, 1729, 674, 680]],
+    Y: [1780, 1795], l: null,
+    panel: [1560, 1666, 870, 964], lift: 132,
+    labels: { size: 38, sizes: false, at: [[1057, 540, "end"], [1483, 459, "end"], [1729, 459, "end"]] },
+    names: { face: "code", size: 34, base: 852, src: {} }, arrows: null,
     seed: 7, share: 0.5
   };
   var KEYS = ["X", "W1", "b1", "H1", "W2", "b2", "H2", "W3", "b3", "out", "Y", "l", "lbar", "mark", "label1", "label2", "label3",
@@ -5394,14 +5444,16 @@ window.PT_FACTS = {
         return squares(pts, "UnlitFig", c.cell);
       });
     };
+    /* layer k's lamps in nb bands of rows, the markup of each: White above 0, Unlit at 0 (the output's cells Mint) */
+    n.lampBands = function (k, nb) { return bandsOf(n.H[k - 1].nrows, nb).map(function (r) { return lampCells(k, r[0], r[1], false); }); };
     /* layer k's lamps computed under the product, spec.lift px lower (the kit's S.eclipse): their Box, their rows in nb
-       bands (White above 0, Unlit at 0), their piece of the break mark */
+       bands (lampBands), their piece of the break mark */
     n.under = function (k, nb) {
       var dy = s.lift, hb = R.H[k - 1];
       if (!(dy > 0)) throw new Error("PTN: no lift in this spec");
       function low(m) { return '<g transform="translate(0 ' + dy + ')">' + m + "</g>"; }
       return { box: group("L" + k, "ptn-keep", D.rect(hb.x, hb.y + dy, hb.w, hb.h, V("Box"))),
-        bands: bandsOf(n.H[k - 1].nrows, nb).map(function (r) { return low(lampCells(k, r[0], r[1], false)); }), mark: n.markOf("H" + k, dy) };
+        bands: n.lampBands(k, nb).map(low), mark: n.markOf("H" + k, dy) };
     };
     n.panel = function () {
       var b = R.panel, r = R.result, g = RES.halo;
@@ -5623,8 +5675,8 @@ window.PT_FACTS = {
     return out;
   }
 
-  global.PTN = { METHOD: METHOD, CODE: CODE, KEYS: KEYS, spec: spec, places: places, net: net, scheme: scheme, arrows: arrows,
-    tex: tex, code: code, stagger: stagger, union: union };
+  global.PTN = { METHOD: METHOD, CODE: CODE, FOCUS: FOCUS, KEYS: KEYS, spec: spec, places: places, net: net, scheme: scheme, arrows: arrows,
+    tex: tex, texW: function (src, size) { return runsOf(src).w * size / TX; }, code: code, stagger: stagger, union: union };
 })(window);
 
 </script>

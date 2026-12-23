@@ -4833,7 +4833,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     body += line(ruleX, y, ruleX, y + h, C.Ink, 1.5);
     var its = { card: S.svg(body, { in: o.in }) };
     its.head = [D.texAt(S, "x", inX + tw / 2, y + 36, 34, { anchor: "middle", in: o.in }),
-      D.texAt(S, "f(x)", outX + t / 2 + 6, y + 36, 30, { anchor: "middle", in: o.in })];
+      D.texAt(S, "f(x)", t < 30 ? (ruleX + x + w) / 2 : outX + t / 2 + 6, y + 36, t < 30 ? 26 : 30, { anchor: "middle", in: o.in })];
     its.rows = []; its.outs = []; its.arrows = [];
     rows.forEach(function (r, k) {
       var at = o.rowIn ? o.rowIn[k] : o.in;
@@ -4916,8 +4916,10 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     ["The Deutsch\u2013Jozsa algorithm", "Zero-constant or balanced? One call of the circuit", "Deutsch\u2013Jozsa"],
     ["Grover's algorithm", "A lock's needle among N combinations, in about \u221AN queries", "Grover"]
   ];
+  /* the near half of an orbit round (sx, sy) that ends at x; its flatness k: the outermost above the foot's dots, the
+     innermost of a planet close up under its numeral */
   function frontArc(sx, sy, x, k, sw) {
-    var rx = x - sx, ry = (k || 0.16) * rx;
+    var rx = x - sx, ry = (k || 0.15) * rx;
     return '<path d="M ' + f2(sx - rx) + " " + f2(sy) + " A " + f2(rx) + " " + f2(ry) + " 0 0 0 " + f2(x) + " " + f2(sy) + '" fill="none" stroke="' +
       C.Ink + '" stroke-width="' + (sw || 2.4) + '"/>';
   }
@@ -4948,7 +4950,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     S.svg(head);
     /* click 1: the system */
     var o = circle(SX, SY, SR, C.Amber);
-    PL.forEach(function (x) { o += frontArc(SX, SY, x); });
+    PL.forEach(function (x) { o += frontArc(SX, SY, x, 0.135); });
     PL.forEach(function (x, k0) {
       var k = k0 + 1, name = QC.SECTIONS[k0][2];
       if (k === cur) {
@@ -5705,9 +5707,13 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     }
     return A;
   }
-  /* the box of column j (from its figure to its bit array), and an Amber ring round it */
+  /* the box of column j (from its figure to its bit array), and an Amber ring round it: wider by 5 px on each side round
+     the needle's column (its word "needle"), and by ex px on the right (a bracket and its length) */
   function colBox(A, j) { return [A.cx[j] - A.colW / 2 + 5, A.figY - 30, A.colW - 10, A.tilesY + 50 - (A.figY - 30)]; }
-  function colRing(A, j) { var b = colBox(A, j); return QC.rect(b[0], b[1], b[2], b[3], "none", 'rx="14" ' + RING); }
+  function colRing(A, j, ex) {
+    var b = colBox(A, j), q = j === ND ? 5 : 0;
+    return QC.rect(b[0] - q, b[1], b[2] + 2 * q + (ex || 0), b[3], "none", 'rx="14" ' + RING);
+  }
   /* the figures over the capsules: states [[click, values, kind, delay], ...], kind "dec" (two decimals) or "unit"
      (TeX, in units of 1/sqrt 8); delay a number or a function of the column; a figure changes where its value or kind
      does: the new one shows its delay into its click, the old one holds until then. A state of click 0 gives the figures
@@ -5763,16 +5769,17 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     }
     return it;
   }
-  /* a bracket beside the capsule of column j, from the alpha v1 to v2, with its length (TeX, Amber) */
+  /* a bracket beside the capsule of column j (o.gap px from it), from the alpha v1 to v2, with its length (TeX, Amber,
+     o.lab px right of the bracket) */
   function bracket(S, A, j, v1, v2, tex, o) {
-    var x = A.cx[j] + A.W / 2 + 12, y1 = A.y0 - v1 * A.L, y2 = A.y0 - v2 * A.L, yl = (y1 + y2) / 2;
+    var x = A.cx[j] + A.W / 2 + (o.gap || 12), y1 = A.y0 - v1 * A.L, y2 = A.y0 - v2 * A.L, yl = (y1 + y2) / 2;
     if (Math.abs(y1 - y2) < 50) {
       var ref = A.y0 - (o.ref || 0) * A.L, far = Math.abs(y1 - ref) > Math.abs(y2 - ref) ? y1 : y2;
       yl = far + (far < ref ? -19 : 19);
     }
     var mk = QC.line(x, y1, x, y2, C.Amber, 3.5) + QC.line(x - 7, y1, x + 7, y1, C.Amber, 3.5) + QC.line(x - 7, y2, x + 7, y2, C.Amber, 3.5);
     var it = S.svg(mk, { in: o.in, out: o.out, delay: o.delay });
-    var lab = QC.texAt(S, tex, x + 10, yl + 10, o.size || 30, { col: "AmberWord", in: o.in, out: o.out, delay: o.delay });
+    var lab = QC.texAt(S, tex, x + (o.lab || 10), yl + 10, o.size || 30, { col: "AmberWord", in: o.in, out: o.out, delay: o.delay });
     return [it, lab];
   }
   /* the average: a dashed line across the capsules that glides; states [[click, v], ...], each move o.delayAt(click) ms
@@ -5835,13 +5842,14 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return tLine;
   }
   /* the reading on click at: the strip flies into the sensor at (gx, gy) (through the stage point o.via), a flash, the
-     bits of row k come out under it, o.label under them; o.lock: the lock beside them, its dials the bits, opens */
+     bits of row k come out under it, o.label under them (its middle at o.lx, by default gx); o.lock: the lock beside
+     them, its dials the bits, opens */
   function readOut(S, A, at, k, o) {
     var gx = o.gx, gy = o.gy, t = 34, bw = QC.bitsW(A.n, t), by = gy + 96;
     S.svg(QC.gate(gx, gy, 110, { w: 40 }), { in: at });
     var SC = A.SC;
     var bits = S.svg(QC.bits(gx - bw / 2, by, t, QC.rowsOf(A.n)[k]), { in: at, delay: 1700 });
-    if (o.label) QC.words(S, o.label, gx, by + 34, 26, { anchor: "middle", align: "center", weight: 700, in: at, delay: 1900 });
+    if (o.label) QC.words(S, o.label, o.lx || gx, by + 34, 26, { anchor: "middle", align: "center", weight: 700, in: at, delay: 1900 });
     if (o.lock) lockAt(S, gx + bw / 2 + 52, by - 0.36 * 72, 72, at, { digits: QC.rowsOf(A.n)[k].map(String), delay: 2100, open: 2700 });
     QC.play(S, at, function () {
       var mid = o.via ? [o.via[0] - SC[0], o.via[1] - SC[1]] : [(gx - SC[0]) * 0.5, Math.min(0, gy - SC[1]) - 90];
@@ -5852,7 +5860,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   }
   /* "the alphas, in units of 1/sqrt 8" over the frame's right end, from click a to click b */
   function unitsLabel(S, A, a, b) {
-    QC.words(S, "the alphas, in units of " + m("1/\\sqrt{8} \\approx 0.35"), A.x + A.w, A.y - 38, 28, { anchor: "end", weight: 700, col: C.Grey, in: a,
+    QC.words(S, "the alphas, in units of " + m("1/\\sqrt{8} \\approx 0.35"), A.x + A.w, A.y - 44, 28, { anchor: "end", weight: 700, col: C.Grey, in: a,
       out: b });
   }
   /* a copy of the qubit array's strip travels through the stage points [[x, y, share, scale], ...], then is removed */
@@ -6276,7 +6284,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     var c = A.cx[ND], bw = A.W * 0.6;
     QC.caption(S, "The emulator " + m("U_f") + " flips the sign of the needle's alpha: 1 becomes " + m("-1") + ".",
       { to: colBox(A, ND), side: "below", w: 560, p: 300, in: 3, out: 4, delay: TF + 1200 });
-    S.svg(colRing(A, ND), { in: 4 });
+    S.svg(colRing(A, ND, 12), { in: 4 });
     S.svg(QC.rect(c - bw / 2, A.y0 - h[ND] * A.L, bw, h[ND] * A.L, "none", 'stroke="' + C.Ghost + '" stroke-width="2.5" stroke-dasharray="5 4"'), { in: 4 });
     S.fact("alpha after H, n = 3", QC.fig(h[0]), "0.35");
     S.fact("alpha after H (units)", unitTex(U3[0][0]), "1");
@@ -6325,11 +6333,12 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     unitsLabel(S, A, 1);
     avgDyn(S, A, [[1, avg]], { in: 1 });
     avgLabel(S, A, avg, "\\tfrac{3}{4}", { in: 1 });
-    /* a column alone on its click: ring and brackets stay for the click; columns swept together: a ring that moves on */
+    /* a column alone on its click: ring and brackets stay for the click, the brackets inside the ring; columns swept
+       together: a ring that moves on */
     R3.forEach(function (r, j) {
-      var cj = MCL[j], t0 = MT0[j], tm = t0 + MW[j], d = unitTex(Math.abs(um[j] - 0.75)), sz = j === ND ? 30 : 26;
+      var cj = MCL[j], t0 = MT0[j], tm = t0 + MW[j], d = unitTex(Math.abs(um[j] - 0.75)), sz = j === ND ? 24 : 26, lab = j === ND ? 8 : 10;
       var alone = MCL.filter(function (c) { return c === cj; }).length === 1;
-      if (alone) S.svg(colRing(A, j), { in: cj, out: cj + 1, delay: t0 });
+      if (alone) S.svg(colRing(A, j, j === ND ? 12 : 10), { in: cj, out: cj + 1, delay: t0 });
       pointer(S, A, j, [[cj, mr[j]]], { in: cj, delay: t0, from: mk[j], fromDelay: tm });
       QC.play(S, cj, function () {
         var a = [QC.flash(S, [A.cx[j], A.y0 - mk[j] * A.L], { delay: t0 + 200, r: 42, w: 6 })];
@@ -6337,8 +6346,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
         return a;
       });
       if (!alone) return;
-      bracket(S, A, j, mk[j], avg, d, { in: cj, out: cj + 1, delay: tm, ref: avg, size: sz });
-      bracket(S, A, j, avg, mr[j], d, { in: cj, out: cj + 1, delay: tm + 900, ref: avg, size: sz });
+      bracket(S, A, j, mk[j], avg, d, { in: cj, out: cj + 1, delay: tm, ref: avg, size: sz, gap: 9, lab: lab });
+      bracket(S, A, j, avg, mr[j], d, { in: cj, out: cj + 1, delay: tm + 900, ref: avg, size: sz, gap: 9, lab: lab });
     });
     var bx = [A.x, A.y, A.w, A.h];
     function al(j) { return (A.cx[j] - A.x) / A.w; }
@@ -6392,7 +6401,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     /* click 5: in alphas; click 6: the sensor */
     S.svg(colRing(A, ND), { in: 5 });
     S.svg(QC.arrow(BS.box[0] + BS.box[2] + 4, BS.y, 1680 - 26, BS.y, { w: 3, head: 12 }), { in: 6 });
-    readOut(S, A, 6, ND, { gx: 1680, gy: BS.y, via: [1640, 300], label: "probability " + prob(mr[ND]), lock: true });
+    readOut(S, A, 6, ND, { gx: 1680, gy: BS.y, via: [1640, 300], label: "probability " + prob(mr[ND]), lx: 1712, lock: true });
     S.fact("average, rotation 2 (units)", uTex(avg), "\\tfrac{1}{8}");
     S.fact("needle after rotation 2 (units)", unitTex(U3[4][ND]), "2\\tfrac{3}{4}");
     S.fact("others after rotation 2 (units)", unitTex(U3[4][0]), "-\\tfrac{1}{4}");

@@ -4833,7 +4833,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     body += line(ruleX, y, ruleX, y + h, C.Ink, 1.5);
     var its = { card: S.svg(body, { in: o.in }) };
     its.head = [D.texAt(S, "x", inX + tw / 2, y + 36, 34, { anchor: "middle", in: o.in }),
-      D.texAt(S, "f(x)", outX + t / 2 + 6, y + 36, 30, { anchor: "middle", in: o.in })];
+      D.texAt(S, "f(x)", t < 30 ? (ruleX + x + w) / 2 : outX + t / 2 + 6, y + 36, t < 30 ? 26 : 30, { anchor: "middle", in: o.in })];
     its.rows = []; its.outs = []; its.arrows = [];
     rows.forEach(function (r, k) {
       var at = o.rowIn ? o.rowIn[k] : o.in;
@@ -4916,8 +4916,10 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     ["The Deutsch\u2013Jozsa algorithm", "Zero-constant or balanced? One call of the circuit", "Deutsch\u2013Jozsa"],
     ["Grover's algorithm", "A lock's needle among N combinations, in about \u221AN queries", "Grover"]
   ];
+  /* the near half of an orbit round (sx, sy) that ends at x; its flatness k: the outermost above the foot's dots, the
+     innermost of a planet close up under its numeral */
   function frontArc(sx, sy, x, k, sw) {
-    var rx = x - sx, ry = (k || 0.16) * rx;
+    var rx = x - sx, ry = (k || 0.15) * rx;
     return '<path d="M ' + f2(sx - rx) + " " + f2(sy) + " A " + f2(rx) + " " + f2(ry) + " 0 0 0 " + f2(x) + " " + f2(sy) + '" fill="none" stroke="' +
       C.Ink + '" stroke-width="' + (sw || 2.4) + '"/>';
   }
@@ -4948,7 +4950,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     S.svg(head);
     /* click 1: the system */
     var o = circle(SX, SY, SR, C.Amber);
-    PL.forEach(function (x) { o += frontArc(SX, SY, x); });
+    PL.forEach(function (x) { o += frontArc(SX, SY, x, 0.135); });
     PL.forEach(function (x, k0) {
       var k = k0 + 1, name = QC.SECTIONS[k0][2];
       if (k === cur) {
@@ -5870,7 +5872,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   function negative(S) {
     QC.chrome(S, null, "Negative alphas", K);
     QC.say(S, [{ text: "The probabilities are the squares of the alphas.", in: 1 }]);
-    var o = { n: 1, show: "both", rowH: 72, t: 48, L: 90, H: 30, fs: 38, cell: 84, numW: 100 };
+    var o = { n: 1, show: "both", rowH: 72, t: 48, L: 82, H: 30, fs: 38, cell: 84, numW: 100 };
     function arr(x, al, at, name) {
       var q = {};
       for (var k in o) q[k] = o[k];
@@ -5881,7 +5883,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       return A;
     }
     arr(660, [0.6, 0.8], 1, "\\psi");
-    var A2 = arr(1300, [0.6, -0.8], 2, "\\psi'");
+    var A2 = arr(1290, [0.6, -0.8], 2, "\\psi'");
     QC.caption(S, "A negative alpha: its square is positive.", { to: [A2.cells[1][0], A2.y, A2.cells[1][2], A2.h], side: "below", w: 400, in: 2 });
   }
 

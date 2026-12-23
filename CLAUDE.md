@@ -59,7 +59,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `5c086a1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `5c086a1` |
-| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `4a0a03f` |
+| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `60baca5` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -424,3 +424,6 @@ Visualizations, Coding exercises.
 - 2026-12-23: the module recopied, w1-cx-private `48af9fb` (CP): sentences about one object as captions beside it, on
   the products pages (34 of 84), the market's pages (22 of 55) and both live coding pages (32 sentences); words and
   clicks as before; only this folder copied.
+- 2026-12-23: the quantum computing visualization recopied, w1-lecture-material `60baca5`: words that touched a line, a
+  frame or a star moved clear on all five pages; the title slides' orbits flatter, above the foot's dots; the link
+  between Alice and Bob dashed from the start; scenes and clicks unchanged; only this folder copied.

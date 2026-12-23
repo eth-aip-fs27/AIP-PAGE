@@ -4833,7 +4833,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     body += line(ruleX, y, ruleX, y + h, C.Ink, 1.5);
     var its = { card: S.svg(body, { in: o.in }) };
     its.head = [D.texAt(S, "x", inX + tw / 2, y + 36, 34, { anchor: "middle", in: o.in }),
-      D.texAt(S, "f(x)", outX + t / 2 + 6, y + 36, 30, { anchor: "middle", in: o.in })];
+      D.texAt(S, "f(x)", t < 30 ? (ruleX + x + w) / 2 : outX + t / 2 + 6, y + 36, t < 30 ? 26 : 30, { anchor: "middle", in: o.in })];
     its.rows = []; its.outs = []; its.arrows = [];
     rows.forEach(function (r, k) {
       var at = o.rowIn ? o.rowIn[k] : o.in;
@@ -4916,8 +4916,10 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     ["The Deutsch\u2013Jozsa algorithm", "Zero-constant or balanced? One call of the circuit", "Deutsch\u2013Jozsa"],
     ["Grover's algorithm", "A lock's needle among N combinations, in about \u221AN queries", "Grover"]
   ];
+  /* the near half of an orbit round (sx, sy) that ends at x; its flatness k: the outermost above the foot's dots, the
+     innermost of a planet close up under its numeral */
   function frontArc(sx, sy, x, k, sw) {
-    var rx = x - sx, ry = (k || 0.16) * rx;
+    var rx = x - sx, ry = (k || 0.15) * rx;
     return '<path d="M ' + f2(sx - rx) + " " + f2(sy) + " A " + f2(rx) + " " + f2(ry) + " 0 0 0 " + f2(x) + " " + f2(sy) + '" fill="none" stroke="' +
       C.Ink + '" stroke-width="' + (sw || 2.4) + '"/>';
   }
@@ -4948,7 +4950,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     S.svg(head);
     /* click 1: the system */
     var o = circle(SX, SY, SR, C.Amber);
-    PL.forEach(function (x) { o += frontArc(SX, SY, x); });
+    PL.forEach(function (x) { o += frontArc(SX, SY, x, 0.135); });
     PL.forEach(function (x, k0) {
       var k = k0 + 1, name = QC.SECTIONS[k0][2];
       if (k === cur) {
@@ -5751,7 +5753,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return s;
   }
   /* sparkles: four-pointed Amber stars twinkling, small Ink dots */
-  var SPARKS = [[1010, 150, 15, 0], [1185, 235, 10, 0.7], [1330, 150, 13, 1.3], [1470, 250, 9, 0.4], [1255, 370, 8, 1.9], [1400, 730, 12, 0.9],
+  var SPARKS = [[1110, 128, 15, 0], [1185, 235, 10, 0.7], [1330, 150, 13, 1.3], [1470, 250, 9, 0.4], [1255, 370, 8, 1.9], [1400, 730, 12, 0.9],
     [1230, 800, 9, 1.6], [1060, 720, 10, 2.2], [1770, 650, 11, 0.2], [1490, 450, 9, 1.1], [730, 150, 12, 1.4], [1790, 170, 10, 0.5]];
   function sparksMk() {
     return SPARKS.map(function (q) {
@@ -5798,11 +5800,19 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     S.svg(QC.arrow((x1 + x2) / 2, y, x1, y, { w: 3, head: 16 }) + QC.arrow((x1 + x2) / 2, y, x2, y, { w: 3, head: 16 }) +
       QC.text((x1 + x2) / 2, y - 18, "4 light years", 30, C.Ink, 700, "middle"), { in: at, delay: delay });
   }
+  /* the link between two cells; with its word, up to the upper part of the 2nd cell, clear of the caption below it */
   function linkMk(a, b, label) {
-    var x1 = a[0] + 30, y1 = a[1], x2 = b[0] - 30, y2 = b[1];
+    var x1 = a[0] + 30, y1 = a[1], x2 = b[0] - 30, y2 = b[1] - (label ? 12 : 0);
     var s = QC.line(x1, y1, x2, y2, C.Ink, 3, 'stroke-dasharray="10 8"');
-    if (label) s += QC.text((x1 + x2) / 2, (y1 + y2) / 2 - 18, "entangled", 28, C.Grey, 700, "middle");
+    if (label) s += QC.text((x1 + x2) / 2, (y1 + y2) / 2 - 28, "entangled", 28, C.Grey, 700, "middle");
     return s;
+  }
+  /* the link drawn on, dash after dash, its dashes then as they are (QC.drawOn leaves a line solid) */
+  function linkOn(it, delay, dur) {
+    var ln = it.el.querySelector("line"), n = Math.ceil(Math.hypot(ln.x2.baseVal.value - ln.x1.baseVal.value, ln.y2.baseVal.value - ln.y1.baseVal.value) / 18);
+    return QC.anim(ln, QC.range(n + 1).map(function (k) {
+      return { strokeDasharray: QC.range(n).map(function (j) { return j < k ? "10 8" : "0 18"; }).join(" ") };
+    }), dur, delay);
   }
 
   function agenda(S) {
@@ -5901,16 +5911,18 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     var A = QC.qarray(S, withP2({ x: 700, y: 450, alphas: E00, name: PHI, in: 1, grow: false }));
     S.svg(tagMk(A.stripCX(0), A.strip[1] - 24, 1) + tagMk(A.stripCX(1), A.strip[1] - 24, 2), { in: 1 });
     var c = 60, SC = [A.strip[0] + A.strip[2] / 2, A.strip[1] + A.strip[3] / 2];
-    /* a branch: the 1st reads v (click at) */
+    /* a branch: the 1st reads v (click at); its two labels at y = ly, on the side of its cells away from phi, clear of
+       the arrow */
     function branch(at, v, cy) {
+      var ly = v ? cy + c / 2 + 10 : cy - c / 2 - 46;
       var ax = 1220, bx = 1540, other = v ? [0, 1] : [2, 3], keep = v ? 3 : 0, tc = crossAt(-80, 30, 750, 700);
       S.svg(QC.arrow(A.x + A.w + 14, A.cy[v ? 3 : 0], ax - c / 2 - 16, cy, { w: 3, head: 14 }), { in: at });
       var c1 = S.svg(cellFaces(ax, cy, c, v), { in: at, delay: 650 }), c2 = S.svg(cellMk(ax + c, cy, c, "q"), { in: at, delay: 650 });
       QC.dyn(S, c1, [[0, 0], [at, 1]], setFaces, function (el) { return switchFaces(el, tc); });
-      QC.words(S, "the 1st reads " + v, ax + c / 2, cy - c / 2 - 46, 28, { weight: 700, anchor: "middle", col: C.Grey, in: at, delay: 1300 });
+      QC.words(S, "the 1st reads " + v, ax + c / 2, ly, 28, { weight: 700, anchor: "middle", col: C.Grey, in: at, delay: 1300 });
       S.svg(QC.arrow(ax + 1.5 * c + 18, cy, bx - c / 2 - 18, cy, { w: 3, head: 14 }), { in: at, delay: 2000 });
       var pb = S.svg(cellMk(bx, cy, c, v) + cellMk(bx + c, cy, c, v), { in: at, delay: 2200 });
-      QC.words(S, "the 2nd will read " + v, bx + c / 2, cy - c / 2 - 46, 28, { weight: 700, anchor: "middle", col: C.Grey, in: at, delay: 2200 });
+      QC.words(S, "the 2nd will read " + v, bx + c / 2, ly, 28, { weight: 700, anchor: "middle", col: C.Grey, in: at, delay: 2200 });
       QC.words(S, "certain", bx + 1.5 * c + 20, cy - 16, 30, { weight: 700, in: at, delay: 2500 });
       /* in phi: the rows the reading rules out fade; the row left is ringed */
       var veil = QC.rect(A.x + 4, A.cy[other[0]] - A.rowH / 2, A.w - 8, 2 * A.rowH, C.Frame, 'opacity="0.78"');
@@ -5958,7 +5970,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     QC.play(S, 2, function () {
       return [QC.travel(S, p1, [[0, 0, 0, 1, 1], [ALICE.cell[0] - cA[0], ALICE.cell[1] - cA[1], 1, 52 / 64, 1]], { center: cA, dur: 650, easing: QC.EASE }),
         QC.travel(S, p2, [[0, 0, 0, 1, 1], [BOB0.cell[0] - cB[0], BOB0.cell[1] - cB[1], 1, 52 / 64, 1]], { center: cB, dur: 650, easing: QC.EASE }),
-        QC.drawOn(lk, { delay: 900, dur: 300 })];
+        linkOn(lk, 900, 300)];
     });
     void hA;
     QC.caption(S, "Alice keeps the 1st entry, Bob the 2nd.", { to: [ALICE.cell[0] - 26, ALICE.cell[1] - 70, BOB0.cell[0] - ALICE.cell[0] + 52, 1], side: "above",
@@ -5990,7 +6002,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
         QC.travel(S, hB, [[0, 0, 0, 1, 1], [(port[0] - BOB0.cell[0]) / 2, -40, 0.5, 0.8, 1], [port[0] - BOB0.cell[0], port[1] - BOB0.cell[1], 1, 0.15, 0]],
           { center: BOB0.cell, dur: 700 }),
         QC.popAt(bob1, tOut, { origin: "50% 100%", s0: 0.3, dur: 450 }), QC.popAt(hB1, tOut + 150, { origin: "50% 50%", dur: 400 }),
-        QC.drawOn(lk2, { delay: tOut + 450, dur: 800 })];
+        linkOn(lk2, tOut + 450, 800)];
     });
   }
 

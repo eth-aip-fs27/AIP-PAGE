@@ -41,8 +41,8 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 ## Materials
 
 Copies, byte for byte, of built pages, under `public/viz/we1/`, of the notebook of PyTorch 1 with its helper
-files, under `public/exercises/we1/drw/`, and of the in-class project's notebook with its script and helper files,
-under `public/exercises/we1/poker/`. `bash scripts/copy-materials.sh` recopies all of them from the clones of
+files, under `public/exercises/we1/drw/`, and of the in-class project's notebook with its script, helper files and
+rules sheet, under `public/exercises/we1/poker/`. `bash scripts/copy-materials.sh` recopies all of them from the clones of
 `eth-aip-fs27/w1-cx-private`, `eth-aip-fs27/w1-lecture-material` and `eth-aip-fs27/setup`, which sit beside this
 folder, compares each copy with `cmp` and prints each repository's commit. It copies what is committed at each
 clone's HEAD (`git archive`), so uncommitted work in a clone stays off the site, and it names a clone whose copied
@@ -116,6 +116,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   opens it from this repository on GitHub (`POKER_NOTEBOOK` in `src/data/weekends.ts`) and the script as a file of
   this site (`POKER_SCRIPT`); the notebook's first cell, and the script's, download the three helper files from the
   site.
+- The rules sheet of flop poker, one A4 page: `public/exercises/we1/poker/flop_poker_rules.pdf`, from `setup`,
+  `w1-project/rules/rules.pdf`, commit `ea96dbf`, linked beside the notebook (`POKER_RULES`; Carlos, 23 December 2026:
+  "Course site"); a click saves the file. It gives the order of the morning without times.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## Weekend 1's agenda
@@ -144,7 +147,7 @@ the same rule, a conditional format on text that starts with "AI seminar".
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar: quantum computing | Visualization |
 | Saturday 08:00, Flop poker (Project, TAs) | Visualization |
-| Saturday 09:00, CX Flop poker | Notebook, Script |
+| Saturday 09:00, CX Flop poker | Notebook, Script, Rules |
 | Saturday 10:00, Coffee break | |
 | Saturday 10:30, Project work (Project) | |
 
@@ -467,3 +470,6 @@ Visualizations, Coding exercises.
   bar, the back arrow tagged nabla); only this folder copied.
 - 2026-12-23: flop poker recopied, w1-lecture-material `4061317`: PyTorch 1's corrections taken over, all 118 clicks
   reviewed and corrected, the kit of setup 12314c3; only this folder copied.
+- 2026-12-23: the rules sheet of flop poker, setup `ea96dbf` (Carlos, 23 December 2026: "Course site"):
+  `public/exercises/we1/poker/flop_poker_rules.pdf`, chip "Rules" in the Saturday 09:00 row beside Notebook and Script,
+  "Flop poker: the rules" in the Materials list; `scripts/copy-materials.sh`, section 6, copies it with the notebook.

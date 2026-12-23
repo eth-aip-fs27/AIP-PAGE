@@ -121,12 +121,15 @@ echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $FP_FILES | w
 
 # 6. The in-class project's notebook (flop poker), the script it is built from and the three helper files its first
 # cell downloads from this site: public/exercises/we1/poker/. Colab opens the notebook from this repository on
-# GitHub; the script runs with python3 (Claude Code, a terminal).
-snapshot "$SETUP" poker w1-project/template
+# GitHub; the script runs with python3 (Claude Code, a terminal). Beside them the rules sheet, w1-project/rules/
+# rules.pdf, as flop_poker_rules.pdf: a click on the site saves it under this name.
+snapshot "$SETUP" poker w1-project/template w1-project/rules
 rm -rf "$NOTEBOOKS/poker"
 POKER_FILES="poker_template.ipynb poker_template.py flop_poker.py poker_prepare.py poker_finish.py"
 copy "$TMP/poker/w1-project/template" "$NOTEBOOKS/poker" $POKER_FILES
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $POKER_FILES | wc -w | tr -d ' ') files to public/exercises/we1/poker/"
+mv "$TMP/poker/w1-project/rules/rules.pdf" "$TMP/poker/w1-project/rules/flop_poker_rules.pdf"
+copy "$TMP/poker/w1-project/rules" "$NOTEBOOKS/poker" flop_poker_rules.pdf
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $POKER_FILES flop_poker_rules.pdf | wc -w | tr -d ' ') files to public/exercises/we1/poker/"
 
 # 7. Quantum computing, the AI seminar: index.html, which holds the five pages one at a time, and the five pages it
 # loads from its own folder, found by the folder's name. Each page is one file.

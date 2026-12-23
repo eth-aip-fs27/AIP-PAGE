@@ -119,6 +119,8 @@ const POKER_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb';
 /** The notebook as the script it is built from, for Claude Code or a terminal: `python3 poker_template.py`. */
 const POKER_SCRIPT = exercise(1, 'poker/poker_template.py');
+/** The rules sheet of flop poker, one A4 page (Carlos, 23 December 2026: on the course site, beside the notebook). */
+const POKER_RULES = exercise(1, 'poker/flop_poker_rules.pdf');
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -215,6 +217,7 @@ export const weekends: Weekend[] = [
         links: [
           { label: 'Notebook', url: POKER_NOTEBOOK },
           { label: 'Script', url: POKER_SCRIPT },
+          { label: 'Rules', url: POKER_RULES },
         ],
       },
       { time: '10:00', title: 'Coffee break', type: 'break' },
@@ -234,6 +237,7 @@ export const weekends: Weekend[] = [
       { group: 'Coding exercises', label: 'PyTorch 1: the notebook, in Colab', url: DRW_NOTEBOOK },
       { group: 'Coding exercises', label: 'Flop poker: the notebook, in Colab', url: POKER_NOTEBOOK },
       { group: 'Coding exercises', label: 'Flop poker: the script', url: POKER_SCRIPT },
+      { group: 'Coding exercises', label: 'Flop poker: the rules', url: POKER_RULES },
     ],
   },
   {

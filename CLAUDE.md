@@ -56,7 +56,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `48af9fb` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `48af9fb` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `b663817` |
-| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
+| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `2d7e69d` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `5c086a1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `5c086a1` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `60baca5` |
@@ -104,10 +104,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 6),
-  the method (`2_method.html`, scene 7), the code (`3_code.html`, the template's code in 12 steps, typed by itself)
-  and the arena (`4_arena.html`, scenes 8 to 11) one at a time under a bar of their buttons, with one Full screen
+  the method (`2_method.html`, scenes 7 to 9), the code (`3_code.html`, the template's code in 12 steps, typed by itself)
+  and the arena (`4_arena.html`, scenes 10 to 13) one at a time under a bar of their buttons, with one Full screen
   button. A piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`, its own address after `&`. It finds its
-  pieces by the folder's name, so the folder keeps the name `flop-poker`. Scene 11 links the notebook in Colab and
+  pieces by the folder's name, so the folder keeps the name `flop-poker`. Scene 13 links the notebook in Colab and
   the script (a new tab). The pages load nothing from the network; the scores are those of a run of the published
   template. The arena, its address and the teams' tokens stay off the site.
 - The in-class project's notebook (flop poker), the script it is built from and its three helper files:
@@ -427,3 +427,7 @@ Visualizations, Coding exercises.
 - 2026-12-23: the quantum computing visualization recopied, w1-lecture-material `60baca5`: words that touched a line, a
   frame or a star moved clear on all five pages; the title slides' orbits flatter, above the foot's dots; the link
   between Alice and Bob dashed from the start; scenes and clicks unchanged; only this folder copied.
+- 2026-12-23: flop poker recopied, w1-lecture-material `2d7e69d` (Carlos, 23 December 2026: "Keep but explain this in a
+  couple of slides"): two scenes after the method, 8 "From predictions to profit" and 9 "Maximizing profit directly";
+  the arena's scenes 10 to 13; 13 scenes and 12 steps, 117 clicks; in Safari the names W_1 to W_3 and l bar of the code
+  page's picture now at their places; only this folder copied.

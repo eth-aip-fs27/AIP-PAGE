@@ -4134,6 +4134,16 @@ window.PT_FACTS = {
  "parameters": "6,852",
  "per 100": "100",
  "practice deals": "2,000",
+ "profit averages": "-3.0, +2.2, +3.6, +3.5",
+ "profit fold cost": "1.6",
+ "profit fold shares": "26, 22, 19, 10, 4, 0",
+ "profit folds": "18, 0",
+ "profit games": "40,000",
+ "profit per 100": "+74.4, +61.7",
+ "profit rows": "3c 5d: -3, +5, +6, +7; 5c 8s: -3, +5, +10, +10; 9c Td: -3, -5, -8, -10; 2c 7c: -3, +5, +10, +10; As Td: -3, +5, +10, +10",
+ "profit shares": "0.2557, 0.2754, 0.2432, 0.2257; 0.2218, 0.2908, 0.2614, 0.2259; 0.1859, 0.3086, 0.2791, 0.2264; 0.1016, 0.3518, 0.3248, 0.2218; 0.0356, 0.4333, 0.3553, 0.1757; 0.0024, 0.7579, 0.2071, 0.0325",
+ "profit steps": "0, 5, 10, 20, 30, 50",
+ "profit steps in all": "16,890",
  "raises": "1, 2",
  "ranks": "2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A",
  "rounds": "1, 2",
@@ -4167,7 +4177,9 @@ window.PT_FACTS = {
    1 px both ways. Added for scene 7 (block 04): no label over a wall or an arrow of net.js on any click (a wall, a
    band of lamps or a panel, g.ptn-keep: its box; an arrow, g.ptn-arrow: its line's segments as wide as the stroke,
    its head's box), by the same rule; an element
-   with data-own="<part>" (l bar's symbol on its panel) is that part's own label.
+   with data-own="<part>" (l bar's symbol on its panel) is that part's own label. A formula in a drawing (PTN.tex, a
+   group of class tx) is one label, its scripts (class ts) math scripts; a foreignObject on any click fails (WebKit
+   draws KaTeX in one at the corner of the svg).
    window.PT_AUDIT(scenes, first): pt.js calls it in ?audit. */
 (function (global) {
   "use strict";
@@ -4175,13 +4187,13 @@ window.PT_FACTS = {
   /* type floors in stage px (the kit's rules: words 28, figures 38; KaTeX's scripts 25) */
   var FLOOR = { word: 28, figure: 38, "math base": 28, "math script": 25 };
   var SYMS = /^(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|nabla)$/;
-  var LABEL = ".stmt, .cap, .title, .num-big, .tex, .t, text";
+  var LABEL = ".stmt, .cap, .title, .num-big, .tex, .t, .tx, text";
   /* a figure: a number alone (its sign, digits, the comma of thousands, the point, a percent sign) */
   var FIG = /^[\u2212+\-]?\d[\d.,]*%?$/;
   function extraAudit(scenes, first) {
     var pre = document.getElementById("audit");
     if (!pre) { global.setTimeout(function () { extraAudit(scenes, first); }, 50); return; }
-    var lines = [], used = {}, where = {}, tokens = {}, low = {}, stray = 0, over = 0, overlaps = 0, unkeyed = 0, blocked = 0;
+    var lines = [], used = {}, where = {}, tokens = {}, low = {}, stray = 0, over = 0, overlaps = 0, unkeyed = 0, blocked = 0, foreign = 0;
     Object.keys(D.C).forEach(function (n) { tokens[D.C[n]] = (tokens[D.C[n]] ? tokens[D.C[n]] + ", " : "") + n; });
     function ints(s) { return (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
     function hex(c) {
@@ -4228,8 +4240,14 @@ window.PT_FACTS = {
             if (el.tagName !== "line" && cs.fill !== "none") note(cs.fill, el, num);
             if (cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0) note(cs.stroke, el, num);
           }
+          if (el.tagName === "foreignObject") { foreign += 1; lines.push(num + " a foreignObject: " + el.textContent.trim().slice(0, 40)); }
           if (el.tagName === "text") {
             var s0 = el.textContent.trim();
+            if (el.closest(".tx")) {
+              size(el.classList.contains("ts") ? "math script" : "math base", parseFloat(cs.fontSize) * scaleOf(el, st), num, s0);
+              if (!el.classList.contains("ts")) texts.push(s0);
+              return;
+            }
             size(FIG.test(s0) ? "figure" : "word", parseFloat(cs.fontSize) * scaleOf(el, st), num, s0);
             texts.push(s0);
           }
@@ -4447,10 +4465,10 @@ window.PT_FACTS = {
     });
     lines.push("MINIMAL most sentences " + most.s[0] + " (" + most.s[1] + "), most symbols " + most.k[0] + " (" + most.k[1] + ")");
     var nt = Object.keys(used).filter(function (h) { return !tokens[h]; }).length;
-    lines.push("EXTRA " + (bad + stray + nt + over + overlaps + blocked + unkeyed === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length +
+    lines.push("EXTRA " + (bad + stray + nt + over + overlaps + blocked + unkeyed + foreign === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length +
       " colours, " + nt + " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray +
       " stray numbers; " + unkeyed + " numbers without their key; " + over + " clicks above two sentences; " + overlaps + " label overlaps; " +
-      blocked + " labels over a wall or an arrow");
+      blocked + " labels over a wall or an arrow; " + foreign + " foreignObjects");
     pre.textContent += "\n" + lines.join("\n");
   }
   global.PT_AUDIT = extraAudit;
@@ -5037,7 +5055,7 @@ window.PT_FACTS = {
      cascade). n.mark(): the break mark across the band (PTW.band's zigzag, Paper). n.panel(): the loss's panel (Rose,
      RoseHalo) in its Box, no figure. n.labelTex(k, q): "W_k: r x c" (q.figs: the sizes as shown, PT.Ftex), "W_k" (spec labels
      without sizes, or q.sizes false), q.back: "\nabla W_k". n.label(k, q), n.name(key, src): the markup of a label
-     or a name in SVG (KaTeX in a foreignObject, as the kit's svgHost holds TeX; a code name in Inconsolata).
+     or a name in SVG (PTN.tex; a code name in Inconsolata).
      n.lit(k, i, j): lamp (i, j) of layer k lit. n.litBands(key, nb): the lights of H1, H2, out (the lit lamps, White; the output's cells, Mint)
      or l (its cells) in nb bands of rows, the markup of each (the bands of a light, LightStep apart). n.rowCells(i), n.row(i): the boxes of X's row i and their box;
      n.colCells(k, j), n.col(k, j): of W_k's column j; n.bCell(k, j): b_k's cell j; n.meet(k, i, j): the middle of
@@ -5062,8 +5080,10 @@ window.PT_FACTS = {
      elements of a Stage (line drawOn, o.delay + i x DrawOn ms after the click; its head popIn as it lands, land ms),
      <g>s appended to an SVG element, or markup (null); Ink, o.w px (the spec's), miter corners, butt ends, the head
      a triangle; o.ghost: Ghost, dashed; o.in, o.out (a Stage); o.motion false: no motion.
-   - PTN.tex(src, x, base, size, anchor): KaTeX in SVG on its baseline (a foreignObject). PTN.code(text, x, base,
-     size, anchor): a name in the code's face (SVG text).
+   - PTN.tex(src, x, base, size, anchor): a formula on its baseline, its left end ("start", the default), its middle or
+     its right end ("end") at x: KaTeX's line as SVG text, a group of class tx, its scripts of class ts; the faces of
+     KaTeX loaded before (pt.js, lc-app.js). No foreignObject: WebKit (Safari, every browser of an iPad) draws KaTeX's
+     positioned spans in one at the corner of the svg. PTN.code(text, x, base, size, anchor): a name in the code's face.
    - PTN.stagger(list, base, drop, pad): the baselines of names under columns, [{ x0, x1 }] from left to right: base,
      or base + drop where a name would come within pad px (8) of the one before on its line.
    - PTN.union(boxes): the box [x, y, w, h] that holds the boxes [x, y, w, h] or { x, y, w, h }. */
@@ -5208,13 +5228,53 @@ window.PT_FACTS = {
       '" style="fill:' + V(fill) + '"/>';
   }
   function group(key, cls, inner) { return '<g class="ptn' + (cls ? " " + cls : "") + '" data-part="' + key + '">' + inner + "</g>"; }
+  /* a formula as SVG text, pytorch-1's LC.tex (its source/live/lc-picture.js at b663817). KaTeX sets it once, at TX px in
+     a hidden box, read back as runs of glyphs: each text node's face, size, colour (null: the formula's own) and place, its
+     left end from the formula's and its baseline from the formula's (a mark of no width before it stands on that
+     baseline); bars: the rules of KaTeX (a fraction's, an overline's) */
+  var TX = 100, RUNS = {};
+  function runsOf(src) {
+    if (RUNS[src]) return RUNS[src];
+    var box = document.createElement("div"), nodes = [], node, out = { w: 0, runs: [], bars: [] };
+    function mark(parent, before) {
+      var m = document.createElement("span");
+      m.style.cssText = "display:inline-block;width:0;height:0;margin:0;padding:0;border:0";
+      parent.insertBefore(m, before);
+      return m;
+    }
+    box.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0";
+    box.innerHTML = D.tex(src, TX, "");
+    document.body.appendChild(box);
+    var line = box.firstChild, html = line.querySelector(".katex-html");
+    if (!html || html.querySelector("svg, img")) throw new Error("PTN.tex: no SVG text for " + src);
+    var tw = document.createTreeWalker(html, NodeFilter.SHOW_TEXT, null);
+    while ((node = tw.nextNode())) if (node.nodeValue.replace(/[\s\u200b]/g, "")) nodes.push(node);
+    var zero = mark(line, line.firstChild), at = nodes.map(function (n) { return mark(n.parentNode, n); });
+    var x0 = line.getBoundingClientRect().left, y0 = zero.getBoundingClientRect().bottom, own = global.getComputedStyle(line).color;
+    function colour(cs) { return cs.color === own ? null : cs.color; }
+    out.w = line.getBoundingClientRect().width;
+    nodes.forEach(function (n, i) {
+      var cs = global.getComputedStyle(n.parentNode), rg = document.createRange();
+      rg.selectNodeContents(n);
+      out.runs.push({ s: n.nodeValue.replace(/\u200b/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;"), x: rg.getBoundingClientRect().left - x0,
+        y: at[i].getBoundingClientRect().bottom - y0, size: parseFloat(cs.fontSize), col: colour(cs),
+        face: "font-family:" + cs.fontFamily.replace(/"/g, "'") + ";font-style:" + cs.fontStyle + ";font-weight:" + cs.fontWeight });
+    });
+    Array.prototype.forEach.call(html.querySelectorAll(".frac-line, .overline-line, .underline-line, .rule"), function (e) {
+      var r = e.getBoundingClientRect();
+      out.bars.push({ x: r.left - x0, y: r.top - y0, w: r.width, h: r.height, col: colour(global.getComputedStyle(e)) });
+    });
+    document.body.removeChild(box);
+    RUNS[src] = out;
+    return out;
+  }
   function tex(src, x, base, size, anchor) {
-    var a = anchor || "start";
-    var st = "position:absolute; " + (a === "end" ? "right:0; " : "left:0; ") + (a === "middle" ? "transform:translateX(-50%); " : "") +
-      "top:" + f2(-D.TEXBASE * size) + "px;";
-    return '<g transform="translate(' + f2(x) + " " + f2(base) + ')"><foreignObject x="-600" y="-150" width="1200" height="300">' +
-      '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative; left:600px; top:150px; width:0; height:0">' +
-      D.tex(src, size, st) + "</div></foreignObject></g>";
+    var r = runsOf(src), k = size / TX, x0 = x - (anchor === "end" ? r.w : anchor === "middle" ? r.w / 2 : 0) * k, ink = V("Ink");
+    return '<g class="tx">' + r.bars.map(function (b) { return D.rect(x0 + b.x * k, base + b.y * k, b.w * k, b.h * k, b.col || ink); }).join("") +
+      r.runs.map(function (t) {
+        return '<text' + (t.size < 0.9 * TX ? ' class="ts"' : "") + ' x="' + f2(x0 + t.x * k) + '" y="' + f2(base + t.y * k) + '" style="fill:' +
+          (t.col || ink) + ";" + t.face + ";font-size:" + f2(t.size * k) + 'px;letter-spacing:0">' + t.s + "</text>";
+      }).join("") + "</g>";
   }
   /* the role of a part, for its name: the data, the predictions, the losses (null, and l bar on its Rose panel: Ink) */
   function roleOf(key) {
@@ -5590,7 +5650,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    7,
-   7
+   9
   ],
   "js": "scenes_method.js"
  },
@@ -5610,8 +5670,8 @@ window.PT_PIECES = [
   "title": "The arena",
   "kind": "engine",
   "scenes": [
-   8,
-   11
+   10,
+   13
   ],
   "js": "scenes_arena.js"
  }
@@ -5621,7 +5681,7 @@ window.PT_PIECES = [
    kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py, window.PT_PIECES from pieces.py), audit.js
    and the drawing files, and before the piece's scene file; the scene file fills the registry (PT.scene), then the
    page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (11).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (13).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("6,852", "-3"), or the whole value of a list fact whose
@@ -5644,9 +5704,9 @@ window.PT_PIECES = [
      the foot of the text column: under the network the lamps of an eclipse take the room to y 976);
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 11); n 0: a scene outside the count (the stand-in of
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 13); n 0: a scene outside the count (the stand-in of
      the code page).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 11" (first and total from the pieces; a piece outside
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 13" (first and total from the pieces; a piece outside
      the count: "1 of 1"); Next on its last click opens the next piece at its first frame (an engine piece
      <file>#<first scene>.1, a session <file>#session-N&first), Back on its first click the piece before at its last
      frame (<file>#end, <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece
@@ -6798,15 +6858,22 @@ window.PT_PIECES = [
     PT.cap(S, D.m(data("Y")) + ": the " + spell(+F(S, "outputs")) + " outcomes of each decision, from the simulator.",
       { at: [Y_LEFT + 58, (top + bot) / 2], side: "right", p: 75, in: 2, delay: T.Shrink + T.DrawOn, out: 3 });
     /* click 3: the lit frames fade; the part under the cut glides down; the rows' dimension lines glide into the
-       training rows and the validation rows; the symbols cross-fade */
+       training rows and the validation rows; the symbols cross-fade. Each new line in an element whose corner is its
+       start, and the glide's old line in the same places (from), as pytorch-1's scene 8: dimsGlide scales the line
+       about that corner, and the line keeps between its two bars only when it starts there */
     S.leave(fx, 3, fade());
     S.leave(fy, 3, fade());
     S.glide(gone, 3, { by: [0, DROP] });
     [[xb, "left", xRows], [yb, "right", yRows]].forEach(function (q) {
-      var tr = S.svg(PTW.dims(part(q[0], top, CUT), q[1], F(S, "train rows"), dims));
-      var va = S.svg(PTW.dims(part(q[0], CUT + DROP, bot + DROP), q[1], F(S, "valid rows"), dims));
-      S.dimsGlide(q[2], tr, 3);
-      S.swap(q[2], va, 3, { name: "dimsGlide", from: q[2] });
+      var b = q[0], x = q[1] === "left" ? b[0] - OFF : b[0] + b[2] + OFF;
+      [["train rows", part(b, top, CUT)], ["valid rows", part(b, CUT + DROP, bot + DROP)]].forEach(function (p) {
+        var from = document.createElement("div"), y = p[1][1];
+        function line(a, n) {
+          return '<svg width="1" height="1" viewBox="0 0 1 1">' + PTW.dims([a[0] - x, a[1] - y, a[2], a[3]], q[1], F(S, n), dims) + "</svg>";
+        }
+        from.innerHTML = line(b, "rows");
+        S.swap(q[2], S.add(line(p[1], p[0]), x, y), 3, { name: "dimsGlide", from: { el: from } });
+      });
     });
     S.swap(symX, D.texAt(S, data("X_{\\mathrm{train}}"), X_RIGHT, mid(top, CUT), FSZ, { anchor: "end", in: 3 }), 3, "crossFade");
     D.texAt(S, data("X_{\\mathrm{valid}}"), X_RIGHT - VALID_SHIFT, mid(CUT + DROP, bot + DROP), FSZ, { anchor: "end", in: 3, motion: "crossFade" });

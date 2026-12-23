@@ -105,7 +105,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   template. The arena, its address and the teams' tokens stay off the site.
 - The in-class project's notebook (flop poker), the script it is built from and its three helper files:
   `public/exercises/we1/poker/` (`poker_template.ipynb`, `poker_template.py`, `flop_poker.py`, `poker_prepare.py`,
-  `poker_finish.py`), from `setup`, `w1-project/template/`, commit `64bab24`. The agenda links the notebook as Colab
+  `poker_finish.py`), from `setup`, `w1-project/template/`, commit `f30a66a`. The agenda links the notebook as Colab
   opens it from this repository on GitHub (`POKER_NOTEBOOK` in `src/data/weekends.ts`) and the script as a file of
   this site (`POKER_SCRIPT`); the notebook's first cell, and the script's, download the three helper files from the
   site.
@@ -378,3 +378,6 @@ Visualizations, Coding exercises.
   its `REQUEST.md` section 4): Grover's algorithm reworked (the electronic lock and its needle, applications, guessing
   against Grover's queries, Grover's idea with a counter of the queries of the lock, Grover's rotation one alpha at a
   time); 15 scenes, 61 clicks; the other four pages and the holder unchanged; only this folder copied.
+- 2026-12-23: the poker notebook, its script and `poker_finish.py` recopied, setup `f30a66a`: the code inline, as DRW's
+  notebook (Carlos, 22 December 2026): no `def` in the visible cells, `show_results(model)`; the visualization's code
+  page still shows the version before; only this folder copied.

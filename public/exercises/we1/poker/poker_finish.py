@@ -23,7 +23,6 @@ if not IN_NOTEBOOK:
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from matplotlib.ticker import MaxNLocator  # noqa: E402
 from torch import nn  # noqa: E402
 
 import flop_poker as fp  # noqa: E402
@@ -37,23 +36,19 @@ MAX_FILES, MAX_BYTES, MAX_MS, MAX_IMPORT_S = 8, 2 * 1024 * 1024, 0.5, 20     # t
 CHECK_SITUATIONS = 2000
 
 
-def show_results(history, model):
-    """Left: the validation loss after each epoch. Right: the chips the model's bot wins per 100 hands against
-    each house bot, in a duplicate match of 5,000 deals (each deal played twice, the cards and seats swapped);
-    the bars' whiskers: plus and minus one standard error. Also prints them."""
+def show_results(model):
+    """The chips the model's bot wins per 100 hands against each house bot, in a duplicate match of 5,000 deals
+    (each deal played twice, the cards and seats swapped); the bars' whiskers: plus and minus one standard error.
+    Also prints them."""
     results = house_match(model, RESULT_DEALS)
     names = list(results)
     chips = [results[k][0] for k in names]
     errors = [results[k][1] for k in names]
-    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4))
-    left.plot(range(1, len(history) + 1), history, marker="o")
-    left.xaxis.set_major_locator(MaxNLocator(integer=True))
-    left.set_xlabel("epoch")
-    left.set_ylabel("validation loss (mean squared error)")
-    right.bar(names, chips, yerr=errors, capsize=4, color="#4a77b4")
-    right.axhline(0, color="gray", linewidth=0.8)
-    right.set_xlabel("house bot")
-    right.set_ylabel("chips won per 100 hands")
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(names, chips, yerr=errors, capsize=4, color="#4a77b4")
+    ax.axhline(0, color="gray", linewidth=0.8)
+    ax.set_xlabel("house bot")
+    ax.set_ylabel("chips won per 100 hands")
     fig.tight_layout()
     if IN_NOTEBOOK:
         plt.show()

@@ -47,58 +47,43 @@ X_train, Y_train, X_valid, Y_valid = play_games(400000)  # 400,000 hands against
 show_rows(X_train, Y_train)
 
 # %% [markdown]
-# ## Model
+# ## Model, optimizer and loss
 
 # %%
-def make_model():
-    model = nn.Sequential(
-        nn.Linear(37, 64), nn.ReLU(),
-        nn.Linear(64, 64), nn.ReLU(),
-        nn.Linear(64, 4)
-    )
-    return model
-
-# %% [markdown]
-# ## Predictions
-
-# %%
-def predict(model, X):
-    with torch.no_grad():  # no gradients needed
-        return model(X)  # four numbers per row, like Y
+model = nn.Sequential(
+    nn.Linear(37, 64), nn.ReLU(),
+    nn.Linear(64, 64), nn.ReLU(),
+    nn.Linear(64, 4)
+)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001)  # lr: learning rate
+loss_function = nn.MSELoss()  # mean squared error over the 4 numbers of each row
 
 # %% [markdown]
 # ## Training
+#
+# Running the Training cell again trains the same network further; to start over, run the Model cell first.
 
 # %%
-def fit(model):
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)  # lr: learning rate
-    loss_function = nn.MSELoss()  # mean squared error over the 4 numbers of each row
-    history = []
-    for epoch in range(10):
-        shuffled = torch.randperm(len(X_train))  # the row numbers in a random order
-        for rows in shuffled.split(256):  # mini-batches of 256 rows
-            X_batch = X_train[rows]
-            Y_batch = Y_train[rows]
-            output = model(X_batch)
-            loss = loss_function(output, Y_batch)
-            optimizer.zero_grad()  # clear the gradients of the previous mini-batch
-            loss.backward()        # compute the gradients of the loss
-            optimizer.step()       # change the weights against the gradients
-        predictions = predict(model, X_valid)
-        valid_loss = loss_function(predictions, Y_valid).item()
-        history.append(valid_loss)
-        print("validation loss:", round(valid_loss, 3))
-    return history
-
-# %%
-model = make_model()
-history = fit(model)
+for epoch in range(10):
+    shuffled = torch.randperm(len(X_train))  # the row numbers in a random order
+    for rows in shuffled.split(256):  # mini-batches of 256 rows
+        X_batch = X_train[rows]
+        Y_batch = Y_train[rows]
+        output = model(X_batch)  # four numbers per row, like Y
+        loss = loss_function(output, Y_batch)
+        optimizer.zero_grad()  # clear the gradients of the previous mini-batch
+        loss.backward()        # compute the gradients of the loss
+        optimizer.step()       # change the weights against the gradients
+    with torch.no_grad():  # no gradients needed
+        predictions = model(X_valid)
+    valid_loss = loss_function(predictions, Y_valid).item()
+    print("validation loss:", round(valid_loss, 3))
 
 # %% [markdown]
 # ## Results
 
 # %%
-show_results(history, model)  # the validation loss; chips won per 100 hands against each house bot
+show_results(model)  # chips won per 100 hands against each house bot
 
 # %% [markdown]
 # ## Submission
@@ -111,30 +96,28 @@ save_bot(model)  # bot/bot.py and bot/model.pt; the arena's check; bot.zip (Cola
 #
 # After a change, run the cells again (Colab: Runtime, Run all; the script: `python3 poker_template.py`) and compare
 # the chips won in Results. Ideas:
-# - More hands: `play_games(800000)`; more epochs or another learning rate in `fit`.
-# - A larger network in `make_model`: more units per layer (128), or a third hidden layer.
+# - More hands: `play_games(800000)`; more epochs, `range(20)`; another learning rate `lr`.
+# - A larger network: more units per layer (128), or a third hidden layer.
 # - A second round of data: hands in which your model is the data player (a random action one time in ten), so Y
-#   tells what each action gives when the hand goes on with your model's play. Train the same model further on them:
+#   tells what each action gives when the hand goes on with your model's play. After Results, run these two lines in
+#   a new cell, then the Training, Results and Submission cells again: the same model trains further on these hands.
 #
 # ```python
 # from poker_prepare import play_games_with_model
 # X_train, Y_train, X_valid, Y_valid = play_games_with_model(model, 400000)
-# history = fit(model)
-# show_results(history, model)
-# save_bot(model)
 # ```
 #
 # - The arena's logs: after rounds 1 and 2 the arena's page offers `logs_1.npz` and `logs_2.npz`, the round's deals
 #   (both players' cards, the flop, who acts first) and every bot's action in every situation of them. Put the file
 #   next to this notebook (Colab: the Files panel). `play_games_from_logs` plays the data player against every bot of
-#   the round on these deals, each bot with its cards and actions of the round, the data player with new cards:
+#   the round on these deals, each bot with its cards and actions of the round, the data player with new cards. Run
+#   these two lines in a new cell, then the Training, Results and Submission cells again:
 #
 # ```python
 # from poker_prepare import play_games_from_logs
 # X_train, Y_train, X_valid, Y_valid = play_games_from_logs("logs_1.npz")
-# history = fit(model)
-# save_bot(model)
 # ```
 #
 # - Claude Code: in the folder of `poker_template.py`, ask Claude Code for a change and run
-#   `python3 poker_template.py`.
+#   `python3 poker_template.py`. In the script, new data for the same model go in after the Training cell, with a copy
+#   of the Training cell below them.

@@ -4295,6 +4295,35 @@ window.AIP_MODEL = {
     var box = D.say(S, list, { title: sc.title, w: o && o.w });
     if (o && o.w) box.querySelector(".title").style.maxWidth = "520px";
   }
+  /* ==== captions (CP, 23 December 2026; setup/w1-captions/captions-convention.md, approved by Carlos on 22 December
+     2026; style/README.md, Rules, Captions): a sentence about one object stands beside that object (the kit's
+     DL.caption), its words and its click as before; say keeps the title and the sentences about the whole scene. A
+     caption pops in with its object (o.delay: once its object is drawn) and leaves on the next click (o.out: another
+     click; false: it stays), declared after the scene's build (capsOut) only on a click of the scene, so that no
+     caption adds a click. o.then [words, click]: the next sentence is about the same object; on that click the caption
+     cross-fades into one with both sentences (words), at the same tip and side */
+  function capt(S, text, o) {
+    var q = {}, k, last = o.in || 1;
+    for (k in o) if (k !== "out" && k !== "then") q[k] = o[k];
+    var it = D.caption(S, text, q);
+    if (o.then) {
+      q.in = last = o.then[1];
+      q.delay = 0;
+      var nu = D.caption(S, o.then[0], q);
+      S.swap(it, nu, last, "crossFade");
+      it = nu;
+    }
+    (S.capOut = S.capOut || []).push([it, o.out === undefined ? last + 1 : o.out]);
+    return it;
+  }
+  function capsOut(S) {
+    (S.capOut || []).forEach(function (q) { if (q[1] && q[1] <= S.beats) S.leave(q[0], q[1], "crossFade"); });
+    S.capOut = [];
+  }
+  /* the box [x, y, w, h] of a tube as DL.tube returns it (y its middle) */
+  function tubeBox(t) { return [t.x, t.y - t.h / 2, t.w, t.h]; }
+  /* the times of the inner products in full as ?audit plays them (R5, Times): a caption on their result after them */
+  var INNER = { full3: 5800, full5: 7200, full10: 7200 };
 
   /* ==== sign boxes from their parts: the box, then its panels by cell [row, column, value] (null: the dashed
      outline of a missing entry) */
@@ -4443,6 +4472,8 @@ window.AIP_MODEL = {
       D.drawing("pouch", L1.pcx, top, HEAD1) : ""), { in: o.in });
     return S.svg(pans(G1, L1.px, L1.ys[r], [[0, 0, v]], { res: true })[0], { in: o.in, delay: o.delay, motion: o.motion });
   }
+  /* the box of the cost of purchase r */
+  function cost1(r) { return [L1.px, L1.ys[r], G1.boxW(1, G1.rw), G1.boxH(1)]; }
   /* the worked line of purchase r: x_r . u = x_r1 . u_1 + ... = value, in pieces (pre 0 to 3, terms 4, 6, 8, plus 5, 7,
      total 9); the figures of good j in its word colour */
   function line1(r, x, uu) {
@@ -4658,10 +4689,7 @@ window.AIP_MODEL = {
     { title: "A purchase", build: function (S) {
       var x = F(S, "x1", X[0]);
       F(S, "u", u);
-      say(S, this, [
-        { text: "A purchase: " + purchaseWords(x) + ".", in: 1 },
-        { text: "Its counts as a vector " + m("x_1") + ", in the order of the stall.", in: 2 }
-      ]);
+      say(S, this, []);
       prices1(S, u, { pop: 0 });
       /* click 1: the goods of the purchase as stickers, one per unit, in a square block, popping in one after another
          after the prices; the initial once per item, left of its block, initial and block centred on the column;
@@ -4679,16 +4707,17 @@ window.AIP_MODEL = {
         sticker(D.initial(j, left, L1.cy[0], hs), true);
         for (var q = 0; q < c; q += 1) sticker(D.mark(j, left + (q % k) * (mw + g) + mw / 2, top + Math.floor(q / k) * (hs + g), hs));
       });
+      /* the two sentences about the purchase: a caption right of it once its last sticker stands; the second joins it */
+      var s1 = "A purchase: " + purchaseWords(x) + ".";
+      capt(S, s1, { to: [L1.x, L1.ys[0], G1.boxW(3), G1.boxH(1)], side: "right", delay: d0 + (n - 1) * T.Stagger + T.PopIn,
+        then: [s1 + " Its counts as a vector " + m("x_1") + ", in the order of the stall.", 2] });
       formula(S, "x_1 = " + vtex(x), PIC, L1.fy[0], 2);
       purchase1(S, 0, x, { in: 3, motion: "crossFade" });
     } },
 
     { title: "What the purchase costs", build: function (S) {
       var x = F(S, "x1", X[0]), uu = F(S, "u", u), pr = F(S, "x1*u", mul(x, uu)), p = F(S, "x1.u", D.inner(x, uu));
-      say(S, this, [
-        { text: "Each count times its price: " + list(pr) + ".", in: 1 },
-        { text: "Added up, the purchase costs " + money(p) + ".", in: 2 }
-      ]);
+      say(S, this, []);
       prices1(S, uu);
       purchase1(S, 0, x);
       /* click 1: the tube, unlit; then the inner product in full, pair by pair: the two entries meet, their product
@@ -4703,17 +4732,21 @@ window.AIP_MODEL = {
       sp.plus = L.plus;
       innerAt(S, sp, 1, T.Fade);
       result1(S, 0, p, { in: 2, delay: T.Fade, motion: { name: "fly", from: L.total, ink: true } });
+      /* each sentence at its object: the products above the tube once they have landed, the cost under its panel */
+      capt(S, "Each count times its price: " + list(pr) + ".", { to: tubeBox(tp.t), side: "above", delay: T.Fade + INNER.full3 });
+      capt(S, "Added up, the purchase costs " + money(p) + ".", { to: cost1(0), side: "below", in: 2, delay: T.Fade + T.Fly });
     } },
 
     { title: "The cost as an inner product", build: function (S) {
       var x = F(S, "x1", X[0]), uu = F(S, "u", u), p = F(S, "x1.u", D.inner(x, uu));
       say(S, this, [
-        { text: "The prices as a vector " + m("u") + ".", in: 1 },
         { text: "The cost of the purchase is the inner product of " + m("x_1") + " and " + m("u") + ".", in: 2 }
       ]);
-      /* the picture and the line stand from scene 3; click 1: u; click 3: "x_1 . u =" glides in before the line, x_1
-         and u from their symbols */
+      /* the picture and the line stand from scene 3; click 1: u, its caption right of the prices' unit, its box ending
+         above the pouch; click 3: "x_1 . u =" glides in before the line, x_1 and u from their symbols */
       var su = prices1(S, uu, { sym: 1 }).sym, sx = purchase1(S, 0, x).sym;
+      capt(S, "The prices as a vector " + m("u") + ".", { to: [L1.x, L1.yU, G1.boxW(3) + 20 + 112, G1.boxH(1)], side: "right",
+        p: -20, w: 400 });
       tube1(S, 0, x, uu);
       result1(S, 0, p);
       lineEls1(S, 0, x, uu, { pre: 3, sx: sx, su: su });
@@ -4723,8 +4756,7 @@ window.AIP_MODEL = {
       var x = F(S, "x1", X[0]), y = F(S, "x2", X[1]), uu = F(S, "u", u);
       var p = F(S, "x1.u", D.inner(x, uu)), q = F(S, "x2.u", D.inner(y, uu));
       say(S, this, [
-        { text: "A second purchase: " + purchaseWords(y) + ".", in: 1 },
-        { text: "It costs " + money(q) + "; the zero adds nothing.", in: 3 }
+        { text: "A second purchase: " + purchaseWords(y) + ".", in: 1 }
       ]);
       var su = prices1(S, uu, { sym: 1 }).sym;
       purchase1(S, 0, x);
@@ -4746,6 +4778,9 @@ window.AIP_MODEL = {
       sp.total = L.total;
       sp.result = result1(S, 1, q, { in: 3 });
       innerAt(S, sp, 3, T.CrossFade);
+      /* "It costs ...": the second purchase, left of its symbol (the cost has ink on every side), once 30 has landed */
+      capt(S, "It costs " + money(q) + "; the zero adds nothing.", { to: [L1.x - 22 - 88, L1.cy[1] - 46, 88, 92], side: "left",
+        in: 3, delay: T.CrossFade + INNER.full5 });
     } },
 
     { title: "The inner product", build: function (S) {
@@ -4808,21 +4843,22 @@ window.AIP_MODEL = {
     { title: "The purchases as a matrix", build: function (S) {
       var Fk = falk23([u]), Xm = F(S, "X", X), x21 = F(S, "x_21", X[1][0]);
       say(S, this, [
-        { text: "The purchases as the rows of a matrix " + m("X") + ".", in: 1 },
-        { text: "Row" + NB + "2, column" + NB + "1: the " + many(0) + " in purchase" + NB + "2.", in: 3 }
+        { text: "The purchases as the rows of a matrix " + m("X") + ".", in: 1 }
       ]);
-      /* click 1: the formula; click 2: X's box, its heads popping in, then its entries; 3: the column numbers; 4: the
-         entry's formula */
+      /* click 1: the formula; click 2: X's box, its heads popping in, then its entries; 3: the column numbers, the
+         caption under X at the entry's column; 4: the entry's formula */
       formula(S, "X = " + bmat(Xm, "col"), PIC, L2.fy[0], 1);
       x23(S, Fk, { in: 2, pop: 0, cols: 3 });
+      var Ib = Fk.input.box;
+      capt(S, "Row" + NB + "2, column" + NB + "1: the " + many(0) + " in purchase" + NB + "2.", { to: Ib, side: "below",
+        along: (Fk.input.cx[0] - Ib[0]) / Ib[2], in: 3 });
       formula(S, "x_{21} = " + x21, PIC, L2.fy[2], 4);
     } },
 
     { title: "The prices as a column", build: function (S) {
       var uu = F(S, "u", u), Fk = falk23([uu], { units: [CUR], icons: ["pouch"] });
       say(S, this, [
-        { text: "The prices as a column " + m("u") + ", one row per good.", in: 1 },
-        { text: "The result " + m("p") + " goes under " + m("u") + ", right of " + m("X") + ".", in: 3 }
+        { text: "The prices as a column " + m("u") + ", one row per good.", in: 1 }
       ]);
       /* click 1: the formula; click 2: u's box, its heads popping in, then its entries; click 3: the place of p, its
          places popping in, the pouch above the unit */
@@ -4830,14 +4866,16 @@ window.AIP_MODEL = {
       formula(S, "u = " + bmat(uu.map(function (v) { return [v]; }), "row"), PIC, L2.fy[0], 1);
       u23(S, Fk, { in: 2, pop: 0, icons: [3] });
       place23(S, Fk, "p", { in: 3, pop: 0 });
+      /* the caption left of p's place, in the room of the tubes (none on this scene) */
+      capt(S, "The result " + m("p") + " goes under " + m("u") + ", right of " + m("X") + ".", { to: Fk.stacks[0].res.box,
+        side: "left", w: 320, in: 3, delay: T.PopIn + T.Stagger });
     } },
 
     { title: "Row by row", build: function (S) {
       var uu = F(S, "u", u), p = F(S, "Xu", matvec(X, uu));
       var Fk = falk23([uu], { units: [CUR], icons: ["pouch"], res: p.map(function (v) { return [v]; }) });
       say(S, this, [
-        { text: "Purchase" + NB + "1 times the prices: " + money(p[0]) + ", entry" + NB + "1 of " + m("p") + ".", in: 1 },
-        { text: "Purchase" + NB + "2 times the prices: " + money(p[1]) + ", entry" + NB + "2.", in: 2 }
+        { text: "Purchase" + NB + "1 times the prices: " + money(p[0]) + ", entry" + NB + "1 of " + m("p") + ".", in: 1 }
       ]);
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
@@ -4853,6 +4891,11 @@ window.AIP_MODEL = {
         innerAt(S, sp, r + 1, T.Fade);
       });
       F(S, "Xu", tot);
+      /* entry 2 of p: a caption under p, at its left edge (left of p's symbol), once 30 has landed; entry 1 has ink
+         on every side (u above, the tubes left, p_2 under it), its sentence under the title */
+      var R10 = Fk.stacks[0].res.box;
+      capt(S, "Purchase" + NB + "2 times the prices: " + money(p[1]) + ", entry" + NB + "2.", { to: R10, side: "below",
+        along: 0.1, p: -20, in: 2, delay: T.Fade + T.InnerFast });
       formula(S, "p = Xu = \\begin{bmatrix} x_1 \\cdot u \\\\ x_2 \\cdot u \\end{bmatrix} = " +
         bmat(p.map(function (v) { return [v]; })), PIC, L2.fy[0], 3);
     } },
@@ -4877,8 +4920,7 @@ window.AIP_MODEL = {
       var Fk = falk23([uu], { units: [CUR], icons: ["pouch"], res: p.map(function (v) { return [v]; }) });
       say(S, this, [
         { text: "The matrix " + m("X") + " with " + m("m") + " rows and " + m("n") + " columns, " + m("u") + " with " + m("n") +
-          " entries.", in: 1 },
-        { text: "Then " + m("p") + " has " + m("m") + " entries.", in: 3 }
+          " entries.", in: 1 }
       ]);
       /* the sizes as dimension lines: click 1 X's lines and its size; click 2 u's line; click 3 p's line */
       x23(S, Fk, { cols: 1 });
@@ -4888,6 +4930,8 @@ window.AIP_MODEL = {
       dimsX(S, Fk, { in: 1 });
       S.svg(D.dims(Fk.stacks[0].W.box, "right", n), { in: 2 });
       S.svg(D.dims(Fk.stacks[0].res.box, "right", mm), { in: 3 });
+      capt(S, "Then " + m("p") + " has " + m("m") + " entries.", { to: Fk.stacks[0].res.box, side: "below", along: 0.1, p: -20,
+        in: 3, delay: T.Fade });
     } },
 
     { title: "Columns and entries", build: function (S) {
@@ -4936,13 +4980,16 @@ window.AIP_MODEL = {
     { title: "Column 1: the costs", build: function (S) {
       var a = F(S, "u1", u1), b = F(S, "u2", w), XU = F(S, "XU", matmat(X, U)), c1 = F(S, "Xu", matvec(X, a)), Fk = FK3(XU);
       say(S, this, [
-        { text: "The product " + m("XU") + " goes under " + m("U") + ", right of " + m("X") + ".", in: 1 },
         { text: "Column" + NB + "1: the costs of the purchases, " + list(c1) + NB + CUR + ".", in: 2 }
       ]);
       x23(S, Fk, { cols: 1 });
       u23(S, Fk);
-      /* click 1: the places pop in; click 2: the shekel tubes, then row 1 times column 1 (fast, rings), then row 2 */
+      /* click 1: the places pop in, the caption left of them in the room of the tubes; click 2: the shekel tubes, then
+         row 1 times column 1 (fast, rings), then row 2. Column 1 of XU has ink on every side (U above, the tubes left,
+         XU's symbol and the foot under it): its sentence under the title */
       place23(S, Fk, "XU", { pop: 0 });
+      capt(S, "The product " + m("XU") + " goes under " + m("U") + ", right of " + m("X") + ".", { to: Fk.stacks[0].res.box,
+        side: "left", w: 316, delay: T.PopIn + 3 * T.Stagger });
       var res = res23(S, Fk, [[0, 0], [1, 0]]), tot = [];
       [0, 1].forEach(function (r) {
         var tp = tube23(S, r, a, 100, 2, "u"), sp = spec23(Fk, r, 0, a, "fast");
@@ -5182,6 +5229,9 @@ window.AIP_MODEL = {
   }
   /* the symbol src of the lamp row of a stack made by lamps4 (Lm), right of it */
   function lampSym(S, Lm, src, o) { var a = Lm.F.stacks[0].sym.lamps; return texL(S, src, a[0], a[1], T.Symbol, o); }
+  /* the box of v's symbol of the fee row of Fk (right-aligned 22 px left of v, 46 px wide at T.Symbol): a caption's
+     object */
+  function symV(Fk) { var a = Fk.fee.sym.v; return [a[0] - 46, a[1] - 26, 46, 52]; }
   /* the fee row of Fk (made with fee): v's box and its places on click o.box from o.d ms, the charges popping in on
      click o.v (with v's symbol); "+", c's box and entry, "=", y's box and place and the donkey from click o.c; y's entry
      from click o.y (shown by the inner product, feeFly). o.stand: the row stands from the scene before, nothing pops.
@@ -5262,8 +5312,7 @@ window.AIP_MODEL = {
     { title: "Price and weight", build: function (S) {
       var Wv = F(S, "W", WR), x = F(S, "x1", X[0]), p = F(S, "x1W", vecmat(x, Wv));
       say(S, this, [
-        { text: "The prices and the weights as the columns of a matrix " + m("W") + ": the " + m("U") + " of part" + NB + "3.", in: 1 },
-        { text: m("x_1 W") + ": its price, " + money(p[0]) + ", and its weight, " + p[1] + NB + KG + ".", in: 3 }
+        { text: "The prices and the weights as the columns of a matrix " + m("W") + ": the " + m("U") + " of part" + NB + "3.", in: 1 }
       ]);
       /* click 1: the formula. Click 2: W's heads and icons pop in, its entries from 150 ms; x_1's heads from 360 ms, its
          entries from 510 ms; the places of x_1 W from 720 ms. Click 3: x_1 times column 1, then column 2, fast */
@@ -5274,17 +5323,24 @@ window.AIP_MODEL = {
       place4(S, Fk, { in: 2, pop: 2 * POP + 6 * T.Stagger });
       var rs = res4(S, Fk, { in: 3 });
       [0, 1].forEach(function (j) { innerAt(S, colFly(Fk, x, j, rs[j]), 3, j * (T.InnerFast + 80)); });
+      capt(S, m("x_1 W") + ": its price, " + money(p[0]) + ", and its weight, " + p[1] + NB + KG + ".", { to: Fk.stacks[0].res.box,
+        side: "below", in: 3, delay: 2 * T.InnerFast + 80 });
       texL(S, "x_1 W = " + tup(p), PIC, K4.w[1], T.Formula, { in: 4 });
     } },
 
     { title: "The limits", build: function (S) {
       var x = F(S, "x1", X[0]), lim = F(S, "limits", LIM), a = F(S, "v", VA);
       F(S, "W", WR);
-      say(S, this, [
-        { text: "Carrying is free for purchases over " + money(lim[0]) + ".", in: 1 },
-        { text: "Loads over " + lim[1] + NB + KG + " pay " + money(a[1]) + " more.", in: 2 }
-      ]);
+      say(S, this, []);
       var Fk = falk4(x, { res: vecmat(x, WR), wide: true });
+      /* each sentence at its limit once its tube's lights are done: 50 above the price tube, 30 under the weight tube
+         (the prototype, setup/w1-captions/captions-prototype-scenes.diff); the tips 6 px off the figures' em boxes
+         (Inter's ascent 0.97, descent 0.25 of the size), which ?audit takes as their ink */
+      var tb = Fk.stacks[0].tubes[0], t0 = tb[0].t, t1 = tb[1].t;
+      capt(S, "Carrying is free for purchases over " + money(lim[0]) + ".", { side: "above", gap: 50, p: 502,
+        at: [t0.x + t0.cap + lim[0] * t0.k, t0.y - t0.h / 2 - 20 - 0.97 * T.Value - 6], in: 1, delay: t0.done + 60 });
+      capt(S, "Loads over " + lim[1] + NB + KG + " pay " + money(a[1]) + " more.", { side: "below", p: 280,
+        at: [t1.x + t1.cap + lim[1] * t1.k, t1.y + t1.h / 2 + 20 + (0.727 + 0.25) * T.Value + 6], in: 2, delay: t1.done + 60 });
       F(S, "x1W", Fk.stacks[0].tubes[0].map(function (tu) { return tu.t.total; }));
       /* the stack stands from scene 20. Click 1: the price tube, its lights, then its limit 50 once they are done.
          Click 2: the weight tube, its lights, then its limit 30 */
@@ -5302,7 +5358,8 @@ window.AIP_MODEL = {
         { text: "Purchase" + NB + "1 passes the limits by " + money(z[0]) + " and by " + z[1] + NB + KG + ".", in: 1 },
         { text: "The limits with a minus sign: " + m("b = " + tup(b)) + ".", in: 2 }
       ]);
-      /* the stack and the tubes stand from scene 21. Click 2: after the sentence, b's row, its entries popping in.
+      /* the stack and the tubes stand from scene 21. Click 2: after the sentence, b's row, its entries popping in (b
+         has ink on every side, W above, x_1 W under it, "+" and the tubes left: its sentence under the title).
          Click 3: b's entries fly down onto 75 and 38, which turn into 25 and 8 (flip); the formula */
       var Fk = falk4(x, { res: p, wide: true });
       w4(S, Fk);
@@ -5318,10 +5375,7 @@ window.AIP_MODEL = {
     { title: "The lamps", build: function (S) {
       var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, F(S, "W", WR)), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
       F(S, "limits", LIM);
-      say(S, this, [
-        { text: "A lamp lights when the purchase passes its limit.", in: 1 },
-        { text: "The lamp is the step " + m("\\phi") + ": 1 past the limit, else 0.", in: 3 }
-      ]);
+      say(S, this, []);
       /* the stack stands from scene 22. Click 1: the lamp row under the result row, its places popping in. Click 2: the
          lamps light, 70 ms apart (flip); the icons cross-fade into the lamps' icons */
       var Fz = falk4(x, { res: z, wide: true }), St = Fz.stacks[0];
@@ -5334,6 +5388,11 @@ window.AIP_MODEL = {
       var Lm = lamps4(S, x, h, { wide: true, in: 1, pop: 0, vin: 2, flip: 0 });
       ic.forEach(function (it, j) { S.swap(it, S.svg(St.icons2[j], { in: 2 }), 2, "crossFade"); });
       lampSym(S, Lm, "\\phi", { in: 3 });
+      /* both sentences about the lamps: a caption left of the lamp row, under the weight's limit 30; the second joins
+         it */
+      var s1 = "A lamp lights when the purchase passes its limit.";
+      capt(S, s1, { to: Lm.F.stacks[0].lamps.box, side: "left", along: 0.6, p: 20, w: 560, delay: T.PopIn + T.Stagger,
+        then: [s1 + " The lamp is the step " + m("\\phi") + ": 1 past the limit, else 0.", 3] });
       texL(S, "\\phi(" + z[0] + ") = " + h[0] + ", \\quad \\phi(" + z[1] + ") = " + h[1], PIC, K4.w[1], T.Formula, { in: 4 });
     } },
 
@@ -5341,14 +5400,18 @@ window.AIP_MODEL = {
       var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
       var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee1", D.inner(h, a) + c);
       say(S, this, [
-        { text: "A carrier takes the purchase home: the fee " + m("y") + " starts at " + money(c) + ".", in: 1 },
-        { text: "Each lit lamp adds its charge: " + money(a[1]) + " for the load, " + MINUS + (-a[0]) + " for the price.", in: 2 }
+        { text: "A carrier takes the purchase home: the fee " + m("y") + " starts at " + money(c) + ".", in: 1 }
       ]);
       /* the purchase, b, x_1 W + b and the lamps, W left out. Click 1: the places of v, c, the place of y and the donkey
          pop in. Click 2: the charges pop in; the lamps times the charges, fast, into y: 15 */
       view4(S, x, "x_1", z, "x_1 W + b", h);
       var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } }), ye = fee4(S, Ff, { box: 1, v: 2, c: 1, y: 2 });
       innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 2, T.PopIn + T.Stagger);
+      /* the charges: a caption left of v's symbol, under the purchase and x_1's symbol, once 15 has landed. The fee's c
+         and y have ink on every side (the lamps and x_1 W + b above, the foot under them): the first sentence under the
+         title */
+      capt(S, "Each lit lamp adds its charge: " + money(a[1]) + " for the load, " + MINUS + (-a[0]) + " for the price.",
+        { to: symV(Ff), side: "left", p: -20, w: 480, in: 2, delay: T.PopIn + T.Stagger + T.InnerFast });
       texL(S, feeTex(h, a, c, y), PIC, K4.f[1], T.Formula, { in: 3 });
     } },
 
@@ -5356,7 +5419,6 @@ window.AIP_MODEL = {
       var x = F(S, "x2", X[1]), p = F(S, "x2W", vecmat(x, WR)), z = F(S, "x2W+b", plus(p, F(S, "b", B))), h = F(S, "phi(x2W+b)", z.map(stepOf));
       var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee2", D.inner(h, a) + c);
       say(S, this, [
-        { text: "Purchase" + NB + "2 stays below both limits: no lamp lights.", in: 1 },
         { text: "The fee stays " + money(c) + ".", in: 2 }
       ]);
       /* the boxes, b, the places and the fee row stand from scene 24. Click 1: purchase 2's entries pop in; x_2 W pops in
@@ -5369,7 +5431,11 @@ window.AIP_MODEL = {
       place4(S, Fp);
       flyB(S, x, res4(S, Fp, { pop: t1 }), z, 1, { cover: true, d: t2 });
       resSym(S, Fp, "x_2 W + b", { delay: t3 });
-      lamps4(S, x, h, { flip: t3 });
+      var L25 = lamps4(S, x, h, { flip: t3 });
+      /* the lamps: a caption left of them, its pointer past v's symbol; y has ink on every side (the donkey above, "="
+         left, the foot under it): the second sentence under the title */
+      capt(S, "Purchase" + NB + "2 stays below both limits: no lamp lights.", { to: L25.F.stacks[0].lamps.box, side: "left",
+        gap: 100, delay: t3 + T.Flip + T.Stagger });
       var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } });
       var ye = fee4(S, Ff, { box: 1, v: 1, c: 1, y: 2, stand: true });
       innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 2);
@@ -5413,7 +5479,6 @@ window.AIP_MODEL = {
       var x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, WR), F(S, "b", B))), h = F(S, "phi(x1W+b)", z.map(stepOf));
       var a = F(S, "v", VA), c = F(S, "c", C0), y = F(S, "fee1", D.inner(h, a) + c);
       say(S, this, [
-        { text: "The charges as a row " + m("v") + ".", in: 1 },
         { text: "The fee with no lamp lit: " + m("c = " + c) + ".", in: 2 }
       ]);
       /* the purchase, b, x_1 W + b and the lamps stand from scene 27. Click 1: the formula of v, then v's row, the charges
@@ -5422,6 +5487,9 @@ window.AIP_MODEL = {
       view4(S, x, "x_1", z, "x_1 W + b", h);
       texL(S, "v = " + tup(a), PIC, K4.f[0], T.Formula, { in: 1 });
       var Ff = falk4(x, { res: z, lamps: h, fee: { v: a, c: c, y: y } }), ye = fee4(S, Ff, { box: 1, v: 1, c: 2, y: 3, d: T.Fade + 100 });
+      /* v: a caption left of its symbol; c has ink on every side ("+" and "=", the lamps above, the foot under it): the
+         second sentence under the title */
+      capt(S, "The charges as a row " + m("v") + ".", { to: symV(Ff), side: "left", delay: T.Fade + 100 + 4 * T.Stagger + T.PopIn });
       innerAt(S, feeFly(Ff, Ff.stacks[0].lamps, h, ye), 3);
       texL(S, "y = " + tup(h) + " \\cdot " + tup(a) + " + " + c + " = " + y, PIC, K4.f[1], T.Formula, { in: 3, delay: T.InnerFast });
       texL(S, "y = \\phi(x W + b) \\cdot v + c", PIC, K4.f[2], T.Formula, { in: 4 });
@@ -5493,8 +5561,7 @@ window.AIP_MODEL = {
       var Wv = F(S, "W", WR), b = F(S, "b", B), x = F(S, "x1", X[0]), z = F(S, "x1W+b", plus(vecmat(x, Wv), b));
       var h = F(S, "phi(x1W+b)", z.map(stepOf));
       say(S, this, [
-        { text: "A layer: a matrix, its limits, then the step of each entry.", in: 1 },
-        { text: "Its lamps make the row " + m("h") + ".", in: 3 }
+        { text: "A layer: a matrix, its limits, then the step of each entry.", in: 1 }
       ]);
       /* click 1: the formulas of W and b, then the stack with these entries: it stands from scene 30, x_1 W + b's second
          entry pops in, the second lamp turns in. Click 2: the formula. Click 3: h right of the lamps. Click 4: the
@@ -5511,6 +5578,7 @@ window.AIP_MODEL = {
       var Lm = lamps4(S, x, h, { wide: true, turn: [1], flip: t + T.PopIn });
       texL(S, "h = \\phi(x_1 W + b) = " + tup(h), PIC, K4.low[0], T.Formula, { in: 2 });
       lampSym(S, Lm, "h", { in: 3 });
+      capt(S, "Its lamps make the row " + m("h") + ".", { to: Lm.F.stacks[0].lamps.box, side: "below", in: 3 });
       texL(S, "h = \\phi(x W + b)", PIC, K4.low[1], T.Formula, { in: 4 });
     } },
 
@@ -5553,7 +5621,6 @@ window.AIP_MODEL = {
     { title: "Two multiplications make one", build: function (S) {
       var a = F(S, "v", VA), Wv = F(S, "W", WR), p = F(S, "Wv", Wv.map(function (r) { return D.inner(r, a); }));
       say(S, this, [
-        { text: "Without the step, the two multiplications make one: an amount per good.", in: 1 },
         { text: "So a network puts a step between every two multiplications.", in: 4 }
       ]);
       /* click 1: the charges' icons pop in, then the charges; W's heads, then its entries; the places of W v and the
@@ -5580,6 +5647,9 @@ window.AIP_MODEL = {
           b: { cells: cxs.map(function (cx) { return cellBox(G4, cx, cyv); }), figs: a, faces: COL, box: rowBox(cyv) } },
           1, t0 + i * (T.InnerFast + 80));
       });
+      /* the one amount per good: a caption under W v once its three entries have landed */
+      capt(S, "Without the step, the two multiplications make one: an amount per good.", { to: [k.xR, k.yR, G4.boxW(3), G4.boxH(1)],
+        side: "below", delay: t0 + 3 * T.InnerFast + 160 });
       D.sym(S, "v", k.xW - 22, cyv, T.Symbol, { in: 2 });
       D.sym(S, "W", k.hx - k.hw / 2 - 26, k.yW + G4.boxH(3) / 2, T.SymbolM, { in: 2 });
       D.sym(S, "W v", k.xR - 22, cyR, T.Symbol, { in: 2 });
@@ -5603,14 +5673,14 @@ window.AIP_MODEL = {
      icons 60 px. Formulas: K6.top (x 680, middle 145) and K6.top2 (x 1026, middle 235) above the stacks, K6.mat (W_2,
      its top left), K6.low under the purchase; scene 39 (R11): K6.h1 and K6.h2, one line above the stacks (h_2's
      formula is 780 px wide: at K6.top2 it stood in W_1's icon row); scene 41 (R11): K6.low2 under x_1's symbol, its
-     right end 27 px left of the line of h_1, its foot 29 px above the foot's buttons. Scene 37's sentences 596 px wide
-     (K6.words; the title 520 px, R11): two lines each, the second sentence well above x_1's heads. Scene 40 (GS, panels
-     64 x 56): the network in general.
+     right end 27 px left of the line of h_1, its foot 29 px above the foot's buttons. Scene 37's sentences: captions
+     beside W_2 and the new lamps (CP, 23 December 2026; R11 set them 596 px wide under the title, K6.words). Scene 40
+     (GS, panels 64 x 56): the network in general.
      Scene 41: dimension lines (the kit's DL.dims), the columns' over the icons, W_1's rows' at its left (at its right
      the line would cross W_2's symbol), W_2's rows' at its right. */
   var W2 = M.W2, B2 = M.b2;
   var K6 = { x: 414, y: 740, top: [680, 145], top2: [1026, 235], mat: [1080, 130], low: [414, 900], low2: [300, 920],
-    h1: [532, 145], h2: [1030, 145], words: 596 };
+    h1: [532, 145], h2: [1030, 145] };
   /* the stacks of purchase x: stack 1 with the lamps h1 (none: their places); o.two: stack 2, W_2 (o.W: another matrix,
      o.rows: its heads), the lamps o.h2 (none: their places; o.res2: a result row in their place); o.fee { v, c, y } */
   function falk6(x, o) {
@@ -5789,10 +5859,7 @@ window.AIP_MODEL = {
     { title: "A layer between", build: function (S) {
       facts6(S);
       var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x));
-      say(S, this, [
-        { text: "A second layer makes new lamps from the first lamps.", in: 1 },
-        { text: "The first new lamp means free carrying, the second a heavy load.", in: 2 }
-      ]);
+      say(S, this, []);
       /* as the scene opens the fee row glides from under h_1 to under the places of h_2 (15 gone); then stack 2's places
          pop in: W_2's box and symbol, h_1's icons before its rows, the discount and the extra above its columns, its
          places; "+", b_2's box and places; the box and the places of h_2. The purchase and stack 1 stand, W_1 named */
@@ -5800,6 +5867,13 @@ window.AIP_MODEL = {
       stack6(S, Ff, h1, { sym: "W_1" });
       S.glide(fee6(S, Ff, { dx: -dx }).all, 1, { by: [dx, 0], open: true });
       stack2(S, Ff, { pop: T.GlideAside, sym: "W_2" });
+      /* the second layer: a caption right of stack 2 once its places stand; then the new lamps: a caption right of them,
+         its box ending above the donkey */
+      var S2 = Ff.stacks[1];
+      capt(S, "A second layer makes new lamps from the first lamps.", { to: [S2.W.x, S2.W.y, S2.W.w, S2.res.y + S2.res.h - S2.W.y],
+        side: "right", along: 0.3, w: 340, delay: T.GlideAside + 1100 });
+      capt(S, "The first new lamp means free carrying, the second a heavy load.", { to: S2.res.box, side: "right", along: 0.19,
+        p: -15, w: 340, in: 2 });
     } },
 
     { title: "The first new lamp", build: function (S) {
@@ -5807,10 +5881,7 @@ window.AIP_MODEL = {
       var x = F(S, "x1", X[0]), h1 = F(S, "phi(x1W+b)", lampsOf(x));
       F(S, "W2", W2);
       var p = F(S, "h1W2", vecmat(h1, W2)), h2 = F(S, "h2_1_1", stepOf(p[0] + B2[0]));
-      say(S, this, [
-        { text: "The first new lamp adds the price lamp and takes away the weight lamp.", in: 1 },
-        { text: "So it lights only over the price limit and up to the weight limit.", in: 4 }
-      ], { w: K6.words });
+      say(S, this, []);
       /* the stacks and the fee row stand from scene 36. Click 1: the formula of W_2's column 1, then its entries pop in
          on W_2. Click 2: b_2's entry, h_1 times the column, fast, + 0: 0, the lamp dark (newLamp6). Click
          3: the formula */
@@ -5822,6 +5893,13 @@ window.AIP_MODEL = {
       w2col(S, Ff, 0, { in: 1, pop: T.Fade + 100 });
       newLamp6(S, x, h1, 0, 2);
       texL(S, "\\phi(" + terms(col(W2, 0), h1) + ") = " + h2, K6.low[0], K6.low[1], T.Formula, { in: 3 });
+      /* W_2's column 1: a caption right of W_2 once its entries stand (as scene 38's); the first new lamp: a caption
+         right of the new lamps (as scene 36's) */
+      var S2 = Ff.stacks[1];
+      capt(S, "The first new lamp adds the price lamp and takes away the weight lamp.", { to: S2.W.box, side: "right", w: 340,
+        delay: T.Fade + 100 + T.Stagger + T.PopIn });
+      capt(S, "So it lights only over the price limit and up to the weight limit.", { to: S2.res.box, side: "right", along: 0.19,
+        p: -15, w: 340, in: 4 });
     } },
 
     { title: "The new fee", build: function (S) {
@@ -5831,10 +5909,7 @@ window.AIP_MODEL = {
       var y = F(S, "fee1new", D.inner(h2, a) + C0);
       F(S, "h2_1_1", h2[0]);
       F(S, "h2_1_2", h2[1]);
-      say(S, this, [
-        { text: "The second new lamp repeats the weight lamp.", in: 1 },
-        { text: "The fee reads the new lamps as it read the old ones.", in: 5 }
-      ]);
+      say(S, this, []);
       /* the stacks, the first new lamp and the fee row stand from scene 37. Click 1: W_2's column 2 joins the formula,
          then its entries pop in. Click 2: b_2's entry, h_1 times the column, fast, + 0: 1, the lamp lit. Click 3: the new
          lamps times the charges, fast, into y: 23. Click 4: the formula */
@@ -5852,6 +5927,13 @@ window.AIP_MODEL = {
       var ye = lay(S, fp(Ff, "fee y entry"), 0, { in: 3 });
       innerAt(S, feeFly(Ff, Ff.stacks[1].lampRow, h2, ye), 3);
       texL(S, tup(h2) + " \\cdot " + tup(a) + " + " + C0 + " = " + y, K6.low[0], K6.low[1], T.Formula, { in: 4 });
+      /* W_2's column 2: a caption right of W_2 once its entries stand; the fee: a caption above c, its box between the
+         new lamps and the donkey's column, ending above the donkey */
+      var S2 = Ff.stacks[1], Fc = Ff.fee.c;
+      capt(S, "The second new lamp repeats the weight lamp.", { to: S2.W.box, side: "right", w: 340,
+        delay: T.Fade + 100 + T.Stagger + T.PopIn });
+      capt(S, "The fee reads the new lamps as it read the old ones.", { to: Fc.box, side: "above", gap: 76, w: 370,
+        p: Fc.x + Fc.w / 2 - (S2.res.x + S2.res.w + 6), in: 5 });
     } },
 
     { title: "Two layers", build: function (S) {
@@ -6043,16 +6125,21 @@ window.AIP_MODEL = {
       fee: o.fee || null });
   }
   var MAXF = "\\max_{0 \\le x \\le 40} |y - f(x)| = ";
+  /* the tips of page 7's captions: under the figures of the kg axis (6 px under their em box), at its middle; left of
+     the plot at the height of value v (stage px), clear of the figures left of it */
+  function axis7(g) { return [g.X(20), g.figY() + 0.6 * T.Value + 6]; }
+  function side7(g, v) { return [g.box.x - 6, g.Y(v)]; }
 
   var P7 = [
     { title: "One input", build: function (S) {
       var lim = F(S, "stair limit", -B[1]), h = F(S, "stair height", VA[1]), st = F(S, "stair", [C0, C0 + VA[1]]);
       say(S, this, [
-        { text: "One input: the load's weight " + m("x") + ", from 0 to 40" + NB + KG + ".", in: 2 },
         { text: "One lamp: a stair at its limit, as high as its amount.", in: 5 }
       ]);
-      /* click 1: the graph fades in. Click 3: the stair draws on, its height fades in */
+      /* click 1: the graph fades in. Click 2: the input, a caption under the figures of the kg axis. Click 3: the stair
+         draws on, its height fades in */
       var g = graph7(S);
+      capt(S, "One input: the load's weight " + m("x") + ", from 0 to 40" + NB + KG + ".", { at: axis7(g), side: "below", in: 2 });
       stairsDraw7(S, g, { limits: [lim], v: [h], c: st[0] }, { in: 3, heights: true, draw: 0 });
       texL(S, "y = " + h + "\\phi(x{-}" + lim + ") + " + st[0], PIC, L7.f[0], T.Formula, { in: 4 });
     } },
@@ -6062,12 +6149,13 @@ window.AIP_MODEL = {
       F(S, "stairs3 v", st.v);
       F(S, "f(0..40)", [0, 10, 20, 30, 40].map(fCurve));
       say(S, this, [
-        { text: "A second carrier's price follows a curve, up to " + money(100) + " for 40" + NB + KG + ".", in: 2 },
         { text: "Each lamp adds the curve's rise since the limit before.", in: 4 }
       ]);
-      /* click 1: the graph stands from scene 42; the curve draws on. Clicks 3, 5, 6: a stair draws on, its height
-         fades in */
+      /* click 1: the graph stands from scene 42; the curve draws on. Click 2: the curve's caption left of the plot, by
+         the curve's start. Clicks 3, 5, 6: a stair draws on, its height fades in */
       var g = graph7(S);
+      capt(S, "A second carrier's price follows a curve, up to " + money(100) + " for 40" + NB + KG + ".", { at: side7(g, 10),
+        side: "left", gap: 50, in: 2 });
       curve7(S, g, { draw: 0 });
       stairsDraw7(S, g, st, { heights: true, draw: 0, at: function (k) { return [3, 3, 5, 6][k]; } });
       texL(S, "y = " + st.limits.map(function (t, k) { return st.v[k] + "\\phi(x{-}" + t + ")"; }).join(" + "),
@@ -6080,7 +6168,6 @@ window.AIP_MODEL = {
       var z = F(S, "stairs3 xW+b", plus(vecmat([x], W), b)), h = F(S, "stairs3 lamps", z.map(stepOf));
       var v = F(S, "stairs3 v", st.v), c = F(S, "stairs3 c", st.c), y = F(S, "stairs3 y", D.inner(h, v) + c);
       say(S, this, [
-        { text: "Three lamps on one input make the stairs.", in: 2 },
         { text: "One layer: the limits in " + m("b") + ", the heights in " + m("v") + ".", in: 5 }
       ]);
       /* click 1: the formula of W and b (x = (25) in the stack only: with it the line runs past the margin); then the
@@ -6107,6 +6194,8 @@ window.AIP_MODEL = {
         S.svg(fp(Fz, "stack 1 result 1," + (j + 1)), { motion: { name: "flip", delay: t + 1450 + j * T.Stagger } });
         S.svg(lampCover(G4, R.cx[j], R.cy[0], "Lime", h[j]), { motion: { name: "flip", delay: t + 2050 + j * T.Stagger } });
       });
+      /* the three lamps: a caption right of them, its box above the donkey */
+      capt(S, "Three lamps on one input make the stairs.", { to: St.lampRow.box, side: "right", along: 0.1, p: -17, in: 2 });
       fee6(S, Fk, { in: 3, pop: 0 });
       var ye = S.svg(fp(Fk, "fee y entry"), { in: 3 }), Fe = Fk.fee;
       innerAt(S, { mode: "fast", slot: [Fe.y.cx[0], Fe.y.cy[0]], result: ye,
@@ -6119,15 +6208,17 @@ window.AIP_MODEL = {
     { title: "The miss", build: function (S) {
       var st = stairs7(F(S, "stairs3 limits", CV.limits)), mi = miss7(st);
       F(S, "miss3", mi.gap);
-      say(S, this, [
-        { text: "The miss: the largest gap between the curve " + m("f") + " and the stairs.", in: 3 },
-        { text: "It sits at " + mi.x + NB + KG + ", just before the first lamp lights.", in: 5 }
-      ]);
+      say(S, this, []);
       /* click 1: the graph fades in, the curve draws on, then the stairs. Click 2: the miss pulses as it appears */
       var g = graph7(S);
       curve7(S, g, { draw: 0 });
       stairsDraw7(S, g, st, { draw: T.DrawOn });
       miss7Draw(S, g, st, mi, { in: 2 });
+      /* both sentences about the miss: a caption left of the plot at the miss's middle, above the formula; the second
+         joins it */
+      var s1 = "The miss: the largest gap between the curve " + m("f") + " and the stairs.";
+      capt(S, s1, { at: side7(g, (mi.y + fCurve(mi.x)) / 2), side: "left", gap: 70, p: 100, in: 3,
+        then: [s1 + " It sits at " + mi.x + NB + KG + ", just before the first lamp lights.", 5] });
       texL(S, MAXF + mi.gap, PIC, L7.f[0], T.Formula, { in: 4 });
     } },
 
@@ -6144,7 +6235,6 @@ window.AIP_MODEL = {
       F(S, "stairs19 miss", rows[2][1]);
       F(S, "stairs39 miss", rows[3][1]);
       say(S, this, [
-        { text: "Seven lamps, one every " + CV.widths[1] + NB + KG + ": smaller stairs.", in: 2 },
         { text: "Twice the lamps, about half the miss.", in: 5 }
       ]);
       /* click 1: the graph and the curve stand from scene 45; the stairs of seven lamps draw on. Click 3: the miss
@@ -6152,6 +6242,8 @@ window.AIP_MODEL = {
       var g = graph7(S);
       curve7(S, g);
       stairsDraw7(S, g, st, { draw: 0 });
+      capt(S, "Seven lamps, one every " + CV.widths[1] + NB + KG + ": smaller stairs.", { at: side7(g, 10), side: "left", gap: 50,
+        in: 2 });
       miss7Draw(S, g, st, mi, { in: 3 });
       texL(S, MAXF + mi.gap, PIC, L7.f[0], T.Formula, { in: 4 });
       texL(S, "\\begin{array}{l|llll} \\text{lamps} & " + rows.map(function (r) { return r[0]; }).join(" & ") +
@@ -6163,7 +6255,6 @@ window.AIP_MODEL = {
       var tol = F(S, "tolerance", CV.tolerances[0]), st = every7(CV.widths[3]), mi = miss7(st);
       F(S, "stairs39 miss", mi.gap);
       say(S, this, [
-        { text: "A tolerance: " + money(tol) + " on each side of the curve.", in: 2 },
         { text: "Any curve without jumps, any tolerance: enough lamps stay within it.", in: 5 }
       ]);
       /* click 1: the graph and the curve stand from scene 46; the band fades in. Click 3: the stairs of 39 lamps draw
@@ -6171,6 +6262,7 @@ window.AIP_MODEL = {
       var g = graph7(S);
       curve7(S, g);
       S.svg(g.band(CURVE7, tol));
+      capt(S, "A tolerance: " + money(tol) + " on each side of the curve.", { at: side7(g, 10), side: "left", gap: 50, in: 2 });
       stairsDraw7(S, g, st, { in: 3, draw: 0 });
       texL(S, MAXF + mi.gap + " < " + tol, PIC, L7.f[0], T.Formula, { in: 4 });
       var I = "[" + CV.interval.join(", ") + "]";
@@ -6208,7 +6300,11 @@ window.AIP_MODEL = {
     { file: "01_products_7_curve.html", title: "Any curve", scenes: P7 }
   ];
   var ALL = P1.concat(P2, P3, P4, P5, P6, P7);
-  ALL.forEach(function (sc, i) { sc.num = i + 1; });
+  ALL.forEach(function (sc, i) {
+    var build = sc.build;
+    sc.num = i + 1;
+    sc.build = function (S) { var r = build.call(this, S); capsOut(S); return r; };
+  });
 
   /* ==== ?audit, after the engine's: per scene, its title; every colour drawn on every click (as specimen.html, for
      tools/color_audit.py --dom); the smallest type of words, figures and math; every number of 4 or more in its
@@ -6290,8 +6386,9 @@ window.AIP_MODEL = {
         });
       });
     }
-    /* the minimal rule (briefs/MINIMAL.md, rule 8): per click, the sentences on screen (in the statements and the lines
-       of words) and the symbols on screen (the letters of the formulas, a letter with its subscript one symbol) */
+    /* the minimal rule (briefs/MINIMAL.md, rule 8): per click, the sentences on screen (in the statements, the lines
+       of words and the captions, CP) and the symbols on screen (the letters of the formulas, a letter with its
+       subscript one symbol) */
     var GREEK = /^(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Phi|Psi|Omega)$/;
     function sentences(el) {
       var c = el.cloneNode(true);
@@ -6313,7 +6410,7 @@ window.AIP_MODEL = {
       Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { sent += sentences(el); });
       Array.prototype.forEach.call(st.querySelectorAll(".e"), function (e) {
         if (e.style.opacity === "0" || e.closest(".num-big")) return;
-        Array.prototype.forEach.call(e.querySelectorAll(".mix"), function (el) { sent += Math.max(1, sentences(el)); });
+        Array.prototype.forEach.call(e.querySelectorAll(".mix, .cap"), function (el) { sent += Math.max(1, sentences(el)); });
       });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);

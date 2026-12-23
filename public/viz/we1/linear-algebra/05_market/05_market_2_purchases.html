@@ -6863,6 +6863,23 @@ window.AIP_MARKET = {
   }
   function xSym(P, o) { return symR(P, "x", CY_X, o, true); }
   function pouch(P, o) { return P.svg(D.pouch(POUCH.cx, POUCH.top, POUCH.s, Y), o); }
+  /* the pouch's ink box [x, y, w, h], as DL.pouch places its drawing: a caption's object */
+  function pouchBox() {
+    var b = D.ICONS.pouch.box, k = POUCH.s / 100, x0 = POUCH.cx - (b[0] + b[2]) / 2 * k;
+    return [x0 + b[0] * k, POUCH.top + b[1] * k, (b[2] - b[0]) * k, (b[3] - b[1]) * k];
+  }
+  /* the envelope's ink box [x, y, w, h], as pouchBox: a caption's object (A.4) */
+  function envBox() {
+    var b = D.ICONS.envelope.box, k = ENV.s / 100, x0 = ENV.cx - (b[0] + b[2]) / 2 * k;
+    return [x0 + b[0] * k, ENV.top + b[1] * k, (b[2] - b[0]) * k, (b[3] - b[1]) * k];
+  }
+  /* the width of a figure as D.num draws it in Inter Bold at size sz (its minus an entity in the markup): the minus
+     and the digits 0.62 of the size, the point 0.3; a caption's tip beside a column of figures */
+  function figW(v, sz) {
+    return String(D.num(v)).replace(/&#\d+;/g, "-").split("").reduce(function (w, c) {
+      return w + (c === "." ? 0.3 : 0.62);
+    }, 0) * sz;
+  }
   function ySym(P, o) {
     var x = POUCH.cx + (D.ICONS.pouch.box[2] - 50) * POUCH.s / 100 + 16;
     return P.tex("y", x, POUCH.top + 0.70 * POUCH.s + 0.22 * SYM, SYM, { anchor: "start", in: (o || {}).in });
@@ -7048,6 +7065,31 @@ window.AIP_MARKET = {
     D.chrome(S, (sc.num < 10 ? "0" : "") + sc.num, KICK);
     D.say(S, l, { title: sc.title });
   }
+  /* ==== captions (CP, 23 December 2026; setup/w1-captions/captions-convention.md, approved by Carlos on 22 December
+     2026; style/README.md, Rules, Captions): a sentence about one object stands beside that object (the kit's
+     DL.caption), its words and its click as before; say keeps the title and the sentences about the whole scene; a
+     part of the reduced picture through red() and redBox(). As products.js: a caption pops in with its object (o.delay)
+     and leaves on the next click (o.out: another click; false: it stays), declared after the scene's build (capsOut)
+     only on a click of the scene; o.then [words, click]: the next sentence about the same object, on that click the
+     caption cross-fades into one with both sentences (words), at the same tip and side */
+  function capt(S, text, o) {
+    var q = {}, k, last = o.in || 1;
+    for (k in o) if (k !== "out" && k !== "then") q[k] = o[k];
+    var it = D.caption(S, text, q);
+    if (o.then) {
+      q.in = last = o.then[1];
+      q.delay = 0;
+      var nu = D.caption(S, o.then[0], q);
+      S.swap(it, nu, last, "crossFade");
+      it = nu;
+    }
+    (S.capOut = S.capOut || []).push([it, o.out === undefined ? last + 1 : o.out]);
+    return it;
+  }
+  function capsOut(S) {
+    (S.capOut || []).forEach(function (q) { if (q[1] && q[1] <= S.beats) S.leave(q[0], q[1], "crossFade"); });
+    S.capOut = [];
+  }
   /* a formula in the strip: its left edge at x 680, its baseline at y 916 */
   function formula(S, src, o) { return D.texAt(S, src, FX, FBASE, T.Formula, o); }
   /* a formula in parts: pieces of KaTeX; part k shows the pieces in show[k], the others in \phantom, so that every
@@ -7229,7 +7271,8 @@ window.AIP_MARKET = {
 
     { title: "The purchase", build: function (S) {
       var x = F(S, "x", X), P = new Pic(S);
-      say(S, this, [{ text: m("x") + ": how many of each good " + ST.buyer + " buys.", in: 3 }]);
+      say(S, this, []);
+      capt(S, m("x") + ": how many of each good " + ST.buyer + " buys.", { to: [BX, Y_X, G.boxW(NG), G.boxH(1)], side: "below", in: 3 });
       D.goods(STALL.cx, STALL.top, STALL.s, NAMES).forEach(function (mk) { S.leave(S.svg(mk), 1, "crossFade"); });
       heads(P, { motion: "crossFade" });
       D.units(CX, CY_X, x, 60).forEach(function (mk, j) {
@@ -7243,10 +7286,10 @@ window.AIP_MARKET = {
     { title: "The price paid", build: function (S) {
       F(S, "x", X);
       var y = F(S, "y", Y), P = new Pic(S);
-      say(S, this, [
-        { text: ST.buyer + " pays " + y + " " + ST.currency + " of " + ST.metal + ".", in: 2 },
-        { text: m("y") + ": the price paid.", in: 4 }
-      ]);
+      say(S, this, []);
+      /* both sentences about the pouch: a caption under it; the second joins it */
+      var s1 = ST.buyer + " pays " + y + " " + ST.currency + " of " + ST.metal + ".";
+      capt(S, s1, { to: pouchBox(), side: "below", in: 2, then: [s1 + " " + m("y") + ": the price paid.", 4] });
       before(S, FORM.x);
       heads(P); xRow(P); xSym(P);
       pouch(P, { motion: "dropIn" });
@@ -7257,9 +7300,12 @@ window.AIP_MARKET = {
       facts(S, "y");
       var P = new Pic(S);
       say(S, this, [
-        { text: ST.merchant + "'s prices: sealed in a clay envelope.", in: 2 },
         { text: m("\\theta") + ": the unit prices; they exist, but we do not know them.", in: 5 }
       ]);
+      /* the envelope: a caption above it on click 2, in the place theta's box takes on click 3. theta's sentence stays
+         under the title: its box has the area's top above it, the stickers under it, its symbol and the title left, the
+         margin 108 px right of it */
+      capt(S, ST.merchant + "'s prices: sealed in a clay envelope.", { to: envBox(), side: "above", in: 2 });
       heads(P); xRow(P); xSym(P); pouch(P); ySym(P);
       envelope(P, { motion: "wiggle" });
       thetaBox(P, { in: 3 });
@@ -7273,7 +7319,9 @@ window.AIP_MARKET = {
     { title: "The predicted price", build: function (S) {
       facts(S, "y");
       var P = new Pic(S), F0 = { name: "crossFade", dur: T.Fade };
-      say(S, this, [{ text: m("\\hat y") + ": the price that " + m("\\theta") + " predicts; part 1's inner product.", in: 7 }]);
+      say(S, this, []);
+      capt(S, m("\\hat y") + ": the price that " + m("\\theta") + " predicts; part 1's inner product.", { to: [YH.x, YH.y, YH.w, YH.h],
+        side: "right", w: 400, in: 7 });
       before(S, FORM.theta);
       heads(P); xRow(P); xSym(P); pouch(P); ySym(P); envelope(P); thetaBox(P); thetaGhosts(P); thetaNames(P); thetaSym(P, false);
       /* click 1: y hat's box with its symbol in it (principle 12); 2: the formula's frame; 3 to 5: the inner product,
@@ -7305,10 +7353,11 @@ window.AIP_MARKET = {
       F(S, "shekel line", DA.windows.shekels);
       var yh = F(S, "yhat0", YH0), P = new Pic(S), turn = D.lossTurn(TB, yh, Y);
       F(S, "gap0", Y - yh);
-      say(S, this, [
-        { text: "The gap between the price paid and the price predicted.", in: 3 },
-        { text: "The loss: the gap squared, 0 when the prices fit.", in: 6 }
-      ]);
+      say(S, this, []);
+      /* the gap: a caption under it (click 3); the square: a caption left of it, between y hat's box and the strip */
+      var gx = xs(Math.min(yh, Y)), gw = Math.abs(Y - yh) * TB.k, gy = TB.y + TB.h / 2 + 8;
+      capt(S, "The gap between the price paid and the price predicted.", { to: [gx, gy - 8, gw, 11], side: "below", in: 3 });
+      capt(S, "The loss: the gap squared, 0 when the prices fit.", { to: [gx, gy + 1.5, gw, gw], side: "left", w: 340, in: 6 });
       before(S, FORM.yhat);
       heads(P); xRow(P); xSym(P); envelope(P); thetaBox(P); thetaGhosts(P); thetaNames(P); thetaSym(P, false); yhBox(P); yhSym(P);
       yhHold(P);
@@ -7352,7 +7401,9 @@ window.AIP_MARKET = {
     { title: "Guess", build: function (S) {
       facts(S, "yhat0");
       var P = new Pic(S), FM = { name: "crossFade", dur: T.Fade };
-      say(S, this, [{ text: GUESS[0] + " " + ST.currency + " each: the price predicted, " + m("\\hat y = " + YH0) + ".", in: 5 }]);
+      say(S, this, []);
+      capt(S, GUESS[0] + " " + ST.currency + " each: the price predicted, " + m("\\hat y = " + YH0) + ".", { to: redBox([YH.x, YH.y, YH.w, YH.h]),
+        side: "below", in: 5 });
       /* click 1: line 1; 3: line 1 to ink, line 2 lit (G20: y hat a step of its own) */
       CARD.addFrame(S);
       CARD.add(S, 1, { lit: 1, ink: 3 });
@@ -7387,7 +7438,10 @@ window.AIP_MARKET = {
     { title: "The loss of the guess", build: function (S) {
       facts(S, "b0");
       var P = new Pic(S), turn = D.lossTurn(TB, YH0, Y);
-      say(S, this, [{ text: m("b") + ": the loss of the guess.", in: 5 }]);
+      say(S, this, []);
+      /* under b's square (as A.13, the prototype) */
+      var sqB = red([xs(Math.min(YH0, Y)) + Math.abs(Y - YH0) * TB.k / 2, TB.y + TB.h / 2 + 9.5 + Math.abs(Y - YH0) * TB.k]);
+      capt(S, m("b") + ": the loss of the guess.", { at: [sqB[0], sqB[1] + 6], side: "below", in: 5 });
       before(S, YG.join(" "));
       card(S, 3, { switch: true });
       heads(P); xRow(P); xSym(P); envelope(P); thetaBox(P); thetaPanels(P, GUESS); thetaSym(P, true);
@@ -7439,7 +7493,11 @@ window.AIP_MARKET = {
     { title: "The loss again", build: function (S) {
       facts(S, "a0");
       var P = new Pic(S), turn = D.lossTurn(TB, YH_EPS, Y);
-      say(S, this, [{ text: "The loss drops from " + B0 + " to " + A0 + ".", in: 3 }]);
+      say(S, this, []);
+      /* under b's square (the prototype, setup/w1-captions/captions-prototype-scenes.diff, scene 13) */
+      var sqX = TB.x + TB.cap + Math.min(YH0, Y) * TB.k, sqD = Math.abs(Y - YH0) * TB.k, sqY = TB.y + TB.h / 2 + 9.5;
+      var tipM = red([sqX + sqD / 2, sqY + sqD]);
+      capt(S, "The loss drops from " + B0 + " to " + A0 + ".", { at: [tipM[0], tipM[1] + 6], side: "below", in: 3 });
       card(S, 6, { switch: true });
       heads(P); xRow(P); xSym(P); envelope(P); thetaBox(P); thetaPanels(P, TH_EPS); thetaSym(P, true); P.svg(ringMk(PICK));
       D.texAt(S, "\\varepsilon = " + EPS, TAG.x, TAG.base, TAG.size, { anchor: "middle" });
@@ -7739,9 +7797,11 @@ window.AIP_MARKET = {
       var yhF = F(S, "run30 yhat", r2(D.inner(LAST.theta, X)));
       var P = new Pic(S), FADE = { name: "crossFade", dur: T.Fade }, DN = T.Fade, Y_G2 = 650, CY_S = G.cy(Y_GAP, 0), CY_G = G.cy(Y_G2, 0);
       say(S, this, [
-        { text: "The envelope opens: " + ST.merchant + "'s sealed prices " + m("\\theta^*") + ".", in: 2 },
         { text: "Too little data: one purchase fits many price lists; more purchases pin them down.", in: 6 }
       ]);
+      /* theta*'s row: a caption right of it (the reduced picture), before the gaps and the products come */
+      capt(S, "The envelope opens: " + ST.merchant + "'s sealed prices " + m("\\theta^*") + ".", { to: redBox([BX, Y_GAP, G.boxW(NG), G.boxH(1)]),
+        side: "right", w: 400, in: 2 });
       before(S, FOUNDF);
       /* A.17's end: the card (line 9 lit), the loss per update, the movie's last state; they fade on click 1 */
       var gone = [CARD.addFrame(S)];
@@ -7841,8 +7901,9 @@ window.AIP_MARKET = {
   };
   /* purchase k: its stickers (an element each) and its pouch; o: the click they come on, after o.delay ms (pop-in, the
      pouch drop-in), else they stand */
+  var BUYX = 1492;
   function buy(S, k, o) {
-    var g = BUYS[k], x = 1492, el = [], d = o ? o.delay || 0 : 0, n = 0;
+    var g = BUYS[k], x = BUYX, el = [], d = o ? o.delay || 0 : 0, n = 0;
     [0, 1].forEach(function (q) {
       for (var c = 0; c < g.b[q]; c += 1) {
         el.push(S.svg(D.mark(PR[q], x, g.cy - STK2 / 2, STK2), o ? { in: o.in, delay: d + n * T.Stagger, motion: "popIn" } : {}));
@@ -8099,11 +8160,12 @@ window.AIP_MARKET = {
     { title: "Two purchases", build: function (S) {
       toyFacts(S, 2);
       var nm = PR.map(function (j) { return GOODS[j].name; }), cur = ST.currency;
-      say(S, this, [
-        { text: "A purchase: " + CC.x[0] + " " + nm[0] + " and " + CC.x[1] + " " + nm[1] + " for " + CC.y + " " + cur + ".", in: 2 },
-        { text: "A second: " + DD.second.x[0] + " " + nm[0] + " and " + DD.second.x[1] + " " + nm[1] + " for " + DD.second.y + " " + cur + ".",
-          in: 4 }
-      ]);
+      say(S, this, []);
+      /* each purchase: a caption left of its stickers */
+      capt(S, "A purchase: " + CC.x[0] + " " + nm[0] + " and " + CC.x[1] + " " + nm[1] + " for " + CC.y + " " + cur + ".",
+        { at: [BUYX - STK2 / 2 - 6, BUYS[0].cy], side: "left", in: 2 });
+      capt(S, "A second: " + DD.second.x[0] + " " + nm[0] + " and " + DD.second.x[1] + " " + nm[1] + " for " + DD.second.y + " " + cur + ".",
+        { at: [BUYX - STK2 / 2 - 6, BUYS[1].cy], side: "left", in: 4 });
       buy(S, 0, { in: 1 });
       buy(S, 1, { in: 3 });
     } },
@@ -8111,9 +8173,11 @@ window.AIP_MARKET = {
     { title: "The unit prices", build: function (S) {
       toyFacts(S, 2);
       say(S, this, [
-        { text: "Wanted: the unit prices of " + GOODS[PR[0]].name + " and " + GOODS[PR[1]].name + ".", in: 1 },
-        { text: "Each point of the map: a price list, " + GOODS[PR[0]].name + " across, " + GOODS[PR[1]].name + " up.", in: 3 }
+        { text: "Wanted: the unit prices of " + GOODS[PR[0]].name + " and " + GOODS[PR[1]].name + ".", in: 1 }
       ]);
+      /* the map: a caption under it, right of its sticker */
+      capt(S, "Each point of the map: a price list, " + GOODS[PR[0]].name + " across, " + GOODS[PR[1]].name + " up.", { to: HM2.box,
+        side: "below", along: 0.8, in: 3 });
       [0, 1].forEach(function (k) { buy(S, k); });
       /* click 2: the heat map alone (Carlos: "Don't show any vectors there"), its stickers */
       S.svg(HMK.map, { in: 2, motion: "crossFade" });
@@ -8137,7 +8201,8 @@ window.AIP_MARKET = {
 
     { title: "Two predictions", build: function (S) {
       toyFacts(S, 4);
-      say(S, this, [{ text: "One predicted price per purchase.", in: 7 }]);
+      say(S, this, []);
+      capt(S, "One predicted price per purchase.", { to: [TYHX, TXT, TCW, TXH], side: "below", in: 7 });
       before(S, FORM2.guess);
       var out = { name: "crossFade", dur: T.Fade }, DN = T.Fade;
       toyMap(S).concat(vecAll(guessVec(S, TG0)), [S.svg(HMK.point)]).forEach(function (it) { S.leave(it, 1, out); });
@@ -8176,7 +8241,9 @@ window.AIP_MARKET = {
 
     { title: "Two losses", build: function (S) {
       toyFacts(S, 5);
-      say(S, this, [{ text: m("\\bar l") + ": the mean loss of the guess, the shade of its point on the map.", in: 4 }]);
+      say(S, this, []);
+      capt(S, m("\\bar l") + ": the mean loss of the guess, the shade of its point on the map.", { to: [TLBB.x, TLBB.y, TLBB.w, TLBB.h],
+        side: "below", in: 4 });
       before(S, FORM2.yhat.join(" "));
       txPart(S); tyPart(S); tthPart(S); tyhPart(S);
       /* click 1: per row, the gap turns into its square, then l_k; 2: l bar out of the column's foot; 3: its formula */
@@ -8299,9 +8366,12 @@ window.AIP_MARKET = {
       var lb1 = F(S, "lbar1", LB1);
       F(S, "alpha2", ALPHA2);
       say(S, this, [
-        { text: "One nabla per entry.", in: 2 },
         { text: "All entries step at once: gradient descent.", in: 5 }
       ]);
+      /* the nablas: a caption right of the first, its tip 6 px off the figures (figW), its box to the margin, above the
+         envelope */
+      var nbx = YHX + CW + 28 + figW(nab[0], T.Value) + 6;
+      capt(S, "One nabla per entry.", { at: [nbx, LTY[0]], side: "right", w: 1824 - (nbx + 30), in: 2 });
       /* as the scene opens the card, y hat and l fade, l bar glides up beside y; then (BD ms on) every entry hops by eps
          at once and its nabla comes out of it */
       var out = { name: "crossFade", dur: T.Fade }, BD = T.GlideAside;
@@ -8553,7 +8623,8 @@ window.AIP_MARKET = {
   var P3 = [
     { title: "All purchases per step", build: function (S) {
       wallFacts(S);
-      say(S, this, [{ text: "Full batch: each step reads all " + NW + " purchases.", in: 3 }]);
+      say(S, this, []);
+      capt(S, "Full batch: each step reads all " + NW + " purchases.", { to: [WB.x, WB.y, WB.w, WB.h], side: "right", in: 3 });
       /* the frame, the rows block by block from the top (cascade), the words */
       S.svg(WL.frame(), { motion: "crossFade" });
       S.cascade(BLOCKS.map(function (mk) { return S.svg(mk); }), 1, { delay: T.Fade });
@@ -8565,7 +8636,8 @@ window.AIP_MARKET = {
 
     { title: "One purchase", build: function (S) {
       wallFacts(S);
-      say(S, this, [{ text: "SGD: one purchase per step, drawn at random.", in: 2 }]);
+      say(S, this, []);
+      capt(S, "SGD: one purchase per step, drawn at random.", { at: [WB.x + WB.w + 36, WL.cy(K6)], side: "right", in: 2 });
       wall(S);
       /* the lit wall and the count fade; a lit row runs over the rows, slowing, and stops on step 6's draw */
       var out = { name: "crossFade", dur: T.Fade };
@@ -8578,9 +8650,14 @@ window.AIP_MARKET = {
       wallFacts(S);
       var eps = F(S, "eps2", GD.eps), nab = F(S, "sgd step 1 nablas", NAB6S), th = F(S, "sgd step 1 theta", TH6);
       say(S, this, [
-        { text: "Its loss alone gives the nablas.", in: 4 },
         { text: "The prices of its goods step.", in: 6 }
       ]);
+      /* the nablas: a caption right of the widest, its tip 6 px off its figures (figW), its box to the margin, above the
+         tag */
+      var wide = 0;
+      nab.forEach(function (v, j) { if (figW(v, T.Value) > figW(nab[wide], T.Value)) wide = j; });
+      var nbx = SX + figW(nab[wide], T.Value) + 6;
+      capt(S, "Its loss alone gives the nablas.", { at: [nbx, tcy(wide)], side: "right", w: 1824 - (nbx + 30), in: 4 });
       wall(S);
       S.svg(litRowMk(K6));
       /* theta hat at the guess: the boxes, the symbol, the entries row by row (both columns at once) */
@@ -8637,9 +8714,11 @@ window.AIP_MARKET = {
       F(S, "sgd 2", Number(SG.lbar[2].toPrecision(2)));
       var ep = F(S, "epochs G", SG.lbar.length - 1), c = F(S, "catch", CATCH);
       say(S, this, [
-        { text: "After one epoch: SGD " + s1r + ", full batch " + l1 + ".", in: 3 },
-        { text: "Full batch needs " + c + " epochs to get there.", in: 5 }
+        { text: "After one epoch: SGD " + s1r + ", full batch " + l1 + ".", in: 3 }
       ]);
+      /* the guide's epoch: a caption under its figure, on one line */
+      capt(S, "Full batch needs " + c + " epochs to get there.", { at: [RG.X(c), RG.figY() + 0.6 * T.Value + 6], side: "below", w: 780,
+        in: 5 });
       /* as the scene opens the wall, theta hat, theta and the count fade (an element each: a layer each in WebKit) */
       var fade = { name: "crossFade", dur: T.Fade };
       [S.svg(wallMk()), S.svg(thBoxesMk() + endMk()), thSym(S), S.svg(countMk(NS)), S.svg(sealedMk()), sealedSym(S)].forEach(function (it) {
@@ -8669,7 +8748,9 @@ window.AIP_MARKET = {
   var P4 = [
     { title: "Batches", build: function (S) {
       var per = batchFacts(S);
-      say(S, this, [{ text: "Between one and all: a mini-batch.", in: 2 }]);
+      say(S, this, []);
+      /* the wall of the batch: a caption above it, on one line (at 560 px "mini-batch" broke at its hyphen) */
+      capt(S, "Between one and all: a mini-batch.", { to: [SWX[1], SWY, SWW, SWH], side: "above", w: 600, in: 2 });
       per.forEach(function (n, i) { S.svg(smallWallMk(i, n), { delay: i * T.CrossFade, motion: "crossFade" }); });
     } },
 
@@ -8810,6 +8891,11 @@ window.AIP_MARKET = {
     function minimal(st, num, b) {
       var sent = 0, syms = {};
       Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { sent += sentences(el); });
+      /* the captions shown (CP) */
+      Array.prototype.forEach.call(st.querySelectorAll(".e"), function (e) {
+        if (e.style.opacity === "0") return;
+        Array.prototype.forEach.call(e.querySelectorAll(".cap"), function (el) { sent += Math.max(1, sentences(el)); });
+      });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);
       });
@@ -8881,6 +8967,10 @@ window.AIP_MARKET = {
   PAGES.forEach(function (p, n) { p.scenes.forEach(function (sc, i) { sc.num = FIRST[n] + i; }); });
   var ALL = [];
   PAGES.forEach(function (p) { ALL = ALL.concat(p.scenes); });
+  ALL.forEach(function (sc) {
+    var build = sc.build;
+    sc.build = function (S) { var r = build.call(this, S); capsOut(S); return r; };
+  });
 
   function lastClick(sc) {
     var S = new D.Stage(document.createElement("div"));

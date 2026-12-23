@@ -135,3 +135,12 @@ rm -rf "$DEST/quantum-computing"
 QC_FILES="index.html 1_qubits.html 2_operators.html 3_entanglement.html 4_deutsch_jozsa.html 5_grover.html"
 copy "$TMP/quantum/quantum-computing" "$DEST/quantum-computing" $QC_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $QC_FILES | wc -w | tr -d ' ') files to public/viz/we1/quantum-computing/"
+
+# 8. The Babylonian square root, alternative version (Carlos, 23 December 2026, beside the current one to compare):
+# index.html, which holds parts 1 and 2 and the live coding one at a time, and the three pages it loads from its own
+# folder, found by the folder's name. Each page is one file.
+snapshot "$LECTURE" alt babylonian-square-root-alt
+rm -rf "$DEST/babylonian-square-root-alt"
+ALT_FILES="index.html 1_guess.html 2_method.html 3_live_coding.html"
+copy "$TMP/alt/babylonian-square-root-alt" "$DEST/babylonian-square-root-alt" $ALT_FILES
+echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $ALT_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root-alt/"

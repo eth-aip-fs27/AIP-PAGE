@@ -58,6 +58,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `c1338d7` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `65b2405` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
+| `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `7be7f19` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `25350df` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -71,7 +72,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   networks; the market, neural networks at part 7; neural networks, the exercises.
 - The recaps load the separate pages from `../01_products/`, `../02_live_coding/`, `../03_exercises/` and
   `../05_market/`, so all of them stay, in sibling folders. The agenda and the Materials list link the recaps,
-  exercise 7, the Babylonian square root, PyTorch 1, quantum computing and flop poker only.
+  exercise 7, the Babylonian square root and its alternative version, PyTorch 1, quantum computing and flop poker
+  only.
 - The pages of the coding exercise sessions and the exercise pages load Python from cdn.jsdelivr.net. Offline, Run
   in a session shows the build's recorded run, and the exercise pages answer Run with "Python needs the network.";
   `?replay=solution` on an exercise page shows the build's run of the step's solution.
@@ -80,6 +82,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   at `#part-1`, `#part-2` or `#session-1`, its own address after `&`. It finds its pieces by the folder's name, so the
   folder keeps the name `babylonian-square-root`. The live coding loads Python from cdn.jsdelivr.net; offline, Run
   shows the build's recorded run.
+- The Babylonian square root, alternative version (Carlos, 23 December 2026, beside the current one to compare):
+  `index.html` holds parts 1 and 2 (`1_guess.html`, `2_method.html`) and the live coding (`3_live_coding.html`) one at
+  a time under a bar of their buttons, with one Full screen button; addresses as the current version's. It finds its
+  pieces by the folder's name, so the folder keeps the name `babylonian-square-root-alt`. The live coding loads Python
+  from cdn.jsdelivr.net; offline, Run shows the build's recorded run.
 - PyTorch 1: `index.html` holds the problem (`1_problem.html`, scenes 1 to 4), the method (`2_method.html`, scene
   5), the code (`3_code.html`, the notebook's code in 12 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
   6 to 10) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
@@ -127,7 +134,7 @@ the same rule, a conditional format on text that starts with "AI seminar".
 |---|---|
 | Friday 08:00, Recap: linear algebra and neural networks | Linear algebra, Neural networks |
 | Friday 09:00, CX Recap: linear algebra and neural networks | Exercises 1 to 6, Exercise 7 |
-| Friday 10:00, Stochastic gradient descent | Babylonian square root, Market |
+| Friday 10:00, Stochastic gradient descent | Babylonian square root, Babylonian square root, alternative version, Market |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Stochastic gradient descent | |
 | Friday 12:00, PyTorch 1 | Visualization |
@@ -389,3 +396,9 @@ Visualizations, Coding exercises.
 - 2026-12-23: flop poker recopied, w1-lecture-material `65b2405`: weekend 1's conventions as in PyTorch 1 (the colours
   by role, a sentence about one object as a caption beside it, ReLU by the eclipse); 11 scenes, 108 clicks; the code
   page still shows the notebook before `f30a66a`; only this folder copied.
+- 2026-12-23: the Babylonian square root, alternative version, copied, w1-lecture-material `7be7f19` (Carlos, 23 December
+  2026: "Have it on the website together with the current version, because I want to compare the 2 of them"):
+  `public/viz/we1/babylonian-square-root-alt/` (six guesses and their table; the method's four steps automated, L,
+  nabla and the update; a live coding of five steps, the loop by indenting them); chip "Babylonian square root,
+  alternative version" in the Friday 10:00 row after the current version's, Materials under Visualizations;
+  `copy-materials.sh` section 8; only this folder copied.

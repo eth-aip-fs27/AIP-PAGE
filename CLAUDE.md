@@ -57,8 +57,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `359c41f` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `b663817` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
-| `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `7be7f19` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `5c086a1` |
+| `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `5c086a1` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `4a0a03f` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -418,3 +418,6 @@ Visualizations, Coding exercises.
   and the holder built at setup `6c4d51e`; scenes and clicks unchanged; only this folder copied.
 - 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `b663817`: the code page anew: a separator,
   the notebook's code inline, 13 steps; its labels at their place in Safari; only this folder copied.
+- 2026-12-23: both Babylonian square roots recopied, w1-lecture-material `5c086a1`: the kit of setup 6c4d51e inlined
+  (Back and Next fade per click, F1; the captions and the colours by role come to these pages next); words, numbers and
+  motions as before; only these two folders copied.

@@ -4445,7 +4445,16 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     var still = this.root.classList.contains("static"), go = !!animate && b === this.beat + 1 && !still, self = this;
     qfinish(this);
     this.qjobs = [];
+    /* Next before a click has played to its end: an element of that click still waiting for its delay, and staying on the
+       new click, shows at once (its pending fade would keep waiting) */
+    if (animate && !still) this.items.forEach(function (it) {
+      if (!it.shown || b < it.inB || (it.outB && b >= it.outB) || !it.el.getAnimations) return;
+      it.el.getAnimations().forEach(function (a) { if (global.CSSTransition && a instanceof global.CSSTransition) a.finish(); });
+    });
+    /* Back, and an address of a later click: the click complete at once, without the delays of its reveals */
+    var delays = animate && b !== this.beat + 1 ? this.items.map(function (it) { var d = it.delay; it.delay = 0; return d; }) : null;
     apply0.call(this, b, animate);
+    if (delays) this.items.forEach(function (it, k) { it.delay = delays[k]; });
     if (b === 0) return;
     (this.qdyn || []).forEach(function (d) {
       var el = d.it.el.firstElementChild || d.it.el, v = valueAt(d.states, b);
@@ -5559,7 +5568,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
    electronic lock, its circuit f and the needle; needle searches in technology; guessing against Grover's queries;
    what quantum algorithms promise; Grover's idea on the lock's three qubits (H, Grover's rotation twice, the sensor) with
    a counter of the queries of the lock; Grover's rotation: its four operators, the emulator, the average, the mirror one
-   alpha at a time (in units of 1/sqrt 8), the rotation again and the reading; why it matters */
+   alpha at a time (in units of 1/sqrt 8), the rotation again and the reading; five dials, 32 alphas, four rotations, each
+   faster than the one before (Carlos, 23 December 2026, REQUEST.md, section 5); why it matters */
 (function (global) {
   "use strict";
   var QC = global.QC, QM = global.QM, C = QC.C, m = QC.m, f2 = QC.f2, doc = global.document;
@@ -5569,6 +5579,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   var A3 = G3.map(function (s) { return s.a; });
   function units(a) { return a.map(function (v) { return Math.round(v * S8 * 16) / 16; }); }
   var U3 = A3.map(units);
+  /* n = 5, the needle 10110: the alphas after H, then mark and mirror, four rotations */
+  var ND5 = 22, G5 = QM.grover(5, ND5, 4);
   /* a number of sixteenths as TeX: 2\tfrac{1}{2}, -\tfrac{1}{4} */
   function unitTex(u) {
     var s = u < 0 ? "-" : "", a = Math.abs(u), w = Math.floor(a + 1e-9), f = Math.round((a - w) * 16), d = 16;
@@ -5612,9 +5624,22 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       b.style.transform = "scaleY(" + v + ")";
       b.style.background = barCol(v);
     }, function (el, u, v, at) {
+      if (o.move) return o.move(el.firstElementChild, u, v, at);
       return QC.anim(el.firstElementChild, barMove(u, v), 900, o.delayAt ? o.delayAt(at) : 0);
     });
     return it;
+  }
+  /* a bar through the key values [[ms, v], ...] (the first at 0 ms) in one animation: it eases from one to the next and
+     holds where two are equal */
+  function barKeys(el, keys) {
+    var tot = keys[keys.length - 1][0], fr = [];
+    function put(t, v) { fr.push({ transform: "scaleY(" + (Math.round(v * 1e4) / 1e4) + ")", background: barCol(v), offset: t / tot }); }
+    keys.forEach(function (k, i) {
+      var p = keys[i - 1], q, x;
+      if (!p || p[1] === k[1]) { put(k[0], k[1]); return; }
+      for (q = 1; q <= 16; q += 1) { x = q / 16; put(p[0] + (k[0] - p[0]) * x, p[1] + (k[1] - p[1]) * x * x * (3 - 2 * x)); }
+    });
+    return QC.anim(el, fr, tot, 0, { easing: "linear" });
   }
   function barEl(b) { return b.el.firstElementChild.firstElementChild; }
 
@@ -5623,12 +5648,15 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
      small marks at -0.5 and 0.5, the bar from 0 (Sky up, Rose down); the bit array under the capsule, "needle" under
      the needle's. stand(S, o): o.x, o.y (the frame's top left), o.n, o.colW, o.L (px for an alpha of 1), o.W, o.t,
      o.fs, o.cell, o.in, o.delay, o.bars ([[click, alphas], ...]), o.barDelay(click, column), o.grow (the bars grow out
-     of 0 on o.in), o.needle, o.needleIn and o.needleDelay (the word "needle" from that click), o.name (TeX). Returns
+     of 0 on o.in, one o.growStep ms (60) after the other), o.needle, o.needleIn and o.needleDelay (the word "needle"
+     from that click), o.name (TeX); o.barPlay(j, el, u, v, click): the bars' own motion. For many columns: o.noFigs (no
+     row for the figures), o.tileCols (only these columns get their bit array, a tick from the capsule to it). Returns
      { x, y, w, h, cx, y0, L, W, figY, its, bars, figIts, strip, stripIt } */
   function stand(S, o) {
     var n = o.n, N = 1 << n, colW = o.colW || 96, L = o.L || 160, W = o.W || 30, t = o.t || 20, fs = o.fs || 28, cell = o.cell || 50;
     var padX = 22, x = o.x, y = o.y, w = 2 * padX + N * colW + (o.padR || 0), rows = QC.rowsOf(n), tg = t * 0.14, tw = QC.bitsW(n, t, tg), j;
-    var figY = y + 18 + fs * 0.6, top = figY + fs * 0.6 + 16, y0 = top + L, bot = y0 + L, tilesY = bot + 18 + t / 2;
+    var figY = o.noFigs ? y + 36 : y + 18 + fs * 0.6, top = o.noFigs ? y + 22 : figY + fs * 0.6 + 16, y0 = top + L, bot = y0 + L;
+    var tilesY = bot + (o.tileCols ? 26 : 18) + t / 2;
     var h = tilesY + t / 2 + (o.needle != null ? 46 : 20) - y, cx = [];
     for (j = 0; j < N; j += 1) cx.push(x + padX + colW * (j + 0.5));
     var A = { x: x, y: y, w: w, h: h, n: n, N: N, cx: cx, y0: y0, L: L, W: W, figY: figY, top: top, bot: bot, fs: fs, colW: colW, tilesY: tilesY,
@@ -5650,7 +5678,12 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     });
     A.caps = S.svg(caps, op);
     var tiles = "", nword = o.needle != null ? QC.text(cx[o.needle], tilesY + t / 2 + 30, "needle", 24, C.Ink, 700, "middle") : "";
-    rows.forEach(function (r, k) { tiles += QC.bits(cx[k] - tw / 2, tilesY, t, r, { gap: tg }); });
+    rows.forEach(function (r, k) {
+      if (!o.tileCols) { tiles += QC.bits(cx[k] - tw / 2, tilesY, t, r, { gap: tg }); return; }
+      if (o.tileCols.indexOf(k) < 0) return;
+      tiles += QC.line(cx[k], bot + 5, cx[k], tilesY - t / 2 - 4, C.Grey, 2.5) +
+        QC.bits(Math.min(Math.max(cx[k] - tw / 2, x + 12), x + w - 12 - tw), tilesY, t, r, { gap: tg });
+    });
     if (!o.needleIn) tiles += nword;
     A.tiles = S.svg(tiles, op);
     if (o.needleIn && nword) A.needleIt = S.svg(nword, { in: o.needleIn, delay: o.needleDelay || 0 });
@@ -5658,13 +5691,14 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     if (o.bars) {
       cx.forEach(function (c, k) {
         var st = o.bars.map(function (s) { return [s[0], s[1][k]]; });
-        var b = vbar(S, c, y0, L, W, st, { in: o.in, delay: o.delay, delayAt: o.barDelay ? function (at) { return o.barDelay(at, k); } : null });
+        var b = vbar(S, c, y0, L, W, st, { in: o.in, delay: o.delay, delayAt: o.barDelay ? function (at) { return o.barDelay(at, k); } : null,
+          move: o.barPlay ? function (el, u, v, at) { return o.barPlay(k, el, u, v, at); } : null });
         A.bars.push(b);
         A.its.push(b);
         if (o.grow) {
           QC.play(S, o.in, function () {
             return QC.anim(barEl(b), [{ transform: "scaleY(0)", background: barCol(st[0][1]) }, { transform: "scaleY(" + st[0][1] + ")", background: barCol(st[0][1]) }],
-              700, (o.delay || 0) + 200 + 60 * k);
+              700, (o.delay || 0) + 200 + (o.growStep || 60) * k);
           });
         }
       });
@@ -5742,15 +5776,17 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return [it, lab];
   }
   /* the average: a dashed line across the capsules that glides; states [[click, v], ...], each move o.delayAt(click) ms
-     into its click, o.dur ms */
+     into its click, o.dur ms (a number or a function of the click); o.label: words at its left end that glide with it */
   function avgDyn(S, A, states, o) {
     var w = A.w - 20;
     var it = S.add('<div style="position:absolute; left:0; top:-3px; width:' + f2(w) + 'px; height:6px"><div style="position:absolute; left:0; top:0; width:' +
       f2(w) + 'px; height:6px"><svg width="' + f2(w) + '" height="6" style="position:absolute; left:0; top:0; overflow:visible">' +
-      QC.line(0, 3, w, 3, C.Ink, 3, 'stroke-dasharray="12 9"') + "</svg></div></div>", A.x + 10, A.y0, { in: o.in, out: o.out, delay: o.delay });
+      QC.line(0, 3, w, 3, C.Ink, 3, 'stroke-dasharray="12 9"') + "</svg>" + (o.label ? '<div class="qw" style="position:absolute; right:' + f2(w + 20) +
+      'px; top:-10px; font-size:24px; font-weight:700">' + o.label + "</div>" : "") + "</div></div>", A.x + 10, A.y0, { in: o.in, out: o.out, delay: o.delay });
     function pos(v) { return "translateY(" + f2(-v * A.L) + "px)"; }
     QC.dyn(S, it, states, function (el, v) { el.firstElementChild.style.transform = pos(v); }, function (el, u, v, at) {
-      return QC.anim(el.firstElementChild, [{ transform: pos(u) }, { transform: pos(v) }], o.dur || 1300, o.delayAt ? o.delayAt(at) : 0);
+      return QC.anim(el.firstElementChild, [{ transform: pos(u) }, { transform: pos(v) }], (typeof o.dur === "function" ? o.dur(at) : o.dur) || 1300,
+        o.delayAt ? o.delayAt(at) : 0);
     });
     return it;
   }
@@ -5856,10 +5892,12 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     });
   }
 
-  /* ==== the lock: a padlock, its body Ink, its three dials on the body's face; (cx, cy) the middle of the body's top
-     edge, s its width. The shackle is its own element, so that it can open: lifted by LIFT s, its left leg still in the
-     body */
+  /* ==== the lock: a padlock, its body Ink, its dials (three, or as many as its digits) on the body's face; (cx, cy) the
+     middle of the body's top edge, s its width with three dials (with more, the body grows by a dial each, the shackle by
+     half as much). The shackle is its own element, so that it can open: lifted by LIFT s, its left leg still in the body */
   var LIFT = 0.2;
+  function bodyW(s, n) { return n === 3 ? s : s * (0.19 + 0.27 * n); }
+  function shackleS(s, n) { return (s + bodyW(s, n)) / 2; }
   function shackleMk(cx, cy, s) {
     var r = s * 0.28, h = s * 0.5, lift = s * LIFT;
     var d = "M " + f2(cx - r) + " " + f2(cy + 4 + lift) + " L " + f2(cx - r) + " " + f2(cy - h + r) + " A " + f2(r) + " " + f2(r) + " 0 0 1 " +
@@ -5869,20 +5907,21 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   function dialsMk(cx, cy, s, digits, fill) {
     var dw = s * 0.2, dh = s * 0.3, gap = s * 0.07, y = cy + s * 0.36, o = "";
     digits.forEach(function (dg, k) {
-      var x = cx + (k - 1) * (dw + gap);
+      var x = cx + (k - (digits.length - 1) / 2) * (dw + gap);
       o += QC.rect(x - dw / 2, y - dh / 2, dw, dh, fill || C.White, 'rx="' + f2(s * 0.025) + '"') + QC.text(x, y + dh * 0.27, dg, Math.round(dh * 0.74), C.Ink, 700, "middle");
     });
     return o;
   }
   function bodyMk(cx, cy, s, digits, fill) {
-    return QC.rect(cx - s / 2, cy, s, s * 0.72, C.Ink, 'rx="' + f2(s * 0.1) + '"') + dialsMk(cx, cy, s, digits, fill);
+    var w = bodyW(s, digits.length);
+    return QC.rect(cx - w / 2, cy, w, s * 0.72, C.Ink, 'rx="' + f2(s * 0.1) + '"') + dialsMk(cx, cy, s, digits, fill);
   }
   /* a lock on click at, its dials o.digits ("?" each by default) on o.fill (White); o.open: it opens o.open ms into the
      click (drawn open, held shut until then); o.delay: when it comes in; o.out. Returns { shackle, body } */
   function lockAt(S, cx, cy, s, at, o) {
     o = o || {};
-    var lift = s * LIFT, d0 = o.delay || 0;
-    var sh = S.svg(shackleMk(cx, cy - (o.open != null ? lift : 0), s), { in: at, out: o.out, delay: d0 });
+    var ss = shackleS(s, (o.digits || [0, 0, 0]).length), lift = ss * LIFT, d0 = o.delay || 0;
+    var sh = S.svg(shackleMk(cx, cy - (o.open != null ? lift : 0), ss), { in: at, out: o.out, delay: d0 });
     var body = S.svg(bodyMk(cx, cy, s, o.digits || ["?", "?", "?"], o.fill), { in: at, out: o.out, delay: d0 });
     if (o.open != null) {
       var dur = o.open - d0 + 500, k = (o.open - d0) / dur;
@@ -6361,7 +6400,88 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     S.fact("needle probability after rotation 2", prob(mr[ND]), "0.95");
   }
 
-  /* g11: why it matters, a picture and a phrase a click */
+  /* g11 (Carlos, 23 December 2026: "Add the 5-dial run"): five dials, 32 alphas, needle 10110. Click 1: the lock; click 2:
+     the uniform array, the rotation, the lock small at the end of the row, the table of queries and probabilities; clicks 3
+     to 6: a rotation each, every one faster (D5): the strip runs through the four operators and back, the needle's alpha
+     flips as it passes U_f (a dot runs to the table: one query more), the line glides to the average, every alpha is
+     mirrored; click 7: the sensor shows the needle, the lock opens; click 8: four queries against 16 guesses */
+  var D5 = [4200, 2900, 2000, 1400], F5 = { discs: [0.25, 0.42, 0.54, 0.66], flip: [0.25, 0.17], line: [0.45, 0.14], mirror: [0.6, 0.22, 0.004] };
+  function five(S) {
+    QC.chrome(S, null, "Five dials", K);
+    QC.say(S, [{ text: "A lock with five dials: 32 combinations, one needle.", in: 1 },
+      { text: "Four queries of the lock: guessing needs 16 on average, and up to 32.", in: 8 }]);
+    var P0 = 150, h = G5[0].a, NQ = ["?", "?", "?", "?", "?"], BIG = [1256, 500, 250], SM = [1745, 241, 84], GX = 1550;
+    function after(r) { return G5[2 * r].a; }
+    function avgOf(r) { return G5[2 * r - 1].avg; }
+    function p5(r) { var q = after(r)[ND5] * after(r)[ND5]; return q > 0.995 ? q.toFixed(3) : q.toFixed(2); }
+    function at(c, f) { return P0 + f * D5[c - 3]; }
+    /* clicks 1 and 2: the lock, then small at the end of the row */
+    lockAt(S, BIG[0], BIG[1], BIG[2], 1, { digits: NQ, out: 2 });
+    var lk = lockAt(S, SM[0], SM[1], SM[2], 2, { digits: NQ, out: 7 });
+    QC.play(S, 2, function () {
+      return [lk.shackle, lk.body].map(function (it) { return QC.zoomFrom(it, [SM[0], SM[1]], [BIG[0], BIG[1]], BIG[2] / SM[2], { dur: 900 }); });
+    });
+    var blk = block(S, BS, { in: 2, delay: 500 });
+    var A = stand(S, { n: 5, x: 690, y: 345, colW: 34, L: 172, W: 20, t: 22, cell: 44, in: 2, delay: 400, needle: ND5, noFigs: true, tileCols: [0, ND5, 31],
+      grow: true, growStep: 22, bars: [[2, h], [3, after(1)], [4, after(2)], [5, after(3)], [6, after(4)]],
+      barPlay: function (j, el, u, v, c) {
+        var tm = at(c, F5.mirror[0] + F5.mirror[2] * j), te = tm + F5.mirror[1] * D5[c - 3], tf = at(c, F5.flip[0]);
+        return barKeys(el, j === ND5 ? [[0, u], [tf, u], [tf + F5.flip[1] * D5[c - 3], -u], [tm, -u], [te, v]] : [[0, u], [tm, u], [te, v]]);
+      } });
+    avgDyn(S, A, [[2, h[0]], [3, avgOf(1)], [4, avgOf(2)], [5, avgOf(3)], [6, avgOf(4)]], { in: 3, delay: at(3, F5.line[0] - 0.05), out: 7, label: "average",
+      dur: function (c) { return F5.line[1] * D5[c - 3]; }, delayAt: function (c) { return at(c, F5.line[0]); } });
+    /* the table: the queries of the lock over the probability of the needle, a column a rotation */
+    var TX = 136, TW = 97, TY = 828;
+    QC.words(S, "queries of the lock", 96, TY - 38, 26, { col: C.Grey, weight: 700, in: 2, delay: 900 });
+    QC.words(S, "probability of the needle", 96, TY + 110, 26, { col: C.Grey, weight: 700, in: 2, delay: 900 });
+    S.svg(QC.line(96, TY + 49, 576, TY + 49, C.Ink, 2), { in: 2, delay: 900 });
+    function cell(r, txt, y, t) {
+      var it = QC.words(S, txt, TX + r * TW, y, y > TY ? 30 : 34, { anchor: "middle", weight: 700, in: r + 2, delay: t });
+      QC.play(S, r + 2, function () { return QC.popAt(it, t, { origin: "0% 17px", s0: 0.4, dur: 420 }); });
+    }
+    cell(0, "0", TY, 1000);
+    cell(0, p5(0), TY + 64, 1000);
+    /* clicks 3 to 6: a rotation each */
+    var SC = A.SC;
+    [1, 2, 3, 4].forEach(function (r) {
+      var c = r + 2, D = D5[r - 1], TU = at(c, F5.discs[0]), td = Math.max(380, 0.2 * D), TQ = TU + td, xc = TX + r * TW;
+      var pts = [[SC[0], SC[1], 0, 1], [885, 245, 0.12, 0.55], [BS.box[0] + 10, BS.y, 0.19, 0.4]];
+      F5.discs.forEach(function (f, k) { pts.push([BS.xs[k], BS.y, f, 0.4]); });
+      pts.push([1484, BS.y, 0.75, 0.4], [1484, 290, 0.81, 0.42], [1120, 290, 0.91, 0.5], [SC[0], SC[1], 1, 1]);
+      QC.play(S, c, function () {
+        var a = [trip(S, A, pts, P0, D), QC.flash(S, [BS.xs[0], BS.y], { delay: TU, r: 60, dur: Math.min(600, 0.3 * D) }),
+          QC.flash(S, [xc, TY + 17], { delay: TQ, r: 34, w: 6 })].concat(dotAlong(S, [[BS.xs[0], BS.y + BS.r + 4], [BS.xs[0], 268], [634, 268], [634, TY + 17], [xc, TY + 17]], TU, td, 9));
+        F5.discs.forEach(function (f, k) { a = a.concat(QC.churn(blk.discs[k], { delay: at(c, f - 0.05), dur: Math.max(280, 0.17 * D) })); });
+        return a;
+      });
+      cell(r, String(r), TY, TQ);
+      cell(r, p5(r), TY + 64, at(c, 0.96));
+    });
+    /* the captions, under the array */
+    function under(txt, c, w, t, along) {
+      QC.caption(S, txt, { to: [A.x, A.y, A.w, A.h], side: "below", along: along == null ? (A.cx[ND5] - A.x) / A.w : along, w: w, in: c, out: c + 1, delay: t });
+    }
+    under("After " + m("H") + ", all 32 alphas are " + m("1/\\sqrt{32} \\approx 0.18") + ", every probability " + m("1/32 \\approx 0.03") + ".", 2, 760, 1500, 0.35);
+    under("Flip, average, mirror: the needle's probability rises to " + p5(1) + ".", 3, 620, at(3, 1.02));
+    under("Another time: " + p5(2) + ".", 4, 360, at(4, 1.02));
+    under("And another time: " + p5(3) + ".", 5, 430, at(5, 1.02));
+    under("And another time: " + p5(4) + ", almost all the probability on the needle.", 6, 640, at(6, 1.02));
+    S.svg(QC.rect(A.cx[ND5] - 17, A.top - 9, 34, 2 * A.L + 18, "none", 'rx="17" ' + RING), { in: 6, delay: at(6, 1) });
+    /* click 7: the sensor, the lock opens; click 8: the count */
+    S.svg(QC.arrow(BS.box[0] + BS.box[2] + 4, BS.y, GX - 26, BS.y, { w: 3, head: 12 }), { in: 7 });
+    readOut(S, A, 7, ND5, { gx: GX, gy: BS.y, via: [1500, 290], label: "probability " + p5(4) });
+    lockAt(S, SM[0], SM[1], SM[2], 7, { digits: QC.rowsOf(5)[ND5].map(String), delay: 2200, open: 2800 });
+    QC.play(S, 7, function () { return [QC.holdFade(lk.shackle, 2250, 100), QC.holdFade(lk.body, 2250, 100)]; });
+    S.svg(QC.rect(TX + 4 * TW - 40, TY - 10, 80, 52, "none", 'rx="12" ' + RING), { in: 8 });
+    S.fact("combinations, five dials", String(h.length), "32");
+    S.fact("alpha after H, n = 5", QC.fig(h[0]), "0.18");
+    S.fact("Grover queries, n = 5", String(grQ(5)), "4");
+    S.fact("guesses, n = 5", String(h.length / 2), "16");
+    ["0.03", "0.26", "0.60", "0.90", "0.999"].forEach(function (x, r) { S.fact("five dials, needle probability after rotation " + r, p5(r), x); });
+    S.fact("five dials, every other alpha after rotation 4", Math.abs(after(4)[0]).toFixed(2), "0.01");
+  }
+
+  /* g12: why it matters, a picture and a phrase a click */
   function why(S) {
     QC.chrome(S, null, "Why it matters", K);
     var X = 760, TX = 1000, Y = [220, 420, 620, 820], W = 800;
@@ -6393,6 +6513,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     { title: "The average", build: avgScene },
     { title: "The mirror", build: mirror },
     { title: "Again", build: again },
+    { title: "Five dials", build: five },
     { title: "Why it matters", build: why }
   ];
 })(window);

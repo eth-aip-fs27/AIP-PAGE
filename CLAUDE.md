@@ -59,7 +59,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `7be7f19` |
-| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `25350df` |
+| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `15d2e2b` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -410,3 +410,6 @@ Visualizations, Coding exercises.
   scenes and 12 steps, 108 clicks; only this folder copied.
 - 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `120b49b`: the method anew: each sentence
   beside its object, ReLU slid on top of the matrix; only this folder copied.
+- 2026-12-23: the quantum computing visualization recopied, w1-lecture-material `15d2e2b` (its `REQUEST.md` section 5):
+  page 5 with a scene of five dials, 32 alphas and four rotations (16 scenes, 69 clicks); Back shows a click complete at
+  once on that page; the other four pages and the holder unchanged; only this folder copied.

@@ -195,12 +195,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .stmt.on { opacity: 1; }
 .stmt .n { font-weight: 900; font-feature-settings: "tnum" 1; }
 .stmt.head { font-weight: 900; margin-bottom: 10px; }
-.stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
-.nb, .stmt .katex { white-space: nowrap; }
+.stmt code, .cap code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
+.nb, .stmt .katex, .cap .katex { white-space: nowrap; }
 /* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
 .stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
 .stmts.say .stmt .n { display: none; }
 .mix .katex { font-size: 1.1em; }
+/* a caption (DL.caption, DL.capMarkup; README.md, Rules, Captions): its element at the pointer's tip; the outline,
+   White with an Ink edge, an svg path from the tip; the words in the box over it, Statement, Inter Medium, Ink */
+.capt > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cap { position: absolute; box-sizing: border-box; padding: 14px 20px 16px; font-size: var(--dlStatement); line-height: 1.25;
+  font-weight: 500; color: var(--dlInk); white-space: normal; }
 
 /* the foot: one square per scene or step, the buttons */
 .btn { position: absolute; height: 56px; min-width: 132px; box-sizing: border-box; padding: 0 22px;

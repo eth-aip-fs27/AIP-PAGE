@@ -198,12 +198,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .stmt.on { opacity: 1; }
 .stmt .n { font-weight: 900; font-feature-settings: "tnum" 1; }
 .stmt.head { font-weight: 900; margin-bottom: 10px; }
-.stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
-.nb, .stmt .katex { white-space: nowrap; }
+.stmt code, .cap code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
+.nb, .stmt .katex, .cap .katex { white-space: nowrap; }
 /* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
 .stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
 .stmts.say .stmt .n { display: none; }
 .mix .katex { font-size: 1.1em; }
+/* a caption (DL.caption, DL.capMarkup; README.md, Rules, Captions): its element at the pointer's tip; the outline,
+   White with an Ink edge, an svg path from the tip; the words in the box over it, Statement, Inter Medium, Ink */
+.capt > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cap { position: absolute; box-sizing: border-box; padding: 14px 20px 16px; font-size: var(--dlStatement); line-height: 1.25;
+  font-weight: 500; color: var(--dlInk); white-space: normal; }
 
 /* the foot: one square per scene or step, the buttons */
 .btn { position: absolute; height: 56px; min-width: 132px; box-sizing: border-box; padding: 0 22px;
@@ -3160,6 +3165,88 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     box.classList.add("say");
     return box;
   }
+  /* ==== captions (CK, 23 December 2026; PRINCIPLES.md 24; README.md, Rules, Captions; weekend 1's convention,
+     approved by Carlos on 22 December 2026): a sentence about one object stands beside that object. A White box, an
+     Ink edge of CAP.edge px, square corners; a pointer from the box to the object, 2 * CAP.half px wide at the box,
+     its tip CAP.tip px off the object, CAP.gap px long by default (o.gap: longer where other ink stands between). Its
+     words: Statement, Inter Medium, line height 1.25, Ink, padding 14, 20, 16 px (.cap, aip-page.css); 414 px wide
+     beside the object (three columns), 560 above or below it (four); inside CAP.area (x 96 to 1824, y 90 to 970),
+     over no other ink. No role colour: a role's symbol in its sentence in its Word colour,
+     DL.m(DL.tc(DL.ROLES.data, "X")). Stage px throughout. ?audit checks each caption on every click (aip-engine.js). */
+  var CAP = Object.freeze({ gap: 30, tip: 6, p: 38, pWide: 64, half: 13, edge: 2.5,
+    area: Object.freeze([T.Margin, 90, 1920 - T.Margin, 970]) });
+  /* the width of n columns of the grid, their gutters between */
+  function colsW(n) { return n * T.Col + (n - 1) * T.Gutter; }
+  /* the pointer's place p along a side of len px, between lo and hi, its base inside the box */
+  function clampP(p, lo, hi, len) { return Math.min(Math.max(p, lo, CAP.half + 4), hi, len - CAP.half - 4); }
+  /* the tip: o.at, or CAP.tip px off side s of the object's box o.to ([x, y, w, h] or { x, y, w, h }), at o.along
+     (0 to 1, 0.5) along that side */
+  function capTip(o, s) {
+    if (o.at) return [o.at[0], o.at[1]];
+    if (!o.to) throw new Error("DL.caption: o.to or o.at");
+    var b = Array.isArray(o.to) ? { x: o.to[0], y: o.to[1], w: o.to[2], h: o.to[3] } : o.to, a = o.along == null ? 0.5 : o.along;
+    if (s === "right") return [b.x + b.w + CAP.tip, b.y + a * b.h];
+    if (s === "left") return [b.x - CAP.tip, b.y + a * b.h];
+    if (s === "above") return [b.x + a * b.w, b.y - CAP.tip];
+    return [b.x + a * b.w, b.y + b.h + CAP.tip];
+  }
+  /* the outline: the box r ([x, y, w, h] from the tip) and the pointer to the tip (0, 0), one path */
+  function capPath(s, r) {
+    var L = r[0], Tp = r[1], R = r[0] + r[2], B = r[1] + r[3], h = CAP.half, pts;
+    if (s === "right") pts = [[L, Tp], [R, Tp], [R, B], [L, B], [L, h], [0, 0], [L, -h]];
+    else if (s === "left") pts = [[L, Tp], [R, Tp], [R, -h], [0, 0], [R, h], [R, B], [L, B]];
+    else if (s === "below") pts = [[L, Tp], [-h, Tp], [0, 0], [h, Tp], [R, Tp], [R, B], [L, B]];
+    else pts = [[L, Tp], [R, Tp], [R, B], [h, B], [0, 0], [-h, B], [L, B]];
+    return "M" + pts.map(function (q) { return f2(q[0]) + "," + f2(q[1]); }).join(" L") + " Z";
+  }
+  /* a caption's markup for any host in stage px (the stage, the shell's caption layer): { html, tip, draw }. Its
+     element stands at the tip (translate(tip)); draw(el) lays the box out once its words have their size (the path,
+     the box moved along its side to stay inside o.area) and returns { side, tip, p, box } (box [x, y, w, h] in stage
+     px at the element's first place), or null while el has no layout. o as DL.caption's. */
+  function capMarkup(text, o) {
+    o = o || {};
+    var s = o.side || "right", beside = s === "right" || s === "left", tip = capTip(o, s), A = o.area || CAP.area;
+    if (!/^(right|left|above|below)$/.test(s)) throw new Error("DL.caption: no side " + s);
+    var g = o.gap == null ? CAP.gap : o.gap, w = o.w || colsW(beside ? 3 : 4), p = o.p == null ? (beside ? CAP.p : CAP.pWide) : o.p;
+    if (!beside && o.p == null) p = clampP(p, tip[0] + w - A[2], tip[0] - A[0], w);
+    if (!beside && o.p < 0) p = clampP(w + o.p, 0, w, w);
+    var pos = s === "right" ? "left:" + g + "px; top:" + (-p) + "px;" : s === "left" ? "left:" + (-g - w) + "px; top:" + (-p) + "px;" :
+      s === "below" ? "left:" + (-p) + "px; top:" + g + "px;" : "left:" + (-p) + "px; bottom:" + g + "px;";
+    var html = '<svg width="1" height="1"><path d="" style="fill:' + V("White") + ";stroke:" + V("Ink") + ";stroke-width:" + CAP.edge +
+      ';stroke-linejoin:miter"/></svg><div class="cap" style="' + pos + " width:" + w + 'px;">' + text + "</div>";
+    function draw(el) {
+      var bx = el.querySelector(".cap"), path = el.querySelector("path");
+      if (beside && (o.p == null || o.p < 0)) {
+        var H = bx.offsetHeight, q = o.p == null ? clampP(CAP.p, tip[1] + H - A[3], tip[1] - A[1], H) : clampP(H + o.p, 0, H, H);
+        if (q !== p) { p = q; bx.style.top = (-p) + "px"; }
+      }
+      var r = [bx.offsetLeft, bx.offsetTop, bx.offsetWidth, bx.offsetHeight];
+      if (!r[2]) return null;
+      path.setAttribute("d", capPath(s, r));
+      return { side: s, tip: tip, p: p, box: [tip[0] + r[0], tip[1] + r[1], r[2], r[3]] };
+    }
+    return { html: html, tip: tip, draw: draw };
+  }
+  /* DL.caption(S, text, o): a caption on stage S. o.to the object's box ([x, y, w, h] or { x, y, w, h }) and o.side
+     ("right" by default, "left", "above", "below": where the box stands), o.along (0 to 1, 0.5): where along that side
+     the tip meets it; or o.at, the tip [x, y]. o.p: px from the box's start (its top beside the object, its left above
+     or below it) to the pointer (38 beside, 64 above or below), a negative o.p from its end (its bottom, its right);
+     without o.p the box moves along its side to stay inside o.area ([x0, y0, x1, y1], CAP.area by default). o.w (414 beside, 560 above or below), o.gap (30), o.in,
+     o.delay, o.motion (popIn about the tip), o.out (it leaves by a cross-fade on that click: the next click, unless
+     the next sentence is about the same object). A caption whose object glides goes with it: in the same S.glide
+     list, or in the rise list of S.eclipse; else it leaves on that click (o.out). Returns the stage element;
+     it.cap = { side, tip, p, box }. */
+  function caption(S, text, o) {
+    o = o || {};
+    var mk = capMarkup(text, o);
+    var it = S.add(mk.html, mk.tip[0], mk.tip[1], { in: o.in, delay: o.delay, cls: "capt",
+      motion: o.motion || { name: "popIn", pivot: mk.tip } });
+    function draw() { var c = mk.draw(it.el); if (c) it.cap = c; }
+    draw();
+    if (global.ResizeObserver) new global.ResizeObserver(draw).observe(it.el.querySelector(".cap"));
+    if (o.out) S.leave(it, o.out, "crossFade");
+    return it;
+  }
   /* the road (R15, 22 December 2026; round 5, decision 10): the titles of a module's parts numbered 1 to N, Formula
      size in the Black face, Grey, title n (from 1) in Ink, lines ROAD.pitch px apart (line height 1.1), a column of
      ROAD.num px for the numbers, its top left at (o.x, o.y), ROAD.x and ROAD.y by default; one element (o.in: its
@@ -3229,7 +3316,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
-    say: say, road: road, ROAD: ROAD, square: square, colX: colX,
+    say: say, caption: caption, capMarkup: capMarkup, CAP: CAP, road: road, ROAD: ROAD, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
     placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
 })(window);
@@ -3452,8 +3539,153 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         var r = inkRect(S, it, b);
         return r ? [r[0] - 8, r[1] - 8, r[2] + 8, r[3] + 8].map(Math.round).join(" ") : "0 0 0 0";
       }
+      /* ==== the captions (DL.caption; README.md, Rules, Captions; CK, 23 December 2026), on every click: each inside
+         DL.CAP.area (x 96 to 1824, y 90 to 970); its pointer's base inside its box; no ink of another element shown
+         under its outline (sampled every 8 px: an SVG shape where it is painted, a word where its letters stand), nor
+         words of the left column; its box White, its edge Ink, its words Ink or a role's Word colour (DL.ROLES); with
+         the sentences of the left column, at most two sentences on screen (rule Minimal; a code span one word); on a
+         click where an element glides or goes under the outcome of an eclipse, a caption shown on the click before
+         whose tip stands within 10 px of that element's ink glides with it or leaves. Each fault a line with WRONG or
+         OUTSIDE (tools/check_nojump.py prints them) */
+      var INK = "path, rect, circle, ellipse, line, polyline, polygon, text, image, use", NEAR = 10;
+      var WORDS = [D.C.Ink].concat(Object.keys(D.ROLES).map(function (r) { return D.C[D.ROLES[r] + "Word"]; }));
+      function painted(e, x, y) {
+        if (!e.isPointInFill) return true;
+        var m = e.getScreenCTM(), cs = getComputedStyle(e), pt;
+        if (!m) return false;
+        pt = new DOMPoint(x, y).matrixTransform(m.inverse());
+        return (cs.fill !== "none" && e.isPointInFill(pt)) || (cs.stroke !== "none" && e.isPointInStroke(pt));
+      }
+      /* the boxes of the words in el (its text nodes outside SVG) */
+      function wordBoxes(el) {
+        var out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
+        while ((n = w.nextNode())) {
+          if (!/\S/.test(n.nodeValue) || n.parentNode.closest("svg, .katex-mathml")) continue;
+          rg.selectNodeContents(n);
+          Array.prototype.forEach.call(rg.getClientRects(), function (r) { if (r.width && r.height) out.push(r); });
+        }
+        return out;
+      }
+      function meets(q, o) { return q.right > o.left && q.left < o.right && q.bottom > o.top && q.top < o.bottom; }
+      function hexOf(c) {
+        var mm = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || "");
+        if (!mm || (mm[4] !== undefined && +mm[4] === 0)) return null;
+        return "#" + [mm[1], mm[2], mm[3]].map(function (v) { return ("0" + (+v).toString(16)).slice(-2); }).join("").toUpperCase();
+      }
+      /* the sentences of an element's words: its ends of sentences, a code span one word, a formula none; one at least */
+      function sentences(el) {
+        var c = el.cloneNode(true);
+        Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.textContent = "M"; });
+        Array.prototype.forEach.call(c.querySelectorAll("code"), function (k) { k.textContent = "M"; });
+        return Math.max(1, (c.textContent.match(/[.!?](?=\s|$)/g) || []).length);
+      }
+      function isCap(it) { return /\bcapt\b/.test(it.el.className); }
+      function capsOn(S) { return S.items.filter(function (it) { return isCap(it) && it.el.style.opacity !== "0"; }); }
+      function capAudit(S, b, name) {
+        var out = [], caps = capsOn(S);
+        if (!caps.length) return out;
+        var n = 0;
+        (S.stmts || []).forEach(function (s) {
+          if (s.el.classList.contains("on") && !s.el.classList.contains("head")) n += sentences(s.el);
+        });
+        caps.forEach(function (c) { n += sentences(c.el.querySelector(".cap")); });
+        if (n > 2) out.push(name + " click " + b + ": WRONG " + n + " sentences on screen with the captions, at most two");
+        caps.forEach(function (c) {
+          var k = S.items.indexOf(c), here = name + " click " + b + ": caption e" + k, path = c.el.querySelector("path"), cp = c.cap;
+          if (!cp || !path.getAttribute("d")) { out.push(here + " WRONG: not drawn"); return; }
+          var o = path.getBoundingClientRect(), r = c.el.querySelector(".cap").getBoundingClientRect(), pts = [], x, y;
+          var A = D.CAP.area, H = D.CAP.half, cs = getComputedStyle(path);
+          if (o.left < A[0] - 1 || o.right > A[2] + 1 || o.top < A[1] - 1 || o.bottom > A[3] + 1) {
+            out.push(here + " OUTSIDE x " + A[0] + " to " + A[2] + ", y " + A[1] + " to " + A[3] + ": " +
+              [o.left, o.top, o.right, o.bottom].map(Math.round).join(" "));
+          }
+          var beside = cp.side === "right" || cp.side === "left", room = beside ? r.height : r.width;
+          if (cp.p < H + 2 || room - cp.p < H + 2) out.push(here + " WRONG: its pointer at " + cp.p + " px, outside its box of " + Math.round(room) + " px");
+          if (hexOf(cs.fill) !== D.C.White || hexOf(cs.stroke) !== D.C.Ink) {
+            out.push(here + " WRONG: its box " + hexOf(cs.fill) + " with the edge " + hexOf(cs.stroke) + ", White with an Ink edge");
+          }
+          Array.prototype.forEach.call([c.el.querySelector(".cap")].concat(Array.prototype.slice.call(c.el.querySelectorAll(".cap *"))), function (e) {
+            var own = Array.prototype.some.call(e.childNodes, function (t) { return t.nodeType === 3 && /\S/.test(t.nodeValue); });
+            if (!own || e.closest(".katex-mathml")) return;
+            var h = hexOf(getComputedStyle(e).color);
+            if (WORDS.indexOf(h) < 0) out.push(here + " WRONG: words in " + h + ", Ink or a role's Word colour: \"" + e.textContent.slice(0, 24) + "\"");
+          });
+          for (y = o.top + 2; y < o.bottom - 1; y += 8) for (x = o.left + 2; x < o.right - 1; x += 8) if (painted(path, x, y)) pts.push([x, y]);
+          function inside(q) { return pts.filter(function (pt) { return pt[0] >= q.left && pt[0] <= q.right && pt[1] >= q.top && pt[1] <= q.bottom; }); }
+          function report(what, pt) { out.push(here + " WRONG: over the ink of " + what + " at " + Math.round(pt[0]) + ", " + Math.round(pt[1])); }
+          S.items.forEach(function (it, j) {
+            if (it === c || it.el.style.opacity === "0" || /\bmo\b/.test(it.el.className)) return;
+            var hit = null;
+            Array.prototype.some.call(it.el.querySelectorAll(INK), function (e) {
+              var q = e.getBoundingClientRect();
+              if (!meets(q, o)) return false;
+              var simple = /^(text|image|use)$/.test(e.tagName);
+              return inside(q).some(function (pt) { if (simple || painted(e, pt[0], pt[1])) { hit = [e.tagName, pt]; return true; } return false; });
+            });
+            if (!hit) wordBoxes(it.el).some(function (q) { var a = meets(q, o) && inside(q); if (a && a.length) hit = ["words", a[0]]; return !!hit; });
+            if (hit) report("e" + j + " (" + hit[0] + ")", hit[1]);
+          });
+          Array.prototype.forEach.call(S.root.querySelectorAll(".stmts"), function (box) {
+            var hit = null;
+            Array.prototype.forEach.call(box.children, function (row) {
+              if (hit || (row.classList.contains("stmt") && !row.classList.contains("on"))) return;
+              wordBoxes(row).some(function (q) { var a = meets(q, o) && inside(q); if (a && a.length) hit = a[0]; return !!hit; });
+            });
+            if (hit) report("the left column", hit);
+          });
+        });
+        return out;
+      }
+      /* the elements whose ink stands within NEAR px of the tip of each caption shown on click b, where click b + 1
+         holds a glide or an eclipse: { caption index: [element indices] } */
+      function capNear(S, b) {
+        var near = {};
+        if (!S.items.some(function (it) { return it.places.some(function (pl) { return pl.at === b + 1; }); }) &&
+            !(S.eclipses || []).some(function (E) { return E.at === b + 1; })) return near;
+        capsOn(S).forEach(function (c) {
+          var k = S.items.indexOf(c), pl = S.placeAt(c, b);
+          near[k] = [];
+          S.items.forEach(function (it, j) {
+            if (it === c || isCap(it) || it.el.style.opacity === "0" || /\bmo\b/.test(it.el.className)) return;
+            var r = inkRect(S, it, b);
+            if (!r) return;
+            var dx = Math.max(r[0] - pl.x, 0, pl.x - r[2]), dy = Math.max(r[1] - pl.y, 0, pl.y - r[3]);
+            if (Math.sqrt(dx * dx + dy * dy) <= NEAR) near[k].push(j);
+          });
+        });
+        return near;
+      }
+      /* on click b, each caption of near (click b - 1) still shown: glides with each element at its tip that glides;
+         stays only if no element at its tip goes under the outcome of an eclipse of click b (an element of its
+         argument, or ink that the outcome covers: the argument's box) */
+      function capFollow(S, b, near, name) {
+        var out = [], ecs = (S.eclipses || []).filter(function (E) { return E.at === b; });
+        var tops = ecs.map(function (E) { return E.rise.map(function (it) { return inkRect(S, it, b); }).filter(Boolean); });
+        function covered(r, top) {
+          return top.some(function (q) { return r[0] >= q[0] - 1.5 && r[1] >= q[1] - 1.5 && r[2] <= q[2] + 1.5 && r[3] <= q[3] + 1.5; });
+        }
+        Object.keys(near).forEach(function (k) {
+          var c = S.items[+k];
+          if (c.el.style.opacity === "0") return;
+          var c0 = S.placeAt(c, b - 1), c1 = S.placeAt(c, b), here = name + " click " + b + ": caption e" + k;
+          near[k].forEach(function (j) {
+            var e = S.items[j], e0 = S.placeAt(e, b - 1), e1 = S.placeAt(e, b);
+            if (e1.at === b && (Math.abs((c1.x - c0.x) - (e1.x - e0.x)) > 0.5 || Math.abs((c1.y - c0.y) - (e1.y - e0.y)) > 0.5)) {
+              out.push(here + " WRONG: stays while e" + j + ", the object at its tip, glides");
+            }
+            ecs.forEach(function (E, q) {
+              if (E.rise.indexOf(c) >= 0 || E.rise.indexOf(e) >= 0) return;
+              var r = e.el.style.opacity === "0" ? null : inkRect(S, e, b);
+              if (E.under.indexOf(e) >= 0 || (r && covered(r, tops[q]))) {
+                out.push(here + " WRONG: stays while e" + j + ", the object at its tip, goes under the outcome of the eclipse on click " + b);
+              }
+            });
+          });
+        });
+        return out;
+      }
       var lines = [], moved = 0, gone = 0, count = 0, wrong = 0, facts = 0, nums = 0, outside = 0, glides = 0, exits = 0;
-      var ecl = 0, eclBad = 0;
+      var ecl = 0, eclBad = 0, capN = 0, capBad = 0;
       lines.push("fonts: " + FACES.map(function (f) {
         return f + ": " + (document.fonts.check(f) ? "loaded" : "MISSING");
       }).join("; "));
@@ -3462,9 +3694,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         sta.classList.add("static");
         var Sa;
         try { Sa = build(a, sta); } catch (err) { lines.push(name + ": ERROR " + err + " " + (err.stack || "")); moved += 1; sta.remove(); continue; }
-        var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0;
+        var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0, near = {};
         for (var ba = 1; ba <= Ba; ba += 1) {
           Sa.apply(ba, false);
+          capN += capsOn(Sa).length;
+          capAudit(Sa, ba, name).concat(capFollow(Sa, ba, near, name)).forEach(function (l) { capBad += 1; lines.push(l); });
+          near = capNear(Sa, ba);
           var rec = {};
           Sa.items.forEach(function (it, k) {
             if (it.el.style.opacity === "0") return;
@@ -3577,10 +3812,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         moved += sm; gone += sg; count += cnt; glides += sgl; exits += sx;
         sta.remove();
       }
-      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 ? "PASSED" : "FAILED") + ": " + count +
-        " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " + facts +
-        " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page" +
-        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : ""));
+      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 && capBad === 0 ? "PASSED" : "FAILED") + ": " +
+        count + " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " +
+        facts + " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page" +
+        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : "") + (capN ? "; " + capN + " caption-clicks, " + capBad + " caption faults" : ""));
       var pre = document.createElement("pre");
       pre.id = "audit";
       pre.textContent = lines.join("\n");

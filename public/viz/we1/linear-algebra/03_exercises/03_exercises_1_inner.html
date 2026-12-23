@@ -192,12 +192,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .stmt.on { opacity: 1; }
 .stmt .n { font-weight: 900; font-feature-settings: "tnum" 1; }
 .stmt.head { font-weight: 900; margin-bottom: 10px; }
-.stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
-.nb, .stmt .katex { white-space: nowrap; }
+.stmt code, .cap code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
+.nb, .stmt .katex, .cap .katex { white-space: nowrap; }
 /* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
 .stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
 .stmts.say .stmt .n { display: none; }
 .mix .katex { font-size: 1.1em; }
+/* a caption (DL.caption, DL.capMarkup; README.md, Rules, Captions): its element at the pointer's tip; the outline,
+   White with an Ink edge, an svg path from the tip; the words in the box over it, Statement, Inter Medium, Ink */
+.capt > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cap { position: absolute; box-sizing: border-box; padding: 14px 20px 16px; font-size: var(--dlStatement); line-height: 1.25;
+  font-weight: 500; color: var(--dlInk); white-space: normal; }
 
 /* the foot: one square per scene or step, the buttons */
 .btn { position: absolute; height: 56px; min-width: 132px; box-sizing: border-box; padding: 0 22px;
@@ -276,6 +281,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 /* ==== the picture column (x 826 to 1824): the picture of the Python values, drawn with aip-kit.js in stage px
    (the svg's viewBox is its place on the stage); in an exercise, the checks under it */
 .sh-pic { position: absolute; left: 826px; top: 190px; width: 998px; height: 790px; overflow: visible; pointer-events: none; }
+/* the caption layer (CK, 23 December 2026; ../README.md, Rules, Captions): over the picture, in stage px; a caption
+   (DL.capMarkup, o.area the picture's box [826, 190, 1824, 980]) stands at its tip, translate(x, y) */
+.sh-caps { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.sh-caps .capt { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .sh-checkhead { position: absolute; left: 846px; top: 690px; font-size: var(--dlLabel); }
 .sh-checks { position: absolute; left: 846px; top: 738px; margin: 0; padding: 0; list-style: none; }
 .sh-checks li { display: flex; align-items: flex-start; gap: 20px; height: 52px; margin-bottom: 16px; }
@@ -425,6 +434,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   </section>
   <section class="sh-picture" aria-label="Picture">
     <svg class="sh-pic" id="lc-stage" width="998" height="790" viewBox="826 190 998 790"></svg>
+    <div class="sh-caps" id="lc-caps"></div>
     <div class="sh-checkhead t black" id="lc-checkhead" hidden>Checks</div>
     <ol class="sh-checks" id="lc-checks" hidden></ol>
   </section>
@@ -3509,6 +3519,88 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     box.classList.add("say");
     return box;
   }
+  /* ==== captions (CK, 23 December 2026; PRINCIPLES.md 24; README.md, Rules, Captions; weekend 1's convention,
+     approved by Carlos on 22 December 2026): a sentence about one object stands beside that object. A White box, an
+     Ink edge of CAP.edge px, square corners; a pointer from the box to the object, 2 * CAP.half px wide at the box,
+     its tip CAP.tip px off the object, CAP.gap px long by default (o.gap: longer where other ink stands between). Its
+     words: Statement, Inter Medium, line height 1.25, Ink, padding 14, 20, 16 px (.cap, aip-page.css); 414 px wide
+     beside the object (three columns), 560 above or below it (four); inside CAP.area (x 96 to 1824, y 90 to 970),
+     over no other ink. No role colour: a role's symbol in its sentence in its Word colour,
+     DL.m(DL.tc(DL.ROLES.data, "X")). Stage px throughout. ?audit checks each caption on every click (aip-engine.js). */
+  var CAP = Object.freeze({ gap: 30, tip: 6, p: 38, pWide: 64, half: 13, edge: 2.5,
+    area: Object.freeze([T.Margin, 90, 1920 - T.Margin, 970]) });
+  /* the width of n columns of the grid, their gutters between */
+  function colsW(n) { return n * T.Col + (n - 1) * T.Gutter; }
+  /* the pointer's place p along a side of len px, between lo and hi, its base inside the box */
+  function clampP(p, lo, hi, len) { return Math.min(Math.max(p, lo, CAP.half + 4), hi, len - CAP.half - 4); }
+  /* the tip: o.at, or CAP.tip px off side s of the object's box o.to ([x, y, w, h] or { x, y, w, h }), at o.along
+     (0 to 1, 0.5) along that side */
+  function capTip(o, s) {
+    if (o.at) return [o.at[0], o.at[1]];
+    if (!o.to) throw new Error("DL.caption: o.to or o.at");
+    var b = Array.isArray(o.to) ? { x: o.to[0], y: o.to[1], w: o.to[2], h: o.to[3] } : o.to, a = o.along == null ? 0.5 : o.along;
+    if (s === "right") return [b.x + b.w + CAP.tip, b.y + a * b.h];
+    if (s === "left") return [b.x - CAP.tip, b.y + a * b.h];
+    if (s === "above") return [b.x + a * b.w, b.y - CAP.tip];
+    return [b.x + a * b.w, b.y + b.h + CAP.tip];
+  }
+  /* the outline: the box r ([x, y, w, h] from the tip) and the pointer to the tip (0, 0), one path */
+  function capPath(s, r) {
+    var L = r[0], Tp = r[1], R = r[0] + r[2], B = r[1] + r[3], h = CAP.half, pts;
+    if (s === "right") pts = [[L, Tp], [R, Tp], [R, B], [L, B], [L, h], [0, 0], [L, -h]];
+    else if (s === "left") pts = [[L, Tp], [R, Tp], [R, -h], [0, 0], [R, h], [R, B], [L, B]];
+    else if (s === "below") pts = [[L, Tp], [-h, Tp], [0, 0], [h, Tp], [R, Tp], [R, B], [L, B]];
+    else pts = [[L, Tp], [R, Tp], [R, B], [h, B], [0, 0], [-h, B], [L, B]];
+    return "M" + pts.map(function (q) { return f2(q[0]) + "," + f2(q[1]); }).join(" L") + " Z";
+  }
+  /* a caption's markup for any host in stage px (the stage, the shell's caption layer): { html, tip, draw }. Its
+     element stands at the tip (translate(tip)); draw(el) lays the box out once its words have their size (the path,
+     the box moved along its side to stay inside o.area) and returns { side, tip, p, box } (box [x, y, w, h] in stage
+     px at the element's first place), or null while el has no layout. o as DL.caption's. */
+  function capMarkup(text, o) {
+    o = o || {};
+    var s = o.side || "right", beside = s === "right" || s === "left", tip = capTip(o, s), A = o.area || CAP.area;
+    if (!/^(right|left|above|below)$/.test(s)) throw new Error("DL.caption: no side " + s);
+    var g = o.gap == null ? CAP.gap : o.gap, w = o.w || colsW(beside ? 3 : 4), p = o.p == null ? (beside ? CAP.p : CAP.pWide) : o.p;
+    if (!beside && o.p == null) p = clampP(p, tip[0] + w - A[2], tip[0] - A[0], w);
+    if (!beside && o.p < 0) p = clampP(w + o.p, 0, w, w);
+    var pos = s === "right" ? "left:" + g + "px; top:" + (-p) + "px;" : s === "left" ? "left:" + (-g - w) + "px; top:" + (-p) + "px;" :
+      s === "below" ? "left:" + (-p) + "px; top:" + g + "px;" : "left:" + (-p) + "px; bottom:" + g + "px;";
+    var html = '<svg width="1" height="1"><path d="" style="fill:' + V("White") + ";stroke:" + V("Ink") + ";stroke-width:" + CAP.edge +
+      ';stroke-linejoin:miter"/></svg><div class="cap" style="' + pos + " width:" + w + 'px;">' + text + "</div>";
+    function draw(el) {
+      var bx = el.querySelector(".cap"), path = el.querySelector("path");
+      if (beside && (o.p == null || o.p < 0)) {
+        var H = bx.offsetHeight, q = o.p == null ? clampP(CAP.p, tip[1] + H - A[3], tip[1] - A[1], H) : clampP(H + o.p, 0, H, H);
+        if (q !== p) { p = q; bx.style.top = (-p) + "px"; }
+      }
+      var r = [bx.offsetLeft, bx.offsetTop, bx.offsetWidth, bx.offsetHeight];
+      if (!r[2]) return null;
+      path.setAttribute("d", capPath(s, r));
+      return { side: s, tip: tip, p: p, box: [tip[0] + r[0], tip[1] + r[1], r[2], r[3]] };
+    }
+    return { html: html, tip: tip, draw: draw };
+  }
+  /* DL.caption(S, text, o): a caption on stage S. o.to the object's box ([x, y, w, h] or { x, y, w, h }) and o.side
+     ("right" by default, "left", "above", "below": where the box stands), o.along (0 to 1, 0.5): where along that side
+     the tip meets it; or o.at, the tip [x, y]. o.p: px from the box's start (its top beside the object, its left above
+     or below it) to the pointer (38 beside, 64 above or below), a negative o.p from its end (its bottom, its right);
+     without o.p the box moves along its side to stay inside o.area ([x0, y0, x1, y1], CAP.area by default). o.w (414 beside, 560 above or below), o.gap (30), o.in,
+     o.delay, o.motion (popIn about the tip), o.out (it leaves by a cross-fade on that click: the next click, unless
+     the next sentence is about the same object). A caption whose object glides goes with it: in the same S.glide
+     list, or in the rise list of S.eclipse; else it leaves on that click (o.out). Returns the stage element;
+     it.cap = { side, tip, p, box }. */
+  function caption(S, text, o) {
+    o = o || {};
+    var mk = capMarkup(text, o);
+    var it = S.add(mk.html, mk.tip[0], mk.tip[1], { in: o.in, delay: o.delay, cls: "capt",
+      motion: o.motion || { name: "popIn", pivot: mk.tip } });
+    function draw() { var c = mk.draw(it.el); if (c) it.cap = c; }
+    draw();
+    if (global.ResizeObserver) new global.ResizeObserver(draw).observe(it.el.querySelector(".cap"));
+    if (o.out) S.leave(it, o.out, "crossFade");
+    return it;
+  }
   /* the road (R15, 22 December 2026; round 5, decision 10): the titles of a module's parts numbered 1 to N, Formula
      size in the Black face, Grey, title n (from 1) in Ink, lines ROAD.pitch px apart (line height 1.1), a column of
      ROAD.num px for the numbers, its top left at (o.x, o.y), ROAD.x and ROAD.y by default; one element (o.in: its
@@ -3578,7 +3670,7 @@ Object.assign(window.AIP_MODEL.facts, {"X34": "1, 2, 2; 1, 3, 2", "X34U": "60, 2
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
-    say: say, road: road, ROAD: ROAD, square: square, colX: colX,
+    say: say, caption: caption, capMarkup: capMarkup, CAP: CAP, road: road, ROAD: ROAD, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
     placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
 })(window);
@@ -5958,7 +6050,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
   var TITLES = {};
   SES.forEach(function (s) { s.steps.forEach(function (st) { TITLES[st.id] = st.title; }); });
   var S = { ses: null, F: [], f: 0, beat: -1, running: false, queued: false, res: {}, last: null, pic: null, t0: 0, tick: null,
-    over: null };
+    over: null, cap: null };
 
   /* ==== progress: per step the code typed, its status (done, error, tried), the code that ran (presenter) and its
      last run */
@@ -6050,6 +6142,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     /* what is pending stays behind (Skip, Back, a square, a tab): a typing run stops where it stands (the lines typed
        kept), a play ends at its last state, a queued run goes */
     var was = step();
+    capClear();
     if (ed && ed.busy()) { ed.stop(); if (was && !was.given && !EX) sv(was).typed = ed.value(); }
     if (ed) ed.stop();
     LC.endPlay($("lc-stage"));
@@ -6355,15 +6448,70 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     ed.light([]);
     ed.markError(r.error && r.error.step === st.id && !rec.ok ? r.error.line : null);
     if (rec.ok && st.expect && r.error && r.error.step === st.id) ed.markError(r.error.line);
+    capClear();
     paint(st.picture, r.values, { still: !animate, run: true });
     if (EX) { checks(st, r); exHint(st, r); }
-    else words($("lc-words"), [st.do, rec.ok ? st.after : null], animate ? 1 : undefined);
+    else {
+      words($("lc-words"), [st.do, rec.ok && !st.cap ? st.after : null], animate ? 1 : undefined);
+      if (rec.ok && st.cap) capOpen(st, animate);
+    }
+  }
+
+  /* ==== a caption (CK, 23 December 2026; style/README.md, Rules, Captions; CLAUDE.md, Captions): the after sentence of
+     a narration with an anchor (st.cap: { anchor, side, along, p, w }; build.py) stands over the picture, beside the
+     part it is about (the first part whose key begins with the anchor), in the layer lc-caps (stage px), after the
+     run's picture has played (a picture without a play: after its fade); it leaves on the next frame, a new run and a
+     beat. PIC: the picture's box (the svg's viewBox), the caption's area */
+  var PIC = [826, 190, 1824, 980];
+  function capPart(root, key) {
+    var gs = root.querySelectorAll("g[data-key]");
+    for (var k = 0; k < gs.length; k += 1) if (gs[k].getAttribute("data-key").indexOf(key) === 0) return gs[k];
+    return null;
+  }
+  /* the caption's markup on its part's box (the part's key and DL.capMarkup's result) */
+  function capMark(root, st) {
+    var c = st.cap, g = capPart(root, c.anchor);
+    if (!g) return null;
+    var b = g.getBBox();
+    return { key: g.getAttribute("data-key"), mk: D.capMarkup(rich(st.after), { to: [b.x, b.y, b.width, b.height], side: c.side,
+      along: c.along, p: c.p, w: c.w, area: PIC }) };
+  }
+  function capPlace(host, mk) {
+    var el = doc.createElement("div");
+    el.className = "capt";
+    el.style.transform = "translate(" + mk.tip[0] + "px, " + mk.tip[1] + "px)";
+    el.innerHTML = mk.html;
+    host.appendChild(el);
+    return { el: el, info: mk.draw(el) };
+  }
+  function capClear() {
+    S.cap = null;
+    $("lc-caps").innerHTML = "";
+  }
+  function capOpen(st, animate) {
+    S.cap = { st: st, wait: animate && !LC.playing() ? T.Fade : 0, el: null, info: null, key: null };
+    capShow();
+  }
+  /* LC.onplay too: the play's end shows the pending caption */
+  function capShow() {
+    var c = S.cap;
+    if (!c || c.el || LC.playing()) return;
+    var m = capMark($("lc-stage"), c.st);
+    if (!m) { c.el = true; return; }
+    var put = capPlace($("lc-caps"), m.mk);
+    c.el = put.el; c.info = put.info; c.key = m.key;
+    if (!LC.fast && c.el.animate) {
+      var at = "translate(" + m.mk.tip[0] + "px, " + m.mk.tip[1] + "px) ";
+      c.el.animate([{ transform: at + "scale(" + D.SHAPE.pop + ")", opacity: 0, easing: D.RAW.Ease }, { transform: at + "scale(1)", opacity: 1 }],
+        { duration: T.PopIn, delay: c.wait, fill: "backwards" });
+    }
   }
 
   /* ==== a given step: its beats light lines of the code and say them; a beat with a state (the market's C, G8) draws
      the step's picture in that state: { round, line } of the run it names (lc-market.js) */
   function beat(b, still) {
     var st = step();
+    capClear();
     S.beat = b;
     var bt = st.beats[b];
     ed.light(bt[0]);
@@ -6694,7 +6842,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
   Audit.prototype.minimal = function (where, slide) {
     var A = this, sent = 0, syms = {};
     function names(t) { (t.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []).forEach(function (n) { syms[n] = 1; }); }
-    each(doc.querySelectorAll(slide ? "#sl-words .stmt.on" : "#lc-words .stmt.on"), function (el) {
+    each(doc.querySelectorAll(slide ? "#sl-words .stmt.on" : "#lc-words .stmt.on, #lc-caps .cap"), function (el) {
       var c = el.cloneNode(true);
       each(c.querySelectorAll("code"), function (k) { names(k.textContent); k.textContent = "M"; });
       sent += (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
@@ -6733,6 +6881,35 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     });
     A.gap = Math.min(A.gap, near);
     if (near < 8) A.fail(where + ": the prompt's control " + Math.round(near) + " px from the picture");
+  };
+  /* a caption (st.cap): drawn beside its part, its box and pointer inside the picture's box PIC and over no mark of the
+     picture (the box of each mark, as the prompt's check reads them; the caption's edge, 1.25 px out of its box) */
+  Audit.prototype.caption = function (where, st) {
+    var A = this, c = S.cap;
+    if (!st.cap) return;
+    if (!c || !c.info) { A.fail(where + ": caption WRONG: not drawn, no part " + st.cap.anchor); return; }
+    var b = c.info.box, t = c.info.tip, e = D.CAP.edge / 2, sr = stage.getBoundingClientRect(), sc = sr.width / 1920, over = {};
+    var rs = [[b[0] - e, b[1] - e, b[0] + b[2] + e, b[1] + b[3] + e], [Math.min(t[0], b[0] + b[2]), Math.min(t[1], b[1] + b[3]),
+      Math.max(t[0], b[0]), Math.max(t[1], b[1])]];
+    /* the pointer: from its tip to the box's side, CAP.half px either way */
+    if (c.info.side === "right" || c.info.side === "left") { rs[1][1] = t[1] - D.CAP.half; rs[1][3] = t[1] + D.CAP.half; }
+    else { rs[1][0] = t[0] - D.CAP.half; rs[1][2] = t[0] + D.CAP.half; }
+    A.say("caption " + where + ": " + c.info.side + " of " + c.key + ", box " + b.map(Math.round).join(" ") + ", tip " +
+      t.map(Math.round).join(" "));
+    if (rs[0][0] < PIC[0] || rs[0][1] < PIC[1] || rs[0][2] > PIC[2] || rs[0][3] > PIC[3] || t[0] < PIC[0] || t[0] > PIC[2] ||
+      t[1] < PIC[1] || t[1] > PIC[3]) A.fail(where + ": caption OUTSIDE the picture, x " + PIC[0] + " to " + PIC[2] + ", y " + PIC[1] + " to " + PIC[3]);
+    each($("lc-stage").querySelectorAll("*"), function (el) {
+      if (!(el instanceof SVGGraphicsElement) || el.tagName === "g" || !visible(el)) return;
+      var q = el.getBoundingClientRect(), r = [(q.left - sr.left) / sc, (q.top - sr.top) / sc, (q.right - sr.left) / sc, (q.bottom - sr.top) / sc];
+      if (r[2] <= r[0] && r[3] <= r[1]) return;
+      rs.forEach(function (z) {
+        if (r[0] < z[2] && r[2] > z[0] && r[1] < z[3] && r[3] > z[1]) {
+          var g = el.closest("g[data-key]");
+          over[g ? g.getAttribute("data-key") : el.tagName] = [Math.round(r[0]), Math.round(r[1])];
+        }
+      });
+    });
+    Object.keys(over).forEach(function (k) { A.fail(where + ": caption WRONG: over the ink of " + k + " at " + over[k].join(", ")); });
   };
   /* the parts of the picture keep their place on every step of a session (or exercise): the centre of each part's
      first mark (its sign box, its first panel, head, light or label) stays where it was first drawn */
@@ -6793,6 +6970,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
           A.facts(where, S.pic);
           A.places(where + " after its run");
           A.clear(where + " after its run");
+          A.caption(where + " after its run", st);
           A.exits(A.scene + 1, clicks, S.pic);
         } else {
           ["start", "solution"].forEach(function (which) {
@@ -6836,11 +7014,16 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
      in cells of 960 x 540, two a row: the clicks of the audit's scenes */
   function beats() {
     stage.style.display = "none";
-    var host = doc.createElement("div"), k = 0, html = "";
+    var host = doc.createElement("div"), k = 0, html = "", caps = [];
     host.style.cssText = "position:absolute; left:0; top:0; width:1920px; background:var(--dlPaper);";
-    function cell(P) {
+    /* st: a step with a caption, drawn over the cell as the page draws it (its part's box read in the cell) */
+    function cell(P, st) {
+      var cap = st && st.cap && st.rec && st.rec.ok;
       html += '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute; left:' + (k % 2) * 960 + "px; top:" +
-        Math.floor(k / 2) * 540 + 'px">' + P.parts.map(function (p) { return p[1]; }).join("") + "</svg>";
+        Math.floor(k / 2) * 540 + 'px"' + (cap ? ' data-cell="' + k + '"' : "") + ">" + P.parts.map(function (p) {
+          return cap ? '<g data-key="' + esc(p[0]).replace(/"/g, "&quot;") + '">' + p[1] + "</g>" : p[1];
+        }).join("") + "</svg>";
+      if (cap) caps.push([k, st]);
       k += 1;
     }
     var o = { mode: EX ? "exercise" : "presenter" };
@@ -6853,13 +7036,22 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
           var pv = before(ses, i);
           cell(pv ? LC.picture(pv.picture, pv.rec.values, o) : LC.picture(null, {}, o));
           (st.beats || []).forEach(function (b) { if (b[2]) cell(LC.picture(st.picture, {}, { mode: o.mode, state: b[2] })); });
-          cell(LC.picture(st.picture, st.rec.values, o));
+          cell(LC.picture(st.picture, st.rec.values, o), st);
         }
       });
     });
     host.innerHTML = html;
     host.style.height = Math.ceil(k / 2) * 540 + "px";
     doc.body.appendChild(host);
+    caps.forEach(function (c) {
+      var m = capMark(host.querySelector('svg[data-cell="' + c[0] + '"]'), c[1]);
+      if (!m) return;
+      var lay = doc.createElement("div");
+      lay.className = "sh-caps";
+      lay.style.cssText = "left:" + (c[0] % 2) * 960 + "px; top:" + Math.floor(c[0] / 2) * 540 + "px; transform:scale(0.5); transform-origin:0 0;";
+      host.appendChild(lay);
+      capPlace(lay, m.mk);
+    });
   }
 
   /* the build's run of the open step as if it ran now: the presenter's recorded run (?run), an exercise's run of its
@@ -6915,7 +7107,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     $("lc-type").onclick = function () { $("lc-type").blur(); typeAll(); };
     doc.addEventListener("keydown", keys);
     LC.py.onstate = pyState;
-    LC.onplay = buttons;
+    LC.onplay = function () { buttons(); capShow(); };
     if (AUDIT) {
       try { audit(); } catch (e) {
         var pre = doc.createElement("pre");

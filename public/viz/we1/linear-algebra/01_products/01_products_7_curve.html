@@ -1866,8 +1866,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      in place, or comes in by its motion (o.motion); it hides at click "out" only where an element of the same place
      takes over, or leaves by a declared motion (S.leave, S.swap, S.seal). It moves only along a declared glide
      (S.glide), which ends at its declared place: from that click on it stands there (the rule No jump, amended 18
-     December 2026). On appearing, its panels switch on and its lights switch on one after another (the delays are in
-     the markup). An element's place: translate(x, y) scale(s), from the top left of its box (transform-origin 0 0). */
+     December 2026). On appearing on a forward click, its panels switch on and its lights switch on one after another
+     (the delays are in the markup); a jump shows it at once (Stage.apply, K2). An element's place: translate(x, y)
+     scale(s), from the top left of its box (transform-origin 0 0). */
   function Stage(root) { this.root = root; this.items = []; this.beats = 1; this.facts = []; this.beat = 0; this.jobs = []; }
   Stage.prototype.add = function (html, x, y, o) {
     o = o || {};
@@ -1927,10 +1928,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     it.places.forEach(function (q) { if (q.at <= b) p = q; });
     return p;
   };
-  /* show click b; animate: the fades, and the motions of click b when b follows the click shown (Next); a static
-     stage (?static, ?motion=0, prefers-reduced-motion, ?audit, ?beats, ?grid) plays none */
-  Stage.prototype.apply = function (b, animate) {
-    var self = this, go = !!animate && b === this.beat + 1 && !this.root.classList.contains("static"), queue = [], held = [];
+  /* show click b; animate: a click shown on screen. A forward click (go: b follows the click shown, the stage not
+     static, not once: Next, and a scene's first click as it opens) plays its entries' delays (o.delay) and fades,
+     their panels switching on, their lights and the click's motions; the ink of the scene before (this.kept) shows at
+     once. A jump (animate, any other click: Back, an address or a reload of a later click, the recaps' #end; once:
+     DL.run's go(idx, "last"), Back onto a scene, of one click too) shows its click at once: what appears there stands
+     at once (no delay, no fade, no switch-on), what hides goes at once, the sentences of the left column too, and no
+     motion plays (K2, 23 December 2026: until then a jump took each entry's delay and fade, and a picture filled in
+     over up to 2.2 s). A static stage (?static, ?motion=0, prefers-reduced-motion, ?audit, ?beats, ?grid) plays none */
+  Stage.prototype.apply = function (b, animate, once) {
+    var self = this, go = !!animate && !once && b === this.beat + 1 && !this.root.classList.contains("static"), queue = [], held = [];
+    var jump = !!animate && !go, heldS = [];
     this.finish();
     this.items.forEach(function (it) {
       var vis = b >= it.inB && !(it.outB && b >= it.outB), appear = vis && !it.shown, pl = self.placeAt(it, b);
@@ -1944,17 +1952,23 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       it.tf = tf;
       if (it.plays.length) it.el.style.transition = mine.length ? "none" : "";
       if (kept) it.el.style.transition = "none";
-      it.el.style.transitionDelay = animate && appear && !mine.length && !kept ? it.delay + "ms" : "0ms";
+      /* a jump: what appears or hides there, at once (K2) */
+      if (jump && vis !== it.shown && !kept) { it.el.style.transition = "none"; held.push(it); }
+      it.el.style.transitionDelay = go && appear && !mine.length && !kept ? it.delay + "ms" : "0ms";
       it.el.style.opacity = vis ? 1 : 0;
       if (!/\blayer\b/.test(it.el.className)) it.el.style.pointerEvents = vis ? "" : "none";
-      if (appear) switchOn(it, animate && !kept && !mine.some(function (p) { return p.role === "new"; }));
+      if (appear) switchOn(it, go && !kept && !mine.some(function (p) { return p.role === "new"; }));
       /* a glide of an element shown, of one with o.open as its scene opens, or of one that enters on its click
          (enters: the fast eclipse) */
       if (go && (it.shown || pl.open || pl.enters) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
       it.shown = vis;
       mine.forEach(function (p) { queue.push([it, p]); });
     });
-    (this.stmts || []).forEach(function (r) { r.el.classList.toggle("on", b >= r.inB); });
+    (this.stmts || []).forEach(function (r) {
+      var on = b >= r.inB;
+      if (jump && on !== r.el.classList.contains("on")) { r.el.style.transition = "none"; heldS.push(r.el); }
+      r.el.classList.toggle("on", on);
+    });
     this.beat = b;
     /* click 0, which the engine applies to a new scene before its first click: every element hidden at once, and that
        state computed, so that on the first click the new ink fades in; the ink of the scene before (this.kept, by
@@ -1970,6 +1984,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     if (held.length) {
       held.forEach(function (it) { void global.getComputedStyle(it.el).opacity; });
       held.forEach(function (it) { it.el.style.transition = ""; });
+    }
+    if (heldS.length) {
+      heldS.forEach(function (el) { void global.getComputedStyle(el).opacity; });
+      heldS.forEach(function (el) { el.style.transition = ""; });
     }
     if (animate) this.kept = null;
     if (!queue.length) return;
@@ -3468,12 +3486,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    { title, build(S) }: build draws it on the Stage S with the functions of aip-kit.js and gives each element the
    click on which it appears (o.in); every element has its place from the scene's first click and fades in place,
    or comes, goes and moves by a motion of the stage, along a declared glide to its declared place (the no-jump
-   rule). The motions play one click forward (Next, and a scene's first click as it opens); Back and a deep link of a
-   later click show the click at once. Next and Back
-   step through the clicks, then the scenes: the buttons, the arrow keys, Space,
-   Enter, PageDown, PageUp, Backspace; Home and End. The foot shows one square per scene and "n of N", and the buttons
-   Full screen, Back and Next (DL.FOOT: their places). A deep link per scene and click: #5 (scene 5), #5.2 (scene 5,
-   click 2).
+   rule). The motions, the entries' delays and fades play one click forward (Next, and a scene's first click as it
+   opens); a jump shows its click at once: Back (within a scene, onto a scene's last click), a deep link or a reload
+   of a later click (K2, 23 December 2026; Stage.apply). Next and Back step through the clicks, then the scenes: the
+   buttons, the arrow keys, Space, Enter, PageDown, PageUp, Backspace; Home and End. The foot shows one square per
+   scene and "n of N", and the buttons Full screen, Back and Next (DL.FOOT: their places). A deep link per scene and
+   click: #5 (scene 5), #5.2 (scene 5, click 2).
    Full screen (AINIT's fullscreen.js): the Fullscreen API on the whole page. The button is left out where the browser
    cannot (an iPhone, a frame without the permission) and hidden while the page is full screen; Escape or the
    browser's own control leaves.
@@ -3490,8 +3508,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    &scale= 0.25 by default, &from=, &to=; &click=k click k in place of the last, R14); ?audit (on every click, every
    element at its declared place and its box against the last click; the glides and the exits by a motion that the
    scene declares, with the ink they leave; the numbers each scene declares with S.fact, the ink of the numeral inside
-   the page, the eclipses (S.eclipse, R15: the outcome's glide, the argument's exits, the ink under the outcome), and
-   the faces, as text in pre#audit). */
+   the page, the eclipses (S.eclipse, R15: the outcome's glide, the argument's exits, the ink under the outcome), the
+   jumps (K2: per scene its last click as Back opens it, Back to the click before, a middle click by its address,
+   each shown at once: no element late), and the faces, as text in pre#audit). */
 (function (global) {
   "use strict";
   var D = global.DL, doc = document, root = doc.documentElement;
@@ -3830,7 +3849,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         return out;
       }
       var lines = [], moved = 0, gone = 0, count = 0, wrong = 0, facts = 0, nums = 0, outside = 0, glides = 0, exits = 0;
-      var ecl = 0, eclBad = 0, capN = 0, capBad = 0;
+      var ecl = 0, eclBad = 0, capN = 0, capBad = 0, firstInk = [];
       lines.push("fonts: " + FACES.map(function (f) {
         return f + ": " + (document.fonts.check(f) ? "loaded" : "MISSING");
       }).join("; "));
@@ -3842,6 +3861,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0, near = {};
         for (var ba = 1; ba <= Ba; ba += 1) {
           Sa.apply(ba, false);
+          if (ba === 1) firstInk[a] = Sa.inkSet();
           capN += capsOn(Sa).length;
           capAudit(Sa, ba, name).concat(capFollow(Sa, ba, near, name)).forEach(function (l) { capBad += 1; lines.push(l); });
           near = capNear(Sa, ba);
@@ -3957,10 +3977,86 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         moved += sm; gone += sg; count += cnt; glides += sgl; exits += sx;
         sta.remove();
       }
-      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 && capBad === 0 ? "PASSED" : "FAILED") + ": " +
+      /* ==== a jump shows its click at once (K2, 23 December 2026; README.md, Rules, A jump). Per scene, each jump
+         on a stage of its own that plays (not static), as DL.run shows it (click 0, then the click with animate): its
+         last click as Back from the next scene's first click opens it (go(idx, "last"), that ink kept; the page's last
+         scene by the address of its last click, as Back from the next page, a reload or the recaps' #end: from its
+         second click on, since the address of a first click opens the scene as Next does); from there Back to the
+         click before; a middle click by its address (scenes of 3 clicks and more). Read at once after the click's
+         apply, as the frame the browser paints next: every element shown (the stage's elements, the sentences of the
+         left column) with transitionDelay 0, opacity 1 and nothing running in it (a fade, its panels switching on,
+         its lights, a motion: getAnimations); every element hidden at opacity 0. An element that fails is late
+         (LATE); the AUDIT line counts the jumps and the late elements */
+      var jumps = 0, late = 0;
+      function lateAt(S) {
+        var out = { shown: 0, hidden: 0, late: [] };
+        function look(el, key, on, delay) {
+          var op = parseFloat(getComputedStyle(el).opacity), why = [], n = 0;
+          out[on ? "shown" : "hidden"] += 1;
+          if (on) {
+            n = el.getAnimations({ subtree: true }).filter(function (an) { return an.playState !== "finished"; }).length;
+            if (parseFloat(delay)) why.push("delay " + delay);
+            if (op !== 1) why.push("opacity " + Math.round(op * 100) / 100);
+            if (n) why.push(n + " running");
+          } else if (op !== 0) why.push("hidden at opacity " + Math.round(op * 100) / 100);
+          if (why.length) out.late.push(key + " " + why.join(", "));
+        }
+        S.items.forEach(function (it, k) { look(it.el, "e" + k, it.el.style.opacity !== "0", it.el.style.transitionDelay); });
+        (S.stmts || []).forEach(function (r, k) { look(r.el, "s" + k, r.el.classList.contains("on"), "0"); });
+        return out;
+      }
+      function jumpLine(name, b, B, how, r) {
+        jumps += 1;
+        late += r.late.length;
+        lines.push(name + " jump to click " + b + " of " + B + ", " + how + ": " + r.shown + " shown, " + r.hidden + " hidden, " +
+          (r.late.length ? r.late.length + " LATE: " + r.late.slice(0, 6).join("; ") + (r.late.length > 6 ? "; and " +
+          (r.late.length - 6) + " more" : "") : "0 late"));
+      }
+      function jumpTo(c, b, ink, once) {
+        var stj = D.newStage(0, 0, 1), Sj = build(c, stj), cp = null;
+        if (ink) { cp = {}; Object.keys(ink).forEach(function (k) { cp[k] = ink[k]; }); }
+        Sj.kept = cp;
+        Sj.apply(0, false);
+        void stj.offsetWidth;
+        Sj.apply(b === "last" ? Sj.beats : b, true, once);
+        return Sj;
+      }
+      function dropStage(Sj) {
+        Sj.root.getAnimations({ subtree: true }).forEach(function (an) { an.finish(); });
+        Sj.finish();
+        Sj.root.remove();
+      }
+      for (var c = 0; c < N; c += 1) {
+        var nameJ = "scene " + (first + c), nxt = c + 1 < N, Sj = null, Bj = 0, mid;
+        try {
+          Sj = jumpTo(c, "last", nxt ? firstInk[c + 1] : null, nxt);
+          Bj = Sj.beats;
+          if (nxt || Bj >= 2) jumpLine(nameJ, Bj, Bj, nxt ? "Back from scene " + (first + c + 1) + " click 1" : "its address", lateAt(Sj));
+          if (Bj >= 2) {
+            Sj.root.getAnimations({ subtree: true }).forEach(function (an) { an.finish(); });
+            Sj.apply(Bj - 1, true);
+            jumpLine(nameJ, Bj - 1, Bj, "Back from click " + Bj, lateAt(Sj));
+          }
+          dropStage(Sj);
+          Sj = null;
+          if (Bj >= 3) {
+            mid = Math.floor((Bj + 1) / 2);
+            Sj = jumpTo(c, mid, null, false);
+            jumpLine(nameJ, mid, Bj, "its address", lateAt(Sj));
+            dropStage(Sj);
+            Sj = null;
+          }
+        } catch (err) {
+          lines.push(nameJ + " jump: ERROR " + err + " " + (err.stack || ""));
+          late += 1;
+          if (Sj) Sj.root.remove();
+        }
+      }
+      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 && capBad === 0 && late === 0 ? "PASSED" : "FAILED") + ": " +
         count + " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " +
         facts + " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page" +
-        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : "") + (capN ? "; " + capN + " caption-clicks, " + capBad + " caption faults" : ""));
+        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : "") + (capN ? "; " + capN + " caption-clicks, " + capBad + " caption faults" : "") +
+        "; " + jumps + " jumps, " + late + " late elements");
       var pre = document.createElement("pre");
       pre.id = "audit";
       pre.textContent = lines.join("\n");
@@ -3990,7 +4086,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       if (still) { S.apply(beat, false); return; }
       S.apply(0, false);
       void stage.offsetWidth;
-      requestAnimationFrame(function () { S.apply(beat, true); });
+      /* "last" (Back onto a scene): a jump, its click at once, on a scene of one click too (K2) */
+      requestAnimationFrame(function () { S.apply(beat, true, b === "last"); });
     }
     function next() {
       if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); }

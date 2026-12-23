@@ -2216,8 +2216,9 @@ window.AIP_MODEL = {
      in place, or comes in by its motion (o.motion); it hides at click "out" only where an element of the same place
      takes over, or leaves by a declared motion (S.leave, S.swap, S.seal). It moves only along a declared glide
      (S.glide), which ends at its declared place: from that click on it stands there (the rule No jump, amended 18
-     December 2026). On appearing, its panels switch on and its lights switch on one after another (the delays are in
-     the markup). An element's place: translate(x, y) scale(s), from the top left of its box (transform-origin 0 0). */
+     December 2026). On appearing on a forward click, its panels switch on and its lights switch on one after another
+     (the delays are in the markup); a jump shows it at once (Stage.apply, K2). An element's place: translate(x, y)
+     scale(s), from the top left of its box (transform-origin 0 0). */
   function Stage(root) { this.root = root; this.items = []; this.beats = 1; this.facts = []; this.beat = 0; this.jobs = []; }
   Stage.prototype.add = function (html, x, y, o) {
     o = o || {};
@@ -2277,10 +2278,17 @@ window.AIP_MODEL = {
     it.places.forEach(function (q) { if (q.at <= b) p = q; });
     return p;
   };
-  /* show click b; animate: the fades, and the motions of click b when b follows the click shown (Next); a static
-     stage (?static, ?motion=0, prefers-reduced-motion, ?audit, ?beats, ?grid) plays none */
-  Stage.prototype.apply = function (b, animate) {
-    var self = this, go = !!animate && b === this.beat + 1 && !this.root.classList.contains("static"), queue = [], held = [];
+  /* show click b; animate: a click shown on screen. A forward click (go: b follows the click shown, the stage not
+     static, not once: Next, and a scene's first click as it opens) plays its entries' delays (o.delay) and fades,
+     their panels switching on, their lights and the click's motions; the ink of the scene before (this.kept) shows at
+     once. A jump (animate, any other click: Back, an address or a reload of a later click, the recaps' #end; once:
+     DL.run's go(idx, "last"), Back onto a scene, of one click too) shows its click at once: what appears there stands
+     at once (no delay, no fade, no switch-on), what hides goes at once, the sentences of the left column too, and no
+     motion plays (K2, 23 December 2026: until then a jump took each entry's delay and fade, and a picture filled in
+     over up to 2.2 s). A static stage (?static, ?motion=0, prefers-reduced-motion, ?audit, ?beats, ?grid) plays none */
+  Stage.prototype.apply = function (b, animate, once) {
+    var self = this, go = !!animate && !once && b === this.beat + 1 && !this.root.classList.contains("static"), queue = [], held = [];
+    var jump = !!animate && !go, heldS = [];
     this.finish();
     this.items.forEach(function (it) {
       var vis = b >= it.inB && !(it.outB && b >= it.outB), appear = vis && !it.shown, pl = self.placeAt(it, b);
@@ -2294,17 +2302,23 @@ window.AIP_MODEL = {
       it.tf = tf;
       if (it.plays.length) it.el.style.transition = mine.length ? "none" : "";
       if (kept) it.el.style.transition = "none";
-      it.el.style.transitionDelay = animate && appear && !mine.length && !kept ? it.delay + "ms" : "0ms";
+      /* a jump: what appears or hides there, at once (K2) */
+      if (jump && vis !== it.shown && !kept) { it.el.style.transition = "none"; held.push(it); }
+      it.el.style.transitionDelay = go && appear && !mine.length && !kept ? it.delay + "ms" : "0ms";
       it.el.style.opacity = vis ? 1 : 0;
       if (!/\blayer\b/.test(it.el.className)) it.el.style.pointerEvents = vis ? "" : "none";
-      if (appear) switchOn(it, animate && !kept && !mine.some(function (p) { return p.role === "new"; }));
+      if (appear) switchOn(it, go && !kept && !mine.some(function (p) { return p.role === "new"; }));
       /* a glide of an element shown, of one with o.open as its scene opens, or of one that enters on its click
          (enters: the fast eclipse) */
       if (go && (it.shown || pl.open || pl.enters) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
       it.shown = vis;
       mine.forEach(function (p) { queue.push([it, p]); });
     });
-    (this.stmts || []).forEach(function (r) { r.el.classList.toggle("on", b >= r.inB); });
+    (this.stmts || []).forEach(function (r) {
+      var on = b >= r.inB;
+      if (jump && on !== r.el.classList.contains("on")) { r.el.style.transition = "none"; heldS.push(r.el); }
+      r.el.classList.toggle("on", on);
+    });
     this.beat = b;
     /* click 0, which the engine applies to a new scene before its first click: every element hidden at once, and that
        state computed, so that on the first click the new ink fades in; the ink of the scene before (this.kept, by
@@ -2320,6 +2334,10 @@ window.AIP_MODEL = {
     if (held.length) {
       held.forEach(function (it) { void global.getComputedStyle(it.el).opacity; });
       held.forEach(function (it) { it.el.style.transition = ""; });
+    }
+    if (heldS.length) {
+      heldS.forEach(function (el) { void global.getComputedStyle(el).opacity; });
+      heldS.forEach(function (el) { el.style.transition = ""; });
     }
     if (animate) this.kept = null;
     if (!queue.length) return;

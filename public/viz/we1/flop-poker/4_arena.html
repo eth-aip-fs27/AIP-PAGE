@@ -32,15 +32,15 @@
   --dlEditor: #E3E8EC;                       /* the code editor and the hint strip (live coding) */
   --dlLine: #D5DCE2;                         /* the current line of the editor */
   /* ==== the item colours: lit colour, words on the paper, halo (the lit colour mixed half with the box) */
-  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle, or the drawing aqua or fish) */
-  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper; the dark parts of the drawings aqua and fish */
+  --dlSky: #5B9AED;                          /* item colour 1: lit panel, light in a tube, head (A, a circle, or the drawing fish) */
+  --dlSkyWord: #1F5FC0;                      /* words and figures of item colour 1 on the paper; the dark parts of the drawing fish */
   --dlSkyHalo: #3B5D8A;                      /* the halo of a panel lit in item colour 1 */
-  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square, or the drawing kaffee or barley) */
-  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper; the dark parts of the drawings kaffee and barley */
+  --dlAmber: #EFAD32;                        /* item colour 2: lit panel, light in a tube, head (K, a square, or the drawing barley) */
+  --dlAmberWord: #8E5400;                    /* words and figures of item colour 2 on the paper; the dark parts of the drawing barley */
   --dlAmberHalo: #85662C;                    /* the halo of a panel lit in item colour 2 */
-  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle, or the drawing game or dates) */
-  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper; the dark parts of the drawings game and dates */
-  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3; a shade of the drawings game and dates */
+  --dlRose: #EC4B7C;                         /* item colour 3: lit panel, light in a tube, head (G, a triangle, or the drawing dates) */
+  --dlRoseWord: #B42A5E;                     /* words and figures of item colour 3 on the paper; the dark parts of the drawing dates */
+  --dlRoseHalo: #843652;                     /* the halo of a panel lit in item colour 3; a shade of the drawing dates */
   --dlMint: #34DBB9;                         /* item colour 4: lit panel, light in a tube, head (D, a diamond, or the drawing leeks) */
   --dlMintWord: #0B6E5C;                     /* words and figures of item colour 4 on the paper; the dark parts of the drawing leeks */
   --dlMintHalo: #277D70;                     /* the halo of a panel lit in item colour 4 */
@@ -53,9 +53,9 @@
   --dlPlum: #7C56C7;                         /* item colour 7: lit panel, light in a tube, head (the drawing raisins) */
   --dlPlumWord: #7348C0;                     /* words and figures of item colour 7 on the paper */
   --dlPlumHalo: #4C3B77;                     /* the halo of a panel lit in item colour 7; the dark parts of the drawing raisins */
-  --dlRust: #A85913;                         /* item colour 8: lit panel, light in a tube, head (the drawing stool) */
-  --dlRustWord: #994D02;                     /* words and figures of item colour 8 on the paper */
-  --dlRustHalo: #623C1D;                     /* the halo of a panel lit in item colour 8; the dark parts of the drawing stool */
+  --dlAzure: #33B5F0;                        /* item colour 8: lit panel, light in a tube, head (the drawing stool) */
+  --dlAzureWord: #09688F;                    /* words and figures of item colour 8 on the paper */
+  --dlAzureHalo: #276A8C;                    /* the halo of a panel lit in item colour 8 (Azure mixed half with Box in sRGB); the shaded parts of the drawing stool */
   --dlLime: #C7F16A;                         /* item colour 9: lit panel, light in a tube, head (the drawing weight); the total weight; the lit lamp of the weight */
   --dlLimeWord: #526A03;                     /* words and figures of item colour 9 on the paper */
   --dlLimeHalo: #718848;                     /* the halo of a panel or a lamp lit in item colour 9 */
@@ -107,7 +107,7 @@
   --dlPopIn: 300ms;                          /* pop-in: an element grows from 0.6 of its size as it fades in */
   --dlDropIn: 400ms;                         /* drop-in: an element drops from 40 px above and settles */
   --dlEmerge: 600ms;                         /* emerge: elements come out of a point, the envelope's mouth, to their places */
-  --dlPairFly: 900ms;                        /* pair light-up and sum fly, per pair: two panels light up, their product flies to the sum */
+  --dlPairFly: 900ms;                        /* pair light-up and sum fly, per pair: read by the Babylonian page's own shell (w1-lecture-material); the kit's motion takes InnerFast */
   --dlGapSquare: 800ms;                      /* gap to square: a segment turns up about its end into a square */
   --dlResize: 600ms;                         /* square resize: a square grows or shrinks about its corner */
   --dlShrink: 600ms;                         /* shrink: a shape shrinks to a point */
@@ -184,7 +184,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .cSky { color: var(--dlSkyWord); } .cAmber { color: var(--dlAmberWord); } .cRose { color: var(--dlRoseWord); }
 .cMint { color: var(--dlMintWord); }
 .cLilac { color: var(--dlLilacWord); }
-.cOlive { color: var(--dlOliveWord); } .cPlum { color: var(--dlPlumWord); } .cRust { color: var(--dlRustWord); }
+.cOlive { color: var(--dlOliveWord); } .cPlum { color: var(--dlPlumWord); } .cAzure { color: var(--dlAzureWord); }
 .cLime { color: var(--dlLimeWord); }
 .num-big { font-weight: 900; letter-spacing: -0.045em; font-feature-settings: "tnum" 1; line-height: 0.8;
   font-size: var(--dlNumeral); }
@@ -198,12 +198,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .stmt.on { opacity: 1; }
 .stmt .n { font-weight: 900; font-feature-settings: "tnum" 1; }
 .stmt.head { font-weight: 900; margin-bottom: 10px; }
-.stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
-.nb, .stmt .katex { white-space: nowrap; }
+.stmt code, .cap code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
+.nb, .stmt .katex, .cap .katex { white-space: nowrap; }
 /* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
 .stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
 .stmts.say .stmt .n { display: none; }
 .mix .katex { font-size: 1.1em; }
+/* a caption (DL.caption, DL.capMarkup; README.md, Rules, Captions): its element at the pointer's tip; the outline,
+   White with an Ink edge, an svg path from the tip; the words in the box over it, Statement, Inter Medium, Ink */
+.capt > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cap { position: absolute; box-sizing: border-box; padding: 14px 20px 16px; font-size: var(--dlStatement); line-height: 1.25;
+  font-weight: 500; color: var(--dlInk); white-space: normal; }
 
 /* the foot: one square per scene or step, the buttons */
 .btn { position: absolute; height: 56px; min-width: 132px; box-sizing: border-box; padding: 0 22px;
@@ -242,9 +247,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    where the panel would be. A product is lights in a tube, one light per unit bought (a full tube is CHF 100, or
    40 kg); a sum is the lights end to end; a result is a white panel in a sign box.
    Items are parameters: DL.items([{ colour, shape, init }, ...]) or DL.items([{ colour, drawing, init }, ...]) sets
-   each item's colour (Sky, Amber, Rose, Mint, Lilac, Olive, Plum, Rust, Lime), shape (circle, square, triangle,
-   diamond) or drawing (a name of DRAWINGS: aqua, kaffee, game, barley, dates, fish, leeks, wool, oil, raisins, stool,
-   weight) and initial; the components take an item by its index. An icon of items/ (ICONS: pouch, envelope,
+   each item's colour (Sky, Amber, Rose, Mint, Lilac, Olive, Plum, Azure, Lime), shape (circle, square, triangle,
+   diamond) or drawing (a name of DRAWINGS: barley, dates, fish, leeks, wool, oil, raisins, stool, weight) and
+   initial; the components take an item by its index. On a page without item colours the panels take a role's
+   colour by its name (DL.ROLES: data Sky, parameters Amber, predictions Mint, losses Rose; K1, 22 December 2026).
+   An icon of items/ (ICONS: pouch, envelope,
    envelope_open, discount, extra, donkey) has no item colour: DL.drawing draws it by name.
    Drawing functions return SVG markup in stage coordinates (1920 x 1080 px); a Stage places it, click by click. */
 (function (global) {
@@ -261,7 +268,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     colour: ["Paper", "Box", "Unlit", "UnlitFig", "Ghost", "Ink", "Grey", "White", "RHalo", "Editor", "Line"],
     item: ["Sky", "SkyWord", "SkyHalo", "Amber", "AmberWord", "AmberHalo", "Rose", "RoseWord", "RoseHalo", "Mint",
       "MintWord", "MintHalo", "Lilac", "LilacWord", "LilacHalo", "Olive", "OliveWord", "OliveHalo", "Plum", "PlumWord",
-      "PlumHalo", "Rust", "RustWord", "RustHalo", "Lime", "LimeWord", "LimeHalo"],
+      "PlumHalo", "Azure", "AzureWord", "AzureHalo", "Lime", "LimeWord", "LimeHalo"],
     type: ["Numeral", "NumeralShell", "Title", "Statement", "RunHead", "Label", "RowNum", "Value", "Figure", "Symbol",
       "SymbolM", "Formula", "Gloss", "Code", "CodeLine", "CodeNum"],
     spacing: ["Margin", "Col", "Gutter", "Head", "HeadEdge", "PanelW", "PanelH", "ResultW", "Halo", "Gap", "BoxPad",
@@ -286,26 +293,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      and its markup, each colour a token; ICONS: per icon (no item colour) its extent and its markup; CAPS:
      the ink of the capitals and figures of Inter Bold (700) and Black (900), [left, right] in em */
   var DRAWINGS = {
-    aqua: { colour: "Sky", box: [1.15, 0.9, 98.85, 99.1], body: [
-      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M16.9,7 L26.1,7 C27.87,7 29.3,8.43 29.3,10.2 L29.3,15.3 C29.3,17.07 27.87,18.5 26.1,18.5 L16.9,18.5 C15.13,18.5 13.7,17.07 13.7,15.3 L13.7,10.2 C13.7,8.43 15.13,7 16.9,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M45.4,7 L54.6,7 C56.37,7 57.8,8.43 57.8,10.2 L57.8,15.3 C57.8,17.07 56.37,18.5 54.6,18.5 L45.4,18.5 C43.63,18.5 42.2,17.07 42.2,15.3 L42.2,10.2 C42.2,8.43 43.63,7 45.4,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M73.9,7 L83.1,7 C84.87,7 86.3,8.43 86.3,10.2 L86.3,15.3 C86.3,17.07 84.87,18.5 83.1,18.5 L73.9,18.5 C72.13,18.5 70.7,17.07 70.7,15.3 L70.7,10.2 C70.7,8.43 72.13,7 73.9,7 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M16.9,7 L26.1,7 C27.87,7 29.3,8.43 29.3,10.2 L29.3,15.3 C29.3,17.07 27.87,18.5 26.1,18.5 L16.9,18.5 C15.13,18.5 13.7,17.07 13.7,15.3 L13.7,10.2 C13.7,8.43 15.13,7 16.9,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M45.4,7 L54.6,7 C56.37,7 57.8,8.43 57.8,10.2 L57.8,15.3 C57.8,17.07 56.37,18.5 54.6,18.5 L45.4,18.5 C43.63,18.5 42.2,17.07 42.2,15.3 L42.2,10.2 C42.2,8.43 43.63,7 45.4,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M73.9,7 L83.1,7 C84.87,7 86.3,8.43 86.3,10.2 L86.3,15.3 C86.3,17.07 84.87,18.5 83.1,18.5 L73.9,18.5 C72.13,18.5 70.7,17.07 70.7,15.3 L70.7,10.2 C70.7,8.43 72.13,7 73.9,7 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7.25,86 L7.25,39 C7.25,30 16.1,29.5 16.1,24 L16.1,17 L26.9,17 L26.9,24 C26.9,29.5 35.75,30 35.75,39 C35.75,30 44.6,29.5 44.6,24 L44.6,17 L55.4,17 L55.4,24 C55.4,29.5 64.25,30 64.25,39 C64.25,30 73.1,29.5 73.1,24 L73.1,17 L83.9,17 L83.9,24 C83.9,29.5 92.75,30 92.75,39 L92.75,86 Q92.75,93 85.75,93 L14.25,93 Q7.25,93 7.25,86 Z" style="fill:var(--dlSky)"/>',
-      '<rect x="13.7" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
-      '<rect x="42.2" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
-      '<rect x="70.7" y="7" width="15.6" height="11.5" rx="3.2" style="fill:var(--dlSkyWord)"/>',
-      '<path d="M35.75,40 L35.75,90" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.25,40 L64.25,90" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<rect x="7.25" y="62" width="85.5" height="15" style="fill:var(--dlSkyWord)"/>',
-      '<rect x="11.9" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>',
-      '<rect x="40.4" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>',
-      '<rect x="68.9" y="41" width="4.4" height="15" rx="2.2" style="fill:var(--dlWhite)"/>'
-    ].join("") },
     barley: { colour: "Amber", box: [3.9, 0.9, 96.1, 99.1], body: [
       '<path d="M50,47 C43.18,41 43.8,19 50,7 C56.2,19 56.82,41 50,47 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M42,50 C33.29,50.48 19.21,35.03 15.6,22.67 C27.84,26.7 42.79,41.32 42,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -394,56 +381,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       '<circle cx="24" cy="46" r="6.6" style="fill:var(--dlWhite)"/>',
       '<circle cx="22.6" cy="46" r="3.6" style="fill:var(--dlInk)"/>',
       '<path d="M10.5,57 C14,58.5 17,58.5 20,56.5" style="fill:none;stroke:var(--dlSkyWord);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
-    ].join("") },
-    game: { colour: "Rose", box: [0.9, 1.1, 99.1, 99.1], body: [
-      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M7,66.5 L50,47 L93,66.5 L50,86 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M17.75,71.38 L28.5,66.5 L39.25,71.38 L28.5,76.25 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,81.12 L50,76.25 L60.75,81.12 L50,86 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M17.75,61.62 L28.5,56.75 L39.25,61.62 L28.5,66.5 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,71.38 L50,66.5 L60.75,71.38 L50,76.25 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,61.62 L50,56.75 L60.75,61.62 L50,66.5 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M60.75,71.38 L71.5,66.5 L82.25,71.38 L71.5,76.25 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M39.25,51.88 L50,47 L60.75,51.88 L50,56.75 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M60.75,61.62 L71.5,56.75 L82.25,61.62 L71.5,66.5 Z" style="fill:var(--dlRoseWord)"/>',
-      '<path d="M7,66.5 L50,86 L50,93 L7,73.5 Z" style="fill:var(--dlRoseHalo)"/>',
-      '<path d="M50,86 L93,66.5 L93,73.5 L50,93 Z" style="fill:var(--dlRoseHalo)"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M71,69 C71,73.42 61.6,77 50,77 C38.4,77 29,73.42 29,69 C29,64.58 38.4,61 50,61 C61.6,61 71,64.58 71,69 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M32,68 C36,58 42.4,51 42.4,39 L57.6,39 C57.6,51 64,58 68,68 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M63.6,38 C63.6,40.76 57.51,43 50,43 C42.49,43 36.4,40.76 36.4,38 C36.4,35.24 42.49,33 50,33 C57.51,33 63.6,35.24 63.6,38 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M64.8,22 C64.8,30.17 58.17,36.8 50,36.8 C41.83,36.8 35.2,30.17 35.2,22 C35.2,13.83 41.83,7.2 50,7.2 C58.17,7.2 64.8,13.83 64.8,22 Z" style="fill:var(--dlRose)"/>',
-      '<path d="M53,39 L57.6,39 C57.6,51 64,58 68,68 L69.18,65.75 L70.27,66.9 L70.87,68.11 L70.98,69.34 L70.6,70.56 L69.72,71.75 L68.39,72.87 L66.61,73.89 L64.45,74.81 L61.94,75.58 L59.15,76.2 L56.15,76.65 L53,76.92 L53,39 Z" style="fill:var(--dlRoseWord)"/>',
-      '<circle cx="44.4" cy="16.4" r="3.8" style="fill:var(--dlWhite)"/>'
-    ].join("") },
-    kaffee: { colour: "Amber", box: [11.9, 3.4, 88.1, 99.1], body: [
-      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M31.5,25 L68.5,25 C71.5,44 76.5,60 75.5,84 Q75.5,93 66.5,93 L33.5,93 Q24.5,93 24.5,84 C23.5,60 28.5,44 31.5,25 Z" style="fill:var(--dlAmber)"/>',
-      '<path d="M35.5,9.5 L64.5,9.5 Q67.5,9.5 67.9,12.5 L69.5,26 L30.5,26 L32.1,12.5 Q32.5,9.5 35.5,9.5 Z" style="fill:var(--dlAmberWord)"/>',
-      '<path d="M21.3,14.6 L78.7,14.6 C80.52,14.6 82,16.08 82,17.9 L82,17.9 C82,19.72 80.52,21.2 78.7,21.2 L21.3,21.2 C19.48,21.2 18,19.72 18,17.9 L18,17.9 C18,16.08 19.48,14.6 21.3,14.6 Z" style="fill:var(--dlInk)"/>',
-      '<ellipse cx="50" cy="61" rx="10.5" ry="15.5" transform="rotate(28 50 61)" style="fill:var(--dlAmberWord)"/>',
-      '<path d="M44.37,71.6 C50.59,65.85 49.41,56.15 55.63,50.4" style="fill:none;stroke:var(--dlAmber);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
     leeks: { colour: "Mint", box: [4.05, 2.65, 95.95, 96.25], body: [
       '<path d="M51.06,88.26 L38.2,50.81 L51.28,47.25 L64.14,84.7 C65.31,88.1 52.23,91.66 51.06,88.26 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -572,7 +509,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       '<path d="M48,87.5 C51,84 53,88 56,84.5" style="fill:none;stroke:var(--dlPlum);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M45.4,76.6 C46.4,75.6 47.6,75.1 49,75" style="fill:none;stroke:var(--dlWhite);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
-    stool: { colour: "Rust", box: [2.9, 10.9, 97.1, 98.1], body: [
+    stool: { colour: "Azure", box: [2.9, 10.9, 97.1, 98.1], body: [
       '<path d="M45,44 L55,44 L54,85 L46,85 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M19,65 L81,65 C82.1,65 83,65.9 83,67 L83,69 C83,70.1 82.1,71 81,71 L19,71 C17.9,71 17,70.1 17,69 L17,67 C17,65.9 17.9,65 19,65 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M19,40 L29,42 L18,92 L9,92 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -585,17 +522,15 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       '<path d="M81,40 L71,42 L82,92 L91,92 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M9,28 L9,35 C9,41.1 27.4,46 50,46 C72.6,46 91,41.1 91,35 L91,28 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M91,28 C91,34.08 72.64,39 50,39 C27.36,39 9,34.08 9,28 C9,21.92 27.36,17 50,17 C72.64,17 91,21.92 91,28 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M45,44 L55,44 L54,85 L46,85 Z" style="fill:var(--dlRustHalo)"/>',
-      '<path d="M19,65 L81,65 C82.1,65 83,65.9 83,67 L83,69 C83,70.1 82.1,71 81,71 L19,71 C17.9,71 17,70.1 17,69 L17,67 C17,65.9 17.9,65 19,65 Z" style="fill:var(--dlRustHalo)"/>',
-      '<path d="M19,40 L29,42 L18,92 L9,92 Z" style="fill:var(--dlRustHalo)"/>',
-      '<path d="M81,40 L71,42 L82,92 L91,92 Z" style="fill:var(--dlRustHalo)"/>',
-      '<path d="M9,28 L9,35 C9,41.1 27.4,46 50,46 C72.6,46 91,41.1 91,35 L91,28 Z" style="fill:var(--dlRustHalo)"/>',
-      '<path d="M91,28 C91,34.08 72.64,39 50,39 C27.36,39 9,34.08 9,28 C9,21.92 27.36,17 50,17 C72.64,17 91,21.92 91,28 Z" style="fill:var(--dlRustHalo)"/>',
-      '<path d="M21,43 L12,89" style="fill:none;stroke:var(--dlRust);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M73,44 L83.5,89" style="fill:none;stroke:var(--dlRust);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M11,30 C14,38 30,41 50,41 C70,41 86,38 89,30" style="fill:none;stroke:var(--dlRust);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M24,30 C34,26 46,33 58,29 C66,26 72,29 78,27" style="fill:none;stroke:var(--dlRust);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,22.5 C42,20 50,24 60,21.5" style="fill:none;stroke:var(--dlRust);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M45,44 L55,44 L54,85 L46,85 Z" style="fill:var(--dlAzureHalo)"/>',
+      '<path d="M19,65 L81,65 C82.1,65 83,65.9 83,67 L83,69 C83,70.1 82.1,71 81,71 L19,71 C17.9,71 17,70.1 17,69 L17,67 C17,65.9 17.9,65 19,65 Z" style="fill:var(--dlAzureHalo)"/>',
+      '<path d="M19,40 L29,42 L18,92 L9,92 Z" style="fill:var(--dlAzure)"/>',
+      '<path d="M81,40 L71,42 L82,92 L91,92 Z" style="fill:var(--dlAzure)"/>',
+      '<path d="M24,42 L14,92 L9,92 L19,40 Z" style="fill:var(--dlAzureHalo)"/>',
+      '<path d="M76,42 L86,92 L91,92 L81,40 Z" style="fill:var(--dlAzureHalo)"/>',
+      '<path d="M9,28 L9,35 C9,41.1 27.4,46 50,46 C72.6,46 91,41.1 91,35 L91,28 Z" style="fill:var(--dlAzureHalo)"/>',
+      '<path d="M91,28 C91,34.08 72.64,39 50,39 C27.36,39 9,34.08 9,28 C9,21.92 27.36,17 50,17 C72.64,17 91,21.92 91,28 Z" style="fill:var(--dlAzure)"/>',
+      '<path d="M11,30 C14,38 30,41 50,41 C70,41 86,38 89,30" style="fill:none;stroke:var(--dlAzureWord);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M16,24 C20,20.5 26,18.5 33,17.8" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
     weight: { colour: "Lime", box: [2.9, 24.8, 97.15, 97.1], body: [
@@ -749,7 +684,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     { colour: "Mint", shape: "diamond", init: "D" }
   ];
   var SHAPES = ["circle", "square", "triangle", "diamond"], COLOURS = ["Sky", "Amber", "Rose", "Mint", "Lilac",
-    "Olive", "Plum", "Rust", "Lime"];
+    "Olive", "Plum", "Azure", "Lime"];
   function items(list) {
     if (list) {
       ITEMS = list.map(function (it) {
@@ -768,10 +703,16 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     }
     return ITEMS;
   }
-  function itemFill(i) { return V(ITEMS[i].colour); }
-  function itemHalo(i) { return V(ITEMS[i].colour + "Halo"); }
-  function itemWord(i) { return V(ITEMS[i].colour + "Word"); }
-  function itemWordHex(i) { return C[ITEMS[i].colour + "Word"]; }
+  /* the colour of i: an item's index, or an item colour's name (a role's colour: K1, 22 December 2026), as DL.Falk's
+     faces; DL.panel, DL.entry, DL.signBox's items, DL.tube's runs, DL.values and DL.tc take either */
+  function colourOf(i) { return COLOURS.indexOf(i) >= 0 ? i : ITEMS[i].colour; }
+  function itemFill(i) { return V(colourOf(i)); }
+  function itemHalo(i) { return V(colourOf(i) + "Halo"); }
+  function itemWord(i) { return V(colourOf(i) + "Word"); }
+  function itemWordHex(i) { return C[colourOf(i) + "Word"]; }
+  /* colours by role (K1, 22 December 2026; README.md, Rules, Colours by role): on a page without item colours, the
+     colour of each role; a page shows item colours or role colours, one kind per page */
+  var ROLES = Object.freeze({ data: "Sky", parameters: "Amber", predictions: "Mint", losses: "Rose" });
 
   /* ==== arithmetic: a scene computes what it shows; S.fact compares it with the number it must show */
   function inner(x, u) {
@@ -941,7 +882,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   Geo.prototype.cx = function (x0, j, w) { return x0 + this.pad + this.cell(w) / 2 + j * (this.cell(w) + this.gap); };
   Geo.prototype.cy = function (y0, r) { return y0 + this.pad + this.rowH() / 2 + r * (this.rowH() + this.gap); };
 
-  /* one panel centred on (cx, cy). kind: "lit" (item i, with halo; it switches on d ms after its element appears),
+  /* one panel centred on (cx, cy). kind: "lit" (item i, with halo; it switches on d ms after its element appears; i
+     an item's index or an item colour's name, a role's colour: the face that colour, its Halo, an Ink figure),
      "zero" (unlit, its figure in --dlUnlitFig), "ghost" (a missing partner: the dashed outline), "res" (a result:
      white, with the grey halo; it switches on d ms after its element appears), "dark" (unlit, no figure) */
   function panel(kind, i, cx, cy, w, h, v, o) {
@@ -967,7 +909,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       { halo: G.halo, fs: G.fs, d: o && o.d });
   }
 
-  /* a sign box at (x, y) holding rows of entries; o.items: the item of each column (0, 1, 2, ...). o.d: when the
+  /* a sign box at (x, y) holding rows of entries; o.items: the item of each column (0, 1, 2, ...), or an item
+     colour's name (a role's colour: ["Amber", "Amber"]). o.d: when the
      first panel switches on (ms after the element appears); the panels follow one another by --dlStagger.
      Returns the markup and the geometry: box x, y, w, h and the centres cx[j], cy[r]. */
   function signBox(G, x, y, rows, o) {
@@ -1163,184 +1106,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return { p: [xb, y], len: Math.abs(b - a) * t.k, dir: a < b ? -1 : 1, down: true, w: 3, pivot: [xb, y] };
   }
 
-  /* ==== the chain (N1, 17 December 2026): a network drawn left to right, columns of nodes joined by straight lines.
-     new DL.Chain(G, cols, o): G a geometry (DL.Geo); cols [{ kind, cx, n, pitch }], each column centred on x cx.
-     Kinds: "box", a sign box of n panels in one column (the input: a cart); "lamp", n lamps of radius o.r (36) on
-     their housings (a layer); "res", n result panels, each in a box of its own (a layer without the step; the
-     output). The nodes stand around the middle o.cy: the panels of a box as its rows, the lamps and result boxes
-     pitch apart (by default two rows of a box). Each column: cx, cy[i] (its nodes), x0 and x1 (its left and right
-     edges), top and bottom. The markup: ch.box(c, vals, o) the panels of a box column, lit by row (item i in row i),
-     a zero unlit, no vals: unlit panels without figures; ch.heads(c, s) the heads before its rows, centred on one
-     axis 20 px left of the box, ch.headsLeft(c, s) their left edge; ch.lamps(c, vals, o) lamps, lit when not 0 (a
-     null value: a dark place, the housing and an unlit lamp without figure); ch.res(c, vals, o) result boxes (null:
-     an unlit panel without figure); ch.lines(a, b, o) one line from every node of column a to every node of column b
-     (o.col a token name, Grey by default; o.w its width, 3 px): at a box column from the edge of the box at the
-     row's middle; at a lamp or a result aimed at its middle and ending on its housing or its box, so that no node
-     covers a line, and a result box drawn in a lamp's place (it holds the housing) covers the lamp's lines.
-     ch.edge(a, i, b, j): the ends of the line from node i of column a to node j of column b, [x1, y1, x2, y2];
-     ch.between(a, b): the middle x between two columns and the top of their nodes, for the symbols over the lines.
-     o.d of each markup: when its first panel or lamp switches on.
-     Part 6 (N2, 17 December 2026), layers one after the other: ch.at(c, i) the middle y of node i of column c, also
-     past its last node (i >= n: the places of missing partners, at the column's pitch); ch.lines(a, b, o) with o.from
-     and o.to, the nodes of column a and of column b (all by default), and o.dash, dashed lines in Ghost (from a
-     missing partner); ch.weights(a, b, j, vals, o) the figures of one row of a matrix on the lines into node j of
-     column b, vals[i] on the line from node i, at o.at (0.75) of the line from column a, on a ground of Paper (o.chars
-     figures wide; "": the ground alone), in Ink, Inter Bold, o.size (Value); ch.dots(a, b, o) three ink dots between two columns at the middle (o.cy), the layers
-     left out; ch.ghosts(c, list) the nodes of column c in list (all by default) not defined: a lamp's housing with
-     the dashed outline of its lamp, a result's box with the dashed outline of its panel, a node past the last (a
-     missing partner) the dashed outline of a housing alone.
-     Part 7 (U1, 17 December 2026), one input: a "res" column as the input (a result panel, its unit above it); ch.lamps(c,
-     vals, o) with o.nodes, the nodes drawn (all by default); ch.vdots(c, i) three ink dots one above the other in the
-     place of node i, the lamps left out. */
-  function Chain(G, cols, o) {
-    o = o || {};
-    var r = o.r || 36, hr = r + T.Halo + T.BoxPad, pitch = 2 * (G.rowH() + G.gap);
-    this.G = G; this.r = r; this.hr = hr; this.cy0 = o.cy;
-    this.cols = cols.map(function (c) {
-      var k = { kind: c.kind, cx: c.cx, n: c.n, cy: [] }, j, half;
-      if (c.kind === "box") {
-        k.w = G.boxW(1); k.h = G.boxH(c.n); k.y = o.cy - k.h / 2; k.pitch = G.rowH() + G.gap;
-        for (j = 0; j < c.n; j += 1) k.cy.push(G.cy(k.y, j));
-        k.top = k.y; k.bottom = k.y + k.h;
-      } else {
-        k.pitch = c.pitch || pitch;
-        for (j = 0; j < c.n; j += 1) k.cy.push(o.cy + (j - (c.n - 1) / 2) * k.pitch);
-        k.w = c.kind === "res" ? G.boxW(1, G.rw) : 2 * hr;
-        half = c.kind === "res" ? G.boxH(1) / 2 : hr;
-        k.top = k.cy[0] - half; k.bottom = k.cy[c.n - 1] + half;
-      }
-      k.x0 = c.cx - k.w / 2; k.x1 = c.cx + k.w / 2;
-      return k;
-    });
-  }
-  Chain.prototype.box = function (c, vals, o) {
-    o = o || {};
-    var k = this.cols[c], G = this.G, d0 = o.d == null ? T.Fade : o.d;
-    return rect(k.x0, k.y, k.w, k.h, V("Box")) + k.cy.map(function (cy, i) {
-      return vals ? entry(i, k.cx, cy, G, vals[i], { d: d0 + T.Stagger * i }) : panel("dark", 0, k.cx, cy, G.w, G.h);
-    }).join("");
-  };
-  Chain.prototype.headsLeft = function (c, s) {
-    var k = this.cols[c], hw = 0;
-    for (var i = 0; i < k.n; i += 1) hw = Math.max(hw, headW(i, s));
-    return k.x0 - 20 - hw;
-  };
-  Chain.prototype.heads = function (c, s) {
-    var k = this.cols[c], left = this.headsLeft(c, s), hx = (left + k.x0 - 20) / 2;
-    return k.cy.map(function (cy, i) { return head(i, hx, cy - s / 2, s); }).join("");
-  };
-  Chain.prototype.lamps = function (c, vals, o) {
-    o = o || {};
-    var k = this.cols[c], r = this.r, hr = this.hr, d0 = o.d == null ? T.Fade : o.d;
-    return k.cy.map(function (cy, i) {
-      if (o.nodes && o.nodes.indexOf(i) < 0) return "";
-      var v = vals ? vals[i] : null;
-      if (v === null || v === undefined) return circ(k.cx, cy, hr, V("Box")) + circ(k.cx, cy, r, V("Unlit"));
-      return lamp(k.cx, cy, r, num(v), { on: v !== 0, d: d0 + 120 * i });
-    }).join("");
-  };
-  Chain.prototype.res = function (c, vals, o) {
-    o = o || {};
-    var k = this.cols[c], G = this.G, h = G.boxH(1), d0 = o.d == null ? T.Fade : o.d;
-    return k.cy.map(function (cy, i) {
-      var v = vals ? vals[i] : null, box = rect(k.x0, cy - h / 2, k.w, h, V("Box"));
-      if (v === null || v === undefined) return box + panel("dark", 0, k.cx, cy, G.rw, G.h);
-      return box + panel("res", 0, k.cx, cy, G.rw, G.h, num(v), { halo: G.halo, fs: G.fs, d: d0 + 120 * i });
-    }).join("");
-  };
-  /* the point a line aims at, at node i of column c on side 1 (right) or -1 (left), and the part of the line left out
-     around it: [x, y, rx, ry, round]; a box column: the box's edge at the row's middle, nothing; a lamp: its middle,
-     the housing's circle; a result: its middle, its box */
-  Chain.prototype.port = function (c, i, side) {
-    var k = this.cols[c], y = this.at(c, i);
-    if (k.kind === "box") return [side > 0 ? k.x1 : k.x0, y, 0, 0, false];
-    if (k.kind === "lamp" || i >= k.n) return [k.cx, y, this.hr, this.hr, true];
-    return [k.cx, y, k.w / 2, this.G.boxH(1) / 2, false];
-  };
-  /* the middle y of node i of column c; past the last node, the places of missing partners at the column's pitch */
-  Chain.prototype.at = function (c, i) {
-    var k = this.cols[c];
-    return i < k.n ? k.cy[i] : k.cy[k.n - 1] + (i - k.n + 1) * k.pitch;
-  };
-  /* the nodes of column k that list names, all of them by default */
-  function chainNodes(k, list) {
-    if (list) return list;
-    var a = [];
-    for (var i = 0; i < k.n; i += 1) a.push(i);
-    return a;
-  }
-  /* the share of the line from p in direction (dx, dy) that p's node leaves out */
-  function chainCut(p, dx, dy) {
-    if (!p[2]) return 0;
-    if (p[4]) return p[2] / (Math.sqrt(dx * dx + dy * dy) || 1);
-    return Math.min(dx ? p[2] / Math.abs(dx) : Infinity, dy ? p[3] / Math.abs(dy) : Infinity);
-  }
-  Chain.prototype.edge = function (a, i, b, j) {
-    var p = this.port(a, i, 1), q = this.port(b, j, -1), dx = q[0] - p[0], dy = q[1] - p[1];
-    var s = chainCut(p, dx, dy), t = 1 - chainCut(q, dx, dy);
-    return [p[0] + dx * s, p[1] + dy * s, p[0] + dx * t, p[1] + dy * t];
-  };
-  Chain.prototype.lines = function (a, b, o) {
-    o = o || {};
-    var self = this, col = V(o.col || (o.dash ? "Ghost" : "Grey")), sw = o.w || (o.dash ? T.GhostLine : 3), out = "";
-    var dash = o.dash ? T.GhostOn + " " + T.GhostOff : null;
-    chainNodes(this.cols[a], o.from).forEach(function (i) {
-      chainNodes(self.cols[b], o.to).forEach(function (j) {
-        var e = self.edge(a, i, b, j);
-        out += line(e[0], e[1], e[2], e[3], col, sw, dash);
-      });
-    });
-    return out;
-  };
-  Chain.prototype.between = function (a, b) {
-    var A = this.cols[a], B = this.cols[b];
-    return { x: (A.x1 + B.x0) / 2, top: Math.min(A.cy[0], B.cy[0]) };
-  };
-  /* the figures of one row of a matrix on the lines into node j of column b (part 6): vals[i] on the line from node i
-     of column a, at o.at of the line's visible part, on a ground of Paper that cuts the line, as wide as o.chars
-     figures (the figure's own length by default); an empty figure ("") leaves the ground alone, the place of a figure
-     not yet known */
-  Chain.prototype.weights = function (a, b, j, vals, o) {
-    o = o || {};
-    var self = this, at = o.at == null ? 0.75 : o.at, size = o.size || T.Value, out = "";
-    vals.forEach(function (v, i) {
-      if (v === null || v === undefined) return;
-      var e = self.edge(a, i, b, j), x = e[0] + (e[2] - e[0]) * at, y = e[1] + (e[3] - e[1]) * at;
-      var w = (o.chars || String(v).length) * 0.64 * size + 0.3 * size, h = 1.1 * size;
-      out += rect(x - w / 2, y - h / 2, w, h, V("Paper")) + (v === "" ? "" : fig(x, y, num(v), size, V("Ink"), { weight: 700 }));
-    });
-    return out;
-  };
-  /* three ink dots between columns a and b, at the middle o.cy (the chain's by default): layers left out (part 6) */
-  Chain.prototype.dots = function (a, b, o) {
-    o = o || {};
-    var x = (this.cols[a].x1 + this.cols[b].x0) / 2, y = o.cy == null ? this.cy0 : o.cy, out = "";
-    for (var k = -1; k <= 1; k += 1) out += circ(x + 24 * k, y, 6, V("Ink"));
-    return out;
-  };
-  /* the nodes of column c in list (all by default) not defined (part 6): a lamp's housing with the dashed outline of
-     its lamp, a result's box with the dashed outline of its panel; a node past the last one, a missing partner: the
-     dashed outline of a housing alone */
-  Chain.prototype.ghosts = function (c, list) {
-    var self = this, k = this.cols[c], G = this.G, g = T.GhostLine, out = "";
-    var st = { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff };
-    chainNodes(k, list).forEach(function (i) {
-      var cy = self.at(c, i);
-      if (i >= k.n) out += circ(k.cx, cy, self.hr - g / 2, "none", st);
-      else if (k.kind === "lamp") out += circ(k.cx, cy, self.hr, V("Box")) + circ(k.cx, cy, self.r - g / 2, "none", st);
-      else if (k.kind === "res") out += rect(k.x0, cy - G.boxH(1) / 2, k.w, G.boxH(1), V("Box")) + panel("ghost", 0, k.cx, cy, G.rw, G.h);
-      else out += panel("ghost", 0, k.cx, cy, G.w, G.h);
-    });
-    return out;
-  };
-
-  /* three ink dots one above the other in the place of node i of column c: lamps left out (part 7) */
-  Chain.prototype.vdots = function (c, i) {
-    var k = this.cols[c], y = this.at(c, i), out = "";
-    for (var j = -1; j <= 1; j += 1) out += circ(k.cx, y + 24 * j, 6, V("Ink"));
-    return out;
-  };
-
   /* ==== the stack (R3, 21 December 2026; setup/w1-linear-algebra/round4/PLAN.md, decisions 12 and 13, "Scenes of parts
      4 to 7"; REQUEST.md 10 and 11): Falk's scheme in rows. Every vector a row, no transpose.
      new DL.Falk(G, spec): the places and the markup of a stack, G a geometry (DL.Geo; every panel G.w wide). spec:
@@ -1349,22 +1114,29 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
                  row); faces per column (an item's index, or a colour token: "Lime"; items 0, 1, ... by default); heads
                  per column above it (an item's index: its head; a name: a drawing or an icon; false: none; the faces
                  that are items by default); nums: the row numbers right of the block
-       stacks    [{ W, rows, icons, icons2, units, b, res, lamps, at, colours, tubes, sym } or { dots: true }], left to
-                 right; stack k + 1 takes the result row of stack k as its input. W: the parameter block at the top
-                 right, one row per input entry (its faces those of the input's columns); rows: the heads before its
-                 rows (an item's index or a name; the input's heads by default); icons: above its columns, over the
-                 unit words units; icons2: the icons the columns take when their entries turn into lamps, at the same
-                 places (a cross-fade: pouch into discount); b: the bias row under W, "+" before it; res: the result
-                 row on the baseline under it (none: its places, unlit panels; dark lamps when the lamps stand in
-                 place); lamps: the lamp row, at "place" (the result's box, a figure flips into
-                 a lamp) or "below" (a box of its own under the result row; request 11); colours: per column the face
-                 of its entries and lit lamps (White by default); tubes { full, limits }: between the input and the
-                 result, one per row and column, full the value of a full tube per column, limits per column (stack 1
-                 only); sym: the width kept for the symbol of W left of its heads (SHAPE.falk.sym). dots: three ink
-                 dots on the baseline, layers left out.
-       fee       { v, c, y, icon }: the charges v, a row under the last stack's lamp row (or result row), one entry
-                 under each lamp; "+" and c, "=" and y on its right, the icon (donkey) above y
+       stacks    [{ W, rows, icons, icons2, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
+                 { dots: true }], left to right; stack k + 1 takes the result row of stack k as its input. W: the
+                 parameter block at the top right, one row per input entry (its faces those of the input's columns);
+                 rows: the heads before its rows (an item's index or a name; stack 1: the input's heads; stack k + 1:
+                 the lampIcons of stack k, else its icons2, else its icons); icons: above its columns, over the unit
+                 words units; icons2 (kept until the pages and the shell leave it; R23 removes it if unused): the
+                 icons the columns take when their entries turn into lamps, at the same places (a cross-fade: pouch
+                 into discount); lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
+                 box (lamps "below": their own box; in "place": the result's), centred on its column, at the size
+                 head; b: the bias row under W, "+" before it; res: the result row on the baseline under it (none:
+                 its places, unlit panels; dark lamps when the lamps stand in place); lamps: the lamp row, at "place"
+                 (the result's box, a figure flips into a lamp) or "below" (a box of its own under the result row;
+                 request 11); colours: per column the face of its entries and lit lamps (White by default); tubes
+                 { full, limits }: between the input and the result, one per row and column, full the value of a
+                 full tube per column, limits per column (stack 1 only); sym: the width kept for the symbol of W left
+                 of its heads (SHAPE.falk.sym). dots: three ink dots on the baseline, layers left out.
+       fee       (kept until the pages and the shell leave it; R23 removes it if unused) { v, c, y, icon }: the
+                 charges v, a row under the last stack's lamp row (or result row), one entry under each lamp; "+" and
+                 c, "=" and y on its right, the icon (donkey) above y
        gap       between blocks one over the other (G.gap); head: the size of heads and icons (Head)
+     The fee as a stack (R15; round 5, decision 8): one more stack, right of a stack whose lamps stand in place: W the
+     charges v, one column; b the entry c; res the entry y; icons the donkey above v's column; no lamps. The heads of
+     its rows are the lamps' icons of the stack before (the default); y stands on the baseline, right of the lamps.
      An entry: a number (a lit panel; 0 an unlit one), null (a missing partner: the dashed outline), false (a place:
      an unlit panel, no figure), "..." (three dots, UnlitFig). A lamp: 0 unlit, null its housing with a dashed lamp, false a
      dark place.
@@ -1372,8 +1144,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      DL.innerFly), rows[r], cols[j] (the boxes of a row's and a column's cells), frame (the box's markup), entries[r][j]
      (one markup each) }. F.input; F.stacks[k]: { W, b, res, lamps (a block of lamps: entries the lit or unlit lamps,
      places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], icons2[j], iconBox[j], units[j],
-     plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns it }), sym: { W, res, lamps } (the
-     anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows left-aligned), right }; F.fee: { v, c,
+     lampIcons[j] and lampIconBox[j] (parts "stack k lamp icon j"), lift (from the lamps "below" to their place: the
+     result row's height plus gap; S.eclipse's lift), plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns
+     it }), sym: { W, res, lamps } (the anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows
+     left-aligned), right }; F.fee: { v, c,
      y (blocks), plus, eq, icon, iconBox, sym: { v, y } }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
      the order of drawing; F.svg: all of it; F.boxes: [name, [x, y, w, h]] of every part's outer box and of the room
      kept for symbols, for tools/check_stack.py. Every markup is SVG in stage px: an element of its own on a page
@@ -1555,6 +1329,21 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         S.sym.lamps = [xW + wW + 24, ly + rb / 2];
         lampRow = S.lamps;
       }
+      /* the lamps' icons (R15): under the lamp row, 16 px under its box (the lamps below: their own box; in place: the
+         result's), centred on its columns, at the size head; the eclipse glides them with the lamps by S.lift */
+      S.lampIcons = []; S.lampIconBox = [];
+      if (st.lampIcons) {
+        var lt = lampRow.y + lampRow.h + 16;
+        range(nc).forEach(function (j) {
+          var nm = st.lampIcons[j];
+          if (nm == null) return;
+          var lw = headWOf(nm, hs), lx = lampRow.cx[j];
+          S.lampIcons[j] = headOf(nm, lx, lt, hs);
+          S.lampIconBox[j] = [lx - lw / 2, lt, lw, hs];
+          put(pre + "lamp icon " + (j + 1), S.lampIcons[j], S.lampIconBox[j]);
+        });
+      }
+      S.lift = rb + gap;
       S.tubes = [];
       if (S.tx != null) {
         var th = Math.min(T.TubeH, Math.floor((G.rowH() - (nc - 1) * SF.tubeGap) / nc)), tb = st.tubes;
@@ -1578,7 +1367,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       }
       S.right = xW + wW;
       S.lampRow = lampRow;
-      prev = { block: lampRow, faces: colours, heads: st.icons2 || st.icons || null, right: S.right };
+      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons2 || st.icons || null, right: S.right };
       last = S;
       return S;
     });
@@ -2002,10 +1791,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* ==== the wall (G11, 19 December 2026; the market's section F, then G): a ledger too big for figures, its purchases
      as rows and its goods as columns of cells in a Box, a cell's shade its count: 0 blank (the Box shows through), 1
-     Ghost, 2 UnlitFig, 3 and more White (o.fills, one per count from 1); no figures (4000 figures would break the type
-     floors).
+     Ghost, 2 UnlitFig, 3 and more White; no figures (4000 figures would break the type floors).
      new DL.Wall(o): o.rows by o.cols cells (200 by 20), the Box's top left at (o.x, o.y); a cell o.cw x o.ch px (20 x 2),
-     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8).
+     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8);
+     o.shades (K1, 22 December 2026): the colour tokens of the counts from 1, the last for that count and more;
+     Wall.SHADES.counts ["Ghost", "UnlitFig", "White"] by default, Wall.SHADES.data ["Ghost", "Sky", "White"] the
+     data's (README.md, Rules, Colours by role); o.fills: the older name of o.shades. w.shades: the shades drawn.
      w.box: x, y, w, h; w.nrows, w.ncols; w.cx(j), w.cy(k): the middle of column j, of row k; w.rowBox(k): [x, y, w, h] of
      row k's cells.
      The markup: w.frame() the Box; w.row(k, counts) the cells of row k, a rect per count above 0; w.rows(X) the rows
@@ -2017,10 +1808,14 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     this.nrows = o.rows || 200; this.ncols = o.cols || 20;
     this.cw = o.cw || 20; this.ch = o.ch || 2; this.gx = o.gx == null ? 5 : o.gx; this.gy = o.gy == null ? 1 : o.gy;
     this.pad = o.pad == null ? 8 : o.pad;
-    this.fills = o.fills || ["Ghost", "UnlitFig", "White"];
+    this.shades = (o.shades || o.fills || Wall.SHADES.counts).slice();
+    this.shades.forEach(function (s) { if (!C[s]) throw new Error("DL.Wall: shade " + s + " is no colour token"); });
+    this.fills = this.shades;
     this.box = { x: o.x || 0, y: o.y || 0, w: 2 * this.pad + this.ncols * this.cw + (this.ncols - 1) * this.gx,
       h: 2 * this.pad + this.nrows * this.ch + (this.nrows - 1) * this.gy };
   }
+  Wall.SHADES = Object.freeze({ counts: Object.freeze(["Ghost", "UnlitFig", "White"]),
+    data: Object.freeze(["Ghost", ROLES.data, "White"]) });
   Wall.prototype.left = function (j) { return this.box.x + this.pad + j * (this.cw + this.gx); };
   Wall.prototype.top = function (k) { return this.box.y + this.pad + k * (this.ch + this.gy); };
   Wall.prototype.cx = function (j) { return this.left(j) + this.cw / 2; };
@@ -2030,7 +1825,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   Wall.prototype.row = function (k, counts) {
     var w = this, y = this.top(k), out = "";
     counts.forEach(function (c, j) {
-      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.fills[Math.min(c, w.fills.length) - 1]));
+      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.shades[Math.min(c, w.shades.length) - 1]));
     });
     return out;
   };
@@ -2063,7 +1858,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return '<div class="tex" style="font-size:' + size + "px;" + (style || "") + '">' + html + "</div>";
   }
   function m(src) { return global.katex ? global.katex.renderToString(src, { throwOnError: false }) : src; }
-  /* a figure in a formula in the word colour of item i */
+  /* a figure in a formula in the word colour of item i; a role's symbol in its Word colour:
+     DL.tc(DL.ROLES.data, "X") */
   function tc(i, s) { return "\\textcolor{" + itemWordHex(i) + "}{" + s + "}"; }
 
   /* ==== the stage. Every element has its place from the scene's first click: it appears at click "in" and fades
@@ -2139,7 +1935,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     this.items.forEach(function (it) {
       var vis = b >= it.inB && !(it.outB && b >= it.outB), appear = vis && !it.shown, pl = self.placeAt(it, b);
       var mine = go ? it.plays.filter(function (p) { return p.at === b; }) : [];
-      var tf = placeTf(pl), key = it.sig + "|" + tf;
+      /* the ink of the scene before is matched at its place there: for a glide with o.open, the place before it (R8,
+         22 December 2026: before, that ink faded in while it glided) */
+      var tf = placeTf(pl), key = it.sig + "|" + (go && pl.open && pl.at === b ? placeTf(self.placeAt(it, b - 1)) : tf);
       var kept = !!animate && appear && !mine.length && !!self.kept && self.kept[key] > 0;
       if (kept) { self.kept[key] -= 1; held.push(it); }
       it.el.style.transform = tf;
@@ -2150,7 +1948,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       it.el.style.opacity = vis ? 1 : 0;
       if (!/\blayer\b/.test(it.el.className)) it.el.style.pointerEvents = vis ? "" : "none";
       if (appear) switchOn(it, animate && !kept && !mine.some(function (p) { return p.role === "new"; }));
-      if (go && (it.shown || pl.open) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
+      /* a glide of an element shown, of one with o.open as its scene opens, or of one that enters on its click
+         (enters: the fast eclipse) */
+      if (go && (it.shown || pl.open || pl.enters) && vis && pl.at === b) queue.push([it, { role: "glide", place: pl, from: self.placeAt(it, b - 1) }]);
       it.shown = vis;
       mine.forEach(function (p) { queue.push([it, p]); });
     });
@@ -2234,10 +2034,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
        popIn: grows from 0.6 of its size about its middle (o.pivot) as it fades in; stagger: o.delay k * T.Stagger.
        dropIn: drops from 40 px above, passes its place by 6 px and settles.
        emerge: comes out of the point o.from (the envelope's mouth) at 0.15 of its size to its place.
-       pairFly (on the sum): o.pairs [{ a, b, fig, from }] in turn, T.PairFly each: White rings light up on the
-         boxes a and b ([x, y, w, h]), the product fig flies from o.from (between a and b) to o.to, the sum's middle;
-         o.sums: the running sums shown there; o.ghost: each product a Ghost chip without a figure (prices not known
-         yet); the sum itself shows when the last product lands.
+       pairFly (on the sum; R9: an alias of the inner product's fast mode, kept for pages that name it): o.pairs
+         [{ a, b, fig, from }]: per pair the boxes a and b ([x, y, w, h]) and the product fig; White rings round the
+         boxes of the a's and of the b's, each product forms at from (between a and b by default) and flies to o.to,
+         the sum's middle, one after another, o.sums the running sums shown there; the sum itself shows as the last
+         product lands (innerRun, fast: InnerFast at most).
        gapSquare: a segment from o.p, o.len px long (o.dir 1 to the right, -1 to the left), o.w px wide (4), turns up
          about o.p (o.down: down; DL.lossTurn gives the options for a square hanging from a gap line); then the
          element, the square, sweeps open from that side.
@@ -2264,7 +2065,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
        travelled by default; a companion takes the times of the point it goes with). Declared places: ?audit takes
        them. A glide on a scene's first click is the element's place from that click and plays no motion; with
        o.open it plays as the scene opens, from the element's place before it (the place where the scene before left
-       it: the market's picture glides aside as its scene opens, G6, 18 December 2026).
+       it: the market's picture glides aside as its scene opens, G6, 18 December 2026); the ink of the scene before at
+       that place shows at once and glides (R8, 22 December 2026). With o.enters it plays on the click the element
+       enters, from its place before the glide (S.eclipse, fast; R15).
+     - Applying a function, S.eclipse(rise, under, at, { lift, fast, step }): below.
      - Exits, S.leave(it, at, name or { name, ... }): shrink (to the point o.to, its middle by default), crossFade
        (fades out in place, T.CrossFade or o.dur).
      - Replacements in place, S.swap(old, nu, at, name or { name, ... }): flip (old turns away about its vertical
@@ -2279,7 +2083,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     popIn: { plan: "pop-in", token: "PopIn" },
     dropIn: { plan: "drop-in", token: "DropIn" },
     emerge: { plan: "emerge", token: "Emerge" },
-    pairFly: { plan: "pair light-up and sum fly", token: "PairFly" },
+    pairFly: { plan: "pair light-up and sum fly", token: "InnerFast" },
     gapSquare: { plan: "gap to square", token: "GapSquare" },
     resize: { plan: "square resize", token: "Resize" },
     shrink: { plan: "shrink", token: "Shrink" },
@@ -2354,10 +2158,52 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       var p = self.placeAt(it, at - 1);
       if (p.at === at) throw new Error("DL: two glides of one element on click " + at);
       it.places.push({ at: at, x: ab[0] + s * (p.x - ab[0]) + by[0], y: ab[1] + s * (p.y - ab[1]) + by[1], s: p.s * s,
-        name: name, path: path, times: o.times || null, delay: o.delay || 0, open: at === 1 && !!o.open });
+        name: name, path: path, times: o.times || null, delay: o.delay || 0, open: at === 1 && !!o.open,
+        enters: !!o.enters });
       it.places.sort(function (a, b) { return a.at - b.at; });
     });
     this.beats = Math.max(this.beats, at);
+  };
+  /* ==== applying a function (R15, 22 December 2026; weekend 1's conventions, "Applying a function"; README.md, rule
+     Applying a function): S.eclipse(rise, under, at, { lift, fast, step }). rise: the elements of the outcome (its
+     row's box, places and values, the icons under it, its name), placed lift px under their place over the
+     argument; under: the argument's entries and any other ink the outcome covers, but the argument's box. On click
+     at the elements rise glide up by lift over the argument, whose box stays under the outcome's box; the elements
+     under leave by a cross-fade, gone as the row lands.
+       full (o.fast false, the default; the first time a function is applied): the page shows the outcome on the click
+         before (box Fade; places popIn, o.delay k * Stagger; values flip, o.delay k * Stagger; walls: crossFade over
+         LightOn, bands LightStep apart); on click at the glide (glideAside, GlideAside) and the cross-fades of under
+         from GlideAside - CrossFade.
+       fast (o.fast true; every later time): on click at the elements rise come in (crossFade, CrossFade; o.step ms
+         apart, 0 by default; walls: LightStep), stand InnerHold, then glide along [[0, -lift]] (glidePath,
+         GlidePath); under cross-fades out from the glide's start + GlidePath - CrossFade (100 ms after it starts).
+     Every time is a token or a sum of tokens. S.eclipses lists them for ?audit (the outcome's glide, the argument's
+     exits, the ink left under the outcome; tools/check_nojump.py). */
+  Stage.prototype.eclipse = function (rise, under, at, o) {
+    o = o || {};
+    var self = this, lift = o.lift, fast = !!o.fast, step = o.step || 0, start, off;
+    rise = Array.isArray(rise) ? rise : [rise];
+    under = Array.isArray(under) ? under : (under ? [under] : []);
+    if (!(lift > 0)) throw new Error("DL: an eclipse needs its lift (px)");
+    if (fast) {
+      rise.forEach(function (it, k) {
+        enter(self, it, at);
+        self.motion(it, at, { name: "crossFade", delay: k * step }, { role: "in" });
+      });
+      start = (rise.length - 1) * step + T.CrossFade + T.InnerHold;
+      this.glide(rise, at, { path: [[0, -lift]], delay: start, enters: true });
+      off = start + T.GlidePath - T.CrossFade;
+    } else {
+      rise.forEach(function (it) {
+        if (it.inB >= at) throw new Error("DL: the full eclipse on click " + at + " glides an outcome shown before it");
+      });
+      start = 0;
+      this.glide(rise, at, { by: [0, -lift] });
+      off = T.GlideAside - T.CrossFade;
+    }
+    under.forEach(function (it) { self.leave(it, at, { name: "crossFade", delay: off }); });
+    (this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, start: start,
+      lands: start + (fast ? T.GlidePath : T.GlideAside), gone: off + T.CrossFade });
   };
   Stage.prototype.burst = function (hops, figs, at, o) {
     o = o || {};
@@ -2475,19 +2321,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     fitLayers([d]);
     return d;
   }
-  /* a figure on a white chip with the grey halo (a result) centred on (cx, cy), hidden until its motion shows it */
-  function chip(cls, cx, cy, s) {
-    var size = T.Value, w = Math.max(size, String(s).length * 0.64 * size) + 24, h = size + 18, g = 4;
-    return '<g class="' + cls + '" style="opacity:0">' + rect(cx - w / 2 - g, cy - h / 2 - g, w + 2 * g, h + 2 * g, V("RHalo")) +
-      rect(cx - w / 2, cy - h / 2, w, h, V("White")) + fig(cx, cy, String(s), size, V("Ink"), { weight: 700 }) + "</g>";
-  }
-  /* a chip without a figure: the dashed outline of a missing partner (Ghost) at the size of a one-figure chip, centred
-     on (cx, cy), hidden until its motion shows it (pairFly with o.ghost: products of prices not known yet) */
-  function ghostChip(cls, cx, cy) {
-    var w = T.Value + 24, h = T.Value + 18, g = T.GhostLine;
-    return '<g class="' + cls + '" style="opacity:0">' + rect(cx - w / 2 + g / 2, cy - h / 2 + g / 2, w - g, h - g, "none",
-      { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff }) + "</g>";
-  }
   /* a clip polygon in the element's coordinates */
   /* a clip-path of the box x0 to x1, y0 to y1 of element it (S.local's coordinates). A layer's S.local is in stage px
      and its clip-path counts from the corner of its box, which fitLayers moves to (left, top) */
@@ -2532,33 +2365,24 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       { duration: D, delay: d });
   }
   RUN.emerge = function (S, it, o, p) { outOf(S, it, o.from, SHAPE.emerge, T.Emerge, dl(it, p), job(S, restore(it))); };
+  /* pairFly (R9): an alias of the inner product's fast mode (innerRun below). The boxes of the pairs are the cells of
+     two vectors without entries (spec.prods: the products, the pairs' figs), the boxes round them the vectors' rings;
+     the element is the result. The Babylonian page names it (w1-lecture-material); the module's pages, the market and
+     the demos use S.innerFly */
+  function hull(bs) {
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    bs.forEach(function (b) { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
+    return [x0, y0, x1 - x0, y1 - y0];
+  }
   RUN.pairFly = function (S, it, o, p) {
-    var P = T.PairFly, d0 = dl(it, p), pairs = o.pairs, n = pairs.length, svg = "", g = SHAPE.ring, to = o.to;
-    pairs.forEach(function (q, k) {
-      [q.a, q.b].forEach(function (b) {
-        svg += rect(b[0] - g, b[1] - g, b[2] + 2 * g, b[3] + 2 * g, "none", { stroke: V("White"), sw: SHAPE.ringW, cls: "r" + k,
-          extra: ' opacity="0"' });
-      });
-      var F = q.from || [(q.a[0] + q.a[2] / 2 + q.b[0] + q.b[2] / 2) / 2, (q.a[1] + q.a[3] / 2 + q.b[1] + q.b[3] / 2) / 2];
-      q.F = F;
-      svg += o.ghost ? ghostChip("c" + k, F[0], F[1]) : chip("c" + k, F[0], F[1], q.fig);
-      if (o.sums && k < n - 1) svg += chip("s" + k, to[0], to[1], o.sums[k]);
-    });
-    var ov = overlay(S, svg), j = job(S, restore(it, function () { ov.remove(); }));
-    var land = d0 + (n - 1) * P + 0.9 * P;
-    anim(j, it.el, [{ opacity: 0 }, { opacity: 0 }], { duration: land, delay: 0, fill: "none" });
-    pairs.forEach(function (q, k) {
-      var t0 = d0 + k * P;
-      each(ov.querySelectorAll(".r" + k), function (r) {
-        anim(j, r, [{ opacity: 0 }, { offset: 0.15, opacity: 1 }, { offset: 0.85, opacity: 1 }, { opacity: 0 }], { duration: P, delay: t0, fill: "none" });
-      });
-      var c = ov.querySelector(".c" + k), dx = to[0] - q.F[0], dy = to[1] - q.F[1];
-      anim(j, c, eased([{ offset: 0, transform: "translate(0px,0px)", opacity: 0 }, { offset: 0.3, transform: "translate(0px,0px)", opacity: 1 },
-        { offset: 0.4, transform: "translate(0px,0px)", opacity: 1 }, { offset: 0.9, transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 1 },
-        { offset: 1, transform: "translate(" + f2(dx) + "px," + f2(dy) + "px)", opacity: 0 }]), { duration: P, delay: t0, fill: "none" });
-      var s = ov.querySelector(".s" + k);
-      if (s) anim(j, s, [{ opacity: 1 }, { opacity: 1 }], { duration: P, delay: t0 + 0.9 * P, fill: "none" });
-    });
+    var pairs = o.pairs, H = null, j = job(S, restore(it, function () { if (H && H.root.parentNode) H.root.parentNode.removeChild(H.root); }));
+    var as = pairs.map(function (q) { return q.a; }), bs = pairs.map(function (q) { return q.b; });
+    H = stageHost(S, j);
+    innerRun(H, { mode: "fast", a: { cells: as, box: hull(as) }, b: { cells: bs, box: hull(bs) },
+      prods: pairs.map(function (q) { return q.fig; }), sums: o.sums, slot: o.to, result: it,
+      meet: pairs.map(function (q) { return q.from || [(q.a[0] + q.a[2] / 2 + q.b[0] + q.b[2] / 2) / 2, (q.a[1] + q.a[3] / 2 + q.b[1] + q.b[3] / 2) / 2]; }) },
+      dl(it, p));
+    if (!j.anims.length) { j.done = true; j.clean(); }
   };
   RUN.gapSquare = function (S, it, o, p) {
     var D = T.GapSquare, d0 = dl(it, p), P = o.p, L = o.len, dir = o.dir || 1, pl = S.placeAt(it, S.beat), m = 12;
@@ -2772,6 +2596,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
                a pulse
        only    the terms played (the others stand from before); dim: elements dimmed to SHAPE.inner.dim while it
                plays (PRINCIPLES.md 21); ring: the colour token of the rings (White round sign boxes; symbolic: Ink)
+       prods   per term the product's figure (R9, pairFly's alias): a vector without figs and tex then has no chips
+               and no missing partner, and each product forms at its meeting point; sums: the running sums shown in
+               the slot (by default the products added up)
      Rings round both whole vectors from the start to the end, rings round the entries of the pair at hand. A pair
      with a missing partner stops the product: its entry flies to the meeting point, the partner's place a dashed
      outline (Ghost), no product, no total. The chips, rings and sums fly in an overlay that leaves at the end; the
@@ -2847,10 +2674,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   function eqMk() { return rect(-13, -9, 26, 5, V("Ink")) + rect(-13, 4, 26, 5, V("Ink")); }
   function cellsOf(Vv) { return Vv && Vv.cells ? Vv.cells : []; }
   function entryOf(Vv, j) { var l = Vv ? Vv.tex || Vv.figs || [] : []; return j < l.length && l[j] != null ? l[j] : null; }
+  /* a vector without entries beside the products sp.prods (pairFly's alias): no chips, no missing partner */
+  function bare(sp, Vv) { return !!sp.prods && !(Vv && (Vv.tex || Vv.figs)); }
   /* the pair at which a product stops (a missing partner), or -1 */
   function innerStop(sp) {
-    var n = Math.max(cellsOf(sp.a).length, cellsOf(sp.b).length);
-    for (var j = 0; j < n; j += 1) if (entryOf(sp.a, j) === null || entryOf(sp.b, j) === null) return j;
+    var n = Math.max(cellsOf(sp.a).length, cellsOf(sp.b).length), ma = !bare(sp, sp.a), mb = !bare(sp, sp.b);
+    for (var j = 0; j < n; j += 1) if ((ma && entryOf(sp.a, j) === null) || (mb && entryOf(sp.b, j) === null)) return j;
     return -1;
   }
   /* the key frames of spec sp on the host H (the stage's or the shell's), d0 ms after the click; returns the time of
@@ -2892,7 +2721,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     /* fast: the two chips of a pair meet one over the other, each on the side of its cell, so that
        neighbouring pairs keep clear of each other */
     var stackDy = (T.Value + 18 + 8 + SI.sep) / 2, acc = 0, sums = [];
-    if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += entryOf(A, j) * entryOf(B, j); sums.push(acc); }
+    function prod(j) { return sp.prods ? sp.prods[j] : entryOf(A, j) * entryOf(B, j); }
+    if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += Number(prod(j)); sums.push(sp.sums && sp.sums[j] != null ? sp.sums[j] : acc); }
     var vr = [A && A.box, B && B.box].filter(Boolean).map(function (b) { return ring(b).set(0, { o: 0 }).go(0, Lo, { o: 1 }); });
     /* a pair with a missing partner: its entry's chip pops up and flies to its place at M, the dashed outline pops in
        at the partner's place; both stand, then go */
@@ -2963,11 +2793,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       J.forEach(function (j) {
         var M = meet(j);
         if (j === stop) { stopped(j, R, M, 0, R + Fl + X); return; }
-        var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
+        var c = prod(j), ca = cellC(A, j), cb = cellC(B, j);
         var t1 = R + Fl, tk = t1 + X + k * gap, tl = tk + Sd, S0 = slotOf(j);
         var up = ca[1] <= cb[1] ? -1 : 1;
-        [[chipOf(A, j, ca[0], ca[1]), M[1] + up * stackDy], [chipOf(B, j, cb[0], cb[1]), M[1] - up * stackDy]].forEach(function (q) {
-          q[0].set(R, { o: 0 }).set(R + 1, { o: 1 }).arc(R + 1, t1, M[0], q[1]).go(t1, t1 + X, { o: 0 });
+        [[A, ca, M[1] + up * stackDy], [B, cb, M[1] - up * stackDy]].forEach(function (q) {
+          if (bare(sp, q[0])) return;
+          chipOf(q[0], j, q[1][0], q[1][1]).set(R, { o: 0 }).set(R + 1, { o: 1 }).arc(R + 1, t1, M[0], q[2]).go(t1, t1 + X, { o: 0 });
         });
         var tc = mark("svg", chipMk(c, "White"), M[0], M[1]).set(t1, { o: 0 }).go(t1, t1 + X, { o: 1 });
         if (S0) { tc.arc(tk, tl, S0[0], S0[1]).go(tl, tl + Math.min(F, Pd / 2), { o: 0 }); lands.push([j, tl]); } else tc.go(tk, tk + X, { o: 0 });
@@ -3238,9 +3069,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   }
 
   /* ==== the method card (G6, 18 December 2026): a card that tells a method a line at a time, the line at hand lit
-     (the market's "Nanni's method"). new DL.Card(o): the card o.x, o.y, o.w x o.h (Paper, an Ink edge of o.edge px:
-     2.5), its title o.title (Inter Black, o.titleSize px: 32, its capitals centred o.titleY px under the card's top:
-     36), its lines o.lines (HTML: words and DL.m), Inter Medium o.size px (30); the band of line k (from 1) o.top +
+     (the market's card "The Babylonian method"). new DL.Card(o): the card o.x, o.y, o.w x o.h (Paper, an Ink edge of
+     o.edge px: 2.5), its title o.title (Inter Black, o.titleSize px: 32, its capitals centred o.titleY px under the
+     card's top: 36), its lines o.lines (HTML: words and DL.m), Inter Medium o.size px (30); the band of line k (from 1) o.top +
      o.pitch (k - 1) px under the card's top (68, 46) and o.band px high (42), the line's capitals centred on it; the
      words o.pad px right of the card's left edge (18.5), the band o.inset px inside its edges (8.5). Inter's ascent and
      descent (0.96875, 0.2412 em) place the lines. Markup (HTML, at the card's top left): c.frame() the card and its
@@ -3334,6 +3165,105 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     box.classList.add("say");
     return box;
   }
+  /* ==== captions (CK, 23 December 2026; PRINCIPLES.md 24; README.md, Rules, Captions; weekend 1's convention,
+     approved by Carlos on 22 December 2026): a sentence about one object stands beside that object. A White box, an
+     Ink edge of CAP.edge px, square corners; a pointer from the box to the object, 2 * CAP.half px wide at the box,
+     its tip CAP.tip px off the object, CAP.gap px long by default (o.gap: longer where other ink stands between). Its
+     words: Statement, Inter Medium, line height 1.25, Ink, padding 14, 20, 16 px (.cap, aip-page.css); 414 px wide
+     beside the object (three columns), 560 above or below it (four); inside CAP.area (x 96 to 1824, y 90 to 970),
+     over no other ink. No role colour: a role's symbol in its sentence in its Word colour,
+     DL.m(DL.tc(DL.ROLES.data, "X")). Stage px throughout. ?audit checks each caption on every click (aip-engine.js). */
+  var CAP = Object.freeze({ gap: 30, tip: 6, p: 38, pWide: 64, half: 13, edge: 2.5,
+    area: Object.freeze([T.Margin, 90, 1920 - T.Margin, 970]) });
+  /* the width of n columns of the grid, their gutters between */
+  function colsW(n) { return n * T.Col + (n - 1) * T.Gutter; }
+  /* the pointer's place p along a side of len px, between lo and hi, its base inside the box */
+  function clampP(p, lo, hi, len) { return Math.min(Math.max(p, lo, CAP.half + 4), hi, len - CAP.half - 4); }
+  /* the tip: o.at, or CAP.tip px off side s of the object's box o.to ([x, y, w, h] or { x, y, w, h }), at o.along
+     (0 to 1, 0.5) along that side */
+  function capTip(o, s) {
+    if (o.at) return [o.at[0], o.at[1]];
+    if (!o.to) throw new Error("DL.caption: o.to or o.at");
+    var b = Array.isArray(o.to) ? { x: o.to[0], y: o.to[1], w: o.to[2], h: o.to[3] } : o.to, a = o.along == null ? 0.5 : o.along;
+    if (s === "right") return [b.x + b.w + CAP.tip, b.y + a * b.h];
+    if (s === "left") return [b.x - CAP.tip, b.y + a * b.h];
+    if (s === "above") return [b.x + a * b.w, b.y - CAP.tip];
+    return [b.x + a * b.w, b.y + b.h + CAP.tip];
+  }
+  /* the outline: the box r ([x, y, w, h] from the tip) and the pointer to the tip (0, 0), one path */
+  function capPath(s, r) {
+    var L = r[0], Tp = r[1], R = r[0] + r[2], B = r[1] + r[3], h = CAP.half, pts;
+    if (s === "right") pts = [[L, Tp], [R, Tp], [R, B], [L, B], [L, h], [0, 0], [L, -h]];
+    else if (s === "left") pts = [[L, Tp], [R, Tp], [R, -h], [0, 0], [R, h], [R, B], [L, B]];
+    else if (s === "below") pts = [[L, Tp], [-h, Tp], [0, 0], [h, Tp], [R, Tp], [R, B], [L, B]];
+    else pts = [[L, Tp], [R, Tp], [R, B], [h, B], [0, 0], [-h, B], [L, B]];
+    return "M" + pts.map(function (q) { return f2(q[0]) + "," + f2(q[1]); }).join(" L") + " Z";
+  }
+  /* a caption's markup for any host in stage px (the stage, the shell's caption layer): { html, tip, draw }. Its
+     element stands at the tip (translate(tip)); draw(el) lays the box out once its words have their size (the path,
+     the box moved along its side to stay inside o.area) and returns { side, tip, p, box } (box [x, y, w, h] in stage
+     px at the element's first place), or null while el has no layout. o as DL.caption's. */
+  function capMarkup(text, o) {
+    o = o || {};
+    var s = o.side || "right", beside = s === "right" || s === "left", tip = capTip(o, s), A = o.area || CAP.area;
+    if (!/^(right|left|above|below)$/.test(s)) throw new Error("DL.caption: no side " + s);
+    var g = o.gap == null ? CAP.gap : o.gap, w = o.w || colsW(beside ? 3 : 4), p = o.p == null ? (beside ? CAP.p : CAP.pWide) : o.p;
+    if (!beside && o.p == null) p = clampP(p, tip[0] + w - A[2], tip[0] - A[0], w);
+    if (!beside && o.p < 0) p = clampP(w + o.p, 0, w, w);
+    var pos = s === "right" ? "left:" + g + "px; top:" + (-p) + "px;" : s === "left" ? "left:" + (-g - w) + "px; top:" + (-p) + "px;" :
+      s === "below" ? "left:" + (-p) + "px; top:" + g + "px;" : "left:" + (-p) + "px; bottom:" + g + "px;";
+    var html = '<svg width="1" height="1"><path d="" style="fill:' + V("White") + ";stroke:" + V("Ink") + ";stroke-width:" + CAP.edge +
+      ';stroke-linejoin:miter"/></svg><div class="cap" style="' + pos + " width:" + w + 'px;">' + text + "</div>";
+    function draw(el) {
+      var bx = el.querySelector(".cap"), path = el.querySelector("path");
+      if (beside && (o.p == null || o.p < 0)) {
+        var H = bx.offsetHeight, q = o.p == null ? clampP(CAP.p, tip[1] + H - A[3], tip[1] - A[1], H) : clampP(H + o.p, 0, H, H);
+        if (q !== p) { p = q; bx.style.top = (-p) + "px"; }
+      }
+      var r = [bx.offsetLeft, bx.offsetTop, bx.offsetWidth, bx.offsetHeight];
+      if (!r[2]) return null;
+      path.setAttribute("d", capPath(s, r));
+      return { side: s, tip: tip, p: p, box: [tip[0] + r[0], tip[1] + r[1], r[2], r[3]] };
+    }
+    return { html: html, tip: tip, draw: draw };
+  }
+  /* DL.caption(S, text, o): a caption on stage S. o.to the object's box ([x, y, w, h] or { x, y, w, h }) and o.side
+     ("right" by default, "left", "above", "below": where the box stands), o.along (0 to 1, 0.5): where along that side
+     the tip meets it; or o.at, the tip [x, y]. o.p: px from the box's start (its top beside the object, its left above
+     or below it) to the pointer (38 beside, 64 above or below), a negative o.p from its end (its bottom, its right);
+     without o.p the box moves along its side to stay inside o.area ([x0, y0, x1, y1], CAP.area by default). o.w (414 beside, 560 above or below), o.gap (30), o.in,
+     o.delay, o.motion (popIn about the tip), o.out (it leaves by a cross-fade on that click: the next click, unless
+     the next sentence is about the same object). A caption whose object glides goes with it: in the same S.glide
+     list, or in the rise list of S.eclipse; else it leaves on that click (o.out). Returns the stage element;
+     it.cap = { side, tip, p, box }. */
+  function caption(S, text, o) {
+    o = o || {};
+    var mk = capMarkup(text, o);
+    var it = S.add(mk.html, mk.tip[0], mk.tip[1], { in: o.in, delay: o.delay, cls: "capt",
+      motion: o.motion || { name: "popIn", pivot: mk.tip } });
+    function draw() { var c = mk.draw(it.el); if (c) it.cap = c; }
+    draw();
+    if (global.ResizeObserver) new global.ResizeObserver(draw).observe(it.el.querySelector(".cap"));
+    if (o.out) S.leave(it, o.out, "crossFade");
+    return it;
+  }
+  /* the road (R15, 22 December 2026; round 5, decision 10): the titles of a module's parts numbered 1 to N, Formula
+     size in the Black face, Grey, title n (from 1) in Ink, lines ROAD.pitch px apart (line height 1.1), a column of
+     ROAD.num px for the numbers, its top left at (o.x, o.y), ROAD.x and ROAD.y by default; one element (o.in: its
+     click). As the shell's part slide (.sl-road in 02_live_coding's shell.css). A part's first scene: the numeral and
+     the running head as every scene, the title "Part N", one sentence (what the part calculates), the road; one
+     click (README.md, "A part's first scene"). */
+  var ROAD = { x: 680, y: 300, pitch: 96, num: 64 };
+  function road(S, titles, n, o) {
+    o = o || {};
+    var lh = Math.round(1.1 * T.Formula), lines = titles.map(function (t, k) {
+      return '<div style="display:grid; grid-template-columns:' + ROAD.num + "px auto; align-items:baseline; color:" +
+        V(k + 1 === n ? "Ink" : "Grey") + (k < titles.length - 1 ? "; margin-bottom:" + (ROAD.pitch - lh) + "px" : "") +
+        '"><span class="tn">' + (k + 1) + "</span><span>" + t + "</span></div>";
+    }).join("");
+    return S.add('<div class="t black" style="font-size:' + T.Formula + "px; line-height:" + lh + 'px; letter-spacing:-0.02em;">' +
+      lines + "</div>", o.x == null ? ROAD.x : o.x, o.y == null ? ROAD.y : o.y, { in: o.in || 1 });
+  }
   /* a step or progress square of the foot: filled ink when done */
   function square(s, on) {
     return '<svg width="' + s + '" height="' + s + '"><rect x="1.25" y="1.25" width="' + (s - 2.5) + '" height="' + (s - 2.5) +
@@ -3376,17 +3306,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   }
 
   global.DL = { C: C, T: T, RAW: RAW, NAMES: NAMES, V: V, items: items, itemFill: itemFill, itemHalo: itemHalo,
-    itemWord: itemWord, itemWordHex: itemWordHex, inner: inner, matvec: matvec, matmat: matmat, f2: f2, rect: rect,
-    circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
+    itemWord: itemWord, itemWordHex: itemWordHex, ROLES: ROLES, inner: inner, matvec: matvec, matmat: matmat, f2: f2,
+    rect: rect, circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
-    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Chain: Chain, Falk: Falk, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
+    values: values, lamp: lamp, limit: limit, past: past, off: off, num: num, Falk: Falk, Graph: Graph, Heat: Heat, Wall: Wall, pline: pline,
     ghostRun: ghostRun, goods: goods, units: units, pouch: pouch, gapLine: gapLine, lossSquare: lossSquare, lossTurn: lossTurn,
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
-    say: say, square: square, colX: colX,
+    say: say, caption: caption, capMarkup: capMarkup, CAP: CAP, road: road, ROAD: ROAD, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
     placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
 })(window);
@@ -3420,8 +3350,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    ?frames=0.2,0.5,1 (key frames: per scene a row, its last click's motions stopped at these shares of their time,
    &scale= 0.25 by default, &from=, &to=); ?audit (on every click, every element at its declared place and its box
    against the last click; the glides and the exits by a motion that the scene declares, with the ink they leave; the
-   numbers each scene declares with S.fact, the ink of the numeral inside the page, and the faces, as text in
-   pre#audit). */
+   numbers each scene declares with S.fact, the ink of the numeral inside the page, the eclipses (S.eclipse, R15:
+   the outcome's glide, the argument's exits, the ink under the outcome), and the faces, as text in pre#audit). */
 (function (global) {
   "use strict";
   var D = global.DL, doc = document, root = doc.documentElement;
@@ -3590,8 +3520,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       }
       /* the ink it leaves on the stage, x0 y0 x1 y1 with 8 px around: a layer's ink at its place, else the boxes of
          the element and all it holds */
-      function inkOf(S, it, b) {
-        var pl = S.placeAt(it, b), r;
+      function inkRect(S, it, b) {
+        var pl = S.placeAt(it, b), r = null;
         if (isLayer(it)) {
           var bb = it.el.querySelector(":scope > svg").getBBox();
           r = [pl.x + pl.s * bb.x, pl.y + pl.s * bb.y, pl.x + pl.s * (bb.x + bb.width), pl.y + pl.s * (bb.y + bb.height)];
@@ -3603,9 +3533,159 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
               [q2.left, q2.top, q2.right, q2.bottom];
           });
         }
+        return r;
+      }
+      function inkOf(S, it, b) {
+        var r = inkRect(S, it, b);
         return r ? [r[0] - 8, r[1] - 8, r[2] + 8, r[3] + 8].map(Math.round).join(" ") : "0 0 0 0";
       }
+      /* ==== the captions (DL.caption; README.md, Rules, Captions; CK, 23 December 2026), on every click: each inside
+         DL.CAP.area (x 96 to 1824, y 90 to 970); its pointer's base inside its box; no ink of another element shown
+         under its outline (sampled every 8 px: an SVG shape where it is painted, a word where its letters stand), nor
+         words of the left column; its box White, its edge Ink, its words Ink or a role's Word colour (DL.ROLES); with
+         the sentences of the left column, at most two sentences on screen (rule Minimal; a code span one word); on a
+         click where an element glides or goes under the outcome of an eclipse, a caption shown on the click before
+         whose tip stands within 10 px of that element's ink glides with it or leaves. Each fault a line with WRONG or
+         OUTSIDE (tools/check_nojump.py prints them) */
+      var INK = "path, rect, circle, ellipse, line, polyline, polygon, text, image, use", NEAR = 10;
+      var WORDS = [D.C.Ink].concat(Object.keys(D.ROLES).map(function (r) { return D.C[D.ROLES[r] + "Word"]; }));
+      function painted(e, x, y) {
+        if (!e.isPointInFill) return true;
+        var m = e.getScreenCTM(), cs = getComputedStyle(e), pt;
+        if (!m) return false;
+        pt = new DOMPoint(x, y).matrixTransform(m.inverse());
+        return (cs.fill !== "none" && e.isPointInFill(pt)) || (cs.stroke !== "none" && e.isPointInStroke(pt));
+      }
+      /* the boxes of the words in el (its text nodes outside SVG) */
+      function wordBoxes(el) {
+        var out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
+        while ((n = w.nextNode())) {
+          if (!/\S/.test(n.nodeValue) || n.parentNode.closest("svg, .katex-mathml")) continue;
+          rg.selectNodeContents(n);
+          Array.prototype.forEach.call(rg.getClientRects(), function (r) { if (r.width && r.height) out.push(r); });
+        }
+        return out;
+      }
+      function meets(q, o) { return q.right > o.left && q.left < o.right && q.bottom > o.top && q.top < o.bottom; }
+      function hexOf(c) {
+        var mm = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || "");
+        if (!mm || (mm[4] !== undefined && +mm[4] === 0)) return null;
+        return "#" + [mm[1], mm[2], mm[3]].map(function (v) { return ("0" + (+v).toString(16)).slice(-2); }).join("").toUpperCase();
+      }
+      /* the sentences of an element's words: its ends of sentences, a code span one word, a formula none; one at least */
+      function sentences(el) {
+        var c = el.cloneNode(true);
+        Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.textContent = "M"; });
+        Array.prototype.forEach.call(c.querySelectorAll("code"), function (k) { k.textContent = "M"; });
+        return Math.max(1, (c.textContent.match(/[.!?](?=\s|$)/g) || []).length);
+      }
+      function isCap(it) { return /\bcapt\b/.test(it.el.className); }
+      function capsOn(S) { return S.items.filter(function (it) { return isCap(it) && it.el.style.opacity !== "0"; }); }
+      function capAudit(S, b, name) {
+        var out = [], caps = capsOn(S);
+        if (!caps.length) return out;
+        var n = 0;
+        (S.stmts || []).forEach(function (s) {
+          if (s.el.classList.contains("on") && !s.el.classList.contains("head")) n += sentences(s.el);
+        });
+        caps.forEach(function (c) { n += sentences(c.el.querySelector(".cap")); });
+        if (n > 2) out.push(name + " click " + b + ": WRONG " + n + " sentences on screen with the captions, at most two");
+        caps.forEach(function (c) {
+          var k = S.items.indexOf(c), here = name + " click " + b + ": caption e" + k, path = c.el.querySelector("path"), cp = c.cap;
+          if (!cp || !path.getAttribute("d")) { out.push(here + " WRONG: not drawn"); return; }
+          var o = path.getBoundingClientRect(), r = c.el.querySelector(".cap").getBoundingClientRect(), pts = [], x, y;
+          var A = D.CAP.area, H = D.CAP.half, cs = getComputedStyle(path);
+          if (o.left < A[0] - 1 || o.right > A[2] + 1 || o.top < A[1] - 1 || o.bottom > A[3] + 1) {
+            out.push(here + " OUTSIDE x " + A[0] + " to " + A[2] + ", y " + A[1] + " to " + A[3] + ": " +
+              [o.left, o.top, o.right, o.bottom].map(Math.round).join(" "));
+          }
+          var beside = cp.side === "right" || cp.side === "left", room = beside ? r.height : r.width;
+          if (cp.p < H + 2 || room - cp.p < H + 2) out.push(here + " WRONG: its pointer at " + cp.p + " px, outside its box of " + Math.round(room) + " px");
+          if (hexOf(cs.fill) !== D.C.White || hexOf(cs.stroke) !== D.C.Ink) {
+            out.push(here + " WRONG: its box " + hexOf(cs.fill) + " with the edge " + hexOf(cs.stroke) + ", White with an Ink edge");
+          }
+          Array.prototype.forEach.call([c.el.querySelector(".cap")].concat(Array.prototype.slice.call(c.el.querySelectorAll(".cap *"))), function (e) {
+            var own = Array.prototype.some.call(e.childNodes, function (t) { return t.nodeType === 3 && /\S/.test(t.nodeValue); });
+            if (!own || e.closest(".katex-mathml")) return;
+            var h = hexOf(getComputedStyle(e).color);
+            if (WORDS.indexOf(h) < 0) out.push(here + " WRONG: words in " + h + ", Ink or a role's Word colour: \"" + e.textContent.slice(0, 24) + "\"");
+          });
+          for (y = o.top + 2; y < o.bottom - 1; y += 8) for (x = o.left + 2; x < o.right - 1; x += 8) if (painted(path, x, y)) pts.push([x, y]);
+          function inside(q) { return pts.filter(function (pt) { return pt[0] >= q.left && pt[0] <= q.right && pt[1] >= q.top && pt[1] <= q.bottom; }); }
+          function report(what, pt) { out.push(here + " WRONG: over the ink of " + what + " at " + Math.round(pt[0]) + ", " + Math.round(pt[1])); }
+          S.items.forEach(function (it, j) {
+            if (it === c || it.el.style.opacity === "0" || /\bmo\b/.test(it.el.className)) return;
+            var hit = null;
+            Array.prototype.some.call(it.el.querySelectorAll(INK), function (e) {
+              var q = e.getBoundingClientRect();
+              if (!meets(q, o)) return false;
+              var simple = /^(text|image|use)$/.test(e.tagName);
+              return inside(q).some(function (pt) { if (simple || painted(e, pt[0], pt[1])) { hit = [e.tagName, pt]; return true; } return false; });
+            });
+            if (!hit) wordBoxes(it.el).some(function (q) { var a = meets(q, o) && inside(q); if (a && a.length) hit = ["words", a[0]]; return !!hit; });
+            if (hit) report("e" + j + " (" + hit[0] + ")", hit[1]);
+          });
+          Array.prototype.forEach.call(S.root.querySelectorAll(".stmts"), function (box) {
+            var hit = null;
+            Array.prototype.forEach.call(box.children, function (row) {
+              if (hit || (row.classList.contains("stmt") && !row.classList.contains("on"))) return;
+              wordBoxes(row).some(function (q) { var a = meets(q, o) && inside(q); if (a && a.length) hit = a[0]; return !!hit; });
+            });
+            if (hit) report("the left column", hit);
+          });
+        });
+        return out;
+      }
+      /* the elements whose ink stands within NEAR px of the tip of each caption shown on click b, where click b + 1
+         holds a glide or an eclipse: { caption index: [element indices] } */
+      function capNear(S, b) {
+        var near = {};
+        if (!S.items.some(function (it) { return it.places.some(function (pl) { return pl.at === b + 1; }); }) &&
+            !(S.eclipses || []).some(function (E) { return E.at === b + 1; })) return near;
+        capsOn(S).forEach(function (c) {
+          var k = S.items.indexOf(c), pl = S.placeAt(c, b);
+          near[k] = [];
+          S.items.forEach(function (it, j) {
+            if (it === c || isCap(it) || it.el.style.opacity === "0" || /\bmo\b/.test(it.el.className)) return;
+            var r = inkRect(S, it, b);
+            if (!r) return;
+            var dx = Math.max(r[0] - pl.x, 0, pl.x - r[2]), dy = Math.max(r[1] - pl.y, 0, pl.y - r[3]);
+            if (Math.sqrt(dx * dx + dy * dy) <= NEAR) near[k].push(j);
+          });
+        });
+        return near;
+      }
+      /* on click b, each caption of near (click b - 1) still shown: glides with each element at its tip that glides;
+         stays only if no element at its tip goes under the outcome of an eclipse of click b (an element of its
+         argument, or ink that the outcome covers: the argument's box) */
+      function capFollow(S, b, near, name) {
+        var out = [], ecs = (S.eclipses || []).filter(function (E) { return E.at === b; });
+        var tops = ecs.map(function (E) { return E.rise.map(function (it) { return inkRect(S, it, b); }).filter(Boolean); });
+        function covered(r, top) {
+          return top.some(function (q) { return r[0] >= q[0] - 1.5 && r[1] >= q[1] - 1.5 && r[2] <= q[2] + 1.5 && r[3] <= q[3] + 1.5; });
+        }
+        Object.keys(near).forEach(function (k) {
+          var c = S.items[+k];
+          if (c.el.style.opacity === "0") return;
+          var c0 = S.placeAt(c, b - 1), c1 = S.placeAt(c, b), here = name + " click " + b + ": caption e" + k;
+          near[k].forEach(function (j) {
+            var e = S.items[j], e0 = S.placeAt(e, b - 1), e1 = S.placeAt(e, b);
+            if (e1.at === b && (Math.abs((c1.x - c0.x) - (e1.x - e0.x)) > 0.5 || Math.abs((c1.y - c0.y) - (e1.y - e0.y)) > 0.5)) {
+              out.push(here + " WRONG: stays while e" + j + ", the object at its tip, glides");
+            }
+            ecs.forEach(function (E, q) {
+              if (E.rise.indexOf(c) >= 0 || E.rise.indexOf(e) >= 0) return;
+              var r = e.el.style.opacity === "0" ? null : inkRect(S, e, b);
+              if (E.under.indexOf(e) >= 0 || (r && covered(r, tops[q]))) {
+                out.push(here + " WRONG: stays while e" + j + ", the object at its tip, goes under the outcome of the eclipse on click " + b);
+              }
+            });
+          });
+        });
+        return out;
+      }
       var lines = [], moved = 0, gone = 0, count = 0, wrong = 0, facts = 0, nums = 0, outside = 0, glides = 0, exits = 0;
+      var ecl = 0, eclBad = 0, capN = 0, capBad = 0;
       lines.push("fonts: " + FACES.map(function (f) {
         return f + ": " + (document.fonts.check(f) ? "loaded" : "MISSING");
       }).join("; "));
@@ -3614,9 +3694,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         sta.classList.add("static");
         var Sa;
         try { Sa = build(a, sta); } catch (err) { lines.push(name + ": ERROR " + err + " " + (err.stack || "")); moved += 1; sta.remove(); continue; }
-        var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0;
+        var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0, near = {};
         for (var ba = 1; ba <= Ba; ba += 1) {
           Sa.apply(ba, false);
+          capN += capsOn(Sa).length;
+          capAudit(Sa, ba, name).concat(capFollow(Sa, ba, near, name)).forEach(function (l) { capBad += 1; lines.push(l); });
+          near = capNear(Sa, ba);
           var rec = {};
           Sa.items.forEach(function (it, k) {
             if (it.el.style.opacity === "0") return;
@@ -3675,6 +3758,48 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
             (ok ? " ok" : " WRONG"));
           stp.remove();
         });
+        /* each eclipse (S.eclipse, R15): on click at the outcome's elements glide by (0, -lift) (full: shown on the
+           click before, glideAside; fast: entering on click at, glidePath), the argument's elements leave on click at by
+           a cross-fade, gone as the outcome lands; no ink shown on click at stands under the outcome's ink but the
+           argument's box (an element whose ink box is that of an element of the outcome) */
+        (Sa.eclipses || []).forEach(function (E, k) {
+          var bad = [], kept = [], hid = [];
+          function ids(list) { return list.map(function (it) { return "e" + Sa.items.indexOf(it); }).join(" ") || "none"; }
+          Sa.apply(E.at - 1, false);
+          var before = Sa.items.map(function (it) { return it.el.style.opacity !== "0"; });
+          Sa.apply(E.at, false);
+          E.rise.forEach(function (it) {
+            var i = Sa.items.indexOf(it), p0 = Sa.placeAt(it, E.at - 1), p1 = Sa.placeAt(it, E.at);
+            if (p1.at !== E.at || Math.abs(p1.x - p0.x) > 0.01 || Math.abs(p1.y - p0.y + E.lift) > 0.01 || p1.s !== p0.s) {
+              bad.push("e" + i + " does not glide by (0, -" + E.lift + ")");
+            } else if (p1.name !== (E.fast ? "glidePath" : "glideAside")) bad.push("e" + i + " glides by " + p1.name);
+            if (E.fast && before[i]) bad.push("e" + i + " shown before click " + E.at);
+            if (!E.fast && !before[i]) bad.push("e" + i + " hidden on click " + (E.at - 1));
+            if (it.el.style.opacity === "0") bad.push("e" + i + " hidden on click " + E.at);
+          });
+          E.under.forEach(function (it) {
+            var i = Sa.items.indexOf(it);
+            if (!before[i]) bad.push("e" + i + " of the argument hidden on click " + (E.at - 1));
+            if (!it.leave || it.leave.at !== E.at || it.leave.name !== "crossFade" || it.el.style.opacity !== "0") {
+              bad.push("e" + i + " of the argument does not leave on click " + E.at);
+            }
+          });
+          if (E.gone !== E.lands) bad.push("the argument gone at " + E.gone + " ms, the outcome lands at " + E.lands + " ms");
+          var top = E.rise.map(function (it) { return inkRect(Sa, it, E.at); }).filter(Boolean);
+          Sa.items.forEach(function (it, i) {
+            if (E.rise.indexOf(it) >= 0 || it.el.style.opacity === "0") return;
+            var r = inkRect(Sa, it, E.at);
+            if (!r || !top.some(function (q) { return r[0] < q[2] - 1 && q[0] < r[2] - 1 && r[1] < q[3] - 1 && q[1] < r[3] - 1; })) return;
+            var box = top.some(function (q) { return [0, 1, 2, 3].every(function (c) { return Math.abs(q[c] - r[c]) <= 1.5; }); });
+            (box ? kept : hid).push("e" + i);
+          });
+          if (hid.length) bad.push("ink under the outcome: " + hid.join(" "));
+          ecl += 1; eclBad += bad.length ? 1 : 0;
+          lines.push(name + " eclipse " + (k + 1) + " on click " + E.at + ": " + (E.fast ? "fast" : "full") + ", lift " + E.lift +
+            "; outcome " + ids(E.rise) + " glides from " + E.start + " ms, lands at " + E.lands + " ms; argument " + ids(E.under) +
+            " gone at " + E.gone + " ms; under the outcome " + (kept.length ? "the argument's box " + kept.join(" ") : "no box") +
+            (bad.length ? "; WRONG: " + bad.join("; ") : ", no other ink ok"));
+        });
         /* the numeral whole: its ink inside the page */
         Array.prototype.forEach.call(sta.querySelectorAll(".num-big"), function (el) {
           var b = D.inkBox(el, sta), ok = b[0] >= 0 && b[1] >= 0 && b[2] <= 1920 && b[3] <= 1080;
@@ -3687,9 +3812,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         moved += sm; gone += sg; count += cnt; glides += sgl; exits += sx;
         sta.remove();
       }
-      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 ? "PASSED" : "FAILED") + ": " + count +
-        " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " + facts +
-        " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page");
+      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 && capBad === 0 ? "PASSED" : "FAILED") + ": " +
+        count + " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " +
+        facts + " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page" +
+        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : "") + (capN ? "; " + capN + " caption-clicks, " + capBad + " caption faults" : ""));
       var pre = document.createElement("pre");
       pre.id = "audit";
       pre.textContent = lines.join("\n");
@@ -4031,13 +4157,15 @@ window.PT_FACTS = {
    titles, in HTML or SVG) and math, at the size it shows; every number of 4 or more in its words that no number it
    declares covers ("stray"); per click the sentences and the symbols on screen. Added for these pages (plan/PLAN.md,
    "Checks"): every number declared (S.fact, through PT.F) under a key of window.PT_FACTS with the value held there;
-   at most two sentences on screen on every click; no label box overlapping another on any click. A label: the text of
-   one element of words (a sentence, the title, the numeral, words of the kit's txt, a formula, an SVG text), its box
+   at most two sentences on screen on every click, the captions' (DL.caption, .cap) counted with the text column's; no
+   label box overlapping another on any click. A label: the text of one element of words (a sentence, a caption, the
+   title, the numeral, words of the kit's txt, a formula, an SVG text), its box
    per line the ink of its text (the line's box from the layout, its top and bottom from the canvas metrics of its
    face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by more than
    1 px both ways. Added for scene 7 (block 04): no label over a wall or an arrow of net.js on any click (a wall, a
    band of lamps or a panel, g.ptn-keep: its box; an arrow, g.ptn-arrow: its line's segments as wide as the stroke,
-   its head's box), by the same rule.
+   its head's box), by the same rule; an element
+   with data-own="<part>" (l bar's symbol on its panel) is that part's own label.
    window.PT_AUDIT(scenes, first): pt.js calls it in ?audit. */
 (function (global) {
   "use strict";
@@ -4045,7 +4173,7 @@ window.PT_FACTS = {
   /* type floors in stage px (the kit's rules: words 28, figures 38; KaTeX's scripts 25) */
   var FLOOR = { word: 28, figure: 38, "math base": 28, "math script": 25 };
   var SYMS = /^(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|nabla)$/;
-  var LABEL = ".stmt, .title, .num-big, .tex, .t, text";
+  var LABEL = ".stmt, .cap, .title, .num-big, .tex, .t, text";
   /* a figure: a number alone (its sign, digits, the comma of thousands, the point, a percent sign) */
   var FIG = /^[\u2212+\-]?\d[\d.,]*%?$/;
   function extraAudit(scenes, first) {
@@ -4119,7 +4247,7 @@ window.PT_FACTS = {
           if (el.closest(".btn")) size("word", px, num, s1);
           else if (!el.closest(".num-big") && hex(cs.color)) {
             if (el.closest(".katex")) size(el.closest(".msupsub") ? "math script" : "math base", px, num, s1);
-            else { size(FIG.test(s1) && !el.closest(".stmt, .title") ? "figure" : "word", px, num, s1); texts.push(s1); }
+            else { size(FIG.test(s1) && !el.closest(".stmt, .cap, .title") ? "figure" : "word", px, num, s1); texts.push(s1); }
           }
         }
         note(cs.backgroundColor, el, num);
@@ -4128,7 +4256,7 @@ window.PT_FACTS = {
         });
       });
     }
-    /* per click the sentences on screen (the statements shown) and the symbols on screen: a letter or a Greek letter
+    /* per click the sentences on screen (the statements and the captions shown) and the symbols on screen: a letter or a Greek letter
        (nabla too) with its hat, subscript and star, one symbol each */
     function sentences(el) {
       var c = el.cloneNode(true);
@@ -4155,7 +4283,7 @@ window.PT_FACTS = {
     var most = { s: [-1, ""], k: [-1, ""] };
     function minimal(st, num, b) {
       var sent = 0, syms = {};
-      Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { if (shown(el, st)) sent += sentences(el); });
+      Array.prototype.forEach.call(st.querySelectorAll(".stmt.on, .cap"), function (el) { if (shown(el, st)) sent += sentences(el); });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);
       });
@@ -4201,7 +4329,7 @@ window.PT_FACTS = {
         });
       }
       return roots.map(function (r, i) {
-        return { text: r.textContent.replace(/[\s\u200b]+/g, " ").trim().slice(0, 40), boxes: boxes[i] };
+        return { el: r, text: r.textContent.replace(/[\s\u200b]+/g, " ").trim().slice(0, 40), boxes: boxes[i] };
       });
     }
     function crossing(a, b) {
@@ -4241,7 +4369,7 @@ window.PT_FACTS = {
             boxes.push([Math.min(a[0], b[0]) - hx, Math.min(a[1], b[1]) - hy, Math.max(a[0], b[0]) + hx, Math.max(a[1], b[1]) + hy]);
           }
         });
-        if (boxes.length) out.push({ what: what, boxes: boxes });
+        if (boxes.length) out.push({ el: g, what: what, boxes: boxes });
       });
       return out;
     }
@@ -4267,6 +4395,8 @@ window.PT_FACTS = {
         }
         obstacles(st).forEach(function (ob) {
           L.forEach(function (lb) {
+            var own = lb.el.closest("[data-own]");
+            if (own && own.getAttribute("data-own") === ob.what) return;
             var c = crossing(lb, ob), key = lb.text + "|" + ob.what;
             if (!c || pairs[key]) return;
             pairs[key] = 1;
@@ -4618,10 +4748,12 @@ window.PT_FACTS = {
    - PTW.wall(o): a wall whose Box is exactly o.w x o.h px, its top left at (o.x, o.y): as many columns and rows of
      cells (o.cell px square, o.gap px apart) as fit with a pad of PAD (2 px) or more, the rest of each length split
      between its two pads. o.cut: a y in px where the wall is cut later (S.glide of the part under it): the rows are
-     set so that the cut falls in the middle of the gap between two rows. o.role: "data" (given data, X and Y: Ghost
-     and UnlitFig cells, each column its own share of UnlitFig, 0.45 on average), "net" (the network's W and b: White
-     and Ghost, o.share White, 0.8), "back" (a gradient on the back of a W: Ghost and UnlitFig, o.share UnlitFig, 0.3),
-     "blank" (no cells: the Box alone); o.seed (1). Returns w:
+     set so that the cut falls in the middle of the gap between two rows. o.role, by the kit's colours by role
+     (DL.ROLES; the dim cells Ghost, the losses' Unlit): "data" (X and Y: Ghost and Sky, each column its own share of
+     Sky, 0.45 on average), "net" (the network's W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (predictions:
+     every cell Mint), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), and with no role's colour "product"
+     (X W + b before its function: every cell UnlitFig), "back" (a gradient: Ghost and UnlitFig, o.share UnlitFig,
+     0.3), "blank" (no cells: the Box alone); o.seed (1). Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.cell, w.gap, w.pitch; w.counts; w.wall:
        the DL.Wall that holds the places of the cells (w.wall.left(j), w.wall.top(k), w.wall.cx(j), w.wall.cy(k),
        w.wall.cw, w.wall.ch);
@@ -4636,8 +4768,8 @@ window.PT_FACTS = {
      Box by default): a Paper zigzag 12 px high (its points 6 px above and below o.at, 6 px apart across), its stroke
      4 px, from 6 px left of the Box to 6 px right of it. Returns the wall with w.mark (the zigzag's markup); its
      w.markup() draws the mark over the cells.
-   - PTW.lamps(o): a band of lamps in a Box o.w x o.h px at (o.x, o.y), each lit (White) or 0 (Unlit), o.share of them
-     lit (0.5), o.seed. Round (default): dots of radius 1.7 x o.cell / 4 px on a pitch of o.cell + o.gap px (6), as
+   - PTW.lamps(o): a band of lamps in a Box o.w x o.h px at (o.x, o.y), each lit (o.fill, White) or 0 (Unlit), o.share
+     of them lit (0.5), o.seed. Round (default): dots of radius 1.7 x o.cell / 4 px on a pitch of o.cell + o.gap px (6), as
      many as fit, centred. o.square: squares of o.cell px at the pitch of a wall with the same cells, placed as the
      cells of PTW.wall(o) (the same count and pads), so that they stand under a wall's columns. Returns l: l.box,
      l.ncols, l.nrows, l.cx(j), l.cy(k), l.lit(k, j) (true or false), l.frame(), l.dots(k0, k1, dark) (rows k0 to
@@ -4652,9 +4784,12 @@ window.PT_FACTS = {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2;
   var CELL = 4, GAP = 2, PAD = 2;
-  var ROLES = {
-    data: { fills: ["Ghost", "UnlitFig"], share: 0.45 },
-    net: { fills: ["Ghost", "White"], share: 0.8 },
+  var R = D.ROLES, ROLES = {
+    data: { fills: ["Ghost", R.data], share: 0.45 },
+    net: { fills: ["Ghost", R.parameters], share: 0.8 },
+    pred: { fills: ["Ghost", R.predictions], share: 1 },
+    loss: { fills: ["Unlit", R.losses], share: 0.5 },
+    product: { fills: ["Ghost", "UnlitFig"], share: 1 },
     back: { fills: ["Ghost", "UnlitFig"], share: 0.3 },
     blank: { fills: [], share: 0 }
   };
@@ -4706,7 +4841,7 @@ window.PT_FACTS = {
     var g = cellsOf(o), cx = fit(o.w, g), cy = o.cut == null ? fit(o.h, g) : fitCut(o.h, o.cut - o.y, g);
     var m = cx[0], n = cy[0], share = o.share == null ? role.share : o.share, r = rand(o.seed);
     var dw = new D.Wall({ x: o.x, y: o.y + cy[1] - cx[1], rows: n, cols: m, cw: g.cell, ch: g.cell, gx: g.gap, gy: g.gap,
-      pad: cx[1], fills: role.fills });
+      pad: cx[1], shades: role.fills.length ? role.fills : null });
     /* the counts: 1 the dim fill, 2 the bright one; data: each column its own share of the bright fill */
     var col = [], counts = [], j, k;
     for (j = 0; j < m; j += 1) col.push(o.role === "data" || o.role == null ? share * (0.45 + 1.1 * r()) : share);
@@ -4805,7 +4940,7 @@ window.PT_FACTS = {
       for (var kk = k0; kk < k1; kk += 1) {
         for (var jj = 0; jj < m; jj += 1) (on[kk][jj] && !dark ? lit : off).push([l.cx(jj), l.cy(kk)]);
       }
-      return dotPath(off, "Unlit") + dotPath(lit, "White");
+      return dotPath(off, "Unlit") + dotPath(lit, o.fill || "White");
     };
     l.bands = function (nb, dark) {
       var out = [];
@@ -4870,11 +5005,12 @@ window.PT_FACTS = {
      labels { size, sizes (true: "W_k: r x c", false: "W_k"), at: per W [x, baseline, anchor] }; names { face ("tex":
      KaTeX; "code": Inconsolata), size, base (the baseline under the band), drop (code: a name that would come within
      8 px of the one before on its line goes drop px lower), src (the names drawn by default, per part key: TeX or
-     code text), at (per part key [x, cy, anchor]: cy null the base) }; arrows { w (the line, px), head (a head's
-     length and width), tip (px between a head's tip and its wall), trunk (its points: from the panel to the last
+     code text), at (per part key [x, cy, anchor, size]: cy null the base; size: another than the names') }; arrows { w (the line, px), head (a head's
+     length and width), tip (px between a head's tip and its wall), trunk (its points: from the panel's top to the last
      branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
      right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
-     Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit).
+     Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit); lift
+     (px: the lamps of an eclipse under H_k's place; none in PTN.CODE).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
      l (null), panel, result (the result panel in the Box, 72 x 60, its halo 7 px), band { top, h, at, x0, x1 } (the
@@ -4882,10 +5018,10 @@ window.PT_FACTS = {
      arrows (the geometry of PTN.arrows); L (the layers, 3), sizes, cell, gap. A wall's width that is not its count
      of cells at the spec's cell and gap: an error.
    - PTN.net(spec, o): the builder of the parts, n: n.P its places, n.o the options (spec with o). Walls (PTW, role and
-     seed held as w.role, w.seed): n.X (role data, the band), n.W[k - 1], n.b[k - 1] (role net, o.share White, 0.8),
-     n.Y (role data), n.l (role net, share 0.5); n.H[k - 1]: the lamps of layer k on X's rows and W_k's columns
+     seed held as w.role, w.seed): n.X (role data, the band), n.W[k - 1], n.b[k - 1] (role net, o.share Amber, 0.8),
+     n.Y (role data), n.l (role loss, share 0.5); n.H[k - 1]: the lamps of layer k on X's rows and W_k's columns
      (PTW.lamps, square: o.cell px, at the walls' pitch), lit by a seeded generator, o.share of them (0.5): White
-     above 0, Unlit at 0; n.H[L - 1], the output: every cell lit (White), dark Unlit.
+     above 0, Unlit at 0; n.H[L - 1], the output: every cell lit (Mint, the role of predictions), dark Unlit.
      n.wall(part, k, q): a wall in the place of part ("X", "W", "b", "Y", "l") in the state q.state: "front" (the
      cells as guessed), "back" (the gradient: role back, Ghost and UnlitFig, 0.3 UnlitFig), "blank" (the Box alone);
      q.steps (0): the front after that many steps, each changing q.share (0.12) of the cells (the dim fill for the
@@ -4896,16 +5032,19 @@ window.PT_FACTS = {
      ({ d, step, bands }: the lit lamps or cells in q.light.bands bands of rows, each a group class lt with data-d
      d + i x step ms: the kit's lights switch on one after another), q.l ("dark": the Box alone; "lit").
      n.rows(key, nb): a data wall (X, Y, l) as its frame and nb bands of rows: { frame, bands } (the rows of a
-     cascade). n.mark(): the break mark across the band (PTW.band's zigzag, Paper). n.panel(): the result panel in
-     its Box, no figure. n.labelTex(k, q): "W_k: r x c" (q.figs: the sizes as shown, PT.Ftex), "W_k" (spec labels
+     cascade). n.mark(): the break mark across the band (PTW.band's zigzag, Paper). n.panel(): the loss's panel (Rose,
+     RoseHalo) in its Box, no figure. n.labelTex(k, q): "W_k: r x c" (q.figs: the sizes as shown, PT.Ftex), "W_k" (spec labels
      without sizes, or q.sizes false), q.back: "\nabla W_k". n.label(k, q), n.name(key, src): the markup of a label
      or a name in SVG (KaTeX in a foreignObject, as the kit's svgHost holds TeX; a code name in Inconsolata).
-     n.lit(k, i, j): lamp (i, j) of layer k lit. n.litBands(key, nb): the lights of H1, H2, out (the lit lamps, White)
+     n.lit(k, i, j): lamp (i, j) of layer k lit. n.litBands(key, nb): the lights of H1, H2, out (the lit lamps, White; the output's cells, Mint)
      or l (its cells) in nb bands of rows, the markup of each (the bands of a light, LightStep apart). n.rowCells(i), n.row(i): the boxes of X's row i and their box;
      n.colCells(k, j), n.col(k, j): of W_k's column j; n.bCell(k, j): b_k's cell j; n.meet(k, i, j): the middle of
      H_k's cell (i, j), where row i of X (or of H_{k - 1}) and column j of W_k meet. n.boxes(): the boxes a label and
      an arrow keep clear of, per part key. n.crossings(): the arrows' segments that cross a part's box
      ([] in PTN.METHOD and PTN.CODE).
+     n.markOf(key, dy): the piece of the break mark over the column key, dy px lower. For applying ReLU as the kit draws
+     it (S.eclipse): n.product(k, nb): the cells of X W + b in H_k's place (UnlitFig) in nb bands; n.under(k, nb):
+     layer k's lamps spec.lift px (176 in PTN.METHOD) under H_k's place, { box, bands, mark }.
    - PTN.scheme(target, spec, o): draws the parts on target and returns { parts, n, P }: parts[key] the part. target
      a Stage (S.svg and DL.texAt: each part an element of the stage, for the motions: S.play, S.swap, S.leave), an SVG
      element (each part a <g> appended to it), or null (each part its markup). Keys in drawing order (PTN.KEYS): X,
@@ -4931,20 +5070,21 @@ window.PT_FACTS = {
   var D = global.DL, T = D.T, V = D.V, f2 = D.f2, P = global.PTW;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 }, NS = "http://www.w3.org/2000/svg";
 
-  /* ==== the places of PLAN.md: the method (scene 7) and the code picture */
+  /* ==== the places of PLAN.md: the method (scene 7; the walls' left edges 4 px apart in phase, so that every wall takes
+     the same tone where the page shows smaller) and the code picture */
   var METHOD = {
     cell: 3, gap: 1, sizes: [37, 64, 64, 4],
-    X: [730, 881, 640, 800], at: 720,
-    W: [[913, 1172, 467, 618], [1212, 1471, 359, 618], [1511, 1530, 359, 618]],
-    b: [[913, 1172, 624, 631], [1212, 1471, 624, 631], [1511, 1530, 624, 631]],
-    Y: [1601, 1620], l: [1691, 1710],
-    panel: [1660, 1766, 872, 966],
-    labels: { size: 44, sizes: true, at: [[913, 446, "start"], [1212, 338, "start"], [1505, 338, "start"]] },
+    X: [729, 880, 640, 800], at: 720,
+    W: [[913, 1172, 467, 618], [1213, 1472, 359, 618], [1513, 1532, 359, 618]],
+    b: [[913, 1172, 624, 631], [1213, 1472, 624, 631], [1513, 1532, 624, 631]],
+    Y: [1601, 1620], l: [1685, 1704],
+    panel: [1718, 1824, 673, 767], lift: 176,
+    labels: { size: 44, sizes: true, at: [[913, 446, "start"], [1213, 338, "start"], [1507, 338, "start"]] },
     names: { face: "tex", size: 48, base: 858, drop: 0,
       src: { X: "X_{\\mathrm{train}}", H1: "H_1", H2: "H_2", out: "\\hat Y", Y: "Y_{\\mathrm{train}}", l: "l", lbar: "\\bar l" },
-      at: { lbar: [1640, 919, "end"] } },
-    arrows: { w: 5, head: 18, tip: 2, trunk: [[1766, 919], [1800, 919], [1800, 290], [1160, 290]],
-      branches: [[3, 1800, 490, "right"], [2, 1455, 290, "top"], [1, 1160, 290, "top"]] },
+      at: { lbar: [1771, 720, "middle", 52] } },
+    arrows: { w: 5, head: 18, tip: 2, trunk: [[1790, 673], [1790, 290], [1160, 290]],
+      branches: [[3, 1790, 490, "right"], [2, 1456, 290, "top"], [1, 1160, 290, "top"]] },
     seed: 7, share: 0.5
   };
   var CODE = {
@@ -5021,7 +5161,8 @@ window.PT_FACTS = {
       q.x = a[0];
       q.anchor = a[2] || "middle";
       q.cy = a[1];
-      q.base = a[1] == null ? nm.base : a[1] + (nm.face === "code" ? 0.36 : 0.4) * nm.size;
+      q.size = a[3] || nm.size;
+      q.base = a[1] == null ? nm.base : a[1] + (nm.face === "code" ? 0.36 : 0.4) * q.size;
       R.names[key] = q;
     });
     R.face = nm.face || "tex";
@@ -5073,9 +5214,15 @@ window.PT_FACTS = {
       '<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative; left:600px; top:150px; width:0; height:0">' +
       D.tex(src, size, st) + "</div></foreignObject></g>";
   }
-  function code(text, x, base, size, anchor) {
-    return D.text(x, base, text, size || T.Code, V("Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
+  /* the role of a part, for its name: the data, the predictions, the losses (null, and l bar on its Rose panel: Ink) */
+  function roleOf(key) {
+    return key === "X" || key === "Y" ? D.ROLES.data : key === "out" ? D.ROLES.predictions : key === "l" ? D.ROLES.losses : null;
   }
+  function code(text, x, base, size, anchor, role) {
+    return D.text(x, base, text, size || T.Code, V(role ? role + "Word" : "Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
+  }
+
+  function inRole(key, src) { var r = roleOf(key); return r ? D.tc(r, src) : src; }
 
   /* ==== the parts */
   function net(s, o) {
@@ -5098,7 +5245,7 @@ window.PT_FACTS = {
       var b = placeOf(part, k), st = q.state || "front", role, sd = seedOf(part, k), sh;
       if (st === "back") { role = "back"; sd += 100; sh = q.share; }
       else if (st === "blank") role = "blank";
-      else { role = part === "X" || part === "Y" ? "data" : "net"; sh = part === "l" ? 0.5 : q.share; }
+      else { role = part === "X" || part === "Y" ? "data" : part === "l" ? "loss" : "net"; sh = q.share; }
       var w = P.wall({ x: b.x, y: b.y, w: b.w, h: b.h, role: role, seed: sd, share: sh, cell: c.cell, gap: c.gap });
       w.seed = sd;
       w.role = role;
@@ -5127,7 +5274,7 @@ window.PT_FACTS = {
       for (var i = i0; i < i1; i += 1) {
         for (var j = 0; j < lam.ncols; j += 1) (lam.lit(i, j) && !dark ? on : off).push([lam.cx(j) - h, lam.cy(i) - h]);
       }
-      return (only === "lit" ? "" : squares(off, "Unlit", c.cell)) + squares(on, "White", c.cell);
+      return (only === "lit" ? "" : squares(off, "Unlit", c.cell)) + squares(on, k === L ? D.ROLES.predictions : "White", c.cell);
     }
     function bandsOf(nr, nb) {
       var out = [];
@@ -5166,10 +5313,38 @@ window.PT_FACTS = {
       var B = R.band;
       return P.band({ x: B.x0 + 6, y: B.top, w: B.x1 - B.x0 - 12, h: B.h, role: "blank", at: B.at, cell: c.cell, gap: c.gap }).mark;
     };
+    /* the piece of the break mark over one column, dy px lower: the zigzag of the whole band, its points over the box */
+    n.markOf = function (key, dy) {
+      var B = R.band, q = n.boxes()[key], pts = [], x = B.x0, i = 0;
+      while (x <= B.x1 + 1e-9) {
+        if (x > q.x - 7 && x < q.x + q.w + 7) pts.push([x, B.at + (dy || 0) + (i % 2 ? 6 : -6)]);
+        x += 6;
+        i += 1;
+      }
+      return D.pline(pts, V("Paper"), 4, { join: "miter", cap: "butt" });
+    };
+    /* the product H_{k - 1} W_k + b_k before its function: every cell of H_k's place UnlitFig, in nb bands of rows */
+    n.product = function (k, nb) {
+      var lam = n.H[k - 1], h = c.cell / 2;
+      return bandsOf(lam.nrows, nb).map(function (r) {
+        var pts = [];
+        for (var i = r[0]; i < r[1]; i += 1) for (var j = 0; j < lam.ncols; j += 1) pts.push([lam.cx(j) - h, lam.cy(i) - h]);
+        return squares(pts, "UnlitFig", c.cell);
+      });
+    };
+    /* layer k's lamps computed under the product, spec.lift px lower (the kit's S.eclipse): their Box, their rows in nb
+       bands (White above 0, Unlit at 0), their piece of the break mark */
+    n.under = function (k, nb) {
+      var dy = s.lift, hb = R.H[k - 1];
+      if (!(dy > 0)) throw new Error("PTN: no lift in this spec");
+      function low(m) { return '<g transform="translate(0 ' + dy + ')">' + m + "</g>"; }
+      return { box: group("L" + k, "ptn-keep", D.rect(hb.x, hb.y + dy, hb.w, hb.h, V("Box"))),
+        bands: bandsOf(n.H[k - 1].nrows, nb).map(function (r) { return low(lampCells(k, r[0], r[1], false)); }), mark: n.markOf("H" + k, dy) };
+    };
     n.panel = function () {
       var b = R.panel, r = R.result, g = RES.halo;
-      return D.rect(b.x, b.y, b.w, b.h, V("Box")) + D.rect(r.x - g, r.y - g, r.w + 2 * g, r.h + 2 * g, V("RHalo")) +
-        D.rect(r.x, r.y, r.w, r.h, V("White"));
+      return D.rect(b.x, b.y, b.w, b.h, V("Box")) + D.rect(r.x - g, r.y - g, r.w + 2 * g, r.h + 2 * g, V(D.ROLES.losses + "Halo")) +
+        D.rect(r.x, r.y, r.w, r.h, V(D.ROLES.losses));
     };
     /* the markup of a part in its state */
     n.markup = function (key, q) {
@@ -5202,7 +5377,7 @@ window.PT_FACTS = {
       q = q || {};
       var f = q.figs || R.sizes.map(String), sizes = q.sizes == null ? !!(s.labels && s.labels.sizes) : q.sizes;
       if (per(q.back, k, false)) return "\\nabla W_{" + k + "}";
-      return "W_{" + k + "}" + (sizes ? "\\colon " + f[k - 1] + " \\times " + f[k] : "");
+      return D.tc(D.ROLES.parameters, "W_{" + k + "}" + (sizes ? "\\colon " + f[k - 1] + " \\times " + f[k] : ""));
     };
     n.label = function (k, q) { var a = R.labels[k - 1]; return group("label" + k, "", tex(n.labelTex(k, q), a.x, a.base, a.size, a.anchor)); };
     /* the names: their places, staggered in the code's face */
@@ -5221,7 +5396,8 @@ window.PT_FACTS = {
     };
     n.name = function (key, src, at) {
       var a = at || n.namePlaces(fill(key, src))[key];
-      return group(NAMEKEY[key] || key, "", R.face === "code" ? code(src, a.x, a.base, a.size, a.anchor) : tex(src, a.x, a.base, a.size, a.anchor));
+      return group(NAMEKEY[key] || key, "", R.face === "code" ? code(src, a.x, a.base, a.size, a.anchor, roleOf(key)) :
+        tex(inRole(key, src), a.x, a.base, a.size, a.anchor));
     };
     /* the cells of the inner product */
     n.rowCells = function (i) {
@@ -5311,7 +5487,7 @@ window.PT_FACTS = {
         var part = NAMED[key], nm = src[part], at = named[part];
         if (nm == null || !at) return;
         if (stage && R.face === "tex") {
-          parts[key] = D.texAt(target, nm, at.x, at.base, at.size, { anchor: at.anchor, in: sh.in, out: sh.out, delay: sh.delay, motion: sh.motion });
+          parts[key] = D.texAt(target, inRole(part, nm), at.x, at.base, at.size, { anchor: at.anchor, in: sh.in, out: sh.out, delay: sh.delay, motion: sh.motion });
         } else parts[key] = put(key, n.name(part, nm, at), sh);
         return;
       }
@@ -5458,7 +5634,12 @@ window.PT_PIECES = [
      out - 1 (no out: to the last click), at most two on screen on any click (more: an error, as DL.say throws).
      The sentences on screen stack from the top under the title; one that a sentence above it leaves to glides up to
      its new place on that click (S.glide), one that goes fades (S.leave, crossFade).
-   - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
+   - PT.cap(S, text, o): a caption, the kit's DL.caption: what is said of one object, beside that object (weekend 1's
+     convention, plan/PLAN.md, "Captions"); o as DL.caption's (to or at, side, along, p, w, gap, in, delay, out,
+     motion). One sentence, or two about the same object; they count with PT.say's: at most two on screen on any
+     click (more: an error). Returns the stage element. PT.nb(s): words that stay on one line of it.
+   - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 96, its baseline y 926 (at
+     the foot of the text column: under the network the lamps of an eclipse take the room to y 976);
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
    - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 11); n 0: a scene outside the count (the stand-in of
@@ -5476,7 +5657,7 @@ window.PT_PIECES = [
   var D = global.DL, T = D.T, FACTS = global.PT_FACTS || {}, PIECES = global.PT_PIECES || [];
   var NAME = "Flop poker", SUFFIX = "AI Project, weekend 1";
   /* the text column (plan/PLAN.md, "Kit and layout": x 96 to 656) and the formula strip */
-  var X0 = T.Margin, W = 560, Y0 = 252, TITLE_GAP = 40, GAP = 26, FX = 680, FBASE = 916;
+  var X0 = T.Margin, W = 560, Y0 = 252, TITLE_GAP = 40, GAP = 26, FX = T.Margin, FBASE = 926;
   var REG = {};
   var TOTAL = 0;
   PIECES.forEach(function (p) { if (p.scenes) TOTAL = Math.max(TOTAL, p.scenes[1]); });
@@ -5500,6 +5681,37 @@ window.PT_PIECES = [
     return Array.isArray(s) ? s : String(s).replace(/,(?=\d)/g, "{,}");
   }
 
+  /* ==== the sentences on screen, PT.say's and PT.cap's together: at most two on any click */
+  function count(S, n, inB, outB, what) {
+    var L = S.ptWords || (S.ptWords = []);
+    if (outB && outB <= inB) throw new Error(what + " leaves on click " + outB + ", before it shows");
+    L.push({ n: n, inB: inB, outB: outB });
+    L.forEach(function (w) {
+      var sum = 0;
+      L.forEach(function (v) { if (w.inB >= v.inB && (!v.outB || w.inB < v.outB)) sum += v.n; });
+      if (sum > 2) throw new Error(what + ": " + sum + " sentences on click " + w.inB + ", at most two");
+    });
+  }
+  /* the ends of sentences in a text, a formula and a span of code one word each */
+  function endsOf(html) {
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    Array.prototype.forEach.call(d.querySelectorAll(".katex, code"), function (k) { k.textContent = "M"; });
+    return (d.textContent.match(/[.!?](?=\s|$)/g) || []).length;
+  }
+
+  /* words that stay on one line of a sentence */
+  function nb(s) { return '<span class="nb">' + s + "</span>"; }
+
+  /* ==== words: a caption beside its object */
+  function cap(S, text, o) {
+    o = o || {};
+    var n = endsOf(text);
+    if (n < 1 || n > 2) throw new Error("PT.cap: " + n + " sentences in one caption: " + text.slice(0, 60));
+    count(S, n, o.in || 1, o.out || 0, "PT.cap");
+    return D.caption(S, text, o);
+  }
+
   /* ==== words: the frame of the scene, the title and the sentences */
   function say(S, lines, o) {
     o = o || {};
@@ -5510,17 +5722,13 @@ window.PT_PIECES = [
     var head = box.firstChild, top = Y0 + ((head && head.offsetHeight) || 63) + TITLE_GAP;
     var list = (lines || []).map(function (l, i) {
       var s = { text: l.text, inB: l.in || 1, outB: l.out || 0, i: i };
-      if (s.outB && s.outB <= s.inB) throw new Error("PT.say: sentence " + (i + 1) + " leaves on click " + s.outB + ", before it shows");
+      count(S, 1, s.inB, s.outB, "PT.say, sentence " + (i + 1));
       return s;
     });
     function on(s, b) { return b >= s.inB && (!s.outB || b < s.outB); }
     var marks = {};
     list.forEach(function (s) { marks[s.inB] = 1; if (s.outB) marks[s.outB] = 1; });
     var clicks = Object.keys(marks).map(Number).sort(function (a, b) { return a - b; });
-    clicks.forEach(function (b) {
-      var n = list.filter(function (s) { return on(s, b); }).length;
-      if (n > 2) throw new Error("PT.say: " + n + " sentences on click " + b + ", at most two");
-    });
     /* the sentence in one span: .stmt is a grid, and each loose piece of inline KaTeX would take a row of its own */
     function html(t) { return '<div class="stmt say on" style="position:relative; width:' + W + 'px; margin:0"><span>' + t + "</span></div>"; }
     /* the height of each sentence, measured on the stage before it is placed */
@@ -5642,7 +5850,7 @@ window.PT_PIECES = [
     if (R && R.on) R.engine({ first: "#" + o.first, last: end, prev: o.prev, next: o.next });
   }
 
-  global.PT = { PIECES: PIECES, FACTS: FACTS, TOTAL: TOTAL, SCENES: REG, F: F, Ftex: Ftex, value: value, minus: minus, say: say,
+  global.PT = { PIECES: PIECES, FACTS: FACTS, TOTAL: TOTAL, SCENES: REG, F: F, Ftex: Ftex, value: value, minus: minus, say: say, cap: cap, nb: nb,
     formula: formula, scene: scene, page: page, X: X0, W: W, FX: FX, FBASE: FBASE };
 })(window);
 

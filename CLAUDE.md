@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `48af9fb` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `43bbf03` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `2d7e69d` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `5c086a1` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `d336c48` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `5c086a1` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `60baca5` |
 
@@ -433,3 +433,6 @@ Visualizations, Coding exercises.
   page's picture now at their places; only this folder copied.
 - 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `43bbf03`: the code page's pictures anew:
   shuffling and mini-batches as in the SGD pages, zero_grad, backward and step drawn large; only this folder copied.
+- 2026-12-23: the Babylonian square root recopied, w1-lecture-material `d336c48`: weekend 1's conventions (y Sky, theta
+  Amber, theta x theta Mint; captions beside the tablet, the squares and, in the live coding, the square of area y);
+  only this folder copied.

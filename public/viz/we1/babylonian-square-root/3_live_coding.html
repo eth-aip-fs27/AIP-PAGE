@@ -456,6 +456,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   <section class="sh-picture" aria-label="Picture">
     <svg class="sh-pic" id="lc-stage" width="998" height="790" viewBox="826 190 998 790"></svg>
     <div class="sh-formula" id="lc-formula" hidden></div>
+    <div class="sh-caps" id="lc-caps"></div>
     <div class="sh-checkhead t black" id="lc-checkhead" hidden>Checks</div>
     <ol class="sh-checks" id="lc-checks" hidden></ol>
   </section>
@@ -3751,7 +3752,7 @@ window.BAB_LIVE = {"alpha": 0.05, "facts": {"loop last repr": "6.855654599523791
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"replay":false,"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\nThe Babylonian square root's copy (21 December 2026) of w1-cx-private 02_live_coding/source/interface/lc_runtime.py\n(61fd046): the trace below is new. The seeds of 21 December 2026 (random.seed before a step) went on 22 December 2026:\nthe session's guess is written in its code.\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  trace    a list of names or null: the cell run under sys.settrace, its execution recorded line by line (below);\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}], and with trace: trace {names, events, capped}: events [{l, v, s, o}], one per line\nof the cell that ran (frames of the cell's own code only), l its line in the cell (from 1), v the values of the names\nafter it (those defined, as jsonable gives them), s the names it bound to another object, o the length of what the\ncell had printed by then; at most TRACE_MAX events (capped: true and no more tracing past them). Nothing here reads a\nclock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n# the events of a traced cell: the Babylonian square root's cell (y, alpha, the guess, the loop of 20 rounds) makes 84\nTRACE_MAX = 400\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _traced(code, sid, names, buf, trace):\n    \"\"\"Runs the cell as _cell does, under sys.settrace: an event when a line of the cell's own frame has run (at the\n    next line of that frame, or as the frame returns), with the values of names after it, the names that the line\n    bound to another object (s: the line assigned them; a for loop's last test assigns nothing) and the length of the\n    output so far. The objects of the last event are held, so that a new object never takes the place of an old one.\n    Calls into other code are not traced. Past TRACE_MAX events the tracing stops and the cell runs on.\"\"\"\n    target, ev, cur, last = \"<%s>\" % sid, trace[\"events\"], [None], [None]\n    gone = object()\n\n    def objs():\n        return {n: NS[n] for n in names if n in NS}\n\n    def local(frame, event, arg):\n        if event not in (\"line\", \"return\"):\n            return local\n        if last[0] is None:\n            last[0] = objs()\n        if cur[0] is not None:\n            now, vals = objs(), {}\n            for n, o in now.items():\n                v = jsonable(o)\n                if not isinstance(v, dict):\n                    vals[n] = v\n            ev.append({\"l\": cur[0], \"v\": vals, \"o\": len(buf.getvalue()),\n                       \"s\": [n for n in names if n in now and now[n] is not last[0].get(n, gone)]})\n            last[0] = now\n            if len(ev) >= TRACE_MAX:\n                trace[\"capped\"] = True\n                sys.settrace(None)\n                frame.f_trace = None\n                cur[0] = None\n                return None\n        cur[0] = frame.f_lineno if event == \"line\" else None\n        return local\n\n    def calls(frame, event, arg):\n        if event == \"call\" and frame.f_code.co_filename == target and not trace[\"capped\"]:\n            return local\n        return None\n\n    sys.settrace(calls)\n    try:\n        exec(compile(code, target, \"exec\"), NS)\n    finally:\n        sys.settrace(None)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    names = job.get(\"trace\")\n    if names:\n        res[\"trace\"] = {\"names\": list(names), \"events\": [], \"capped\": False}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                if names:\n                    _traced(job.get(\"code\") or \"\", sid, names, buf, res[\"trace\"])\n                else:\n                    _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    full = buf.getvalue()\n    res[\"out\"] = full[-2000:]\n    if names and len(full) > 2000:\n        # the events count what was printed from the start; Out keeps the last 2000 characters\n        cut = len(full) - 2000\n        for e in res[\"trace\"][\"events\"]:\n            e[\"o\"] = max(0, e[\"o\"] - cut)\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":null,"parts":[],"plain":true,"steps":[{"after":"`theta` comes to rest at the side of the square.","back":null,"beats":[],"clear":false,"code":"y = 47\nalpha = 0.05\ntheta = 3\nfor step in range(20):\n    update = alpha * (y - theta * theta)\n    theta = theta + update\n    print(step, theta)\n","do":"From a guess, the update 20 times.","expect":null,"exprs":["y","theta","step","update"],"facts":{"step":"loop step @","theta":"loop theta @","update":"loop update @","y":"y"},"formula":"\\theta_{\\text{new}} = \\theta_{\\text{old}} + \\alpha\\,(y - \\theta_{\\text{old}} \\times \\theta_{\\text{old}})","given":false,"id":"s1-the-loop","limit":null,"n":1,"part":null,"picture":{"band":true,"facts":{"step":"loop step @","theta":"loop theta @","update":"loop update @","y":"y"},"kind":"roots","plot":true,"theta":"theta","values":["step","update","theta"],"y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"0 4.9\n1 6.0495\n2 6.5696774875\n3 6.761644373011785\n4 6.825652641657688\n5 6.84617594242926\n6 6.852669690694402\n7 6.854715596206317\n8 6.855359300962611\n9 6.855561743697882\n10 6.855625402615185\n11 6.855645419566054\n12 6.855651713625203\n13 6.855653692698594\n14 6.8556543149880005\n15 6.855654510657321\n16 6.855654572182518\n17 6.855654591528165\n18 6.855654597611104\n19 6.855654599523791\n","trace":{"capped":false,"events":[{"l":1,"o":0,"s":[],"v":{}},{"l":2,"o":0,"s":[],"v":{}},{"l":3,"o":0,"s":["theta"],"v":{"theta":3}},{"l":4,"o":0,"s":["step"],"v":{"step":0,"theta":3}},{"l":5,"o":0,"s":["update"],"v":{"step":0,"theta":3,"update":1.9000000000000001}},{"l":6,"o":0,"s":["theta"],"v":{"step":0,"theta":4.9,"update":1.9000000000000001}},{"l":7,"o":6,"s":[],"v":{"step":0,"theta":4.9,"update":1.9000000000000001}},{"l":4,"o":6,"s":["step"],"v":{"step":1,"theta":4.9,"update":1.9000000000000001}},{"l":5,"o":6,"s":["update"],"v":{"step":1,"theta":4.9,"update":1.1494999999999997}},{"l":6,"o":6,"s":["theta"],"v":{"step":1,"theta":6.0495,"update":1.1494999999999997}},{"l":7,"o":15,"s":[],"v":{"step":1,"theta":6.0495,"update":1.1494999999999997}},{"l":4,"o":15,"s":["step"],"v":{"step":2,"theta":6.0495,"update":1.1494999999999997}},{"l":5,"o":15,"s":["update"],"v":{"step":2,"theta":6.0495,"update":0.5201774874999998}},{"l":6,"o":15,"s":["theta"],"v":{"step":2,"theta":6.5696774875,"update":0.5201774874999998}},{"l":7,"o":30,"s":[],"v":{"step":2,"theta":6.5696774875,"update":0.5201774874999998}},{"l":4,"o":30,"s":["step"],"v":{"step":3,"theta":6.5696774875,"update":0.5201774874999998}},{"l":5,"o":30,"s":["update"],"v":{"step":3,"theta":6.5696774875,"update":0.19196688551178448}},{"l":6,"o":30,"s":["theta"],"v":{"step":3,"theta":6.761644373011785,"update":0.19196688551178448}},{"l":7,"o":50,"s":[],"v":{"step":3,"theta":6.761644373011785,"update":0.19196688551178448}},{"l":4,"o":50,"s":["step"],"v":{"step":4,"theta":6.761644373011785,"update":0.19196688551178448}},{"l":5,"o":50,"s":["update"],"v":{"step":4,"theta":6.761644373011785,"update":0.0640082686459035}},{"l":6,"o":50,"s":["theta"],"v":{"step":4,"theta":6.825652641657688,"update":0.0640082686459035}},{"l":7,"o":70,"s":[],"v":{"step":4,"theta":6.825652641657688,"update":0.0640082686459035}},{"l":4,"o":70,"s":["step"],"v":{"step":5,"theta":6.825652641657688,"update":0.0640082686459035}},{"l":5,"o":70,"s":["update"],"v":{"step":5,"theta":6.825652641657688,"update":0.020523300771571586}},{"l":6,"o":70,"s":["theta"],"v":{"step":5,"theta":6.84617594242926,"update":0.020523300771571586}},{"l":7,"o":89,"s":[],"v":{"step":5,"theta":6.84617594242926,"update":0.020523300771571586}},{"l":4,"o":89,"s":["step"],"v":{"step":6,"theta":6.84617594242926,"update":0.020523300771571586}},{"l":5,"o":89,"s":["update"],"v":{"step":6,"theta":6.84617594242926,"update":0.006493748265141975}},{"l":6,"o":89,"s":["theta"],"v":{"step":6,"theta":6.852669690694402,"update":0.006493748265141975}},{"l":7,"o":109,"s":[],"v":{"step":6,"theta":6.852669690694402,"update":0.006493748265141975}},{"l":4,"o":109,"s":["step"],"v":{"step":7,"theta":6.852669690694402,"update":0.006493748265141975}},{"l":5,"o":109,"s":["update"],"v":{"step":7,"theta":6.852669690694402,"update":0.0020459055119147252}},{"l":6,"o":109,"s":["theta"],"v":{"step":7,"theta":6.854715596206317,"update":0.0020459055119147252}},{"l":7,"o":129,"s":[],"v":{"step":7,"theta":6.854715596206317,"update":0.0020459055119147252}},{"l":4,"o":129,"s":["step"],"v":{"step":8,"theta":6.854715596206317,"update":0.0020459055119147252}},{"l":5,"o":129,"s":["update"],"v":{"step":8,"theta":6.854715596206317,"update":0.000643704756294028}},{"l":6,"o":129,"s":["theta"],"v":{"step":8,"theta":6.855359300962611,"update":0.000643704756294028}},{"l":7,"o":149,"s":[],"v":{"step":8,"theta":6.855359300962611,"update":0.000643704756294028}},{"l":4,"o":149,"s":["step"],"v":{"step":9,"theta":6.855359300962611,"update":0.000643704756294028}},{"l":5,"o":149,"s":["update"],"v":{"step":9,"theta":6.855359300962611,"update":0.0002024427352708358}},{"l":6,"o":149,"s":["theta"],"v":{"step":9,"theta":6.855561743697882,"update":0.0002024427352708358}},{"l":7,"o":169,"s":[],"v":{"step":9,"theta":6.855561743697882,"update":0.0002024427352708358}},{"l":4,"o":169,"s":["step"],"v":{"step":10,"theta":6.855561743697882,"update":0.0002024427352708358}},{"l":5,"o":169,"s":["update"],"v":{"step":10,"theta":6.855561743697882,"update":6.36589173030444e-05}},{"l":6,"o":169,"s":["theta"],"v":{"step":10,"theta":6.855625402615185,"update":6.36589173030444e-05}},{"l":7,"o":190,"s":[],"v":{"step":10,"theta":6.855625402615185,"update":6.36589173030444e-05}},{"l":4,"o":190,"s":["step"],"v":{"step":11,"theta":6.855625402615185,"update":6.36589173030444e-05}},{"l":5,"o":190,"s":["update"],"v":{"step":11,"theta":6.855625402615185,"update":2.0016950869461426e-05}},{"l":6,"o":190,"s":["theta"],"v":{"step":11,"theta":6.855645419566054,"update":2.0016950869461426e-05}},{"l":7,"o":211,"s":[],"v":{"step":11,"theta":6.855645419566054,"update":2.0016950869461426e-05}},{"l":4,"o":211,"s":["step"],"v":{"step":12,"theta":6.855645419566054,"update":2.0016950869461426e-05}},{"l":5,"o":211,"s":["update"],"v":{"step":12,"theta":6.855645419566054,"update":6.2940591490701084e-06}},{"l":6,"o":211,"s":["theta"],"v":{"step":12,"theta":6.855651713625203,"update":6.2940591490701084e-06}},{"l":7,"o":232,"s":[],"v":{"step":12,"theta":6.855651713625203,"update":6.2940591490701084e-06}},{"l":4,"o":232,"s":["step"],"v":{"step":13,"theta":6.855651713625203,"update":6.2940591490701084e-06}},{"l":5,"o":232,"s":["update"],"v":{"step":13,"theta":6.855651713625203,"update":1.979073390501185e-06}},{"l":6,"o":232,"s":["theta"],"v":{"step":13,"theta":6.855653692698594,"update":1.979073390501185e-06}},{"l":7,"o":253,"s":[],"v":{"step":13,"theta":6.855653692698594,"update":1.979073390501185e-06}},{"l":4,"o":253,"s":["step"],"v":{"step":14,"theta":6.855653692698594,"update":1.979073390501185e-06}},{"l":5,"o":253,"s":["update"],"v":{"step":14,"theta":6.855653692698594,"update":6.222894068486085e-07}},{"l":6,"o":253,"s":["theta"],"v":{"step":14,"theta":6.8556543149880005,"update":6.222894068486085e-07}},{"l":7,"o":275,"s":[],"v":{"step":14,"theta":6.8556543149880005,"update":6.222894068486085e-07}},{"l":4,"o":275,"s":["step"],"v":{"step":15,"theta":6.8556543149880005,"update":6.222894068486085e-07}},{"l":5,"o":275,"s":["update"],"v":{"step":15,"theta":6.8556543149880005,"update":1.9566932039083442e-07}},{"l":6,"o":275,"s":["theta"],"v":{"step":15,"theta":6.855654510657321,"update":1.9566932039083442e-07}},{"l":7,"o":296,"s":[],"v":{"step":15,"theta":6.855654510657321,"update":1.9566932039083442e-07}},{"l":4,"o":296,"s":["step"],"v":{"step":16,"theta":6.855654510657321,"update":1.9566932039083442e-07}},{"l":5,"o":296,"s":["update"],"v":{"step":16,"theta":6.855654510657321,"update":6.152519631541508e-08}},{"l":6,"o":296,"s":["theta"],"v":{"step":16,"theta":6.855654572182518,"update":6.152519631541508e-08}},{"l":7,"o":317,"s":[],"v":{"step":16,"theta":6.855654572182518,"update":6.152519631541508e-08}},{"l":4,"o":317,"s":["step"],"v":{"step":17,"theta":6.855654572182518,"update":6.152519631541508e-08}},{"l":5,"o":317,"s":["update"],"v":{"step":17,"theta":6.855654572182518,"update":1.934564686223439e-08}},{"l":6,"o":317,"s":["theta"],"v":{"step":17,"theta":6.855654591528165,"update":1.934564686223439e-08}},{"l":7,"o":338,"s":[],"v":{"step":17,"theta":6.855654591528165,"update":1.934564686223439e-08}},{"l":4,"o":338,"s":["step"],"v":{"step":18,"theta":6.855654591528165,"update":1.934564686223439e-08}},{"l":5,"o":338,"s":["update"],"v":{"step":18,"theta":6.855654591528165,"update":6.0829396630879275e-09}},{"l":6,"o":338,"s":["theta"],"v":{"step":18,"theta":6.855654597611104,"update":6.0829396630879275e-09}},{"l":7,"o":359,"s":[],"v":{"step":18,"theta":6.855654597611104,"update":6.0829396630879275e-09}},{"l":4,"o":359,"s":["step"],"v":{"step":19,"theta":6.855654597611104,"update":6.0829396630879275e-09}},{"l":5,"o":359,"s":["update"],"v":{"step":19,"theta":6.855654597611104,"update":1.9126865424823337e-09}},{"l":6,"o":359,"s":["theta"],"v":{"step":19,"theta":6.855654599523791,"update":1.9126865424823337e-09}},{"l":7,"o":380,"s":[],"v":{"step":19,"theta":6.855654599523791,"update":1.9126865424823337e-09}},{"l":4,"o":380,"s":[],"v":{"step":19,"theta":6.855654599523791,"update":1.9126865424823337e-09}}],"names":["step","update","theta"]},"values":{"step":{"ok":true,"v":19},"theta":{"ok":true,"v":6.855654599523791},"update":{"ok":true,"v":1.9126865424823337e-09},"y":{"ok":true,"v":47}}},"title":"The loop","trace":["step","update","theta"]}],"summary":null,"title":"The Babylonian square root"}],"store":"aip-bab-lc-v3","tabs":[{"href":"#session-1","label":"Session 1"}]};
+window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyodide/v0.27.8/full/","version":"0.27.8"},"replay":false,"runtime":"\"\"\"lc_runtime.py: the Python side of AIP's live coding shell. The same file runs in CPython at build time (build.py\nrecords the run of every step) and in Pyodide in the page (lc-python.js writes it into Pyodide's file system).\nThe Babylonian square root's copy (21 December 2026) of w1-cx-private 02_live_coding/source/interface/lc_runtime.py\n(61fd046): the trace below is new. The seeds of 21 December 2026 (random.seed before a step) went on 22 December 2026:\nthe session's guess is written in its code.\n\nrun(job) takes a JSON object:\n  prelude  [[sid, code], ...]: the code before the cell (earlier sessions, earlier steps, an exercise's given code),\n           run quietly in a fresh namespace;\n  sid      the id of the cell's step; code the cell;\n  trace    a list of names or null: the cell run under sys.settrace, its execution recorded line by line (below);\n  exprs    expressions evaluated after the cell (the inputs of the step's picture, the facts);\n  checks   expressions evaluated after the cell (an exercise step's checks; true passes);\n  titles   {sid: title}, for the place of an error.\nIt returns a JSON object: ok, out (what the cell printed: Out shows only that, and the cell's last expression is no\necho of its value), error (type, message, step, title, line, func, text), values {expr: {ok, v} or {ok: false,\nerror}}, checks [{ok, error}], and with trace: trace {names, events, capped}: events [{l, v, s, o}], one per line\nof the cell that ran (frames of the cell's own code only), l its line in the cell (from 1), v the values of the names\nafter it (those defined, as jsonable gives them), s the names it bound to another object, o the length of what the\ncell had printed by then; at most TRACE_MAX events (capped: true and no more tracing past them). Nothing here reads a\nclock or a random number: two builds give the same page.\"\"\"\nimport ast\nimport io\nimport json\nimport sys\nimport traceback\n\nNS = {}\nTITLES = {}\n# a list of up to 200 entries as a list: the curve of a graph, 161 samples (U1)\nMAX_ITEMS, MAX_DEPTH, MAX_REPR = 200, 4, 240\n# the events of a traced cell: the Babylonian square root's cell (y, alpha, the guess, the loop of 20 rounds) makes 84\nTRACE_MAX = 400\n\n\ndef jsonable(v, depth=0):\n    \"\"\"A JSON value for v: numbers, strings, booleans and None as they are; lists and tuples as lists (up to\n    MAX_ITEMS entries, MAX_DEPTH deep); anything else as {\"repr\": ...}.\"\"\"\n    if v is None or isinstance(v, (bool, str)):\n        return v\n    if isinstance(v, int):\n        return v if abs(v) < 2 ** 53 else {\"repr\": repr(v)[:MAX_REPR]}\n    if isinstance(v, float):\n        return v if v == v and abs(v) != float(\"inf\") else {\"repr\": repr(v)}\n    if isinstance(v, (list, tuple)) and depth < MAX_DEPTH and len(v) <= MAX_ITEMS:\n        return [jsonable(x, depth + 1) for x in v]\n    if callable(v):\n        return {\"function\": getattr(v, \"__name__\", \"\")}\n    return {\"repr\": repr(v)[:MAX_REPR]}\n\n\ndef _where(filename):\n    if filename.startswith(\"<\") and filename.endswith(\">\"):\n        sid = filename[1:-1]\n        if sid in TITLES or sid == \"cell\":\n            return sid\n    return None\n\n\ndef _error(e, sid):\n    \"\"\"The error of a cell: its type, message, and the step and line where it happened (the innermost frame of a\n    step's code: the cell, or an earlier step whose function the cell called).\"\"\"\n    frames = []\n    for fs in traceback.extract_tb(e.__traceback__):\n        where = _where(fs.filename)\n        if where:\n            frames.append({\"step\": sid if where == \"cell\" else where, \"line\": fs.lineno, \"func\": fs.name})\n    info = {\"type\": type(e).__name__, \"message\": str(e)}\n    if isinstance(e, SyntaxError):\n        frames = [{\"step\": sid, \"line\": e.lineno or 1, \"func\": \"<module>\"}]\n        info[\"message\"] = e.msg\n    last = frames[-1] if frames else {\"step\": sid, \"line\": None}\n    info[\"step\"], info[\"line\"] = last[\"step\"], last[\"line\"]\n    info[\"func\"] = last.get(\"func\")\n    info[\"title\"] = TITLES.get(last[\"step\"], \"\")\n    info[\"text\"] = \"%s: %s\" % (info[\"type\"], info[\"message\"]) if info[\"message\"] else info[\"type\"]\n    return info\n\n\ndef _quiet(code, name):\n    exec(compile(code, \"<%s>\" % name, \"exec\"), NS)\n\n\ndef _cell(code, sid):\n    \"\"\"Runs the cell as a script: what it prints is its output; the value of a last expression goes nowhere.\"\"\"\n    exec(compile(code, \"<%s>\" % sid, \"exec\"), NS)\n\n\ndef _traced(code, sid, names, buf, trace):\n    \"\"\"Runs the cell as _cell does, under sys.settrace: an event when a line of the cell's own frame has run (at the\n    next line of that frame, or as the frame returns), with the values of names after it, the names that the line\n    bound to another object (s: the line assigned them; a for loop's last test assigns nothing) and the length of the\n    output so far. The objects of the last event are held, so that a new object never takes the place of an old one.\n    Calls into other code are not traced. Past TRACE_MAX events the tracing stops and the cell runs on.\"\"\"\n    target, ev, cur, last = \"<%s>\" % sid, trace[\"events\"], [None], [None]\n    gone = object()\n\n    def objs():\n        return {n: NS[n] for n in names if n in NS}\n\n    def local(frame, event, arg):\n        if event not in (\"line\", \"return\"):\n            return local\n        if last[0] is None:\n            last[0] = objs()\n        if cur[0] is not None:\n            now, vals = objs(), {}\n            for n, o in now.items():\n                v = jsonable(o)\n                if not isinstance(v, dict):\n                    vals[n] = v\n            ev.append({\"l\": cur[0], \"v\": vals, \"o\": len(buf.getvalue()),\n                       \"s\": [n for n in names if n in now and now[n] is not last[0].get(n, gone)]})\n            last[0] = now\n            if len(ev) >= TRACE_MAX:\n                trace[\"capped\"] = True\n                sys.settrace(None)\n                frame.f_trace = None\n                cur[0] = None\n                return None\n        cur[0] = frame.f_lineno if event == \"line\" else None\n        return local\n\n    def calls(frame, event, arg):\n        if event == \"call\" and frame.f_code.co_filename == target and not trace[\"capped\"]:\n            return local\n        return None\n\n    sys.settrace(calls)\n    try:\n        exec(compile(code, target, \"exec\"), NS)\n    finally:\n        sys.settrace(None)\n\n\ndef _value(expr):\n    \"\"\"An expression evaluated in the namespace, its prints swallowed: {ok, v} or {ok: false, error}.\"\"\"\n    old, sys.stdout = sys.stdout, io.StringIO()\n    try:\n        return {\"ok\": True, \"v\": jsonable(eval(compile(expr, \"<expr>\", \"eval\"), NS))}\n    except BaseException as e:  # the participant's code: any error is a result\n        return {\"ok\": False, \"error\": \"%s: %s\" % (type(e).__name__, e) if str(e) else type(e).__name__}\n    finally:\n        sys.stdout = old\n\n\ndef run(job):\n    job = json.loads(job) if isinstance(job, str) else job\n    TITLES.clear()\n    TITLES.update(job.get(\"titles\") or {})\n    sid = job.get(\"sid\") or \"cell\"\n    TITLES.setdefault(sid, \"\")\n    NS.clear()\n    NS[\"__name__\"] = \"__main__\"\n    res = {\"ok\": True, \"out\": \"\", \"error\": None, \"values\": {}, \"checks\": []}\n    names = job.get(\"trace\")\n    if names:\n        res[\"trace\"] = {\"names\": list(names), \"events\": [], \"capped\": False}\n    buf, old = io.StringIO(), sys.stdout\n    sys.stdout = buf\n    try:\n        for name, code in job.get(\"prelude\") or []:\n            TITLES.setdefault(name, \"\")\n            try:\n                _quiet(code, name)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, name)\n                res[\"error\"][\"prelude\"] = True\n                break\n        buf.seek(0)\n        buf.truncate()\n        if res[\"ok\"]:\n            try:\n                if names:\n                    _traced(job.get(\"code\") or \"\", sid, names, buf, res[\"trace\"])\n                else:\n                    _cell(job.get(\"code\") or \"\", sid)\n            except BaseException as e:\n                res[\"ok\"] = False\n                res[\"error\"] = _error(e, sid)\n    finally:\n        sys.stdout = old\n    full = buf.getvalue()\n    res[\"out\"] = full[-2000:]\n    if names and len(full) > 2000:\n        # the events count what was printed from the start; Out keeps the last 2000 characters\n        cut = len(full) - 2000\n        for e in res[\"trace\"][\"events\"]:\n            e[\"o\"] = max(0, e[\"o\"] - cut)\n    for expr in job.get(\"exprs\") or []:\n        res[\"values\"][expr] = _value(expr)\n    for expr in job.get(\"checks\") or []:\n        r = _value(\"bool(%s)\" % expr)\n        res[\"checks\"].append({\"ok\": bool(r[\"ok\"] and r[\"v\"] is True), \"error\": r.get(\"error\")})\n    return json.dumps(res, separators=(\",\", \":\"), sort_keys=True)\n\n\ndef names(code):\n    \"\"\"The names a piece of code defines at its top level (assignments, functions), in order.\"\"\"\n    out = []\n    for node in ast.parse(code).body:\n        targets = []\n        if isinstance(node, ast.Assign):\n            targets = [t.id for t in node.targets if isinstance(t, ast.Name)]\n        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):\n            targets = [node.name]\n        out += [t for t in targets if t not in out]\n    return out\n","sessions":[{"n":1,"next":null,"parts":[],"plain":true,"steps":[{"after":"`theta` comes to rest at the side of the square.","back":null,"beats":[],"cap":{"along":0.3,"anchor":"y-lb","side":"below","w":414},"clear":false,"code":"y = 47\nalpha = 0.05\ntheta = 3\nfor step in range(20):\n    update = alpha * (y - theta * theta)\n    theta = theta + update\n    print(step, theta)\n","do":"From a guess, the update 20 times.","expect":null,"exprs":["y","theta","step","update"],"facts":{"step":"loop step @","theta":"loop theta @","update":"loop update @","y":"y"},"formula":"\\cAmber{\\theta_{\\text{new}}} = \\cAmber{\\theta_{\\text{old}}} + \\alpha\\,(\\cSky{y} - \\cMint{\\theta_{\\text{old}} \\times \\theta_{\\text{old}}})","given":false,"id":"s1-the-loop","limit":null,"n":1,"part":null,"picture":{"band":true,"facts":{"step":"loop step @","theta":"loop theta @","update":"loop update @","y":"y"},"kind":"roots","plot":true,"theta":"theta","values":["step","update","theta"],"y":"y"},"rec":{"checks":[],"error":null,"ok":true,"out":"0 4.9\n1 6.0495\n2 6.5696774875\n3 6.761644373011785\n4 6.825652641657688\n5 6.84617594242926\n6 6.852669690694402\n7 6.854715596206317\n8 6.855359300962611\n9 6.855561743697882\n10 6.855625402615185\n11 6.855645419566054\n12 6.855651713625203\n13 6.855653692698594\n14 6.8556543149880005\n15 6.855654510657321\n16 6.855654572182518\n17 6.855654591528165\n18 6.855654597611104\n19 6.855654599523791\n","trace":{"capped":false,"events":[{"l":1,"o":0,"s":[],"v":{}},{"l":2,"o":0,"s":[],"v":{}},{"l":3,"o":0,"s":["theta"],"v":{"theta":3}},{"l":4,"o":0,"s":["step"],"v":{"step":0,"theta":3}},{"l":5,"o":0,"s":["update"],"v":{"step":0,"theta":3,"update":1.9000000000000001}},{"l":6,"o":0,"s":["theta"],"v":{"step":0,"theta":4.9,"update":1.9000000000000001}},{"l":7,"o":6,"s":[],"v":{"step":0,"theta":4.9,"update":1.9000000000000001}},{"l":4,"o":6,"s":["step"],"v":{"step":1,"theta":4.9,"update":1.9000000000000001}},{"l":5,"o":6,"s":["update"],"v":{"step":1,"theta":4.9,"update":1.1494999999999997}},{"l":6,"o":6,"s":["theta"],"v":{"step":1,"theta":6.0495,"update":1.1494999999999997}},{"l":7,"o":15,"s":[],"v":{"step":1,"theta":6.0495,"update":1.1494999999999997}},{"l":4,"o":15,"s":["step"],"v":{"step":2,"theta":6.0495,"update":1.1494999999999997}},{"l":5,"o":15,"s":["update"],"v":{"step":2,"theta":6.0495,"update":0.5201774874999998}},{"l":6,"o":15,"s":["theta"],"v":{"step":2,"theta":6.5696774875,"update":0.5201774874999998}},{"l":7,"o":30,"s":[],"v":{"step":2,"theta":6.5696774875,"update":0.5201774874999998}},{"l":4,"o":30,"s":["step"],"v":{"step":3,"theta":6.5696774875,"update":0.5201774874999998}},{"l":5,"o":30,"s":["update"],"v":{"step":3,"theta":6.5696774875,"update":0.19196688551178448}},{"l":6,"o":30,"s":["theta"],"v":{"step":3,"theta":6.761644373011785,"update":0.19196688551178448}},{"l":7,"o":50,"s":[],"v":{"step":3,"theta":6.761644373011785,"update":0.19196688551178448}},{"l":4,"o":50,"s":["step"],"v":{"step":4,"theta":6.761644373011785,"update":0.19196688551178448}},{"l":5,"o":50,"s":["update"],"v":{"step":4,"theta":6.761644373011785,"update":0.0640082686459035}},{"l":6,"o":50,"s":["theta"],"v":{"step":4,"theta":6.825652641657688,"update":0.0640082686459035}},{"l":7,"o":70,"s":[],"v":{"step":4,"theta":6.825652641657688,"update":0.0640082686459035}},{"l":4,"o":70,"s":["step"],"v":{"step":5,"theta":6.825652641657688,"update":0.0640082686459035}},{"l":5,"o":70,"s":["update"],"v":{"step":5,"theta":6.825652641657688,"update":0.020523300771571586}},{"l":6,"o":70,"s":["theta"],"v":{"step":5,"theta":6.84617594242926,"update":0.020523300771571586}},{"l":7,"o":89,"s":[],"v":{"step":5,"theta":6.84617594242926,"update":0.020523300771571586}},{"l":4,"o":89,"s":["step"],"v":{"step":6,"theta":6.84617594242926,"update":0.020523300771571586}},{"l":5,"o":89,"s":["update"],"v":{"step":6,"theta":6.84617594242926,"update":0.006493748265141975}},{"l":6,"o":89,"s":["theta"],"v":{"step":6,"theta":6.852669690694402,"update":0.006493748265141975}},{"l":7,"o":109,"s":[],"v":{"step":6,"theta":6.852669690694402,"update":0.006493748265141975}},{"l":4,"o":109,"s":["step"],"v":{"step":7,"theta":6.852669690694402,"update":0.006493748265141975}},{"l":5,"o":109,"s":["update"],"v":{"step":7,"theta":6.852669690694402,"update":0.0020459055119147252}},{"l":6,"o":109,"s":["theta"],"v":{"step":7,"theta":6.854715596206317,"update":0.0020459055119147252}},{"l":7,"o":129,"s":[],"v":{"step":7,"theta":6.854715596206317,"update":0.0020459055119147252}},{"l":4,"o":129,"s":["step"],"v":{"step":8,"theta":6.854715596206317,"update":0.0020459055119147252}},{"l":5,"o":129,"s":["update"],"v":{"step":8,"theta":6.854715596206317,"update":0.000643704756294028}},{"l":6,"o":129,"s":["theta"],"v":{"step":8,"theta":6.855359300962611,"update":0.000643704756294028}},{"l":7,"o":149,"s":[],"v":{"step":8,"theta":6.855359300962611,"update":0.000643704756294028}},{"l":4,"o":149,"s":["step"],"v":{"step":9,"theta":6.855359300962611,"update":0.000643704756294028}},{"l":5,"o":149,"s":["update"],"v":{"step":9,"theta":6.855359300962611,"update":0.0002024427352708358}},{"l":6,"o":149,"s":["theta"],"v":{"step":9,"theta":6.855561743697882,"update":0.0002024427352708358}},{"l":7,"o":169,"s":[],"v":{"step":9,"theta":6.855561743697882,"update":0.0002024427352708358}},{"l":4,"o":169,"s":["step"],"v":{"step":10,"theta":6.855561743697882,"update":0.0002024427352708358}},{"l":5,"o":169,"s":["update"],"v":{"step":10,"theta":6.855561743697882,"update":6.36589173030444e-05}},{"l":6,"o":169,"s":["theta"],"v":{"step":10,"theta":6.855625402615185,"update":6.36589173030444e-05}},{"l":7,"o":190,"s":[],"v":{"step":10,"theta":6.855625402615185,"update":6.36589173030444e-05}},{"l":4,"o":190,"s":["step"],"v":{"step":11,"theta":6.855625402615185,"update":6.36589173030444e-05}},{"l":5,"o":190,"s":["update"],"v":{"step":11,"theta":6.855625402615185,"update":2.0016950869461426e-05}},{"l":6,"o":190,"s":["theta"],"v":{"step":11,"theta":6.855645419566054,"update":2.0016950869461426e-05}},{"l":7,"o":211,"s":[],"v":{"step":11,"theta":6.855645419566054,"update":2.0016950869461426e-05}},{"l":4,"o":211,"s":["step"],"v":{"step":12,"theta":6.855645419566054,"update":2.0016950869461426e-05}},{"l":5,"o":211,"s":["update"],"v":{"step":12,"theta":6.855645419566054,"update":6.2940591490701084e-06}},{"l":6,"o":211,"s":["theta"],"v":{"step":12,"theta":6.855651713625203,"update":6.2940591490701084e-06}},{"l":7,"o":232,"s":[],"v":{"step":12,"theta":6.855651713625203,"update":6.2940591490701084e-06}},{"l":4,"o":232,"s":["step"],"v":{"step":13,"theta":6.855651713625203,"update":6.2940591490701084e-06}},{"l":5,"o":232,"s":["update"],"v":{"step":13,"theta":6.855651713625203,"update":1.979073390501185e-06}},{"l":6,"o":232,"s":["theta"],"v":{"step":13,"theta":6.855653692698594,"update":1.979073390501185e-06}},{"l":7,"o":253,"s":[],"v":{"step":13,"theta":6.855653692698594,"update":1.979073390501185e-06}},{"l":4,"o":253,"s":["step"],"v":{"step":14,"theta":6.855653692698594,"update":1.979073390501185e-06}},{"l":5,"o":253,"s":["update"],"v":{"step":14,"theta":6.855653692698594,"update":6.222894068486085e-07}},{"l":6,"o":253,"s":["theta"],"v":{"step":14,"theta":6.8556543149880005,"update":6.222894068486085e-07}},{"l":7,"o":275,"s":[],"v":{"step":14,"theta":6.8556543149880005,"update":6.222894068486085e-07}},{"l":4,"o":275,"s":["step"],"v":{"step":15,"theta":6.8556543149880005,"update":6.222894068486085e-07}},{"l":5,"o":275,"s":["update"],"v":{"step":15,"theta":6.8556543149880005,"update":1.9566932039083442e-07}},{"l":6,"o":275,"s":["theta"],"v":{"step":15,"theta":6.855654510657321,"update":1.9566932039083442e-07}},{"l":7,"o":296,"s":[],"v":{"step":15,"theta":6.855654510657321,"update":1.9566932039083442e-07}},{"l":4,"o":296,"s":["step"],"v":{"step":16,"theta":6.855654510657321,"update":1.9566932039083442e-07}},{"l":5,"o":296,"s":["update"],"v":{"step":16,"theta":6.855654510657321,"update":6.152519631541508e-08}},{"l":6,"o":296,"s":["theta"],"v":{"step":16,"theta":6.855654572182518,"update":6.152519631541508e-08}},{"l":7,"o":317,"s":[],"v":{"step":16,"theta":6.855654572182518,"update":6.152519631541508e-08}},{"l":4,"o":317,"s":["step"],"v":{"step":17,"theta":6.855654572182518,"update":6.152519631541508e-08}},{"l":5,"o":317,"s":["update"],"v":{"step":17,"theta":6.855654572182518,"update":1.934564686223439e-08}},{"l":6,"o":317,"s":["theta"],"v":{"step":17,"theta":6.855654591528165,"update":1.934564686223439e-08}},{"l":7,"o":338,"s":[],"v":{"step":17,"theta":6.855654591528165,"update":1.934564686223439e-08}},{"l":4,"o":338,"s":["step"],"v":{"step":18,"theta":6.855654591528165,"update":1.934564686223439e-08}},{"l":5,"o":338,"s":["update"],"v":{"step":18,"theta":6.855654591528165,"update":6.0829396630879275e-09}},{"l":6,"o":338,"s":["theta"],"v":{"step":18,"theta":6.855654597611104,"update":6.0829396630879275e-09}},{"l":7,"o":359,"s":[],"v":{"step":18,"theta":6.855654597611104,"update":6.0829396630879275e-09}},{"l":4,"o":359,"s":["step"],"v":{"step":19,"theta":6.855654597611104,"update":6.0829396630879275e-09}},{"l":5,"o":359,"s":["update"],"v":{"step":19,"theta":6.855654597611104,"update":1.9126865424823337e-09}},{"l":6,"o":359,"s":["theta"],"v":{"step":19,"theta":6.855654599523791,"update":1.9126865424823337e-09}},{"l":7,"o":380,"s":[],"v":{"step":19,"theta":6.855654599523791,"update":1.9126865424823337e-09}},{"l":4,"o":380,"s":[],"v":{"step":19,"theta":6.855654599523791,"update":1.9126865424823337e-09}}],"names":["step","update","theta"]},"values":{"step":{"ok":true,"v":19},"theta":{"ok":true,"v":6.855654599523791},"update":{"ok":true,"v":1.9126865424823337e-09},"y":{"ok":true,"v":47}}},"title":"The loop","trace":["step","update","theta"]}],"summary":null,"title":"The Babylonian square root"}],"store":"aip-bab-lc-v3","tabs":[{"href":"#session-1","label":"Session 1"}]};
 </script>
 <script id="lc-python">
 /* lc-python.js: Python in the page, ported from AINIT weekend 3's live coding page (lc-1python.js). Pyodide
@@ -5397,6 +5398,12 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      the plot (PRINCIPLES.md 8: a length follows its value on its axis's scale);
    - the place of a step's formula (narration formula; lc-app.js draws it, LC.formulaAt): between the values row and
      the squares, at the squares' left edge (22 December 2026, the update rule; REQUEST.md section 12).
+   Colours by role (23 December 2026, block V1; ../../PLAN.md, decisions 66 to 72): theta parameters (its panel Amber
+   with AmberHalo, its names AmberWord: the values row's and the plot's), the area of y data (its figure SkyWord); the
+   squares on the paper without a role's fill; the formula's role symbols by the narration's \cAmber, \cSky, \cMint
+   (lc-app.js, formula). The caption under the squares (the step's after; lc-app.js, capOpen): the squares' corner
+   at y 826 and 36 px a unit (38 px and y 850 before), so that a caption of two lines stands under them inside the
+   picture's box (decision 79).
    The spec (live/build.py checks it): {kind: "roots", y, theta, band, values: [names], plot}; y and theta Python
    expressions of the step's values; band and plot true. The steps of 21 December 2026 before the loop drew more
    (the band's area, the square root under theta, the old guess from an expression): gone with them on 22 December
@@ -5415,16 +5422,19 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   LC.itemColour = null;
   LC.layouts = LC.layouts || {};
 
-  /* places in the page's px: the squares' corner (OX, OY), K px a unit; the values row at cy 263, its panels with
-     their halo y 222 to 304 (cy 283 before 22 December 2026: the formula takes the room under it); the plot right of
-     the squares */
-  var OX = 850, OY = 850, K = 38, TMAX = 10.2, EDGE = 3, MIN = 2, FIG = T.Figure, DASH = T.GhostOn + " " + T.GhostOff;
+  /* places in the page's px: the squares' corner (OX, OY), K px a unit (y 826 and 36 px since 23 December 2026: the
+     room of the caption under the squares, decision 79); the values row at cy 263, its panels with their halo y 222 to
+     304 (cy 283 before 22 December 2026: the formula takes the room under it); the plot right of the squares */
+  var OX = 850, OY = 826, K = 36, TMAX = 10.2, EDGE = 3, MIN = 2, FIG = T.Figure, DASH = T.GhostOn + " " + T.GhostOff;
   var PH = 68, FS = Math.round(T.Figure * PH / T.PanelH), VCY = 263;
   var SLOT = {
     step: { nx: 935, x: 951, w: 96, cy: VCY },
     update: { nx: 1205, x: 1221, w: 190, cy: VCY },
     theta: { nx: 1545, x: 1561, w: 190, cy: VCY }
   };
+  /* the role of a value of the values row (decision 72): theta parameters; step and update none (White panels, Ink
+     names) */
+  var ROLE = { theta: D.ROLES.parameters };
   var G = new D.Graph({ x: 1316, y: OY - 10 * K - 16, x0: 0, x1: 20, kx: 23, padX: 16, y0: 0, y1: 10, ky: K, pad: 16,
     marksX: [10], marksY: [5], ticksX: [0, 10, 20], ticksY: [0, 5, 10], size: T.Value });
   LC.babPlaces = { OX: OX, OY: OY, K: K, plot: G.box };
@@ -5485,7 +5495,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       D.line(OX + s, OY - s, OX + s, OY, V("Ghost"), T.GhostLine, DASH);
   }
   /* the area of y (follow-up of 21 December 2026). Inside its square no place stays clear of the squares' edges: the
-     squares of the guesses 1 to 10 put edges a unit apart (38 px) from the corner to the square of y, and the
+     squares of the guesses 1 to 10 put edges a unit apart (36 px) from the corner to the square of y, and the
      figure's ink is 38 px high. Below the squares reads as a side (part 1's ruler); left of them 48 px to the editor;
      right of the largest 19 px to the plot's figures. So above the squares: its ink AREA.clear px over the largest
      square drawn (TMAX), at the middle of the square of y, one place in every state; a leader (Ghost, the outline's
@@ -5505,7 +5515,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   function areaMk(sq, txt) {
     var s = sq * K, x = OX + s / 2;
     return D.line(x, OY - s, x, AREA.cy + 0.362 * FIG + AREA.gap, V("Ghost"), T.GhostLine) + D.circ(x, OY - s, 4, V("Ghost")) +
-      D.fig(x, AREA.cy, txt, FIG, V("Ink"));
+      D.fig(x, AREA.cy, txt, FIG, V(D.ROLES.data + "Word"));
   }
   /* the grid (Carlos, 22 December 2026: "Yes, add it", after REQUEST.md, section 15; PLAN.md, decision 58): part 1's
      grid (bab.js, gridMk; decision 52) at K px a unit, cells of 1: lines a unit apart inside each square, under its
@@ -5529,20 +5539,23 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     return D.poly([[x + e, y - b], [x + b, y - b], [x + b, y - e], [x + a, y - e], [x + a, y - a], [x + e, y - a]], V("Unlit"));
   }
 
-  /* ==== a value: its name, right-aligned at slot.nx, and its result panel (a dashed outline without a value) */
+  /* ==== a value: its name, right-aligned at slot.nx, and its panel (a dashed outline without a value): a value with a
+     role (ROLE) its name in the role's Word colour, its panel lit in the role's colour; else an Ink name, a result
+     panel (White) */
   function value(P, key, slot, name, v) {
-    var cx = slot.x + slot.w / 2, svg = D.pyName(LC.esc(name), slot.nx, slot.cy);
+    var role = ROLE[name], cx = slot.x + slot.w / 2;
+    var svg = D.mono(LC.esc(name), slot.nx, slot.cy, T.Code, V(role ? role + "Word" : "Ink"), "end", 700);
     if (!isNum(v)) { P.add(key, svg + D.panel("ghost", 0, cx, slot.cy, slot.w, PH)); return; }
     var s = fig4(v), fs = FS, w = figW(s, fs);
     if (w > slot.w - 20) fs = Math.floor(fs * (slot.w - 20) / w);
-    P.add(key, svg + D.panel("res", 0, cx, slot.cy, slot.w, PH, minus(s), { fs: fs }));
+    P.add(key, svg + D.panel(role ? "lit" : "res", role || 0, cx, slot.cy, slot.w, PH, minus(s), { fs: fs }));
     fact(P, name, s);
   }
 
   /* ==== the plot: theta per update, the line of the square root */
   function plot(P, sq, ths) {
     P.add("pl-box", G.plot() + G.axes() + D.label(G.box.x + G.box.w / 2, G.figY() + 46, "updates", T.Label, V("Grey"), "middle") +
-      D.mono("theta", G.figX(), G.Y(G.y1) - 46, T.Code, V("Grey"), "end", 700));
+      D.mono("theta", G.figX(), G.Y(G.y1) - 46, T.Code, V(ROLE.theta + "Word"), "end", 700));
     P.facts.push(["theta axis", G.ticksY.join(", ")]);
     P.facts.push(["updates axis", G.ticksX.join(", ")]);
     if (isNum(sq) && sq > G.y0 && sq < G.y1) {
@@ -5777,7 +5790,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   var TITLES = {};
   SES.forEach(function (s) { s.steps.forEach(function (st) { TITLES[st.id] = st.title; }); });
   var S = { ses: null, F: [], f: 0, beat: -1, running: false, queued: false, res: {}, last: null, pic: null, t0: 0, tick: null,
-    over: null };
+    over: null, cap: null };
 
   /* ==== progress: per step the code typed, its status (done, error, tried), the code that ran (presenter) and its
      last run */
@@ -5876,6 +5889,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     if (ed && ed.busy()) { ed.stop(); if (was && !was.given && !EX) sv(was).typed = ed.value(); }
     if (ed) ed.stop();
     LC.endPlay($("lc-stage"));
+    capClear();
     S.f = f;
     S.beat = -1;
     S.queued = false;
@@ -5943,11 +5957,17 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      (LC.formulaAt[kind]: its left edge x, its baseline, its size; lc-bab.js), placed by its baseline as the kit's
      DL.texAt places a formula; on the step in every state, before its run too. st null (a slide), an exercise or a step
      without one: none */
+  /* a symbol of the formula in a colour's Word colour (colours by role, 23 December 2026, block V1; ../../PLAN.md,
+     decision 71): the narration writes \cAmber{...}, \cSky{...}, \cMint{...} (the kit's beamer macros, aip-beamer.tex),
+     KaTeX gets \textcolor with the token's value (DL.tc) */
+  function colours(src) {
+    return src.replace(/\\c(Sky|Amber|Rose|Mint|Lilac|Olive|Plum|Azure|Lime)\{/g, function (m, c) { return "\\textcolor{" + D.C[c + "Word"] + "}{"; });
+  }
   function formula(st) {
     var el = $("lc-formula"), at = st && !EX && st.formula && st.picture ? (LC.formulaAt || {})[st.picture.kind] : null;
     if (!at) { el.hidden = true; el.innerHTML = ""; el.removeAttribute("data-src"); return; }
     if (el.getAttribute("data-src") !== st.formula) {
-      el.innerHTML = D.tex(st.formula, at.size, "position:absolute; left:0; top:" + D.f2(-D.TEXBASE * at.size) + "px;");
+      el.innerHTML = D.tex(colours(st.formula), at.size, "position:absolute; left:0; top:" + D.f2(-D.TEXBASE * at.size) + "px;");
       el.setAttribute("data-src", st.formula);
     }
     el.style.left = at.x + "px";
@@ -6211,8 +6231,65 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     out(r);
     ed.light([]);
     paint(st.picture, r.values, { still: !animate, run: true, trace: traceOf(S.ses, S.ses.steps.indexOf(st)) });
+    /* after paint: its LC.endPlay may end an execution, whose end opens that step's caption */
+    capClear();
     if (EX) { checks(st, r); exHint(st, r); }
-    else words($("lc-words"), [st.do, rec.ok ? st.after : null], animate ? 1 : undefined);
+    else {
+      words($("lc-words"), [st.do, rec.ok && !st.cap ? st.after : null], animate ? 1 : undefined);
+      if (rec.ok && st.cap) capOpen(st, animate);
+    }
+  }
+
+  /* ==== a caption (the shell's caption layer, ported from w1-cx-private's CK of 23 December 2026, 72bdefd; block V1;
+     style/README.md, Rules, Captions): the after sentence of a narration with an anchor (st.cap: { anchor, side, along,
+     p, w }; build.py, caption) stands over the picture, beside the part it is about (the first part whose key begins
+     with the anchor), in the layer lc-caps (stage px), after the run's picture has played (the execution: at its end);
+     it leaves on the next frame, a new run and a beat. PIC: the picture's box (the svg's viewBox), the caption's area */
+  var PIC = [826, 190, 1824, 980];
+  function capPart(root, key) {
+    var gs = root.querySelectorAll("g[data-key]");
+    for (var k = 0; k < gs.length; k += 1) if (gs[k].getAttribute("data-key").indexOf(key) === 0) return gs[k];
+    return null;
+  }
+  /* the caption's markup on its part's box (the part's key and DL.capMarkup's result) */
+  function capMark(root, st) {
+    var c = st.cap, g = capPart(root, c.anchor);
+    if (!g) return null;
+    var b = g.getBBox();
+    return { key: g.getAttribute("data-key"), mk: D.capMarkup(rich(st.after), { to: [b.x, b.y, b.width, b.height], side: c.side,
+      along: c.along, p: c.p, w: c.w, area: PIC }) };
+  }
+  function capPlace(host, mk) {
+    var el = doc.createElement("div");
+    el.className = "capt";
+    el.style.transform = "translate(" + mk.tip[0] + "px, " + mk.tip[1] + "px)";
+    el.innerHTML = mk.html;
+    host.appendChild(el);
+    return { el: el, info: mk.draw(el) };
+  }
+  function capClear() {
+    S.cap = null;
+    $("lc-caps").innerHTML = "";
+  }
+  /* a caption opened replaces any shown (an execution ended by a paint opens its own first) */
+  function capOpen(st, animate) {
+    capClear();
+    S.cap = { st: st, wait: animate && !LC.playing() ? T.Fade : 0, el: null, info: null, key: null };
+    capShow();
+  }
+  /* LC.onplay too: the play's end shows the pending caption */
+  function capShow() {
+    var c = S.cap;
+    if (!c || c.el || LC.playing()) return;
+    var m = capMark($("lc-stage"), c.st);
+    if (!m) { c.el = true; return; }
+    var put = capPlace($("lc-caps"), m.mk);
+    c.el = put.el; c.info = put.info; c.key = m.key;
+    if (!LC.fast && c.el.animate) {
+      var at = "translate(" + m.mk.tip[0] + "px, " + m.mk.tip[1] + "px) ";
+      c.el.animate([{ transform: at + "scale(" + D.SHAPE.pop + ")", opacity: 0, easing: D.RAW.Ease }, { transform: at + "scale(1)", opacity: 1 }],
+        { duration: T.PopIn, delay: c.wait, fill: "backwards" });
+    }
   }
 
   /* ==== the execution: Run on a step with a trace plays its run line by line. Per event of the trace (lc_runtime.py:
@@ -6253,6 +6330,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   function execute(st, rec) {
     var r = rec.r, tr = r.trace, ev = tr.events, svg = $("lc-stage"), pace = paceOf(ev), X = { st: st, k: -1, timer: null };
     LC.endPlay(svg);
+    capClear();
     EXE = X;
     function state(k, animate) {
       var e = ev[k], P = LC.picture(st.picture, stateValues(st, r, e), { mode: "presenter", trace: tr, upto: k });
@@ -6270,7 +6348,9 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       var P = LC.picture(st.picture, r.values, { mode: "presenter", trace: tr });
       LC.paint(svg, P.parts, false, P.outs);
       S.pic = P;
-      words($("lc-words"), [st.do, st.after], 1);
+      /* the step's last sentence: under the do, or a caption over the end state (st.cap) */
+      words($("lc-words"), [st.do, st.cap ? null : st.after], 1);
+      if (st.cap) capOpen(st, true);
       note();
     }
     function tick() {
@@ -6289,6 +6369,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      the step's picture in that state: { round, line } of the run it names (lc-market.js) */
   function beat(b, still) {
     var st = step();
+    capClear();
     S.beat = b;
     var bt = st.beats[b];
     ed.light(bt[0]);
@@ -6742,7 +6823,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
   Audit.prototype.minimal = function (where, slide) {
     var A = this, sent = 0, syms = {};
     function names(t) { (t.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []).forEach(function (n) { syms[n] = 1; }); }
-    each(doc.querySelectorAll(slide ? "#sl-words .stmt.on" : "#lc-words .stmt.on"), function (el) {
+    each(doc.querySelectorAll(slide ? "#sl-words .stmt.on" : "#lc-words .stmt.on, #lc-caps .cap"), function (el) {
       var c = el.cloneNode(true);
       each(c.querySelectorAll("code"), function (k) { names(k.textContent); k.textContent = "M"; });
       sent += (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
@@ -6781,6 +6862,35 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     });
     A.gap = Math.min(A.gap, near);
     if (near < 8) A.fail(where + ": the prompt's control " + Math.round(near) + " px from the picture");
+  };
+  /* a caption (st.cap): drawn beside its part, its box and pointer inside the picture's box PIC and over no mark of the
+     picture (the box of each mark, as the prompt's check reads them; the caption's edge, 1.25 px out of its box) */
+  Audit.prototype.caption = function (where, st) {
+    var A = this, c = S.cap;
+    if (!st.cap) return;
+    if (!c || !c.info) { A.fail(where + ": caption WRONG: not drawn, no part " + st.cap.anchor); return; }
+    var b = c.info.box, t = c.info.tip, e = D.CAP.edge / 2, sr = stage.getBoundingClientRect(), sc = sr.width / 1920, over = {};
+    var rs = [[b[0] - e, b[1] - e, b[0] + b[2] + e, b[1] + b[3] + e], [Math.min(t[0], b[0] + b[2]), Math.min(t[1], b[1] + b[3]),
+      Math.max(t[0], b[0]), Math.max(t[1], b[1])]];
+    /* the pointer: from its tip to the box's side, CAP.half px either way */
+    if (c.info.side === "right" || c.info.side === "left") { rs[1][1] = t[1] - D.CAP.half; rs[1][3] = t[1] + D.CAP.half; }
+    else { rs[1][0] = t[0] - D.CAP.half; rs[1][2] = t[0] + D.CAP.half; }
+    A.say("caption " + where + ": " + c.info.side + " of " + c.key + ", box " + b.map(Math.round).join(" ") + ", tip " +
+      t.map(Math.round).join(" "));
+    if (rs[0][0] < PIC[0] || rs[0][1] < PIC[1] || rs[0][2] > PIC[2] || rs[0][3] > PIC[3] || t[0] < PIC[0] || t[0] > PIC[2] ||
+      t[1] < PIC[1] || t[1] > PIC[3]) A.fail(where + ": caption OUTSIDE the picture, x " + PIC[0] + " to " + PIC[2] + ", y " + PIC[1] + " to " + PIC[3]);
+    each($("lc-stage").querySelectorAll("*"), function (el) {
+      if (!(el instanceof SVGGraphicsElement) || el.tagName === "g" || !visible(el)) return;
+      var q = el.getBoundingClientRect(), r = [(q.left - sr.left) / sc, (q.top - sr.top) / sc, (q.right - sr.left) / sc, (q.bottom - sr.top) / sc];
+      if (r[2] <= r[0] && r[3] <= r[1]) return;
+      rs.forEach(function (z) {
+        if (r[0] < z[2] && r[2] > z[0] && r[1] < z[3] && r[3] > z[1]) {
+          var g = el.closest("g[data-key]");
+          over[g ? g.getAttribute("data-key") : el.tagName] = [Math.round(r[0]), Math.round(r[1])];
+        }
+      });
+    });
+    Object.keys(over).forEach(function (k) { A.fail(where + ": caption WRONG: over the ink of " + k + " at " + over[k].join(", ")); });
   };
   /* the parts of the picture keep their place on every step of a session (or exercise): the centre of each part's
      first mark (its sign box, its first panel, head, light or label) stays where it was first drawn */
@@ -6854,6 +6964,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
           }
           A.places(where + " after its run");
           A.clear(where + " after its run");
+          A.caption(where + " after its run", st);
           A.exits(A.scene + 1, clicks, S.pic);
         } else {
           ["start", "solution"].forEach(function (which) {
@@ -6908,11 +7019,16 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      in cells of 960 x 540, two a row: the clicks of the audit's scenes */
   function beats() {
     stage.style.display = "none";
-    var host = doc.createElement("div"), k = 0, html = "";
+    var host = doc.createElement("div"), k = 0, html = "", caps = [];
     host.style.cssText = "position:absolute; left:0; top:0; width:1920px; background:var(--dlPaper);";
-    function cell(P) {
+    /* st: a step with a caption, drawn over the cell as the page draws it (its part's box read in the cell) */
+    function cell(P, st) {
+      var cap = st && st.cap && st.rec && st.rec.ok;
       html += '<svg width="960" height="540" viewBox="0 0 1920 1080" style="position:absolute; left:' + (k % 2) * 960 + "px; top:" +
-        Math.floor(k / 2) * 540 + 'px">' + P.parts.map(function (p) { return p[1]; }).join("") + "</svg>";
+        Math.floor(k / 2) * 540 + 'px"' + (cap ? ' data-cell="' + k + '"' : "") + ">" + P.parts.map(function (p) {
+          return cap ? '<g data-key="' + esc(p[0]).replace(/"/g, "&quot;") + '">' + p[1] + "</g>" : p[1];
+        }).join("") + "</svg>";
+      if (cap) caps.push([k, st]);
       k += 1;
     }
     var o = { mode: EX ? "exercise" : "presenter" };
@@ -6926,13 +7042,22 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
           cell(pv ? LC.picture(pv.picture, pv.rec.values, { mode: o.mode, trace: traceOf(ses, ses.steps.indexOf(pv), true) }) :
             LC.picture(null, {}, o));
           (st.beats || []).forEach(function (b) { if (b[2]) cell(LC.picture(st.picture, {}, { mode: o.mode, state: b[2] })); });
-          cell(LC.picture(st.picture, st.rec.values, { mode: o.mode, trace: traceOf(ses, i, true) }));
+          cell(LC.picture(st.picture, st.rec.values, { mode: o.mode, trace: traceOf(ses, i, true) }), st);
         }
       });
     });
     host.innerHTML = html;
     host.style.height = Math.ceil(k / 2) * 540 + "px";
     doc.body.appendChild(host);
+    caps.forEach(function (c) {
+      var m = capMark(host.querySelector('svg[data-cell="' + c[0] + '"]'), c[1]);
+      if (!m) return;
+      var lay = doc.createElement("div");
+      lay.className = "sh-caps";
+      lay.style.cssText = "left:" + (c[0] % 2) * 960 + "px; top:" + Math.floor(c[0] / 2) * 540 + "px; transform:scale(0.5); transform-origin:0 0;";
+      host.appendChild(lay);
+      capPlace(lay, m.mk);
+    });
   }
 
   /* the build's run of the open step as if it ran now: the presenter's recorded run (?run), an exercise's run of its
@@ -6988,7 +7113,7 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
     $("lc-type").onclick = function () { $("lc-type").blur(); typeAll(); };
     doc.addEventListener("keydown", keys);
     LC.py.onstate = pyState;
-    LC.onplay = buttons;
+    LC.onplay = function () { buttons(); capShow(); };
     if (AUDIT) {
       try { audit(); } catch (e) {
         var pre = doc.createElement("pre");

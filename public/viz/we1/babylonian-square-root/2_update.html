@@ -4334,7 +4334,9 @@ window.BAB_FACTS = {
    10): per scene its title; every colour drawn on every click (style/tools/color_audit.py --dom); the smallest type of
    words, figures and math, at the size it shows; every number of 4 or more in its words that no number it declares
    covers ("stray"); per click the sentences and the symbols on screen (the minimal rule); on every click of a scene
-   marked clear, every mark clear of the others and inside the page's region.
+   marked clear, every mark clear of the others and inside the page's region. The captions (DL.caption, 23 December
+   2026, block V1): each shown caption's sentences counted with the statements, as PyTorch 1's audit.js; a click with
+   more than two sentences fails ("over").
    window.BAB_AUDIT(scenes, first): bab.js calls it in ?audit. */
 (function (global) {
   "use strict";
@@ -4345,7 +4347,7 @@ window.BAB_FACTS = {
   function extraAudit(scenes, first) {
     var pre = document.getElementById("audit");
     if (!pre) { global.setTimeout(function () { extraAudit(scenes, first); }, 50); return; }
-    var lines = [], used = {}, where = {}, tokens = {}, low = {}, stray = 0;
+    var lines = [], used = {}, where = {}, tokens = {}, low = {}, stray = 0, over = 0, caps = 0;
     Object.keys(D.C).forEach(function (n) { tokens[D.C[n]] = (tokens[D.C[n]] ? tokens[D.C[n]] + ", " : "") + n; });
     function ints(s) { return (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
     function hex(c) {
@@ -4570,11 +4572,15 @@ window.BAB_FACTS = {
     function minimal(st, num, b) {
       var sent = 0, syms = {};
       Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { if (shown(el, st)) sent += sentences(el); });
+      Array.prototype.forEach.call(st.querySelectorAll(".capt .cap"), function (el) {
+        if (shown(el, st)) { sent += Math.max(1, sentences(el)); caps += 1; }
+      });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);
       });
       var k = Object.keys(syms).sort();
       lines.push(num + " click " + b + ": " + sent + " sentences, " + k.length + " symbols" + (k.length ? ": " + k.join(" ") : ""));
+      if (sent > 2) { over += 1; lines.push(num + " click " + b + " sentences above two: " + sent); }
       if (sent > most.s[0]) most.s = [sent, num + " click " + b];
       if (k.length > most.k[0]) most.k = [k.length, num + " click " + b];
     }
@@ -4630,9 +4636,9 @@ window.BAB_FACTS = {
     });
     lines.push("MINIMAL most sentences " + most.s[0] + " (" + most.s[1] + "), most symbols " + most.k[0] + " (" + most.k[1] + ")");
     var nt = Object.keys(used).filter(function (h) { return !tokens[h]; }).length;
-    lines.push("EXTRA " + (bad + stray + nt + unclear === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length + " colours, " + nt +
+    lines.push("EXTRA " + (bad + stray + nt + unclear + over === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length + " colours, " + nt +
       " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray + " stray numbers; " +
-      unclear + " clicks not clear");
+      unclear + " clicks not clear; " + over + " clicks above two sentences, " + caps + " captions counted");
     pre.textContent += "\n" + lines.join("\n");
   }
   global.BAB_AUDIT = extraAudit;
@@ -4654,22 +4660,48 @@ window.BAB_FACTS = {
    (window.BAB_FACTS, model.py), audit.js, piece.js and this file into one HTML file per part, which calls BAB.page(n).
    Every number a scene shows passes through F(S, key, shown): declared to ?audit (S.fact) with the model's number
    under the same key. A guess typed by the room (part 1) is checked by the page's own arithmetic only.
-   Notation: y the area (47), theta a guess of its side, theta* the square root of y (shown as sqrt(47) ~ 6.8557). */
+   Notation: y the area (47), theta a guess of its side, theta* the square root of y (shown as sqrt(47) ~ 6.8557).
+   Colours by role and captions (23 December 2026, block V1; PLAN.md, decisions 66 to 80): y data (Sky), theta
+   parameters (Amber), theta x theta predictions (Mint); a sentence about one object a caption beside it (DL.caption),
+   a sentence about the whole scene under the title. */
 (function (global) {
   "use strict";
-  var D = global.DL, T = D.T, V = D.V, m = D.m, N = global.Babylon.num, FACTS = global.BAB_FACTS || {};
+  var D = global.DL, T = D.T, V = D.V, m = D.m, N = global.Babylon.num, FACTS = global.BAB_FACTS || {}, R = D.ROLES;
   var KICK = "Weekend 1", SUFFIX = "AI Project, weekend 1";
   var Y = 47, SQ = Math.sqrt(Y), IDEAL = 3;
 
-  /* ==== the people of part 2: the page before's five (people.js), each an item: colour, shape, initial */
+  /* ==== the people of part 2: the page before's five (people.js), each a shape and an initial. One kind of colour per
+     page (style/README.md, Rules, Colours by role): the page shows the roles' colours, so the people take no item
+     colour: White shapes, Ink edges, initials and names (face, person). No DL.items: the emblem of the running head
+     keeps the kit's items (a sky circle, an amber square, a rose triangle) */
   var PEOPLE = [
-    { name: "Ana", guess: "12", colour: "Sky", shape: "circle" },
-    { name: "Kofi", guess: "6.8", colour: "Amber", shape: "square" },
-    { name: "Mei", guess: "2", colour: "Rose", shape: "triangle" },
-    { name: "Omar", guess: "6.9", colour: "Mint", shape: "diamond" },
-    { name: "Lena", guess: "5", colour: "Lilac", shape: "circle" }
+    { name: "Ana", guess: "12", shape: "circle" },
+    { name: "Kofi", guess: "6.8", shape: "square" },
+    { name: "Mei", guess: "2", shape: "triangle" },
+    { name: "Omar", guess: "6.9", shape: "diamond" },
+    { name: "Lena", guess: "5", shape: "circle" }
   ];
-  D.items(PEOPLE.map(function (p) { return { colour: p.colour, shape: p.shape, init: p.name.charAt(0) }; }));
+
+  /* ==== colours by role (PRINCIPLES.md 23; style/README.md, Rules, Colours by role; PLAN.md, decisions 66 to 72): y
+     data (Sky), theta parameters (Amber), theta x theta predictions (Mint, the product as one unit); y - theta x theta,
+     the update, the ideal update and alpha no role. A role's symbol in a formula in its Word colour (cY, cT, cP: DL.tc);
+     a label on the paper in it (word); a panel's face in the role's colour (Table.cell "lit" with the role's colour);
+     nothing on the paper takes a role's fill */
+  function cY(s) { return D.tc(R.data, s); }
+  function cT(s) { return D.tc(R.parameters, s); }
+  function cP(s) { return D.tc(R.predictions, s); }
+  function word(role) { return role + "Word"; }
+  /* a lit copy (White on an Ink band, a highlight) shows no role: its colours White, KaTeX's groups kept (the same
+     layout: \textcolor adds no space) */
+  function whiten(src) { return src.replace(/\\textcolor\{#[0-9A-Fa-f]{6}\}/g, "\\textcolor{" + D.C.White + "}"); }
+  /* a person's head (64 px: the initial of a triangle 29 px, of a diamond 28 px): the shape White with an Ink edge,
+     the initial Ink, placed as DL.head places a shape's */
+  function face(i, cx, y, s) {
+    var kd = PEOPLE[i].shape, fs = s * (kd === "triangle" ? 0.46 : (kd === "diamond" ? 0.44 : 0.5));
+    var base = kd === "triangle" ? y + s * 0.86 : y + s / 2 + 0.362 * fs;
+    return D.shapeOf(kd, cx, y, s, V("White"), V("Ink"), Math.max(1.5, T.HeadEdge * Math.sqrt(s / T.Head))) +
+      D.text(cx, base, PEOPLE[i].name.charAt(0), fs, V("Ink"), { weight: s > 80 ? 900 : 700, ls: "0" });
+  }
 
   function dec(t) { return N.parse(t).value; }
   /* a figure as the page draws it: the minus sign U+2212 */
@@ -4985,10 +5017,11 @@ window.BAB_FACTS = {
         F(S, "y", "47");
         F(S, "guess " + n, g.text, true);
         if (old) F(S, "guess " + i, old.text, true);
-        var sq = F(S, "square " + n, g.square, true), word = F(S, "side " + n, g.sign > 0 ? "above" : "below", true);
-        say(S, this, [{ text: "How can we check if this is good or bad?", in: 2 }, { text: sq + " is " + word + " 47.", in: 5 }]);
+        var sq = F(S, "square " + n, g.square, true), side = F(S, "side " + n, g.sign > 0 ? "above" : "below", true);
+        /* the question to the room under the title; the comparison a caption at the squares (click 5) */
+        say(S, this, [{ text: "How can we check if this is good or bad?", in: 2 }]);
         /* guess 2: the formula of guess 1 fades as the scene opens */
-        if (old) S.leave(formula(S, [old.text, "\\times", old.text, "=", old.square].join(" ")), 1, { name: "crossFade", dur: T.Fade });
+        if (old) S.leave(formula(S, [cT(old.text), "\\times", cT(old.text), "=", cP(old.square)].join(" ")), 1, { name: "crossFade", dur: T.Fade });
         /* the grid (scene 4: decision 52; scenes 2 and 3: REQUEST.md, section 15, decision 57), on the paper inside the
            square of area y where it passes the square on screen at click 1 (scene 4: guess 1's; scene 3: none) */
         var grid = true;
@@ -5003,24 +5036,31 @@ window.BAB_FACTS = {
         });
         /* click 6: the band and its area; the corner seen larger when the band is thin */
         S.svg(bandMk(v, g.f), { in: 6, motion: "crossFade" });
-        var tr = S.svg(edgesTR(v, "Ink"));
+        /* the labels on the paper in their roles' Word colours (decision 67): the area 47 (y) SkyWord, the sides (theta,
+           the unknown side "?" theta*) AmberWord; the guess before Grey (secondary); the band's area no role */
+        var tr = S.svg(edgesTR(v, word(R.data)));
         if (g.f < SQ / 2) S.swap(tr, S.svg(edgesTR(v, "White"), { in: 6 }), 6, "crossFade");
-        S.svg(dimV(v, SQ, "?", "Ink"));
+        S.svg(dimV(v, SQ, "?", word(R.parameters)));
         if (old) S.svg(dimMk(v, old.f, 0, old.text, "Grey"));
-        S.svg(dimMk(v, g.f, old ? 1 : 0, g.text, "Ink"), { in: 3, motion: "drawOn" });
+        S.svg(dimMk(v, g.f, old ? 1 : 0, g.text, word(R.parameters)), { in: 3, motion: "drawOn" });
         var far = Math.max(SQ, g.f, old ? old.f : 0), z = zoomOf(Math.abs(g.f - SQ) * v.k);
         S.svg(labelMk(v, g.f, far, F(S, "band " + n, g.band, true)), { in: 6, delay: T.CrossFade, motion: "popIn" });
         if (z > 1) {
           F(S, "zoom " + n, String(z), true);
           S.svg(insetMk(v, z, g, old, grid), { in: 6, delay: T.CrossFade, motion: "crossFade" });
         }
-        /* click 4: theta x theta, the two figures flying from the side's dimension line (principle 11) */
-        var from = [v.ox + g.f * v.k / 2, ROWS[old ? 1 : 0]], P = [g.text, "\\times", g.text, "=", g.square];
+        /* click 4: theta x theta, the two figures flying from the side's dimension line (principle 11); the guess in
+           AmberWord as on its dimension line, its square MintWord (decision 68) */
+        var from = [v.ox + g.f * v.k / 2, ROWS[old ? 1 : 0]], P = [cT(g.text), "\\times", cT(g.text), "=", cP(g.square)];
         formula(S, parts(P, [1, 3]), { in: 4, delay: T.Fly / 2, motion: "crossFade" });
         formula(S, parts(P, [0]), { in: 4, motion: { name: "fly", from: from, k: VAL / T.Formula * 1.12, ink: true } });
         formula(S, parts(P, [2]), { in: 4, delay: 2 * T.Stagger, motion: { name: "fly", from: from, k: VAL / T.Formula * 1.12, ink: true } });
         formula(S, parts(P, [4]), { in: 4, delay: T.Fly + 2 * T.Stagger, motion: "popIn" });
         if (i === 0) field(S, 1, 7, this.num);
+        /* click 5: the comparison a caption right of the largest square drawn (the guess's, the one before or the
+           square of area y), at its middle; it leaves on click 6 as the band comes (decision 74) */
+        var L = far * v.k;
+        D.caption(S, sq + " is " + side + " 47.", { to: [v.ox, v.oy - L, L, L], side: "right", in: 5, out: 6 });
       }
     };
   }
@@ -5047,8 +5087,8 @@ window.BAB_FACTS = {
     for (var r = 0; r < this.n; r += 1) cols.forEach(function (j) { out.push([r, j]); });
     return out;
   };
-  /* a panel: "lit" in the colour of item i, "res" a result (White); a long figure (a guess the room typed) smaller,
-     to fit its panel */
+  /* a panel: "lit" in the colour i (a role's: R.parameters for theta, R.predictions for theta x theta), "res" a result
+     (White); a long figure (a guess the room typed) smaller, to fit its panel */
   Table.prototype.fsOf = function (j, v) { return Math.min(this.fs, Math.floor((this.cols[j] - 16) / (figW(v, 1) || 1))); };
   Table.prototype.cell = function (kind, i, r, j, v) {
     return D.panel(kind, i, this.cx[j], this.cy(r), this.cols[j], this.h, minus(v), { halo: this.halo, fs: this.fsOf(j, v), d: 0 });
@@ -5063,15 +5103,17 @@ window.BAB_FACTS = {
     for (var r = 0; r < this.n; r += 1) js.forEach(function (j) { out += D.panel("dark", 0, self.cx[j], self.cy(r), self.cols[j], self.h); });
     return out;
   };
-  /* a column's head over the box: words (Label, Grey) or a symbol (KaTeX) */
+  /* a column's head over the box: words (Label; col: a role's Word colour, Grey without a role) or a symbol (KaTeX, its
+     role symbols coloured by the caller) */
   var HEADB = 276, HEADM = 44;
-  function headWords(tb, j, s) { return D.label(tb.cx[j], HEADB - 0.362 * T.Label, s, T.Label, V("Grey"), "middle"); }
+  function headWords(tb, j, s, col) { return D.label(tb.cx[j], HEADB - 0.362 * T.Label, s, T.Label, V(col || "Grey"), "middle"); }
   function headTex(S, tb, j, src, o) { return D.texAt(S, src, tb.cx[j], HEADB + 4, HEADM, { anchor: "middle", in: o.in, motion: o.motion, delay: o.delay }); }
-  /* a person's head and name left of row r: the head (64 px: the initial of a triangle 29 px, of a diamond 28 px, at or
-     above the floor of words) centred on x 800, the name from x 846 in the person's colour */
+  /* the heads of the columns of theta and theta x theta in their Word colours */
+  var TH_HEAD = cT("\\theta"), SQ_HEAD = cP("\\theta \\times \\theta"), DIFF_HEAD = cY("y") + " - " + cP("\\theta \\times \\theta");
+  /* a person's head and name left of row r: the head (face) centred on x 800, the name from x 846, Ink */
   var HEAD = 64;
   function person(p, cy) {
-    return D.head(p.i, 800, cy - HEAD / 2, HEAD) + D.label(846, cy, p.name, T.Label, D.itemWord(p.i), "start");
+    return face(p.i, 800, cy - HEAD / 2, HEAD) + D.label(846, cy, p.name, T.Label, V("Ink"), "start");
   }
 
   /* ==== scene 1: the tablet YBC 7289 (Yale Babylonian Collection, about 1800 to 1600 BC), drawn: a disc, a square on
@@ -5169,9 +5211,12 @@ window.BAB_FACTS = {
     { title: "Babylonian square roots", build: function (S) {
       var year = F(S, "tablet year", "1800"), val = F(S, "tablet value", tabletValue()), tab = tabletMk();
       F(S, "tablet digits", TABLET.join(", "));
-      say(S, this, [{ text: "About " + year + " BC, Babylonian scribes wrote square roots on clay tablets.", in: 2 },
-        { text: "Today: the Babylonian method to compute them.", in: 4 }]);
+      /* the sentence about the tablet a caption above it (click 2, leaving on click 3 as its value comes); the sentence
+         about the lecture under the title (decision 73). No role on this scene: neither y nor theta is there yet */
+      say(S, this, [{ text: "Today: the Babylonian method to compute them.", in: 4 }]);
       S.svg(tab.mk, { motion: { name: "popIn", pivot: [TAB.cx, TAB.cy] } });
+      D.caption(S, "About " + year + " BC, Babylonian scribes wrote square roots on clay tablets.",
+        { to: [TAB.cx - TAB.r, TAB.cy - TAB.r, 2 * TAB.r, 2 * TAB.r], side: "above", in: 2, out: 3 });
       /* click 3: the tablet's value beside its diagonal, at the height of the wedges; the figures fly from them */
       var P = ["\\sqrt{2}", "\\approx", val], vx = TAB.cx + TAB.r + 60, vb = TAB.cy - 12;
       D.texAt(S, parts(P, [0, 1]), vx, vb, T.Formula, { in: 3, delay: T.Fly / 2, motion: "crossFade" });
@@ -5181,11 +5226,12 @@ window.BAB_FACTS = {
       var v = view([]), c = [v.ox + SQ * v.k / 2, v.oy - SQ * v.k / 2];
       F(S, "y", "47");
       say(S, this, [{ text: "Guess the square root of 47.", in: 3 }]);
-      /* the grid inside the square of area y, on the paper (REQUEST.md, section 15; decision 57) */
+      /* the grid inside the square of area y, on the paper (REQUEST.md, section 15; decision 57); the area 47 SkyWord,
+         the unknown side "?" AmberWord (decision 67) */
       S.svg(gridMk(v, SQ, "Paper"), { motion: { name: "popIn", pivot: c } });
       S.svg(edgesLB(v), { motion: { name: "popIn", pivot: c } });
-      S.svg(edgesTR(v, "Ink"), { motion: { name: "popIn", pivot: c } });
-      S.svg(dimV(v, SQ, "?", "Ink"), { in: 2, motion: "drawOn" });
+      S.svg(edgesTR(v, word(R.data)), { motion: { name: "popIn", pivot: c } });
+      S.svg(dimV(v, SQ, "?", word(R.parameters)), { in: 2, motion: "drawOn" });
       field(S, 0, 4, this.num);
     } },
     guessScene(0),
@@ -5202,6 +5248,7 @@ window.BAB_FACTS = {
       F(S, "more squares", rows.slice(2).map(function (r) { return r[1]; }).join(", "), true);
       F(S, "rows", rows.map(function (r, k) { return String(k + 1); }).join(", "), true);
       F(S, "guess updates", ups.join(", "), true);
+      /* the sentence under the title (Carlos, REQUEST.md, section 17: "not a caption box, but say"; decision 75) */
       say(S, this, [{ text: "Observe that after each guess, we add or subtract an update to our guess.", in: 3 }], SAY_W);
       /* t2: the table of clicks 1 to 3 (guess, square); tb: with the column update of click 4, its first two columns
          t2's */
@@ -5214,12 +5261,14 @@ window.BAB_FACTS = {
       var narrow = slab(S, tablet(t2));
       slab(S, tablet(tb), { in: 4, motion: "crossFade" });
       under(S, narrow, 4, 0);
+      /* the columns guess (theta) and square (theta x theta) in their roles' colours: Amber and Mint panels, their heads
+         AmberWord and MintWord; the column update no role: White panels, its head Grey (decision 69) */
       for (var r = 2; r < rows.length; r += 1) dark.push([r, 0], [r, 1]);
-      S.svg(t2.frame(dark) + headWords(t2, 0, "guess") + headWords(t2, 1, "square"));
+      S.svg(t2.frame(dark) + headWords(t2, 0, "guess", word(R.parameters)) + headWords(t2, 1, "square", word(R.predictions)));
       /* click 2: the three further guesses, one row after the other, each with its row number */
       var later = [], nums = [], laterNums = [];
       rows.forEach(function (row, k) {
-        var it = S.svg(t2.cell("res", 0, k, 0, row[0]) + t2.cell("res", 0, k, 1, row[1]));
+        var it = S.svg(t2.cell("lit", R.parameters, k, 0, row[0]) + t2.cell("lit", R.predictions, k, 1, row[1]));
         var nu = S.svg(D.label(t2.x + t2.w + 24, t2.cy(k), String(k + 1), T.RowNum, V("Grey"), "start"));
         nums.push(nu);
         if (k >= 2) { later.push(it); laterNums.push(nu); }
@@ -5265,9 +5314,9 @@ window.BAB_FACTS = {
   function still(mk) { return mk.replace(/<g class="pn" data-d="\d+">/g, "<g>"); }
   /* the reference above the table: sqrt(47) from x 980, y = 47 from YX (scene 7), on the baseline TOPB (180: 20 px
      higher than before the tablet, decision 54) */
-  var YX = 1420, TOPB = 180;
+  var YX = 1420, TOPB = 180, Y_SRC = cY("y") + " = 47";
   function rootTex(S, o) { return D.texAt(S, "\\sqrt{47} \\approx " + STAR, TB4.x, TOPB, T.Formula, o); }
-  function yTex(S, o) { return D.texAt(S, "y = 47", YX, TOPB, T.Formula, o); }
+  function yTex(S, o) { return D.texAt(S, Y_SRC, YX, TOPB, T.Formula, o); }
   /* scene 6's subtraction (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 60): on the click of a
      person's ideal update, theta* - guess worked in the left column, its left at x 96, its baseline SUBB (T.Formula, in
      parts): 6.8557 flies from sqrt(47) ~ 6.8557, the minus comes in, the guess flies from its panel, then "= the ideal
@@ -5296,8 +5345,8 @@ window.BAB_FACTS = {
   }
   /* the dimming (principle 21) of the rows ra to rb of a table of four columns, from the people's heads (VX0: their left
      edge, 16 px out) to the box's right edge, moved by (dx, dy): the tablet's colour (CLAY, decision 54) at DIM over the
-     box, the heads and the lit panels,
-     White at DIM over the faces of the white panels (columns 1 to 3), so that a white face stays white and its figure
+     box, the heads and the lit panels (theta Amber, theta x theta Mint: decision 69),
+     White at DIM over the faces of the white panels (columns 2 and 3), so that a white face stays white and its figure
      fades as the rest; the look of the elements at 0.35 (setup's kit, R2: SHAPE.inner.dim) */
   var DIM = 0.65, VX0 = 800 - HEAD / 2 - 16;
   function veilMk(tb, ra, rb, dx, dy) {
@@ -5305,7 +5354,7 @@ window.BAB_FACTS = {
     var y1 = (rb === tb.n - 1 ? tb.y + tb.hh : tb.cy(rb) + PITCH / 2) + dy, f2 = D.f2, white = "";
     var d = "M" + f2(x0) + "," + f2(y0) + "H" + f2(x1) + "V" + f2(y1) + "H" + f2(x0) + "Z";
     for (var r = ra; r <= rb; r += 1) {
-      for (var j = 1; j < tb.cols.length; j += 1) {
+      for (var j = 2; j < tb.cols.length; j += 1) {
         var b = tb.box(r, j), x = b[0] + dx, y = b[1] + dy;
         d += "M" + f2(x) + "," + f2(y) + "h" + f2(b[2]) + "v" + f2(b[3]) + "h" + f2(-b[2]) + "Z";
         white += D.rect(x, y, b[2], b[3], V("White"), { extra: ' opacity="' + DIM + '"' });
@@ -5329,7 +5378,7 @@ window.BAB_FACTS = {
      part lit at a time (White on an Ink band) with its line under the formula (Gloss, Grey, baseline GLB): principle
      10, as the market's A.16. ASIDE: the table's glide (scale 1: the initials of the heads, 28.2 px, and the names, 30
      px, stand at the floor of words, 28 px); ROOT_AT, Y_AT: where sqrt(47) and y = 47 go (the left column) */
-  var UG = ["\\text{update}", "\\propto", "y", "-", "\\theta", "\\times", "\\theta"], GX = 680, GB = 210, GLB = 280;
+  var UG = ["\\text{update}", "\\propto", cY("y"), "-", cP("\\theta"), cP("\\times"), cP("\\theta")], GX = 680, GB = 210, GLB = 280;
   var ASIDE = [0, 94], ROOT_AT = [T.Margin, 560], Y_AT = [T.Margin, 650];
   /* the parts lit, from click at to click to (0: the last click, 8; scene 9 takes the lit part, its line and the lit
      cells over as it opens). The signs (Carlos, 22 December 2026: REQUEST.md, section 17; PLAN.md, decision 61): in
@@ -5365,7 +5414,7 @@ window.BAB_FACTS = {
      1.02 of the size above the baseline to 0.40 below, and the part in White over it, from click at; [band, part] */
   function litPart(S, pieces, k, x, base, size, at, motion) {
     var band = S.add('<div style="position:absolute; background:' + V("Ink") + ';"></div>', x, base, { in: at, motion: motion });
-    var cp = D.texAt(S, parts(pieces, k), x, base, size, { col: "White", in: at, motion: motion }), b = inkTex(S, cp), st = band.el.firstChild.style;
+    var cp = D.texAt(S, whiten(parts(pieces, k)), x, base, size, { col: "White", in: at, motion: motion }), b = inkTex(S, cp), st = band.el.firstChild.style;
     st.left = D.f2(b[0] - 14) + "px"; st.top = D.f2(-1.02 * size) + "px"; st.width = D.f2(b[2] + 28) + "px"; st.height = D.f2(1.42 * size) + "px";
     band.band = true;
     band.over = [cp];
@@ -5468,7 +5517,7 @@ window.BAB_FACTS = {
     return '<g class="bab-rule">' + out + "</g>";
   }
   /* the head of column j over table i with the rule under it: [the rule (and the word update), the symbol] */
-  var CHEADS = ["\\theta", "\\theta \\times \\theta", "y - \\theta \\times \\theta"];
+  var CHEADS = [TH_HEAD, SQ_HEAD, DIFF_HEAD];
   function colHead(S, i, j, mid, o) {
     var c = colAt(i, j, mid), x = j ? (c.l + c.r) / 2 : mid;
     var words = j === 3 ? D.label(x, COLB - 4 - 0.362 * T.Label, "update", T.Label, V("Grey"), "middle") : "";
@@ -5476,8 +5525,8 @@ window.BAB_FACTS = {
     if (j < 3) out.push(D.texAt(S, CHEADS[j], x, COLB, HEADM, { anchor: "middle", in: o.in, delay: o.delay, motion: o.motion }));
     return out;
   }
-  function headMk(i, mid) { return D.head(i, mid, HTOP, HEAD); }
-  function nameMk(i, mid) { return D.label(mid, NAMEY, PP[i].name, T.Label, D.itemWord(i), "middle"); }
+  function headMk(i, mid) { return face(i, mid, HTOP, HEAD); }
+  function nameMk(i, mid) { return D.label(mid, NAMEY, PP[i].name, T.Label, V("Ink"), "middle"); }
   /* row r of table i lit, its columns js: an Ink band 40 px high, 10 px past its figures, and its figures White */
   function rowBandMk(i, r, js, mid) {
     var x0 = 1e9, x1 = -1e9;
@@ -5517,9 +5566,9 @@ window.BAB_FACTS = {
   }
   /* the rule: RULE in parts at x RX, on the baseline RB, T.Formula; the derived line of scene 9's click 2 (UG2) in
      scene 8's place, GX and GB, T.Symbol */
-  var RULE = ["\\theta_{\\text{new}}", "=", "\\theta_{\\text{old}}", "+", "\\alpha\\,(", "y", "-", "\\theta_{\\text{old}}", "\\times",
-    "\\theta_{\\text{old}}", ")"];
-  var UG2 = ["\\text{update}", "=", "\\alpha\\,(", "y", "-", "\\theta", "\\times", "\\theta", ")"];
+  var RULE = [cT("\\theta_{\\text{new}}"), "=", cT("\\theta_{\\text{old}}"), "+", "\\alpha\\,(", cY("y"), "-", cP("\\theta_{\\text{old}}"),
+    cP("\\times"), cP("\\theta_{\\text{old}}"), ")"];
+  var UG2 = ["\\text{update}", "=", "\\alpha\\,(", cY("y"), "-", cP("\\theta"), cP("\\times"), cP("\\theta"), ")"];
   var RX = GX, RB = 210, ALL_RULE = RULE.map(function (p, k) { return k; });
   /* the left end of the ink that shows of a formula in parts (src) at size, in px from its own left edge */
   function texX(S, src, size) {
@@ -5563,15 +5612,15 @@ window.BAB_FACTS = {
     CHEADS.forEach(function (src, j) { gone.push(D.texAt(S, src, tb.cx[j] + AX, HEADB + 4 + AY, HEADM, { anchor: "middle" })); });
     gone.push(svgAt(S, headWords(tb, 3, "ideal update"), AX, AY));
     PP.forEach(function (p, r) {
-      gone.push(svgAt(S, still(tb.cell("res", 0, r, 1, p.square) + tb.cell("res", 0, r, 2, p.diff) + tb.cell("res", 0, r, 3, p.ideal)), AX, AY));
-      S.leave(svgAt(S, still(tb.cell("lit", p.i, r, 0, p.text)), AX, AY), 1, { name: "crossFade", dur: T.CrossFade, delay: GO });
+      gone.push(svgAt(S, still(tb.cell("lit", R.predictions, r, 1, p.square) + tb.cell("res", 0, r, 2, p.diff) + tb.cell("res", 0, r, 3, p.ideal)), AX, AY));
+      S.leave(svgAt(S, still(tb.cell("lit", R.parameters, r, 0, p.text)), AX, AY), 1, { name: "crossFade", dur: T.CrossFade, delay: GO });
     });
     gone.forEach(function (it) { S.leave(it, 1, OUT); });
     var others = [[], [], [], [], []];
     PP.forEach(function (p, r) {
       var cy = tb.cy(r), w = textW(p.name, "700 " + T.Label + "px Inter");
-      var hd = svgAt(S, D.head(p.i, 800, cy - HEAD / 2, HEAD), AX, AY, { motion: NOW });
-      var nm = svgAt(S, D.label(846, cy, p.name, T.Label, D.itemWord(p.i), "start"), AX, AY, { motion: NOW });
+      var hd = svgAt(S, face(p.i, 800, cy - HEAD / 2, HEAD), AX, AY, { motion: NOW });
+      var nm = svgAt(S, D.label(846, cy, p.name, T.Label, V("Ink"), "start"), AX, AY, { motion: NOW });
       S.glide(hd, 1, { by: [SPREAD[r] - 800 - AX, HTOP - (cy - HEAD / 2 + AY)], open: true, delay: GO });
       S.glide(nm, 1, { by: [SPREAD[r] - w / 2 - 846 - AX, NAMEY - (cy + AY)], open: true, delay: GO });
       others[r].push(hd, nm);
@@ -5587,7 +5636,7 @@ window.BAB_FACTS = {
     litPart(S, UG, [2, 3, 4, 5, 6], GX, GB, GS, 1).forEach(function (it) { S.leave(it, 1, FAST); });
     S.leave(wordsAt(S, NEG, GX, GLB, T.Gloss, "med", { col: "Grey" }), 1, FAST);
     var rootEl = D.texAt(S, ROOT_SRC, ROOT_AT[0], ROOT_AT[1], T.Formula, { motion: NOW });
-    var yEl = D.texAt(S, "y = 47", Y_AT[0], Y_AT[1], T.Formula, { motion: NOW });
+    var yEl = D.texAt(S, Y_SRC, Y_AT[0], Y_AT[1], T.Formula, { motion: NOW });
     PP.forEach(function (p, i) {
       var row0 = S.svg(figCell(i, 0, 0, SPREAD[i]), { motion: { name: "fly", from: [tb.cx[0] + AX, tb.cy(i) + AY], k: tb.fs / TV, ink: true, delay: GO } });
       others[i] = others[i].concat(colHead(S, i, 0, SPREAD[i], { delay: LAND, motion: "crossFade" }), [row0]);
@@ -5680,7 +5729,7 @@ window.BAB_FACTS = {
        evenly as in scene 9's clicks 1 to 3. The rule stays: it stands clear of the tables */
     D.texAt(S, parts(RULE, ALL_RULE), RX, RB, T.Formula, { motion: NOW }).group = "rule";
     var rootEl = D.texAt(S, ROOT_SRC, T.Margin, VALS[0], T.Formula, { motion: NOW });
-    D.texAt(S, "y = 47", T.Margin, VALS[1], T.Formula, { motion: NOW });
+    D.texAt(S, Y_SRC, T.Margin, VALS[1], T.Formula, { motion: NOW });
     D.texAt(S, "\\alpha = " + ALPHA, T.Margin, VALS[2], T.Formula, { motion: NOW });
     rootLit(S, rootEl, VALS[0], 1).forEach(function (it) { S.leave(it, 1, FAST); });
     var lastRows = [];
@@ -5747,7 +5796,7 @@ window.BAB_FACTS = {
       /* the box in two pieces and the heads one by one: scene 7 takes them apart */
       S.svg(boxL());
       S.svg(boxR());
-      S.svg(headWords(tb, 0, "guess"));
+      S.svg(headWords(tb, 0, "guess", word(R.parameters)));
       S.svg(headWords(tb, 1, "ideal update"));
       /* click 2: the square root of 47, the reference (Carlos, 21 December 2026) */
       rootTex(S, { in: 2, motion: "crossFade" });
@@ -5756,7 +5805,7 @@ window.BAB_FACTS = {
       PP.forEach(function (p, r) {
         var at = 3 + 2 * r, to = at + 1, L = subParts(p);
         S.svg(person(p, tb.cy(r)), { in: at, motion: "popIn" });
-        S.svg(tb.cell("lit", p.i, r, 0, p.text), { in: at, motion: { name: "flip", delay: T.Stagger } });
+        S.svg(tb.cell("lit", R.parameters, r, 0, p.text), { in: at, motion: { name: "flip", delay: T.Stagger } });
         var line = [
           D.texAt(S, parts(L, [0]), T.Margin, SUBB, T.Formula, { in: to, motion: { name: "fly", from: star, ink: true } }),
           D.texAt(S, parts(L, [1]), T.Margin, SUBB, T.Formula, { in: to, delay: T1, motion: "crossFade" }),
@@ -5777,7 +5826,7 @@ window.BAB_FACTS = {
       F(S, "squares", col(PP, "square"));
       F(S, "differences", col(PP, "diff"));
       F(S, "ideal", col(PP, "ideal"));
-      say(S, this, [{ text: "The update should be proportional to " + m("y - \\theta \\times \\theta") + ".", in: 5 }]);
+      say(S, this, [{ text: "The update should be proportional to " + m(DIFF_HEAD) + ".", in: 5 }]);
       var a = TB2, tb = TB4, right = [], SW = { name: "crossFade", dur: T.Switch }, LATE = T.GlideAside / 2;
       var t6 = slab(S, TAB6, { motion: NOW });
       slab(S, TAB68, { motion: "crossFade" });
@@ -5788,28 +5837,29 @@ window.BAB_FACTS = {
       S.svg(boxL());
       S.svg(boxM(), { motion: { name: "crossFade", delay: LATE } });
       right.push(S.svg(boxR(), { motion: NOW }));
-      S.swap(S.svg(headWords(a, 0, "guess")), headTex(S, tb, 0, "\\theta", {}), 1, "crossFade");
+      S.swap(S.svg(headWords(a, 0, "guess", word(R.parameters))), headTex(S, tb, 0, TH_HEAD, {}), 1, "crossFade");
       right.push(S.svg(headWords(a, 1, "ideal update"), { motion: NOW }));
       rootTex(S);
       S.leave(D.texAt(S, subParts(PP[PP.length - 1]).join(" "), T.Margin, SUBB, T.Formula, { motion: NOW }), 1,
         { name: "crossFade", dur: T.CrossFade });
       PP.forEach(function (p, r) {
         S.svg(person(p, tb.cy(r)));
-        S.svg(tb.cell("lit", p.i, r, 0, p.text));
+        S.svg(tb.cell("lit", R.parameters, r, 0, p.text));
         right.push(S.svg(still(a.cell("res", 0, r, 1, p.ideal)), { motion: NOW }));
       });
       S.glide(right, 1, { by: [SHIFT, 0], open: true });
       /* click 2: y beside the square root of 47 (no theta*: sqrt(47) ~ 6.8557 stands for it) */
       yTex(S, { in: 2, motion: "crossFade" });
-      /* click 3: theta x theta, each theta's square flying from its panel (pairFly: the pair is theta with itself) */
-      headTex(S, tb, 1, "\\theta \\times \\theta", { in: 3, motion: "crossFade" });
+      /* click 3: theta x theta, each theta's square flying from its panel (pairFly: the pair is theta with itself); its
+         panels Mint (decision 69) */
+      headTex(S, tb, 1, SQ_HEAD, { in: 3, motion: "crossFade" });
       PP.forEach(function (p, r) {
         var b = tb.box(r, 0);
-        S.svg(tb.cell("res", 0, r, 1, p.square), { in: 3, motion: { name: "pairFly", to: [tb.cx[1], tb.cy(r)], delay: r * 2 * T.Stagger,
+        S.svg(tb.cell("lit", R.predictions, r, 1, p.square), { in: 3, motion: { name: "pairFly", to: [tb.cx[1], tb.cy(r)], delay: r * 2 * T.Stagger,
           pairs: [{ a: b, b: b, fig: p.square }] } });
       });
       /* click 4: y - theta x theta */
-      headTex(S, tb, 2, "y - \\theta \\times \\theta", { in: 4, motion: "crossFade" });
+      headTex(S, tb, 2, DIFF_HEAD, { in: 4, motion: "crossFade" });
       PP.forEach(function (p, r) {
         S.svg(tb.cell("res", 0, r, 2, p.diff), { in: 4, motion: { name: "flip", delay: r * T.Stagger } });
       });
@@ -5842,14 +5892,14 @@ window.BAB_FACTS = {
          dimming leave, then the table glides aside, sqrt(47) and y = 47 to the left column */
       list.push(slab(S, TAB68, { motion: NOW }));
       list.push(S.svg(tb.piece(tb.x, tb.x + tb.w, [0, 1, 2, 3]), { motion: NOW }));
-      list.push(headTex(S, tb, 0, "\\theta", { motion: NOW }));
-      list.push(headTex(S, tb, 1, "\\theta \\times \\theta", { motion: NOW }));
-      var hDiff = headTex(S, tb, 2, "y - \\theta \\times \\theta", { motion: NOW });
+      list.push(headTex(S, tb, 0, TH_HEAD, { motion: NOW }));
+      list.push(headTex(S, tb, 1, SQ_HEAD, { motion: NOW }));
+      var hDiff = headTex(S, tb, 2, DIFF_HEAD, { motion: NOW });
       list.push(hDiff);
       list.push(S.svg(headWords(tb, 3, "ideal update"), { motion: NOW }));
       PP.forEach(function (p, r) {
         list.push(S.svg(person(p, tb.cy(r)), { motion: NOW }));
-        list.push(S.svg(still(tb.cell("lit", p.i, r, 0, p.text) + tb.cell("res", 0, r, 1, p.square) + tb.cell("res", 0, r, 2, p.diff) +
+        list.push(S.svg(still(tb.cell("lit", R.parameters, r, 0, p.text) + tb.cell("lit", R.predictions, r, 1, p.square) + tb.cell("res", 0, r, 2, p.diff) +
           tb.cell("res", 0, r, 3, p.ideal)), { motion: NOW }));
       });
       S.glide(list, 1, { by: ASIDE, open: true, delay: T.Fade });

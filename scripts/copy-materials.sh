@@ -123,9 +123,10 @@ echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $FP_FILES | w
 # cell downloads from this site: public/exercises/we1/poker/. Colab opens the notebook from this repository on
 # GitHub; the script runs with python3 (Claude Code, a terminal). Beside them the rules sheet, w1-project/rules/
 # rules.pdf, as flop_poker_rules.pdf: a click on the site saves it under this name.
+# data_rehearsal.npz: the notebook of 23 December 2026 downloads it when no data file of the arena is there.
 snapshot "$SETUP" poker w1-project/template w1-project/rules
 rm -rf "$NOTEBOOKS/poker"
-POKER_FILES="poker_template.ipynb poker_template.py flop_poker.py poker_prepare.py poker_finish.py"
+POKER_FILES="poker_template.ipynb poker_template.py flop_poker.py poker_prepare.py poker_finish.py data_rehearsal.npz"
 copy "$TMP/poker/w1-project/template" "$NOTEBOOKS/poker" $POKER_FILES
 mv "$TMP/poker/w1-project/rules/rules.pdf" "$TMP/poker/w1-project/rules/flop_poker_rules.pdf"
 copy "$TMP/poker/w1-project/rules" "$NOTEBOOKS/poker" flop_poker_rules.pdf

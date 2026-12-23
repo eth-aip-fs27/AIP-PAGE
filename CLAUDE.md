@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `359c41f` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `359c41f` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `359c41f` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `120b49b` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `b663817` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `7be7f19` |
@@ -88,7 +88,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   pieces by the folder's name, so the folder keeps the name `babylonian-square-root-alt`. The live coding loads Python
   from cdn.jsdelivr.net; offline, Run shows the build's recorded run.
 - PyTorch 1: `index.html` holds the problem (`1_problem.html`, scenes 1 to 8), the method (`2_method.html`, scene
-  9), the code (`3_code.html`, the notebook's code in 12 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
+  9), the code (`3_code.html`, the notebook's code in 13 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
   10 to 14) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
   `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 14 links the notebook in Colab (a new tab).
   The pages load nothing from the network and show no data of the competition: the examples are invented, the scores
@@ -416,3 +416,5 @@ Visualizations, Coding exercises.
 - 2026-12-23: the quantum computing visualization recopied, w1-lecture-material `4a0a03f`: the captions of pages 1 to 3
   clear of the drawings, at most two sentences on screen; Back shows a click complete at once on every page; every page
   and the holder built at setup `6c4d51e`; scenes and clicks unchanged; only this folder copied.
+- 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `b663817`: the code page anew: a separator,
+  the notebook's code inline, 13 steps; its labels at their place in Safari; only this folder copied.

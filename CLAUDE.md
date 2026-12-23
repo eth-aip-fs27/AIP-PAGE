@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `359c41f` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `359c41f` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `359c41f` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `c5ec839` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `120b49b` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `7be7f19` |
@@ -408,3 +408,5 @@ Visualizations, Coding exercises.
 - 2026-12-23: flop poker recopied, w1-lecture-material `8937983`: the code page on the notebook as published (`f30a66a`,
   its code inline) in 12 steps, the training loop in PyTorch 1's order; the arena's captions beside their objects; 11
   scenes and 12 steps, 108 clicks; only this folder copied.
+- 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `120b49b`: the method anew: each sentence
+  beside its object, ReLU slid on top of the matrix; only this folder copied.

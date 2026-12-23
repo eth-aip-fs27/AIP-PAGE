@@ -4630,6 +4630,13 @@ window.PT_FACTS = {
      Box by default): a Paper zigzag 12 px high (its points 6 px above and below o.at, 6 px apart across), its stroke
      4 px, from 6 px left of the Box to 6 px right of it. Returns the wall with w.mark (the zigzag's markup); its
      w.markup() draws the mark over the cells.
+   - PTW.fold(w, to, o): the fold of the wall w into the band to (a PTW.wall as wide, any place) with its break mark at
+     o.at: w's part from its top to o.y1 (its bottom) as pieces { markup, by }, by the glide [dx, dy] that brings each
+     into the band: f.low (the rows under the mark: their Box, their cells), f.mid (the rows between, o.bands bands of
+     them, 9, from the last to the first, each in two halves) and f.up (the rows over the mark), drawn in that order.
+     All pieces glide on one click: the rows of f.up and f.low land on the band's rows, each band of f.mid ends under
+     f.up's Box, its outer edges 2 px inside it (it leaves on the next click: nine edges on one half pixel would show
+     as a dark line), and no gap opens between two pieces on the way.
    - PTW.lamps(o): a band of lamps: a Box o.w x o.h px at (o.x, o.y), dots of radius 1.7 px on a pitch of 6 px (as many
      as fit, centred), each lit (White) or 0 (Unlit), o.share of them lit (0.5), o.seed. Returns l: l.box, l.ncols,
      l.nrows, l.cx(j), l.cy(k), l.lit(k, j) (true or false), l.frame(), l.dots(k0, k1, dark) (rows k0 to k1 - 1, one
@@ -4752,6 +4759,32 @@ window.PT_FACTS = {
     return w;
   }
 
+  /* ==== the fold of a wall into its band: each frame LAP px longer at its top, under the piece above it, so that no
+     line of paper shows between two pieces at any scale of the page */
+  function fold(w, to, o) {
+    o = o || {};
+    var LAP = 6, IN = 2, y0 = w.box.y, y1 = o.y1 == null ? y0 + w.box.h : o.y1, rr = w.rowsIn(y0, y1), b = to.box, at = o.at;
+    var ka = to.rowsIn(b.y, at)[1], kb = to.nrows - ka, a = rr[0] + ka, c = rr[1] - kb, nb = o.bands || 9, dx = b.x - w.box.x;
+    var jm = Math.floor(w.ncols / 2), xm = w.wall.left(jm) - GAP / 2;
+    function piece(markup, dy, inX) { return { markup: markup, by: [dx + (inX || 0), dy] }; }
+    /* the left (side 0) or right half of rows k0 to k1 - 1 in its Box from ya to yb; the two Boxes meet over a gap */
+    function half(side, k0, k1, ya, yb) {
+      var by = w.wall.shades.map(function () { return []; }), xa = side ? xm - GAP / 2 : w.box.x, xb = side ? w.box.x + w.box.w : xm + GAP / 2;
+      for (var k = k0; k < k1; k += 1) {
+        for (var j = side ? jm : 0; j < (side ? w.ncols : jm); j += 1) if (w.counts[k][j]) by[w.counts[k][j] - 1].push([w.wall.left(j), w.wall.top(k)]);
+      }
+      return D.rect(xa, ya, xb - xa, yb - ya, V("Box")) + by.map(function (p, i) { return cellPath(p, w.wall.shades[i]); }).join("");
+    }
+    var low = [piece(w.frame(y1 - (b.y + b.h - at) - LAP, y1), b.y + b.h - y1),
+      piece(w.cells(c, rr[1]), to.wall.top(ka) - w.wall.top(c))], mid = [];
+    for (var i = nb - 1; i >= 0; i -= 1) {
+      var k0 = a + Math.round((c - a) * i / nb), k1 = a + Math.round((c - a) * (i + 1) / nb), end = w.wall.top(k1) - GAP / 2;
+      if (k1 > k0) [0, 1].forEach(function (s) { mid.push(piece(half(s, k0, k1, w.wall.top(k0) - GAP / 2 - LAP, end), at - end, s ? -IN : IN)); });
+    }
+    return { low: low, mid: mid, up: [piece(w.frame(y0, y0 + at - b.y), b.y - y0),
+      piece(w.cells(rr[0], a), to.wall.top(0) - w.wall.top(rr[0]))] };
+  }
+
   /* ==== a band of lamps */
   function lamps(o) {
     o = o || {};
@@ -4826,7 +4859,8 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP,
+    PAD: PAD };
 })(window);
 
 </script>
@@ -4838,16 +4872,19 @@ window.PT_FACTS = {
    drawn o.vec px (8); the rows as a band with the break mark; walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (s = 0.45) and the code page's pictures (s = 0.3) use
    it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the options of the method (VISUAL.md's places) and of the code picture (PLAN.md's places,
-     the arrows and the third label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from
-     PTN.METHOD): s (px a feature), sizes ([785, 256, 64, 1]), vec (8), x (X's left), top and h (the rows band), at
+   - PTN.METHOD, PTN.CODE: the options of the method (scene 9: the columns far enough apart for their names, l bar's
+     panel right of l with its trunk over it) and of the code picture (PLAN.md's places, the arrows and the third
+     label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from PTN.METHOD, but panelRole):
+     s (px a feature), sizes ([785, 256, 64, 1]), vec (8), x (X's left), top and h (the rows band), at
      (the break mark's y; null: the band's middle), gap1 (X to H_1), gap (between columns), bGap (b's bottom to the
      band, 8), wGap (W's bottom to b, 6), l (the column l: true or false), panel ([x, y] of the panel's Box; null:
-     centred under l, panelDrop px under the band), labelUp (per W, its label's baseline that many px above it),
+     centred under l, panelDrop px under the band), panelRole (the role, a key of DL.ROLES, whose colour fills the
+     result panel, its Halo round it; none: White), labelUp (per W, its label's baseline that many px above it),
      labelAnchor (per W, "middle": centred over it; "start": from labelIn px left of it; labelIn one number or one per
      W), bLabel ({ dx, dy }: b_k's name dx px right of b_k, its baseline dy px under b_k's top; null: no names of b,
      as in the code picture, whose 40 px gaps hold none clear of the next column), nameBase (the baseline of the
-     names under the columns), trunk (the x of the arrows' trunk), arrowY (per W, the y where its arrow lands), tip
+     names under the columns), trunk (the x of the arrows' trunk: over the panel it starts at the panel's top edge,
+     right of it at its right edge), arrowY (per W, the y where its arrow lands), tip
      (px between an arrow's tip and its wall), markFrom, markTo (the break mark from markFrom px left of X to markTo
      px right of the last column), seed (the first seed of the walls), share (the lamps lit).
    - PTN.places(o): every place, in stage px: s, sizes, L (the layers, 3); X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1]
@@ -4867,7 +4904,8 @@ window.PT_FACTS = {
      dots(i0, i1, dark) (lamps: White lit, Unlit at 0; dark: all Unlit), dotBands(nb, dark), cells(i0, i1, fill)
      (squares of 4 px, UnlitFig by default), cellBands(nb, fill) }: the rows of a band of dotBands and of cellBands
      are the same; the output's lit cells: cells(..., "White"), its dark ones: "Unlit".
-     n.mark(): the break mark across the band (PTW.band's zigzag, Paper). n.panel(): the result panel in its Box, no
+     n.mark(): the break mark across the band (PTW.band's zigzag, Paper), one for all columns (scene 9 draws one per
+     column in its place: a caption stands clear of a Paper line, too). n.panel(): the result panel in its Box, no
      figure. n.labelTex(k, figs): "W_k: r x c" in TeX, figs the sizes as shown (PT.Ftex). n.arrow(i, o): the i-th
      arrow in drawing order: { k, line, head } (Ink 5 px, miter corners; the head a triangle 18 px long, 18 px
      across; o.ghost: Ghost, dashed). n.rowCells(i), n.row(i): the boxes of the cells of X's row i, and their box;
@@ -4884,10 +4922,10 @@ window.PT_FACTS = {
   var D = global.DL, V = D.V, f2 = D.f2, P = global.PTW, PITCH = P.CELL + P.GAP;
   var LABEL = 44, NAME = 48, BNAME = 40, LBAR = 52, HEAD = 18, HALF = 9, LINE = 5;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 };
-  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 886, top: 640, h: 160, at: 739, gap1: 32, gap: 72, bGap: 8,
-    wGap: 6, l: true, panel: null, panelDrop: 78, labelUp: [18, 18, 18], labelAnchor: ["middle", "start", "start"], labelIn: 6,
-    bLabel: { dx: 8, dy: 22 }, nameBase: 858, trunk: 1800, arrowY: [360, 520, 603], tip: 2, markFrom: 8, markTo: 16, seed: 31,
-    share: 0.5 };
+  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 740, top: 616, h: 160, at: 715, gap1: 32, gap: 88, bGap: 8,
+    wGap: 6, l: true, panel: [1681, 649], panelRole: "losses", panelDrop: 78, labelUp: [18, 28, 26],
+    labelAnchor: ["middle", "start", "start"], labelIn: 6, bLabel: { dx: 8, dy: 24 }, nameBase: 834, trunk: 1734,
+    arrowY: [336, 488, 574], tip: 2, markFrom: 8, markTo: 8, seed: 31, share: 0.5 };
   var CODE = { s: 0.3, sizes: [785, 256, 64, 1], vec: 8, x: 1168, top: 690, h: 120, at: null, gap1: 32, gap: 40, bGap: 8,
     wGap: 6, l: false, panel: [1692, 852], panelDrop: 42, labelUp: [18, 18, 15], labelAnchor: ["middle", "start", "start"],
     labelIn: [6, 6, 14], bLabel: null, nameBase: 852, trunk: 1818, arrowY: [480, 594, 658], tip: 2, markFrom: 8, markTo: 16,
@@ -4896,6 +4934,7 @@ window.PT_FACTS = {
   function opts(o) {
     var p = {}, k;
     for (k in METHOD) if (Object.prototype.hasOwnProperty.call(METHOD, k)) p[k] = METHOD[k];
+    p.panelRole = null;   // no option inherited: a panel of another set stays White
     for (k in o || {}) if (Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined) p[k] = o[k];
     return p;
   }
@@ -4933,12 +4972,13 @@ window.PT_FACTS = {
     var nb = o.nameBase;
     R.names = { X: { cx: mid(R.X), base: nb, size: NAME }, H: R.H.map(function (b) { return { cx: mid(b), base: nb, size: NAME }; }),
       y: { cx: mid(R.y), base: nb, size: NAME }, l: R.l ? { cx: mid(R.l), base: nb, size: NAME } : null };
-    /* the arrows: W_L's from the panel's right edge to the trunk, up and left; each next one from the junction of
-       the one before, up the trunk and left */
-    var from = [R.panel.x + R.panel.w, R.panel.y + R.panel.h / 2];
+    /* the arrows: W_L's from the panel to the trunk, up and left (the trunk over the panel: from its top edge; right of
+       it: from its right edge); each next one from the junction of the one before, up the trunk and left */
+    var over = o.trunk > R.panel.x && o.trunk < R.panel.x + R.panel.w;
+    var from = over ? [o.trunk, R.panel.y] : [R.panel.x + R.panel.w, R.panel.y + R.panel.h / 2];
     for (k = L; k >= 1; k -= 1) {
       var Wk = R.W[k - 1], ay = o.arrowY[k - 1], tipX = Wk.x + Wk.w + o.tip, pts = [from];
-      if (k === L) pts.push([o.trunk, from[1]]);
+      if (k === L && !over) pts.push([o.trunk, from[1]]);
       pts.push([o.trunk, ay], [tipX + HEAD, ay]);
       R.arrows.push({ k: k, pts: pts, tip: [tipX, ay], head: [[tipX, ay], [tipX + HEAD, ay - HALF], [tipX + HEAD, ay + HALF]] });
       from = [o.trunk, ay];
@@ -5015,9 +5055,9 @@ window.PT_FACTS = {
       return P.band({ x: B.x0 + 6, y: B.top, w: B.x1 - B.x0 - 12, h: B.h, role: "blank", at: B.at }).mark;
     };
     n.panel = function () {
-      var b = R.panel, r = R.result, g = RES.halo;
-      return D.rect(b.x, b.y, b.w, b.h, V("Box")) + D.rect(r.x - g, r.y - g, r.w + 2 * g, r.h + 2 * g, V("RHalo")) +
-        D.rect(r.x, r.y, r.w, r.h, V("White"));
+      var b = R.panel, r = R.result, g = RES.halo, c = o.panelRole ? D.ROLES[o.panelRole] : null;
+      return D.rect(b.x, b.y, b.w, b.h, V("Box")) + D.rect(r.x - g, r.y - g, r.w + 2 * g, r.h + 2 * g, V(c ? c + "Halo" : "RHalo")) +
+        D.rect(r.x, r.y, r.w, r.h, V(c || "White"));
     };
     n.labelTex = function (k, figs) {
       var f = figs || R.sizes.map(String);
@@ -5969,13 +6009,20 @@ window.PT_PIECES = [
     cut.push(yLow);
     var yDim = S.svg(PTW.dims(yb, "right", F(S, "minutes"), dims), { in: 2, motion: "drawOn", delay: late });
     var symY = D.texAt(S, "\\phantom{X}, y", SX, base, FS, { in: 2, motion: ink, delay: late, col: sky });
-    /* click 3: the part under the cut glides down; the dimension lines glide into the two parts; the names */
+    /* click 3: the part under the cut glides down; the dimension lines glide into the two parts; the names. Each new
+       line in an element whose corner is its start, and the glide's old line in the same places (from): dimsGlide scales
+       the line about that corner, and the line keeps between its two bars only when it starts there */
     S.glide(cut, 3, { by: [0, DROP] });
     [[XB, "left", xDim], [yb, "right", yDim]].forEach(function (q) {
-      var tr = S.svg(PTW.dims(part(q[0], top, CUT), q[1], F(S, "train"), dims));
-      var va = S.svg(PTW.dims(part(q[0], CUT + DROP, bot + DROP), q[1], F(S, "valid"), dims));
-      S.dimsGlide(q[2], tr, 3);
-      S.swap(q[2], va, 3, { name: "dimsGlide", from: q[2] });
+      var b = q[0], x = q[1] === "left" ? b[0] - dims.off : b[0] + b[2] + dims.off;
+      [["train", part(b, top, CUT)], ["valid", part(b, CUT + DROP, bot + DROP)]].forEach(function (p) {
+        var from = document.createElement("div"), y = p[1][1];
+        function line(a, n) {
+          return '<svg width="1" height="1" viewBox="0 0 1 1">' + PTW.dims([a[0] - x, a[1] - y, a[2], a[3]], q[1], F(S, n), dims) + "</svg>";
+        }
+        from.innerHTML = line(b, "minutes");
+        S.swap(q[2], S.add(line(p[1], p[0]), x, y), 3, { name: "dimsGlide", from: { el: from } });
+      });
     });
     function pair(w) { return "X_{\\mathrm{" + w + "}}, y_{\\mathrm{" + w + "}}"; }
     function word3(w) { return D.m(D.tc(R.data, pair(w))); }

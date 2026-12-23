@@ -4630,6 +4630,13 @@ window.PT_FACTS = {
      Box by default): a Paper zigzag 12 px high (its points 6 px above and below o.at, 6 px apart across), its stroke
      4 px, from 6 px left of the Box to 6 px right of it. Returns the wall with w.mark (the zigzag's markup); its
      w.markup() draws the mark over the cells.
+   - PTW.fold(w, to, o): the fold of the wall w into the band to (a PTW.wall as wide, any place) with its break mark at
+     o.at: w's part from its top to o.y1 (its bottom) as pieces { markup, by }, by the glide [dx, dy] that brings each
+     into the band: f.low (the rows under the mark: their Box, their cells), f.mid (the rows between, o.bands bands of
+     them, 9, from the last to the first, each in two halves) and f.up (the rows over the mark), drawn in that order.
+     All pieces glide on one click: the rows of f.up and f.low land on the band's rows, each band of f.mid ends under
+     f.up's Box, its outer edges 2 px inside it (it leaves on the next click: nine edges on one half pixel would show
+     as a dark line), and no gap opens between two pieces on the way.
    - PTW.lamps(o): a band of lamps: a Box o.w x o.h px at (o.x, o.y), dots of radius 1.7 px on a pitch of 6 px (as many
      as fit, centred), each lit (White) or 0 (Unlit), o.share of them lit (0.5), o.seed. Returns l: l.box, l.ncols,
      l.nrows, l.cx(j), l.cy(k), l.lit(k, j) (true or false), l.frame(), l.dots(k0, k1, dark) (rows k0 to k1 - 1, one
@@ -4752,6 +4759,32 @@ window.PT_FACTS = {
     return w;
   }
 
+  /* ==== the fold of a wall into its band: each frame LAP px longer at its top, under the piece above it, so that no
+     line of paper shows between two pieces at any scale of the page */
+  function fold(w, to, o) {
+    o = o || {};
+    var LAP = 6, IN = 2, y0 = w.box.y, y1 = o.y1 == null ? y0 + w.box.h : o.y1, rr = w.rowsIn(y0, y1), b = to.box, at = o.at;
+    var ka = to.rowsIn(b.y, at)[1], kb = to.nrows - ka, a = rr[0] + ka, c = rr[1] - kb, nb = o.bands || 9, dx = b.x - w.box.x;
+    var jm = Math.floor(w.ncols / 2), xm = w.wall.left(jm) - GAP / 2;
+    function piece(markup, dy, inX) { return { markup: markup, by: [dx + (inX || 0), dy] }; }
+    /* the left (side 0) or right half of rows k0 to k1 - 1 in its Box from ya to yb; the two Boxes meet over a gap */
+    function half(side, k0, k1, ya, yb) {
+      var by = w.wall.shades.map(function () { return []; }), xa = side ? xm - GAP / 2 : w.box.x, xb = side ? w.box.x + w.box.w : xm + GAP / 2;
+      for (var k = k0; k < k1; k += 1) {
+        for (var j = side ? jm : 0; j < (side ? w.ncols : jm); j += 1) if (w.counts[k][j]) by[w.counts[k][j] - 1].push([w.wall.left(j), w.wall.top(k)]);
+      }
+      return D.rect(xa, ya, xb - xa, yb - ya, V("Box")) + by.map(function (p, i) { return cellPath(p, w.wall.shades[i]); }).join("");
+    }
+    var low = [piece(w.frame(y1 - (b.y + b.h - at) - LAP, y1), b.y + b.h - y1),
+      piece(w.cells(c, rr[1]), to.wall.top(ka) - w.wall.top(c))], mid = [];
+    for (var i = nb - 1; i >= 0; i -= 1) {
+      var k0 = a + Math.round((c - a) * i / nb), k1 = a + Math.round((c - a) * (i + 1) / nb), end = w.wall.top(k1) - GAP / 2;
+      if (k1 > k0) [0, 1].forEach(function (s) { mid.push(piece(half(s, k0, k1, w.wall.top(k0) - GAP / 2 - LAP, end), at - end, s ? -IN : IN)); });
+    }
+    return { low: low, mid: mid, up: [piece(w.frame(y0, y0 + at - b.y), b.y - y0),
+      piece(w.cells(rr[0], a), to.wall.top(0) - w.wall.top(rr[0]))] };
+  }
+
   /* ==== a band of lamps */
   function lamps(o) {
     o = o || {};
@@ -4826,7 +4859,8 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP,
+    PAD: PAD };
 })(window);
 
 </script>
@@ -4838,16 +4872,19 @@ window.PT_FACTS = {
    drawn o.vec px (8); the rows as a band with the break mark; walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (s = 0.45) and the code page's pictures (s = 0.3) use
    it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the options of the method (VISUAL.md's places) and of the code picture (PLAN.md's places,
-     the arrows and the third label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from
-     PTN.METHOD): s (px a feature), sizes ([785, 256, 64, 1]), vec (8), x (X's left), top and h (the rows band), at
+   - PTN.METHOD, PTN.CODE: the options of the method (scene 9: the columns far enough apart for their names, l bar's
+     panel right of l with its trunk over it) and of the code picture (PLAN.md's places, the arrows and the third
+     label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from PTN.METHOD, but panelRole):
+     s (px a feature), sizes ([785, 256, 64, 1]), vec (8), x (X's left), top and h (the rows band), at
      (the break mark's y; null: the band's middle), gap1 (X to H_1), gap (between columns), bGap (b's bottom to the
      band, 8), wGap (W's bottom to b, 6), l (the column l: true or false), panel ([x, y] of the panel's Box; null:
-     centred under l, panelDrop px under the band), labelUp (per W, its label's baseline that many px above it),
+     centred under l, panelDrop px under the band), panelRole (the role, a key of DL.ROLES, whose colour fills the
+     result panel, its Halo round it; none: White), labelUp (per W, its label's baseline that many px above it),
      labelAnchor (per W, "middle": centred over it; "start": from labelIn px left of it; labelIn one number or one per
      W), bLabel ({ dx, dy }: b_k's name dx px right of b_k, its baseline dy px under b_k's top; null: no names of b,
      as in the code picture, whose 40 px gaps hold none clear of the next column), nameBase (the baseline of the
-     names under the columns), trunk (the x of the arrows' trunk), arrowY (per W, the y where its arrow lands), tip
+     names under the columns), trunk (the x of the arrows' trunk: over the panel it starts at the panel's top edge,
+     right of it at its right edge), arrowY (per W, the y where its arrow lands), tip
      (px between an arrow's tip and its wall), markFrom, markTo (the break mark from markFrom px left of X to markTo
      px right of the last column), seed (the first seed of the walls), share (the lamps lit).
    - PTN.places(o): every place, in stage px: s, sizes, L (the layers, 3); X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1]
@@ -4867,7 +4904,8 @@ window.PT_FACTS = {
      dots(i0, i1, dark) (lamps: White lit, Unlit at 0; dark: all Unlit), dotBands(nb, dark), cells(i0, i1, fill)
      (squares of 4 px, UnlitFig by default), cellBands(nb, fill) }: the rows of a band of dotBands and of cellBands
      are the same; the output's lit cells: cells(..., "White"), its dark ones: "Unlit".
-     n.mark(): the break mark across the band (PTW.band's zigzag, Paper). n.panel(): the result panel in its Box, no
+     n.mark(): the break mark across the band (PTW.band's zigzag, Paper), one for all columns (scene 9 draws one per
+     column in its place: a caption stands clear of a Paper line, too). n.panel(): the result panel in its Box, no
      figure. n.labelTex(k, figs): "W_k: r x c" in TeX, figs the sizes as shown (PT.Ftex). n.arrow(i, o): the i-th
      arrow in drawing order: { k, line, head } (Ink 5 px, miter corners; the head a triangle 18 px long, 18 px
      across; o.ghost: Ghost, dashed). n.rowCells(i), n.row(i): the boxes of the cells of X's row i, and their box;
@@ -4884,10 +4922,10 @@ window.PT_FACTS = {
   var D = global.DL, V = D.V, f2 = D.f2, P = global.PTW, PITCH = P.CELL + P.GAP;
   var LABEL = 44, NAME = 48, BNAME = 40, LBAR = 52, HEAD = 18, HALF = 9, LINE = 5;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 };
-  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 886, top: 640, h: 160, at: 739, gap1: 32, gap: 72, bGap: 8,
-    wGap: 6, l: true, panel: null, panelDrop: 78, labelUp: [18, 18, 18], labelAnchor: ["middle", "start", "start"], labelIn: 6,
-    bLabel: { dx: 8, dy: 22 }, nameBase: 858, trunk: 1800, arrowY: [360, 520, 603], tip: 2, markFrom: 8, markTo: 16, seed: 31,
-    share: 0.5 };
+  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 740, top: 616, h: 160, at: 715, gap1: 32, gap: 88, bGap: 8,
+    wGap: 6, l: true, panel: [1681, 649], panelRole: "losses", panelDrop: 78, labelUp: [18, 28, 26],
+    labelAnchor: ["middle", "start", "start"], labelIn: 6, bLabel: { dx: 8, dy: 24 }, nameBase: 834, trunk: 1734,
+    arrowY: [336, 488, 574], tip: 2, markFrom: 8, markTo: 8, seed: 31, share: 0.5 };
   var CODE = { s: 0.3, sizes: [785, 256, 64, 1], vec: 8, x: 1168, top: 690, h: 120, at: null, gap1: 32, gap: 40, bGap: 8,
     wGap: 6, l: false, panel: [1692, 852], panelDrop: 42, labelUp: [18, 18, 15], labelAnchor: ["middle", "start", "start"],
     labelIn: [6, 6, 14], bLabel: null, nameBase: 852, trunk: 1818, arrowY: [480, 594, 658], tip: 2, markFrom: 8, markTo: 16,
@@ -4896,6 +4934,7 @@ window.PT_FACTS = {
   function opts(o) {
     var p = {}, k;
     for (k in METHOD) if (Object.prototype.hasOwnProperty.call(METHOD, k)) p[k] = METHOD[k];
+    p.panelRole = null;   // no option inherited: a panel of another set stays White
     for (k in o || {}) if (Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined) p[k] = o[k];
     return p;
   }
@@ -4933,12 +4972,13 @@ window.PT_FACTS = {
     var nb = o.nameBase;
     R.names = { X: { cx: mid(R.X), base: nb, size: NAME }, H: R.H.map(function (b) { return { cx: mid(b), base: nb, size: NAME }; }),
       y: { cx: mid(R.y), base: nb, size: NAME }, l: R.l ? { cx: mid(R.l), base: nb, size: NAME } : null };
-    /* the arrows: W_L's from the panel's right edge to the trunk, up and left; each next one from the junction of
-       the one before, up the trunk and left */
-    var from = [R.panel.x + R.panel.w, R.panel.y + R.panel.h / 2];
+    /* the arrows: W_L's from the panel to the trunk, up and left (the trunk over the panel: from its top edge; right of
+       it: from its right edge); each next one from the junction of the one before, up the trunk and left */
+    var over = o.trunk > R.panel.x && o.trunk < R.panel.x + R.panel.w;
+    var from = over ? [o.trunk, R.panel.y] : [R.panel.x + R.panel.w, R.panel.y + R.panel.h / 2];
     for (k = L; k >= 1; k -= 1) {
       var Wk = R.W[k - 1], ay = o.arrowY[k - 1], tipX = Wk.x + Wk.w + o.tip, pts = [from];
-      if (k === L) pts.push([o.trunk, from[1]]);
+      if (k === L && !over) pts.push([o.trunk, from[1]]);
       pts.push([o.trunk, ay], [tipX + HEAD, ay]);
       R.arrows.push({ k: k, pts: pts, tip: [tipX, ay], head: [[tipX, ay], [tipX + HEAD, ay - HALF], [tipX + HEAD, ay + HALF]] });
       from = [o.trunk, ay];
@@ -5015,9 +5055,9 @@ window.PT_FACTS = {
       return P.band({ x: B.x0 + 6, y: B.top, w: B.x1 - B.x0 - 12, h: B.h, role: "blank", at: B.at }).mark;
     };
     n.panel = function () {
-      var b = R.panel, r = R.result, g = RES.halo;
-      return D.rect(b.x, b.y, b.w, b.h, V("Box")) + D.rect(r.x - g, r.y - g, r.w + 2 * g, r.h + 2 * g, V("RHalo")) +
-        D.rect(r.x, r.y, r.w, r.h, V("White"));
+      var b = R.panel, r = R.result, g = RES.halo, c = o.panelRole ? D.ROLES[o.panelRole] : null;
+      return D.rect(b.x, b.y, b.w, b.h, V("Box")) + D.rect(r.x - g, r.y - g, r.w + 2 * g, r.h + 2 * g, V(c ? c + "Halo" : "RHalo")) +
+        D.rect(r.x, r.y, r.w, r.h, V(c || "White"));
     };
     n.labelTex = function (k, figs) {
       var f = figs || R.sizes.map(String);
@@ -5380,155 +5420,224 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_method.js: the scene of "The method" (2_method.html), scene 9 of plan/PLAN.md, "2_method.html", 13 clicks;
-   the scheme from net.js at s = 0.45 (PTN.METHOD: the places of plan/VISUAL.md, "The method"). Every number through
-   PT.F with its key of model.py: features, train, sizes (the labels and the sentences of layers 1 to 3), example relu
-   (the ramp's ticks).
-   - Clicks 1 to 4: X_train (cascade), its dimension lines and symbol; per layer W_k and b_k (emerge from their bottoms,
-     stagger), the label "W_k: r x c" and b_k's name (popIn), the place of its product (H_1, H_2: dark lamps; y hat:
-     Unlit cells; crossFade).
-   - Click 5: row 5 of X_train lit (White 3 px; the Ink pointer right of it, in the gap before H_1: the dimension line
-     420,708 holds its left), column 11 of W_1 lit (White 4 px). The kit's inner product motion (S.innerFly, fast)
-     dims the rest while it plays; its pairs fly as the cells themselves, without figures: the 58 cells of the row,
-     the 58 of the column and the cell of b_1 under the column come out of their places into the cell of H_1 where
-     the row and the column meet (emerge), which keeps them, White, in a White ring of 3 px (popIn). The kit's chips
-     carry figures, the entries' and their products', and the walls have none (VISUAL.md, "Must not appear"): its
-     pairs are left out (only: []). Then H_1's band fills with UnlitFig cells (cascade).
-   - Click 6: the ramp (DL.Graph, Box 240 x 140 at (930, 300); drawOn); H_1's cells become lamps band by band
-     (crossFade, LightStep apart); the row, the column, the pointer and the meeting cell go (crossFade).
-   - Clicks 7 to 11: H_2's lamps, y hat's cells (White), band by band; y_train (dropIn); l (LightStep); l bar's
-     result panel, no figure (popIn); each band symbol as its column is named.
-   - Click 12: the arrows of the gradients from l bar back to W_3, then W_2, then W_1 (drawOn, one after the other);
-     as each lands, its head (popIn), and W_k and b_k lit (a White line 3 px inside each Box; LightOn).
-   - Click 13: each W and b after a step: 12% of its cells changed (n.changed; crossFade); the arrows and the lit lines
-     fade (Fade).
-   The break mark across the rows band is drawn last, over every column. */
+/* scenes_method.js: the scene of "The method" (2_method.html), scene 9 of plan/PLAN.md, "2_method.html", 15 clicks;
+   the scheme from net.js at s = 0.45 (PTN.METHOD). The cells by role (walls.js): X_train and y_train data, W and b net,
+   y hat pred, l loss; the products before ReLU UnlitFig, the lamps White and Unlit. Every number through PT.F with its
+   key of model.py: features, train, sizes, example relu (the ramp's ticks). The words: a caption beside its object
+   (PT.cap); a sentence about the whole scene (PT.say) on clicks 13 and 14. The formula strip: PT.formula's face,
+   size and baseline (y 916), its left edge x 534 (FORM): it ends left of the lamps of clicks 7 and 8.
+   - Click 1: X_train as scene 8 leaves it (the same wall: 353 x 480 at (886, 262), seed 7, cut at y 742), its two
+     dimension lines, its name.
+   - Click 2: the fold (PTW.fold): X_train into the band of the scheme, at P.X (GlideAside), its dimension lines
+     (S.dimsGlide) and its name with it; then the break mark (drawOn), then its caption.
+   - Clicks 3 to 5: per layer W_k and b_k (emerge from their bottoms), the label "W_k: r x c" and b_k's name (popIn), the
+     place of its product, dark (crossFade), with a break mark of its own, as every column of the rows band.
+   - Click 6: row 5 of X_train and column 11 of W_1 lit (White lines); the kit's inner product motion (S.innerFly, fast)
+     dims the rest while it plays; its pairs fly as the cells themselves, without figures (the walls have none; the
+     kit's chips carry some, so its own pairs are left out: only []): the 58 cells of the row, the 58 of the column and
+     the cell of b_1 under it come out of their places into the cell where the row and the column meet, which keeps
+     them, White, in a White ring. Then H_1's place fills with the product's cells (cascade).
+   - Clicks 7 and 8: ReLU for the first time, the eclipse's full form (S.eclipse): the ramp draws on, then the lamps of
+     H_1 light in a band LIFT px under their place; on the next click they glide up onto it, the product's cells leave.
+   - Click 9: layer 2 by the fast form, all on one click: the product's cells sweep in band by band, each band's lamps
+     light under them, hold, and glide up. The cells come and go within the click, so they are not among S.eclipse's
+     argument (which ?audit wants on screen the click before): they leave here at the time it gives them.
+   - Clicks 10 to 13: y hat's cells and l's by bands, y_train (dropIn), l bar's panel (popIn) right of l.
+   - Click 14: the arrows of the gradients from l bar back to W_3, then W_2, then W_1 (drawOn, one after the other), nabla
+     beside their trunk; as each lands, its head (popIn), and every cell of W_k and b_k is White for a moment (S.movie,
+     its first state; the kit's pulse swells to 1.6 times the size: W_1 would cover its label, b_1, H_1 and X_train).
+   - Click 15: each W and b after a step: 12% of its cells changed (n.changed; crossFade); the arrows and nabla fade
+     (Fade). */
 (function () {
   "use strict";
-  var D = window.DL, T = D.T, V = D.V, F = PT.F, m = D.m;
-  var NB = 13, ROW = 5, COL = 11;   // bands of rows of a column of the band; the row of X_train and the column of W_1 lit
-  var XT = "X_{\\mathrm{train}}", YT = "y_{\\mathrm{train}}";
+  var D = window.DL, T = D.T, V = D.V, F = PT.F, m = D.m, R = D.ROLES;
+  var NB = 13, ROW = 5, COL = 11;                    // bands of rows of a column of the rows band; the row and the column lit
+  var TALL = { x: 886, y: 262, w: 353, h: 600, role: "data", seed: 7, cut: 742 };   // X in scene 8; X_train down to the cut
+  var FORM = { x: 534, base: 916 };
+  function data(s) { return D.tc(R.data, s); }
+  function par(s) { return D.tc(R.parameters, s); }
+  function pred(s) { return D.tc(R.predictions, s); }
+  function loss(s) { return D.tc(R.losses, s); }
+  var XT = data("X_{\\mathrm{train}}"), YT = data("y_{\\mathrm{train}}"), YH = pred("\\hat y"), LB = loss("\\bar l");
+  var XW = XT + "\\," + par("W_1") + " + " + par("b_1");
+  function relu(s) { return "\\mathrm{ReLU}(" + s + ")"; }
 
   PT.scene(9, { title: "The method", build: function (S) {
-    var n = PTN.net(PTN.METHOD), P = n.P, L = P.L, k, i;
-    var sz = PT.Ftex(S, "sizes").split(", "), feat = F(S, "features");
+    var n = PTN.net(PTN.METHOD), P = n.P, L = P.L, LIFT = P.X.h + 16, k;
+    var sz = PT.Ftex(S, "sizes").split(", "), feat = F(S, "features"), rows = F(S, "train");
     PT.say(S, [
-      { text: m(XT) + ": the training minutes, one row each.", out: 2 },
-      { text: "Layer 1: " + m("W_1") + " and " + m("b_1") + ", " + feat + " in and " + sz[1] + " out, guessed at random at first.",
-        in: 2, out: 3 },
-      { text: "Layer 2: " + m("W_2") + " and " + m("b_2") + ", " + sz[1] + " in and " + sz[2] + " out.", in: 3, out: 4 },
-      { text: "Layer 3: " + m("W_3") + " and " + m("b_3") + ", " + sz[2] + " in and " + sz[3] + " out.", in: 4, out: 5 },
-      { text: "Each entry: a row of " + m(XT) + " times a column of " + m("W_1") + ", plus " + m("b_1") + ".", in: 5, out: 6 },
-      { text: "ReLU, the ramp: how far past the limit, else 0.", in: 6, out: 7 },
-      { text: "Layer 2 does the same with " + m("H_1") + ".", in: 7, out: 8 },
-      { text: "Layer 3 gives one number per minute: the prediction " + m("\\hat y") + ".", in: 8, out: 9 },
-      { text: m(YT) + ": the moves that followed.", in: 9, out: 10 },
-      { text: "The loss of each minute: the gap squared.", in: 10, out: 11 },
-      { text: m("\\bar l") + ": the mean of " + m("l") + ", the mean squared error.", in: 11, out: 12 },
-      { text: "We compute now the gradients.", in: 12, out: 13 },
-      { text: "For each number of the network: how much changing it moves " + m("\\bar l") + ".", in: 12, out: 13 },
-      { text: "Each number takes a small step against its gradient, as Nanni's prices did.", in: 13 }]);
-    PT.formula(S, XT + " W_1 + b_1", { in: 5 });
-    PT.formula(S, "H_1 = \\mathrm{ReLU}(" + XT + " W_1 + b_1)", { in: 6 });
-    PT.formula(S, "H_2 = \\mathrm{ReLU}(H_1 W_2 + b_2)", { in: 7 });
-    PT.formula(S, "\\hat y = H_2 W_3 + b_3", { in: 8 });
-    PT.formula(S, "l = (" + YT + " - \\hat y)^2", { in: 10 });
-    PT.formula(S, "\\bar l = (l_1 + \\dots + l_m) / m", { in: 11 });
-    var pic = [];   // the picture before click 5: dimmed while the inner product plays
-    function keep(it) { pic.push(it); return it; }
-
-    /* ==== click 1: X_train, its Box at once and its cells in bands (cascade), its dimension lines, its symbol */
-    var xb = [P.X.x, P.X.y, P.X.w, P.X.h];
-    keep(S.svg(n.X.frame()));
-    var xBands = n.X.bands(8).map(function (b) { return keep(S.svg(b)); });
-    S.cascade(xBands, 1, { delay: T.Fade });
-    keep(S.svg(D.dims(xb, "top", feat, { size: 38, off: P.X.y - 590 }), { motion: "drawOn" }));
-    keep(S.svg(PTW.dims(xb, "left", F(S, "train"), { size: 38, off: P.X.x - 856 }), { motion: "drawOn" }));
-    keep(n.tex(S, XT, P.names.X, { motion: "popIn" }));
-
-    /* ==== clicks 2 to 4: layer k, its walls from their bottoms, its label and b_k's name, its product's place */
-    var W = [], B = [];
-    for (k = 1; k <= L; k += 1) {
-      var at = k + 1, wb = P.W[k - 1], bb = P.b[k - 1], hp = n.H[k - 1];
-      W.push(keep(S.svg(n.W[k - 1].markup(), { in: at, motion: { name: "emerge", from: [wb.x + wb.w / 2, wb.y + wb.h] } })));
-      B.push(keep(S.svg(n.b[k - 1].markup(), { in: at, motion: { name: "emerge", from: [bb.x + bb.w / 2, bb.y + bb.h], delay: T.Stagger } })));
-      keep(n.tex(S, n.labelTex(k, sz), P.labels[k - 1], { in: at, motion: "popIn" }));
-      keep(n.tex(S, "b_" + k, P.bNames[k - 1], { in: at, motion: "popIn" }));
-      var dark = k < L ? hp.dots(0, hp.nrows, true) : hp.cells(0, hp.nrows, "Unlit");
-      keep(S.svg(hp.frame() + dark, { in: at, motion: "crossFade" }));
+      { text: "Training makes " + m(LB) + " small.", in: 13, out: 14 },
+      { text: "We compute now the gradients.", in: 14, out: 15 }]);
+    var strip = null, before = [];   // the formula on screen; the picture before click 6, dimmed while the inner product plays
+    function formula(tex, at, delay) {
+      var it = D.texAt(S, tex, FORM.x, FORM.base, T.Formula, { in: at, motion: strip ? undefined : { name: "crossFade", dur: T.Fade } });
+      if (strip) S.swap(strip, it, at, { name: "crossFade", delay: delay || 0 });
+      strip = it;
+    }
+    formula(XW, 6);
+    formula(relu(XW), 7);
+    formula("H_1 = " + relu(XW), 8, T.GlideAside);
+    formula("H_2 = " + relu("H_1\\," + par("W_2") + " + " + par("b_2")), 9);
+    formula(YH + " = H_2\\," + par("W_3") + " + " + par("b_3"), 10);
+    formula(loss("l") + " = (" + YT + " - " + YH + ")^2", 12);
+    formula(LB + " = (" + loss("l_1") + " + \\dots + " + loss("l_m") + ") / m", 13);
+    formula(par("W") + " \\leftarrow " + par("W") + " - \\alpha \\nabla W", 15);
+    function keep(it) { before.push(it); return it; }
+    function mid(b) { return b.x + b.w / 2; }
+    /* a caption for one click (at), w px wide, its o as PT.cap's; it leaves in Fade: the next click's ink comes there */
+    function cap(text, o, w, at, delay) {
+      var q = { in: at, delay: delay || 0, w: w }, j, it;
+      for (j in o) q[j] = o[j];
+      it = PT.cap(S, text, q);
+      if (at < 15) S.leave(it, at + 1, { name: "crossFade", dur: T.Fade });
+    }
+    /* the break mark across one column (its box b) */
+    function mark(b) { return PTW.band({ x: b.x, y: b.y, w: b.w, h: b.h, role: "blank", at: P.band.at }).mark; }
+    /* bands of cells or lamps lit one after the other on click at, from d ms */
+    function light(list, at, d) {
+      return list.map(function (b, q) {
+        return S.svg(b, { in: at, delay: (d || 0) + q * T.LightStep, motion: { name: "crossFade", dur: T.LightOn } });
+      });
     }
 
-    /* ==== the products, band by band: H_1's cells (click 5) become lamps (click 6); H_2's lamps (click 7); y hat's
-       cells (click 8) */
-    var h1Cells = n.H[0].cellBands(NB).map(function (b) { return S.svg(b); });
-    S.cascade(h1Cells, 5, { delay: T.Emerge });
-    n.H[0].dotBands(NB).forEach(function (b, q) {
-      S.swap(h1Cells[q], S.svg(b), 6, { name: "crossFade", delay: q * T.LightStep, dur: T.LightOn });
+    /* ==== clicks 1 and 2: X_train, whole, then folded into its band */
+    var tall = PTW.wall(TALL), tb = [TALL.x, TALL.y, TALL.w, TALL.cut - TALL.y], xb = [P.X.x, P.X.y, P.X.w, P.X.h];
+    var fold = PTW.fold(tall, n.X, { y1: TALL.cut, at: P.band.at }), dx = P.X.x - TALL.x, dy = P.X.y + P.X.h - TALL.cut;
+    function pieces(list) {
+      return list.map(function (q) { var it = S.svg(q.markup); S.glide(it, 2, { by: q.by }); return it; });
+    }
+    pieces(fold.low).forEach(keep);
+    pieces(fold.mid).forEach(function (it) { S.leave(it, 3, "crossFade"); });
+    pieces(fold.up).forEach(keep);
+    /* its dimension lines, each in an element whose corner is the start of the new line: S.dimsGlide scales the line
+       about that corner, and the line keeps between its two bars only when it starts there */
+    [["top", feat, D.dims, 34, [xb[0], xb[1] - 34]], ["left", rows, PTW.dims, 30, [xb[0] - 30, xb[1]]]].forEach(function (q) {
+      var two = [tb, xb].map(function (b) {
+        return S.add('<svg width="1" height="1" viewBox="0 0 1 1">' + q[2]([b[0] - q[4][0], b[1] - q[4][1], b[2], b[3]], q[0], q[1],
+          { size: 38, off: q[3] }) + "</svg>", q[4][0], q[4][1]);
+      });
+      S.dimsGlide(two[0], keep(two[1]), 2);
     });
-    function light(list, at) {
-      list.forEach(function (b, q) { S.svg(b, { in: at, delay: q * T.LightStep, motion: { name: "crossFade", dur: T.LightOn } }); });
+    var nx = P.names.X, name = keep(n.tex(S, XT, { cx: nx.cx - dx, base: nx.base - dy, size: nx.size }, { motion: "popIn" }));
+    S.glide(name, 2, { by: [dx, dy] });
+    cap(m(XT) + ": the training minutes, one row each.", { at: [796, (TALL.y + TALL.cut) / 2], side: "left" }, 414, 1);   // its tip as in scene 8
+    keep(S.svg(mark(P.X), { in: 2, motion: { name: "drawOn", delay: T.GlideAside } }));
+    cap("The zigzag marks rows left out: all " + rows + " would not fit on the screen.",
+      { at: [P.X.x + P.X.w + 12, P.band.at], side: "right" }, 470, 2, T.GlideAside + T.DrawOn);
+
+    /* ==== clicks 3 to 5: layer k, its walls from their bottoms, its label and b_k's name, its product's place; the
+       product's cells lie between the place and its break mark, and come later: prod[0] and prod[1] (UnlitFig), y hat */
+    var W = [], B = [], prod = [];
+    /* the places of the captions about the layers: beside W_1, over the labels of W_2 and W_3 */
+    var by1 = { to: P.W[0], side: "left", p: 75 }, over2 = { at: [P.W[1].x + 22, P.labels[1].base - 39], side: "above", p: 62 };
+    var over3 = { at: [P.W[2].x + 186, P.labels[2].base - 39], side: "above", p: 319, gap: 118 };
+    for (k = 1; k <= L; k += 1) {
+      var at = k + 2, wb = P.W[k - 1], bb = P.b[k - 1], hp = n.H[k - 1], late = { name: "crossFade", delay: T.Emerge };
+      W.push(keep(S.svg(n.W[k - 1].markup(), { in: at, motion: { name: "emerge", from: [mid(wb), wb.y + wb.h] } })));
+      B.push(keep(S.svg(n.b[k - 1].markup(), { in: at, motion: { name: "emerge", from: [mid(bb), bb.y + bb.h], delay: T.Stagger } })));
+      keep(n.tex(S, par(n.labelTex(k, sz)), P.labels[k - 1], { in: at, motion: "popIn", delay: T.Emerge }));
+      keep(n.tex(S, par("b_" + k), P.bNames[k - 1], { in: at, motion: "popIn", delay: T.Emerge }));
+      keep(S.svg(hp.frame() + (k < L ? hp.dots(0, hp.nrows, true) : hp.cells(0, hp.nrows, "Unlit")), { in: at, motion: late }));
+      if (k === 1) {
+        prod.push(hp.cellBands(NB).map(function (b) { return S.svg(b); }));
+        S.cascade(prod[0], 6, { delay: T.Emerge });
+      } else if (k === 2) {
+        prod.push(hp.cellBands(NB).map(function (b, q) {
+          return S.svg(b, { in: 9, delay: q * T.LightStep, motion: { name: "cascade", dur: T.Fade } });
+        }));
+      } else light(hp.cellBands(NB, R.predictions), 10);
+      keep(S.svg(mark(hp.box), { in: at, motion: late }));
     }
-    light(n.H[1].dotBands(NB), 7);
-    light(n.H[2].cellBands(NB, "White"), 8);
-    n.tex(S, "H_1", P.names.H[0], { in: 6, motion: "popIn" });
-    n.tex(S, "H_2", P.names.H[1], { in: 7, motion: "popIn" });
-    n.tex(S, "\\hat y", P.names.H[2], { in: 8, motion: "popIn" });
+    cap("Layer 1: " + m(par("W_1")) + " and " + m(par("b_1")) + ", " + feat + " in and " + sz[1] + " out, guessed at random at first.",
+      by1, 440, 3, T.Emerge);
+    cap("Layer 2: " + m(par("W_2")) + " and " + m(par("b_2")) + ", " + sz[1] + " in and " + sz[2] + " out.", over2, 450, 4, T.Emerge);
+    cap("Layer 3: " + m(par("W_3")) + " and " + m(par("b_3")) + ", " + sz[2] + " in and " + sz[3] + " out.", over3, 450, 5, T.Emerge);
 
-    /* ==== clicks 9 to 11: y_train, l, l bar's panel */
-    S.svg(n.y.markup(), { in: 9, motion: "dropIn" });
-    n.tex(S, YT, P.names.y, { in: 9, motion: "popIn" });
-    S.svg(n.l.frame(), { in: 10, motion: { name: "crossFade", dur: T.Fade } });
-    light(n.l.bands(NB), 10);
-    n.tex(S, "l", P.names.l, { in: 10, motion: "popIn" });
-    S.svg(n.panel(), { in: 11, motion: "popIn" });
-    n.tex(S, "\\bar l", P.lbar, { in: 11, motion: "popIn" });
-
-    /* ==== click 5: the row and the column lit, the pointer; the inner product into the cell where they meet */
-    var rb = n.row(ROW), cb = n.col(1, COL), M = n.meet(1, ROW, COL), cy = rb[1] + rb[3] / 2, tx = P.X.x + P.X.w + 4;
-    var lit = [S.svg(D.rect(rb[0] - 1.5, rb[1] - 1.5, rb[2] + 3, rb[3] + 3, "none", { stroke: V("White"), sw: 3 }),
-      { in: 5, motion: { name: "crossFade", dur: T.LightOn } }),
-    S.svg(D.rect(cb[0] - 2, cb[1] - 2, cb[2] + 4, cb[3] + 4, "none", { stroke: V("White"), sw: 4 }),
-      { in: 5, motion: { name: "crossFade", dur: T.LightOn } }),
-    S.svg(D.poly([[tx, cy], [tx + 21, cy - 12], [tx + 21, cy + 12]], V("Ink")), { in: 5, motion: "popIn" })];
+    /* ==== click 6: the row and the column lit; the inner product into the cell where they meet; H_1's place fills */
+    var rb = n.row(ROW), cb = n.col(1, COL), M = n.meet(1, ROW, COL), on = { in: 6, motion: { name: "crossFade", dur: T.LightOn } };
+    var lit = [rb, cb].map(function (b) {
+      return S.svg(D.rect(b[0] - 1.5, b[1] - 1.5, b[2] + 3, b[3] + 3, "none", { stroke: V("White"), sw: 3 }), on);
+    });
     var rowC = n.rowCells(ROW), colC = n.colCells(1, COL), cell = D.rect(M[0] - 2, M[1] - 2, 4, 4, V("White"));
     rowC.concat(colC, [n.bCell(1, COL)]).forEach(function (c) {
-      lit.push(S.svg(cell, { in: 5, motion: { name: "emerge", from: [c[0] + 2, c[1] + 2] } }));
+      lit.push(S.svg(cell, { in: 6, motion: { name: "emerge", from: [c[0] + 2, c[1] + 2] } }));
     });
-    lit.push(S.svg(D.rect(M[0] - 3.5, M[1] - 3.5, 7, 7, "none", { stroke: V("White"), sw: 3 }), { in: 5, motion: { name: "popIn", delay: T.Emerge } }));
+    lit.push(S.svg(D.rect(M[0] - 3.5, M[1] - 3.5, 7, 7, "none", { stroke: V("White"), sw: 3 }), { in: 6, motion: { name: "popIn", delay: T.Emerge } }));
     function blanks(list) { return list.map(function () { return ""; }); }
-    S.innerFly({ mode: "fast", a: { cells: rowC, figs: blanks(rowC) }, b: { cells: colC, figs: blanks(colC) }, only: [], dim: pic }, 5);
-    lit.forEach(function (it) { S.leave(it, 6, "crossFade"); });
+    S.innerFly({ mode: "fast", a: { cells: rowC, figs: blanks(rowC) }, b: { cells: colC, figs: blanks(colC) }, only: [], dim: before }, 6);
+    lit.forEach(function (it) { S.leave(it, 7, "crossFade"); });
+    cap("Each entry: a row of " + m(XT) + " times a column of " + m(par("W_1")) + ", plus " + m(par("b_1")) + ".",
+      { at: [M[0], P.X.y + P.X.h + 6], side: "below", p: 200 }, 560, 6, T.Emerge);
 
-    /* ==== click 6: the ramp, t from -2 to 2 at 50 px a unit, ReLU(t) from 0 to 2 */
+    /* ==== clicks 7 and 8: ReLU, the ramp; the lamps of H_1 under their place, then up onto it */
+    function low(mk) { return '<g transform="translate(0 ' + LIFT + ')">' + mk + "</g>"; }
     F(S, "example relu");
-    var rv = PT.value("example relu").split(", ").map(Number), up = rv.filter(function (v) { return v >= 0; });
-    var g = new D.Graph({ x: 930, y: 300, x0: rv[0], x1: rv[rv.length - 1], kx: 50, y0: 0, y1: up[up.length - 1], ky: 50, pad: 20, padX: 20,
-      marksX: [-1, 0, 1], marksY: [1], ticksX: rv, ticksY: up, unitX: "t", unitY: "ReLU(t)" });
-    S.svg(g.plot() + g.curve([[rv[0], 0], [0, 0], [up[up.length - 1], up[up.length - 1]]]) + g.axes(), { in: 6, motion: "drawOn" });
+    var rv = PT.value("example relu").split(", ").map(Number), up = rv.filter(function (v) { return v >= 0; }), hi = up[up.length - 1];
+    var g = new D.Graph({ x: 770, y: 340, x0: rv[0], x1: rv[rv.length - 1], kx: 50, y0: 0, y1: hi, ky: 50, pad: 20, padX: 20,
+      marksX: [-1, 0, 1], marksY: [1], ticksX: rv, ticksY: up, unitX: "entry", unitY: "lamp" });
+    S.leave(S.svg(g.plot() + g.curve([[rv[0], 0], [0, 0], [hi, hi]], { col: "White", w: 6 }) + g.axes(), { in: 7, motion: "drawOn" }), 8, "crossFade");
+    cap("ReLU, the ramp: an entry above 0 stays, any other becomes 0.", { at: [723, 410], side: "left", p: 50 }, 440, 7);
+    var h1 = n.H[0], box1 = { in: 7, motion: { name: "crossFade", dur: T.Fade, delay: T.DrawOn } };
+    var rise = [S.svg(low(h1.frame()), box1)].concat(light(h1.dotBands(NB).map(low), 7, T.DrawOn + T.Fade), [S.svg(low(mark(h1.box)), box1)]);
+    S.eclipse(rise, prod[0], 8, { lift: LIFT });
+    cap("Each lamp: ReLU of the entry above it, dark at 0.", { at: [P.H[0].x + P.H[0].w + 12, P.X.y + LIFT + 80], side: "right", gap: 18 },
+      414, 7, T.DrawOn + T.Fade);
+    n.tex(S, "H_1", P.names.H[0], { in: 8, motion: "popIn", delay: T.GlideAside });
+    cap(m("H_1") + ": " + sz[1] + " lamps for each minute, in the place of " + m(XW) + ".",
+      { at: [P.names.H[0].cx + 40, P.names.H[0].base - 12], side: "right", p: 20, gap: 54 }, 540, 8, T.GlideAside);
 
-    /* ==== click 12: the arrows, W_3's first; as each lands, its head (popIn), and W_k and b_k lit: a White line 3 px,
-       2 px inside the edge of each Box (White on Paper does not read), switching on (LightOn). The kit's pulse swells
-       to 1.6 times the size: W_1 would cover its label, b_1, H_1 and X_train. The lit lines go with the arrows. */
-    var arrows = [];
-    function litEdge(b) {
-      return D.rect(b.x + 3.5, b.y + 3.5, Math.max(b.w - 7, 1), Math.max(b.h - 7, 1), "none", { stroke: V("White"), sw: 3 });
+    /* ==== click 9: layer 2 by the fast form */
+    var h2 = n.H[1];
+    rise = [h2.frame()].concat(h2.dotBands(NB), [mark(h2.box)]).map(function (mk) { return S.svg(low(mk)); });
+    S.eclipse(rise, [], 9, { lift: LIFT, fast: true, step: T.LightStep });
+    var ec = S.eclipses[S.eclipses.length - 1];
+    prod[1].forEach(function (it) { S.leave(it, 9, { name: "crossFade", delay: ec.gone - T.CrossFade }); });
+    n.tex(S, "H_2", P.names.H[1], { in: 9, motion: "popIn", delay: ec.lands });
+    cap("Layer 2 does the same with " + m("H_1") + ": " + sz[2] + " lamps for each minute.", over2, 520, 9);
+
+    /* ==== clicks 10 to 13: y hat, y_train, l, l bar */
+    function under(nm, text, w, at) { cap(text, { at: [nm.cx, nm.base + 18], side: "below", gap: 18 }, w, at, T.PopIn); }
+    n.tex(S, YH, P.names.H[2], { in: 10, motion: "popIn" });
+    cap("Layer 3 gives one number per minute: the prediction " + m(YH) + ".", over3, 510, 10);
+    S.svg(n.y.markup() + mark(P.y), { in: 11, motion: "dropIn" });
+    n.tex(S, YT, P.names.y, { in: 11, motion: "popIn" });
+    under(P.names.y, m(YT) + ": the moves that followed.", 520, 11);
+    var fade = { in: 12, motion: { name: "crossFade", dur: T.Fade } };
+    S.svg(n.l.frame(), fade);
+    light(n.l.bands(NB), 12);
+    S.svg(mark(P.l), fade);
+    n.tex(S, loss("l"), P.names.l, { in: 12, motion: "popIn" });
+    under(P.names.l, m(loss("l")) + ": the loss of each minute.", 444, 12);
+    S.svg(n.panel(), { in: 13, motion: "popIn" });
+    n.tex(S, "\\bar l", P.lbar, { in: 13, motion: "popIn" });
+    cap(m(LB) + ": the mean squared error.", { at: [mid(P.panel), P.panel.y + P.panel.h + 6], side: "below",
+      gap: P.names.l.base + 36 - P.panel.y - P.panel.h - 6 }, 456, 13, T.PopIn);
+
+    /* ==== click 14: the arrows, W_3's first; as each lands, its head, and every cell of W_k and b_k flashes White */
+    var tx = P.arrows[0].pts[0][0] + 18, tag = { x: tx, base: 433, size: T.Formula };   // nabla right of the trunk
+    var arrows = [n.tex(S, "\\nabla", tag, { in: 14, motion: "popIn", delay: T.DrawOn })];
+    cap(m("\\nabla") + ": for each number of the network, how much changing it moves " + m(LB) + ".",
+      { at: [tx + 25, tag.base - 47], side: "above", gap: 90 }, 414, 14, T.DrawOn);
+    function whites(w) {
+      var d = "", r, j;
+      for (r = 0; r < w.nrows; r += 1) for (j = 0; j < w.ncols; j += 1) d += "M" + D.f2(w.wall.left(j)) + " " + D.f2(w.wall.top(r)) + "h4v4h-4z";
+      return '<path d="' + d + '" style="fill:' + V("White") + '"/>';
     }
     P.arrows.forEach(function (a, q) {
       var ar = n.arrow(q), land = (q + 1) * T.DrawOn;
-      arrows.push(S.svg(ar.line, { in: 12, motion: { name: "drawOn", delay: q * T.DrawOn } }));
-      arrows.push(S.svg(ar.head, { in: 12, motion: { name: "popIn", delay: land } }));
-      arrows.push(S.svg(litEdge(P.W[a.k - 1]) + litEdge(P.b[a.k - 1]), { in: 12, motion: { name: "crossFade", dur: T.LightOn, delay: land } }));
+      arrows.push(S.svg(ar.line, { in: 14, motion: { name: "drawOn", delay: q * T.DrawOn } }));
+      arrows.push(S.svg(ar.head, { in: 14, motion: { name: "popIn", delay: land } }));
+      arrows.push(S.movie(14, [whites(n.W[a.k - 1]) + whites(n.b[a.k - 1]), ""], { delay: land }));
     });
 
-    /* ==== click 13: each W and b after a step; the arrows and the lit lines fade */
+    /* ==== click 15: each W and b after a step */
     for (k = 1; k <= L; k += 1) {
-      S.swap(W[k - 1], S.svg(n.changed("W", k, { seed: 70 + k }).markup()), 13, "crossFade");
-      S.swap(B[k - 1], S.svg(n.changed("b", k, { seed: 80 + k }).markup()), 13, "crossFade");
+      S.swap(W[k - 1], S.svg(n.changed("W", k, { seed: 70 + k }).markup()), 15, "crossFade");
+      S.swap(B[k - 1], S.svg(n.changed("b", k, { seed: 80 + k }).markup()), 15, "crossFade");
     }
-    for (i = 0; i < arrows.length; i += 1) S.leave(arrows[i], 13, { name: "crossFade", dur: T.Fade });
-
-    /* ==== the break mark across the rows band, over every column */
-    keep(S.svg(n.mark()));
+    arrows.forEach(function (it) { S.leave(it, 15, { name: "crossFade", dur: T.Fade }); });
+    cap("Each number takes a small step against its gradient, as the prices did in the market.", by1, 440, 15);
+    cap("Then the same again, step after step.", { at: [FORM.x + 462, FORM.base - 20], side: "right", p: 25 }, 612, 15, T.PopIn);
   } });
 })();
 

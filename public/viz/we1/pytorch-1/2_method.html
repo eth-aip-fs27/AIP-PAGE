@@ -4062,7 +4062,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </script>
 <script id="pt-facts">
 window.PT_FACTS = {
- "axes": "price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0.03, 0.04, 0.05; -1, 0, 1",
+ "axes": "price 99, 100, 101, 102; groups 1, 20; correlation -1, 0, 1",
  "batch": "4,096",
  "batches": "103",
  "epochs": "4",
@@ -4614,8 +4614,9 @@ window.PT_FACTS = {
      between two rows. o.role: the colours of its cells by role (style/README.md, Rules, Colours by role; ROLES below,
      through DL.Wall's shades): "data" (X and y: Ghost and Sky cells, each column its own share of Sky, 0.45 on
      average), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the predictions: Mint, every
-     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient on the back of a W: Ghost and
-     UnlitFig, o.share UnlitFig, 0.3), "blank" (no cells: the Box alone); o.seed (1). Returns w:
+     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient: Ghost and UnlitFig, o.share
+     UnlitFig, 0.3), "zero" (a gradient at 0: Unlit, every cell), "blank" (no cells: the Box alone); o.seed (1).
+     Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.wall: the DL.Wall that holds the places
        of the cells (w.wall.left(j), w.wall.top(k), w.wall.cx(j), w.wall.cy(k), w.wall.cw, w.wall.ch);
        w.frame(y0, y1): the Box, or its part from y0 to y1 (px; the parts of a cut wall);
@@ -4623,7 +4624,7 @@ window.PT_FACTS = {
        w.rowsIn(y0, y1): [k0, k1], the rows whose cells start at y0 or below and above y1;
        w.bands(n, y0, y1): the rows between y0 and y1 (the whole wall by default) in n bands of about equal rows, the
        markup of each (the rows of an S.cascade);
-       w.markup(): the Box and all its cells.
+       w.markup(): the Box and all its cells; w.spec: the options it was made from.
    - PTW.vector(o): a wall one cell wide: o.w 8 px (cells 4 px, pad 2); o.x, o.y, o.h, o.role, o.cut, o.seed as
      PTW.wall.
    - PTW.band(o): the rows band of a big matrix: PTW.wall(o) with the break mark across it at o.at (the middle of the
@@ -4646,6 +4647,13 @@ window.PT_FACTS = {
      on the sides "left" and "right" the figure turned, reading upward. A figure whose ground and two bars are longer
      than the line stands beside the line, outside it (pad 10 px). Its parts as DL.dims's (g.d0, g.d1, line.dl, g.dn,
      data-dims), so that S.dimsGlide works on it; "top" and "bottom" with the figure on the line: DL.dims itself.
+   - The code page's: PTW.after(w, o): the wall w after a step: the same places, o.share of its cells (0.12) changed,
+     the dim fill for the bright one and back, chosen by PTW.rand(o.seed); also of a wall that PTW.after made. Returns
+     the wall with w.flash(fill): the cells that changed, in one fill. PTW.pick(w, rows, x, y): the rows of w given,
+     stacked in that order as a wall at (x, y): { box, rows: [{ markup, dy }] }: a row its strip of Box with its
+     cells, at its place in the stack; dy: the px from there down to its place in w. PTW.zig(x0, at, xa, xb): the
+     break mark at height at over the columns from xa to xb alone, in the phase of the mark that starts at x0
+     (PTW.band's). PTW.cells(pts, fill): cells of 4 px at the points given (their top left), one path.
    - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. */
 (function (global) {
   "use strict";
@@ -4658,6 +4666,7 @@ window.PT_FACTS = {
     pred: { shades: [D.ROLES.predictions], share: 1 },
     loss: { shades: ["Unlit", D.ROLES.losses], share: 0.5 },
     back: { shades: ["Ghost", "UnlitFig"], share: 0.3 },
+    zero: { shades: ["Unlit"], share: 1 },
     blank: { shades: [], share: 0 }
   };
 
@@ -4708,7 +4717,7 @@ window.PT_FACTS = {
       counts.push(row);
     }
     var w = { box: { x: o.x, y: o.y, w: o.w, h: o.h }, ncols: m, nrows: n, padX: cx[1], padTop: cy[1], padBottom: cy[2], wall: dw,
-      counts: counts };
+      counts: counts, spec: o };
     w.frame = function (y0, y1) {
       var a = y0 == null ? o.y : y0, b = y1 == null ? o.y + o.h : y1;
       return D.rect(o.x, a, o.w, b - a, V("Box"));
@@ -4757,6 +4766,35 @@ window.PT_FACTS = {
     }
     w.mark = D.pline(pts, V("Paper"), 4, { join: "miter", cap: "butt" });
     return w;
+  }
+
+  /* ==== a wall after a step, rows of a wall stacked, a piece of the break mark */
+  function after(w, o) {
+    o = o || {};
+    var nw = wall(w.spec), r = rand(o.seed), share = o.share == null ? 0.12 : o.share, moved = [];
+    nw.counts.forEach(function (row, k) {
+      row.forEach(function (c, j) {
+        var v = w.counts[k][j], turn = r() < share && nw.wall.shades.length > 1;
+        row[j] = turn ? 3 - v : v;
+        if (turn) moved.push([nw.wall.left(j), nw.wall.top(k)]);
+      });
+    });
+    nw.flash = function (fill) { return cellPath(moved, fill); };
+    return nw;
+  }
+  function pick(w, rows, x, y) {
+    var H = 2 * PAD + CELL, dx = x - w.box.x;
+    return { box: { x: x, y: y, w: w.box.w, h: (rows.length - 1) * PITCH + H }, rows: rows.map(function (k, i) {
+      var top = y + i * PITCH, by = w.wall.shades.map(function () { return []; });
+      w.counts[k].forEach(function (c, j) { if (c > 0) by[c - 1].push([w.wall.left(j) + dx, top + PAD]); });
+      return { markup: D.rect(x, top, w.box.w, H, V("Box")) + by.map(function (pts, q) { return cellPath(pts, w.wall.shades[q]); }).join(""),
+        dy: w.wall.top(k) - PAD - top };
+    }) };
+  }
+  function zig(x0, at, xa, xb) {
+    var i0 = Math.max(0, Math.floor((xa - 6 - x0) / 6)), i1 = Math.ceil((xb + 6 - x0) / 6), pts = [];
+    for (var i = i0; i <= i1; i += 1) pts.push([x0 + 6 * i, at + (i % 2 ? 6 : -6)]);
+    return D.pline(pts, V("Paper"), 4, { join: "miter", cap: "butt" });
   }
 
   /* ==== the fold of a wall into its band: each frame LAP px longer at its top, under the piece above it, so that no
@@ -4859,8 +4897,8 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP,
-    PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, after: after, pick: pick, zig: zig,
+    cells: cellPath, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 
 </script>

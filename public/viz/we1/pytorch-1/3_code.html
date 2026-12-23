@@ -3917,8 +3917,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      between two rows. o.role: the colours of its cells by role (style/README.md, Rules, Colours by role; ROLES below,
      through DL.Wall's shades): "data" (X and y: Ghost and Sky cells, each column its own share of Sky, 0.45 on
      average), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the predictions: Mint, every
-     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient on the back of a W: Ghost and
-     UnlitFig, o.share UnlitFig, 0.3), "blank" (no cells: the Box alone); o.seed (1). Returns w:
+     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient: Ghost and UnlitFig, o.share
+     UnlitFig, 0.3), "zero" (a gradient at 0: Unlit, every cell), "blank" (no cells: the Box alone); o.seed (1).
+     Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.wall: the DL.Wall that holds the places
        of the cells (w.wall.left(j), w.wall.top(k), w.wall.cx(j), w.wall.cy(k), w.wall.cw, w.wall.ch);
        w.frame(y0, y1): the Box, or its part from y0 to y1 (px; the parts of a cut wall);
@@ -3926,7 +3927,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
        w.rowsIn(y0, y1): [k0, k1], the rows whose cells start at y0 or below and above y1;
        w.bands(n, y0, y1): the rows between y0 and y1 (the whole wall by default) in n bands of about equal rows, the
        markup of each (the rows of an S.cascade);
-       w.markup(): the Box and all its cells.
+       w.markup(): the Box and all its cells; w.spec: the options it was made from.
    - PTW.vector(o): a wall one cell wide: o.w 8 px (cells 4 px, pad 2); o.x, o.y, o.h, o.role, o.cut, o.seed as
      PTW.wall.
    - PTW.band(o): the rows band of a big matrix: PTW.wall(o) with the break mark across it at o.at (the middle of the
@@ -3949,6 +3950,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      on the sides "left" and "right" the figure turned, reading upward. A figure whose ground and two bars are longer
      than the line stands beside the line, outside it (pad 10 px). Its parts as DL.dims's (g.d0, g.d1, line.dl, g.dn,
      data-dims), so that S.dimsGlide works on it; "top" and "bottom" with the figure on the line: DL.dims itself.
+   - The code page's: PTW.after(w, o): the wall w after a step: the same places, o.share of its cells (0.12) changed,
+     the dim fill for the bright one and back, chosen by PTW.rand(o.seed); also of a wall that PTW.after made. Returns
+     the wall with w.flash(fill): the cells that changed, in one fill. PTW.pick(w, rows, x, y): the rows of w given,
+     stacked in that order as a wall at (x, y): { box, rows: [{ markup, dy }] }: a row its strip of Box with its
+     cells, at its place in the stack; dy: the px from there down to its place in w. PTW.zig(x0, at, xa, xb): the
+     break mark at height at over the columns from xa to xb alone, in the phase of the mark that starts at x0
+     (PTW.band's). PTW.cells(pts, fill): cells of 4 px at the points given (their top left), one path.
    - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. */
 (function (global) {
   "use strict";
@@ -3961,6 +3969,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     pred: { shades: [D.ROLES.predictions], share: 1 },
     loss: { shades: ["Unlit", D.ROLES.losses], share: 0.5 },
     back: { shades: ["Ghost", "UnlitFig"], share: 0.3 },
+    zero: { shades: ["Unlit"], share: 1 },
     blank: { shades: [], share: 0 }
   };
 
@@ -4011,7 +4020,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       counts.push(row);
     }
     var w = { box: { x: o.x, y: o.y, w: o.w, h: o.h }, ncols: m, nrows: n, padX: cx[1], padTop: cy[1], padBottom: cy[2], wall: dw,
-      counts: counts };
+      counts: counts, spec: o };
     w.frame = function (y0, y1) {
       var a = y0 == null ? o.y : y0, b = y1 == null ? o.y + o.h : y1;
       return D.rect(o.x, a, o.w, b - a, V("Box"));
@@ -4060,6 +4069,35 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     }
     w.mark = D.pline(pts, V("Paper"), 4, { join: "miter", cap: "butt" });
     return w;
+  }
+
+  /* ==== a wall after a step, rows of a wall stacked, a piece of the break mark */
+  function after(w, o) {
+    o = o || {};
+    var nw = wall(w.spec), r = rand(o.seed), share = o.share == null ? 0.12 : o.share, moved = [];
+    nw.counts.forEach(function (row, k) {
+      row.forEach(function (c, j) {
+        var v = w.counts[k][j], turn = r() < share && nw.wall.shades.length > 1;
+        row[j] = turn ? 3 - v : v;
+        if (turn) moved.push([nw.wall.left(j), nw.wall.top(k)]);
+      });
+    });
+    nw.flash = function (fill) { return cellPath(moved, fill); };
+    return nw;
+  }
+  function pick(w, rows, x, y) {
+    var H = 2 * PAD + CELL, dx = x - w.box.x;
+    return { box: { x: x, y: y, w: w.box.w, h: (rows.length - 1) * PITCH + H }, rows: rows.map(function (k, i) {
+      var top = y + i * PITCH, by = w.wall.shades.map(function () { return []; });
+      w.counts[k].forEach(function (c, j) { if (c > 0) by[c - 1].push([w.wall.left(j) + dx, top + PAD]); });
+      return { markup: D.rect(x, top, w.box.w, H, V("Box")) + by.map(function (pts, q) { return cellPath(pts, w.wall.shades[q]); }).join(""),
+        dy: w.wall.top(k) - PAD - top };
+    }) };
+  }
+  function zig(x0, at, xa, xb) {
+    var i0 = Math.max(0, Math.floor((xa - 6 - x0) / 6)), i1 = Math.ceil((xb + 6 - x0) / 6), pts = [];
+    for (var i = i0; i <= i1; i += 1) pts.push([x0 + 6 * i, at + (i % 2 ? 6 : -6)]);
+    return D.pline(pts, V("Paper"), 4, { join: "miter", cap: "butt" });
   }
 
   /* ==== the fold of a wall into its band: each frame LAP px longer at its top, under the piece above it, so that no
@@ -4162,8 +4200,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP,
-    PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, after: after, pick: pick, zig: zig,
+    cells: cellPath, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 </script>
 <script id="pt-net">
@@ -4423,7 +4461,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0.03, 0.04, 0.05; -1, 0, 1","batch":"4,096","batches":"103","epochs":"4","example book":"98, 99, 100, 101, 102, 103","example minute":"26","example price":"100.5, 101","example relu":"-2, 0, 2","example row":"12.5, 8.1, 6.4, 3.9, 10.3","example shuffled":"318224, 9071, 402615, 77310, 250981, 141002","example submission":"(1, 0.12), (2, -0.05), (3, 0.31)","example walk":"99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101","example y":"-0.31","features":"785","groups":"20","last batch":"2,916","layer parameters":"201,216, 16,448, 65","leaderboard":"1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494","leaderboard shares":"49, 51","link":"https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb","lr":"0.001","minutes":"525,886","out data":["Downloading the competition's data (6.8 GB) into /content/drw ...","X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"],"out results":["Validation Pearson: 0.0088"],"out submission":["submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ...","Submission Ref:  60290338","Status:          COMPLETE","Public Score:    0.03845","Private Score:   0.05852","Description:     MLP, MSE, 4 epochs","Submission Date: 2026-12-22 18:40:50.207000","On the final private leaderboard, this score ranks 449 of 1,091 (late submissions do not enter it).","Final private leaderboard: 1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494 (1,091 teams)"],"out training":["validation Pearson: 0.0444","validation Pearson: 0.0266","validation Pearson: 0.0179","validation Pearson: 0.0088"],"parameters":"217,729","pearson":"0.0444, 0.0266, 0.0179, 0.0088","per day":"5","private":"0.05852","public":"0.03845","rank":"449","secret":"780","shares":"80, 20","sizes":"785, 256, 64, 1","teams":"1,091","test":"538,150","train":"420,708","valid":"105,178"},"file":"3_code.html","next":"4_kaggle.html#10.1","prev":"2_method.html#9.15","sep":{"kicker":"PyTorch 1, the code","road":["Data","Model, optimizer and loss","Training","Results","Submission"],"title":"The method in Python","words":"Now we write the method in Python with PyTorch, as in the notebook you will run."},"steps":[{"beats":[[[1],"",{"show":"walls"}],[[2],"",{"show":"dims"}],[[],"",{"out":["out data",2,2],"show":"pulse"}]],"caps":[],"clicks":5,"code":"X_train, y_train, X_valid, y_valid = load_data()\nprint(\"X_train:\", X_train.shape, \"X_valid:\", X_valid.shape)","do":"We wrote `load_data()` for you: it fetches the competition's data and gives it as four tensors, PyTorch's matrices. `.shape` gives the sizes of a tensor.","first":true,"focus":null,"id":"the-data","n":1,"numbers":[["features","785"],["train","420,708"],["valid","105,178"]],"out":[["out data",2,2]],"outs":[null,null,["X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"]],"picture":{"facts":{"105,178":"valid","420,708":"train","785":"features"},"kind":"pt","step":1},"prior":"","start":1,"title":"The data","unit":"Data","words":[]},{"beats":[[[2],"",{"show":"layer-1"}],[[3],"",{"show":"layer-2"}],[[4],"",{"show":"layer-3"}],[[1,5],"",{"show":"model"}],[[6],"",{"show":"gpu"}]],"caps":[],"clicks":7,"code":"model = nn.Sequential(\n    nn.Linear(785, 256), nn.ReLU(),\n    nn.Linear(256, 64), nn.ReLU(),\n    nn.Linear(64, 1)\n)\nmodel = model.to(DEVICE)","do":"`nn.Linear(785, 256)` holds $W_1$ and $b_1$, `nn.ReLU()` is the ramp, and `nn.Sequential` puts the layers one after the other. `model.to(DEVICE)` moves the network, its numbers guessed at random, to the GPU.","first":true,"focus":null,"id":"the-network","n":2,"numbers":[["sizes","785, 256, 64, 1"]],"out":[],"outs":[null,null,null,null,null],"picture":{"facts":{"785, 256, 64, 1":"sizes"},"kind":"pt","step":2},"prior":"","start":1,"title":"The network","unit":"Model, optimizer and loss","words":[["785","features"],["256","sizes"]]},{"beats":[[[7],"",{"show":"parameters"}],[[7],"",{"show":"lr"}],[[8],"",{"show":"loss-panel"}]],"caps":[],"clicks":5,"code":"optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\nloss_function = nn.MSELoss()  # mean squared error","do":"`torch.optim.Adam` makes the optimizer, which will step `model.parameters()`, the network's 217,729 numbers; `lr` sets the step size, $\\alpha$ in the market. `nn.MSELoss()`: the mean squared error, $\\bar l$ of the method.","first":false,"focus":null,"id":"optimizer-and-loss","n":3,"numbers":[["sizes","785, 256, 64, 1"],["parameters","217,729"],["lr","0.001"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"0.001":"lr","217,729":"parameters","785, 256, 64, 1":"sizes"},"kind":"pt","step":3},"prior":"model = nn.Sequential(\n    nn.Linear(785, 256), nn.ReLU(),\n    nn.Linear(256, 64), nn.ReLU(),\n    nn.Linear(64, 1)\n)\nmodel = model.to(DEVICE)","start":7,"title":"Optimizer and loss","unit":"Model, optimizer and loss","words":[["217,729","parameters"]]},{"beats":[[[1],"",{"show":"epoch"}],[[2],"",{"show":"shuffle"}]],"caps":[],"clicks":4,"code":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)","do":"Four epochs, each one pass over all training minutes. `torch.randperm`: their row numbers in a new random order each epoch, as in the market.","first":true,"focus":null,"id":"epochs","n":4,"numbers":[["sizes","785, 256, 64, 1"],["example shuffled","318224, 9071, 402615, 77310, 250981, 141002"],["train","420,708"],["features","785"],["epochs","4"]],"out":[],"outs":[null,null],"picture":{"facts":{"318224, 9071, 402615, 77310, 250981, 141002":"example shuffled","4":"epochs","420,708":"train","785":"features","785, 256, 64, 1":"sizes"},"kind":"pt","step":4},"prior":"","start":1,"title":"Epochs","unit":"Training","words":[]},{"beats":[[[3],"",{"show":"strip"}],[[4,5],"",{"show":"batch"}]],"caps":[],"clicks":4,"code":"    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]","do":"`split(4096)` cuts the shuffled row numbers into mini-batches of 4,096 rows, as in the market. `X_train[rows]` and `y_train[rows]`: the rows of one mini-batch and their moves.","first":false,"focus":null,"id":"mini-batches","n":5,"numbers":[["sizes","785, 256, 64, 1"],["example shuffled","318224, 9071, 402615, 77310, 250981, 141002"],["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["train","420,708"]],"out":[],"outs":[null,null],"picture":{"facts":{"103":"batches","2,916":"last batch","318224, 9071, 402615, 77310, 250981, 141002":"example shuffled","4":"epochs","4,096":"batch","420,708":"train","785":"features","785, 256, 64, 1":"sizes"},"kind":"pt","step":5},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)","start":3,"title":"Mini-batches","unit":"Training","words":[["4096","batch"],["4,096","batch"]]},{"beats":[[[6],"",{"show":"pass"}],[[6],"",{"show":"flatten"}],[[7],"",{"show":"loss"}]],"caps":[],"clicks":5,"code":"        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)","do":"`model(X_batch).flatten()`: one prediction per row, `output`, $\\hat y$ of the method. `loss`: their mean squared error against `y_batch`.","first":false,"focus":[3,10],"id":"prediction-and-loss","n":6,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":6},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]","start":6,"title":"Prediction and loss","unit":"Training","words":[]},{"beats":[[[8],"",{"show":"zero-grad"}]],"caps":[],"clicks":3,"code":"        optimizer.zero_grad()","do":"`optimizer.zero_grad()` sets the gradients to 0, one for each number of the network. `backward` adds to them, so each mini-batch starts from 0.","first":false,"focus":[3,10],"id":"gradients-to-0","n":7,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"]],"out":[],"outs":[null],"picture":{"facts":{"103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":7},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)","start":8,"title":"Gradients to 0","unit":"Training","words":[]},{"beats":[[[9],"",{"show":"backward"}],[[9],"",{"show":"pair"}],[[9],"",{"show":"hop"}]],"caps":[],"clicks":5,"code":"        loss.backward()","do":"`loss.backward()` computes the gradients, from `loss` back through the layers. For each of the 217,729 numbers: how much changing it moves `loss`.","first":false,"focus":[3,10],"id":"the-gradients","n":8,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":8},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()","start":9,"title":"The gradients","unit":"Training","words":[["217,729","parameters"]]},{"beats":[[[10],"",{"cap":{"anchor":"formula","at":[200,781],"p":104,"side":"below","stays":2,"text":"Shown for illustration: Adam's formula is more complex and follows the same principle."},"show":"formula"}],[[10],"",{"show":"step"}],[[4,5,6,7,8,9,10],"",{"show":"next"}]],"caps":[[1,"Shown for illustration: Adam's formula is more complex and follows the same principle."]],"clicks":5,"code":"        optimizer.step()","do":"`optimizer.step()`: each number takes a step against its gradient; Adam, our optimizer, is a more advanced version of stochastic gradient descent.","first":false,"focus":[3,10],"id":"the-step","n":9,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["lr","0.001"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"0.001":"lr","103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":9},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()","start":10,"title":"The step","unit":"Training","words":[]},{"beats":[[[11],"",{"show":"no-grad"}],[[12],"",{"show":"valid-pass"}],[[13],"",{"show":"score"}]],"caps":[],"clicks":5,"code":"    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid).flatten()\n    score = pearson(predictions, y_valid)","do":"After each epoch the network predicts the validation minutes, with no gradients: `torch.no_grad()`. `pearson`, which we wrote for you, scores the predictions against `y_valid`, as Kaggle scores a submission.","first":false,"focus":null,"id":"validation","n":10,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["valid","105,178"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"103":"batches","105,178":"valid","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":10},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()","start":11,"title":"Validation","unit":"Training","words":[]},{"beats":[[[14],"",{"out":["out training",1,1],"show":"epoch-1"}],[[14],"",{"out":["out training",2,2],"show":"epoch-2"}],[[14],"",{"out":["out training",3,3],"show":"epoch-3"}],[[14],"",{"cap":{"anchor":"score-box","p":118,"side":"below","stays":1,"text":"It fell after every epoch.","w":256},"out":["out training",4,4],"show":"epoch-4"}]],"caps":[[4,"It fell after every epoch."]],"clicks":6,"code":"    print(\"validation Pearson:\", round(score, 4))","do":"Running the cell trains the network for 4 epochs of 103 mini-batches; after each epoch, `print` shows the validation Pearson.","first":false,"focus":null,"id":"the-run","n":11,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["valid","105,178"],["train","420,708"],["pearson","0.0444, 0.0266, 0.0179, 0.0088"]],"out":[["out training",1,1],["out training",2,2],["out training",3,3],["out training",4,4]],"outs":[["validation Pearson: 0.0444"],["validation Pearson: 0.0266"],["validation Pearson: 0.0179"],["validation Pearson: 0.0088"]],"picture":{"facts":{"0.0444, 0.0266, 0.0179, 0.0088":"pearson","103":"batches","105,178":"valid","2,916":"last batch","4":"epochs","4,096":"batch","420,708":"train","785":"features"},"kind":"pt","step":11},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid).flatten()\n    score = pearson(predictions, y_valid)","start":14,"title":"The run","unit":"Training","words":[["4","epochs"],["103","batches"]]},{"beats":[[[1,2],"",{"show":"results-pass"}],[[3],"",{"show":"plot"}],[[],"",{"out":["out results",1,1]}]],"caps":[],"clicks":5,"code":"with torch.no_grad():\n    predictions = model(X_valid).flatten()\nshow_results(predictions, y_valid)","do":"The trained network predicts the validation minutes once more. `show_results`, which we wrote for you, sorts them by prediction into 20 groups and draws the mean move of each group.","first":true,"focus":null,"id":"results","n":12,"numbers":[["features","785"],["valid","105,178"],["groups","20"]],"out":[["out results",1,1]],"outs":[null,null,["Validation Pearson: 0.0088"]],"picture":{"facts":{"105,178":"valid","20":"groups","785":"features"},"kind":"pt","step":12},"prior":"","start":1,"title":"Results","unit":"Results","words":[["20","shares"]]},{"beats":[[[1],"",{"show":"test"}],[[2,3],"",{"show":"test-pass"}],[[4],"",{"out":["out submission",1,1],"show":"submit"}]],"caps":[],"clicks":5,"code":"X_test = load_test_data()\nwith torch.no_grad():\n    predictions = model(X_test).flatten()\nsubmit_to_kaggle(predictions, \"MLP, MSE, 4 epochs\")","do":"`load_test_data()` gives the 538,150 test minutes, whose moves Kaggle keeps sealed. `submit_to_kaggle`, which we wrote for you, writes one prediction per test minute into submission.csv and sends it.","first":true,"focus":null,"id":"submission","n":13,"numbers":[["features","785"],["test","538,150"],["example submission","(1, 0.12), (2, -0.05), (3, 0.31)"]],"out":[["out submission",1,1]],"outs":[null,null,["submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ..."]],"picture":{"facts":{"(1, 0.12), (2, -0.05), (3, 0.31)":"example submission","538,150":"test","785":"features"},"kind":"pt","step":13},"prior":"","start":1,"title":"Submission","unit":"Submission","words":[["538,150","test"]]}],"store":"aip-pt1-lc-v2","title":"The code","units":{"Data":{"code":"X_train, y_train, X_valid, y_valid = load_data()\nprint(\"X_train:\", X_train.shape, \"X_valid:\", X_valid.shape)","name":"Data","out":2,"steps":[1]},"Model, optimizer and loss":{"code":"model = nn.Sequential(\n    nn.Linear(785, 256), nn.ReLU(),\n    nn.Linear(256, 64), nn.ReLU(),\n    nn.Linear(64, 1)\n)\nmodel = model.to(DEVICE)\noptimizer = torch.optim.Adam(model.parameters(), lr=0.001)\nloss_function = nn.MSELoss()  # mean squared error","name":"Model, optimizer and loss","out":0,"steps":[2,3]},"Results":{"code":"with torch.no_grad():\n    predictions = model(X_valid).flatten()\nshow_results(predictions, y_valid)","name":"Results","out":1,"steps":[12]},"Submission":{"code":"X_test = load_test_data()\nwith torch.no_grad():\n    predictions = model(X_test).flatten()\nsubmit_to_kaggle(predictions, \"MLP, MSE, 4 epochs\")","name":"Submission","out":2,"steps":[13]},"Training":{"code":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid).flatten()\n    score = pearson(predictions, y_valid)\n    print(\"validation Pearson:\", round(score, 4))","name":"Training","out":4,"steps":[4,5,6,7,8,9,10,11]}}};
+window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; groups 1, 20; correlation -1, 0, 1","batch":"4,096","batches":"103","epochs":"4","example book":"98, 99, 100, 101, 102, 103","example minute":"26","example price":"100.5, 101","example relu":"-2, 0, 2","example row":"12.5, 8.1, 6.4, 3.9, 10.3","example shuffled":"318224, 9071, 402615, 77310, 250981, 141002","example submission":"(1, 0.12), (2, -0.05), (3, 0.31)","example walk":"99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101","example y":"-0.31","features":"785","groups":"20","last batch":"2,916","layer parameters":"201,216, 16,448, 65","leaderboard":"1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494","leaderboard shares":"49, 51","link":"https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb","lr":"0.001","minutes":"525,886","out data":["Downloading the competition's data (6.8 GB) into /content/drw ...","X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"],"out results":["Validation Pearson: 0.0088"],"out submission":["submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ...","Submission Ref:  60290338","Status:          COMPLETE","Public Score:    0.03845","Private Score:   0.05852","Description:     MLP, MSE, 4 epochs","Submission Date: 2026-12-22 18:40:50.207000","On the final private leaderboard, this score ranks 449 of 1,091 (late submissions do not enter it).","Final private leaderboard: 1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494 (1,091 teams)"],"out training":["validation Pearson: 0.0444","validation Pearson: 0.0266","validation Pearson: 0.0179","validation Pearson: 0.0088"],"parameters":"217,729","pearson":"0.0444, 0.0266, 0.0179, 0.0088","per day":"5","private":"0.05852","public":"0.03845","rank":"449","secret":"780","shares":"80, 20","sizes":"785, 256, 64, 1","teams":"1,091","test":"538,150","train":"420,708","valid":"105,178"},"file":"3_code.html","next":"4_kaggle.html#10.1","prev":"2_method.html#9.15","sep":{"kicker":"PyTorch 1, the code","road":["Data","Model, optimizer and loss","Training","Results","Submission"],"title":"The method in Python","words":"Now we write the method in Python with PyTorch, as in the notebook you will run."},"steps":[{"beats":[[[1],"",{"show":"walls"}],[[2],"",{"show":"dims"}],[[],"",{"out":["out data",2,2],"show":"pulse"}]],"caps":[],"clicks":5,"code":"X_train, y_train, X_valid, y_valid = load_data()\nprint(\"X_train:\", X_train.shape, \"X_valid:\", X_valid.shape)","do":"We wrote `load_data()` for you: it fetches the competition's data and gives it as four tensors, PyTorch's matrices. `.shape` gives the sizes of a tensor.","first":true,"focus":null,"id":"the-data","n":1,"numbers":[["features","785"],["train","420,708"],["valid","105,178"]],"out":[["out data",2,2]],"outs":[null,null,["X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"]],"picture":{"facts":{"105,178":"valid","420,708":"train","785":"features"},"kind":"pt","step":1},"prior":"","start":1,"title":"The data","unit":"Data","words":[]},{"beats":[[[2],"",{"show":"layer-1"}],[[3],"",{"show":"layer-2"}],[[4],"",{"show":"layer-3"}],[[1,5],"",{"show":"model"}],[[6],"",{"show":"gpu"}]],"caps":[],"clicks":7,"code":"model = nn.Sequential(\n    nn.Linear(785, 256), nn.ReLU(),\n    nn.Linear(256, 64), nn.ReLU(),\n    nn.Linear(64, 1)\n)\nmodel = model.to(DEVICE)","do":"`nn.Linear(785, 256)` holds $W_1$ and $b_1$, `nn.ReLU()` is the ramp, and `nn.Sequential` puts the layers one after the other. `model.to(DEVICE)` moves the network, its numbers guessed at random, to the GPU.","first":true,"focus":null,"id":"the-network","n":2,"numbers":[["sizes","785, 256, 64, 1"]],"out":[],"outs":[null,null,null,null,null],"picture":{"facts":{"785, 256, 64, 1":"sizes"},"kind":"pt","step":2},"prior":"","start":1,"title":"The network","unit":"Model, optimizer and loss","words":[["785","features"],["256","sizes"]]},{"beats":[[[7],"",{"show":"parameters"}],[[7],"",{"show":"lr"}],[[8],"",{"show":"loss-panel"}]],"caps":[],"clicks":5,"code":"optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\nloss_function = nn.MSELoss()  # mean squared error","do":"`torch.optim.Adam` makes the optimizer, which will step `model.parameters()`, the network's 217,729 numbers; `lr` sets the step size, $\\alpha$ in the market. `nn.MSELoss()`: the mean squared error, $\\bar l$ of the method.","first":false,"focus":null,"id":"optimizer-and-loss","n":3,"numbers":[["sizes","785, 256, 64, 1"],["parameters","217,729"],["lr","0.001"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"0.001":"lr","217,729":"parameters","785, 256, 64, 1":"sizes"},"kind":"pt","step":3},"prior":"model = nn.Sequential(\n    nn.Linear(785, 256), nn.ReLU(),\n    nn.Linear(256, 64), nn.ReLU(),\n    nn.Linear(64, 1)\n)\nmodel = model.to(DEVICE)","start":7,"title":"Optimizer and loss","unit":"Model, optimizer and loss","words":[["217,729","parameters"]]},{"beats":[[[1],"",{"show":"epoch"}],[[2],"",{"show":"shuffle"}]],"caps":[],"clicks":4,"code":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)","do":"Four epochs, each one pass over all training minutes. `torch.randperm`: their row numbers in a new random order each epoch, as in the market.","first":true,"focus":null,"id":"epochs","n":4,"numbers":[["example shuffled","318224, 9071, 402615, 77310, 250981, 141002"],["train","420,708"],["features","785"],["epochs","4"]],"out":[],"outs":[null,null],"picture":{"facts":{"318224, 9071, 402615, 77310, 250981, 141002":"example shuffled","4":"epochs","420,708":"train","785":"features"},"kind":"pt","step":4},"prior":"","start":1,"title":"Epochs","unit":"Training","words":[]},{"beats":[[[3],"",{"show":"strip"}],[[4,5],"",{"show":"batch"}]],"caps":[],"clicks":4,"code":"    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]","do":"`split(4096)` cuts the shuffled row numbers into mini-batches of 4,096 rows, as in the market. `X_train[rows]` and `y_train[rows]`: the rows of one mini-batch and their moves.","first":false,"focus":null,"id":"mini-batches","n":5,"numbers":[["example shuffled","318224, 9071, 402615, 77310, 250981, 141002"],["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["train","420,708"]],"out":[],"outs":[null,null],"picture":{"facts":{"103":"batches","2,916":"last batch","318224, 9071, 402615, 77310, 250981, 141002":"example shuffled","4":"epochs","4,096":"batch","420,708":"train","785":"features"},"kind":"pt","step":5},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)","start":3,"title":"Mini-batches","unit":"Training","words":[["4096","batch"],["4,096","batch"]]},{"beats":[[[6],"",{"show":"pass"}],[[6],"",{"show":"flatten"}],[[7],"",{"show":"loss"}]],"caps":[],"clicks":5,"code":"        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)","do":"`model(X_batch).flatten()`: one prediction per row, `output`, $\\hat y$ of the method. `loss`: their mean squared error against `y_batch`.","first":false,"focus":[3,10],"id":"prediction-and-loss","n":6,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":6},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]","start":6,"title":"Prediction and loss","unit":"Training","words":[]},{"beats":[[[8],"",{"show":"zero-grad"}]],"caps":[],"clicks":3,"code":"        optimizer.zero_grad()","do":"`optimizer.zero_grad()` sets the gradients to 0, one for each number of the network. `backward` adds to them, so each mini-batch starts from 0.","first":false,"focus":[3,10],"id":"gradients-to-0","n":7,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"]],"out":[],"outs":[null],"picture":{"facts":{"103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":7},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)","start":8,"title":"Gradients to 0","unit":"Training","words":[]},{"beats":[[[9],"",{"show":"backward"}],[[9],"",{"show":"pair"}],[[9],"",{"show":"hop"}]],"caps":[],"clicks":5,"code":"        loss.backward()","do":"`loss.backward()` computes the gradients, from `loss` back through the layers. For each of the 217,729 numbers: how much changing it moves `loss`.","first":false,"focus":[3,10],"id":"the-gradients","n":8,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":8},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()","start":9,"title":"The gradients","unit":"Training","words":[["217,729","parameters"]]},{"beats":[[[10],"",{"cap":{"anchor":"formula","at":[200,781],"p":104,"side":"below","stays":2,"text":"Shown for illustration: Adam's formula is more complex and follows the same principle."},"show":"formula"}],[[10],"",{"show":"step"}],[[4,5,6,7,8,9,10],"",{"show":"next"}]],"caps":[[1,"Shown for illustration: Adam's formula is more complex and follows the same principle."]],"clicks":5,"code":"        optimizer.step()","do":"`optimizer.step()`: each number takes a step against its gradient; Adam, our optimizer, is a more advanced version of stochastic gradient descent.","first":false,"focus":[3,10],"id":"the-step","n":9,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["lr","0.001"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"0.001":"lr","103":"batches","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":9},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()","start":10,"title":"The step","unit":"Training","words":[]},{"beats":[[[11],"",{"show":"no-grad"}],[[12],"",{"show":"valid-pass"}],[[13],"",{"show":"score"}]],"caps":[],"clicks":5,"code":"    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid).flatten()\n    score = pearson(predictions, y_valid)","do":"After each epoch the network predicts the validation minutes, with no gradients: `torch.no_grad()`. `pearson`, which we wrote for you, scores the predictions against `y_valid`, as Kaggle scores a submission.","first":false,"focus":null,"id":"validation","n":10,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["valid","105,178"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"103":"batches","105,178":"valid","2,916":"last batch","4":"epochs","4,096":"batch","785":"features"},"kind":"pt","step":10},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()","start":11,"title":"Validation","unit":"Training","words":[]},{"beats":[[[14],"",{"out":["out training",1,1],"show":"epoch-1"}],[[14],"",{"out":["out training",2,2],"show":"epoch-2"}],[[14],"",{"out":["out training",3,3],"show":"epoch-3"}],[[14],"",{"cap":{"anchor":"score-box","p":118,"side":"below","stays":1,"text":"It fell after every epoch.","w":256},"out":["out training",4,4],"show":"epoch-4"}]],"caps":[[4,"It fell after every epoch."]],"clicks":6,"code":"    print(\"validation Pearson:\", round(score, 4))","do":"Running the cell trains the network for 4 epochs of 103 mini-batches; after each epoch, `print` shows the validation Pearson.","first":false,"focus":null,"id":"the-run","n":11,"numbers":[["batch","4,096"],["features","785"],["epochs","4"],["batches","103"],["last batch","2,916"],["valid","105,178"],["train","420,708"],["pearson","0.0444, 0.0266, 0.0179, 0.0088"]],"out":[["out training",1,1],["out training",2,2],["out training",3,3],["out training",4,4]],"outs":[["validation Pearson: 0.0444"],["validation Pearson: 0.0266"],["validation Pearson: 0.0179"],["validation Pearson: 0.0088"]],"picture":{"facts":{"0.0444, 0.0266, 0.0179, 0.0088":"pearson","103":"batches","105,178":"valid","2,916":"last batch","4":"epochs","4,096":"batch","420,708":"train","785":"features"},"kind":"pt","step":11},"prior":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid).flatten()\n    score = pearson(predictions, y_valid)","start":14,"title":"The run","unit":"Training","words":[["4","epochs"],["103","batches"]]},{"beats":[[[1,2],"",{"show":"results-pass"}],[[3],"",{"show":"plot"}],[[],"",{"out":["out results",1,1]}]],"caps":[],"clicks":5,"code":"with torch.no_grad():\n    predictions = model(X_valid).flatten()\nshow_results(predictions, y_valid)","do":"The trained network predicts the validation minutes once more. `show_results`, which we wrote for you, sorts them by prediction into 20 groups and draws the mean move of each group.","first":true,"focus":null,"id":"results","n":12,"numbers":[["features","785"],["valid","105,178"],["groups","20"]],"out":[["out results",1,1]],"outs":[null,null,["Validation Pearson: 0.0088"]],"picture":{"facts":{"105,178":"valid","20":"groups","785":"features"},"kind":"pt","step":12},"prior":"","start":1,"title":"Results","unit":"Results","words":[["20","shares"]]},{"beats":[[[1],"",{"show":"test"}],[[2,3],"",{"show":"test-pass"}],[[4],"",{"out":["out submission",1,1],"show":"submit"}]],"caps":[],"clicks":5,"code":"X_test = load_test_data()\nwith torch.no_grad():\n    predictions = model(X_test).flatten()\nsubmit_to_kaggle(predictions, \"MLP, MSE, 4 epochs\")","do":"`load_test_data()` gives the 538,150 test minutes, whose moves Kaggle keeps sealed. `submit_to_kaggle`, which we wrote for you, writes one prediction per test minute into submission.csv and sends it.","first":true,"focus":null,"id":"submission","n":13,"numbers":[["features","785"],["test","538,150"],["example submission","(1, 0.12), (2, -0.05), (3, 0.31)"]],"out":[["out submission",1,1]],"outs":[null,null,["submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ..."]],"picture":{"facts":{"(1, 0.12), (2, -0.05), (3, 0.31)":"example submission","538,150":"test","785":"features"},"kind":"pt","step":13},"prior":"","start":1,"title":"Submission","unit":"Submission","words":[["538,150","test"]]}],"store":"aip-pt1-lc-v2","title":"The code","units":{"Data":{"code":"X_train, y_train, X_valid, y_valid = load_data()\nprint(\"X_train:\", X_train.shape, \"X_valid:\", X_valid.shape)","name":"Data","out":2,"steps":[1]},"Model, optimizer and loss":{"code":"model = nn.Sequential(\n    nn.Linear(785, 256), nn.ReLU(),\n    nn.Linear(256, 64), nn.ReLU(),\n    nn.Linear(64, 1)\n)\nmodel = model.to(DEVICE)\noptimizer = torch.optim.Adam(model.parameters(), lr=0.001)\nloss_function = nn.MSELoss()  # mean squared error","name":"Model, optimizer and loss","out":0,"steps":[2,3]},"Results":{"code":"with torch.no_grad():\n    predictions = model(X_valid).flatten()\nshow_results(predictions, y_valid)","name":"Results","out":1,"steps":[12]},"Submission":{"code":"X_test = load_test_data()\nwith torch.no_grad():\n    predictions = model(X_test).flatten()\nsubmit_to_kaggle(predictions, \"MLP, MSE, 4 epochs\")","name":"Submission","out":2,"steps":[13]},"Training":{"code":"for epoch in range(4):\n    shuffled = torch.randperm(len(X_train), device=DEVICE)\n    for rows in shuffled.split(4096):\n        X_batch = X_train[rows]\n        y_batch = y_train[rows]\n        output = model(X_batch).flatten()\n        loss = loss_function(output, y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid).flatten()\n    score = pearson(predictions, y_valid)\n    print(\"validation Pearson:\", round(score, 4))","name":"Training","out":4,"steps":[4,5,6,7,8,9,10,11]}}};
 </script>
 <script id="lc-editor">
 /* lc-editor.js: the editor of the code page, cut from the live coding shell's (w1-cx-private 02_live_coding/source/
@@ -4623,10 +4661,16 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
    the way; mo.apart: words whose old ones would mix with them, those gone (Fade) before the glide begins; mo.whole: the
    same markup elsewhere, no cross-fade (README.md, The code, Focus).
    A page adds its own: LC.motions[name](g, mo, d, boxes, H) plays a new or changed part; LC.leaves[name](g, mo, H)
-   takes a part out (it removes g when done); H: the helpers anim, about, centre, eased, each, box (a part's box in
-   stage px), boxTf (the transform of a box onto another).
-   The play of a run (P.plays, LC.startPlay, LC.endPlay, LC.playing) as in the shell; no step of this page plays one
-   yet. LC.rest(svg): the ms until the motions running in it have ended.
+   takes a part out (it removes g when done). boxes: the parts' boxes before the click; mo.hold: the part's old markup
+   stays as g.lcWas for the motion, which takes it away. H: the helpers anim, about, centre, eased, each, box (a part's box
+   in stage px), boxTf (the transform of a box onto another), ID; hide, show, gone (an element alone, in ms from the
+   click); extra (ink on screen during the motion alone, a group of class ex, gone at the end); arc, pop, swell, strokes,
+   score, wrapped: their comments below.
+   Motions of the code page's walls, below: score (each element with data-q by itself), light, sweep, refill, relu,
+   stepOn, tally, become (and the leave goTo), morph. mo.with, of any motion: extras that come with it.
+   The play of a run (P.plays, LC.startPlay, LC.endPlay, LC.playing) as in the shell: here a click whose motions last
+   longer than lc-app.js's LONG. LC.rest(svg): the ms until the motions running in it have ended.
+   LC.texW(src, size): the width of a formula, px.
    LC.tex(src, x, base, size, anchor): a formula of the picture on its baseline, its left end ("start", the default), its
    middle or its right end ("end") at x: KaTeX's line as SVG text, a group of class tx. No foreignObject in the picture:
    WebKit (Safari, every browser of an iPad) draws KaTeX's positioned spans in one at the corner of the svg. */
@@ -4750,7 +4794,7 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
       }
       var changed = !!g, on = animate && applies(mo, changed, swapped(mo));
       if (g) {
-        if (on && mo.m === "move" && !mo.whole) was = g;
+        if (on && (mo.hold || (mo.m === "move" && !mo.whole))) was = g;
         else if (on && (mo.m === "crossFade" || mo.m === "flip" || mo.old)) { leaving.push([g, mo.old ? { m: mo.old, d: mo.d } : mo]); was = g; }
         else g.parentNode.removeChild(g);
       }
@@ -4767,7 +4811,7 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
       g.innerHTML = p[1];
       svg.appendChild(g);
       if (was) svg.insertBefore(was, g);
-      if (was && mo.m === "move") { was.removeAttribute("data-key"); g.lcWas = was; }
+      if (was && (mo.hold || mo.m === "move")) { was.removeAttribute("data-key"); g.lcWas = was; }
       made[key] = g;
       fresh.push(g);
     });
@@ -4867,6 +4911,7 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     RUNS[src] = R;
     return R;
   }
+  LC.texW = function (src, size) { return runsOf(src).w * size / TX; };
   LC.tex = function (src, x, base, size, anchor) {
     var R = runsOf(src), k = size / TX, x0 = x - (anchor === "end" ? R.w : anchor === "middle" ? R.w / 2 : 0) * k, ink = V("Ink");
     return '<g class="tx">' + R.bars.map(function (b) { return D.rect(x0 + b.x * k, base + b.y * k, b.w * k, b.h * k, b.col || ink); }).join("") +
@@ -4876,20 +4921,18 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
       }).join("") + "</g>";
   };
 
-  /* a part's box in stage px, around its marks */
+  /* a part's box in stage px, around its marks: its marks' rects on the screen against the svg's own (its box has the
+     viewBox's shape). Not by getScreenCTM: WebKit leaves the stage's CSS scale out of it */
   function boxOf(g) {
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, svg = g.ownerSVGElement;
     function add(a, b, c, d) { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); }
-    var M = svg && svg.getScreenCTM() ? svg.getScreenCTM().inverse() : null;
+    var on = svg && svg.getBoundingClientRect(), vb = svg && svg.viewBox.baseVal, k = on && vb && vb.width ? on.width / vb.width : 0;
     each(g.querySelectorAll("path, line, polyline, polygon, rect, circle, ellipse, text"), function (e) {
       if (e.closest("mask, defs, clipPath")) return;
       var r = e.getBoundingClientRect();
       if (!r.width && !r.height) return;
-      if (!M) { var b = e.getBBox(); add(b.x, b.y, b.x + b.width, b.y + b.height); return; }
-      var p = svg.createSVGPoint(), q = svg.createSVGPoint();
-      p.x = r.left; p.y = r.top; q.x = r.right; q.y = r.bottom;
-      p = p.matrixTransform(M); q = q.matrixTransform(M);
-      add(p.x, p.y, q.x, q.y);
+      if (!k) { var b = e.getBBox(); add(b.x, b.y, b.x + b.width, b.y + b.height); return; }
+      add(vb.x + (r.left - on.left) / k, vb.y + (r.top - on.top) / k, vb.x + (r.right - on.left) / k, vb.y + (r.bottom - on.top) / k);
     });
     if (x0 === Infinity) { var bb = g.getBBox(); return { x: bb.x, y: bb.y, width: bb.width, height: bb.height }; }
     return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
@@ -4912,7 +4955,217 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     el.style.transformOrigin = "0px 0px";
     return el.animate(frames, { duration: o.duration, delay: o.delay || 0, easing: o.easing || "linear", fill: o.fill || "backwards" });
   }
-  var H = { anim: anim, about: about, centre: centre, eased: eased, each: each, box: boxOf, boxTf: boxTf, ID: ID };
+  /* ==== an element alone, in ms from the click: hide (until), show (in from at over dur), gone (out from at over dur, then
+     removed) */
+  function off(g) { if (g.parentNode) g.parentNode.removeChild(g); }
+  function hide(el, until) { if (until > 0) anim(el, [{ opacity: 0 }, { opacity: 0 }], { duration: until }); }
+  function show(el, at, dur) { anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: dur || T.Fade, delay: at || 0 }); }
+  function gone(el, at, dur) {
+    if (!(at > 0) && !dur) { off(el); return; }
+    var a = dur ? anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: dur, delay: at || 0, fill: "forwards" }) :
+      anim(el, [{ opacity: 1 }, { opacity: 1 }], { duration: at });
+    a.onfinish = function () { off(el); };
+  }
+  /* an extra: ink that a motion needs and the picture at rest does not: a group of the svg without a key, class ex, hidden
+     at rest, on screen from o.at to o.end, in over o.in, out over the last o.out, then removed; under the node o.before,
+     else on top of the picture */
+  function extra(svg, markup, o) {
+    var g = document.createElementNS("http://www.w3.org/2000/svg", "g"), t = o.end, a = o.at || 0, i = o.in || 0, z = o.out || 0;
+    g.setAttribute("class", "ex");
+    g.style.opacity = 0;
+    g.innerHTML = markup;
+    svg.insertBefore(g, o.before && o.before.parentNode === svg ? o.before : null);
+    var fr = a > 0 || i > 0 ? [{ offset: 0, opacity: 0 }, { offset: a / t, opacity: 0 }, { offset: Math.min(1, (a + i) / t), opacity: 1 }] :
+      [{ offset: 0, opacity: 1 }];
+    if (z > 0) fr.push({ offset: Math.max(fr[fr.length - 1].offset, (t - z) / t), opacity: 1 });
+    fr.push({ offset: 1, opacity: z > 0 ? 0 : 1 });
+    anim(g, fr, { duration: t, fill: "none" }).onfinish = function () { off(g); };
+    return g;
+  }
+  /* the frames of a flight from the offset A to the offset B ([dx, dy] from the element's place), on the shell's arc: its
+     height min(SHAPE.lift, a quarter of the way) */
+  function arc(A, B) {
+    var lift = Math.min(D.SHAPE.lift, 0.25 * Math.hypot(B[0] - A[0], B[1] - A[1])), M = [(A[0] + B[0]) / 2, Math.min(A[1], B[1]) - 2 * lift], fr = [];
+    for (var k = 0; k <= 8; k += 1) {
+      var t = k / 8, u = 1 - t;
+      fr.push({ offset: t, transform: "translate(" + D.f2(u * u * A[0] + 2 * t * u * M[0] + t * t * B[0]) + "px, " +
+        D.f2(u * u * A[1] + 2 * t * u * M[1] + t * t * B[1]) + "px)" });
+    }
+    return fr;
+  }
+  function popped(el, at, c) {
+    c = c || centre(el);
+    anim(el, eased([{ transform: about(c, "scale(" + D.SHAPE.pop + ")"), opacity: 0 }, { transform: about(c, "scale(1)"), opacity: 1 }]),
+      { duration: T.PopIn, delay: at });
+  }
+  function swell(el, at) {
+    var c = centre(el), k = 1 + (D.SHAPE.swell - 1) / 2;
+    anim(el, eased([1, k, 1].map(function (s) { return { transform: about(c, "scale(" + s + ")") }; })), { duration: T.Pulse, delay: at });
+  }
+  /* the strokes of an element draw on along their paths (dashed ones and fills fade in) */
+  function strokes(el, at, dur) {
+    var list = Array.prototype.slice.call(el.querySelectorAll("path, line, polyline, polygon, circle, rect, ellipse, text"));
+    if (!list.length) list = [el];
+    list.forEach(function (e) {
+      var cs = global.getComputedStyle(e);
+      if (cs.stroke !== "none" && parseFloat(cs.strokeWidth) > 0 && cs.strokeDasharray === "none" && e.getTotalLength) {
+        var len = e.getTotalLength() + 1;
+        e.style.strokeDasharray = len + " " + len;
+        anim(e, eased([{ strokeDashoffset: len }, { strokeDashoffset: 0 }]), { duration: dur, delay: at }).onfinish = function () { e.style.strokeDasharray = ""; };
+        if (cs.fill !== "none") anim(e, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: dur, delay: at });
+      } else show(e, at, dur);
+    });
+  }
+  /* a picture's own score: every element of root with data-q, "motion start length dx dy" (ms from d; the length 0: the
+     motion's token), plays it: fade, pop, draw (its strokes), fly and glide (from the offset dx, dy), grow (from a tenth of
+     its size at the offset), pulse, nudge */
+  function score(root, d) {
+    each(root.querySelectorAll("[data-q]"), function (e) {
+      var q = e.getAttribute("data-q").split(" "), at = d + (+q[1] || 0), len = +q[2] || 0, by = [+q[3] || 0, +q[4] || 0];
+      if (q[0] === "fade") show(e, at, len || T.Fade);
+      else if (q[0] === "pop") popped(e, at);
+      else if (q[0] === "draw") strokes(e, at, len || T.DrawOn);
+      else if (q[0] === "pulse") swell(e, at);
+      else if (q[0] === "grow") {
+        var c = centre(e), t0 = "translate(" + by[0] + "px, " + by[1] + "px) ";
+        anim(e, [{ transform: t0 + about(c, "scale(0.1)"), opacity: 0 }, { offset: 0.15, opacity: 1 },
+          { transform: "translate(0px, 0px) " + about(c, "scale(1)"), opacity: 1 }], { duration: len || T.GlidePath, delay: at, easing: D.RAW.Ease });
+      }
+      else if (q[0] === "fly") {
+        anim(e, arc(by, [0, 0]), { duration: len || T.Fly, delay: at, easing: D.RAW.Ease });
+        hide(e, at);
+      } else if (q[0] === "glide") {
+        anim(e, [{ transform: "translate(" + by[0] + "px, " + by[1] + "px)" }, { transform: "translate(0px, 0px)" }],
+          { duration: len || T.GlidePath, delay: at, easing: D.RAW.Ease });
+      } else if (q[0] === "nudge") {
+        anim(e, eased([{ offset: 0, transform: "translate(0px, 0px)" }, { offset: 0.35, transform: "translate(" + D.SHAPE.tick + "px, 0px)" },
+          { offset: 1, transform: "translate(0px, 0px)" }]), { duration: len || T.Nudge, delay: at });
+      } else throw new Error("LC: no motion " + q[0] + " in a score");
+    });
+  }
+  function wrapped(list) { return list.map(function (b) { return '<g class="q">' + b + "</g>"; }).join(""); }
+  var H = { anim: anim, about: about, centre: centre, eased: eased, each: each, box: boxOf, boxTf: boxTf, ID: ID, hide: hide, show: show, gone: gone,
+    extra: extra, arc: arc, pop: popped, swell: swell, strokes: strokes, score: score, wrapped: wrapped };
+
+  /* ==== the motions of the code page's walls (README.md, The code, "The motions of the pictures"). A part with mo.hold gets
+     its old markup as g.lcWas, to take away itself */
+  LC.motions.score = function (g, mo, d) { score(g, d); };
+  /* light: the part's lights (class lt) by their data-d, LightOn each; held: the part comes over its old markup at mo.in */
+  LC.motions.light = function (g, mo, d) {
+    if (g.lcWas || mo.in) show(g, mo.in, T.Switch);
+    if (g.lcWas) { gone(g.lcWas, (mo.in || 0) + T.Switch); g.lcWas = null; }
+    each(g.querySelectorAll(".lt"), function (e) { show(e, d + (+e.getAttribute("data-d") || 0), T.LightOn); });
+  };
+  /* sweep: a wall takes its new cells band by band from the top (its bands, class q; its Box, class fr, held back while the
+     old markup stands under them), mo.step apart, mo.light each */
+  LC.sweepTime = function (n, mo) { return Math.max(0, n - 1) * (mo.step || T.LightStep) + (mo.light || T.LightOn); };
+  LC.motions.sweep = function (g, mo, d) {
+    var qs = g.querySelectorAll(".q"), was = g.lcWas, end = d + LC.sweepTime(qs.length, mo);
+    g.lcWas = null;
+    if (was) { each(g.querySelectorAll(".fr"), function (f) { hide(f, end); }); gone(was, end); }
+    each(qs, function (b, i) { show(b, d + i * (mo.step || T.LightStep), mo.light || T.LightOn); });
+  };
+  /* refill: a gradient goes to 0 at mo.off, its cells dark band by band (mo.zero, the bands; mo.words: the "= 0" that
+     stands while it is 0), then fills as sweep does */
+  LC.motions.refill = function (g, mo, d) {
+    var svg = g.ownerSVGElement, n = g.querySelectorAll(".q").length, end = d + LC.sweepTime(n, mo);
+    var ex = extra(svg, wrapped(mo.zero), { at: mo.off, end: end, before: g });
+    each(ex.children, function (b, i) { show(b, mo.off + i * (mo.step || T.LightStep), mo.light || T.LightOn); });
+    if (mo.words) extra(svg, mo.words, { at: mo.off, in: T.Switch, end: d + T.Switch, out: T.Switch });
+    LC.motions.sweep(g, mo, d);
+  };
+  /* relu: a hidden layer in a pass, the eclipse's fast form (the method page's S.eclipse): over the band as it stood the
+     product's cells light band by band (mo.prod), the lamps light in a band mo.lift px under their place (mo.low, its
+     bands class q), stand, and slide up over the product's cells, which fade; then the part itself, the lamps in their
+     place. mo.t, the pace: step (between two bands), cell (a band's fade), low (from the first band of cells to the
+     first of lamps), hold, glide; mo.dark, [markup, ms]: the band goes dark before, ms into the click */
+  LC.reluTime = function (t, n) { var go = t.low + (n - 1) * t.step + t.cell + t.hold; return { go: go, end: go + t.glide }; };
+  LC.motions.relu = function (g, mo, d) {
+    var svg = g.ownerSVGElement, was = g.lcWas, t = mo.t, R = LC.reluTime(t, mo.prod.length), end = d + R.end, ex;
+    g.lcWas = null;
+    hide(g, end);
+    if (was) gone(was, end);
+    if (mo.dark) extra(svg, mo.dark[0], { at: mo.dark[1], in: T.Switch, end: end, before: g });
+    ex = extra(svg, wrapped(mo.prod), { at: d, end: end, out: 0.8 * t.glide, before: g });
+    each(ex.children, function (b, i) { show(b, d + i * t.step, t.cell); });
+    ex = extra(svg, mo.low, { at: d + t.low, in: t.cell, end: end });
+    each(ex.querySelectorAll(".q"), function (b, i) { show(b, d + t.low + i * t.step, t.cell); });
+    anim(ex, [{ transform: "translate(0px, " + mo.lift + "px)" }, { transform: "translate(0px, 0px)" }],
+      { duration: t.glide, delay: d + R.go, easing: D.RAW.Ease, fill: "both" });
+  };
+  /* stepOn: the step: a copy of the gradient (mo.copy, drawn in its slot) flies onto its wall (mo.by, [dx, dy]; mo.fly ms)
+     and fades; the wall stands with its changed cells White (mo.flash), which settle in their new colour (mo.settle) */
+  LC.motions.stepOn = function (g, mo, d) {
+    var svg = g.ownerSVGElement, was = g.lcWas, land = d + mo.fly, ex;
+    g.lcWas = null;
+    hide(g, land);
+    if (was) gone(was, land);
+    if (mo.flash) extra(svg, mo.flash, { at: land, end: land + 2 * mo.settle, out: mo.settle });
+    ex = extra(svg, mo.copy, { at: d, end: land + mo.settle, out: mo.settle });
+    anim(ex, arc([0, 0], mo.by), { duration: mo.fly, delay: d, easing: D.RAW.Ease, fill: "both" });
+  };
+  /* tally: a column of losses (mo.box: its Box; mo.frame, mo.bands) lights from the top, stands mo.stay, and flies, shrinking,
+     to the point mo.to of the panel, which pops in as it lands (mo.pulse: it stood already, it pulses) */
+  LC.tallyTime = function (mo) { return (mo.bands.length - 1) * mo.step + T.LightOn + mo.stay + mo.fly; };
+  LC.motions.tally = function (g, mo, d) {
+    var svg = g.ownerSVGElement, end = d + LC.tallyTime(mo), b = { x: mo.box[0], y: mo.box[1], width: mo.box[2], height: mo.box[3] };
+    var ex = extra(svg, mo.frame + wrapped(mo.bands), { at: d, in: T.LightOn, end: end, out: 0.2 * mo.fly }), k = 0.12;
+    each(ex.querySelectorAll(".q"), function (q, i) { show(q, d + i * mo.step, T.LightOn); });
+    anim(ex, [{ transform: ID }, { transform: boxTf(b, { x: mo.to[0] - b.width / 2, y: mo.to[1] - k * b.height / 2, width: b.width, height: k * b.height }) }],
+      { duration: mo.fly, delay: end - mo.fly, easing: D.RAW.Ease, fill: "both" });
+    if (mo.pulse) swell(g, end - 0.2 * mo.fly);
+    else popped(g, end - 0.2 * mo.fly);
+  };
+  /* become: the part comes from the box of another part (mo.from, its key) to its place, fading in as it glides (GlideAside);
+     its own old markup, held, fades out where it stood; mo.whole: the same ink elsewhere, translated alone, at full
+     strength from the start. The other part leaves by goTo (its box, mo.to), or, whole, at once */
+  LC.motions.become = function (g, mo, d, boxes) {
+    var a = boxes[mo.from], b = boxOf(g), was = g.lcWas;
+    g.lcWas = null;
+    if (was) gone(was, 0, T.Fade);
+    if (!a) { show(g, d); return; }
+    anim(g, [{ transform: mo.whole ? "translate(" + D.f2(a.x - b.x) + "px, " + D.f2(a.y - b.y) + "px) scale(1, 1)" : boxTf(b, a) }, { transform: ID }],
+      { duration: T.GlideAside, delay: d, easing: D.RAW.Ease });
+    if (!mo.whole) show(g, d, T.CrossFade);
+  };
+  LC.leaves.goTo = function (g, mo) {
+    var a = boxOf(g), b = { x: mo.to[0], y: mo.to[1], width: mo.to[2], height: mo.to[3] };
+    anim(g, [{ transform: ID }, { transform: boxTf(a, b) }], { duration: T.GlideAside, delay: mo.d || 0, easing: D.RAW.Ease, fill: "forwards" });
+    gone(g, (mo.d || 0) + T.CrossFade);
+  };
+  /* morph: a formula out of another (mo.was, LC.tex's markup where it stood): that one pops in, stands mo.stay, then the
+     signs that both hold (mo.signs) glide to their places in the new one, the words between two signs turn into the
+     words between the same signs of the new one, on the way too; the words of the new one with no partner, and the
+     part's other formulas, pop in after */
+  LC.motions.morph = function (g, mo, d) {
+    var svg = g.ownerSVGElement, t1 = d + T.PopIn + mo.stay, end = t1 + T.GlidePath, ex = extra(svg, mo.was, { at: d, end: end });
+    function groups(root) {
+      var out = {}, cur = "", list = root.querySelectorAll("text");
+      each(list, function (t) {
+        var s = t.textContent.trim();
+        if (mo.signs.indexOf(s) >= 0) { out[s] = [t]; cur = "after " + s; } else (out[cur || "first"] = out[cur || "first"] || []).push(t);
+      });
+      return out;
+    }
+    function at(t) { return [+t.getAttribute("x"), +t.getAttribute("y")]; }
+    var tx = g.querySelectorAll(".tx"), A = groups(ex), B = groups(tx[0]);
+    popped(ex.firstChild, d);
+    Object.keys(B).forEach(function (k) {
+      var a = A[k], b = B[k];
+      if (!a) { b.forEach(function (t) { popped(t, end); }); return; }
+      var p = at(a[0]), q = at(b[0]), same = mo.signs.indexOf(k) >= 0, by = "translate(" + D.f2(p[0] - q[0]) + "px, 0px)";
+      b.forEach(function (t) {
+        anim(t, [{ transform: by }, { transform: "translate(0px, 0px)" }], { duration: T.GlidePath, delay: t1, easing: D.RAW.Ease });
+        if (same) hide(t, t1); else show(t, t1, T.GlidePath);
+      });
+      a.forEach(function (t) {
+        anim(t, [{ transform: "translate(0px, 0px)" }, { transform: "translate(" + D.f2(q[0] - p[0]) + "px, 0px)" }],
+          { duration: T.GlidePath, delay: t1, easing: D.RAW.Ease, fill: "forwards" });
+        anim(t, same ? [{ opacity: 0 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: T.GlidePath, delay: t1, fill: "forwards" });
+      });
+    });
+    each(tx, function (t, i) { if (i) popped(t, end + i * T.Stagger); });
+  };
   LC.motions.move = function (g, mo, d, boxes) {
     var a = boxes[mo.from || g.getAttribute("data-key")], b = boxOf(g), was = g.lcWas, dur = mo.dur || T.GlideAside, E = D.RAW.Ease;
     g.lcWas = null;
@@ -4953,6 +5206,11 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
   }
   function play(g, mo, boxes) {
     var d = mo.d || 0, SH = D.SHAPE, c;
+    /* extras that come with the part's motion, mo.with: [{ svg, at, end, in, out, score }], score: their data-q play from at */
+    (mo.with || []).forEach(function (w) {
+      var ex = extra(g.ownerSVGElement, w.svg, w);
+      if (w.score) score(ex, w.at || 0);
+    });
     if (LC.motions[mo.m]) { LC.motions[mo.m](g, mo, d, boxes, H); return; }
     if (mo.m === "popIn") {
       var kids = mo.each ? Array.prototype.filter.call(g.children, function (k) { return k.classList.contains("mo"); }) : [g];
@@ -4988,6 +5246,8 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
       c = centre(g);
       anim(g, [{ offset: 0, transform: about(c, "scale(0.001, 1)") }, { offset: 0.5, transform: about(c, "scale(0.001, 1)"), easing: D.RAW.Ease },
         { offset: 1, transform: about(c, "scale(1, 1)") }], { duration: T.Flip, delay: d });
+      /* until the old face stands on its edge the new one, on its edge too, would show as a hairline */
+      hide(g, d + T.Flip / 2);
     } else if (mo.m === "nudge") {
       anim(g, eased([{ offset: 0, transform: "translate(0px, 0px)" }, { offset: 0.35, transform: "translate(" + SH.tick + "px, 0px)" },
         { offset: 1, transform: "translate(0px, 0px)" }]), { duration: T.Nudge, delay: d });
@@ -5114,6 +5374,8 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
    P.o.click of step P.spec.step (clicks 1 and 2: no beat; click c: c - 2 beats).
    Part keys: x-train, x-valid, y-train, y-valid, n-train, n-valid (step 1's walls and names), dims; x-band, mark;
    w-k, b-k, h-k (k = 1 to 3), label-k; frame, model, chip, gpu.
+   A scene's own, beside its parts: S.late, S.walk (LC.layouts.pt below). LC.PT.name: a name of the code in the Word shade
+   of its role (DL.ROLES), 34 px. Motions: cascade, pulse, pop, swallow (the GPU's), shrinkIn and the leave shrinkOut.
    Facts: a part names the numbers it draws as shown; P.fact keys them with narration1.py's facts. */
 (function (global) {
   "use strict";
@@ -5186,6 +5448,8 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     return S;
   }
   LC.PT.scene = scene;
+  /* a scene's own, beside its parts: S.late, the ms from the press after which the click's rows of Out come; S.walk, the lines
+     lit in time with the picture, [[ms, lines]] with end, the ms of the last (lc-app.js) */
   LC.layouts.pt = function (P) {
     var K = P.spec.step, c = (P.o && P.o.click) || 1, S = scene(K, Math.max(0, c - 2)), seen = {};
     S.parts().forEach(function (p) {
@@ -5197,13 +5461,16 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
       });
     });
     S.outs.forEach(function (o) { P.gone(o[0], o[1]); });
+    P.late = S.late || 0;
+    P.walk = S.walk || null;
   };
 
   /* ==== marks */
-  /* a name of the code in Inconsolata, on its baseline */
-  function code(text, x, base, size, anchor) {
-    return D.text(x, base, text, size || T.Code, V("Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
+  /* a name of the code in Inconsolata Bold, on its baseline, in the Word shade of its role (DL.ROLES; none: Ink) */
+  function name(text, x, base, role, anchor) {
+    return D.text(x, base, text, T.Code, V(role ? D.ROLES[role] + "Word" : "Ink"), { family: "Incon", weight: 700, anchor: anchor || "start", ls: "0" });
   }
+  LC.PT.name = name;
   function wrap(cls, svg) { return '<g class="' + cls + '">' + svg + "</g>"; }
 
   /* ==== motions (LC.motions, LC.leaves; lc-picture.js plays them) */
@@ -5233,6 +5500,16 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     var b = H.box(g), c = [b.x + b.width / 2, b.y + b.height / 2];
     H.anim(g, H.eased([{ transform: H.about(c, "scale(" + D.SHAPE.pop + ")"), opacity: 0 }, { transform: H.about(c, "scale(1)"), opacity: 1 }]),
       { duration: T.PopIn, delay: d });
+  };
+  /* swallow: the part pops in, then a copy of other ink (mo.copy, its box mo.box) shrinks into the box mo.to on it
+     (GlideAside from mo.d on), fading at the end, and the part pulses */
+  LC.motions.swallow = function (g, mo, d, boxes, H) {
+    var end = d + T.GlideAside, a = mo.box, b = mo.to;
+    H.pop(g, 0);
+    var ex = H.extra(g.ownerSVGElement, mo.copy, { at: d, end: end, out: 0.4 * T.GlideAside });
+    H.anim(ex, [{ transform: H.ID }, { transform: H.boxTf({ x: a[0], y: a[1], width: a[2], height: a[3] }, { x: b[0], y: b[1], width: b[2], height: b[3] }) }],
+      { duration: T.GlideAside, delay: d, easing: D.RAW.Ease, fill: "both" });
+    H.swell(g, end - 0.2 * T.GlideAside);
   };
   /* shrinkIn and shrinkOut: a wall becomes another wall (X_train the rows band): the new one comes from the old one's
      box, the old one goes to the new one's box (mo.to), each over Shrink, the two crossing at its half */
@@ -5281,8 +5558,8 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
         S.add("y-train", dataWall(DATA.yt, 0, NB), { layer: 0, mo: cas(ROWS.slice(0, NB)) });
         S.add("x-valid", dataWall(DATA.xv, NB, NB + 2), { layer: 0, mo: cas(ROWS.slice(NB)) });
         S.add("y-valid", dataWall(DATA.yv, NB, NB + 2), { layer: 0, mo: cas(ROWS.slice(NB)) });
-        S.add("n-train", code("X_train, y_train", NX, DTOP + DH / 2 + 0.36 * T.Code), { layer: 3, mo: { m: "fade" } });
-        S.add("n-valid", code("X_valid, y_valid", NX, VTOP + VH / 2 + 0.36 * T.Code), { layer: 3, mo: { m: "fade" } });
+        S.add("n-train", name("X_train, y_train", NX, DTOP + DH / 2 + 0.36 * T.Code, "data"), { layer: 3, mo: { m: "fade" } });
+        S.add("n-valid", name("X_valid, y_valid", NX, VTOP + VH / 2 + 0.36 * T.Code, "data"), { layer: 3, mo: { m: "fade" } });
       },
       dims: function (S) { S.add("dims", dimsMarkup(), { layer: 3, mo: { m: "drawOn" }, facts: DIMS_FACTS }); },
       /* as Out prints the shapes, the three figures pulse, Stagger apart (the part's markup marked, so that it counts
@@ -5302,7 +5579,11 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
   var SIZES = "785, 256, 64, 1";
   function wallMarkup(part, k) { return part === "W" ? NET.W[k - 1].markup() : NET.b[k - 1].markup(); }
   function hDark(k) { var hp = NET.H[k - 1]; return hp.frame() + (k < L ? hp.dots(0, hp.nrows, true) : hp.cells(0, hp.nrows, "Unlit")); }
-  function label(k) { var lb = PL.labels[k - 1]; return LC.tex(NET.labelTex(k), lb.x, lb.base, lb.size, lb.anchor); }
+  /* "W_k: r x c", W_k in the parameters' Word shade */
+  function label(k) {
+    var lb = PL.labels[k - 1], w = "W_{" + k + "}";
+    return LC.tex(NET.labelTex(k).replace(w, D.tc(D.ROLES.parameters, w)), lb.x, lb.base, lb.size, lb.anchor);
+  }
   function layer(k) {
     return function (S) {
       var wb = PL.W[k - 1], bb = PL.b[k - 1];
@@ -5335,42 +5616,45 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
         }
         var d = (L - 1) * T.Stagger + T.Pulse;
         S.add("frame", D.rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, "none", { stroke: V("Ink"), sw: 2.5 }), { layer: 2, mo: { m: "drawOn", d: d } });
-        S.add("model", code("model", FRAME.x + FRAME.w, FRAME.y - 12, T.Code, "end"), { layer: 3, mo: { m: "pop", d: d + T.DrawOn } });
+        S.add("model", name("model", FRAME.x + FRAME.w, FRAME.y - 12, null, "end"), { layer: 3, mo: { m: "pop", d: d + T.DrawOn } });
       },
+      /* the chip and its name; a copy of the network, its frame with it, goes into the chip, which pulses */
       gpu: function (S) {
-        var s = T.Head, cx = FRAME.x - 16 - s / 2;
-        S.add("chip", PD.drawing("chip", cx, FRAME.y, s), { layer: 4, mo: { m: "pop" } });
+        var s = T.Head, cx = FRAME.x - 16 - s / 2, net = D.rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, "none", { stroke: V("Ink"), sw: 2.5 });
+        for (var k = 1; k <= L; k += 1) net += wallMarkup("W", k) + wallMarkup("b", k) + hDark(k);
+        S.add("chip", PD.drawing("chip", cx, FRAME.y, s), { layer: 4, mo: { m: "swallow", copy: net, box: [FRAME.x, FRAME.y, FRAME.w, FRAME.h],
+          to: [cx - s / 4, FRAME.y + s / 4, s / 2, s / 2], d: T.PopIn } });
         S.add("gpu", D.text(cx, FRAME.y + s + 8 + 0.72 * T.Label, "GPU", T.Label, V("Ink"), { weight: 700, ls: "0" }),
-          { layer: 3, mo: { m: "pop", d: T.Stagger } });
+          { layer: 3, mo: { m: "pop", d: T.PopIn + T.GlideAside } });
       }
     }
   });
 })(window);
 </script>
 <script id="lc-pytorch-train">
-/* lc-pytorch-train.js: the picture of the code page (kind "pt"), steps 3 to 13 (plan/PLAN.md, 3_code.html, "The steps"),
-   drawn as lc-pytorch.js draws steps 1 and 2 (LC.PT.step, LC.PT.keys) with net.js, walls.js (PTW), drawings.js (PTD)
-   and the kit (DL). Every figure and invented example from model.py's facts (LCD.facts).
-   Two sets of places (CODE and FOCUS below, one object each with the same names): CODE, steps 3 to 5 and 10 to 12, the
+/* lc-pytorch-train.js: the picture of the code page (kind "pt"), steps 3 to 13 (plan/PLAN.md, 3_code.html, "The steps";
+   README.md, The code, "The pictures of steps 1 to 13"), drawn as lc-pytorch.js draws steps 1 and 2 (LC.PT.step, LC.PT.keys)
+   with net.js, walls.js (PTW), drawings.js (PTD) and the kit (DL). Every figure and invented example from model.py's
+   facts (LCD.facts). Colours by role (DL.ROLES): X and y Sky, W and b Amber, output and predictions Mint, the losses
+   Rose, their names in the Word shade; the gradients Ghost and UnlitFig, the lamps White and Unlit.
+   Two sets of places (CODE and FOCUS below, one object each with the same names): CODE, steps 3 to 5 and 10 to 13, the
    network of lc-pytorch.js at s = 0.3 (PTN.CODE, the loss panel 18 px lower: its Box x 1692 to 1798, y 870 to 964);
    FOCUS, steps 6 to 9, the network at s = 0.4 with a slot 12 px right of each W and b for its gradient. Step 6's open
-   draws every part of the picture again at its place in FOCUS, step 10's again in CODE (the motion move of
-   lc-picture.js), under the same keys; both after the head's Fade (lc-app.js).
-   Block 16's stubs: a beat draws the part that the picture had before the inline notebook, where one existed; pair and
-   hop (step 8) draw nothing. Block 17 draws the beats as plan/PLAN.md's tables say.
-   Part keys besides lc-pytorch.js's (x-band, mark, w-k, b-k, h-k, label-k): par-frame, par-name, lr; panel-box,
-   panel-face, panel-name; x-name, x-size, y-wall, y-name, y-size, out-name, out-size; count-epoch, count-batch, strip,
-   shuffle, batch-rows; g-k, gb-k, g-label-k (k = 1 to 3: the gradients); arrow-i (i = 0 to 2); formula; score-box,
-   score-face, score-name; plot; x-test, x-test-dims, x-test-name, pred, pred-name, file, env. The captions stand on
-   formula (step 9) and score-box (step 11; narration1.py).
-   Motions of this file (LC.motions): reel (the column of row numbers rolls one row a step, each step SHAPE.roulette
-   times longer than the one before, and stops: Roulette), light (the part's lights, class lt, light by their data-d,
-   LightOn each: the lamps of a changed part, declared), popFly (pops in mo.from away from its place, holds PopIn, then
-   flies to its place on the shell's arc: PopIn, Fly). */
+   takes every part to its place in FOCUS, step 10's back to CODE, under the same keys.
+   Part keys besides lc-pytorch.js's (x-band, mark, w-k, b-k, h-k, label-k): par-frame, par-name, lr; panel, panel-name;
+   x-name, x-size, y-wall, y-name, y-size, out-name, out-size; count-epoch, count-batch, strip; pick, shuffle, shuffle-name;
+   rows, x-stack, y-stack, xb-name, xb-size, yb-name, yb-size; g-k, gb-k, g-label-k, g-zero-k (k = 1 to 3: the
+   gradients); arrow-i (i = 0 to 2), no-panel; ring, cell-w, cell-g, hop-lead, hop, hop-f; formula; score-box, score-face,
+   score-name; plot; x-test, x-test-dims, file, env. The captions stand on formula (step 9) and score-box (step 11;
+   narration1.py).
+   Motions of this file (LC.motions; the walls' are lc-picture.js's): reel (the column of row numbers rolls one row a
+   step, each step SHAPE.roulette times longer than the one before, and stops), stack (copies of rows of a wall slide
+   out of it onto a pile), run (an epoch: the states of its mini-batches one after another), clipRun
+   (the strip lights with it), fly2 (a copy of the part flies into another, shrinking). */
 (function (global) {
   "use strict";
   var LC = global.LC, D = global.DL, T = D.T, V = D.V, f2 = D.f2, W = global.PTW, N = global.PTN, PD = global.PTD;
-  var SH = D.SHAPE, FACTS = global.LCD.facts, tex = LC.tex;
+  var SH = D.SHAPE, FACTS = global.LCD.facts, tex = LC.tex, name = LC.PT.name, ROLE = D.ROLES;
   LC.PT.keys({"3": ["parameters", "lr", "loss-panel"], "4": ["epoch", "shuffle"], "5": ["strip", "batch"],
     "6": ["pass", "flatten", "loss"], "7": ["zero-grad"], "8": ["backward", "pair", "hop"], "9": ["formula", "step", "next"],
     "10": ["no-grad", "valid-pass", "score"], "11": ["epoch-1", "epoch-2", "epoch-3", "epoch-4"],
@@ -5392,19 +5676,21 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     return out;
   }
   var PANEL = [N.CODE.panel[0], N.CODE.panel[1] + 18], LAB = ["start", "start", "start"];
-  var NET = N.net(opts({ labelAnchor: LAB, panel: PANEL })), PL = NET.P, L = PL.L, NB = 8, SZ = 38;
+  function codeNet(seed) { return N.net(opts({ labelAnchor: LAB, panel: PANEL, seed: seed })); }
+  var NET = codeNet(N.CODE.seed), PL = NET.P, L = PL.L, NB = 8, SZ = 38, LZ = 44;
   /* net.js takes one gap for every pair of columns: FOCUS takes its parts from three nets, a gap each (X, layers 1 and
      2; layer 3; y and the break mark), so that the label of W_2 and of W_3 starts 24 px right of the gradient of the
-     layer before */
-  function focusNet(gap) {
-    return N.net(opts({ s: 0.4, x: 864, top: 670, h: 140, gap: gap, labelUp: [18, 18, 18], labelAnchor: LAB, panel: PANEL,
-      arrowY: [440, 554, 635] }));
+     layer before. labelUp, arrowY: the arrow onto the gradient of W_2 passes 24 px over the label of W_3 */
+  function focusNet(gap, seed) {
+    return N.net(opts({ s: 0.4, x: 864, top: 670, h: 140, gap: gap, labelUp: [18, 26, 14], labelAnchor: LAB, panel: PANEL,
+      arrowY: [460, 551, 635], seed: seed || N.CODE.seed }));
   }
-  var FN = [focusNet(170), focusNet(141), focusNet(106)];
+  var GAPS = [170, 141, 106], FN = GAPS.map(function (g) { return focusNet(g); });
   function of(k) { return FN[k < 3 ? 0 : 1]; }
   var SLOT = 12;   // a gradient's Box stands SLOT px right of its wall, as wide
-  function places(X, layer, y, mark, o) {
-    var M = { X: X, W: [], b: [], H: [], y: y, mark: mark, names: o.names, ct: o.ct, strip: o.strip, label: o.label };
+  function places(X, layer, y, o) {
+    var M = { X: X, W: [], b: [], H: [], y: y };
+    Object.keys(o).forEach(function (k) { M[k] = o[k]; });
     for (var k = 1; k <= L; k += 1) {
       M.W.push(layer(k).W[k - 1]);
       M.b.push(layer(k).b[k - 1]);
@@ -5412,155 +5698,179 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     }
     return M;
   }
+  function wk(k) { return D.tc(ROLE.parameters, "W_{" + k + "}"); }
   /* names: X's (its middle), y's (its left end), output's (its middle; the right end of its size), each with the
-     baselines of the name and of its size under it; ct: the counters' left ends and middle, their ink clear of the strip
-     under them; strip: its top left */
-  var CODE = places(NET.X, function () { return NET; }, NET.y, NET.mark(), {
+     baselines of the name and of its size under it; ct: the counters' left ends and middle; strip: its top left; band:
+     the rows band with its break mark; lift: the eclipse's, from the band under the rows band (y 822) to it */
+  var CODE = places(NET.X, function () { return NET; }, NET.y, {
+    mark: NET.mark(), band: PL.band, lift: 132,
     names: { X: [PL.names.X.cx, 852, 900], y: [1680, 728, 796], out: [PL.H[L - 1].x + PL.H[L - 1].w / 2, 852, 900, 1668] },
     ct: { x: 1168, x2: 1400, cy: 330 }, strip: { x: 1168, y: 354 },
-    /* from step 10 on "W_k" alone, where its label with the sizes began (steps 2 to 5) */
-    label: function (k) { var lb = PL.labels[k - 1]; return tex("W_{" + k + "}", lb.x, lb.base, 44, "start"); }
+    /* from step 4 on "W_k" alone, where its label with the sizes began (steps 2 and 3) */
+    label: function (k) { var lb = PL.labels[k - 1]; return tex(wk(k), lb.x, lb.base, LZ, "start"); }
   });
-  var FOCUS = places(FN[0].X, of, FN[2].y, FN[2].mark(), {
+  var FOCUS = places(FN[0].X, of, FN[2].y, {
+    mark: FN[2].mark(), band: FN[2].P.band, lift: 152,
     names: { X: [1021, 852, 900], y: [1684, 718, 786], out: [1624, 852, 900, 1668] },
     ct: { x: 864, x2: 1096, cy: 222 }, strip: { x: 864, y: 246 },
     /* "W_k" ends at W_k's right edge */
-    label: function (k) { var b = of(k).P.W[k - 1]; return tex("W_{" + k + "}", b.x + b.w, b.y - 18, 44, "end"); }
+    label: function (k) { var b = of(k).P.W[k - 1]; return tex(wk(k), b.x + b.w, labelBase(k), LZ, "end"); }
   });
+  function labelBase(k) { return of(k).P.labels[k - 1].base; }
 
   /* ==== marks */
-  function code(text, x, base, size, anchor, col) {
-    return D.text(x, base, text, size || T.Code, V(col || "Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
-  }
-  /* a size in Computer Modern (KaTeX_Main), SZ px, as the dimension lines' figures */
+  /* a size in Computer Modern (KaTeX_Main), SZ px, Grey */
   function cm(s, x, base, anchor) {
-    return '<text x="' + f2(x) + '" y="' + f2(base) + '" text-anchor="' + (anchor || "middle") + '" style="fill:' + V("Ink") +
+    return '<text x="' + f2(x) + '" y="' + f2(base) + '" text-anchor="' + (anchor || "middle") + '" style="fill:' + V("Grey") +
       ";font-family:KaTeX_Main;font-weight:400;font-size:" + SZ + 'px">' + s + "</text>";
   }
+  function code(text, x, base, size, anchor, col, weight) {
+    return D.text(x, base, text, size, V(col || "Ink"), { family: "Incon", weight: weight || 400, anchor: anchor || "start", ls: "0" });
+  }
   function wrap(cls, svg) { return '<g class="' + cls + '">' + svg + "</g>"; }
+  function wraps(list) { return list.map(function (b) { return wrap("q", b); }).join(""); }
   function grey(s, x, cy, anchor) { return D.label(x, cy, s, T.Label, V("Grey"), anchor || "start"); }
-  function hDark(M, k) { var hp = M.H[k - 1]; return hp.frame() + (k < L ? hp.dots(0, hp.nrows, true) : hp.cells(0, hp.nrows, "Unlit")); }
-  function hLit(M, k, d) {
-    var hp = M.H[k - 1], out = hDark(M, k), bands = k < L ? hp.dotBands(NB) : hp.cellBands(NB, "White");
-    bands.forEach(function (b, q) { out += '<g class="lt" data-d="' + (d + q * T.LightStep) + '">' + b + "</g>"; });
-    return out;
-  }
-  /* the layers light one after another from d (H_1's lamps, H_2's, the output's cells, band by band, LightStep apart),
-     the markup marked by tag; returns when the last light is on */
-  var LIGHT = { m: "light", on: "change" };
-  function lightAll(S, M, d, tag) {
-    for (var k = 1; k <= L; k += 1) {
-      S.add("h-" + k, '<g data-' + tag + '="1">' + hLit(M, k, d + (k - 1) * NB * T.LightStep) + "</g>", { layer: 0, mo: LIGHT });
-    }
-    return d + L * NB * T.LightStep + T.LightOn;
-  }
+  function white(s) { return "\\textcolor{" + D.C.White + "}{" + s + "}"; }
+  /* ink of a score (LC.motions.score): q "motion start length dx dy" */
+  function q(how, svg) { return '<g data-q="' + how + '">' + svg + "</g>"; }
+  function tag(attr, v, svg) { return "<g data-" + attr + '="' + v + '">' + svg + "</g>"; }
+  /* a wall in the bands of LC.motions.sweep and refill */
+  function banded(w) { return wrap("fr", w.frame()) + wraps(w.bands(NB)); }
   function rowsOf(n) {
     var dr = Math.min(SH.rows[1], Math.max(SH.rows[0], 2 * T.Cascade / n)), step = n > 1 ? (T.Cascade - dr) / (n - 1) : 0, out = [];
     for (var k = 0; k < n; k += 1) out.push([T.Fade + Math.round(k * step), dr]);
     return out;
   }
   function dataWall(w) { return wrap("cf", w.frame()) + w.bands(NB).map(function (b) { return wrap("cb", b); }).join(""); }
+  function drop(S, keys, mo) { keys.forEach(function (k) { if (S.get(k)) { S.drop(k); S.gone(k, mo || { m: "fade" }); } }); }
+
+  /* ==== the pass: X's rows through the layers of M, hs the bands of the three layers as this pass leaves them. Per hidden
+     layer the product's cells (UnlitFig) in its place, the lamps in the band under it, the eclipse (LC.motions.relu);
+     then the output's cells light Mint. The paces: SLOW, step 6's; MID, steps 10, 12 and 13; FAST, step 9's second
+     mini-batch. o.dark: ms into the click at which the bands stand dark (lit by the pass before, or new). Returns the ms
+     when the output stands */
+  var SLOW = { step: T.LightStep, cell: T.Fade, low: T.CrossFade, hold: T.InnerHold, glide: T.GlidePath };
+  var MID = { step: 40, cell: 150, low: 260, hold: 200, glide: 400 };
+  var FAST = { step: 18, cell: T.LightOn, low: 130, hold: 60, glide: 250 };
+  function hDark(M, k) { var hp = M.H[k - 1]; return hp.frame() + (k < L ? hp.dots(0, hp.nrows, true) : hp.cells(0, hp.nrows, "Unlit")); }
+  function low(M, hp) {
+    var b = hp.box;
+    return hp.frame() + wraps(hp.dotBands(NB)) + W.zig(M.band.x0, M.band.at, b.x, b.x + b.w);
+  }
+  function outLit(hp, step) {
+    return hp.frame() + hp.cells(0, hp.nrows, "Unlit") + hp.cellBands(NB, ROLE.predictions).map(function (b, i) {
+      return '<g class="lt" data-d="' + i * step + '">' + b + "</g>";
+    }).join("");
+  }
+  function pass(S, M, hs, d, t, id, o) {
+    o = o || {};
+    var at = d, R = LC.reluTime(t, NB), lap = 0.2 * t.glide;
+    for (var k = 1; k < L; k += 1) {
+      var hp = hs[k - 1];
+      S.add("h-" + k, tag("pass", id, hp.frame() + hp.dots(0, hp.nrows)), { layer: 0, mo: { m: "relu", on: "both", hold: 1, d: at, t: t, lift: M.lift,
+        prod: hp.cellBands(NB), low: low(M, hp), dark: o.dark == null ? null : [hDark(M, k), o.dark] } });
+      at += R.end - (k < L - 1 ? lap : 0);
+    }
+    S.add("h-" + L, tag("pass", id, outLit(hs[L - 1], t.step)), { layer: 0, mo: { m: "light", on: "both", d: at, hold: 1, in: o.dark || 0 } });
+    return at + (NB - 1) * t.step + T.LightOn;
+  }
 
   /* ==== places of the parts beside the network */
   var PB = PL.panel, PR = PL.result, PC = [PR.x + PR.w / 2, PR.y + PR.h / 2];
   var PN = { x: PB.x + PB.w / 2, base: 852 };   // loss, over its panel, on the line of output
-  var PF = { x: LC.PT.FRAME.x, y: 370, w: LC.PT.FRAME.w, h: 316 }, TOPB = 348;
+  /* step 3's frame round the six walls and their labels, its name over its right end */
+  var PF = { x: 1406, y: 360, x1: 1822, y1: 706 }, TOPB = 346;
   var ST = { cell: 4, pitch: 6, pad: 2 };
-  var SHX = 1404, SHB = [450, 494, 538, 582, 626, 670];
-  /* the score's panel, in the room over X's band that the row numbers left: its name, its Box, its face 170 x 40 */
+  /* the epoch's order: the row numbers right-aligned over X's band, the name over them; the rows of X's band where the six
+     numbers of the example lie (PICKS: number / rows of X_train x rows drawn) */
+  var SHX = 1404, SHB = [456, 499, 542, 585, 628, 671], SHN = 412, NUMS = SHUF.split(", ");
+  var PICKS = NUMS.map(function (n) { return Math.floor(num(n) / num(TRAIN) * NET.X.nrows); });
+  /* the mini-batch: its six rows stacked over X's band, y's beside it on the same rows; the baselines of its names */
+  var SK = { y: 440, nx: 428, sx: 519, ny: 466, sy: 512 };
+  /* the score's panel, in the room over X's band: its name, its Box, its face 170 x 40 */
   var SC = { x: 1168, y: 434, w: 170, h: 40 };
   SC.bw = SC.w + 2 * (T.BoxPad + T.Halo);
   SC.bh = SC.h + 2 * (T.BoxPad + T.Halo);
   SC.cx = SC.x + SC.bw / 2;
   SC.cy = SC.y + SC.bh / 2;
-  var LIT = [1, 4, 6, 12, 15, 17];
   var FX = { x: 96, base: 680, lr: 760 };
-  var DH = 384 * num(TEST) / num(TRAIN), XT = { x: 1240, y: 404, w: 236, h: Math.round(DH) };
-  var PX = XT.x + XT.w + 32, TN = { base: XT.y + XT.h + 44 };
-  var ENV = { cx: 1600, s: 130 };
-  ENV.top = Math.round(XT.y + XT.h / 2 - 0.72 * ENV.s);
-  var FL = { cx: 1744, top: 560, s: 90, rows: 30, from: [0, 150] };
+  var XT = { x: 1240, y: 404, w: 236, h: Math.round(384 * num(TEST) / num(TRAIN)) };
+  /* the envelope: large beside X_test (its ink x 1543 to 1757, y 580 to 720), then at y's place beside the band (x 1689 to
+     1795, y 715 to 785) */
+  var ENV0 = { cx: 1650, top: 464, s: 260 }, ENV = { cx: 1742, top: 656, s: 130 };
+  var FL = { cx: 1744, top: 372, s: 90, rows: 30, base: 350 };
 
   /* ==== parts, each at its place in M (CODE or FOCUS) */
-  function xName(M, s) { return code(s, M.names.X[0], M.names.X[1], T.Code, "middle"); }
+  function xName(M, s) { return name(s, M.names.X[0], M.names.X[1], "data", "middle"); }
   function xSize(M, rows) { return cm(rows + " \u00d7 " + FEAT, M.names.X[0], M.names.X[2], "middle"); }
-  function yName(M, s) { return code(s, M.names.y[0], M.names.y[1], T.Code, "start"); }
+  function yName(M, s) { return name(s, M.names.y[0], M.names.y[1], "data", "start"); }
   function ySize(M, rows) { return cm(rows, M.names.y[0], M.names.y[2], "start"); }
-  function outName(M, s) { return code(s, M.names.out[0], M.names.out[1], T.Code, "middle"); }
   function outSize(M, s) { return cm(s, M.names.out[3], M.names.out[2], "end"); }
   function countEpoch(M, e) { return grey("epoch " + e + " of " + EPOCHS, M.ct.x, M.ct.cy); }
   function countBatch(M, b) { return grey("mini-batch " + b + " of " + BATCHES, M.ct.x2, M.ct.cy); }
-  /* a result panel: its White face w x h centred on (cx, cy), its halo (RHalo); its figure (Inter Black, Value) */
-  function resFace(cx, cy, w, h, fig) {
-    var g = T.Halo, out = D.rect(cx - w / 2 - g, cy - h / 2 - g, w + 2 * g, h + 2 * g, V("RHalo")) + D.rect(cx - w / 2, cy - h / 2, w, h, V("White"));
+  /* a result panel: its face w x h centred on (cx, cy), White or a role's colour, its halo; its figure (Inter Black, Value) */
+  function resFace(cx, cy, w, h, fig, col) {
+    var g = T.Halo, out = D.rect(cx - w / 2 - g, cy - h / 2 - g, w + 2 * g, h + 2 * g, V(col ? col + "Halo" : "RHalo")) +
+      D.rect(cx - w / 2, cy - h / 2, w, h, V(col || "White"));
     return fig == null ? out : out + D.fig(cx, cy, fig, T.Value, V("Ink"));
   }
-  function lossFace() { return resFace(PC[0], PC[1], PR.w, PR.h) + tex("\\bar l", PL.lbar.cx, PL.lbar.base, PL.lbar.size, "middle"); }
+  function lossPanel(sym) {
+    return D.rect(PB.x, PB.y, PB.w, PB.h, V("Box")) + resFace(PC[0], PC[1], PR.w, PR.h, null, ROLE.losses) +
+      tex(sym, PL.lbar.cx, PL.lbar.base, PL.lbar.size, "middle");
+  }
   /* the strip: the mini-batches of an epoch, a cell each in a Box 8 px high, the last as much shorter as its rows */
   var NBAT = num(BATCHES), LASTW = ST.cell * num(LAST) / num(BATCH);
-  function cells(M, js, fill, o) {
+  function cells(M, js, fill) {
     var d = js.map(function (j) {
       var w = j === NBAT - 1 ? LASTW : ST.cell;
       return "M" + f2(M.strip.x + ST.pad + j * ST.pitch) + " " + f2(M.strip.y + ST.pad) + "h" + f2(w) + "v" + ST.cell + "h-" + f2(w) + "z";
     }).join("");
-    return d ? '<path' + (o && o.cls ? ' class="' + o.cls + '" data-d="' + o.d + '"' : "") + ' d="' + d + '" style="fill:' + V(fill) + '"/>' : "";
+    return d ? '<path d="' + d + '" style="fill:' + V(fill) + '"/>' : "";
   }
   function range(a, b) { var out = []; for (var j = a; j < b; j += 1) out.push(j); return out; }
   function stripBox(M) { return D.rect(M.strip.x, M.strip.y, 2 * ST.pad + (NBAT - 1) * ST.pitch + LASTW, ST.cell + 2 * ST.pad, V("Box")); }
-  /* the cells of the mini-batches b0 on lit up to b (0: none) */
+  /* the cells of the mini-batches so far lit up to b (0: none) */
   function strip(M, b) { return wrap("cf", stripBox(M)) + wrap("cb", cells(M, range(b, NBAT), "Ghost") + cells(M, range(0, b), "White")); }
-  /* epoch e of the run: the cells light one after another over Cascade */
-  function stripRun(M, e) {
-    var out = '<g data-epoch="' + e + '">' + stripBox(M) + cells(M, range(0, NBAT), "Ghost"), step = (T.Cascade - T.LightOn) / (NBAT - 1);
-    range(0, NBAT).forEach(function (j) { out += cells(M, [j], "White", { cls: "lt", d: Math.round(j * step) }); });
-    return out + "</g>";
+
+  /* a White bar over row i of X's band and of y's, 6 px high, as the market's over the row it draws */
+  function bars(i) {
+    var x = NET.X, y = NET.y;
+    return D.rect(x.box.x, x.wall.top(i) - 1, x.box.w, W.CELL + 2, V("White")) + D.rect(y.box.x, y.wall.top(i) - 1, y.box.w, W.CELL + 2, V("White"));
   }
-  /* the row numbers of an epoch's order, Inconsolata SZ px, Grey, right-aligned at SHX, a group each (reel) */
-  function shuffleCol() {
-    return SHUF.split(", ").map(function (n, i) {
-      return '<g class="rl">' + D.text(SHX, SHB[i], n, SZ, V("Grey"), { family: "Incon", weight: 400, anchor: "end", ls: "0" }) + "</g>";
-    }).join("");
+  /* the pointer of the market's roulette, 6 px right of X's band, its tip on row i */
+  function pointer(i) {
+    var x = NET.X.box.x + NET.X.box.w + 5, y = NET.X.wall.cy(i);
+    return D.poly([[x, y], [x + 18, y - 10], [x + 18, y + 10]], V("Ink"));
   }
-  /* the rows of the mini-batch: scattered rows of X's band and the same rows of y, framed White 3 px, Stagger apart */
-  function batchRows() {
-    var yw = NET.y.wall, out = "";
-    LIT.forEach(function (i, q) {
-      var rb = NET.row(i);
-      out += '<g class="lt" data-d="' + q * T.Stagger + '">' + D.rect(rb[0] - 1.5, rb[1] - 1.5, rb[2] + 3, rb[3] + 3, "none", { stroke: V("White"), sw: 3 }) +
-        D.rect(yw.left(0) - 1.5, yw.top(i) - 1.5, W.CELL + 3, W.CELL + 3, "none", { stroke: V("White"), sw: 3 }) + "</g>";
-    });
-    return out;
-  }
-  /* W_k or b_k in FOCUS (part "W", "b") after a step (12 percent of the cells changed) and its gradient's wall in the
-     slot beside it: role blank (the Box alone) or back (Ghost and UnlitFig) */
-  function changed(part, k) { return of(k).changed(part, k, { seed: (part === "W" ? 70 : 80) + k }).markup(); }
+
+  /* the walls of the gradients: W_k's and b_k's slots, at 0 (every cell Unlit) or filled (seed) */
   function slot(part, k) { var b = of(k).P[part][k - 1]; return { x: b.x + b.w + SLOT, y: b.y, w: b.w, h: b.h }; }
-  function grad(part, k, role) {
-    var b = slot(part, k);
-    return W.wall({ x: b.x, y: b.y, w: b.w, h: b.h, role: role, seed: (part === "W" ? 90 : 95) + k }).markup();
+  function grad(part, k, role, seed) { var b = slot(part, k); return W.wall({ x: b.x, y: b.y, w: b.w, h: b.h, role: role, seed: seed }); }
+  function seedOf(part, k, n) { return (part === "W" ? 90 : 95) + k + 100 * n; }
+  /* W_k and b_k in FOCUS after n steps (0: as they were) */
+  var STEPPED = {};
+  function wall(part, k, n) {
+    var id = part + k + "." + n;
+    if (!STEPPED[id]) {
+      STEPPED[id] = n === 0 ? FOCUS[part][k - 1] : W.after(wall(part, k, n - 1), { seed: (part === "W" ? 70 : 80) + k + 40 * (n - 1), share: 0.2 });
+    }
+    return STEPPED[id];
+  }
+  /* the same in CODE after e epochs */
+  function trained(part, k, e) {
+    var id = "c" + part + k + "." + e;
+    if (!STEPPED[id]) STEPPED[id] = e === 0 ? CODE[part][k - 1] : W.after(trained(part, k, e - 1), { seed: (part === "W" ? 170 : 180) + k + 40 * e, share: 0.35 });
+    return STEPPED[id];
   }
   /* the arrows of the gradients: from the loss panel's right edge to the trunk (x 1818), up, and left onto the gradients
-     of W_3, W_2, W_1 (their right edges, 2 px off), each from where the one before turned */
-  function arrow(i) {
+     of W_3, W_2, W_1 (their right edges, 2 px off), each from where the one before turned; a score of len ms: the line
+     draws on, the head comes as it lands */
+  function arrow(i, len) {
     var k = L - i, x = N.CODE.trunk, y = FN[0].o.arrowY, g = slot("W", k), tip = g.x + g.w + 2, ay = y[k - 1];
     var pts = i === 0 ? [[PB.x + PB.w, PB.y + PB.h / 2], [x, PB.y + PB.h / 2]] : [[x, y[k]]];
-    pts.push([x, ay], [tip + N.HEAD, ay]);
-    return D.pline(pts, V("Ink"), N.LINE, { join: "miter", cap: "butt" }) +
-      D.poly([[tip, ay], [tip + N.HEAD, ay - N.HEAD / 2], [tip + N.HEAD, ay + N.HEAD / 2]], V("Ink"));
-  }
-  /* the plot of show_results: an empty frame, the groups 1 to 20 across, nothing inside */
-  var GR = new D.Graph({ x: 1200, y: 420, x0: 1, x1: num(GROUPS), kx: 520 / (num(GROUPS) - 1), padX: 32, y0: 0, y1: 1, ky: 340,
-    pad: 20, marksX: [], marksY: [], ticksX: [1, num(GROUPS)], ticksY: [] });
-  function plot() {
-    return GR.plot() + GR.axes() + grey("mean move of the group", GR.box.x, GR.box.y - 28) +
-      grey("group of validation minutes", (GR.X(1) + GR.X(num(GROUPS))) / 2, GR.figY() + 44, "middle");
-  }
-  /* submission.csv: the file drawing and its three rows (ID, prediction), invented (example submission) */
-  function fileMarkup() {
-    var rx = /\((\d+), (-?[\d.]+)\)/g, m, rows = [], out = PD.drawing("file", FL.cx, FL.top, FL.s);
-    while ((m = rx.exec(SUBM))) rows.push(m[1] + ", " + m[2]);
-    rows.forEach(function (r, i) { out += code(r, FL.cx - 4 * FL.rows / 2, FL.top + FL.s + 22 + (FL.rows + 4) * i, FL.rows, "start"); });
-    return '<g class="pf">' + out + "</g>";
+    pts.push([x, ay], [tip + N.HEAD - 1, ay]);
+    return q("draw 0 " + len, D.pline(pts, V("Ink"), N.LINE, { join: "miter", cap: "butt" })) +
+      q("fade " + (len - 90) + " 90", D.poly([[tip, ay], [tip + N.HEAD, ay - N.HEAD / 2], [tip + N.HEAD, ay + N.HEAD / 2]], V("Ink")));
   }
 
   /* ==== motions */
@@ -5568,252 +5878,527 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     var els = g.querySelectorAll(".rl"), n = els.length, ys = [], steps = 2 * n, w = [], tot = 0, s;
     H.each(els, function (e) { ys.push(+e.querySelector("text").getAttribute("y")); });
     for (s = 0; s < steps; s += 1) { w.push(Math.pow(SH.roulette, s)); tot += w[s]; }
-    H.anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: T.Fade, delay: d });
+    H.show(g, d);
     H.each(els, function (e, i) {
       var fr = [], acc = 0;
-      for (var q = 0; q < steps; q += 1) {
-        var to = ys[(i + (steps - 1 - q) % n) % n];
+      for (var j = 0; j < steps; j += 1) {
+        var to = ys[(i + (steps - 1 - j) % n) % n];
         fr.push({ offset: acc / tot, transform: "translate(0px, " + f2(to - ys[i]) + "px)", easing: "steps(1, end)" });
-        acc += w[q];
+        acc += w[j];
       }
       fr.push({ offset: 1, transform: "translate(0px, 0px)" });
-      H.anim(e, fr, { duration: T.Roulette, delay: d });
+      H.anim(e, fr, { duration: mo.dur || T.Roulette, delay: d });
     });
   };
-  LC.motions.light = function (g, mo, d, boxes, H) {
-    H.each(g.querySelectorAll(".lt"), function (e) {
-      H.anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: T.LightOn, delay: d + (+e.getAttribute("data-d") || 0) });
+  /* the numbers of the reel turn Ink one after another (mo.gap), then leave together (mo.d) */
+  LC.leaves.read = function (g, mo, H) {
+    H.each(g.querySelectorAll("text"), function (t, i) {
+      if (i) H.anim(t, [{ fill: V("Grey") }, { fill: V("Ink") }], { duration: T.LightOn, delay: i * mo.gap, fill: "forwards" });
+    });
+    H.gone(g, mo.d, T.Fade);
+  };
+  /* stack: the rows (class sr, data-dy: the way down to their place in the wall) slide out of the wall together */
+  LC.motions.stack = function (g, mo, d, boxes, H) {
+    H.each(g.querySelectorAll(".sr"), function (r) {
+      H.hide(r, d);
+      H.anim(r, [{ transform: "translate(0px, " + r.getAttribute("data-dy") + "px)" }, { transform: "translate(0px, 0px)" }],
+        { duration: T.GlideAside, delay: d, easing: D.RAW.Ease });
     });
   };
-  LC.motions.popFly = function (g, mo, d, boxes, H) {
-    var A = mo.from, inner = g.querySelector(".pf") || g, b = H.box(g), c = [b.x + b.width / 2, b.y + b.height / 2];
-    H.anim(inner, H.eased([{ transform: H.about(c, "scale(" + SH.pop + ")"), opacity: 0 }, { transform: H.about(c, "scale(1)"), opacity: 1 }]),
-      { duration: T.PopIn, delay: d });
-    var lift = Math.min(SH.lift, 0.25 * Math.hypot(A[0], A[1])), M = [A[0] / 2, Math.min(A[1], 0) - 2 * lift], fr = [];
-    for (var k = 0; k <= 8; k += 1) {
-      var t = k / 8, u = 1 - t;
-      fr.push({ offset: t, transform: "translate(" + f2(u * u * A[0] + 2 * t * u * M[0]) + "px, " + f2(u * u * A[1] + 2 * t * u * M[1]) + "px)" });
-    }
-    H.anim(g, fr, { duration: T.Fly, delay: d + 2 * T.PopIn, easing: D.RAW.Ease });
+  /* run: an epoch: its states one after another, mo.times ms each: mo.states, each the bars over the rows it draws and its
+     counter; mo.walls, versions of the network's walls, one a state in turn, over the walls as they will stand at the
+     end; the part itself, the last counter, after the last state */
+  LC.motions.run = function (g, mo, d, boxes, H) {
+    var svg = g.ownerSVGElement, n = mo.times.length, end = d, mark = svg.querySelector('g[data-key="mark"]'), ex, tot = 0;
+    mo.times.forEach(function (t) { tot += t; });
+    end = d + tot;
+    H.hide(g, end);
+    ex = H.extra(svg, mo.walls.map(function (w) { return "<g>" + w + "</g>"; }).join(""), { at: d, end: end, before: mark });
+    H.each(ex.children, function (v, i) {
+      var fr = [], acc = 0, was = null;
+      mo.times.forEach(function (t, k) {
+        var on = k % mo.walls.length === i ? 1 : 0;
+        if (on !== was) fr.push({ offset: acc / tot, opacity: on, easing: "steps(1, end)" });
+        was = on;
+        acc += t;
+      });
+      fr.push({ offset: 1, opacity: was });
+      H.anim(v, fr, { duration: tot, delay: d });
+    });
+    ex = H.extra(svg, mo.states.map(function (s) { return '<g style="opacity:0">' + s + "</g>"; }).join(""), { at: d, end: end, before: mark });
+    var at = d;
+    H.each(ex.children, function (s, k) {
+      if (k < n) H.anim(s, [{ opacity: 1 }, { opacity: 1 }], { duration: mo.times[k], delay: at, fill: "none" });
+      at += mo.times[k];
+    });
+  };
+  /* clipRun: the lit cells of the strip (class lit) come in the same times, up to mo.at[k] px of them with state k */
+  LC.motions.clipRun = function (g, mo, d, boxes, H) {
+    var lit = g.querySelector(".lit"), tot = 0, acc = 0, w = mo.at[mo.at.length - 1];
+    mo.times.forEach(function (t) { tot += t; });
+    var fr = mo.times.map(function (t, k) {
+      var f = { offset: acc / tot, clipPath: "inset(-4px " + f2(w - mo.at[k]) + "px -4px -4px)", easing: "steps(1, end)" };
+      acc += t;
+      return f;
+    });
+    fr.push({ offset: 1, clipPath: "inset(-4px -4px -4px -4px)" });
+    H.anim(lit, fr, { duration: tot, delay: d });
+    if (d > 0) H.hide(lit, d);
+  };
+  /* fly2: the part pops in, stands, then a copy of it flies into the point mo.to, shrinking to mo.k of its size on the
+     shell's arc, and the part of key mo.hit swells as it lands */
+  LC.motions.fly2 = function (g, mo, d, boxes, H) {
+    var svg = g.ownerSVGElement, b = H.box(g), c = [b.x + b.width / 2, b.y + b.height / 2], go = d + 2 * T.PopIn, end = go + T.Fly;
+    H.pop(g, d, c);
+    var ex = H.extra(svg, "<g>" + g.innerHTML + "</g>", { at: go, end: end, out: 0.2 * T.Fly });
+    H.anim(ex, H.arc([0, 0], [mo.to[0] - c[0], mo.to[1] - c[1]]), { duration: T.Fly, delay: go, easing: D.RAW.Ease, fill: "both" });
+    H.anim(ex.firstChild, [{ transform: H.about(c, "scale(1)") }, { transform: H.about(c, "scale(" + mo.k + ")") }], { duration: T.Fly, delay: go, easing: D.RAW.Ease, fill: "both" });
+    var hit = svg.querySelector('g[data-key="' + mo.hit + '"]');
+    if (hit) H.swell(hit, end - 0.2 * T.Fly);
   };
 
-  /* ==== between the two sets of places: every part that the picture holds drawn again at its place in M, under its key,
-     each gliding there from where it stood (move) once the head has faded: a wall over its old one, the break mark
-     through it (open), a label that loses its sizes at its size (words), the labels "W_k", the names, the sizes, the
-     counters and the strip whole; turned: the strip and the mini-batches' counter change on the way, its old words gone
-     before (apart) */
-  function drop(S, keys) { keys.forEach(function (k) { if (S.get(k)) { S.drop(k); S.gone(k, { m: "fade" }); } }); }
-  function to(S, M, batch, turned) {
-    function mv(how) { var mo = { m: "move", on: "change", d: T.Fade }; if (how) mo[how] = 1; return mo; }
-    var box = mv(), whole = mv("whole"), anew = mv("words");
-    anew.apart = 1;
-    S.add("x-band", M.X.markup(), { mo: box });
-    S.add("mark", M.mark, { mo: mv("open") });
-    S.add("y-wall", M.y.markup(), { mo: box });
+  /* ==== between the two sets of places (step 6's open, step 10's): every part that the picture holds drawn again at its
+     place in M, under its key, gliding there from where it stood (move) once the head has faded: a wall over its old
+     one, the break mark through it (open), the labels, the names, the sizes, the counters and the strip whole */
+  function mv(how) { var mo = { m: "move", on: "change", d: T.Fade }; (how || []).forEach(function (h) { mo[h] = 1; }); return mo; }
+  function layersTo(S, M, wallOf) {
+    S.add("mark", M.mark, { mo: mv(["open"]) });
     for (var k = 1; k <= L; k += 1) {
-      S.add("w-" + k, M.W[k - 1].markup(), { mo: box });
-      S.add("b-" + k, M.b[k - 1].markup(), { mo: box });
-      S.add("h-" + k, hDark(M, k), { mo: box });
-      S.add("label-" + k, M.label(k), { mo: M === CODE ? whole : mv("words"), facts: [] });
+      S.add("w-" + k, wallOf("W", k).markup(), { mo: mv() });
+      S.add("b-" + k, wallOf("b", k).markup(), { mo: mv() });
+      S.add("h-" + k, hDark(M, k), { mo: mv() });
+      S.add("label-" + k, M.label(k), { mo: mv(["whole"]), facts: [] });
     }
-    S.add("x-name", xName(M, "X_batch"), { mo: whole });
-    S.add("x-size", xSize(M, BATCH), { mo: whole });
-    S.add("y-name", yName(M, "y_batch"), { mo: whole });
-    S.add("y-size", ySize(M, BATCH), { mo: whole });
-    S.add("count-epoch", countEpoch(M, 1), { mo: whole });
-    S.add("count-batch", countBatch(M, batch), { mo: turned ? anew : whole });
-    S.add("strip", strip(M, batch), { mo: turned ? box : whole });
+  }
+  /* the mini-batch's rows become the rows band: the stack goes where the band will stand, X_train's band fades; its names,
+     with it, are the band's names */
+  function toFocus(S) {
+    var M = FOCUS, f = T.Fade;
+    function box(b) { return [b.x, b.y, b.w, b.h]; }
+    [["x-band", "x-stack", M.X], ["y-wall", "y-stack", M.y]].forEach(function (p) {
+      S.add(p[0], banded(p[2]), { mo: { m: "become", on: "change", hold: 1, from: p[1], d: f } });
+      S.drop(p[1]);
+      S.gone(p[1], { m: "goTo", to: box(p[2].box), d: f });
+    });
+    [["x-name", "xb-name", xName(M, "X_batch"), []], ["x-size", "xb-size", xSize(M, BATCH), [BATCH, FEAT]],
+      ["y-name", "yb-name", yName(M, "y_batch"), []], ["y-size", "yb-size", ySize(M, BATCH), [BATCH]]].forEach(function (p) {
+      S.add(p[0], p[2], { mo: { m: "become", on: "change", hold: 1, whole: 1, from: p[1], d: f }, facts: p[3] });
+      S.drop(p[1]);
+      S.gone(p[1], { m: "now" });
+    });
+    layersTo(S, M, function (part, k) { return wall(part, k, 0); });
+    S.add("count-epoch", countEpoch(M, 1), { mo: mv(["whole"]) });
+    S.add("count-batch", countBatch(M, 1), { mo: mv(["whole"]) });
+    S.add("strip", strip(M, 1), { mo: mv(["whole"]) });
+  }
+  function toCode(S) {
+    var M = CODE;
+    S.add("x-band", banded(M.X), { mo: mv() });
+    S.add("y-wall", banded(M.y), { mo: mv() });
+    layersTo(S, M, function (part, k) { return trained(part, k, 0); });
+    S.add("x-name", xName(M, "X_batch"), { mo: mv(["whole"]) });
+    S.add("x-size", xSize(M, BATCH), { mo: mv(["whole"]) });
+    S.add("y-name", yName(M, "y_batch"), { mo: mv(["whole"]) });
+    S.add("y-size", ySize(M, BATCH), { mo: mv(["whole"]) });
+    S.add("count-epoch", countEpoch(M, 1), { mo: mv(["whole"]) });
+    /* the epoch's last mini-batch counted: the old words gone before the glide (apart) */
+    S.add("count-batch", countBatch(M, NBAT), { mo: mv(["words", "apart"]) });
+    S.add("strip", strip(M, NBAT), { mo: mv() });
   }
 
-  /* ==== step 3, Optimizer and loss: the frame of the model gives way to a frame of the six walls named
-     model.parameters(); lr = 0.001 left of the name; the loss panel with l bar */
+  /* ==== step 3, Optimizer and loss: what the optimizer steps, the six walls, alone in a frame named model.parameters():
+     X's band and the lamps leave; lr = 0.001 left of the name; the loss panel with l bar */
   LC.PT.step(3, {
     beats: {
       parameters: function (S) {
-        drop(S, ["frame", "model", "chip", "gpu"]);
-        S.add("par-frame", D.rect(PF.x, PF.y, PF.w, PF.h, "none", { stroke: V("Ink"), sw: 2.5 }), { layer: 2, mo: { m: "drawOn", d: T.Fade }, facts: [PARAMS] });
-        S.add("par-name", code("model.parameters()", PF.x + PF.w, TOPB, T.Code, "end"), { layer: 3, mo: { m: "pop", d: T.Fade + T.DrawOn } });
+        drop(S, ["frame", "model", "chip", "gpu", "x-band", "mark", "h-1", "h-2", "h-3"]);
+        S.add("par-frame", D.rect(PF.x, PF.y, PF.x1 - PF.x, PF.y1 - PF.y, "none", { stroke: V("Ink"), sw: 2.5 }), { layer: 2, mo: { m: "drawOn", d: T.Fade }, facts: [PARAMS] });
+        S.add("par-name", name("model.parameters()", PF.x1, TOPB, "parameters", "end"), { layer: 3, mo: { m: "pop", d: T.Fade + T.DrawOn } });
       },
-      lr: function (S) { S.add("lr", code("lr = " + LR, PF.x - 18, TOPB, T.Code, "end"), { layer: 3, mo: { m: "pop" }, facts: [LR] }); },
-      "loss-panel": function (S) {
-        S.add("panel-box", D.rect(PB.x, PB.y, PB.w, PB.h, V("Box")), { layer: 0, mo: { m: "pop" } });
-        S.add("panel-face", lossFace(), { layer: 2, mo: { m: "pop", d: T.Stagger } });
+      lr: function (S) { S.add("lr", name("lr = " + LR, PF.x - 24, TOPB, null, "end"), { layer: 3, mo: { m: "pop" }, facts: [LR] }); },
+      "loss-panel": function (S) { S.add("panel", lossPanel("\\bar l"), { layer: 2, mo: { m: "pop" } }); }
+    }
+  });
+
+  /* ==== step 4, Epochs: the unit Training begins with the whole scheme: X_train and y_train, the network; "epoch 1 of 4";
+     the market's roulette on X_train's band stops on the epoch's first row, the row numbers of the new order roll in,
+     named shuffled */
+  function reelCol() {
+    return NUMS.map(function (n, i) {
+      var s = i < NUMS.length - 1 ? n : "...";
+      return wrap("rl", D.text(SHX, SHB[i], s, SZ, V(i ? "Grey" : "Ink"), { family: "Incon", weight: i ? 400 : 700, anchor: "end", ls: "0" }));
+    }).join("");
+  }
+  LC.PT.step(4, {
+    keep: function (k) { return /^(w-|b-|label-)/.test(k); },
+    open: function (S) {
+      var fade = { m: "fade", d: T.Fade };
+      S.add("x-band", banded(NET.X), { layer: 0, mo: fade });
+      for (var k = 1; k <= L; k += 1) {
+        S.add("h-" + k, hDark(CODE, k), { layer: 0, mo: fade });
+        S.add("label-" + k, CODE.label(k), { mo: { m: "crossFade", on: "change" }, facts: [] });
+      }
+      S.add("mark", NET.mark(), { layer: 1, mo: fade });
+      S.add("y-wall", banded(NET.y), { layer: 0, mo: fade });
+      S.add("x-name", xName(CODE, "X_train"), { layer: 3, mo: fade });
+      S.add("x-size", xSize(CODE, TRAIN), { layer: 3, mo: fade, facts: [TRAIN, FEAT] });
+      S.add("y-name", yName(CODE, "y_train"), { layer: 3, mo: fade });
+      S.add("y-size", ySize(CODE, TRAIN), { layer: 3, mo: fade, facts: [TRAIN] });
+    },
+    beats: {
+      epoch: function (S) { S.add("count-epoch", countEpoch(CODE, 1), { layer: 3, mo: { m: "pop" }, facts: [EPOCHS] }); },
+      shuffle: function (S) {
+        var rows = range(0, NET.X.nrows).map(function (i) { return [NET.X.box.x, NET.X.wall.top(i)]; });
+        S.add("pick", bars(PICKS[0]) + pointer(PICKS[0]), { layer: 0, mo: { m: "roulette", boxes: rows, stop: PICKS[0] } });
+        S.add("shuffle", reelCol(), { layer: 3, mo: { m: "reel", d: T.Roulette, dur: 2 * T.GlidePath }, facts: [SHUF] });
+        S.add("shuffle-name", name("shuffled", SHX, SHN, null, "end"), { layer: 3, mo: { m: "pop", d: T.Roulette } });
       }
     }
   });
 
-  /* ==== step 4, Epochs: the unit Training begins with the network, X_train and y_train; "epoch 1 of 4"; the shuffled
-     row numbers roll and stop */
-  LC.PT.step(4, {
-    keep: function (k) { return /^(x-band|mark|w-|b-|h-|label-)/.test(k); },
-    open: function (S) {
-      S.add("y-wall", NET.y.markup(), { layer: 0, mo: { m: "fade", d: T.Fade } });
-      S.add("x-name", xName(CODE, "X_train"), { layer: 3, mo: { m: "fade", d: T.Fade } });
-      S.add("x-size", xSize(CODE, TRAIN), { layer: 3, mo: { m: "fade", d: T.Fade }, facts: [TRAIN, FEAT] });
-      S.add("y-name", yName(CODE, "y_train"), { layer: 3, mo: { m: "fade", d: T.Fade } });
-      S.add("y-size", ySize(CODE, TRAIN), { layer: 3, mo: { m: "fade", d: T.Fade }, facts: [TRAIN] });
-    },
-    beats: {
-      epoch: function (S) { S.add("count-epoch", countEpoch(CODE, 1), { layer: 3, mo: { m: "pop" }, facts: [EPOCHS] }); },
-      shuffle: function (S) { S.add("shuffle", shuffleCol(), { layer: 3, mo: { m: "reel" }, facts: [SHUF] }); }
-    }
-  });
-
-  /* ==== step 5, Mini-batches: the strip of the epoch's mini-batches, the first lit, "mini-batch 1 of 103"; the rows of
-     the mini-batch lit in X and y, the names X_batch and y_batch fly to the places of X_train's and y_train's */
+  /* ==== step 5, Mini-batches: the strip of the epoch's mini-batches, the first lit, "mini-batch 1 of 103"; its row numbers
+     one by one, each with its row barred in X_train and y_train, as the market bars the rows of a mini-batch; copies of the
+     rows slide out and stack as X_batch and y_batch */
+  var XS = W.pick(NET.X, PICKS, NET.X.box.x, SK.y), YS = W.pick(NET.y, PICKS, NET.y.box.x, SK.y);
+  function pile(w) { return w.rows.map(function (r) { return '<g class="sr" data-dy="' + f2(r.dy) + '">' + r.markup + "</g>"; }).join(""); }
   LC.PT.step(5, {
     beats: {
       strip: function (S) {
+        drop(S, ["pick"]);
         S.add("strip", strip(CODE, 1), { layer: 0, mo: { m: "cascade", rows: [[T.Fade, T.Cascade]] }, facts: STRIP });
         S.add("count-batch", countBatch(CODE, 1), { layer: 3, mo: { m: "pop", d: T.Fade + T.Cascade }, facts: [BATCHES] });
       },
       batch: function (S) {
-        S.add("batch-rows", batchRows(), { layer: 2 });
-        var d = LIT.length * T.Stagger + T.LightOn, band = PL.X.y + PL.X.h / 2, yc = PL.y.x + PL.y.w / 2, XN = CODE.names.X, YN = CODE.names.y;
-        function fly(dx, dy) { return { m: "fly", on: "change", old: "fade", from: [dx, dy], d: d }; }
-        S.add("x-name", xName(CODE, "X_batch"), { mo: fly(0, band - (XN[1] - 12)) });
-        S.add("x-size", xSize(CODE, BATCH), { mo: fly(0, band - (XN[2] - 12)), facts: [BATCH, FEAT] });
-        S.add("y-name", yName(CODE, "y_batch"), { mo: fly(yc - (YN[0] + 60), band - (YN[1] - 12)) });
-        S.add("y-size", ySize(CODE, BATCH), { mo: fly(yc - (YN[0] + 44), band - (YN[2] - 12)), facts: [BATCH] });
+        var gap = 2 * T.Stagger, go = PICKS.length * gap + T.InnerHold, at = go + T.GlideAside, x = CODE.names.X[0], y = CODE.names.y[0];
+        drop(S, ["shuffle-name"], { m: "fade", d: go - T.Fade });
+        drop(S, ["shuffle"], { m: "read", gap: gap, d: go - T.Fade });
+        S.add("rows", PICKS.map(function (r, i) { return '<g class="lt" data-d="' + i * gap + '">' + bars(r) + "</g>"; }).join(""), { layer: 0, mo: { m: "light" } });
+        S.add("x-stack", pile(XS), { layer: 2, mo: { m: "stack", d: go } });
+        S.add("y-stack", pile(YS), { layer: 2, mo: { m: "stack", d: go } });
+        S.add("xb-name", name("X_batch", x, SK.nx, "data", "middle"), { layer: 3, mo: { m: "pop", d: at } });
+        S.add("xb-size", cm(BATCH + " \u00d7 " + FEAT, x, SK.sx, "middle"), { layer: 3, mo: { m: "pop", d: at + T.Stagger }, facts: [BATCH, FEAT] });
+        S.add("yb-name", name("y_batch", y, SK.ny, "data", "start"), { layer: 3, mo: { m: "pop", d: at } });
+        S.add("yb-size", cm(BATCH, y, SK.sy, "start"), { layer: 3, mo: { m: "pop", d: at + T.Stagger }, facts: [BATCH] });
       }
     }
   });
 
   /* ==== step 6, Prediction and loss: focus begins (click 1): the parts to FOCUS; the mini-batch through the layers,
-     output and its size; the size flattened; the loss panel */
+     output and its size; the size flattened; the column of the rows' losses between output and y_batch goes into the
+     loss panel, l bar_B in it */
+  var LC0 = { x: 1642, y: FOCUS.y.box.y, w: 8, h: FOCUS.y.box.h };
+  function tally(seed, d, step, stay, fly, pulse) {
+    var w = W.vector({ x: LC0.x, y: LC0.y, h: LC0.h, role: "loss", seed: seed });
+    return { m: "tally", on: "both", d: d, frame: w.frame(), bands: w.bands(NB), box: [LC0.x, LC0.y, LC0.w, LC0.h], to: PC, step: step, stay: stay, fly: fly, pulse: pulse };
+  }
   LC.PT.step(6, {
-    open: function (S) { drop(S, ["shuffle", "batch-rows"]); to(S, FOCUS, 1); },
+    open: function (S) { drop(S, ["rows"]); toFocus(S); },
     beats: {
       pass: function (S) {
-        var d1 = lightAll(S, FOCUS, 0, "batch");
-        S.add("out-name", outName(FOCUS, "output"), { layer: 3, mo: { m: "pop", d: d1 } });
-        S.add("out-size", outSize(FOCUS, BATCH + " \u00d7 1"), { layer: 3, mo: { m: "pop", d: d1 + T.Stagger }, facts: [BATCH] });
+        var d = pass(S, FOCUS, FOCUS.H, 0, SLOW, "1");
+        S.add("out-name", name("output", FOCUS.names.out[0], FOCUS.names.out[1], "predictions", "middle"), { layer: 3, mo: { m: "pop", d: d } });
+        S.add("out-size", outSize(FOCUS, BATCH + " \u00d7 1"), { layer: 3, mo: { m: "pop", d: d + T.Stagger }, facts: [BATCH] });
       },
-      flatten: function (S) { S.add("out-size", outSize(FOCUS, BATCH), { mo: { m: "crossFade", on: "change" }, facts: [BATCH] }); },
+      flatten: function (S) { S.add("out-size", wrap("flat", outSize(FOCUS, BATCH)), { mo: { m: "crossFade", on: "change" }, facts: [BATCH] }); },
       loss: function (S) {
-        S.add("panel-box", D.rect(PB.x, PB.y, PB.w, PB.h, V("Box")), { layer: 0, mo: { m: "pop" } });
-        S.add("panel-face", lossFace(), { layer: 2, mo: { m: "pop", d: T.Stagger } });
-        S.add("panel-name", code("loss", PN.x, PN.base, T.Code, "middle"), { layer: 3, mo: { m: "pop", d: T.PopIn } });
+        var mo = tally(41, 0, T.LightStep, T.InnerHold, T.Fly);
+        S.add("panel", lossPanel("\\bar l_B"), { layer: 2, mo: mo });
+        S.add("panel-name", name("loss", PN.x, PN.base, "losses", "middle"), { layer: 3, mo: { m: "pop", d: LC.tallyTime(mo) } });
       }
     }
   });
 
-  /* ==== step 7, Gradients to 0: an empty Box slides out from under each W and b, into the slot beside it; its label */
+  /* ==== step 7, Gradients to 0: a wall as big slides out from under each W and b into the slot beside it, every cell dark;
+     its name, "= 0" */
+  function nabla(k) { return tex("\\nabla W_{" + k + "}", slot("W", k).x, labelBase(k), LZ, "start"); }
+  function isZero(k) { return tex("= 0", slot("W", k).x + LC.texW("\\nabla W_{" + k + "}", LZ) + 0.278 * LZ, labelBase(k), LZ, "start"); }
   LC.PT.step(7, {
     beats: {
       "zero-grad": function (S) {
         for (var k = 1; k <= L; k += 1) {
           var g = slot("W", k), d = (k - 1) * T.Stagger, out = { m: "glide", path: [[-(g.w + SLOT), 0], [0, 0]], dur: T.GlideAside, d: d };
-          S.add("g-" + k, grad("W", k, "blank"), { layer: -1, mo: out });
-          S.add("gb-" + k, grad("b", k, "blank"), { layer: -1, mo: out });
-          S.add("g-label-" + k, tex("\\nabla W_{" + k + "}", g.x, g.y - 18, 44, "start"), { layer: 3, mo: { m: "pop", d: d + T.GlideAside } });
+          S.add("g-" + k, grad("W", k, "zero").markup(), { layer: -1, mo: out });
+          S.add("gb-" + k, grad("b", k, "zero").markup(), { layer: -1, mo: out });
+          S.add("g-label-" + k, nabla(k), { layer: 3, mo: { m: "pop", d: d + T.GlideAside } });
+          S.add("g-zero-" + k, isZero(k), { layer: 3, mo: { m: "pop", d: d + T.GlideAside + T.PopIn } });
         }
       }
     }
   });
 
-  /* ==== step 8, The gradients: the arrows from the loss back to each gradient, which fills as its arrow lands */
+  /* ==== step 8, The gradients: the arrows from the loss back to each gradient, layer 3 first, which fills as its arrow
+     lands; one number of W_1 and its gradient, ringed in their walls and drawn large beside them; the market's hop on
+     that number, under the editor */
+  /* the pair: the cell of W_1 and of its gradient, row 8, both of the bright shade */
+  var G1 = grad("W", 1, "back", seedOf("W", 1, 0)), PAIR = (function () {
+    var r = 8, w = FOCUS.W[0], j = 7, k;
+    for (k = 0; k < w.ncols; k += 1) {
+      var at = (7 + k) % w.ncols;
+      if (w.counts[r][at] === 2 && G1.counts[r][at] === 2) { j = at; break; }
+    }
+    return { w: [w.wall.cx(j), w.wall.cy(r)], g: [G1.wall.cx(j), G1.wall.cy(r)] };
+  })();
+  /* a cell drawn large: s px of Box, the cell of colour col in the White ring of its place in the wall */
+  function big(x, y, s, col) {
+    var c = 0.6 * s, r = 0.82 * s, sw = s > 60 ? 4 : 2;
+    return D.rect(x, y, s, s, V("Box")) + D.rect(x + (s - c) / 2, y + (s - c) / 2, c, c, V(col)) +
+      D.rect(x + (s - r) / 2, y + (s - r) / 2, r, r, "none", { stroke: V("White"), sw: sw });
+  }
+  function ringAt(c) { return D.rect(c[0] - 4.5, c[1] - 4.5, 9, 9, "none", { stroke: V("White"), sw: 3 }); }
+  var BIG = { s: 92, y: PAIR.w[1] - 46, xw: 1060, xg: 1500 }, W1 = FOCUS.W[0].box, GW1 = slot("W", 1);
+  /* side "w": the number of W_1, left of it; "g": its gradient, right: a leader from the ring to the edge of the wall and on
+     to the cell drawn large, its words; it grows out of the ring from d on (null: it stands), how: a motion of the large
+     cell alone (hop) */
+  function bigCell(side, d, how) {
+    var c = PAIR[side], y = c[1], left = side === "w", x = left ? BIG.xw : BIG.xg, edge = left ? W1.x : GW1.x + GW1.w, s = BIG.s;
+    var line = left ? D.line(c[0] - 6, y, edge, y, V("White"), 3) + D.line(edge, y, x + s, y, V("Ink"), 3) :
+      D.line(c[0] + 6, y, edge, y, V("White"), 3) + D.line(edge, y, x, y, V("Ink"), 3);
+    var cell = big(x, BIG.y, s, left ? ROLE.parameters : "UnlitFig"), words = grey(left ? "one number" : "its gradient", left ? x - 20 : x + s + 20, y, left ? "end" : "start");
+    if (d == null) return line + q(how, cell) + words;
+    return q("draw " + (d + T.Fade) + " " + T.PopIn, line) + q("grow " + (d + T.Fade) + " " + T.GlidePath + " " + f2(c[0] - x - s / 2) + " 0", cell) +
+      q("pop " + (d + T.Fade + T.GlidePath), words);
+  }
+  /* the hop's plot, the market's: the loss as this one number changes, b before the hop, a after it, the leg across
+     epsilon, the leg down a - b; symbols alone. HB, HA: b and a in the units of the market's curve (12 - 2 t)^2 */
+  var HB = [2, 64], HA = [3, 36], HG = new D.Graph({ x: 184, y: 628, x0: 1.2, x1: 7.7, kx: 360 / 6.5, y0: 0, y1: 81, ky: 150 / 64, pad: 20, padTop: 22,
+    marksX: [2.825, 4.45, 6.075], marksY: [20.25, 40.5, 60.75], ticksX: [], ticksY: [] });
+  var HOP = { lead: 0, plot: 450, b: 1200, go: 1650 };
+  HOP.a = HOP.go + T.Fly;
+  HOP.across = HOP.a + T.Fade;
+  HOP.down = HOP.across + 550;
+  HOP.f = HOP.down + 650;
+  function hopPlot() {
+    var g = HG, b = HB, a = HA, legs = g.legs(b, a), pts = [], X = function (p) { return g.X(p[0]); }, Y = function (p) { return g.Y(p[1]); };
+    /* one line from l = 81, the plot's top, on (g.curve would cut it into pieces, each drawn on by itself) */
+    for (var i = 0, t; i <= 120; i += 1) { t = 1.5 + (g.x1 - 1.5) * i / 120; pts.push([g.X(t), g.Y((12 - 2 * t) * (12 - 2 * t))]); }
+    function lab(s, x, base, anchor) { return tex(white(s), x, base, T.Value, anchor); }
+    return q("fade " + HOP.plot + " 0", g.plot().replace("<rect", '<rect class="ground"')) +
+      q("draw " + (HOP.plot + T.Fade) + " " + T.DrawOn, D.pline(pts, V("UnlitFig"), 4)) +
+      q("pop " + (HOP.plot + T.Fade), name("loss", g.box.x - 16, g.box.y + 34, "losses", "end")) +
+      q("pop " + (HOP.plot + T.Fade), q("nudge " + HOP.go + " 0", big(g.box.x + g.box.w + 14, g.box.y + g.box.h - 28, 28, ROLE.parameters))) +
+      q("draw " + HOP.across + " 350", legs.across) + q("draw " + HOP.down + " 350", legs.down) +
+      q("pop " + HOP.b, g.dot(b[0], b[1])) + q("pop " + HOP.b, lab("b", X(b) - 14, Y(b) + 28, "end")) +
+      q("fly " + HOP.go + " " + T.Fly + " " + f2(X(b) - X(a)) + " " + f2(Y(b) - Y(a)), g.dot(a[0], a[1])) + q("pop " + HOP.a, lab("a", X(a) - 14, Y(a) + 28, "end")) +
+      q("pop " + (HOP.across + 250), lab("\\varepsilon", (X(b) + X(a)) / 2, Y(b) - 18, "middle")) +
+      q("pop " + (HOP.down + 250), lab("a - b", X(a) + 17, (Y(a) + Y(b)) / 2 + 10, "start"));
+  }
   LC.PT.step(8, {
     beats: {
       backward: function (S) {
-        for (var i = 0; i < L; i += 1) S.add("arrow-" + i, arrow(i), { layer: 2, mo: { m: "drawOn", d: i * T.DrawOn } });
+        for (var i = 0; i < L; i += 1) S.add("arrow-" + i, arrow(i, T.DrawOn), { layer: 2, mo: { m: "score", d: i * T.DrawOn } });
         for (var k = 1; k <= L; k += 1) {
-          var mo = { m: "crossFade", on: "change", d: (L - k + 1) * T.DrawOn };
-          S.add("g-" + k, grad("W", k, "back"), { mo: mo });
-          S.add("gb-" + k, grad("b", k, "back"), { mo: mo });
+          var d = (L - k + 1) * T.DrawOn, mo = { m: "sweep", on: "change", hold: 1, d: d };
+          S.add("g-" + k, banded(k === 1 ? G1 : grad("W", k, "back", seedOf("W", k, 0))), { mo: mo });
+          S.add("gb-" + k, banded(grad("b", k, "back", seedOf("b", k, 0))), { mo: mo });
+          drop(S, ["g-zero-" + k], { m: "fade", d: d });
         }
+      },
+      pair: function (S) {
+        S.add("ring", q("pop 0", ringAt(PAIR.w)) + q("pop 900", ringAt(PAIR.g)), { layer: 2, mo: { m: "score" } });
+        S.add("cell-w", bigCell("w", 0), { layer: 3, mo: { m: "score" } });
+        S.add("cell-g", bigCell("g", 900), { layer: 3, mo: { m: "score" } });
+      },
+      hop: function (S) {
+        var x = BIG.xw + BIG.s / 2, y = 637, b = HG.box;
+        S.add("hop-lead", q("draw " + HOP.lead + " " + T.DrawOn, D.pline([[x, BIG.y + BIG.s], [x, y], [b.x + b.w, y]], V("Ink"), 3, { join: "miter", cap: "butt" })),
+          { layer: 2, mo: { m: "score" } });
+        S.add("hop", hopPlot(), { layer: 3, mo: { m: "score" } });
+        S.add("hop-f", tex("\\nabla = (a - b) \\,/\\, \\varepsilon", b.x, 944, T.Formula, "start"), { layer: 3, mo: { m: "pop", d: HOP.f } });
+        /* the number moves as the point does; its gradient is what the formula gives */
+        S.add("cell-w", bigCell("w", null, "nudge " + HOP.go), { mo: { m: "score", on: "change" } });
+        S.add("cell-g", bigCell("g", null, "pulse " + (HOP.f + T.PopIn)), { mo: { m: "score", on: "change" } });
       }
     }
   });
 
-  /* ==== step 9, The step: the update under the editor (the caption beside it: narration1.py); W and b change, the arrows
-     fade; the formula leaves, the second mini-batch counted */
+  /* ==== step 9, The step: the hop, the pair and the arrows leave (click 1); the market's update turns into the one of W_k,
+     with lr (the caption beside it: narration1.py); copies of the gradients fly onto W and b, whose cells change; then
+     mini-batch 2, all of it once more, as one play */
+  var HAT = "\\hat\\theta_i", SIGNS = ["\u2190", "\u2212", "\u03b1", "\u2207"];
+  function stepOn(part, k, n, d, fly, settle) {
+    var b = slot(part, k), g = grad(part, k, "back", seedOf(part, k, n - 1));
+    return { m: "stepOn", on: "change", hold: 1, d: d, fly: fly, settle: settle, copy: g.markup(), by: [-(b.w + SLOT), 0], flash: wall(part, k, n).flash("White") };
+  }
+  var H2 = GAPS.map(function (g) { return focusNet(g, 131); }), B2 = [H2[0].H[0], H2[0].H[1], H2[1].H[2]];
   LC.PT.step(9, {
+    open: function (S) { drop(S, ["hop-lead", "hop", "hop-f", "ring", "cell-w", "cell-g", "arrow-0", "arrow-1", "arrow-2"]); },
     beats: {
       formula: function (S) {
-        S.add("formula", tex("W_k \\leftarrow W_k - \\alpha \\nabla W_k", FX.x, FX.base, T.Formula, "start") +
-          tex("\\alpha = " + LR, FX.x, FX.lr, T.Formula, "start"), { layer: 3, mo: { m: "pop" }, facts: [LR] });
+        var w = D.tc(ROLE.parameters, "W_k");
+        S.add("formula", tex(w + " \\leftarrow " + w + " - \\alpha \\nabla " + w, FX.x, FX.base, T.Formula, "start") + tex("\\alpha = " + LR, FX.x, FX.lr, T.Formula, "start"),
+          { layer: 3, mo: { m: "morph", was: tex(HAT + " \\leftarrow " + HAT + " - \\alpha \\nabla", FX.x, FX.base, T.Formula, "start"), signs: SIGNS, stay: 3 * T.InnerHold }, facts: [LR] });
       },
       step: function (S) {
-        for (var i = 0; i < L; i += 1) drop(S, ["arrow-" + i]);
         for (var k = 1; k <= L; k += 1) {
-          S.add("w-" + k, changed("W", k), { mo: { m: "crossFade", on: "change" } });
-          S.add("b-" + k, changed("b", k), { mo: { m: "crossFade", on: "change" } });
+          S.add("w-" + k, wall("W", k, 1).markup(), { mo: stepOn("W", k, 1, 0, T.Fly, T.InnerHold) });
+          S.add("b-" + k, wall("b", k, 1).markup(), { mo: stepOn("b", k, 1, 0, T.Fly, T.InnerHold) });
         }
       },
-      next: function (S) {
-        S.drop("formula");
-        S.gone("formula", { m: "crossFade" });
-        S.add("count-batch", countBatch(FOCUS, 2), { mo: { m: "crossFade", on: "change" }, facts: [BATCHES] });
-        S.add("strip", strip(FOCUS, 2), { mo: { m: "crossFade", on: "change" }, facts: STRIP });
-      }
+      next: second
     }
   });
+  /* mini-batch 2, a press ends it: the counters go on; X_batch and y_batch take the next rows, the lamps and output go
+     dark; the pass; the losses; the gradients to 0; the arrows and the gradients anew; the step. The lit line goes with
+     it, line 4 to line 10 (S.walk) */
+  function second(S) {
+    var M = FOCUS, t0 = T.Fade, tPass = 750, dr = 360, k, i, ends = [];
+    drop(S, ["formula"], { m: "crossFade" });
+    S.add("count-batch", countBatch(M, 2), { mo: { m: "crossFade", on: "change", dur: T.Switch }, facts: [BATCHES] });
+    S.add("strip", strip(M, 2), { mo: { m: "crossFade", on: "change" }, facts: STRIP });
+    var turn = { m: "sweep", on: "change", hold: 1, d: t0, step: 40 };
+    S.add("x-band", banded(FN[0].wall("X", 0, { seed: 36 })), { mo: turn });
+    S.add("y-wall", banded(FN[2].wall("y", 0, { seed: 56 })), { mo: turn });
+    var tLoss = pass(S, M, B2, tPass, FAST, "2", { dark: t0 }) + 30, mo = tally(42, tLoss, FAST.step, 90, 300, true);
+    S.add("panel", tag("pass", 2, lossPanel("\\bar l_B")), { mo: mo });
+    var tZero = tLoss + LC.tallyTime(mo) + 60, tBack = tZero + 560, lit = { step: 30, light: T.LightOn };
+    for (k = 1; k <= L; k += 1) {
+      ["W", "b"].forEach(function (part) {
+        var land = tBack + (L - k + 1) * dr, g = grad(part, k, "back", seedOf(part, k, 1));
+        S.add((part === "W" ? "g-" : "gb-") + k, banded(g), { mo: { m: "refill", on: "change", hold: 1, off: tZero, d: land, step: lit.step, light: lit.light,
+          zero: grad(part, k, "zero").bands(NB), words: part === "W" ? isZero(k) : "" } });
+        if (part === "W") ends.push(land + LC.sweepTime(g.bands(NB).length, lit));
+      });
+    }
+    var tStep = Math.max.apply(null, ends) + 40;
+    for (k = 1; k <= L; k += 1) {
+      S.add("w-" + k, wall("W", k, 2).markup(), { mo: stepOn("W", k, 2, tStep, 450, 150) });
+      S.add("b-" + k, wall("b", k, 2).markup(), { mo: stepOn("b", k, 2, tStep, 450, 150) });
+    }
+    /* the arrows, on screen while the gradients fill (extras: they are gone at the end) */
+    var arrows = [];
+    for (i = 0; i < L; i += 1) arrows.push({ svg: arrow(i, dr), at: tBack + i * dr, end: tStep + T.Switch, out: T.Switch, score: 1 });
+    S.get("count-batch").mo.with = arrows;
+    S.walk = [[0, [4, 5]], [tPass, [6]], [tLoss, [7]], [tZero, [8]], [tBack, [9]], [tStep, [10]]];
+    S.walk.end = tStep + 450 + 300;
+  }
 
   /* ==== step 10, Validation: focus ends (click 1): the gradients fade, the parts back to CODE, the epoch's last
-     mini-batch counted; the arrows' path Ghost dashed (no gradients) while line 11's block lasts, clicks 3 and 4; X_valid
-     through the network, predictions; y_valid, the score's panel, empty */
+     mini-batch counted; no gradients: the way back, from the loss's place to the walls, dashed, while line 11's block
+     lasts, clicks 3 and 4; X_valid through the network, predictions; y_valid, the score's panel, empty */
+  function noBack() {
+    var x = N.CODE.trunk, col = V("Ghost"), o = { join: "miter", cap: "butt", dash: "10 8" }, my = PB.y + PB.h / 2, A = PL.arrows;
+    return [D.pline([[PB.x + PB.w, my], [x, my], [x, A[L - 1].tip[1]]], col, N.LINE, o)].concat(A.map(function (a) {
+      return D.pline([[x - 4, a.tip[1]], [a.tip[0] + N.HEAD, a.tip[1]]], col, N.LINE, o) + D.poly(a.head, col);
+    })).join("");
+  }
+  var HV = codeNet(231).H, HT = codeNet(331).H, XV = NET.wall("X", 0, { seed: 35 }), YV = NET.wall("y", 0, { seed: 55 }), XTB = NET.wall("X", 0, { seed: 61 });
+  /* the pass of a set in CODE from d on, then predictions; returns its end; o: pass's */
+  function predict(S, hs, d, id, o) {
+    d = pass(S, CODE, hs, d, MID, id, o);
+    S.add("out-name", name("predictions", CODE.names.out[3], CODE.names.out[1], "predictions", "end"), { layer: 3, mo: { m: "pop", d: d } });
+    return d + T.PopIn;
+  }
+  function setX(S, w, s, rows, mo) {
+    S.add("x-band", banded(w), { layer: 0, mo: mo });
+    S.add("x-name", xName(CODE, s), { layer: 3, mo: mo });
+    S.add("x-size", xSize(CODE, rows), { layer: 3, mo: mo, facts: [rows, FEAT] });
+  }
   LC.PT.step(10, {
     open: function (S) {
       for (var k = 1; k <= L; k += 1) drop(S, ["g-" + k, "gb-" + k, "g-label-" + k]);
-      drop(S, ["out-name", "out-size", "panel-name", "panel-face", "panel-box"]);
-      to(S, CODE, NBAT, true);
+      drop(S, ["out-name", "out-size", "panel-name", "panel"]);
+      toCode(S);
     },
     beats: {
       "no-grad": function (S) {
-        for (var i = 0; i < L; i += 1) {
-          var a = NET.arrow(i, { ghost: true });
-          S.add("arrow-" + i, a.line + a.head, { layer: 2, mo: { m: "drawOn", d: i * T.DrawOn } });
-        }
+        S.add("no-panel", D.rect(PB.x + 2.5, PB.y + 2.5, PB.w - 5, PB.h - 5, "none", { stroke: V("Ghost"), sw: N.LINE, dash: "10 8" }), { layer: 2, mo: { m: "fade" } });
+        S.add("no-back", noBack(), { layer: 2, mo: { m: "fade", d: T.Fade } });
       },
-      "valid-pass": function (S) { drop(S, ["y-wall", "y-name", "y-size"]); valid(S); },
+      "valid-pass": function (S) {
+        drop(S, ["y-wall", "y-name", "y-size"]);
+        setX(S, XV, "X_valid", VALID, { m: "crossFade", on: "change" });
+        predict(S, HV, T.CrossFade, "valid");
+      },
       score: function (S) {
-        drop(S, ["arrow-0", "arrow-1", "arrow-2"]);
-        S.add("y-wall", NET.wall("y", 0, { seed: 55 }).markup(), { layer: 0, mo: { m: "crossFade" } });
+        drop(S, ["no-panel", "no-back"]);
+        S.add("y-wall", banded(YV), { layer: 0, mo: { m: "crossFade" } });
         S.add("y-name", yName(CODE, "y_valid"), { layer: 3, mo: { m: "pop", d: T.CrossFade } });
         S.add("y-size", ySize(CODE, VALID), { layer: 3, mo: { m: "pop", d: T.CrossFade + T.Stagger }, facts: [VALID] });
-        S.add("score-name", code("score", SC.x, SC.y - 14, T.Code), { layer: 3, mo: { m: "pop", d: T.CrossFade } });
-        S.add("score-box", D.rect(SC.x, SC.y, SC.bw, SC.bh, V("Box")), { layer: 0, mo: { m: "pop", d: T.CrossFade } });
-        S.add("score-face", resFace(SC.cx, SC.cy, SC.w, SC.h), { layer: 2, mo: { m: "pop", d: T.CrossFade + T.Stagger } });
+        S.add("score-name", name("score", SC.x, SC.y - 14, null), { layer: 3, mo: { m: "pop", d: 2 * T.CrossFade } });
+        S.add("score-box", D.rect(SC.x, SC.y, SC.bw, SC.bh, V("Box")), { layer: 0, mo: { m: "pop", d: 2 * T.CrossFade } });
+        S.add("score-face", resFace(SC.cx, SC.cy, SC.w, SC.h), { layer: 2, mo: { m: "pop", d: 2 * T.CrossFade } });
       }
     }
   });
-  /* X_valid in the band, the layers light, predictions */
-  function valid(S) {
-    var mo = { m: "crossFade", on: "change" };
-    S.add("x-band", NET.wall("X", 0, { seed: 35 }).markup(), { mo: mo });
-    S.add("x-name", xName(CODE, "X_valid"), { layer: 3, mo: mo });
-    S.add("x-size", xSize(CODE, VALID), { layer: 3, mo: mo, facts: [VALID, FEAT] });
-    S.add("out-name", outName(CODE, "predictions"), { layer: 3, mo: { m: "pop", d: lightAll(S, CODE, T.CrossFade, "valid") } });
-  }
 
-  /* ==== step 11, The run: X_train and y_train again; per epoch the strip lights, "epoch k of 4", and the score's panel
-     turns to the epoch's recorded figure */
+  /* ==== step 11, The run (click 1: X_train and y_train again, no mini-batch yet, the score's panel empty): epoch 1 as the
+     market's movie, a state per mini-batch, the first 480 ms, each next SHAPE.movie of the one before, the last
+     MovieLast: its rows barred, the strip's cell lit, its number, the network's numbers changed; the epochs after it the
+     same over Cascade, every third mini-batch a state; at the end the score's panel turns to the epoch's recorded figure
+     and its row of Out comes with it (S.late) */
+  var R = W.rand(77), FIRST = 480;
+  function sixRows() {
+    var out = [], i;
+    while (out.length < PICKS.length) { i = Math.floor(R() * NET.X.nrows); if (out.indexOf(i) < 0) out.push(i); }
+    return out;
+  }
+  function runOf(ks, times) {
+    return { times: times, states: ks.map(function (k) { return sixRows().map(bars).join("") + countBatch(CODE, k + 1); }),
+      at: ks.map(function (k) { return k * ST.pitch + (k === NBAT - 1 ? LASTW : ST.cell); }) };
+  }
+  /* the network of the movie: four versions of its walls' cells, after a step more each, the lamps of another mini-batch */
+  function versions(e) {
+    return [431, 531, 631, 731].map(function (seed, v) {
+      var hs = codeNet(seed).H, out = "";
+      for (var k = 1; k <= L; k += 1) {
+        ["W", "b"].forEach(function (part) { out += W.after(trained(part, k, e), { seed: seed + 10 * k + (part === "W" ? 1 : 2), share: 0.05 * (3 - v) }).markup(); });
+        out += k < L ? hs[k - 1].dots(0, hs[k - 1].nrows) : hs[k - 1].cells(0, hs[k - 1].nrows, ROLE.predictions);
+      }
+      return out;
+    });
+  }
+  function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
   function epoch(e) {
     return function (S) {
-      if (e === 1) {
-        drop(S, ["out-name", "count-batch"]);
-        var mo = { m: "crossFade", on: "change" };
-        S.add("x-band", NET.X.markup(), { mo: mo });
-        S.add("x-name", xName(CODE, "X_train"), { mo: mo });
-        S.add("x-size", xSize(CODE, TRAIN), { mo: mo, facts: [TRAIN, FEAT] });
-        S.add("y-wall", NET.y.markup(), { mo: mo });
-        S.add("y-name", yName(CODE, "y_train"), { mo: mo });
-        S.add("y-size", ySize(CODE, TRAIN), { mo: mo, facts: [TRAIN] });
-        for (var k = 1; k <= L; k += 1) S.add("h-" + k, hDark(CODE, k), { mo: mo });
+      var ks = e === 1 ? range(0, NBAT) : range(0, NBAT).filter(function (k) { return k % 3 === 0; }), n = ks.length;
+      var times = ks.map(function (k, i) { return e === 1 ? Math.max(T.MovieLast, Math.round(FIRST * Math.pow(SH.movie, i))) : T.Cascade / n; });
+      var run = runOf(ks, times), end = sum(times), now = { m: "now", on: "change" };
+      for (var k = 1; k <= L; k += 1) {
+        S.add("w-" + k, trained("W", k, e).markup(), { mo: now });
+        S.add("b-" + k, trained("b", k, e).markup(), { mo: now });
       }
-      S.add("count-epoch", '<g data-epoch="' + e + '">' + countEpoch(CODE, e) + "</g>", { mo: { m: "crossFade", on: "change", dur: T.Switch } });
-      S.add("strip", stripRun(CODE, e), { mo: LIGHT });
-      S.add("score-face", resFace(SC.cx, SC.cy, SC.w, SC.h, PEARSON.split(", ")[e - 1]), { mo: { m: "flip", on: "change", d: T.Cascade }, facts: [PEARSON] });
+      S.add("count-epoch", countEpoch(CODE, e), { mo: { m: "crossFade", on: "change", dur: T.Switch } });
+      S.add("count-batch", tag("epoch", e, countBatch(CODE, NBAT)), { layer: 3, mo: { m: "run", on: "both", times: run.times, states: run.states, walls: versions(e) }, facts: [BATCHES] });
+      S.add("strip", tag("epoch", e, stripBox(CODE) + cells(CODE, range(0, NBAT), "Ghost") + wrap("lit", cells(CODE, range(0, NBAT), "White"))),
+        { mo: { m: "clipRun", on: "change", times: run.times, at: run.at } });
+      S.add("score-face", resFace(SC.cx, SC.cy, SC.w, SC.h, PEARSON.split(", ")[e - 1]), { mo: { m: "flip", on: "change", d: end }, facts: [PEARSON] });
+      S.late = end + T.Flip / 2;
     };
   }
-  LC.PT.step(11, { beats: { "epoch-1": epoch(1), "epoch-2": epoch(2), "epoch-3": epoch(3), "epoch-4": epoch(4) } });
+  LC.PT.step(11, {
+    open: function (S) {
+      var mo = { m: "crossFade", on: "change" };
+      drop(S, ["out-name", "count-batch"]);
+      setX(S, NET.X, "X_train", TRAIN, mo);
+      S.add("y-wall", banded(NET.y), { mo: mo });
+      S.add("y-name", yName(CODE, "y_train"), { mo: mo });
+      S.add("y-size", ySize(CODE, TRAIN), { mo: mo, facts: [TRAIN] });
+      S.add("strip", strip(CODE, 0), { mo: mo, facts: STRIP });
+      for (var k = 1; k <= L; k += 1) S.add("h-" + k, hDark(CODE, k), { mo: mo });
+    },
+    beats: { "epoch-1": epoch(1), "epoch-2": epoch(2), "epoch-3": epoch(3), "epoch-4": epoch(4) }
+  });
 
-  /* ==== step 12, Results: X_valid through the trained network, predictions; the scheme fades, the plot, empty */
+  /* ==== step 12, Results (click 1: the trained network, X_valid in its band): the pass, predictions; the scheme fades,
+     the plot that show_results will draw, empty: its axes, the 20 groups along the bottom, "?" */
+  var GP = { x: 1210, x1: 1776, y: 440, y1: 760, c: 16 }, NG = num(GROUPS);
+  function plot() {
+    var out = D.line(GP.x, GP.y, GP.x, GP.y1, V("Ink"), 3) + D.line(GP.x - 1.5, GP.y1, GP.x1, GP.y1, V("Ink"), 3), step = (GP.x1 - GP.x - 24) / NG;
+    function at(i) { return GP.x + 18 + (i + 0.5) * step; }
+    out += D.rect(at(0) - step / 2, GP.y1 + 12, NG * step, GP.c + 12, V("Box"));
+    for (var i = 0; i < NG; i += 1) out += D.rect(at(i) - GP.c / 2, GP.y1 + 18, GP.c, GP.c, V(ROLE.predictions));
+    [0, NG - 1].forEach(function (g) { out += D.fig(at(g), GP.y1 + 66, String(g + 1), T.Value, V("Grey"), { weight: 700 }); });
+    var c = [(GP.x + GP.x1) / 2, (GP.y + GP.y1) / 2 - 20];
+    out += D.rect(c[0] - 46, c[1] - 46, 92, 92, "none", { stroke: V("Ghost"), sw: T.GhostLine, dash: T.GhostOn + " " + T.GhostOff }) +
+      D.fig(c[0], c[1], "?", T.Figure, V("Ghost")) + grey("in the notebook", c[0], c[1] + 80, "middle");
+    return out + grey("mean move of the group", GP.x - 1.5, GP.y - 32) + grey("group of validation minutes, from the", GP.x + 18, GP.y1 + 118) +
+      grey("lowest prediction to the highest", GP.x + 18, GP.y1 + 156);
+  }
   LC.PT.step(12, {
-    keep: function (k) { return /^(x-band|mark|w-|b-|h-|label-)/.test(k); },
+    keep: function (k) { return /^(x-band|x-name|x-size|mark|w-|b-|h-|label-)/.test(k); },
+    open: function (S) { setX(S, XV, "X_valid", VALID, { m: "crossFade", on: "change" }); },
     beats: {
-      "results-pass": function (S) { valid(S); },
+      "results-pass": function (S) { predict(S, HV, 0, "results"); },
       plot: function (S) {
         S.list.slice().forEach(function (k) { S.drop(k); });
         S.gone("", { m: "fade" });
@@ -5822,11 +6407,17 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     }
   });
 
-  /* ==== step 13, Submission: X_test at the data's scale with its dimension lines, the sealed envelope in its y place;
-     predictions beside X_test; submission.csv pops in under its place and flies beside the envelope, which stays
-     sealed */
-  var XTW = W.wall({ x: XT.x, y: XT.y, w: XT.w, h: XT.h, role: "data", seed: 61 });
-  var PRW = W.vector({ x: PX, y: XT.y, h: XT.h, role: "pred", seed: 62 });
+  /* ==== step 13, Submission: X_test at the data's scale with its dimension lines, its moves in the sealed envelope; X_test
+     becomes the rows band, the trained network comes, the pass, predictions; submission.csv with its rows pops in, a copy
+     of it flies into the envelope, which stays sealed */
+  var XTW = W.wall({ x: XT.x, y: XT.y, w: XT.w, h: XT.h, role: "data", seed: 61 }), ENVC = [ENV.cx, ENV.top + 0.72 * ENV.s];
+  /* the file: its name, its drawing, its three rows (ID, prediction), invented (example submission) */
+  function fileMarkup() {
+    var rx = /\((\d+), (-?[\d.]+)\)/g, m, rows = [], out = PD.drawing("file", FL.cx, FL.top, FL.s) + name("submission.csv", 1822, FL.base, "predictions", "end");
+    while ((m = rx.exec(SUBM))) rows.push(m[1] + ", " + m[2]);
+    rows.forEach(function (r, i) { out += code(r, FL.cx - 4 * FL.rows / 2, FL.top + FL.s + 24 + (FL.rows + 4) * i, FL.rows, "start"); });
+    return out;
+  }
   LC.PT.step(13, {
     beats: {
       test: function (S) {
@@ -5834,14 +6425,28 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
         S.add("x-test", dataWall(XTW), { layer: 0, mo: { m: "cascade", rows: rowsOf(NB) } });
         S.add("x-test-dims", wrap("dims", D.dims(box, "top", FEAT, { size: SZ }) + W.dims(box, "left", TEST, { size: SZ })),
           { layer: 3, mo: { m: "drawOn", d: d }, facts: [FEAT, TEST] });
-        S.add("x-test-name", code("X_test", XT.x + XT.w / 2, TN.base, T.Code, "middle"), { layer: 3, mo: { m: "pop", d: d } });
-        S.add("env", D.drawing("envelope", ENV.cx, ENV.top, ENV.s), { layer: 4, mo: { m: "dropIn", d: d + T.DrawOn } });
+        S.add("x-name", name("X_test", XT.x + XT.w / 2, XT.y + XT.h + 44, "data", "middle"), { layer: 3, mo: { m: "pop", d: d } });
+        S.add("env", D.drawing("envelope", ENV0.cx, ENV0.top, ENV0.s), { layer: 4, mo: { m: "dropIn", d: d + T.DrawOn } });
       },
       "test-pass": function (S) {
-        S.add("pred", dataWall(PRW), { layer: 0, mo: { m: "cascade", rows: rowsOf(NB) } });
-        S.add("pred-name", code("predictions", PX - 12, TN.base, T.Code, "start"), { layer: 3, mo: { m: "pop", d: T.Fade + T.Cascade } });
+        var M = CODE, d = T.Shrink, fade = { m: "fade", d: d }, b = M.X.box;
+        S.drop("x-test");
+        S.gone("x-test-dims", { m: "fade" });
+        S.gone("x-test", { m: "shrinkOut", to: [b.x, b.y, b.w, b.h] });
+        S.drop("x-test-dims");
+        S.add("x-band", banded(XTB), { layer: 0, mo: { m: "shrinkIn", from: "x-test" } });
+        S.add("x-name", xName(M, "X_test"), { mo: { m: "move", on: "change", whole: 1 } });
+        S.add("x-size", xSize(M, TEST), { layer: 3, mo: { m: "pop", d: T.GlideAside }, facts: [TEST, FEAT] });
+        S.add("env", D.drawing("envelope", ENV.cx, ENV.top, ENV.s), { mo: { m: "move", on: "change" } });
+        S.add("mark", M.mark, { layer: 1, mo: fade });
+        for (var k = 1; k <= L; k += 1) {
+          S.add("w-" + k, trained("W", k, num(EPOCHS)).markup(), { layer: 0, mo: fade });
+          S.add("b-" + k, trained("b", k, num(EPOCHS)).markup(), { layer: 0, mo: fade });
+          S.add("label-" + k, M.label(k), { layer: 3, mo: fade });
+        }
+        predict(S, HT, d + T.CrossFade, "test", { dark: d });
       },
-      submit: function (S) { S.add("file", fileMarkup(), { layer: 4, mo: { m: "popFly", from: FL.from }, facts: [SUBM] }); }
+      submit: function (S) { S.add("file", fileMarkup(), { layer: 4, mo: { m: "fly2", to: ENVC, k: 0.25, hit: "env" }, facts: [SUBM] }); }
     }
   });
 })(window);
@@ -5864,7 +6469,8 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
    Captions (a beat's cap): in the layer lc-caps, stage px, beside the part whose key begins with cap.anchor, or with the
    pointer's tip at cap.at; a caption pops in once the motions of its click have ended, stands cap.stays clicks, and
    leaves by a cross-fade.
-   Next and PageDown (ArrowRight) go one click on, with its motions; Back and PageUp (ArrowLeft) one click back, a
+   Next and PageDown (ArrowRight) go one click on, with its motions; motions longer than LONG are a play: a press of Next
+   during it ends it at its end state; Back and PageUp (ArrowLeft) one click back, a
    square of the foot to a step's first click, an address to any click, each at its end state, still. Next on the last
    click opens the page after (LCD.next), Back on the separator the page before (LCD.prev); in the holder's frame
    (?recap: ../piece.js) both through AIPR.leave.
@@ -5888,6 +6494,8 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
   LC.facts = LCD.facts;
   LC.factsName = "model.py";
   var stage = $("shell"), ed = null, esc = LC.esc, STEPS = LCD.steps, NS = STEPS.length;
+  /* a click whose motions last longer than this many ms is a play: a press of Next during it ends it, at its end state */
+  var LONG = 2000;
   /* the code column, y; the drawing layer (shell.css, .sh-pic) and the captions' area, [x0, y0, x1, y1] */
   var TOP = 316, BOTTOM = 976, PIC = [96, 196, 1824, 976];
   /* the frame: k the step (from 0; -1: the separator; null: none yet), c its click; the picture; the caption */
@@ -5976,9 +6584,24 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
   /* Out, 16 px under the editor's box (its height as set, whatever motion runs) */
   function out(st, c) {
     var box = $("lc-console"), lines = st ? outLines(st, c) : [];
+    box.lcWas = box.hidden;
     box.hidden = !lines.length;
     $("lc-out").innerHTML = lines.map(function (l) { return '<div class="ol">' + esc(l) + "</div>"; }).join("");
     box.style.top = TOP + ed.boxH + LC.OUT.gap + "px";
+  }
+  /* the rows of Out that click c adds come ms after the press (the picture's P.late: the figure turns up in the picture and
+     in Out at once); Out itself with them where they are its first */
+  function late(st, c, ms) {
+    var box = $("lc-console"), rows = box.querySelectorAll(".ol"), n = (st.outs[c - 3] || []).length;
+    if (!n || box.hidden) return;
+    (box.lcWas ? [box] : Array.prototype.slice.call(rows, rows.length - n)).forEach(function (r) { run(r, [{ opacity: 0 }, { opacity: 1 }], { dur: T.Fade, d: ms }); });
+  }
+  /* the lit lines go on in time with the picture (P.walk: [[ms, lines]]): each step's lines from its ms on, at the end the
+     beat's */
+  function walk(steps, lines) {
+    var host = $("lc-cells"), still = [{ opacity: 1 }, { opacity: 1 }];
+    ed.light(steps[0][1]);
+    steps.slice(1).concat([[steps.end, lines]]).forEach(function (w) { run(host, still, { dur: w[0] }, function () { ed.light(w[1]); }); });
   }
   /* the code of the unit before fades (Fade): a copy of the editor and of Out over the new ones */
   function fadeOld() {
@@ -5995,9 +6618,13 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
   }
   function clearLeaving() { each(doc.querySelectorAll(".leaving"), function (e) { e.parentNode.removeChild(e); }); }
   function paint(st, c, animate) {
-    var P = st ? LC.picture(st.picture, {}, { click: c }) : { parts: [], facts: [], outs: [] }, svg = $("lc-stage");
+    var P = st ? LC.picture(st.picture, {}, { click: c }) : { parts: [], facts: [], outs: [] }, svg = $("lc-stage"), on = LC.onplay;
+    LC.onplay = null;
     LC.endPlay(svg);
     LC.paint(svg, P.parts, animate, P.outs);
+    var ms = animate ? LC.rest(svg) : 0;
+    if (ms > LONG) { P.play = { ms: ms }; LC.startPlay(svg, P); }
+    LC.onplay = on;
     S.pic = P;
     return P;
   }
@@ -6046,7 +6673,11 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     if (turn) ed.turn(was).forEach(function (a) { MOVES.push({ a: a, end: null }); });
     if (c >= 3) ed.light(st.beats[c - 3][0]);
     out(st, c);
-    paint(st, c, animate);
+    var P = paint(st, c, animate);
+    if (animate && c >= 3) {
+      if (P.late) late(st, c, P.late);
+      if (P.walk) walk(P.walk, st.beats[c - 3][0]);
+    }
     captions(st, c, animate);
     if (typing) ed.type(14);
     if (!AUDIT && !BEATS && window.history && window.history.replaceState) {
@@ -6139,9 +6770,12 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     else if (R.on) { if (R.prev) R.leave("prev"); }
     else if (LCD.prev) window.location.href = LCD.prev;
   }
-  /* Next, PageDown and ArrowRight: a typing run still going ends at once; else one click on */
+  /* Next, PageDown and ArrowRight: a typing run still going ends at once, a play still going too (the picture, the lit
+     lines and Out at the click's end state; its caption comes); else one click on */
   function advance() {
+    var svg = $("lc-stage");
     if (ed.busy()) { ed.flush(); return; }
+    if (LC.playing() && LC.rest(svg) > 0) { settle(); LC.endPlay(svg); return; }
     next();
   }
 
@@ -6397,15 +7031,15 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     }
     return out;
   }
-  /* the marks of a part, or of the picture: a box in stage px each: its shapes with half their stroke (lines and
-     polylines segment by segment), its words, a formula run by run (LC.tex) */
+  /* the marks of a part, or of the picture: a box in stage px each: its shapes with half their stroke (at the size a
+     drawing is drawn; lines and polylines segment by segment), its words, a formula run by run (LC.tex) */
   function marks(root) {
-    var out = [];
+    var out = [], own = $("lc-stage").getScreenCTM().a;
     each(root.querySelectorAll("path, line, polyline, polygon, rect, circle, ellipse, text"), function (e) {
       if (e.closest("mask, defs, clipPath") || !visible(e)) return;
       if (e.tagName === "text") { out.push(textInk(e)); return; }
       if (e.tagName === "line" || e.tagName === "polyline") { out = out.concat(segments(e)); return; }
-      var r = e.getBoundingClientRect(), cs = window.getComputedStyle(e), h = cs.stroke === "none" ? 0 : (parseFloat(cs.strokeWidth) || 0) / 2;
+      var r = e.getBoundingClientRect(), cs = window.getComputedStyle(e), h = cs.stroke === "none" ? 0 : (parseFloat(cs.strokeWidth) || 0) / 2 * Math.abs(e.getScreenCTM().a / own);
       if (!r.width && !r.height) return;
       var b = onStage(r);
       out.push([b[0] - h, b[1] - h, b[2] + h, b[3] + h]);
@@ -6414,12 +7048,14 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
   }
   /* the picture: no foreignObject in it (LC.tex); its words (the ink of its texts; the runs of a formula one label) apart
      from each other, from the walls
-     (rects of Box; a word inside a result panel's face, a rect of White inside the wall, is the panel's own), from the
+     (rects of Box; a word inside a result panel's face, a rect of White or of a role's colour inside the wall, is the
+     panel's own; the ground of a plot, class ground, holds its words), from the
      frames (stroked rects without fill: their edges) and from the arrows (stroked lines and polylines 4 px wide or
      more); every mark of every part inside one of the boxes where the picture of the step may stand (LC.PT.REGIONS).
-     Returns the parts' boxes */
+     Returns the parts' boxes, each round all its marks */
   Audit.prototype.picture = function (where, st) {
     var A = this, svg = $("lc-stage"), labels = [], walls = [], faces = [], frames = [], arrows = [], box = D.C.Box;
+    var FACE = [D.C.White].concat(Object.keys(D.ROLES).map(function (r) { return D.C[D.ROLES[r]]; }));
     if (svg.querySelector("foreignObject")) A.fail(where + ": ERROR a foreignObject in the picture");
     each(svg.querySelectorAll("text"), function (t) {
       if (!visible(t)) return;
@@ -6430,8 +7066,9 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
       var cs = window.getComputedStyle(r), sw = parseFloat(cs.strokeWidth) || 0, stroked = cs.stroke !== "none" && sw > 0;
       if (r.tagName === "rect") {
         var b = onStage(r.getBoundingClientRect());
+        if (r.classList.contains("ground")) return;
         if (hex(cs.fill) === box) walls.push(b);
-        else if (hex(cs.fill) === D.C.White) faces.push(b);
+        else if (FACE.indexOf(hex(cs.fill)) >= 0) faces.push(b);
         else if (cs.fill === "none" && stroked) {
           frames.push([b[0], b[1], b[2], b[1] + sw], [b[0], b[3] - sw, b[2], b[3]], [b[0], b[1], b[0] + sw, b[3]], [b[2] - sw, b[1], b[2], b[3]]);
         }
@@ -6452,10 +7089,12 @@ window.LCD = {"facts":{"axes":"price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0
     var G = LC.PT.REGIONS[st.focus ? "focus" : "code"], out = {};
     each(svg.querySelectorAll("g[data-key]"), function (g) {
       var k = g.getAttribute("data-key");
-      out[k] = LC.boxOf(g);
+      var bx = LC.boxOf(g), u = [bx.x, bx.y, bx.x + bx.width, bx.y + bx.height];
       marks(g).forEach(function (m) {
+        u = [Math.min(u[0], m[0]), Math.min(u[1], m[1]), Math.max(u[2], m[2]), Math.max(u[3], m[3])];
         if (!G.some(function (r) { return inside(m, r); })) A.fail(where + ": ERROR a mark of part " + k + " OUTSIDE the picture's region (" + r1(m) + ")");
       });
+      out[k] = { x: u[0], y: u[1], width: u[2] - u[0], height: u[3] - u[1] };
     });
     return out;
   };

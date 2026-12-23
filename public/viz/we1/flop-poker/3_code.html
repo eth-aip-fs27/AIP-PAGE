@@ -4211,7 +4211,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
      right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
      Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit); lift
-     (px: the lamps of an eclipse under H_k's place; none in PTN.CODE).
+     (px: the lamps of an eclipse under H_k's place: 176, in PTN.CODE 132).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
      l (null), panel, result (the result panel in the Box, 72 x 60, its halo 7 px), band { top, h, at, x0, x1 } (the
@@ -4245,7 +4245,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      ([] in PTN.METHOD and PTN.CODE).
      n.markOf(key, dy): the piece of the break mark over the column key, dy px lower. For applying ReLU as the kit draws
      it (S.eclipse): n.product(k, nb): the cells of X W + b in H_k's place (UnlitFig) in nb bands; n.under(k, nb):
-     layer k's lamps spec.lift px (176 in PTN.METHOD) under H_k's place, { box, bands, mark }.
+     layer k's lamps spec.lift px under H_k's place, { box, bands, mark }.
    - PTN.scheme(target, spec, o): draws the parts on target and returns { parts, n, P }: parts[key] the part. target
      a Stage (S.svg and DL.texAt: each part an element of the stage, for the motions: S.play, S.swap, S.leave), an SVG
      element (each part a <g> appended to it), or null (each part its markup). Keys in drawing order (PTN.KEYS): X,
@@ -4294,7 +4294,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     W: [[1290, 1485, 554, 668], [1509, 1704, 473, 668], [1728, 1743, 473, 668]],
     b: [[1290, 1485, 674, 680], [1509, 1704, 674, 680], [1728, 1743, 674, 680]],
     Y: [1775, 1790], l: null,
-    panel: [1560, 1666, 870, 964],
+    panel: [1560, 1666, 870, 964], lift: 132,
     labels: { size: 38, sizes: false, at: [[1387.5, 540, "middle"], [1606.5, 459, "middle"], [1735.5, 459, "middle"]] },
     names: { face: "code", size: 28, base: 852, drop: 40, src: {}, at: { Y: [1824, null, "end"], lbar: [1544, 917, "end"] } },
     arrows: { w: 4, head: 14, tip: 2, trunk: [[1666, 917], [1812, 917], [1812, 404], [1450, 404]],
@@ -4767,7 +4767,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 })(window);
 </script>
 <script id="lc-data">
-window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150","batch":"256","batches":"1,689","bot weights":"6,852","card counts":"17","check situations":"2,000","chips per 100":"random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)","cpu ms":"0.5","epochs":"10","example bets":"raise 2, raise 2; 3, 5, 1","example cards":"Js 4d, 3c 5d, Ts 9h Jh","example hands":"a pair of jacks, jack high, you","example pair":"jack; Js, Jh","example playouts":"fold: -3; pass: 5, +5; raise 1: 5, 6, 6, +6; raise 2: 5, 7, 7, +7","example requests":"800,000 hands, 20 epochs, 128 wide","example row":"1,934","example shuffled":"298074, 333927, 94966, 269296, 36790, 255894","example x":"0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 2, 1, 3, 5, 1","example y":"-3, +5, +6, +7","feature blocks":"13, 4, 13, 4, 1, 1, 1","features":"37","flop cards":"3","hands":"400,000","hole cards":"2","last batch":"5","layer parameters":"2,432, 4,160, 260","links":"https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb, https://eth-aip-fs27.github.io/AIP-PAGE/exercises/we1/poker/poker_template.py","log deals":"10,000","lr":"0.001","out bot":["bot/bot.py and bot/model.pt written (6,852 weights).","The arena's check: files bot.py, model.pt (30,609 bytes)","  import 1.9 s; act() on 2,000 situations: 0.0021 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]","  check in a new process: 3.0 s","  passed","bot.zip: bot.py, model.pt (27,260 bytes).","Upload bot.zip on the arena's page (its address is given in the session) with your team's token."],"out fit":["validation loss: 15.851","validation loss: 15.07","validation loss: 15.155","validation loss: 15.125","validation loss: 14.763","validation loss: 14.944","validation loss: 14.688","validation loss: 14.664","validation loss: 14.955","validation loss: 14.629"],"out results":["Chips won per 100 hands, 5,000 deals against each house bot (each played twice):","  against random            +98.5  (+- 2.5)","  against always pass       +46.5  (+- 0.7)","  against always raise 2   +144.9  (+- 3.1)","  against rule               +7.8  (+- 1.0)"],"out rows":["X: (432133, 37)  Y: (432133, 4)  (a row: one decision; X: its 37 inputs; Y: the chips after fold, pass, raise 1, raise 2)","row  hole   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2","0    4s 2s  2h Ac 7d         1           1            1       -1     -3       +1       -3","1    Qc 3s  6d Jc Kc         1           1            1       -1     +1       +2       +3","2    Kh 4d  Qh 5d 5s         1           1            1       -1     -3       -4       -5","3    Kh 4d  Qh 5d 5s         1           3            1       -1     -3       -6      -10","4    Kh 4d  Qh 5d 5s         4           6            1       -4     -6       -9      -10"],"outputs":"4","parameters":"6,852","per 100":"100","practice deals":"2,000","raises":"1, 2","ranks":"2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A","rounds":"1, 2","rows":"540,041","shares":"80, 20","sizes":"37, 64, 64, 4","stand-in arena":"07","stand-in code":"05 and 06","stand-in method":"04","stand-in problem":"03","train rows":"432,133","uploads per minute":"1","valid loss":"15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629","valid rows":"107,908"},"file":"3_code.html","next":"4_arena.html#8.1","prev":"2_method.html#7.14","steps":[{"beats":[[[1],"",{"show":"walls"}],[[1],"",{"show":"dims"}]],"clicks":4,"code":"X_train, Y_train, X_valid, Y_valid = play_games(400000)","do":"`play_games(400000)` plays 400,000 hands against the house bots and returns a row for each of its decisions, in four tensors. `X_train`, `Y_train`: the first 80% of the hands; `X_valid`, `Y_valid`: the rest.","first":true,"id":"the-data","n":1,"numbers":[["features","37"],["outputs","4"],["train rows","432,133"],["valid rows","107,908"]],"out":[],"outs":[null,null],"picture":{"facts":{"107,908":"valid rows","37":"features","4":"outputs","432,133":"train rows"},"kind":"fp","step":1},"prior":"","start":1,"title":"The data","unit":"Data","wide":false,"words":[["400000","hands"],["400,000","hands"],["80","shares"]]},{"beats":[[[2],"",{"out":["out rows",1,1]}],[[2],"",{"out":["out rows",2,7]}]],"clicks":4,"code":"show_rows(X_train, Y_train)","do":"`show_rows` prints the sizes of `X_train` and `Y_train` and their first rows. Each row: the cards, the chips, who acts first, and the four outcomes.","first":false,"id":"the-rows","n":2,"numbers":[],"out":[["out rows",1,1],["out rows",2,7]],"outs":[["X: (432133, 37)  Y: (432133, 4)  (a row: one decision; X: its 37 inputs; Y: the chips after fold, pass, raise 1, raise 2)"],["row  hole   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2","0    4s 2s  2h Ac 7d         1           1            1       -1     -3       +1       -3","1    Qc 3s  6d Jc Kc         1           1            1       -1     +1       +2       +3","2    Kh 4d  Qh 5d 5s         1           1            1       -1     -3       -4       -5","3    Kh 4d  Qh 5d 5s         1           3            1       -1     -3       -6      -10","4    Kh 4d  Qh 5d 5s         4           6            1       -4     -6       -9      -10"]],"picture":{"facts":{},"kind":"fp","step":2},"prior":"X_train, Y_train, X_valid, Y_valid = play_games(400000)","start":2,"title":"The rows","unit":"Data","wide":true,"words":[]},{"beats":[[[3],"",{"show":"layer-1"}],[[4],"",{"show":"layer-2"}],[[5],"",{"show":"layer-3"}],[[2,6,7],"",{"show":"model"}]],"clicks":6,"code":"def make_model():\n    model = nn.Sequential(\n        nn.Linear(37, 64), nn.ReLU(),\n        nn.Linear(64, 64), nn.ReLU(),\n        nn.Linear(64, 4)\n    )\n    return model","do":"`nn.Linear(37, 64)` holds $W_1$ and $b_1$, `nn.ReLU()` is the ramp, `nn.Sequential` chains the layers. `make_model()` returns the network, its 6,852 numbers guessed at random.","first":true,"id":"the-network","n":3,"numbers":[],"out":[],"outs":[null,null,null,null],"picture":{"facts":{},"kind":"fp","step":3},"prior":"","start":1,"title":"The network","unit":"Model","wide":false,"words":[["37","features"],["64","sizes"],["6,852","parameters"]]},{"beats":[[[3],"",{"show":"light"}],[[2],"",{"show":"no-grad"}]],"clicks":4,"code":"def predict(model, X):\n    with torch.no_grad():  # no gradients needed\n        return model(X)  # four numbers per row, like Y","do":"`predict(model, X)` sends every row of `X` through the network: four numbers per row, one per action, as $\\hat Y$ in the method. Predicting needs no gradients: `torch.no_grad()`.","first":true,"id":"predictions","n":4,"numbers":[["features","37"],["outputs","4"]],"out":[],"outs":[null,null],"picture":{"facts":{"37":"features","4":"outputs"},"kind":"fp","step":4},"prior":"","start":1,"title":"Predictions","unit":"Predictions","wide":false,"words":[]},{"beats":[[[2],"",{"show":"parameters"}],[[3],"",{"show":"loss-panel"}],[[4],"",{"show":"history"}],[[5,6],"",{"show":"epoch"}]],"clicks":6,"code":"def fit(model):\n    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\n    loss_function = nn.MSELoss()\n    history = []\n    for epoch in range(10):\n        shuffled = torch.randperm(len(X_train))","do":"`fit(model)`, Friday's loop: Adam steps the 6,852 numbers by `lr`, and `nn.MSELoss()` is $\\bar l$ of the method. 10 epochs, each a pass over the training rows in a new random order.","first":true,"id":"optimizer-loss-epochs","n":5,"numbers":[["parameters","6,852"],["lr","0.001"],["epochs","10"],["train rows","432,133"],["features","37"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null,null,null],"picture":{"facts":{"0.001":"lr","10":"epochs","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","37":"features","432,133":"train rows","6,852":"parameters"},"kind":"fp","step":5},"prior":"","start":1,"title":"Optimizer, loss, epochs","unit":"Training","wide":false,"words":[["6,852","parameters"],["10","epochs"]]},{"beats":[[[7],"",{"show":"strip"}],[[8,9],"",{"show":"batch"}],[[10,11],"",{"show":"output"}]],"clicks":5,"code":"        for rows in shuffled.split(256):\n            X_batch = X_train[rows]\n            Y_batch = Y_train[rows]\n            output = model(X_batch)\n            loss = loss_function(output, Y_batch)","do":"`split(256)` cuts the shuffled row numbers into mini-batches of 256 rows, 1,689 an epoch. For each: `output`, four numbers per row, and `loss`, their mean squared error against `Y_batch`.","first":false,"id":"mini-batches","n":6,"numbers":[["epochs","10"],["train rows","432,133"],["features","37"],["batches","1,689"],["last batch","5"],["batch","256"],["outputs","4"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","256":"batch","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","37":"features","4":"outputs","432,133":"train rows","5":"last batch"},"kind":"fp","step":6},"prior":"def fit(model):\n    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\n    loss_function = nn.MSELoss()\n    history = []\n    for epoch in range(10):\n        shuffled = torch.randperm(len(X_train))","start":7,"title":"Mini-batches","unit":"Training","wide":false,"words":[["256","batch"],["256","batch"],["1,689","batches"]]},{"beats":[[[13],"",{"show":"backward"}],[[14],"",{"show":"step"}],[[12],"",{"show":"zero-grad"}]],"clicks":5,"code":"            optimizer.zero_grad()\n            loss.backward()\n            optimizer.step()","do":"`loss.backward()` computes the gradients, and `optimizer.step()` moves each number against its gradient. `optimizer.zero_grad()` first clears the gradients of the mini-batch before.","first":false,"id":"the-step","n":7,"numbers":[["epochs","10"],["features","37"],["batches","1,689"],["last batch","5"],["batch","256"],["outputs","4"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","256":"batch","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","37":"features","4":"outputs","5":"last batch"},"kind":"fp","step":7},"prior":"def fit(model):\n    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\n    loss_function = nn.MSELoss()\n    history = []\n    for epoch in range(10):\n        shuffled = torch.randperm(len(X_train))\n        for rows in shuffled.split(256):\n            X_batch = X_train[rows]\n            Y_batch = Y_train[rows]\n            output = model(X_batch)\n            loss = loss_function(output, Y_batch)","start":12,"title":"The step","unit":"Training","wide":false,"words":[]},{"beats":[[[15],"",{"show":"valid"}],[[16],"",{"show":"valid-loss"}],[[17,18,19],"",{"show":"history"}]],"clicks":5,"code":"        predictions = predict(model, X_valid)\n        valid_loss = loss_function(predictions, Y_valid).item()\n        history.append(valid_loss)\n        print(\"validation loss:\", round(valid_loss, 3))\n    return history","do":"After each epoch, `valid_loss`: the mean squared error on `X_valid` and `Y_valid`, decisions the network never trained on. It goes into `history` and is printed; `fit` returns `history`.","first":false,"id":"validation","n":8,"numbers":[["epochs","10"],["features","37"],["batches","1,689"],["last batch","5"],["batch","256"],["outputs","4"],["valid rows","107,908"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","107,908":"valid rows","256":"batch","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","37":"features","4":"outputs","5":"last batch"},"kind":"fp","step":8},"prior":"def fit(model):\n    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\n    loss_function = nn.MSELoss()\n    history = []\n    for epoch in range(10):\n        shuffled = torch.randperm(len(X_train))\n        for rows in shuffled.split(256):\n            X_batch = X_train[rows]\n            Y_batch = Y_train[rows]\n            output = model(X_batch)\n            loss = loss_function(output, Y_batch)\n            optimizer.zero_grad()\n            loss.backward()\n            optimizer.step()","start":15,"title":"Validation","unit":"Training","wide":false,"words":[]},{"beats":[[[1],"",{"show":"scheme"}],[[2],"",{"out":["out fit",1,1],"show":"epoch-1"}],[[2],"",{"out":["out fit",2,10],"pace":700,"show":"epochs"}]],"clicks":5,"code":"model = make_model()\nhistory = fit(model)","do":"`make_model()` makes a new network and `fit(model)` trains it: 10 epochs of 1,689 mini-batches. After each epoch it prints the validation loss.","first":true,"id":"the-run","n":9,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["train rows","432,133"],["features","37"],["axes","epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150"]],"out":[["out fit",1,1],["out fit",2,10]],"outs":[null,["validation loss: 15.851"],["validation loss: 15.07","validation loss: 15.155","validation loss: 15.125","validation loss: 14.763","validation loss: 14.944","validation loss: 14.688","validation loss: 14.664","validation loss: 14.955","validation loss: 14.629"]],"picture":{"facts":{"1,689":"batches","10":"epochs","256":"batch","37":"features","432,133":"train rows","5":"last batch","epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150":"axes"},"kind":"fp","step":9},"prior":"","start":1,"title":"The run","unit":"The run","wide":false,"words":[["10","epochs"],["1,689","batches"]]},{"beats":[[[1],"",{"show":"loss-plot"}],[[1],"",{"show":"chips-plot"}],[[],"",{"out":["out results",2,5]}]],"clicks":5,"code":"show_results(history, model)","do":"`show_results` draws the validation loss of each epoch, then plays your bot against each house bot. It prints the chips your bot wins per 100 hands against each.","first":true,"id":"results","n":10,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["train rows","432,133"],["features","37"],["per 100","100"],["axes","epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150"],["valid loss","15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629"],["chips per 100","random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)"]],"out":[["out results",2,5]],"outs":[null,null,["  against random            +98.5  (+- 2.5)","  against always pass       +46.5  (+- 0.7)","  against always raise 2   +144.9  (+- 3.1)","  against rule               +7.8  (+- 1.0)"]],"picture":{"facts":{"1,689":"batches","10":"epochs","100":"per 100","15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629":"valid loss","256":"batch","37":"features","432,133":"train rows","5":"last batch","epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150":"axes","random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)":"chips per 100"},"kind":"fp","step":10},"prior":"","start":1,"title":"Results","unit":"Results","wide":false,"words":[["100","per 100"]]},{"beats":[[[1],"",{"out":["out bot",1,1],"show":"files"}],[[],"",{"out":["out bot",2,5],"show":"check"}],[[],"",{"out":["out bot",6,7],"show":"zip"}]],"clicks":5,"code":"save_bot(model)","do":"`save_bot` writes your bot, `bot.py` with the weights `model.pt`, and checks it as the arena does. It zips both into `bot.zip`; on Colab the download starts by itself.","first":true,"id":"the-bot","n":11,"numbers":[],"out":[["out bot",1,1],["out bot",2,5],["out bot",6,7]],"outs":[["bot/bot.py and bot/model.pt written (6,852 weights)."],["The arena's check: files bot.py, model.pt (30,609 bytes)","  import 1.9 s; act() on 2,000 situations: 0.0021 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]","  check in a new process: 3.0 s","  passed"],["bot.zip: bot.py, model.pt (27,260 bytes).","Upload bot.zip on the arena's page (its address is given in the session) with your team's token."]],"picture":{"facts":{},"kind":"fp","step":11},"prior":"","start":1,"title":"The bot","unit":"Submission","wide":false,"words":[]}],"store":"aip-fp-lc-v1","title":"The code","units":{"Data":{"code":"X_train, Y_train, X_valid, Y_valid = play_games(400000)\nshow_rows(X_train, Y_train)","name":"Data","steps":[1,2]},"Model":{"code":"def make_model():\n    model = nn.Sequential(\n        nn.Linear(37, 64), nn.ReLU(),\n        nn.Linear(64, 64), nn.ReLU(),\n        nn.Linear(64, 4)\n    )\n    return model","name":"Model","steps":[3]},"Predictions":{"code":"def predict(model, X):\n    with torch.no_grad():  # no gradients needed\n        return model(X)  # four numbers per row, like Y","name":"Predictions","steps":[4]},"Results":{"code":"show_results(history, model)","name":"Results","steps":[10]},"Submission":{"code":"save_bot(model)","name":"Submission","steps":[11]},"The run":{"code":"model = make_model()\nhistory = fit(model)","name":"The run","steps":[9]},"Training":{"code":"def fit(model):\n    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\n    loss_function = nn.MSELoss()\n    history = []\n    for epoch in range(10):\n        shuffled = torch.randperm(len(X_train))\n        for rows in shuffled.split(256):\n            X_batch = X_train[rows]\n            Y_batch = Y_train[rows]\n            output = model(X_batch)\n            loss = loss_function(output, Y_batch)\n            optimizer.zero_grad()\n            loss.backward()\n            optimizer.step()\n        predictions = predict(model, X_valid)\n        valid_loss = loss_function(predictions, Y_valid).item()\n        history.append(valid_loss)\n        print(\"validation loss:\", round(valid_loss, 3))\n    return history","name":"Training","steps":[5,6,7,8]}}};
+window.LCD = {"facts":{"ante":"1","batch":"256","batches":"1,689","bot weights":"6,852","card counts":"17","check situations":"2,000","chips per 100":"random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)","cpu ms":"0.5","epoch numbers":"1, 2, 3, 4, 5, 6, 7, 8, 9, 10","epochs":"10","example bets":"raise 2, raise 2; 3, 5, 1","example cards":"Js 4d, 3c 5d, Ts 9h Jh","example hands":"a pair of jacks, jack high, you","example pair":"jack; Js, Jh","example playouts":"fold: -3; pass: 5, +5; raise 1: 5, 6, 6, +6; raise 2: 5, 7, 7, +7","example requests":"800,000 hands, 20 epochs, 128 wide","example row":"1,934","example shuffled":"298074, 333927, 94966, 269296, 36790, 255894","example x":"0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 2, 1, 3, 5, 1","example y":"-3, +5, +6, +7","feature blocks":"13, 4, 13, 4, 1, 1, 1","features":"37","flop cards":"3","hands":"400,000","hole cards":"2","last batch":"5","layer parameters":"2,432, 4,160, 260","links":"https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb, https://eth-aip-fs27.github.io/AIP-PAGE/exercises/we1/poker/poker_template.py","log deals":"10,000","lr":"0.001","movie batches":"1, 2, 3, 4, 7, 12, 20, 32, 53, 86, 142, 233, 382, 627, 1,029, 1,689","out bot":["bot/bot.py and bot/model.pt written (6,852 weights).","The arena's check: files bot.py, model.pt (30,609 bytes)","  import 1.6 s; act() on 2,000 situations: 0.0017 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]","  check in a new process: 2.3 s","  passed","bot.zip: bot.py, model.pt (27,260 bytes).","Upload bot.zip on the arena's page (its address is given in the session) with your team's token."],"out fit":["validation loss: 15.851","validation loss: 15.07","validation loss: 15.155","validation loss: 15.125","validation loss: 14.763","validation loss: 14.944","validation loss: 14.688","validation loss: 14.664","validation loss: 14.955","validation loss: 14.629"],"out results":["Chips won per 100 hands, 5,000 deals against each house bot (each played twice):","  against random            +98.5  (+- 2.5)","  against always pass       +46.5  (+- 0.7)","  against always raise 2   +144.9  (+- 3.1)","  against rule               +7.8  (+- 1.0)"],"out rows":["X: (432133, 37)  Y: (432133, 4)  (a row: one decision; X: its 37 inputs; Y: the chips after fold, pass, raise 1, raise 2)","row  hole   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2","0    4s 2s  2h Ac 7d         1           1            1       -1     -3       +1       -3","1    Qc 3s  6d Jc Kc         1           1            1       -1     +1       +2       +3","2    Kh 4d  Qh 5d 5s         1           1            1       -1     -3       -4       -5","3    Kh 4d  Qh 5d 5s         1           3            1       -1     -3       -6      -10","4    Kh 4d  Qh 5d 5s         4           6            1       -4     -6       -9      -10"],"outputs":"4","parameters":"6,852","per 100":"100","practice deals":"2,000","raises":"1, 2","ranks":"2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A","rounds":"1, 2","rows":"540,041","shares":"80, 20","sizes":"37, 64, 64, 4","stand-in arena":"07","stand-in code":"05 and 06","stand-in method":"04","stand-in problem":"03","strip rows":"212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689","train rows":"432,133","uploads per minute":"1","valid loss":"15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629","valid rows":"107,908"},"file":"3_code.html","next":"4_arena.html#8.1","prev":"2_method.html#7.14","steps":[{"beats":[[[1],"",{"show":"walls"}],[[1],"",{"show":"dims"}]],"clicks":4,"code":"X_train, Y_train, X_valid, Y_valid = play_games(400000)","do":"`play_games(400000)` plays 400,000 hands against the house bots and returns a row for each of its decisions, in four tensors. `X_train`, `Y_train`: the first 80% of the hands; `X_valid`, `Y_valid`: the rest.","first":true,"from":1,"id":"the-data","n":1,"numbers":[["features","37"],["outputs","4"],["train rows","432,133"],["valid rows","107,908"]],"out":[],"outs":[null,null],"picture":{"facts":{"107,908":"valid rows","37":"features","4":"outputs","432,133":"train rows"},"kind":"fp","step":1},"prior":"","start":1,"title":"The data","unit":"Data","wide":false,"words":[["400000","hands"],["400,000","hands"],["80","shares"]]},{"beats":[[[2],"",{"out":["out rows",1,1]}],[[2],"",{"out":["out rows",2,7]}]],"clicks":4,"code":"show_rows(X_train, Y_train)","do":"`show_rows` prints the sizes of `X_train` and `Y_train` and their first rows. Each row: the cards, the chips, who acts first, and the four outcomes.","first":false,"from":1,"id":"the-rows","n":2,"numbers":[],"out":[["out rows",1,1],["out rows",2,7]],"outs":[["X: (432133, 37)  Y: (432133, 4)  (a row: one decision; X: its 37 inputs; Y: the chips after fold, pass, raise 1, raise 2)"],["row  hole   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2","0    4s 2s  2h Ac 7d         1           1            1       -1     -3       +1       -3","1    Qc 3s  6d Jc Kc         1           1            1       -1     +1       +2       +3","2    Kh 4d  Qh 5d 5s         1           1            1       -1     -3       -4       -5","3    Kh 4d  Qh 5d 5s         1           3            1       -1     -3       -6      -10","4    Kh 4d  Qh 5d 5s         4           6            1       -4     -6       -9      -10"]],"picture":{"facts":{},"kind":"fp","step":2},"prior":"X_train, Y_train, X_valid, Y_valid = play_games(400000)","start":2,"title":"The rows","unit":"Data","wide":true,"words":[]},{"beats":[[[2],"",{"show":"layer-1"}],[[3],"",{"show":"layer-2"}],[[4],"",{"show":"layer-3"}],[[1,5],"",{"show":"model"}]],"clicks":6,"code":"model = nn.Sequential(\n    nn.Linear(37, 64), nn.ReLU(),\n    nn.Linear(64, 64), nn.ReLU(),\n    nn.Linear(64, 4)\n)","do":"`nn.Linear(37, 64)` holds $W_1$ and $b_1$, `nn.ReLU()` sets the negative entries to 0, and `nn.Sequential` puts the layers one after the other. The network's 6,852 numbers are guessed at random.","first":true,"from":1,"id":"the-network","n":3,"numbers":[],"out":[],"outs":[null,null,null,null],"picture":{"facts":{},"kind":"fp","step":3},"prior":"","start":1,"title":"The network","unit":"Model, optimizer and loss","wide":false,"words":[["37","features"],["64","sizes"],["6,852","parameters"]]},{"beats":[[[6],"",{"show":"parameters"}],[[6],"",{"show":"lr"}],[[7],"",{"show":"loss-panel"}]],"clicks":5,"code":"optimizer = torch.optim.Adam(model.parameters(), lr=0.001)\nloss_function = nn.MSELoss()","do":"`torch.optim.Adam` makes the optimizer, which will step `model.parameters()`, the network's 6,852 numbers; `lr` sets the step size. `nn.MSELoss()`: the mean squared error, $\\bar l$ of the method.","first":false,"from":1,"id":"optimizer-and-loss","n":4,"numbers":[["lr","0.001"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"0.001":"lr"},"kind":"fp","step":4},"prior":"model = nn.Sequential(\n    nn.Linear(37, 64), nn.ReLU(),\n    nn.Linear(64, 64), nn.ReLU(),\n    nn.Linear(64, 4)\n)","start":6,"title":"Optimizer and loss","unit":"Model, optimizer and loss","wide":false,"words":[["6,852","parameters"]]},{"beats":[[[1],"",{"show":"epoch"}],[[2],"",{"show":"shuffle"}]],"clicks":4,"code":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))","do":"The loop runs 10 epochs, each one pass over all training rows. `torch.randperm`: their row numbers, in a new random order each epoch.","first":true,"from":1,"id":"epochs","n":5,"numbers":[["epochs","10"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null],"picture":{"facts":{"10":"epochs","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled"},"kind":"fp","step":5},"prior":"","start":1,"title":"Epochs","unit":"Training","wide":false,"words":[["10","epochs"]]},{"beats":[[[3],"",{"show":"strip"}],[[4,5],"",{"show":"batch"}]],"clicks":4,"code":"    for rows in shuffled.split(256):\n        X_batch = X_train[rows]\n        Y_batch = Y_train[rows]","do":"`split(256)` cuts the shuffled row numbers into mini-batches of 256 rows, 1,689 an epoch. `X_train[rows]` and `Y_train[rows]`: the rows of one mini-batch and their four outcomes.","first":false,"from":1,"id":"mini-batches","n":6,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","256":"batch","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","5":"last batch"},"kind":"fp","step":6},"prior":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))","start":3,"title":"Mini-batches","unit":"Training","wide":false,"words":[["256","batch"],["256","batch"],["1,689","batches"]]},{"beats":[[[6],"",{"show":"output"}],[[7],"",{"show":"loss"}]],"clicks":4,"code":"        output = model(X_batch)  # four numbers per row, like Y\n        loss = loss_function(output, Y_batch)","do":"`output`: four numbers per row, one per action, $\\hat Y$ of the method. `loss`: their mean squared error against `Y_batch`.","first":false,"from":1,"id":"prediction-and-loss","n":7,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","256":"batch","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","5":"last batch"},"kind":"fp","step":7},"prior":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))\n    for rows in shuffled.split(256):\n        X_batch = X_train[rows]\n        Y_batch = Y_train[rows]","start":6,"title":"Prediction and loss","unit":"Training","wide":false,"words":[]},{"beats":[[[8],"",{"show":"zero-grad"}],[[9],"",{"show":"backward"}],[[10],"",{"show":"step"}]],"clicks":5,"code":"        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()","do":"`optimizer.zero_grad()` sets the gradients to 0 and `loss.backward()` computes them for this mini-batch. `optimizer.step()` moves each number a small step against its gradient.","first":false,"from":1,"id":"the-step","n":8,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["example shuffled","298074, 333927, 94966, 269296, 36790, 255894"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","256":"batch","298074, 333927, 94966, 269296, 36790, 255894":"example shuffled","5":"last batch"},"kind":"fp","step":8},"prior":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))\n    for rows in shuffled.split(256):\n        X_batch = X_train[rows]\n        Y_batch = Y_train[rows]\n        output = model(X_batch)  # four numbers per row, like Y\n        loss = loss_function(output, Y_batch)","start":8,"title":"The step","unit":"Training","wide":false,"words":[]},{"beats":[[[11],"",{"show":"no-grad"}],[[12],"",{"show":"valid"}],[[13],"",{"show":"valid-loss"}]],"clicks":5,"code":"    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid)\n    valid_loss = loss_function(predictions, Y_valid).item()","do":"After each epoch the network predicts the validation rows, with no gradients: `torch.no_grad()`. `valid_loss`: the mean squared error on these decisions, which it never trained on.","first":false,"from":1,"id":"validation","n":9,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["strip rows","212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689"]],"out":[],"outs":[null,null,null],"picture":{"facts":{"1,689":"batches","10":"epochs","212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689":"strip rows","256":"batch","5":"last batch"},"kind":"fp","step":9},"prior":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))\n    for rows in shuffled.split(256):\n        X_batch = X_train[rows]\n        Y_batch = Y_train[rows]\n        output = model(X_batch)  # four numbers per row, like Y\n        loss = loss_function(output, Y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()","start":11,"title":"Validation","unit":"Training","wide":false,"words":[]},{"beats":[[[14],"",{"after":true,"out":["out fit",1,1],"show":"epoch-1"}],[[14],"",{"after":true,"out":["out fit",2,10],"pace":700,"show":"epochs"}]],"clicks":4,"code":"    print(\"validation loss:\", round(valid_loss, 3))","do":"Running the cell trains the network: 10 epochs of 1,689 mini-batches. After each epoch `print` shows the validation loss.","first":false,"from":8,"id":"the-run","n":10,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["movie batches","1, 2, 3, 4, 7, 12, 20, 32, 53, 86, 142, 233, 382, 627, 1,029, 1,689"],["strip rows","212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689"],["epoch numbers","1, 2, 3, 4, 5, 6, 7, 8, 9, 10"],["valid loss","15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629"]],"out":[["out fit",1,1],["out fit",2,10]],"outs":[["validation loss: 15.851"],["validation loss: 15.07","validation loss: 15.155","validation loss: 15.125","validation loss: 14.763","validation loss: 14.944","validation loss: 14.688","validation loss: 14.664","validation loss: 14.955","validation loss: 14.629"]],"picture":{"facts":{"1, 2, 3, 4, 5, 6, 7, 8, 9, 10":"epoch numbers","1, 2, 3, 4, 7, 12, 20, 32, 53, 86, 142, 233, 382, 627, 1,029, 1,689":"movie batches","1,689":"batches","10":"epochs","15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629":"valid loss","212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689":"strip rows","256":"batch","5":"last batch"},"kind":"fp","step":10},"prior":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))\n    for rows in shuffled.split(256):\n        X_batch = X_train[rows]\n        Y_batch = Y_train[rows]\n        output = model(X_batch)  # four numbers per row, like Y\n        loss = loss_function(output, Y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid)\n    valid_loss = loss_function(predictions, Y_valid).item()","start":14,"title":"The run","unit":"Training","wide":false,"words":[["10","epochs"],["1,689","batches"]]},{"beats":[[[1],"",{"show":"chips-plot"}],[[],"",{"out":["out results",2,5]}]],"clicks":4,"code":"show_results(model)","do":"`show_results`, which we wrote for you, plays your bot against each house bot. It prints and draws the chips your bot wins per 100 hands against each.","first":true,"from":1,"id":"results","n":11,"numbers":[["epochs","10"],["batches","1,689"],["last batch","5"],["batch","256"],["per 100","100"],["strip rows","212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689"],["epoch numbers","1, 2, 3, 4, 5, 6, 7, 8, 9, 10"],["valid loss","15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629"],["chips per 100","random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)"]],"out":[["out results",2,5]],"outs":[null,["  against random            +98.5  (+- 2.5)","  against always pass       +46.5  (+- 0.7)","  against always raise 2   +144.9  (+- 3.1)","  against rule               +7.8  (+- 1.0)"]],"picture":{"facts":{"1, 2, 3, 4, 5, 6, 7, 8, 9, 10":"epoch numbers","1,689":"batches","10":"epochs","100":"per 100","15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629":"valid loss","212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689":"strip rows","256":"batch","5":"last batch","random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)":"chips per 100"},"kind":"fp","step":11},"prior":"","start":1,"title":"Results","unit":"Results","wide":false,"words":[["100","per 100"]]},{"beats":[[[1],"",{"out":["out bot",1,1],"show":"files"}],[[],"",{"out":["out bot",2,5],"show":"check"}],[[],"",{"out":["out bot",6,7],"show":"zip"}]],"clicks":5,"code":"save_bot(model)","do":"`save_bot` writes your bot, `bot.py` with the weights `model.pt`, and checks it as the arena does. It zips both into `bot.zip`; on Colab the download starts by itself.","first":true,"from":1,"id":"the-bot","n":12,"numbers":[],"out":[["out bot",1,1],["out bot",2,5],["out bot",6,7]],"outs":[["bot/bot.py and bot/model.pt written (6,852 weights)."],["The arena's check: files bot.py, model.pt (30,609 bytes)","  import 1.6 s; act() on 2,000 situations: 0.0017 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]","  check in a new process: 2.3 s","  passed"],["bot.zip: bot.py, model.pt (27,260 bytes).","Upload bot.zip on the arena's page (its address is given in the session) with your team's token."]],"picture":{"facts":{},"kind":"fp","step":12},"prior":"","start":1,"title":"The bot","unit":"Submission","wide":false,"words":[]}],"store":"aip-fp-lc-v1","title":"The code","units":{"Data":{"code":"X_train, Y_train, X_valid, Y_valid = play_games(400000)\nshow_rows(X_train, Y_train)","name":"Data","steps":[1,2]},"Model, optimizer and loss":{"code":"model = nn.Sequential(\n    nn.Linear(37, 64), nn.ReLU(),\n    nn.Linear(64, 64), nn.ReLU(),\n    nn.Linear(64, 4)\n)\noptimizer = torch.optim.Adam(model.parameters(), lr=0.001)\nloss_function = nn.MSELoss()","name":"Model, optimizer and loss","steps":[3,4]},"Results":{"code":"show_results(model)","name":"Results","steps":[11]},"Submission":{"code":"save_bot(model)","name":"Submission","steps":[12]},"Training":{"code":"for epoch in range(10):\n    shuffled = torch.randperm(len(X_train))\n    for rows in shuffled.split(256):\n        X_batch = X_train[rows]\n        Y_batch = Y_train[rows]\n        output = model(X_batch)  # four numbers per row, like Y\n        loss = loss_function(output, Y_batch)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n    with torch.no_grad():  # no gradients needed\n        predictions = model(X_valid)\n    valid_loss = loss_function(predictions, Y_valid).item()\n    print(\"validation loss:\", round(valid_loss, 3))","name":"Training","steps":[5,6,7,8,9,10]}}};
 </script>
 <script id="lc-editor">
 /* lc-editor.js: the editor of the code page; pytorch-1's source/live/lc-editor.js (w1-lecture-material 785d959), cut
@@ -4776,7 +4776,10 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
    grey above (the earlier steps of the unit); the step's own rows follow in Ink, the line numbers counting on from the
    unit's first line; the keywords bold.
    load(o): o.prior (the unit's code before the step), o.code (the step's code), o.typed (true: the step's code shown,
-   false: none yet), o.unit (the unit's whole code: its longest line and its line count set the size, fit()).
+   false: none yet), o.unit (the unit's whole code: its longest line and its line count set the size, fit()), o.from
+   (the window: the first line shown, numbered as in the unit; 1 without: the rows before it hidden above the box's top
+   edge, the box as tall as the rows from it to the unit's last), o.glide (true: a window that changes glides, the rows
+   up and the box's bottom edge with them: GlideAside).
    type(ms): the step's code types itself, one typing run, ms a character (the shell's typeCell, 14 ms); flush() ends it
    at once; busy() while it types. light(lines): the lines lit (the shell's lit row), as the editor numbers them.
    text(): the code on screen, the rows above and the step's rows, joined by a newline. */
@@ -4833,6 +4836,7 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     this.lineH = LINE;
     this.nrows = 1;
     this.unit = null;
+    this.from = 1;
   }
   var P = Editor.prototype;
 
@@ -4842,11 +4846,28 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     this.code = (o.code || "").replace(/\s+$/, "");
     this.shown = o.typed ? this.code : "";
     this.lit = [];
-    if (o.unit !== this.unit) { this.unit = o.unit; this.fit(o.unit || ""); }
+    var same = o.unit === this.unit;
+    if (!same) { this.unit = o.unit; this.fit(o.unit || ""); }
+    this.window(o.from || 1, same && !!o.glide && !LC.fast);
     this.render();
   };
+  /* the window: the unit's rows from line from on; glide: from the window before to this one, the rows and the box's
+     bottom edge together */
+  P.window = function (from, glide) {
+    var h0 = this.host.offsetHeight, y0 = (this.from - 1) * this.lineH, y1 = (from - 1) * this.lineH, moved = from !== this.from;
+    this.from = from;
+    this.height = (this.nrows - from + 1) * this.lineH + 2 * PAD;
+    this.host.style.height = this.height + "px";
+    this.inner.style.marginTop = y1 ? -y1 + "px" : "";
+    this.inner.style.clipPath = y1 ? "inset(" + y1 + "px 0px 0px 0px)" : "";
+    if (!glide || !moved) return;
+    var o = { duration: window.DL.T.GlideAside, easing: window.DL.RAW.Ease };
+    this.inner.animate([{ transform: "translate(0px, " + (y1 - y0) + "px)", clipPath: "inset(" + y0 + "px 0px 0px 0px)" },
+      { transform: "translate(0px, 0px)", clipPath: "inset(" + y1 + "px 0px 0px 0px)" }], o);
+    this.host.animate([{ height: h0 + "px" }, { height: this.height + "px" }], o);
+  };
   /* one size for a unit: the largest at which its longest line fits the width and its rows the height left above the
-     region's bottom (floor 28 px, steps of 0.5 px); the box as tall as the unit's rows */
+     region's bottom (floor 28 px, steps of 0.5 px) */
   P.fit = function (unit) {
     var ls = unit.split("\n"), longest = 20;
     ls.forEach(function (l) { longest = Math.max(longest, l.length + 1); });
@@ -4858,12 +4879,9 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     this.lineH = Math.round(f * LINE / CODE);
     this.host.style.fontSize = f + "px";
     this.host.style.lineHeight = this.lineH + "px";
-    this.host.style.height = this.nrows * this.lineH + 2 * PAD + "px";
     this.host.style.setProperty("--ln-size", Math.max(FLOOR, Math.round(f * 28 / CODE)) + "px");
     this.host.style.setProperty("--row-h", this.lineH + "px");
   };
-  /* the bottom of the unit's last row, in stage px from the box's top */
-  P.rowsBottom = function () { return PAD + this.nrows * this.lineH; };
   P.render = function () {
     var lit = this.lit, html = "", n = 0;
     function row(h, cls) {
@@ -4945,6 +4963,7 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
   function Pic(spec, values, o) {
     this.spec = spec; this.values = values || {}; this.o = o || {}; this.parts = []; this.facts = []; this.outs = [];
     this.keys = spec.facts || {};
+    this.after = 0;   /* ms the click's part of the picture plays before the beat's Out lines (lc-app.js, after) */
   }
   Pic.prototype.add = function (key, svg, mo) { if (svg) this.parts.push(mo ? [key, svg, mo] : [key, svg]); };
   /* parts of the picture before that leave by a motion of their own when this picture is painted: each part no longer
@@ -5324,20 +5343,22 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
 })(window);
 </script>
 <script id="lc-poker">
-/* lc-poker.js: the picture of the code page (kind "fp"), steps 1 to 4 (plan/PLAN.md, "The code picture", steps 1 to
-   4), drawn with the kit (DL), walls.js (PTW) and net.js (PTN, its places PTN.CODE: cells 2 px, 1 px apart), in the
+/* lc-poker.js: the picture of the code page (kind "fp"), steps 1 to 4 (plan/PLAN.md, "The code picture", "The
+   steps"), drawn with the kit (DL), walls.js (PTW) and net.js (PTN, its places PTN.CODE: cells 2 px, 1 px apart), in the
    picture region x 1144 to 1824, y 316 to 976 (stage px; svg#lc-stage's viewBox). pytorch-1's lc-pytorch.js, refitted.
    A step's picture after b beats is the picture of the step before after its last beat, then: at a unit's first step
-   the parts it does not keep (def.keep) leave (def.leave, else Fade) and def.open adds its parts; each beat adds or
-   changes the parts its show key names (def.beats). Only the parts a click adds or changes carry a motion, so a click
+   the parts it does not keep (def.keep) leave (def.leave, else Fade); def.open adds, changes and drops parts at the
+   step's click 1; each beat adds or changes the parts its show key names (def.beats). S.wait: ms a beat's part plays
+   before its Out lines (P.after). Only the parts a click adds or changes carry a motion, so a click
    plays its own motions alone; Back, a square and an address paint the end state, still.
    LC.FP.keys({step: [show keys]}): the parts a step's beats may show, one object of JSON (build.py reads it);
    LC.FP.step(K, def): a step's picture; LC.FP.scene(K, b): the parts after b beats; LC.FP.net: the network at
    PTN.CODE's places; LC.layouts.fp(P) draws click P.o.click of step P.spec.step (clicks 1 and 2: no beat; click c:
    c - 2 beats).
    Part keys: x-train, y-train, x-valid, y-valid, n-train, n-valid (step 1's walls and names), dims; x-band, mark,
-   x-name; w-k, b-k, h-k (k = 1 to 3; h-3 the output), label-k; frame, model; x-size, out-name, out-size; arrow-i
-   (i = 0 to 2, the arrows' path).
+   x-name; w-k, b-k, h-k (k = 1 to 3; h-3 the output), label-k; frame, frame-name, lr; panel.
+   The names of the code in the word colour of their role (DL.ROLES): the data X_*, Y_* Sky, model.parameters() Amber,
+   the predictions Mint, the losses Rose; the others Ink.
    Facts: a part names the numbers it draws as shown (model.py's facts, LCD.facts); P.fact keys them with
    narration1.py's facts. */
 (function (global) {
@@ -5352,11 +5373,11 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     keys: function (o) { Object.keys(o).forEach(function (k) { REG[k] = o[k]; }); },
     step: function (K, def) { DEFS[K] = def; }
   };
-  LC.FP.keys({"1": ["walls", "dims"], "2": [], "3": ["layer-1", "layer-2", "layer-3", "model"], "4": ["light", "no-grad"]});
+  LC.FP.keys({"1": ["walls", "dims"], "2": [], "3": ["layer-1", "layer-2", "layer-3", "model"], "4": ["parameters", "lr", "loss-panel"]});
 
   /* ==== a picture as it builds: parts in layers (0 walls, 1 the break mark, 2 frames and paths, 3 words, 4 drawings),
      in the order they came within a layer */
-  function Scene() { this.list = []; this.map = {}; this.outs = []; this.n = 0; }
+  function Scene() { this.list = []; this.map = {}; this.outs = []; this.n = 0; this.wait = 0; }
   Scene.prototype.add = function (key, svg, o) {
     o = o || {};
     var was = this.map[key];
@@ -5422,19 +5443,14 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
       });
     });
     S.outs.forEach(function (o) { P.gone(o[0], o[1]); });
+    P.after = S.wait;
   };
 
   /* ==== marks */
-  var NAME = 28;
-  /* a name of the code in Inconsolata, on its baseline */
-  function code(text, x, base, size, anchor) {
-    return D.text(x, base, text, size || NAME, V("Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
-  }
-  /* a size "rows x cols" in Computer Modern, rows a symbol (italic, KaTeX_Math) */
-  function size(rows, cols, x, base, sz, anchor) {
-    return '<text x="' + f2(x) + '" y="' + f2(base) + '" text-anchor="' + (anchor || "middle") + '" style="fill:' + V("Ink") +
-      ";font-family:KaTeX_Main;font-weight:400;font-size:" + f2(sz) + 'px"><tspan style="font-family:KaTeX_Math;font-style:italic">' +
-      rows + "</tspan>" + (cols == null ? "" : " \u00d7 " + cols) + "</text>";
+  var NAME = 28, R = D.ROLES;
+  /* a name of the code in Inconsolata, on its baseline; role: its word colour (else Ink) */
+  function code(text, x, base, anchor, role) {
+    return D.text(x, base, text, NAME, V(role ? role + "Word" : "Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
   }
   function wrap(cls, svg) { return '<g class="' + cls + '">' + svg + "</g>"; }
   function num(s) { return +String(s).replace(/,/g, ""); }
@@ -5507,8 +5523,8 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
         S.add("y-train", dataWall(DATA.yt, 0, NB), { layer: 0, mo: cas(ROWS.slice(0, NB)) });
         S.add("x-valid", dataWall(DATA.xv, NB, NB + 2), { layer: 0, mo: cas(ROWS.slice(NB)) });
         S.add("y-valid", dataWall(DATA.yv, NB, NB + 2), { layer: 0, mo: cas(ROWS.slice(NB)) });
-        S.add("n-train", code("X_train, Y_train", NX, DTOP + DH / 2 + 0.36 * NAME), { layer: 3, mo: { m: "fade", d: T.Fade } });
-        S.add("n-valid", code("X_valid, Y_valid", NX, VTOP + VH / 2 + 0.36 * NAME), { layer: 3, mo: { m: "fade", d: T.Fade } });
+        S.add("n-train", code("X_train, Y_train", NX, DTOP + DH / 2 + 0.36 * NAME, "start", R.data), { layer: 3, mo: { m: "fade", d: T.Fade } });
+        S.add("n-valid", code("X_valid, Y_valid", NX, VTOP + VH / 2 + 0.36 * NAME, "start", R.data), { layer: 3, mo: { m: "fade", d: T.Fade } });
       },
       dims: function (S) { S.add("dims", dimsMarkup(), { layer: 3, mo: { m: "drawOn" }, facts: DIMS }); }
     }
@@ -5522,17 +5538,19 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     }
   });
 
-  /* ==== the network at PTN.CODE's places */
+  /* ==== the network at PTN.CODE's places; H_1 and H_2 in layer 1.5, above the break mark, each with its piece of it
+     (they pass over the band as they rise from under the product: lc-poker-train.js, eclipse) */
   var NET = N.net(N.CODE), PL = NET.P, L = PL.L, BAND = PL.X;
-  LC.FP.net = NET;
   function hKey(k) { return k < L ? "H" + k : "out"; }
+  function lamps(k, state) { return NET.markup(hKey(k), { lamps: state }) + (k < L ? NET.markOf(hKey(k)) : ""); }
+  function hLayer(k) { return k < L ? 1.5 : 0; }
   function label(k) { return NET.label(k); }
   function layer(k) {
     return function (S) {
       var wb = PL.W[k - 1], bb = PL.b[k - 1];
       S.add("w-" + k, NET.markup("W" + k), { layer: 0, mo: { m: "emerge", from: [wb.x + wb.w / 2, wb.y + wb.h] } });
       S.add("b-" + k, NET.markup("b" + k), { layer: 0, mo: { m: "emerge", from: [bb.x + bb.w / 2, bb.y + bb.h], d: T.Stagger } });
-      S.add("h-" + k, NET.markup(hKey(k), { lamps: "dark" }), { layer: 0, mo: { m: "crossFade", d: T.Emerge } });
+      S.add("h-" + k, lamps(k, "dark"), { layer: hLayer(k), mo: { m: "crossFade", d: T.Emerge } });
       S.add("label-" + k, label(k), { layer: 3, mo: { m: "pop", d: T.Emerge } });
     };
   }
@@ -5544,12 +5562,11 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
   var X_NAME = PL.names.X, FRAME = { x: PL.W[0].x - 12, y: 410, w: 0, h: 0 };
   FRAME.w = PL.labels[L - 1].x + 25 + 16 - FRAME.x;
   FRAME.h = BAND.y + BAND.h + 12 - FRAME.y;
-  LC.FP.FRAME = FRAME;
   LC.FP.step(3, {
     open: function (S) {
       S.add("x-band", NET.markup("X"), { layer: 0, mo: { m: "emerge", from: [BAND.x + BAND.w / 2, BAND.y + BAND.h / 2] } });
       S.add("mark", NET.markup("mark"), { layer: 1, mo: { m: "fade", d: T.Emerge } });
-      S.add("x-name", code("X_train", X_NAME.x, X_NAME.base, NAME, "middle"), { layer: 3, mo: { m: "pop", d: T.Emerge } });
+      S.add("x-name", code("X_train", X_NAME.x, X_NAME.base, "middle", R.data), { layer: 3, mo: { m: "pop", d: T.Emerge } });
     },
     beats: {
       "layer-1": layer(1),
@@ -5560,253 +5577,229 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
           var mo = { m: "pulse", on: "change", d: (k - 1) * T.Stagger };
           S.add("w-" + k, '<g data-pulse="1">' + NET.markup("W" + k) + "</g>", { mo: mo });
           S.add("b-" + k, '<g data-pulse="1">' + NET.markup("b" + k) + "</g>", { mo: mo });
-          S.add("h-" + k, '<g data-pulse="1">' + NET.markup(hKey(k), { lamps: "dark" }) + "</g>", { mo: mo });
+          S.add("h-" + k, '<g data-pulse="1">' + lamps(k, "dark") + "</g>", { mo: mo });
         }
         var d = (L - 1) * T.Stagger + T.Pulse;
         S.add("frame", D.rect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, "none", { stroke: V("Ink"), sw: 2.5 }), { layer: 2, mo: { m: "drawOn", d: d } });
-        S.add("model", code("model", FRAME.x + FRAME.w, FRAME.y - 12, NAME, "end"), { layer: 3, mo: { m: "pop", d: d + T.DrawOn } });
+        S.add("frame-name", code("model", FRAME.x + FRAME.w, FRAME.y - 12, "end"), { layer: 3, mo: { m: "pop", d: d + T.DrawOn } });
       }
     }
   });
 
-  /* ==== step 4, Predictions: X's band named X (X_train's name cross-fades) with its size m x 37; the lamps of each
-     layer and the output's cells light band by band (LightStep), layer after layer; the output named predictions with
-     its size m x 4; the arrows' path, Ghost dashed (no gradients). The output's name and size centred 10 px left of
-     the output, so that the path's trunk at x 1812 clears "predictions" */
-  var SZ = 38, SZBASE = X_NAME.base + 48, OUT = PL.H[L - 1], OCX = OUT.x + OUT.w / 2 - 10, LB = 13;
+  /* ==== step 4, Optimizer and loss: the frame closes to the six walls, the parameters, named model.parameters() (the
+     optimizer's argument); lr = 0.001 at its top right; the loss panel, a Rose result panel in its Box with l bar in it
+     (Ink), as in the method */
+  var PF = { x: FRAME.x, y: FRAME.y, w: FRAME.w, h: (PL.b[0].y + PL.b[0].h + BAND.y) / 2 - FRAME.y };
+  function lossPanel() { return NET.markup("lbar") + N.tex("\\bar l", PL.result.x + PL.result.w / 2, PL.result.y + PL.result.h / 2 + 0.4 * 52, 52, "middle"); }
   LC.FP.step(4, {
-    keep: function (k) { return /^(x-band|mark|x-name|w-|b-|h-|label-)/.test(k); },
     beats: {
-      light: function (S) {
-        S.add("x-name", code("X", X_NAME.x, X_NAME.base, NAME, "middle"), { mo: { m: "crossFade", on: "change" } });
-        S.add("x-size", size("m", F.features, X_NAME.x, SZBASE, SZ), { layer: 3, mo: { m: "pop", d: T.Stagger }, facts: [F.features] });
-        var d0 = T.PopIn;
-        for (var k = 1; k <= L; k += 1) {
-          S.add("h-" + k, NET.markup(hKey(k), { lamps: "lit", light: { d: d0 + (k - 1) * LB * T.LightStep, step: T.LightStep, bands: LB } }),
-            { layer: 0 });
-        }
-        var d1 = d0 + L * LB * T.LightStep + T.LightOn;
-        S.add("out-name", code("predictions", OCX, X_NAME.base, NAME, "middle"), { layer: 3, mo: { m: "pop", d: d1 } });
-        S.add("out-size", size("m", F.outputs, OCX, SZBASE, SZ), { layer: 3, mo: { m: "pop", d: d1 + T.Stagger }, facts: [F.outputs] });
+      parameters: function (S) {
+        S.add("frame", D.rect(PF.x, PF.y, PF.w, PF.h, "none", { stroke: V("Ink"), sw: 2.5 }), { mo: { m: "drawOn", on: "change", old: "fade", d: T.Fade },
+          facts: [F.parameters] });
+        S.add("frame-name", code("model.parameters()", PF.x, PF.y - 12, "start", R.parameters), { mo: { m: "pop", on: "change", old: "fade", d: T.Fade + T.DrawOn } });
       },
-      "no-grad": function (S) {
-        N.arrows(null, NET, { ghost: true }).forEach(function (a, i) {
-          S.add("arrow-" + i, a.line + a.head, { layer: 2, mo: { m: "drawOn", d: i * T.DrawOn } });
-        });
-      }
+      lr: function (S) { S.add("lr", code("lr = " + F.lr, PF.x + PF.w, PF.y - 12, "end"), { layer: 3, mo: { m: "pop" }, facts: [F.lr] }); },
+      "loss-panel": function (S) { S.add("panel", lossPanel(), { layer: 3, mo: { m: "pop" } }); }
     }
   });
+
+  /* what lc-poker-train.js draws with */
+  LC.FP.net = NET;
+  LC.FP.code = code;
+  LC.FP.lamps = lamps;
+  LC.FP.hLayer = hLayer;
+  LC.FP.lossPanel = lossPanel;
 })(window);
 </script>
 <script id="lc-poker-train">
-/* lc-poker-train.js: the picture of the code page (kind "fp"), steps 5 to 11 (plan/PLAN.md, "The code picture",
-   steps 5 to 11), drawn as lc-poker.js draws steps 1 to 4 (LC.FP.step, LC.FP.keys, the network LC.FP.net at
-   PTN.CODE's places, its motions cascade, pulse, pop) with walls.js (PTW), net.js (PTN), drawings.js (PTD) and the
-   kit (DL), in the picture region x 1144 to 1824, y 316 to 976. Every figure and every invented example from
-   model.py's facts (LCD.facts). Places: README.md, "Places of steps 5 to 11".
-   Part keys besides lc-poker.js's (x-band, mark, w-k, b-k, h-k, label-k): frame, frame-name, lr; panel-box,
-   panel-face, panel-name; history, hist-e (e = 1 to the epochs); x-name (a name and its size on one line), y-wall,
-   y-name, out-name; count-epoch, shuffle, strip, count-batch, batch-rows; arrow-i, arrow-i-head (i = 0 to 2); loss-axes,
-   loss-line, chips-axis, bar-i (i = 0 to 3); bot, lamp, file-py, file-pt, zip.
-   Motions of this file (LC.motions): reel (the rows of a column, g.rl, roll one place a step, each step
+/* lc-poker-train.js: the picture of the code page (kind "fp"), steps 5 to 12 (plan/PLAN.md, "The code picture", "The
+   steps"), drawn as lc-poker.js draws steps 1 to 4 (LC.FP.step, LC.FP.keys, the network LC.FP.net at PTN.CODE's
+   places, its motions cascade, pulse, pop) with walls.js (PTW), net.js (PTN), drawings.js (PTD) and the kit (DL), in
+   the picture region x 1144 to 1824, y 316 to 976. Every figure and every invented example from model.py's facts
+   (LCD.facts). Places: README.md, "Places".
+   Part keys besides lc-poker.js's (x-band, mark, x-name, w-k, b-k, h-k, label-k, panel): y-wall, y-name, out-name,
+   loss-name; count-epoch, count-batch, strip; pick, shuffle; batch-rows; arrow-i, arrow-i-head (i = 0 to 2), open-i;
+   vl-box, vl-card, vl-name (the validation loss); chips-axis, bar-i (i = 0 to 3); bot, lamp, file-py, file-pt, zip.
+   Motions of this file (LC.motions): eclipse (a layer's function applied, the kit's S.eclipse in its fast form: the
+   product, g.pr, cross-fades into the layer's place, the lamps, g.la, cross-fade in PTN.CODE's lift px lower, stand and
+   glide up over it; the old markup leaves by hold), reel (the rows of a column, g.rl, roll one place a step, each step
    SHAPE.roulette times longer than the one before, and stop: Roulette), relight (the lights of a part, class lt, go
-   dark and light again by their data-d, mo.n times, mo.gap ms apart: the epochs of a run), flipTwice (a wall, g.fr,
-   turns to its back, g.bk, whose cells, g.gc, fade, and turns to its front: four halves of Flip and a hold of Flip);
-   a leave (LC.leaves): into (a part flies on the shell's arc to the point mo.to, shrinks to half and fades: Fly). */
+   dark and light again by their data-d, mo.n times, mo.gap ms apart: the epochs of a run), cycle (the frames of a part,
+   g.mv, each shown from mo.at[i] ms on, mo.n times, mo.gap ms apart), cards (the cards of a part, g.card, one turned
+   for the next at mo.at[i] ms: a flip each); leaves (LC.leaves): hold (the old markup stands until the new one covers
+   it), into (a part flies on the shell's arc to the point mo.to, shrinks to half and fades: Fly). */
 (function (global) {
   "use strict";
   var LC = global.LC, D = global.DL, T = D.T, V = D.V, f2 = D.f2, W = global.PTW, N = global.PTN, PD = global.PTD;
-  var SH = D.SHAPE, F = global.LCD.facts;
-  LC.FP.keys({"5": ["parameters", "loss-panel", "history", "epoch"], "6": ["strip", "batch", "output"],
-    "7": ["backward", "step", "zero-grad"], "8": ["valid", "valid-loss", "history"], "9": ["scheme", "epoch-1", "epochs"],
-    "10": ["loss-plot", "chips-plot"], "11": ["files", "check", "zip"]});
+  var SH = D.SHAPE, R = D.ROLES, F = global.LCD.facts;
+  LC.FP.keys({"5": ["epoch", "shuffle"], "6": ["strip", "batch"], "7": ["output", "loss"], "8": ["zero-grad", "backward", "step"],
+    "9": ["no-grad", "valid", "valid-loss"], "10": ["epoch-1", "epochs"], "11": ["chips-plot"], "12": ["files", "check", "zip"]});
 
   /* ==== the facts (model.py) */
   function num(s) { return +String(s).replace(/,/g, ""); }
-  var PARAMS = F.parameters, LR = F.lr, EPOCHS = F.epochs, NE = num(EPOCHS), BATCH = F.batch, BATCHES = F.batches;
-  var NBAT = num(BATCHES), LAST = F["last batch"], TRAIN = F["train rows"], VALID = F["valid rows"], FEAT = F.features;
-  var OUTS = F.outputs, VLOSS = F["valid loss"], CHIPS = F["chips per 100"], AXES = F.axes, SHUF = F["example shuffled"];
-  var PER = F["per 100"], STRIP = [BATCHES, LAST, BATCH];
+  var EPOCHS = F.epochs, NE = num(EPOCHS), BATCHES = F.batches, NBAT = num(BATCHES), LAST = F["last batch"], BATCH = F.batch;
+  var VLOSS = F["valid loss"], CHIPS = F["chips per 100"], SHUF = F["example shuffled"], PER = F["per 100"], EPN = F["epoch numbers"];
+  var MOVIE = F["movie batches"], SROWS = F["strip rows"], STRIP = [BATCHES, LAST, BATCH];
 
   /* ==== the network: lc-poker.js's (the same markup of every wall, band and label) */
-  var NET = LC.FP.net, PL = NET.P, L = PL.L, BAND = PL.X, FRAME = LC.FP.FRAME;
+  var NET = LC.FP.net, PL = NET.P, L = PL.L, BAND = PL.X, code = LC.FP.code, lamps = LC.FP.lamps, LIFT = NET.o.lift;
   function hKey(k) { return k < L ? "H" + k : "out"; }
+  /* the validation rows light other lamps than the mini-batch */
+  var NETV = N.net(N.CODE, { seed: 57 });
 
   /* ==== marks */
-  var NAME = 28, CW = 0.45 * NAME, SZ = 38, LB = 13, CELL = 2, PITCH = 3;
-  /* a name of the code in Inconsolata, on its baseline */
-  function code(text, x, base, anchor, size, col) {
-    return D.text(x, base, text, size || NAME, V(col || "Ink"), { family: "Incon", weight: 400, anchor: anchor || "start", ls: "0" });
-  }
-  /* a size "rows x cols" in Computer Modern (KaTeX_Main), SZ px, as step 1's dimension lines */
-  function cm(s, x, base, anchor) {
-    return '<text x="' + f2(x) + '" y="' + f2(base) + '" text-anchor="' + (anchor || "start") + '" style="fill:' + V("Ink") +
-      ";font-family:KaTeX_Main;font-weight:400;font-size:" + SZ + 'px">' + s + "</text>";
-  }
-  /* the width of a size in KaTeX_Main (its metrics: digits 0.5 em, the comma 0.278, a space 0.25, the times sign 0.778) */
-  function cmW(s) {
-    return s.split("").reduce(function (w, ch) { return w + (ch === " " ? 0.25 : ch === "," ? 0.278 : ch === "\u00d7" ? 0.778 : 0.5); }, 0) * SZ;
-  }
+  var NAME = 28, CELL = 2, PITCH = 3, LB = 13;
   /* words in Inter Bold, Label px, Grey, on a baseline */
   function grey(s, x, base, anchor) { return D.label(x, base - 0.362 * T.Label, s, T.Label, V("Grey"), anchor || "start"); }
   function wrap(cls, svg) { return '<g class="' + cls + '">' + svg + "</g>"; }
   function range(a, b) { var out = []; for (var j = a; j < b; j += 1) out.push(j); return out; }
-  function rowsOf(n) {
-    var dr = Math.min(SH.rows[1], Math.max(SH.rows[0], 2 * T.Cascade / n)), step = n > 1 ? (T.Cascade - dr) / (n - 1) : 0, out = [];
-    for (var k = 0; k < n; k += 1) out.push([T.Fade + Math.round(k * step), dr]);
-    return out;
+  /* the frames of a movie, one shown at a time (class mv), the last at rest */
+  function frames(list) {
+    return list.map(function (m, i) { return '<g class="mv"' + (i < list.length - 1 ? ' style="opacity:0"' : "") + ">" + m + "</g>"; }).join("");
   }
-  /* a result panel: its White face w x h centred on (cx, cy), its halo g px (RHalo) */
-  function face(cx, cy, w, h, g) {
-    return D.rect(cx - w / 2 - g, cy - h / 2 - g, w + 2 * g, h + 2 * g, V("RHalo")) + D.rect(cx - w / 2, cy - h / 2, w, h, V("White"));
+  /* the lit bands of rows of a part, from d ms on, LightStep apart */
+  function bandLights(bands, d) {
+    return bands.map(function (m, q) { return '<g class="lt" data-d="' + Math.round(d + q * T.LightStep) + '">' + m + "</g>"; }).join("");
   }
 
-  /* ==== places (README.md, "Places of steps 5 to 11") */
-  /* X's name and its size on one line under the band, from x 1152 on baseline 852; Y's on the same line,
-     right-aligned at x 1802, 8 px left of the arrows' trunk (x 1810 to 1814); Y_valid on baseline 892, under
-     predictions */
-  var XN = { x: BAND.x, base: PL.names.X.base }, XS = XN.x + 7 * CW + 14;
-  var YW = PL.Y, YN = { x: 1802, base: XN.base, base2: XN.base + 40 };
-  var OUT = PL.H[L - 1], OCX = OUT.x + OUT.w / 2 - 10;
-  /* the loss panel: PTN.CODE's Box and result panel; its name right of it on baseline 950, under the trunk (y 915 to
-     919) */
-  var PB = PL.panel, PR = PL.result, PC = [PR.x + PR.w / 2, PR.y + PR.h / 2], PN = { x: PB.x + PB.w + 14, base: 950 };
-  /* history: a Box of the epochs' places (36 x 36 at pitch 44 for 10; smaller for more, to the same width), each place
-     a halo of 3 px (Halo scaled to its height, as DL.Geo), 3 px of Box round the halos; its name right of it */
-  var HB = { x: 1152, y: 320, w: 444 }, HP = 440 / NE, HF = HP - 8, HG = Math.max(1, Math.round(T.Halo * HF / T.PanelH));
-  HB.h = HF + 2 * HG + 6;
-  var HX0 = HB.x + 2 + HP / 2, HY = HB.y + HB.h / 2;
-  function hx(i) { return HX0 + i * HP; }
-  /* the counters (Label, Grey): the epoch over X's column on baseline 410, the mini-batch on baseline 900 */
-  var CE = { x: 1152, base: 410 }, CB = { x: 1152, base: 900 };
-  /* the shuffled row numbers: a column of six in Inconsolata 38 px (figures), Grey, right-aligned at X's right edge,
-     34 px apart */
-  var SHS = 38, SHX = BAND.x + BAND.w, SHB = range(0, 6).map(function (i) { return 468 + 34 * i; });
-  /* the strip: one cell a mini-batch (cells 2 px, 1 px apart, as the walls), 130 a row, in a Box (walls.js sizes)
-     from (1152, 918); the last cell as wide as its rows in proportion */
-  var ST = { x: 1152, y: 918, cols: 130 };
-  ST.rows = Math.ceil(NBAT / ST.cols);
+  /* ==== places (README.md, "Places") */
+  /* the names of the columns under the band: X's centred, Y's right-aligned 10 px left of the arrows' trunk (x 1810 to
+     1814), the output's on the line below */
+  var XN = { x: PL.names.X.x, base: PL.names.X.base }, YN = { x: 1802, base: XN.base }, ON = { x: PL.H[L - 1].x + 20, base: XN.base + 40 };
+  function xName(s) { return code(s, XN.x, XN.base, "middle", R.data); }
+  function yName(s) { return code(s, YN.x, YN.base, "end", R.data); }
+  /* the counters on one line over the strip (Label, Grey) */
+  var CE = { x: 1152, base: 346 }, CB = { x: 1412, base: 346 };
+  function epochCount(e) { return grey("epoch " + e + " of " + EPOCHS, CE.x, CE.base); }
+  function batchCount(k) { return grey("mini-batch " + k + " of " + BATCHES, CB.x, CB.base); }
+  /* the strip: one cell a mini-batch (cells 2 px, 1 px apart, as the walls), in a Box, as many a row as the first of
+     "strip rows"; the last cell as wide as its rows in proportion */
+  var ROWK = SROWS.split(", "), ST = { x: 1152, y: 360, cols: num(ROWK[0]), rows: ROWK.length };
   ST.w = W.size(ST.cols, { cell: CELL, gap: 1 });
   ST.h = W.size(ST.rows, { cell: CELL, gap: 1 });
   var LASTW = CELL * num(LAST) / num(BATCH);
-
-  /* ==== parts */
-  function xName(name, rows) { return code(name, XN.x, XN.base) + cm(rows + " \u00d7 " + FEAT, XS, XN.base); }
-  function yName(name, rows) {
-    if (rows == null) return code(name, YN.x, YN.base2, "end");
-    var sz = rows + " \u00d7 " + OUTS;
-    return code(name, YN.x - cmW(sz) - 14, YN.base, "end") + cm(sz, YN.x, YN.base, "end");
-  }
-  function epochCount(e) { return grey("epoch " + e + " of " + EPOCHS, CE.x, CE.base); }
-  function historyBox() {
-    var out = D.rect(HB.x, HB.y, HB.w, HB.h, V("Box"));
-    for (var i = 0; i < NE; i += 1) out += D.ghost(hx(i), HY, HF, HF);
-    return out + code("history", HB.x + HB.w + 16, HY + 0.36 * NAME);
-  }
-  function histFace(i) { return face(hx(i), HY, HF, HF, HG); }
-  function shuffleCol() {
-    return SHUF.split(", ").map(function (n, i) { return wrap("rl", code(n, SHX, SHB[i], "end", SHS, "Grey")); }).join("");
-  }
-  /* the strip's cells: mini-batch m (from 0) in row m / cols, column m mod cols */
-  function cellPath(ms, fill) {
-    var d = ms.map(function (m) {
-      var r = Math.floor(m / ST.cols), j = m % ST.cols, w = m === NBAT - 1 ? LASTW : CELL;
-      return "M" + f2(ST.x + 2 + j * PITCH) + " " + f2(ST.y + 2 + r * PITCH) + "h" + f2(w) + "v" + CELL + "h-" + f2(w) + "z";
-    }).join("");
+  function cellPath(a, b, fill) {
+    var d = "";
+    for (var m = a; m < b; m += 1) {
+      var w = m === NBAT - 1 ? LASTW : CELL;
+      d += "M" + f2(ST.x + 2 + (m % ST.cols) * PITCH) + " " + f2(ST.y + 2 + Math.floor(m / ST.cols) * PITCH) + "h" + f2(w) + "v" + CELL + "h-" + f2(w) + "z";
+    }
     return d ? '<path d="' + d + '" style="fill:' + V(fill) + '"/>' : "";
   }
-  function rowMs(r) { return range(r * ST.cols, Math.min(NBAT, (r + 1) * ST.cols)); }
-  function stripBox() { return D.rect(ST.x, ST.y, ST.w, ST.h, V("Box")); }
-  /* the strip of step 6: the first mini-batch lit (White), the others Ghost; its rows the bands of a cascade */
+  function stripDark() { return D.rect(ST.x, ST.y, ST.w, ST.h, V("Box")) + cellPath(0, NBAT, "Ghost"); }
+  /* the strip with its first mini-batch lit, its rows the bands of a cascade */
   function stripFirst() {
-    return wrap("cf", stripBox()) + range(0, ST.rows).map(function (r) {
-      return wrap("cb", cellPath(rowMs(r).filter(function (m) { return m > 0; }), "Ghost") + (r === 0 ? cellPath([0], "White") : ""));
+    return wrap("cf", D.rect(ST.x, ST.y, ST.w, ST.h, V("Box"))) + range(0, ST.rows).map(function (r) {
+      return wrap("cb", cellPath(Math.max(1, r * ST.cols), Math.min(NBAT, (r + 1) * ST.cols), "Ghost") + (r ? "" : cellPath(0, 1, "White")));
     }).join("");
   }
-  function stripDark() { return stripBox() + cellPath(range(0, NBAT), "Ghost"); }
-  /* the strip of an epoch: every cell lit, row after row over span ms (lights, class lt); tag: a new markup */
-  function stripLit(span, tag) {
-    var step = (span - T.LightOn) / (ST.rows - 1), out = stripDark();
-    range(0, ST.rows).forEach(function (r) {
-      out += '<g class="lt" data-d="' + Math.round(r * step) + '">' + cellPath(rowMs(r), "White") + "</g>";
+  /* the strip lit up to its end: cells ks[i - 1] to ks[i] at at[i] ms (lights); from: the cells lit before; tag: a new
+     markup */
+  function stripLit(ks, at, from, tag) {
+    var out = stripDark() + cellPath(0, from, "White"), a = from;
+    ks.forEach(function (k, i) {
+      if (k > a) out += '<g class="lt" data-d="' + Math.round(at[i]) + '">' + cellPath(a, k, "White") + "</g>";
+      a = Math.max(a, k);
     });
     return '<g data-run="' + tag + '">' + out + "</g>";
   }
-  /* the rows of the mini-batch: scattered rows of X's band and the same rows of Y, framed White 3 px, Stagger apart
-     from d (lights); rows clear of the break mark */
-  var LIT = [2, 7, 11, 27, 31, 36];
-  function batchRows(d) {
-    var y0 = NET.Y.wall.left(0), y1 = NET.Y.wall.left(NET.Y.ncols - 1) + CELL, out = "";
-    LIT.forEach(function (i, q) {
-      var rb = NET.row(i), yt = NET.Y.wall.top(i);
-      out += '<g class="lt" data-d="' + (d + q * T.Stagger) + '">' +
-        D.rect(rb[0] - 1.5, rb[1] - 1.5, rb[2] + 3, rb[3] + 3, "none", { stroke: V("White"), sw: 3 }) +
-        D.rect(y0 - 1.5, yt - 1.5, y1 - y0 + 3, CELL + 3, "none", { stroke: V("White"), sw: 3 }) + "</g>";
-    });
-    return out;
+  var ROWN = ROWK.map(num);
+  /* an epoch in span ms: the strip row after row, the time each row lights */
+  function rowTimes(span) { return range(0, ST.rows).map(function (r) { return r * (span - T.LightOn) / (ST.rows - 1); }); }
+  /* the shuffled row numbers: a column of six in Inconsolata 38 px (figures), right-aligned at X's right edge, 34 px
+     apart, the first, the row the roulette stopped on, in Ink, bold; more follow */
+  var SHX = BAND.x + BAND.w, SHB = 468;
+  function shuffleCol() {
+    return SHUF.split(", ").map(function (n, i) {
+      return wrap("rl", D.text(SHX, SHB + 34 * i, n, 38, V(i ? "Grey" : "Ink"), { family: "Incon", weight: i ? 400 : 700, anchor: "end", ls: "0" }));
+    }).join("") + D.text(SHX, SHB + 34 * 6 - 6, "...", 38, V("Grey"), { family: "Incon", weight: 400, anchor: "end", ls: "0" });
   }
-  /* the lamps of the layers lit one after another from d0, band by band (LightStep), as step 4 lights them; tag: a
-     new markup, so that a later pass lights them again */
-  function lightAll(S, d0, tag) {
-    for (var k = 1; k <= L; k += 1) {
-      var m = NET.markup(hKey(k), { lamps: "lit", light: { d: d0 + (k - 1) * LB * T.LightStep, step: T.LightStep, bands: LB } });
-      S.add("h-" + k, tag ? '<g data-pass="' + tag + '">' + m + "</g>" : m, { layer: 0 });
+  /* a row of X's band framed (White, 3 px); the roulette's row with the Ink pointer right of the band */
+  function framed(b) { return D.rect(b[0] - 1.5, b[1] - 1.5, b[2] + 3, b[3] + 3, "none", { stroke: V("White"), sw: 3 }); }
+  var PICKS = [1, 4, 7, 10, 13, 24, 27, 30, 33, 36], STOP = 6;
+  function pick(i) {
+    var b = NET.row(i), x = BAND.x + BAND.w + 3, cy = b[1] + b[3] / 2;
+    return framed(b) + '<path d="M' + f2(x) + " " + f2(cy) + "l17 -9v18z" + '" style="fill:' + V("Ink") + '"/>';
+  }
+  /* rows of a mini-batch: rows of X's band and the same rows of Y, framed */
+  var LIT = [2, 7, 11, 27, 31, 36];
+  function rowPair(i) {
+    var y0 = NET.Y.wall.left(0), y1 = NET.Y.wall.left(NET.Y.ncols - 1) + CELL;
+    return framed(NET.row(i)) + framed([y0, NET.Y.wall.top(i), y1 - y0, CELL]);
+  }
+  function batchRows(d) {
+    return LIT.map(function (i, q) { return '<g class="lt" data-d="' + (d + q * T.Stagger) + '">' + rowPair(i) + "</g>"; }).join("");
+  }
+  /* six rows drawn at random, clear of the break mark (rows 16 to 22): state i of the run's movie */
+  function randomRows(i) {
+    var r = W.rand(400 + i), out = [], n = NET.X.nrows;
+    while (out.length < 6) {
+      var j = Math.floor(r() * n);
+      if ((j < 16 || j > 22) && out.indexOf(j) < 0) out.push(j);
     }
-    return d0 + L * LB * T.LightStep + T.LightOn;
+    return out.map(rowPair).join("");
+  }
+
+  /* ==== the pass: the rows in X's band through the network, from d0 ms on: H_1, H_2 by the eclipse, one after the
+     other, then the output's cells band by band (no function after the last layer). Returns the ms it ends */
+  var ECLIPSE = 2 * T.CrossFade + T.InnerHold + T.GlidePath;
+  function pass(S, net, d0, tag) {
+    for (var k = 1; k < L; k += 1) {
+      var hb = PL.H[k - 1], key = hKey(k);
+      S.add("h-" + k, '<g data-pass="' + tag + '"><g class="pr">' + D.rect(hb.x, hb.y, hb.w, hb.h, V("Box")) + net.product(k, 1)[0] + net.markOf(key) +
+        '</g><g class="la">' + net.markup(key, { lamps: "lit" }) + net.markOf(key) + "</g></g>",
+        { mo: { m: "eclipse", on: "change", old: "hold", d: d0 + (k - 1) * ECLIPSE } });
+    }
+    var d1 = d0 + (L - 1) * ECLIPSE;
+    S.add("h-" + L, '<g data-pass="' + tag + '">' + net.markup("out", { lamps: "lit", light: { d: d1, step: T.LightStep, bands: LB } }) + "</g>");
+    return d1 + (LB - 1) * T.LightStep + T.LightOn;
+  }
+  /* the lamps dark again */
+  function dark(S) {
+    for (var k = 1; k <= L; k += 1) S.add("h-" + k, lamps(k, "dark"), { mo: { m: "crossFade", on: "change" } });
   }
   /* a data wall at a part's place (X_valid, Y_valid: step 1's seeds 31 and 32) */
   function dataAt(b, seed) {
     var w = W.wall({ x: b.x, y: b.y, w: b.w, h: b.h, role: "data", seed: seed, cell: CELL, gap: 1 });
     return '<g class="ptn ptn-keep">' + w.frame() + w.cells(0, w.nrows) + "</g>";
   }
-  /* the walls of step 7: the back (the gradient, role back), the front after a step, the back emptied (zero_grad) */
-  function back(p, k) { return NET.markup(p + k, { walls: "back" }); }
-  function front(p, k) { return NET.markup(p + k, { steps: 1 }); }
-  function cleared(p, k) {
-    var w = NET.wall(p, k, { state: "back" });
-    return w.frame() + '<g class="gc">' + w.cells(0, w.nrows) + "</g>";
-  }
+  /* parts that leave on this click, fading */
+  function leave(S, keys) { keys.forEach(function (k) { if (S.get(k)) { S.drop(k); S.gone(k, { m: "fade" }); } }); }
 
-  /* ==== show_results (step 10): the validation loss per epoch on DL.Graph in the upper half; the chips per 100 hands
-     against each house bot in the lower half, a bar each from a Grey line at 0 */
-  var LOSS = VLOSS.split(", ").map(Number);
-  function ticks(name) {
-    var p = AXES.split("; ").filter(function (s) { return s.indexOf(name + " ") === 0; })[0];
-    return p.slice(name.length + 1).split(", ").map(Number);
+  /* ==== the validation loss: a Rose result panel (its halo Halo) in its Box, wide enough for its figure, its name left of
+     it; a card a figure, the first empty */
+  var VP = { x: 1462, y: 862, w: 190, h: 94, fw: 156, fh: 60 };
+  function card(v) {
+    var cx = VP.x + VP.w / 2, cy = VP.y + VP.h / 2, g = T.Halo, w = VP.fw, h = VP.fh;
+    return D.rect(cx - w / 2 - g, cy - h / 2 - g, w + 2 * g, h + 2 * g, V(R.losses + "Halo")) + D.rect(cx - w / 2, cy - h / 2, w, h, V(R.losses)) +
+      (v == null ? "" : D.fig(cx, cy, v, T.Value, V("Ink"), { weight: 700 }));
   }
-  var LTK = ticks("validation loss"), CTK = ticks("chips"), LTOP = LTK[LTK.length - 1];
-  var GL = new D.Graph({ x: 1256, y: 360, x0: 1, x1: NE, kx: 504 / (NE - 1), padX: 28, y0: LTK[0], y1: LTOP,
-    ky: 160 / (LTOP - LTK[0]), pad: 20, marksX: [], marksY: LTK.slice(1, -1), ticksX: range(1, NE + 1), ticksY: LTK });
-  function lossAxes() {
-    return GL.plot() + GL.axes() + grey("validation loss", GL.box.x, 346) + grey("epoch", (GL.X(1) + GL.X(NE)) / 2, 640, "middle");
+  function cards(list) {
+    return list.map(function (v, i) { return '<g class="card"' + (i < list.length - 1 ? ' style="opacity:0"' : "") + ">" + card(v) + "</g>"; }).join("");
   }
-  function lossLine() {
-    var pts = LOSS.map(function (v, i) { return [GL.X(i + 1), GL.Y(v)]; });
-    return D.pline(pts, V("White"), 6) + pts.map(function (p) { return D.circ(p[0], p[1], 8, V("White")); }).join("");
-  }
-  /* the bars: one a house bot, 56 px wide with a halo of Halo, pitch 140 from x 1326; 0.9 px a chip from the line at
-     y 890; the figure as Out prints it 10 px above the halo (Inter Bold, Value, Ink); the name under the line
-     (Label, Grey), on two lines where it would pass the pitch */
-  var BZ = 890, BK = 0.9, BX0 = 1326, BP = 140, BW = 56, CX = GL.box.x - 16;
+  var LOSS = VLOSS.split(", ");
+
+  /* ==== show_results (step 11): the chips won per 100 hands against each house bot, a bar each from a Grey line at 0:
+     3.2 px a chip, 72 px wide, a halo of Halo, 150 px apart; the figure as Out prints it 10 px above the halo (Inter Bold,
+     Value, Ink); the name under the line (Label, Grey), on two lines where it would pass the pitch */
+  var BZ = 880, BK = 3.2, BX0 = 1259, BP = 150, BW = 72, AX = [1174, 1794];
   var BOTS = CHIPS.split(/, (?=[a-z])/).map(function (s) {
     var m = /^(.*) ([+-]\d+(?:\.\d+)?) \(/.exec(s);
     return { name: m[1], fig: m[2], v: +m[2] };
   });
   function chipsAxis() {
-    var out = D.line(GL.box.x, BZ, GL.box.x + GL.box.w, BZ, V("Grey"), 3);
-    CTK.forEach(function (v) { out += D.fig(CX, BZ - v * BK, String(v), T.Value, V("Grey"), { weight: 700, anchor: "end" }); });
-    return out + grey("chips won per " + PER + " hands", GL.box.x, 688);
+    return D.line(AX[0], BZ, AX[1], BZ, V("Grey"), 3) + grey("chips won per " + PER + " hands", AX[0], 346);
   }
   function bar(i) {
     var b = BOTS[i], cx = BX0 + i * BP, top = BZ - b.v * BK, g = T.Halo, words = b.name.split(" ");
     var out = D.rect(cx - BW / 2 - g, top - g, BW + 2 * g, BZ - top + g, V("RHalo")) + D.rect(cx - BW / 2, top, BW, BZ - top, V("White"));
     out += D.text(cx, top - g - 10, b.fig, T.Value, V("Ink"), { weight: 700, anchor: "middle" });
-    if (words.length > 1 && b.name.length > 10) out += grey(words[0], cx, BZ + 38, "middle") + grey(words.slice(1).join(" "), cx, BZ + 72, "middle");
+    if (words.length > 1 && b.name.length > 9) out += grey(words[0], cx, BZ + 38, "middle") + grey(words.slice(1).join(" "), cx, BZ + 72, "middle");
     else out += grey(b.name, cx, BZ + 38, "middle");
     return out;
   }
 
-  /* ==== step 11: the bot, the lamp of the check, the files */
+  /* ==== step 12: the bot, the lamp of the check, the files */
   var BOT = { cx: 1484, top: 330, s: 140 }, LAMP = { cx: 1640, cy: 392, r: 24 };
   var FS = 160, FILES = { py: { cx: 1384, top: 500 }, pt: { cx: 1584, top: 500 }, zip: { cx: 1484, top: 720 } };
   /* a file drawing, its name 32 px under its sticker; an unpainted rect of the sticker's extent (its strokes
@@ -5823,6 +5816,18 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
   }
 
   /* ==== motions */
+  LC.motions.eclipse = function (g, mo, d, boxes, H) {
+    var X = T.CrossFade, low = "translate(0px, " + LIFT + "px)", tot = X + T.InnerHold + T.GlidePath;
+    H.anim(g.querySelector(".pr"), [{ opacity: 0 }, { opacity: 1 }], { duration: X, delay: d });
+    var la = g.querySelector(".la");
+    H.anim(la, [{ opacity: 0 }, { opacity: 1 }], { duration: X, delay: d + X });
+    H.anim(la, [{ offset: 0, transform: low }, { offset: (X + T.InnerHold) / tot, transform: low, easing: D.RAW.Ease },
+      { offset: 1, transform: "translate(0px, 0px)" }], { duration: tot, delay: d + X });
+  };
+  LC.leaves.hold = function (g, mo, H) {
+    var a = H.anim(g, [{ opacity: 1 }, { opacity: 1 }], { duration: T.CrossFade, delay: mo.d || 0, fill: "forwards" });
+    a.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+  };
   LC.motions.reel = function (g, mo, d, boxes, H) {
     var els = g.querySelectorAll(".rl"), n = els.length, ys = [], steps = 2 * n, w = [], tot = 0, s;
     H.each(els, function (e) { ys.push(+e.querySelector("text").getAttribute("y")); });
@@ -5851,19 +5856,31 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
       H.anim(e, fr, { duration: tot, delay: d });
     });
   };
-  LC.motions.flipTwice = function (g, mo, d, boxes, H) {
-    var fr = g.querySelector(".fr"), bk = g.querySelector(".bk"), gc = bk.querySelector(".gc"), c = H.centre(fr);
-    var half = T.Flip / 2, tot = 4 * half + T.Flip, E = D.RAW.Ease;
-    var a = half / tot, b = 2 * half / tot, e = (2 * half + T.Flip) / tot, f = (3 * half + T.Flip) / tot;
+  LC.motions.cycle = function (g, mo, d, boxes, H) {
+    var gs = g.querySelectorAll(".mv"), n = gs.length, tot = mo.n * mo.gap;
+    H.each(gs, function (f, i) {
+      var fr = [{ offset: 0, opacity: i ? 0 : 1 }];
+      for (var j = 0; j < mo.n; j += 1) {
+        var a = (j * mo.gap + mo.at[i]) / tot, b = i < n - 1 ? (j * mo.gap + mo.at[i + 1]) / tot : Math.min(1, (j + 1) * mo.gap / tot);
+        if (a > 0) fr.push({ offset: a, opacity: 0 }, { offset: a, opacity: 1 });
+        fr.push({ offset: b, opacity: 1 });
+        if (b < 1) fr.push({ offset: b, opacity: 0 });
+      }
+      if (fr[fr.length - 1].offset < 1) fr.push({ offset: 1, opacity: 0 });
+      H.anim(f, fr, { duration: tot, delay: d, fill: "none" });
+    });
+  };
+  LC.motions.cards = function (g, mo, d, boxes, H) {
+    var cs = g.querySelectorAll(".card"), n = cs.length, h = T.Flip / 2, tot = mo.at[n - 1] + h, c = H.centre(cs[0]), E = D.RAW.Ease;
     function sx(v) { return H.about(c, "scale(" + v + ", 1)"); }
-    H.anim(fr, [{ offset: 0, transform: sx(1), easing: E }, { offset: a, transform: sx(0.001) }, { offset: f, transform: sx(0.001), easing: E },
-      { offset: 1, transform: sx(1) }], { duration: tot, delay: d });
-    H.anim(bk, [{ offset: 0, opacity: 1, transform: sx(0.001) }, { offset: a, opacity: 1, transform: sx(0.001), easing: E },
-      { offset: b, opacity: 1, transform: sx(1) }, { offset: e, opacity: 1, transform: sx(1), easing: E },
-      { offset: f, opacity: 1, transform: sx(0.001) }, { offset: 1, opacity: 1, transform: sx(0.001) }], { duration: tot, delay: d, fill: "none" });
-    var g0 = b + (e - b) / 4, g1 = g0 + T.Fade / tot;
-    H.anim(gc, [{ offset: 0, opacity: 1 }, { offset: g0, opacity: 1 }, { offset: g1, opacity: 0 }, { offset: 1, opacity: 0 }],
-      { duration: tot, delay: d, fill: "none" });
+    H.each(cs, function (e, i) {
+      var fr = [], a = mo.at[i], b = i < n - 1 ? mo.at[i + 1] : null;
+      function at(t, s, ease) { fr.push(ease ? { offset: t / tot, opacity: 1, transform: sx(s), easing: E } : { offset: t / tot, opacity: 1, transform: sx(s) }); }
+      function off(t) { fr.push({ offset: t / tot, opacity: 0, transform: sx(0.001) }); }
+      if (i) { off(0); off(a); at(a, 0.001, true); at(a + h, 1); } else at(0, 1);
+      if (b != null) { at(b - h, 1, true); at(b, 0.001); off(b); off(tot); }
+      H.anim(e, fr, { duration: tot, delay: d, fill: i < n - 1 ? "none" : "backwards" });
+    });
   };
   LC.leaves.into = function (g, mo, H) {
     var bx = H.box(g), c = [bx.x + bx.width / 2, bx.y + bx.height / 2], A = [mo.to[0] - c[0], mo.to[1] - c[1]];
@@ -5877,191 +5894,198 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     an.onfinish = function () { if (g.parentNode) g.parentNode.removeChild(g); };
   };
 
-  /* ==== step 5, Optimizer, loss, epochs: the lamps go dark; an Ink frame (2.5 px) round the six walls, named
-     model.parameters(), lr = 0.001 at its top right; the loss panel with l bar; history, its empty places; the frame
-     goes, X_train's band named with its size, "epoch 1 of 10", the shuffled row numbers roll and stop */
-  var PF = { x: FRAME.x, y: FRAME.y, w: FRAME.w, h: (PL.b[0].y + PL.b[0].h + BAND.y) / 2 - FRAME.y };
+  /* ==== step 5, Epochs: the unit Training: the network stays, its frame, lr and the loss panel fade, Y_train's band beside
+     the output's place; "epoch 1 of 10"; the shuffle: the roulette over X_train's rows stops on one, the epoch's first,
+     then the shuffled row numbers roll and stop */
   LC.FP.step(5, {
-    keep: function (k) { return /^(x-band|mark|w-|b-|h-|label-)/.test(k); },
+    keep: function (k) { return /^(x-band|mark|x-name|w-|b-|h-|label-)/.test(k); },
     open: function (S) {
-      for (var k = 1; k <= L; k += 1) S.add("h-" + k, NET.markup(hKey(k), { lamps: "dark" }), { layer: 0, mo: { m: "crossFade", on: "change" } });
+      S.add("y-wall", NET.markup("Y"), { layer: 0, mo: { m: "crossFade" } });
+      S.add("y-name", yName("Y_train"), { layer: 3, mo: { m: "pop", d: T.CrossFade } });
     },
     beats: {
-      parameters: function (S) {
-        S.add("frame", D.rect(PF.x, PF.y, PF.w, PF.h, "none", { stroke: V("Ink"), sw: 2.5 }), { layer: 2, mo: { m: "drawOn" }, facts: [PARAMS] });
-        S.add("frame-name", code("model.parameters()", PF.x, PF.y - 12), { layer: 3, mo: { m: "pop", d: T.DrawOn } });
-        S.add("lr", code("lr = " + LR, PF.x + PF.w, PF.y - 12, "end"), { layer: 3, mo: { m: "pop", d: T.DrawOn + T.Stagger }, facts: [LR] });
-      },
-      "loss-panel": function (S) {
-        S.add("panel-box", D.rect(PB.x, PB.y, PB.w, PB.h, V("Box")), { layer: 0, mo: { m: "pop" } });
-        S.add("panel-face", face(PC[0], PC[1], PR.w, PR.h, T.Halo), { layer: 2, mo: { m: "pop", d: T.Stagger } });
-        S.add("panel-name", N.tex("\\bar l", PN.x, PN.base, SZ, "start"), { layer: 3, mo: { m: "pop", d: 2 * T.Stagger } });
-      },
-      history: function (S) { S.add("history", historyBox(), { layer: 0, mo: { m: "pop" }, facts: [EPOCHS] }); },
-      epoch: function (S) {
-        ["frame", "frame-name", "lr"].forEach(function (k) { S.drop(k); S.gone(k, { m: "fade" }); });
-        S.add("x-name", xName("X_train", TRAIN), { layer: 3, mo: { m: "pop", d: T.Fade }, facts: [TRAIN, FEAT] });
-        S.add("count-epoch", epochCount(1), { layer: 3, mo: { m: "pop", d: T.Fade + T.Stagger }, facts: [EPOCHS] });
-        S.add("shuffle", shuffleCol(), { layer: 3, mo: { m: "reel", d: T.Fade + T.PopIn }, facts: [SHUF] });
+      epoch: function (S) { S.add("count-epoch", epochCount(1), { layer: 3, mo: { m: "pop" }, facts: [EPOCHS] }); },
+      shuffle: function (S) {
+        S.add("pick", pick(PICKS[STOP]), { layer: 2, mo: { m: "roulette", boxes: PICKS.map(function (i) { return NET.row(i); }), stop: STOP } });
+        S.add("shuffle", shuffleCol(), { layer: 3, mo: { m: "reel", d: T.Roulette + T.Fade }, facts: [SHUF] });
       }
     }
   });
 
-  /* ==== step 6, Mini-batches: the strip of the epoch's mini-batches, the first lit, "mini-batch 1 of 1,689"; Y's
-     band; the rows of the mini-batch lit in X's band and Y's; X_batch and Y_batch with their sizes fly from the
-     bands; the lamps and the output's cells light, the output named output (centred under it, baseline 892, under
-     Y_batch's size); Y_batch pulses beside the output; the panel named loss */
+  /* ==== step 6, Mini-batches: the strip of the epoch's mini-batches, the first lit, "mini-batch 1 of 1,689"; the rows of
+     the mini-batch framed in X's band and in Y's, one after another, then the names X_batch and Y_batch fly from them */
   LC.FP.step(6, {
     beats: {
       strip: function (S) {
-        S.add("strip", stripFirst(), { layer: 0, mo: { m: "cascade", rows: rowsOf(ST.rows) }, facts: STRIP });
-        S.add("count-batch", grey("mini-batch 1 of " + BATCHES, CB.x, CB.base), { layer: 3, mo: { m: "pop", d: T.Fade + T.Cascade },
-          facts: [BATCHES] });
+        var dr = Math.min(SH.rows[1], Math.max(SH.rows[0], 2 * T.Cascade / ST.rows)), step = (T.Cascade - dr) / (ST.rows - 1);
+        S.add("strip", stripFirst(), { layer: 0, mo: { m: "cascade", rows: range(0, ST.rows).map(function (k) { return [T.Fade + Math.round(k * step), dr]; }) },
+          facts: STRIP });
+        S.add("count-batch", batchCount(1), { layer: 3, mo: { m: "pop", d: T.Fade + T.Cascade }, facts: [BATCHES] });
       },
       batch: function (S) {
-        S.add("y-wall", NET.markup("Y"), { layer: 0, mo: { m: "crossFade" } });
-        S.add("batch-rows", batchRows(T.CrossFade), { layer: 2 });
-        var d = T.CrossFade + LIT.length * T.Stagger + T.LightOn, mid = BAND.y + BAND.h / 2;
-        S.add("x-name", xName("X_batch", BATCH), { mo: { m: "fly", on: "change", old: "fade", from: [0, mid - XN.base + 12], d: d },
-          facts: [BATCH, FEAT] });
-        var yw = 7 * CW + 14 + cmW(BATCH + " \u00d7 " + OUTS);
-        S.add("y-name", yName("Y_batch", BATCH), { layer: 3, mo: { m: "fly", from: [YW.x + YW.w / 2 - (YN.x - yw / 2), mid - YN.base + 12],
-          d: d + T.Stagger }, facts: [BATCH, OUTS] });
-      },
-      output: function (S) {
-        var d1 = lightAll(S, 0, null);
-        S.add("out-name", code("output", OCX, YN.base2, "middle"), { layer: 3, mo: { m: "pop", d: d1 } });
-        S.add("y-wall", '<g data-pulse="1">' + NET.markup("Y") + "</g>", { mo: { m: "pulse", on: "change", d: d1 } });
-        S.add("panel-name", code("loss", PN.x, PN.base), { mo: { m: "pop", on: "change", old: "fade", d: d1 + T.Pulse } });
+        leave(S, ["pick"]);
+        S.add("batch-rows", batchRows(T.Fade), { layer: 2 });
+        var d = T.Fade + LIT.length * T.Stagger + T.LightOn, up = BAND.y + BAND.h / 2 - XN.base;
+        S.add("x-name", xName("X_batch"), { mo: { m: "fly", on: "change", old: "fade", from: [0, up], d: d } });
+        S.add("y-name", yName("Y_batch"), { mo: { m: "fly", on: "change", old: "fade", from: [PL.Y.x + PL.Y.w / 2 - (YN.x - 44), up], d: d + T.Stagger } });
       }
     }
   });
 
-  /* ==== step 7, The step: the arrows from the panel to W_3, W_2, W_1; each W and b turns to its back as its arrow
-     lands, its label to nabla W_k; the fronts after the step, the arrows fade; zero_grad: each wall turns to its back,
-     whose cells leave the Box, and back to its front */
-  function land(k) { return (L - k + 1) * T.DrawOn; }
+  /* ==== step 7, Prediction and loss: the mini-batch through the network, the output named output; the output and Y_batch
+     pulse, side by side, and the loss panel comes, named loss */
   LC.FP.step(7, {
     beats: {
+      output: function (S) {
+        var d = pass(S, NET, 0, "batch");
+        S.add("out-name", code("output", ON.x, ON.base, "middle", R.predictions), { layer: 3, mo: { m: "pop", d: d } });
+      },
+      loss: function (S) {
+        S.add("h-" + L, '<g data-pulse="1">' + NET.markup("out", { lamps: "lit" }) + "</g>", { mo: { m: "pulse", on: "change" } });
+        S.add("y-wall", '<g data-pulse="1">' + NET.markup("Y") + "</g>", { mo: { m: "pulse", on: "change" } });
+        S.add("panel", LC.FP.lossPanel(), { layer: 3, mo: { m: "pop", d: T.Pulse } });
+        S.add("loss-name", code("loss", PL.panel.x + PL.panel.w + 14, 950, "start", R.losses), { layer: 3, mo: { m: "pop", d: T.Pulse + T.Stagger } });
+      }
+    }
+  });
+
+  /* ==== step 8, The step: zero_grad: each W and b turns to an empty back, the place of its gradient, its label nabla W_k;
+     backward: the arrows from the loss panel to W_3, W_2, W_1, each back filled band by band from the top as its arrow
+     lands; step: each turns to its front, some cells changed, the arrows fade */
+  var GB = 11;
+  LC.FP.step(8, {
+    beats: {
+      "zero-grad": function (S) {
+        for (var k = 1; k <= L; k += 1) {
+          var d = (k - 1) * T.Stagger;
+          S.add("w-" + k, NET.markup("W" + k, { walls: "blank" }), { mo: { m: "flip", on: "change", d: d } });
+          S.add("b-" + k, NET.markup("b" + k, { walls: "blank" }), { mo: { m: "flip", on: "change", d: d } });
+          S.add("label-" + k, NET.label(k, { back: true }), { mo: { m: "crossFade", on: "change", d: d } });
+        }
+      },
       backward: function (S) {
         N.arrows(null, NET).forEach(function (a, i) {
           S.add("arrow-" + i, a.line, { layer: 2, mo: { m: "drawOn", d: i * T.DrawOn } });
           S.add("arrow-" + i + "-head", a.head, { layer: 2, mo: { m: "pop", d: a.land } });
+          var w = NET.wall("W", a.k, { state: "back" }), b = NET.wall("b", a.k, { state: "back" }), d = a.land + T.PopIn;
+          S.add("w-" + a.k, '<g class="ptn ptn-keep">' + w.frame() + bandLights(w.bands(GB), d) + "</g>");
+          S.add("b-" + a.k, '<g class="ptn ptn-keep">' + b.frame() + bandLights(b.bands(1), d + GB * T.LightStep) + "</g>");
         });
-        for (var k = 1; k <= L; k += 1) {
-          S.add("w-" + k, back("W", k), { mo: { m: "flip", on: "change", d: land(k) } });
-          S.add("b-" + k, back("b", k), { mo: { m: "flip", on: "change", d: land(k) } });
-          S.add("label-" + k, NET.label(k, { back: true }), { mo: { m: "crossFade", on: "change", d: land(k) } });
-        }
       },
       step: function (S) {
-        for (var i = 0; i < L; i += 1) { S.drop("arrow-" + i); S.drop("arrow-" + i + "-head"); }
+        range(0, L).forEach(function (i) { S.drop("arrow-" + i); S.drop("arrow-" + i + "-head"); });
         S.gone("arrow-", { m: "fade" });
         for (var k = 1; k <= L; k += 1) {
-          var d = (L - k) * T.Stagger;
-          S.add("w-" + k, front("W", k), { mo: { m: "flip", on: "change", d: d } });
-          S.add("b-" + k, front("b", k), { mo: { m: "flip", on: "change", d: d } });
+          var d = (k - 1) * T.Stagger;
+          S.add("w-" + k, NET.markup("W" + k, { steps: 1 }), { mo: { m: "flip", on: "change", d: d } });
+          S.add("b-" + k, NET.markup("b" + k, { steps: 1 }), { mo: { m: "flip", on: "change", d: d } });
           S.add("label-" + k, NET.label(k), { mo: { m: "crossFade", on: "change", d: d } });
         }
-      },
-      "zero-grad": function (S) {
-        for (var k = 1; k <= L; k += 1) {
-          var mo = { m: "flipTwice", on: "change", d: (L - k) * T.Stagger };
-          ["W", "b"].forEach(function (p) {
-            S.add(p.toLowerCase() + "-" + k, '<g class="fr">' + front(p, k) + '</g><g class="bk" style="opacity:0">' + cleared(p, k) + "</g>",
-              { mo: mo });
-          });
-        }
       }
     }
   });
 
-  /* ==== step 8, Validation: X_valid in the band, the layers light, predictions; Y_valid, the panel named valid_loss,
-     an empty result of history's size; the result flies into history's first place */
-  LC.FP.step(8, {
+  /* ==== step 9, Validation: at click 1 the epoch ends: the strip fills row by row, its counter with it, the mini-batch's
+     parts leave, the lamps go dark. no_grad: the arrows' path, Ghost dashed, never walked; the validation rows in the band
+     through the network, predictions; Y_valid beside them, both pulse, and the panel of valid_loss comes, empty */
+  var OPEN = {};
+  Object.keys(N.CODE).forEach(function (k) { OPEN[k] = N.CODE[k]; });
+  OPEN.arrows = { w: N.CODE.arrows.w, head: N.CODE.arrows.head, tip: N.CODE.arrows.tip, trunk: N.CODE.arrows.trunk.slice(1), branches: N.CODE.arrows.branches };
+  var NETO = N.net(OPEN);
+  LC.FP.step(9, {
+    open: function (S) {
+      leave(S, ["batch-rows", "shuffle", "panel", "loss-name", "out-name"]);
+      dark(S);
+      S.add("x-name", xName("X_train"), { mo: { m: "crossFade", on: "change" } });
+      S.add("y-name", yName("Y_train"), { mo: { m: "crossFade", on: "change" } });
+      var at = rowTimes(T.Cascade), ends = at.slice(1).concat([T.Cascade]);
+      S.add("strip", stripLit(ROWN, at, 1, "end"));
+      S.add("count-batch", frames(ROWK.map(batchCount)), { mo: { m: "movie", on: "change", times: ends.map(function (t, i) { return t - at[i]; }) }, facts: [BATCHES, SROWS] });
+    },
     beats: {
+      "no-grad": function (S) {
+        N.arrows(null, NETO, { ghost: true }).forEach(function (a, i) {
+          S.add("open-" + i, a.line + a.head, { layer: 2, mo: { m: "drawOn", d: i * T.DrawOn } });
+        });
+      },
       valid: function (S) {
+        leave(S, ["y-wall", "y-name"]);
         S.add("x-band", dataAt(BAND, 31), { mo: { m: "crossFade", on: "change" } });
-        ["batch-rows", "y-name"].forEach(function (k) { S.drop(k); S.gone(k, { m: "fade" }); });
-        S.add("x-name", xName("X_valid", VALID), { mo: { m: "crossFade", on: "change" }, facts: [VALID, FEAT] });
-        var d1 = lightAll(S, T.CrossFade, "valid");
-        S.add("out-name", code("predictions", OCX, XN.base, "middle"), { layer: 3, mo: { m: "pop", on: "change", old: "fade", d: d1 } });
+        S.add("x-name", xName("X_valid"), { mo: { m: "crossFade", on: "change" } });
+        var d = pass(S, NETV, T.CrossFade, "valid");
+        S.add("out-name", code("predictions", YN.x, ON.base, "end", R.predictions), { layer: 3, mo: { m: "pop", d: d } });
       },
       "valid-loss": function (S) {
-        S.add("y-wall", dataAt(YW, 32), { mo: { m: "crossFade", on: "change" } });
+        S.add("y-wall", dataAt(PL.Y, 32), { layer: 0, mo: { m: "crossFade" } });
         S.add("y-name", yName("Y_valid"), { layer: 3, mo: { m: "pop", d: T.CrossFade } });
-        S.add("panel-face", face(PC[0], PC[1], HF, HF, HG), { mo: { m: "pop", on: "change", old: "fade", d: T.CrossFade + T.Stagger } });
-        S.add("panel-name", code("valid_loss", PN.x, PN.base), { mo: { m: "pop", on: "change", old: "fade", d: T.CrossFade + 2 * T.Stagger } });
-      },
-      history: function (S) {
-        S.drop("panel-face");
-        S.gone("panel-face", { m: "now" });
-        S.add("hist-1", histFace(0), { layer: 2, mo: { m: "fly", from: [PC[0] - hx(0), PC[1] - HY] } });
-        ["panel-box", "panel-name"].forEach(function (k) { S.drop(k); S.gone(k, { m: "fade", d: T.Fly / 2 }); });
+        S.add("h-" + L, '<g data-pulse="1">' + NETV.markup("out", { lamps: "lit" }) + "</g>", { mo: { m: "pulse", on: "change", d: T.CrossFade } });
+        var d = T.CrossFade + T.Pulse;
+        S.add("vl-box", D.rect(VP.x, VP.y, VP.w, VP.h, V("Box")), { layer: 0, mo: { m: "pop", d: d } });
+        S.add("vl-card", cards([null]), { layer: 3, mo: { m: "pop", d: d } });
+        S.add("vl-name", code("valid_loss", VP.x - 14, VP.y + VP.h / 2 + 0.36 * NAME, "end", R.losses), { layer: 3, mo: { m: "pop", d: d + T.Stagger } });
       }
     }
   });
 
-  /* ==== step 9, The run: a new network (the walls emerge), X_train's band; history and the strip stay, dark; epoch
-     1: "epoch 1 of 10", the strip lights row by row (Cascade), history's place 1 turns lit; epochs 2 to 10, one each
-     EPOCH ms as Out paces its lines: the counter, the strip again, history's place */
+  /* ==== step 10, The run: at click 1 the start of the training: X_train and Y_train in the band, the lamps and the strip
+     dark, valid_loss empty. Epoch 1 as the market's movie (D.movieTimes): at each state the counter, the strip up to it,
+     six rows drawn at random; then valid_loss turns to its figure as Out prints it. Epochs 2 to 10, EPOCH ms each as Out
+     paces its lines: the counters, the strip lit again within RELIGHT ms, valid_loss turned at its end */
   var EPOCH = 700, RELIGHT = 450;
-  function epochMovie() {
-    return range(2, NE + 1).map(function (e) { return '<g class="mv"' + (e < NE ? ' style="opacity:0"' : "") + ">" + epochCount(e) + "</g>"; }).join("");
-  }
-  LC.FP.step(9, {
-    keep: function (k) { return /^(history|strip)$/.test(k); },
-    open: function (S) { S.add("strip", stripDark(), { mo: { m: "crossFade", on: "change" } }); },
+  LC.FP.step(10, {
+    open: function (S) {
+      leave(S, ["open-0", "open-1", "open-2", "out-name", "count-batch"]);
+      dark(S);
+      S.add("x-band", NET.markup("X"), { mo: { m: "crossFade", on: "change" } });
+      S.add("y-wall", NET.markup("Y"), { mo: { m: "crossFade", on: "change" } });
+      S.add("x-name", xName("X_train"), { mo: { m: "crossFade", on: "change" } });
+      S.add("y-name", yName("Y_train"), { mo: { m: "crossFade", on: "change" } });
+      S.add("strip", stripDark(), { mo: { m: "crossFade", on: "change" } });
+    },
     beats: {
-      scheme: function (S) {
-        S.add("x-band", NET.markup("X"), { layer: 0, mo: { m: "emerge", from: [BAND.x + BAND.w / 2, BAND.y + BAND.h / 2] } });
-        S.add("mark", NET.markup("mark"), { layer: 1, mo: { m: "fade", d: T.Emerge } });
-        for (var k = 1; k <= L; k += 1) {
-          var wb = PL.W[k - 1], bb = PL.b[k - 1], d = (k - 1) * 2 * T.Stagger;
-          S.add("w-" + k, NET.markup("W" + k), { layer: 0, mo: { m: "emerge", from: [wb.x + wb.w / 2, wb.y + wb.h], d: d } });
-          S.add("b-" + k, NET.markup("b" + k), { layer: 0, mo: { m: "emerge", from: [bb.x + bb.w / 2, bb.y + bb.h], d: d + T.Stagger } });
-          S.add("h-" + k, NET.markup(hKey(k), { lamps: "dark" }), { layer: 0, mo: { m: "crossFade", d: T.Emerge } });
-          S.add("label-" + k, NET.label(k), { layer: 3, mo: { m: "pop", d: T.Emerge + d } });
-        }
-        S.add("x-name", xName("X_train", TRAIN), { layer: 3, mo: { m: "pop", d: T.Emerge }, facts: [TRAIN, FEAT] });
-      },
       "epoch-1": function (S) {
-        S.add("count-epoch", epochCount(1), { layer: 3, mo: { m: "pop" }, facts: [EPOCHS] });
-        S.add("strip", stripLit(T.Cascade, "1"), { layer: 0 });
-        S.add("hist-1", histFace(0), { layer: 2, mo: { m: "flip", d: T.Cascade } });
+        var ks = MOVIE.split(", "), times = D.movieTimes(ks.length), at = [], t = 0;
+        times.forEach(function (m) { at.push(t); t += m; });
+        S.add("count-batch", frames(ks.map(batchCount)), { layer: 3, mo: { m: "movie", times: times }, facts: [BATCHES, MOVIE] });
+        S.add("strip", stripLit(ks.map(num), at, 0, "1"));
+        S.add("batch-rows", frames(ks.map(function (k, i) { return randomRows(i); }).concat([""])), { layer: 2, mo: { m: "movie", times: times.concat([0]) } });
+        S.add("vl-card", cards([null, LOSS[0]]), { mo: { m: "cards", on: "change", at: [0, t] }, facts: [VLOSS] });
+        S.wait = t;
       },
       epochs: function (S) {
-        S.add("count-epoch", epochMovie(), { mo: { m: "movie", on: "change", times: range(2, NE).map(function () { return EPOCH; }) },
-          facts: [EPOCHS, AXES] });
-        S.add("strip", stripLit(RELIGHT, "epochs"), { mo: { m: "relight", on: "change", n: NE - 1, gap: EPOCH } });
-        for (var e = 2; e <= NE; e += 1) S.add("hist-" + e, histFace(e - 1), { layer: 2, mo: { m: "flip", d: (e - 2) * EPOCH + RELIGHT } });
+        var at = rowTimes(RELIGHT);
+        S.drop("batch-rows");
+        S.gone("batch-rows", { m: "now" });
+        S.add("count-epoch", frames(range(2, NE + 1).map(epochCount)), { mo: { m: "movie", on: "change", times: range(2, NE + 1).map(function () { return EPOCH; }) },
+          facts: [EPOCHS, EPN] });
+        S.add("count-batch", frames(ROWK.map(batchCount)), { mo: { m: "cycle", on: "change", n: NE - 1, gap: EPOCH, at: at }, facts: [BATCHES, SROWS] });
+        S.add("strip", stripLit(ROWN, at, 0, "epochs"), { mo: { m: "relight", on: "change", n: NE - 1, gap: EPOCH } });
+        S.add("vl-card", cards(LOSS), { mo: { m: "cards", on: "change", at: [0].concat(range(2, NE + 1).map(function (e) { return (e - 2) * EPOCH + RELIGHT; })) },
+          facts: [VLOSS] });
+        S.wait = RELIGHT;
       }
     }
   });
 
-  /* ==== step 10, Results: the scheme fades; the validation loss per epoch on DL.Graph (the recorded points, their
-     line); the chips per 100 hands against each house bot, a bar each from the Grey line at 0 (emerge, Stagger) */
-  LC.FP.step(10, {
+  /* ==== step 11, Results: the run stays until the bars: the network fades, the chips won per 100 hands against each house
+     bot, a bar each from the Grey line at 0 (emerge, Stagger) */
+  LC.FP.step(11, {
     keep: function () { return true; },
     beats: {
-      "loss-plot": function (S) {
+      "chips-plot": function (S) {
         S.list.slice().forEach(function (k) { S.drop(k); });
         S.gone("", { m: "fade" });
-        S.add("loss-axes", lossAxes(), { layer: 2, mo: { m: "fade", d: T.Fade }, facts: [AXES, EPOCHS] });
-        S.add("loss-line", lossLine(), { layer: 2, mo: { m: "drawOn", d: 2 * T.Fade }, facts: [VLOSS] });
-      },
-      "chips-plot": function (S) {
-        S.add("chips-axis", chipsAxis(), { layer: 2, mo: { m: "fade" }, facts: [AXES, PER] });
+        S.add("chips-axis", chipsAxis(), { layer: 2, mo: { m: "fade", d: T.Fade }, facts: [PER] });
         BOTS.forEach(function (b, i) {
-          S.add("bar-" + i, bar(i), { layer: 2, mo: { m: "emerge", from: [BX0 + i * BP, BZ], d: T.Fade + i * T.Stagger }, facts: [CHIPS] });
+          S.add("bar-" + i, bar(i), { layer: 2, mo: { m: "emerge", from: [BX0 + i * BP, BZ], d: 2 * T.Fade + i * T.Stagger }, facts: [CHIPS] });
         });
       }
     }
   });
 
-  /* ==== step 11, The bot: the plots fade; the bot (140 px) at the top, bot.py and model.pt under it; the lamp of the
+  /* ==== step 12, The bot: the bars fade; the bot (140 px) at the top, bot.py and model.pt under it; the lamp of the
      check lights beside the bot; the two files fly into bot.zip */
-  LC.FP.step(11, {
+  LC.FP.step(12, {
     beats: {
       files: function (S) {
         S.add("bot", PD.drawing("bot", BOT.cx, BOT.top, BOT.s), { layer: 4, mo: { m: "pop" } });
@@ -6087,10 +6111,12 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
    at a581d7f) to one session in presenter mode whose steps are all shown: nothing runs, nobody types. A step's clicks:
    1, its words (narration1.py, do); 2, its code types itself (one typing run, 14 ms a character; Next or PageDown during
    it ends it at once); 3 and on, one beat each: its lines lit, its part of the picture with its motion (lc-poker.js,
-   lc-poker-train.js), its Out lines (model.py's recorded lines; a beat's pace: its lines appear one after another, pace
-   ms apart, under Next; Next or PageDown meanwhile shows them at once). A step that begins a unit (narration1.py, part) opens with the editor empty, the code of the
-   unit before fading; within a unit the code of the earlier steps stands above, grey (lc-editor.js). A wide step
-   (narration1.py, wide): Out across the stage, x 96 to 1824, and no picture.
+   lc-poker-train.js), its Out lines (model.py's recorded lines; under Next a beat's lines appear pace ms apart, with
+   after once its part of the picture has played, the picture's P.after; Next or PageDown meanwhile shows them at once). A
+   step that begins a unit (narration1.py, part) opens with the editor empty, the code of the unit before fading; within
+   a unit the code of the earlier steps stands above, grey (lc-editor.js), from the step's first line on (narration1.py,
+   from: the editor's window, which glides under Next). A wide step (narration1.py, wide): Out across the stage, x 96 to
+   1824, and no picture.
    Next and PageDown (ArrowRight) go one click on, with its motions; Back and PageUp (ArrowLeft) one click back, a
    square of the foot to a step's first click, an address to any click, each at its end state, still. Next on the last
    click opens the page after (LCD.next), Back on the first the page before (LCD.prev); in the holder's frame
@@ -6164,19 +6190,19 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     for (var b = 0; b < c - 2; b += 1) if (st.outs[b]) out = out.concat(st.outs[b]);
     return out;
   }
-  function editorBox() { var h = $("lc-cells"); return { top: h.offsetTop, bottom: h.offsetTop + h.offsetHeight }; }
-  /* Out: the recorded lines of the beats so far; animate and the click's beat paced: the beat's own lines appear one
-     after another (Fade each, pace ms apart) */
-  function out(st, c, animate) {
+  /* Out: the recorded lines of the beats so far; animate and the click's beat paced or after its picture: the beat's
+     own lines appear one after another (Fade each, pace ms apart, the first after ms late) */
+  function out(st, c, animate, after) {
     var box = $("lc-console"), lines = outLines(st, c), bt = c >= 3 ? st.beats[c - 3][2] : {}, own = c >= 3 && st.outs[c - 3] ? st.outs[c - 3].length : 0;
     box.hidden = !lines.length;
     box.classList.toggle("wide", !!st.wide);
     $("lc-out").innerHTML = lines.map(function (l) { return '<div class="ol">' + esc(l) + "</div>"; }).join("");
-    box.style.top = editorBox().bottom + OUT_GAP + "px";
-    if (animate && bt.pace && own) {
+    box.style.top = $("lc-cells").offsetTop + ed.height + OUT_GAP + "px";
+    if (animate && own && (bt.pace || bt.after)) {
       var rows = $("lc-out").querySelectorAll(".ol"), first = rows.length - own;
       for (var i = first; i < rows.length; i += 1) {
-        rows[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.Fade, delay: (i - first) * bt.pace, easing: D.RAW.Ease, fill: "backwards" });
+        rows[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.Fade, delay: (bt.after ? after || 0 : 0) + (i - first) * (bt.pace || 0),
+          easing: D.RAW.Ease, fill: "backwards" });
       }
     }
   }
@@ -6218,10 +6244,9 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
       words(st, animate);
     }
     var typing = animate && c === 2;
-    ed.load({ prior: st.prior, code: st.code, typed: c >= 2 && !typing, unit: LCD.units[st.unit].code });
+    ed.load({ prior: st.prior, code: st.code, typed: c >= 2 && !typing, unit: LCD.units[st.unit].code, from: st.from, glide: animate });
     if (c >= 3) ed.light(st.beats[c - 3][0]);
-    out(st, c, animate);
-    paint(st, c, animate);
+    out(st, c, animate, paint(st, c, animate).after);
     if (typing) ed.type(14);
     if (!AUDIT && !BEATS && window.history && window.history.replaceState) {
       try { window.history.replaceState(null, "", "#session-1&step=" + st.n + (c > 1 ? "." + c : "")); } catch (e) { /* file:// */ }
@@ -6377,7 +6402,8 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     });
   };
   /* the code on screen: the editor's rows (numbers apart) as the step's code so far in its unit, numbered 1 on; no row
-     wider than the box, every row inside it, the box inside the region */
+     wider than the box, every row from the step's first line on inside it, those before it above its first row, the box
+     inside the region */
   Audit.prototype.editor = function (where, st, c) {
     var A = this, host = $("lc-cells"), want = c === 1 ? st.prior : [st.prior, st.code].filter(function (t) { return t; }).join("\n");
     var rows = host.querySelectorAll(".row"), got = [], hb = onStage(host.getBoundingClientRect());
@@ -6386,13 +6412,15 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
       got.push(t);
       if (!ln || +ln.textContent !== i + 1) A.fail(where + ": ERROR row " + (i + 1) + " numbered " + (ln && ln.textContent));
       var b = onStage(r.getBoundingClientRect());
-      if (b[1] < hb[1] - 0.5 || b[3] > hb[3] + 0.5) A.fail(where + ": ERROR row " + (i + 1) + " OUTSIDE the editor's box");
+      if (i + 1 < st.from ? b[3] > hb[1] + 12.5 : b[1] < hb[1] + 11.5 || b[3] > hb[3] + 0.5) {
+        A.fail(where + ": ERROR row " + (i + 1) + (i + 1 < st.from ? " shown before the window from line " + st.from : " OUTSIDE the editor's box"));
+      }
     });
     if (got.join("\n") !== want) A.fail(where + ": ERROR the editor shows " + JSON.stringify(got.join("\n").slice(0, 80)) + ", not the code so far");
     if (host.scrollWidth > host.clientWidth + 0.5) A.fail(where + ": ERROR the editor scrolls across (" + host.scrollWidth + " > " + host.clientWidth + ")");
     if (host.scrollHeight > host.clientHeight + 0.5) A.fail(where + ": ERROR the editor scrolls down (" + host.scrollHeight + " > " + host.clientHeight + ")");
     if (hb[1] < TOP - 0.5 || hb[3] > BOTTOM + 0.5) A.fail(where + ": ERROR the editor OUTSIDE y " + TOP + " to " + BOTTOM);
-    return { size: ed.size, rows: ed.nrows, top: hb[1], bottom: hb[3] };
+    return { size: ed.size, rows: ed.nrows - st.from + 1, top: hb[1], bottom: hb[3] };
   };
   /* the words: the step's do alone, one or two sentences, at most two lines */
   Audit.prototype.wordsOn = function (where, st) {
@@ -6487,10 +6515,11 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     return out;
   }
   /* the picture: its words (the ink of SVG texts and of the runs of formulas) apart from each other, from the walls
-     (rects of Box), from the frames (stroked rects without fill: their edges) and from the arrows (stroked lines and
+     (rects of Box; a word inside a result's face, a rect of Rose or White at least 40 px wide and high, is in its
+     panel), from the frames (stroked rects without fill: their edges) and from the arrows (stroked lines and
      polylines 4 px wide or more); every part and every word inside the region */
   Audit.prototype.picture = function (where) {
-    var A = this, svg = $("lc-stage"), labels = [], walls = [], frames = [], arrows = [], box = D.C.Box;
+    var A = this, svg = $("lc-stage"), labels = [], walls = [], faces = [], frames = [], arrows = [], box = D.C.Box;
     each(svg.querySelectorAll("text"), function (t) {
       if (!visible(t) || t.closest("foreignObject")) return;
       labels.push({ b: textInk(t), t: t.textContent, root: t });
@@ -6508,6 +6537,7 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
       if (r.tagName === "rect") {
         var b = onStage(r.getBoundingClientRect());
         if (hex(cs.fill) === box) walls.push(b);
+        else if ((hex(cs.fill) === D.C.Rose || hex(cs.fill) === D.C.White) && b[2] - b[0] >= 40 && b[3] - b[1] >= 40) faces.push(b);
         else if (cs.fill === "none" && stroked) {
           frames.push([b[0], b[1], b[2], b[1] + sw], [b[0], b[3] - sw, b[2], b[3]], [b[0], b[1], b[0] + sw, b[3]], [b[2] - sw, b[1], b[2], b[3]]);
         }
@@ -6515,13 +6545,14 @@ window.LCD = {"facts":{"ante":"1","axes":"epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; 
     });
     function cross(a, b) { return Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1; }
     function r1(b) { return b.map(function (v) { return Math.round(v); }).join(" "); }
+    function inFace(b) { return faces.some(function (f) { return b[0] >= f[0] && b[1] >= f[1] && b[2] <= f[2] && b[3] <= f[3]; }); }
     var roots = [];
     labels.forEach(function (l, i) {
       if (roots.indexOf(l.root) < 0) { roots.push(l.root); A.nlabels += 1; }
       labels.slice(i + 1).forEach(function (m) {
         if (m.root !== l.root && cross(l.b, m.b)) A.fail(where + ": ERROR the labels \"" + l.t + "\" (" + r1(l.b) + ") and \"" + m.t + "\" (" + r1(m.b) + ") overlap");
       });
-      walls.forEach(function (w) { if (cross(l.b, w)) A.fail(where + ": ERROR the label \"" + l.t + "\" (" + r1(l.b) + ") on a wall (" + r1(w) + ")"); });
+      walls.forEach(function (w) { if (cross(l.b, w) && !inFace(l.b)) A.fail(where + ": ERROR the label \"" + l.t + "\" (" + r1(l.b) + ") on a wall (" + r1(w) + ")"); });
       frames.forEach(function (w) { if (cross(l.b, w)) A.fail(where + ": ERROR the label \"" + l.t + "\" (" + r1(l.b) + ") on a frame's edge (" + r1(w) + ")"); });
       arrows.forEach(function (w) { if (cross(l.b, w)) A.fail(where + ": ERROR an arrow (" + r1(w) + ") crosses the label \"" + l.t + "\" (" + r1(l.b) + ")"); });
     });

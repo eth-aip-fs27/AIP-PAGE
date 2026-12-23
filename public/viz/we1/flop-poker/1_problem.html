@@ -4063,7 +4063,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 <script id="pt-facts">
 window.PT_FACTS = {
  "ante": "1",
- "axes": "epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150",
  "batch": "256",
  "batches": "1,689",
  "bot weights": "6,852",
@@ -4071,6 +4070,7 @@ window.PT_FACTS = {
  "check situations": "2,000",
  "chips per 100": "random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)",
  "cpu ms": "0.5",
+ "epoch numbers": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
  "epochs": "10",
  "example bets": "raise 2, raise 2; 3, 5, 1",
  "example cards": "Js 4d, 3c 5d, Ts 9h Jh",
@@ -4092,11 +4092,12 @@ window.PT_FACTS = {
  "links": "https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb, https://eth-aip-fs27.github.io/AIP-PAGE/exercises/we1/poker/poker_template.py",
  "log deals": "10,000",
  "lr": "0.001",
+ "movie batches": "1, 2, 3, 4, 7, 12, 20, 32, 53, 86, 142, 233, 382, 627, 1,029, 1,689",
  "out bot": [
   "bot/bot.py and bot/model.pt written (6,852 weights).",
   "The arena's check: files bot.py, model.pt (30,609 bytes)",
-  "  import 1.9 s; act() on 2,000 situations: 0.0021 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]",
-  "  check in a new process: 3.0 s",
+  "  import 1.6 s; act() on 2,000 situations: 0.0017 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]",
+  "  check in a new process: 2.3 s",
   "  passed",
   "bot.zip: bot.py, model.pt (27,260 bytes).",
   "Upload bot.zip on the arena's page (its address is given in the session) with your team's token."
@@ -4143,6 +4144,7 @@ window.PT_FACTS = {
  "stand-in code": "05 and 06",
  "stand-in method": "04",
  "stand-in problem": "03",
+ "strip rows": "212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689",
  "train rows": "432,133",
  "uploads per minute": "1",
  "valid loss": "15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629",
@@ -5010,7 +5012,7 @@ window.PT_FACTS = {
      branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
      right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
      Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit); lift
-     (px: the lamps of an eclipse under H_k's place; none in PTN.CODE).
+     (px: the lamps of an eclipse under H_k's place: 176, in PTN.CODE 132).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
      l (null), panel, result (the result panel in the Box, 72 x 60, its halo 7 px), band { top, h, at, x0, x1 } (the
@@ -5044,7 +5046,7 @@ window.PT_FACTS = {
      ([] in PTN.METHOD and PTN.CODE).
      n.markOf(key, dy): the piece of the break mark over the column key, dy px lower. For applying ReLU as the kit draws
      it (S.eclipse): n.product(k, nb): the cells of X W + b in H_k's place (UnlitFig) in nb bands; n.under(k, nb):
-     layer k's lamps spec.lift px (176 in PTN.METHOD) under H_k's place, { box, bands, mark }.
+     layer k's lamps spec.lift px under H_k's place, { box, bands, mark }.
    - PTN.scheme(target, spec, o): draws the parts on target and returns { parts, n, P }: parts[key] the part. target
      a Stage (S.svg and DL.texAt: each part an element of the stage, for the motions: S.play, S.swap, S.leave), an SVG
      element (each part a <g> appended to it), or null (each part its markup). Keys in drawing order (PTN.KEYS): X,
@@ -5093,7 +5095,7 @@ window.PT_FACTS = {
     W: [[1290, 1485, 554, 668], [1509, 1704, 473, 668], [1728, 1743, 473, 668]],
     b: [[1290, 1485, 674, 680], [1509, 1704, 674, 680], [1728, 1743, 674, 680]],
     Y: [1775, 1790], l: null,
-    panel: [1560, 1666, 870, 964],
+    panel: [1560, 1666, 870, 964], lift: 132,
     labels: { size: 38, sizes: false, at: [[1387.5, 540, "middle"], [1606.5, 459, "middle"], [1735.5, 459, "middle"]] },
     names: { face: "code", size: 28, base: 852, drop: 40, src: {}, at: { Y: [1824, null, "end"], lbar: [1544, 917, "end"] } },
     arrows: { w: 4, head: 14, tip: 2, trunk: [[1666, 917], [1812, 917], [1812, 404], [1450, 404]],

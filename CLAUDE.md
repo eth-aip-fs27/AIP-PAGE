@@ -56,7 +56,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `359c41f` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `359c41f` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `c5ec839` |
-| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `65b2405` |
+| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `8937983` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `7be7f19` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `25350df` |
@@ -104,7 +104,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 6),
-  the method (`2_method.html`, scene 7), the code (`3_code.html`, the template's code in 11 steps, typed by itself)
+  the method (`2_method.html`, scene 7), the code (`3_code.html`, the template's code in 12 steps, typed by itself)
   and the arena (`4_arena.html`, scenes 8 to 11) one at a time under a bar of their buttons, with one Full screen
   button. A piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`, its own address after `&`. It finds its
   pieces by the folder's name, so the folder keeps the name `flop-poker`. Scene 11 links the notebook in Colab and
@@ -405,3 +405,6 @@ Visualizations, Coding exercises.
 - 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `c5ec839`: an introduction to DRW for laymen
   (scenes 1 to 8), Kaggle anew (scenes 10 to 14), sentences as captions beside their objects, colours by role; only
   this folder copied.
+- 2026-12-23: flop poker recopied, w1-lecture-material `8937983`: the code page on the notebook as published (`f30a66a`,
+  its code inline) in 12 steps, the training loop in PyTorch 1's order; the arena's captions beside their objects; 11
+  scenes and 12 steps, 108 clicks; only this folder copied.

@@ -4063,7 +4063,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 <script id="pt-facts">
 window.PT_FACTS = {
  "ante": "1",
- "axes": "epochs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10; validation loss 14.5, 15, 15.5, 16; chips 0, 50, 100, 150",
  "batch": "256",
  "batches": "1,689",
  "bot weights": "6,852",
@@ -4071,6 +4070,7 @@ window.PT_FACTS = {
  "check situations": "2,000",
  "chips per 100": "random +98.5 (2.5), always pass +46.5 (0.7), always raise 2 +144.9 (3.1), rule +7.8 (1.0)",
  "cpu ms": "0.5",
+ "epoch numbers": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
  "epochs": "10",
  "example bets": "raise 2, raise 2; 3, 5, 1",
  "example cards": "Js 4d, 3c 5d, Ts 9h Jh",
@@ -4092,11 +4092,12 @@ window.PT_FACTS = {
  "links": "https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb, https://eth-aip-fs27.github.io/AIP-PAGE/exercises/we1/poker/poker_template.py",
  "log deals": "10,000",
  "lr": "0.001",
+ "movie batches": "1, 2, 3, 4, 7, 12, 20, 32, 53, 86, 142, 233, 382, 627, 1,029, 1,689",
  "out bot": [
   "bot/bot.py and bot/model.pt written (6,852 weights).",
   "The arena's check: files bot.py, model.pt (30,609 bytes)",
-  "  import 1.9 s; act() on 2,000 situations: 0.0021 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]",
-  "  check in a new process: 3.0 s",
+  "  import 1.6 s; act() on 2,000 situations: 0.0017 ms of CPU per situation; actions fold, pass, raise 1, raise 2: [184, 1262, 88, 466]",
+  "  check in a new process: 2.3 s",
   "  passed",
   "bot.zip: bot.py, model.pt (27,260 bytes).",
   "Upload bot.zip on the arena's page (its address is given in the session) with your team's token."
@@ -4143,6 +4144,7 @@ window.PT_FACTS = {
  "stand-in code": "05 and 06",
  "stand-in method": "04",
  "stand-in problem": "03",
+ "strip rows": "212, 424, 636, 848, 1,060, 1,272, 1,484, 1,689",
  "train rows": "432,133",
  "uploads per minute": "1",
  "valid loss": "15.851, 15.07, 15.155, 15.125, 14.763, 14.944, 14.688, 14.664, 14.955, 14.629",
@@ -5010,7 +5012,7 @@ window.PT_FACTS = {
      branch), branches (per W in drawing order [k, x, y, side]: the branch leaves the trunk at (x, y) and lands on W_k's
      right edge, side "right", or on its top, side "top")) }; seed (7: X's, scene 6's X_train; Y seed + 1, scene 6's
      Y; l seed + 2; W_k seed + 10 + 2k, b_k the next; the lamps of layer k seed + 29 + k), share (the lamps lit); lift
-     (px: the lamps of an eclipse under H_k's place; none in PTN.CODE).
+     (px: the lamps of an eclipse under H_k's place: 176, in PTN.CODE 132).
    - PTN.spec(spec, o): the spec's keys with o's over them (o.cell, o.gap, o.seed, o.share).
    - PTN.places(spec): every place as a box { x, y, w, h }: X, W[k - 1], b[k - 1], H[k - 1] (H[L - 1] the output), Y,
      l (null), panel, result (the result panel in the Box, 72 x 60, its halo 7 px), band { top, h, at, x0, x1 } (the
@@ -5044,7 +5046,7 @@ window.PT_FACTS = {
      ([] in PTN.METHOD and PTN.CODE).
      n.markOf(key, dy): the piece of the break mark over the column key, dy px lower. For applying ReLU as the kit draws
      it (S.eclipse): n.product(k, nb): the cells of X W + b in H_k's place (UnlitFig) in nb bands; n.under(k, nb):
-     layer k's lamps spec.lift px (176 in PTN.METHOD) under H_k's place, { box, bands, mark }.
+     layer k's lamps spec.lift px under H_k's place, { box, bands, mark }.
    - PTN.scheme(target, spec, o): draws the parts on target and returns { parts, n, P }: parts[key] the part. target
      a Stage (S.svg and DL.texAt: each part an element of the stage, for the motions: S.play, S.swap, S.leave), an SVG
      element (each part a <g> appended to it), or null (each part its markup). Keys in drawing order (PTN.KEYS): X,
@@ -5093,7 +5095,7 @@ window.PT_FACTS = {
     W: [[1290, 1485, 554, 668], [1509, 1704, 473, 668], [1728, 1743, 473, 668]],
     b: [[1290, 1485, 674, 680], [1509, 1704, 674, 680], [1728, 1743, 674, 680]],
     Y: [1775, 1790], l: null,
-    panel: [1560, 1666, 870, 964],
+    panel: [1560, 1666, 870, 964], lift: 132,
     labels: { size: 38, sizes: false, at: [[1387.5, 540, "middle"], [1606.5, 459, "middle"], [1735.5, 459, "middle"]] },
     names: { face: "code", size: 28, base: 852, drop: 40, src: {}, at: { Y: [1824, null, "end"], lbar: [1544, 917, "end"] } },
     arrows: { w: 4, head: 14, tip: 2, trunk: [[1666, 917], [1812, 917], [1812, 404], [1450, 404]],
@@ -5862,6 +5864,8 @@ window.PT_PIECES = [
    result panels and the lit panel from the kit.
    A scene starts from the ink the scene before ends with, built again element by element with the same markup and
    places; the ink it drops leaves on its click 1 (Fade).
+   Words (plan/PLAN.md, "Captions"): what is said of one object a caption beside it (PT.cap), once the object has landed,
+   until the next click; what is said of the whole scene under the title (PT.say).
    - Scene 8: bot.zip (the file drawing) and the key with "token"; the arrow, the arena; the check's lamp lights on the
      arrow; a bot comes out of bot.zip and flies into the arena.
    - Scene 9: the board, eight empty rows; the house bots in its last four rows (rule first, then by the baseline's chips against them, fewest first), the rule row framed.
@@ -5955,22 +5959,24 @@ window.PT_PIECES = [
   }
 
   PT.scene(8, { title: "To the arena", build: function (S) {
-    PT.say(S, [
-      { text: "Upload bot.zip on the arena's page with your team's token; your slip gives the address and the token.", out: 3 },
-      { text: "The arena checks it: a legal action in " + F(S, "check situations") + " decisions, at most " + F(S, "cpu ms") +
-        " ms each.", in: 2, out: 3 },
-      { text: "Then your bot plays practice games: " + F(S, "practice deals") + " deals against every bot in the arena.", in: 3 }]);
+    PT.say(S, []);
     /* click 1: bot.zip and the key (popIn); the arrow (drawOn); its head and the arena (popIn) */
     S.svg(fileNamed(FILE7, "bot.zip"), { motion: "popIn" });
     S.svg(keyNamed(), { motion: { name: "popIn", delay: T.Stagger } });
     S.svg(shaft(ARROW7), { motion: { name: "drawOn", delay: T.PopIn } });
     S.svg(head(ARROW7), { motion: { name: "popIn", delay: T.PopIn + T.DrawOn } });
     S.svg(draw(ARENA7), { motion: { name: "popIn", delay: T.PopIn + T.DrawOn } });
+    PT.cap(S, "Upload bot.zip on the arena's page with your team's token; your slip gives the address and the token.",
+      { at: [box(FILE7)[0] - 6, ARROW7[0][1]], side: "left", delay: T.PopIn, out: 2 });
     /* click 2: the lamp on the arrow (popIn); it lights as it lands */
     S.svg(lamp7(T.PopIn), { in: 2, motion: "popIn" });
+    PT.cap(S, "The arena checks it: a legal action in " + F(S, "check situations") + " decisions, at most " + PT.nb(F(S, "cpu ms") + " ms each."),
+      { at: [LAMP7.cx, LAMP7.cy - 49], side: "above", in: 2, delay: T.PopIn, out: 3 });
     /* click 3: a bot comes out of bot.zip at 0.6 of its size and flies over the arrow into the arena */
     var b = botBox();
     S.add(b.html, b.x, b.y, { in: 3, motion: { name: "fly", from: mid(box(FILE7)), k: 0.6 } });
+    PT.cap(S, "Then your bot plays practice games: " + F(S, "practice deals") + " deals against every bot in the arena.",
+      { at: [ARENA7.cx, box(ARENA7)[3] + 6], side: "below", in: 3, delay: T.Fly });
   } });
 
   /* ==== the board (scene 9): a Box of eight rows, each a Ghost name bar and an empty result panel */
@@ -6018,11 +6024,7 @@ window.PT_PIECES = [
     F(S, "chips per 100");
     var h = house(PT.value("chips per 100")), v = +h.rule.v, size = h.rule.v.replace(/^[+-]/, ""), first = BOARD.rows - BOARD.house;
     if (!v) throw new Error("scenes_arena.js: the baseline against rule: " + h.rule.v);
-    PT.say(S, [
-      { text: "Rounds " + r[0] + " and " + r[1] + ", then the final: each plays the latest bot you uploaded.", out: 2 },
-      { text: "The board ranks the bots by the chips they win per " + per + " hands, the mean over all their opponents.", out: 2 },
-      { text: cap(spell(h.bots.length)) + " house bots play too; " + h.rule.name + ", the strongest, is the benchmark.", in: 2 },
-      { text: "The baseline " + (v > 0 ? "wins " : "loses ") + size + " chips per " + per + " hands against it.", in: 2 }]);
+    PT.say(S, [{ text: "Rounds " + r[0] + " and " + r[1] + ", then the final: each plays the latest bot you uploaded.", out: 2 }]);
     ink7(S).forEach(function (it) { S.leave(it, 1, FADE); });
     /* click 1: the board's Box and head (popIn); its rows (cascade) */
     S.svg(boardBox(), { motion: "popIn" });
@@ -6030,11 +6032,17 @@ window.PT_PIECES = [
     var rows = [];
     for (var k = 0; k < BOARD.rows; k += 1) rows.push(S.svg(boardRow(k)));
     S.cascade(rows, 1, { delay: T.PopIn });
+    /* the board's caption over its head, the chips won */
+    PT.cap(S, "The board ranks the bots by the chips they win per " + per + " hands, the mean over all their opponents.",
+      { at: [PANEL_X1 - 160, BOARD.head - 34], side: "above", delay: T.PopIn + T.Cascade, out: 2 });
     /* click 2: the house bots' names (popIn, stagger); the rule row's frame (popIn) */
     h.order.forEach(function (b, i) {
       S.svg(houseName(first + i, b.name), { in: 2, motion: { name: "popIn", delay: i * T.Stagger } });
     });
     S.svg(ruleFrame(first), { in: 2, motion: { name: "popIn", delay: BOARD.house * T.Stagger + T.PopIn } });
+    PT.cap(S, cap(spell(h.bots.length)) + " house bots play too; " + h.rule.name + ", the strongest, is the benchmark.<br> The baseline " +
+      (v > 0 ? "wins " : "loses ") + size + " chips per " + per + " hands against it.",
+      { at: [BOARD.x - 6, rowTop(first) + BOARD.rowH / 2], side: "left", in: 2, delay: BOARD.house * T.Stagger + 2 * T.PopIn });
   } });
 
   /* ==== scene 10: the two drawings, the loop, the window, the log */
@@ -6081,14 +6089,7 @@ window.PT_PIECES = [
   PT.scene(10, { title: "Improving the bot", build: function (S) {
     var r = items(F(S, "rounds")), once = +F(S, "uploads per minute"), req = items(F(S, "example requests"));
     if (once !== 1) throw new Error("scenes_arena.js: uploads per minute " + once + "; the sentence says once");
-    PT.say(S, [
-      { text: "Improve your bot in Colab, or with Claude Code on the script poker_template.py.", out: 3 },
-      { text: "After each change: run it to the end and upload the new bot.zip, at most once a minute.", in: 2, out: 3 },
-      { text: "For example, ask Claude Code for more hands, a wider network, or hands your own bot plays.", in: 3, out: 5 },
-      { text: "After rounds " + r[0] + " and " + r[1] + ", the arena's page has their logs: " + F(S, "log deals") +
-        " deals, every card and action.", in: 4 },
-      { text: "In the notebook, play_games_from_logs turns a log into " + D.m("X") + " and " + D.m("Y") +
-        " from games against the bots of the round.", in: 5 }]);
+    PT.say(S, [{ text: "Improve your bot in Colab, or with Claude Code on the script poker_template.py.", out: 3 }]);
     ink8(S).forEach(function (it) { S.leave(it, 1, FADE); });
     /* click 1: the notebook with "Colab", the terminal and "Claude Code" (popIn) */
     var note = S.svg(draw(NOTE9) + name(NOTE9.cx, TOOL_BASE, "Colab"), { motion: "popIn" });
@@ -6101,6 +6102,8 @@ window.PT_PIECES = [
     [fileNamed(FILE9, "bot.zip"), draw(ARENA9), draw(BOARD9)].forEach(function (m, i) {
       loop.push(S.svg(m, { in: 2, motion: { name: "popIn", delay: T.DrawOn + i * T.Stagger } }));
     });
+    PT.cap(S, "After each change: run it to the end and upload the new bot.zip, at most once a minute.",
+      { at: [box(FILE9)[0] - 6, ROW_Y], side: "left", in: 2, delay: T.DrawOn + T.PopIn, out: 3 });
     /* click 3: the loop and the notebook fade; the terminal resizes into the window; the three requests (popIn,
        stagger) */
     loop.concat([note]).forEach(function (it) { S.leave(it, 3, "crossFade"); });
@@ -6111,11 +6114,18 @@ window.PT_PIECES = [
     var reqs = lines.map(function (s, i) {
       return S.svg(request(REQ_CY[i], s), { in: 3, motion: { name: "popIn", delay: T.Resize + i * T.Stagger } });
     });
+    PT.cap(S, "For example, ask Claude Code for more hands, a wider network, or hands your own bot plays.",
+      { at: [WIN.x - 13, REQ_CY[1]], side: "left", in: 3, delay: T.Resize + 2 * T.Stagger + T.PopIn, out: 4 });
     /* click 4: the window, its requests and "Claude Code" fade; the log of round 1 (crossFade) */
     [win, termName].concat(reqs).forEach(function (it) { S.leave(it, 4, "crossFade"); });
     S.svg(logNamed(r[0]), { in: 4, motion: "crossFade" });
+    PT.cap(S, "After rounds " + r[0] + " and " + r[1] + ", the arena's page has their logs: " + F(S, "log deals") + " deals, every card and action.",
+      { at: [LOG9.cx, box(LOG9)[1] - 6], side: "above", in: 4, delay: T.CrossFade, out: 5 });
     /* click 5: its line of code (popIn) */
     S.svg(logCode(r[0]), { in: 5, motion: "popIn" });
+    var X = D.m(D.tc(D.ROLES.data, "X")), Y = D.m(D.tc(D.ROLES.data, "Y"));
+    PT.cap(S, "In the notebook, play_games_from_logs turns a log into " + X + " and " + Y + " from games against the bots " + PT.nb("of the round."),
+      { at: [LOG9.cx - 252, box(LOG9)[3] + 76], side: "left", in: 5, delay: T.PopIn });
   } });
 
   /* ==== scene 11: the links */

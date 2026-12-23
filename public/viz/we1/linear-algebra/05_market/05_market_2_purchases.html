@@ -4415,6 +4415,7 @@ window.AIP_MARKET = {
     "foundE": "2, 3, 5, 1, 4",
     "foundF": "2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7",
     "foundG": "2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7",
+    "full row 1": "1, 0, 0, 2, 0, 3, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 2, 3, 0, 1; 36; 72; 1296",
     "gap0": "8",
     "gap1": "-3.2",
     "gap_eps": "6",
@@ -7226,7 +7227,8 @@ window.AIP_MARKET = {
    round 1 and its run (G22, 23 December 2026), scenes 27 to 30 the ledger; scenes 31 and 32 three rounds of the
    Babylonian method on it, 33 and 34 the five hops side by side and one step of all five entries (G24, 23 December
    2026).
-   Page 3, "SGD": scenes G.1 to G.5; page 4, "Mini-batches": G.6 to G.8, sober (G12, 19 December 2026).
+   Page 3, "SGD": scenes 35 and 36, large scale and the loop of gradient descent (G25, 23 December 2026), then G.2 to
+   G.5 as scenes 37 to 40; page 4, "Mini-batches": G.6 to G.8 as scenes 41 to 43, sober (G12, 19 December 2026).
    Every scene by the minimal rule (briefs/MINIMAL.md): a title, one or two sentences and one picture; one click adds
    one thing, each with its motion (the kit's DL.MOTIONS by their names).
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/market.js, window.AIP_MARKET);
@@ -9795,8 +9797,10 @@ window.AIP_MARKET = {
 
   /* ==== the wall at (700, 170), 511 x 615: its rows in blocks of 10 (G.1's cascade: 20 layers); the words down its
      rows turned up, 16 px left of it (beside the sentences there is no room for them across); a lit row: a White bar
-     over its cells, 2 px wider than the row on each side, and an Ink pointer 6 px right of the wall */
-  var WL = new D.Wall({ x: 700, y: 170, rows: NW, cols: NJ }), WB = WL.box, WW = WB.w - 2 * WL.pad, SYM3 = 56, COUNT_CY = 821;
+     over its cells, 2 px wider than the row on each side, and an Ink pointer 6 px right of the wall. G25: its cells in
+     the data's shades, Ghost, Sky, White (round 2's PLAN.md, decision 25; K1's DL.Wall.SHADES.data) */
+  var WL = new D.Wall({ x: 700, y: 170, rows: NW, cols: NJ, shades: D.Wall.SHADES.data }), WB = WL.box, WW = WB.w - 2 * WL.pad, SYM3 = 56,
+    COUNT_CY = 821;
   var BLOCKS = [];
   WX.forEach(function (r, k) {
     if (k % 10 === 0) BLOCKS.push("");
@@ -9942,18 +9946,289 @@ window.AIP_MARKET = {
   }
   function batchFacts(S) { F(S, "M", NW); F(S, "batch", GD.batch); return F(S, "purchases per step", GD.batches); }
 
+  /* ==== arrows (G25, 23 December 2026; round 2's PLAN.md, decision 11: the kit gains no arrow): an arrow along the
+     points pts, S.svg markup in Ink. Its shaft a polyline of ARW.w px (mitred, butt ends) to the head's base, drawn on
+     by drawOn; its head a filled triangle ARW.len long and 2 ARW.half wide, its tip at the last point, cross-fading in
+     (Fade) from 0.75 of DrawOn, as the shaft reaches it. o: in, delay, motion (the shaft's, "drawOn" by default; another
+     motion plays on both; null: none), head (false: a line without a head), s (the widths' scale: 0.5 in a loop at
+     half size). Returns { line, head, all } (head null without one). For G26 to G28 too */
+  var ARW = { w: 3, len: 16, half: 7 };
+  function arrowMk(pts, o) {
+    o = o || {};
+    var s = o.s || 1, L = ARW.len * s, h = ARW.half * s, p = pts.map(function (q) { return [q[0], q[1]]; }), head = "";
+    if (o.head !== false) {
+      var a = p[p.length - 2], b = p[p.length - 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d;
+      var bx = b[0] - ux * L, by = b[1] - uy * L;
+      head = D.poly([b, [bx - uy * h, by + ux * h], [bx + uy * h, by - ux * h]], V("Ink"));
+      /* the shaft ends 1 px inside the head */
+      p[p.length - 1] = [bx + ux, by + uy];
+    }
+    return { line: D.pline(p, V("Ink"), ARW.w * s, { join: "miter", cap: "butt" }), head: head };
+  }
+  function arrow(S, pts, o) {
+    o = o || {};
+    var mk = arrowMk(pts, o), d = o.delay || 0, mo = "motion" in o ? o.motion : "drawOn";
+    var draw = mo === "drawOn" || !!(mo && mo.name === "drawOn");
+    var line = S.svg(mk.line, { in: o.in, delay: d, motion: mo });
+    var head = mk.head ? S.svg(mk.head, { in: o.in, delay: draw ? d + 0.75 * T.DrawOn : d,
+      motion: draw ? { name: "crossFade", dur: T.Fade } : mo }) : null;
+    return { line: line, head: head, all: head ? [line, head] : [line] };
+  }
+
+  /* ==== page 3's loop (G25, 23 December 2026; round 2's PLAN.md, "The loop diagram", decisions 10 to 12 and 25;
+     05_market/CLAUDE.md, "Page 3: the layout (G25)"): the wall, theta hat (a Box of 20 entries, its symbol left of its
+     top: the back arrow lands on the Box's top), the columns y hat, y and l of 200 cells in line with the wall's rows,
+     l bar under l, the sealed prices theta at the picture's right edge from its top. Panels 44 x 34, halo 2, gap 1, pad
+     4: the rows 39 px apart, as G17's theta hat; a Box of 20 56 x 787. The columns 34 px wide, their cells 18 x 2; y
+     hat and y 72 px apart (the worked 36 and 72 side by side at their cells), y and l 76. The arrows on the wall's
+     middle row, under the Boxes they pass; the back arrow from l bar up 12 px left of the sealed prices, over the top
+     at y 100, down onto theta hat. In the roles' colours: the wall and y Sky, theta hat and theta Amber, y hat Mint, l and l bar Rose, the
+     symbols in their Word colours; the arrows, nabla and alpha Ink */
+  var LO = (function () {
+    var g = new D.Geo({ w: 44, h: 34, halo: 2, gap: 1, pad: 4, fs: 38, rw: 44 }), bw = g.boxW(1);
+    var q = { g: g, bw: bw, bh: g.boxH(NJ), cw: 34, cell: 18, base: WB.y - 16, spine: WB.y + WB.h / 2, run: 100 };
+    q.seal = 1824 - bw;
+    q.xv = q.seal - 12;
+    q.lb = { cx: q.xv - 14 - 54, cy: 880, w: 104, h: 36 };
+    q.l = q.lb.cx - q.cw / 2;
+    q.y = q.l - 42 - q.cw;
+    q.yh = q.y - 72;
+    q.th = q.yh - 42 - bw;
+    q.thx = q.th + bw / 2;
+    /* a worked figure's panel: the column's first cell drawn larger, its top at the column's */
+    q.wy = WB.y + 20;
+    /* the inner product's meeting points: midway between the wall and theta hat, on theta hat's rows */
+    q.mx = (WB.x + WB.w + q.th) / 2;
+    /* the envelope (scene 35), its prices' mouth at y 188; the pouch over y (page 2's: s 50, 18 px left of the
+       column's middle, the symbol 8 px right of it), its middle on the x-height of y; the caption's tip */
+    q.env = { cx: 1712, top: 135, s: 100 };
+    q.pouchTop = q.base - 0.215 * SYM3 - 29.5;
+    q.capY = 860;
+    q.cy = function (j) { return g.cy(WB.y, j); };
+    /* the arrows: from the wall on to y hat's column, under theta hat's Box (drawn first, so the Box covers it); from
+       y hat's column on to l's, under y's; down to l bar; back from l bar to theta hat's top */
+    q.arrows = {
+      yh: [[WB.x + WB.w + 6, q.spine], [q.yh - 6, q.spine]],
+      l: [[q.yh + q.cw + 6, q.spine], [q.l - 6, q.spine]],
+      lb: [[q.l + q.cw / 2, WB.y + WB.h + 6], [q.l + q.cw / 2, q.lb.cy - q.lb.h / 2 - 2 - 6]],
+      back: [[q.lb.cx + q.lb.w / 2 + 2 + 6, q.lb.cy], [q.xv, q.lb.cy], [q.xv, q.run], [q.thx, q.run], [q.thx, WB.y - 3]]
+    };
+    return q;
+  })();
+  /* the loop's worked numbers from the model's data: row 1 at the guess (y hat_1, y_1, l_1), l bar of the guess */
+  var LOV = (function () {
+    var yh = D.inner(GUESS3, WX[0]), s = 0;
+    WX.forEach(function (r, k) { var e = WY[k] - D.inner(GUESS3, r); s += e * e; });
+    return { yh1: yh, y1: WY[0], l1: (WY[0] - yh) * (WY[0] - yh), lb0: s / NW };
+  })();
+  /* the worked lines of scene 36 in the strip at 43 px: the longest, l_1's, ends at x 1402, 23 px left of theta hat's
+     Box (at 48 px it reached x 1486); KPF3 from a panel's figure (Inter 38 px) into the strip, KFE3 back */
+  var FRS3 = 43, KPF3 = 0.7275 * LO.g.fs / (0.6444 * FRS3), KFE3 = 1 / KPF3;
+  function rc(role, s) { return D.tc(D.ROLES[role], s); }
+  var FORM36 = {
+    yh: [rc("predictions", "\\hat y_1") + " = " + rc("parameters", "\\hat\\theta") + " \\cdot " + rc("data", "x_1") + " =", String(LOV.yh1)],
+    l: [rc("losses", "l_1") + " = (" + rc("data", "y_1") + " - " + rc("predictions", "\\hat y_1") + ")^2 = (", String(LOV.y1), "-",
+      String(LOV.yh1), ")^2 =", String(LOV.l1)],
+    lb: [rc("losses", "\\bar l") + " =", "(", rc("losses", "l_1"), "+", "\\cdots", "+", rc("losses", "l_{" + NW + "}"), ")",
+      "\\,/\\, " + NW + " =", String(LOV.lb0)],
+    upd: rc("parameters", "\\hat\\theta") + " \\leftarrow " + rc("parameters", "\\hat\\theta") + " - \\alpha \\nabla"
+  };
+  function loForm(S, src, o) { return D.texAt(S, src, FX, FBASE, FRS3, o); }
+  /* a symbol of the loop in its role's Word colour (56 px) */
+  function loSym(S, role, src, x, base, anchor, o) {
+    o = o || {};
+    return D.texAt(S, role ? rc(role, src) : src, x, base, SYM3, { anchor: anchor, in: o.in, delay: o.delay, motion: o.motion });
+  }
+  /* a panel's face (its Halo and face) and an entry (the face and its figure, Inter 38 px, Ink) */
+  function loFaceMk(cx, cy, w, h, col) {
+    return D.rect(cx - w / 2 - 2, cy - h / 2 - 2, w + 4, h + 4, V(col + "Halo")) + D.rect(cx - w / 2, cy - h / 2, w, h, V(col));
+  }
+  function loFigMk(cx, cy, v) { return D.fig(cx, cy, String(v), LO.g.fs, V("Ink")); }
+  function loEntMk(cx, cy, col, v) { return loFaceMk(cx, cy, LO.g.w, LO.g.h, col) + loFigMk(cx, cy, v); }
+  /* a column at x: its Box from the wall's top to its foot; its cells (k0 to k1) at the wall's rows; its cells as
+     elements: row 0 alone (first), then the rows in blocks of 10 (rows 1 to 9 in the first), or 20 blocks of 10 */
+  function loColMk(x) { return D.rect(x, WB.y, LO.cw, WB.h, V("Box")); }
+  function loCellsMk(x, col, k0, k1) {
+    var out = "", cx = x + LO.cw / 2;
+    for (var k = k0; k < k1; k += 1) out += D.rect(cx - LO.cell / 2, WL.top(k), LO.cell, WL.ch, V(col));
+    return out;
+  }
+  function loBlocksMk(x, col, first) {
+    var out = first ? [loCellsMk(x, col, 0, 1)] : [];
+    for (var b = 0; b < NW / 10; b += 1) out.push(loCellsMk(x, col, first && b === 0 ? 1 : 10 * b, 10 * b + 10));
+    return out;
+  }
+  /* the loop's parts; o: S.add's options of each part (a function of the entry for entries) */
+  function loTheta(S, o) {
+    o = o || {};
+    return { box: S.svg(D.rect(LO.th, WB.y, LO.bw, LO.bh, V("Box")), o.box),
+      sym: loSym(S, "parameters", "\\hat\\theta", LO.th - 16, LO.cy(0) + 0.34 * SYM3, "end", o.sym),
+      ents: GUESS3.map(function (v, j) { return S.svg(loEntMk(LO.thx, LO.cy(j), D.ROLES.parameters, v), oneOf(o.ents, j)); }) };
+  }
+  function loY(S, o) {
+    o = o || {};
+    var cx = LO.y + LO.cw / 2;
+    return { box: S.svg(loColMk(LO.y), o.box),
+      blocks: loBlocksMk(LO.y, D.ROLES.data, false).map(function (mk, k) { return S.svg(mk, oneOf(o.blocks, k)); }),
+      pouch: S.svg(D.drawing("pouch", cx - 18, LO.pouchTop, 50), o.pouch), sym: loSym(S, "data", "y", cx + 8, LO.base, "start", o.sym) };
+  }
+  /* y hat's column (role predictions) or l's (losses) at x */
+  function loCol(S, x, role, src, o) {
+    o = o || {};
+    var bl = loBlocksMk(x, D.ROLES[role], true);
+    return { box: S.svg(loColMk(x), o.box), first: S.svg(bl[0], o.first),
+      blocks: bl.slice(1).map(function (mk, k) { return S.svg(mk, oneOf(o.blocks, k)); }),
+      sym: loSym(S, role, src, x + LO.cw / 2, LO.base, "middle", o.sym) };
+  }
+  function loYh(S, o) { return loCol(S, LO.yh, "predictions", "\\hat y", o); }
+  function loL(S, o) { return loCol(S, LO.l, "losses", "l", o); }
+  function loLbar(S, o) {
+    o = o || {};
+    var b = LO.lb;
+    return { face: S.svg(loFaceMk(b.cx, b.cy, b.w, b.h, D.ROLES.losses), o.face), fig: S.svg(loFigMk(b.cx, b.cy, LOV.lb0), o.fig),
+      sym: loSym(S, "losses", "\\bar l", b.cx - b.w / 2 - 2 - 12, b.cy + 0.34 * SYM3, "end", o.sym) };
+  }
+  function loSealed(S, o) {
+    o = o || {};
+    var cx = LO.seal + LO.bw / 2;
+    return { box: S.svg(D.rect(LO.seal, WB.y, LO.bw, LO.bh, V("Box")), o.box),
+      prices: WR.sealed.map(function (v, j) { return S.svg(loEntMk(cx, LO.cy(j), D.ROLES.parameters, v), oneOf(o.prices, j)); }),
+      sym: loSym(S, "parameters", "\\theta", cx, LO.base, "middle", o.sym) };
+  }
+  function loArrow(S, key, o) { return arrow(S, LO.arrows[key], o); }
+  function loNabla(S, o) {
+    o = o || {};
+    return D.texAt(S, "\\nabla", LO.thx + 12, WB.y - 10, SYM3, { anchor: "start", in: o.in, delay: o.delay, motion: o.motion });
+  }
+  /* a worked figure at its cell: a panel at the column's first cell, drawn larger (face w x 36), face and figure apart */
+  function loWorked(S, x, w, role, v, o) {
+    o = o || {};
+    var cx = x + LO.cw / 2;
+    return { face: S.svg(loFaceMk(cx, LO.wy, w, 36, D.ROLES[role]), o.face), fig: S.svg(loFigMk(cx, LO.wy, v), o.fig) };
+  }
+  /* scene 35's end (wall apart): y, the sealed prices, the open envelope */
+  function loEnvMk(open) { return D.drawing(open ? "envelope_open" : "envelope", LO.env.cx, LO.env.top, LO.env.s); }
+  /* scene 36's end without the wall and its formula (every part as scene 36 draws it, the arrows first, under the
+     Boxes): the next scene fades it */
+  function loopEnd(S) {
+    var all = [];
+    ["yh", "l", "lb", "back"].forEach(function (k) { all = all.concat(loArrow(S, k, { motion: null }).all); });
+    [loTheta(S), loYh(S), loY(S), loL(S), loLbar(S), loSealed(S)].forEach(function (p) { all = all.concat(els(p)); });
+    all.push(loNabla(S));
+    return all;
+  }
+
   var P3 = [
-    { title: "All purchases per step", build: function (S) {
+    /* ==== scene 35 (G25; round 2's PLAN.md, decision 10): the wall, y at its place in the loop; the envelope at the
+       upper right opens and the sealed prices rise into a Box of 20 at the picture's right edge */
+    { title: "Large scale", build: function (S) {
       wallFacts(S);
-      say(S, this, []);
-      capt(S, "Full batch: each step reads all " + NW + " purchases.", { to: [WB.x, WB.y, WB.w, WB.h], side: "right", in: 3 });
-      /* the frame, the rows block by block from the top (cascade), the words */
-      S.svg(WL.frame(), { motion: "crossFade" });
-      S.cascade(BLOCKS.map(function (mk) { return S.svg(mk); }), 1, { delay: T.Fade });
-      wallLabelsMk().forEach(function (mk) { S.svg(mk, { delay: T.Fade + T.Cascade, motion: "crossFade" }); });
-      /* click 2: the whole wall lights, the count of steps */
-      S.svg(allLitMk(WL), { in: 2, motion: "crossFade" });
-      S.svg(countMk(1), { in: 2, motion: "crossFade" });
+      F(S, "sealedF", WR.sealed);
+      say(S, this, [{ text: "Now at large scale: " + NW + " purchases of " + NJ + " goods.", in: 1 }]);
+      /* click 5: the goal, a caption left of the sealed prices near their foot (y's column ends above it) */
+      capt(S, "The envelope's " + NJ + " prices: " + m(rc("parameters", "\\hat\\theta")) + " must become them.",
+        { to: [LO.seal, WB.y, LO.bw, LO.bh], side: "left", along: (LO.capY - WB.y) / LO.bh, in: 5 });
+      /* click 2: the wall's frame, its rows in 20 blocks of 10 from the top (cascade), the words; the sealed envelope
+         at the upper right (popIn) */
+      var D2 = T.Fade + T.Cascade;
+      S.svg(WL.frame(), { in: 2, motion: "crossFade" });
+      S.cascade(BLOCKS.map(function (mk) { return S.svg(mk); }), 2, { delay: T.Fade });
+      wallLabelsMk().forEach(function (mk) { S.svg(mk, { in: 2, delay: D2, motion: "crossFade" }); });
+      var env = S.svg(loEnvMk(false), { in: 2, delay: D2, motion: "popIn" });
+      /* click 3: y, a column of 200 cells at its place in the loop (cascade, 20 blocks of 10), the pouch over it
+         (dropIn), its symbol */
+      var y = loY(S, { box: { in: 3, motion: "crossFade" }, pouch: { in: 3, delay: D2, motion: "dropIn" },
+        sym: { in: 3, delay: D2, motion: "crossFade" } });
+      S.cascade(y.blocks, 3, { delay: T.Fade });
+      /* click 4: the envelope opens; the sealed prices rise from it into their Box (unseal), the symbol theta over it */
+      var sl = loSealed(S, { box: { in: 4, motion: "crossFade" }, sym: { in: 4, delay: T.Unseal, motion: "crossFade" } });
+      S.unseal(env, S.svg(loEnvMk(true)), 4, { env: LO.env, prices: sl.prices });
+    } },
+
+    /* ==== scene 36 (G25; round 2's PLAN.md, decisions 11 and 12): gradient descent as a loop from the guess, one step
+       of full batch; the first of each kind worked at its cell (the cell drawn larger), the rest at once */
+    { title: "The loop", build: function (S) {
+      wallFacts(S);
+      F(S, "sealedF", WR.sealed);
+      F(S, "guess G", GUESS3);
+      F(S, "full row 1", [WX[0], [LOV.yh1], [LOV.y1], [LOV.l1]]);
+      F(S, "lbarF0", LOV.lb0);
+      say(S, this, [
+        { text: "Gradient descent as a loop, from the guess.", in: 1 },
+        { text: "Full batch: each step reads all " + NW + " purchases.", in: 9 }
+      ]);
+      var FADE = { name: "crossFade", dur: T.Fade }, P;
+      function IN(at, d) { return { in: at, delay: d || 0, motion: "crossFade" }; }
+      /* the arrows of clicks 2 and 4 first, under theta hat's Box and y's column, which they pass */
+      loArrow(S, "yh", { in: 2 });
+      loArrow(S, "l", { in: 4 });
+      /* scene 35's end: the wall, y, the sealed prices; the open envelope goes as the scene opens */
+      wall(S);
+      loY(S);
+      loSealed(S);
+      S.leave(S.svg(loEnvMk(true)), 1, FADE);
+      /* click 1: theta hat beside the wall, its Box and symbol, the guess 2 in each entry, one after the other (popIn) */
+      loTheta(S, { box: IN(1, T.Fade), sym: IN(1, T.Fade),
+        ents: function (j) { return { delay: T.Fade + T.CrossFade + j * T.Stagger / 2, motion: "popIn" }; } });
+      /* click 2: the arrow from the wall and theta hat to y hat's column (drawOn), its Box and symbol; y hat_1 = theta
+         hat . x_1 = 36 by the inner product (fast: rings round row 1 and theta hat, the pairs meeting midway on theta
+         hat's rows) into the strip; 36 flies into y hat's first cell, drawn larger */
+      var D2 = T.CrossFade, D2b = D2 + T.CrossFade, D2c = D2b + T.InnerFast;
+      var yh = loYh(S, { box: IN(2), sym: IN(2), first: { in: 2, delay: D2c + T.Fly } });
+      P = FORM36.yh;
+      var yf = [loForm(S, parts(P, [0]), IN(2, D2)), loForm(S, parts(P, [1]), { in: 2 })];
+      innerAt(S, { mode: "fast", slot: S.centerOf(yf[1], { ink: true }), result: yf[1],
+        a: { cells: WX[0].map(function (c, j) { return [WL.left(j), WL.top(0), WL.cw, WL.ch]; }), figs: WX[0],
+          faces: WX[0].map(function () { return D.ROLES.data; }), box: WL.rowBox(0) },
+        b: { cells: GUESS3.map(function (v, j) { return [LO.thx - LO.g.w / 2 - 2, LO.cy(j) - LO.g.h / 2 - 2, LO.g.w + 4, LO.g.h + 4]; }),
+          figs: GUESS3, faces: GUESS3.map(function () { return D.ROLES.parameters; }),
+          box: [LO.th + LO.g.pad, WB.y + LO.g.pad, LO.bw - 2 * LO.g.pad, LO.bh - 2 * LO.g.pad] },
+        meet: GUESS3.map(function (v, j) { return [LO.mx, LO.cy(j)]; }) }, 2, D2b);
+      var w36 = loWorked(S, LO.yh, 56, "predictions", LOV.yh1, { face: IN(2, D2c + T.Fly - T.CrossFade),
+        fig: { in: 2, delay: D2c, motion: { name: "fly", from: yf[1], k: KFE3, ink: true } } });
+      /* click 3: the other 199 cells of y hat (cascade) */
+      S.cascade(yh.blocks, 3);
+      /* click 4: y hat_1's line goes; the arrow from y hat and y to l's column (drawOn), its Box and symbol; 72 at y's
+         first cell; l_1 = (y_1 - y hat_1)^2 = (72 - 36)^2 = 1296 in the strip, 72 and 36 flying from their cells; 1296
+         into l's first cell */
+      yf.forEach(function (it) { S.leave(it, 4, FADE); });
+      var D4 = 2 * T.CrossFade, D4c = D4 + T.Stagger + T.Fly, D4d = D4c + T.CrossFade;
+      var l = loL(S, { box: IN(4), sym: IN(4), first: { in: 4, delay: D4d + T.Fly } });
+      var w72 = loWorked(S, LO.y, 56, "data", LOV.y1, { face: IN(4), fig: IN(4) });
+      P = FORM36.l;
+      var lf = [loForm(S, parts(P, [0, 2, 4]), IN(4, T.CrossFade)),
+        loForm(S, parts(P, [1]), { in: 4, delay: D4, motion: { name: "fly", from: w72.fig, k: KPF3, ink: true } }),
+        loForm(S, parts(P, [3]), { in: 4, delay: D4 + T.Stagger, motion: { name: "fly", from: w36.fig, k: KPF3, ink: true } }),
+        loForm(S, parts(P, [5]), IN(4, D4c))];
+      [[w72, D4], [w36, D4 + T.Stagger]].forEach(function (q) {
+        S.leave(q[0].fig, 4, { name: "crossFade", dur: 1, delay: q[1] });
+        S.leave(q[0].face, 4, { name: "crossFade", dur: T.Fade, delay: q[1] });
+      });
+      var w1296 = loWorked(S, LO.l, 104, "losses", LOV.l1, { face: IN(4, D4d + T.Fly - T.CrossFade),
+        fig: { in: 4, delay: D4d, motion: { name: "fly", from: lf[3], k: KFE3, ink: true } } });
+      /* click 5: the other 199 cells of l (cascade) */
+      S.cascade(l.blocks, 5);
+      /* click 6: l_1's line and 1296 go; the arrow to l bar (drawOn), its symbol; l bar = (l_1 + ... + l_200) / 200 =
+         2140 in the strip, l_1, the dots and l_200 flying from l's first cell, its middle and its last cell (a part
+         flies to its place: the cells stay); 2140 flies into l bar's panel */
+      lf.concat([w1296.face, w1296.fig]).forEach(function (it) { S.leave(it, 6, FADE); });
+      loArrow(S, "lb", { in: 6 });
+      P = FORM36.lb;
+      var D6 = T.Fade + T.CrossFade, D6c = D6 + 4 * T.Stagger + T.Fly, D6d = D6c + T.CrossFade, lcx = LO.l + LO.cw / 2;
+      var lbf = [loForm(S, parts(P, [0, 1, 3, 5, 7, 8]), IN(6, T.Fade))];
+      [[2, WL.cy(0)], [4, WB.y + WB.h / 2], [6, WL.cy(NW - 1)]].forEach(function (q, i) {
+        lbf.push(loForm(S, parts(P, [q[0]]), { in: 6, delay: D6 + 2 * i * T.Stagger, motion: { name: "fly", from: [lcx, q[1]], k: 0.4, ink: true } }));
+      });
+      lbf.push(loForm(S, parts(P, [9]), IN(6, D6c)));
+      loLbar(S, { sym: IN(6), face: IN(6, D6d + T.Fly - T.CrossFade), fig: { in: 6, delay: D6d, motion: { name: "fly", from: lbf[4], k: KFE3,
+        ink: true } } });
+      /* click 7: the back arrow from l bar over the top to theta hat (drawOn), the tag nabla (popIn) */
+      loArrow(S, "back", { in: 7 });
+      loNabla(S, { in: 7, delay: T.DrawOn, motion: "popIn" });
+      /* click 8: l bar's line goes; theta hat <- theta hat - alpha nabla */
+      lbf.forEach(function (it) { S.leave(it, 8, FADE); });
+      formula(S, FORM36.upd, IN(8, T.Fade));
+      outFirst(S);
     } },
 
     { title: "One purchase", build: function (S) {
@@ -9961,10 +10236,11 @@ window.AIP_MARKET = {
       say(S, this, []);
       capt(S, "SGD: one purchase per step, drawn at random.", { at: [WB.x + WB.w + 36, WL.cy(K6)], side: "right", in: 2 });
       wall(S);
-      /* the lit wall and the count fade; a lit row runs over the rows, slowing, and stops on step 6's draw */
+      /* scene 36's loop and its formula fade (G25: until G26's scenes take this one's place); a lit row runs over the
+         rows, slowing, and stops on step 6's draw */
       var out = { name: "crossFade", dur: T.Fade };
-      S.leave(S.svg(allLitMk(WL)), 1, out);
-      S.leave(S.svg(countMk(1)), 1, out);
+      loopEnd(S).forEach(function (it) { S.leave(it, 1, out); });
+      before(S, FORM36.upd);
       S.svg(litRowMk(K6), { delay: T.Fade, motion: { name: "roulette", boxes: ROWBOX, stop: K6, path: rowPath(K6) } });
     } },
 
@@ -10276,8 +10552,8 @@ window.AIP_MARKET = {
     pre.textContent += "\n" + lines.join("\n");
   }
 
-  /* ==== the pages: PAGES[n - 1] (1: A; 2: D; 3 and 4: G); FIRST: each page's first scene in the market's TOTAL (40
-     since G22: 1, 19, 33, 38), from the pages' lengths; NEXT: where a page's last click leads (GD-PLAN.md, "Next
+  /* ==== the pages: PAGES[n - 1] (1: A; 2: D; 3 and 4: G); FIRST: each page's first scene in the market's TOTAL (43
+     since G25: 1, 19, 35, 41), from the pages' lengths; NEXT: where a page's last click leads (GD-PLAN.md, "Next
      buttons") */
   var PAGES = [{ file: "05_market_1_method.html", title: "The market", scenes: P1 },
     { file: "05_market_2_purchases.html", title: "Many purchases", scenes: P2 },

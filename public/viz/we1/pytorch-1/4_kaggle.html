@@ -3893,7 +3893,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
-     opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 10);
+     opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 14);
    - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
      own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
@@ -3996,7 +3996,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* the links: a tab of the shell asks for its address; any other link of the page (an end button, the last slide's
      button) leads on as Next does. A click with a modifier key, and a link that opens a new tab (target _blank: the
-     notebook's link, PyTorch 1 scene 10), the browser opens as it does */
+     notebook's link, PyTorch 1 scene 14), the browser opens as it does */
   doc.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a || a.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -4062,18 +4062,18 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </script>
 <script id="pt-facts">
 window.PT_FACTS = {
- "axes": "minutes 0, 10, 20, 30, 40; price 100, 101, 102; Pearson 0, 0.01, 0.02, 0.03, 0.04, 0.05; -1, 0, 1",
+ "axes": "price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0.03, 0.04, 0.05; -1, 0, 1",
  "batch": "4,096",
  "batches": "103",
  "epochs": "4",
  "example book": "98, 99, 100, 101, 102, 103",
- "example minute": "25",
+ "example minute": "26",
  "example price": "100.5, 101",
  "example relu": "-2, 0, 2",
  "example row": "12.5, 8.1, 6.4, 3.9, 10.3",
  "example shuffled": "318224, 9071, 402615, 77310, 250981, 141002",
  "example submission": "(1, 0.12), (2, -0.05), (3, 0.31)",
- "example walk": "100.2, 100.14, 100.12, 100.22, 100.4, 100.52, 100.65, 100.65, 100.58, 100.61, 100.55, 100.56, 100.64, 100.66, 100.74, 100.85, 100.92, 100.86, 100.88, 101, 101.17, 101.29, 101.24, 101.06, 101.24, 101.3, 100.99, 101.09, 101.11, 101.19, 101.31, 101.27, 101.36, 101.49, 101.37, 101.43, 101.5, 101.66, 101.68, 101.69, 101.8",
+ "example walk": "99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101",
  "example y": "-0.31",
  "features": "785",
  "groups": "20",
@@ -4130,12 +4130,12 @@ window.PT_FACTS = {
    type of words, figures (a number alone, outside the sentences and titles, in HTML or SVG) and math, at the size it
    shows; every number of 4 or more in its words that no number it declares covers ("stray"); per click the sentences
    and the symbols on screen. Added for this page (plan/PLAN.md, "Checks"): every number declared (S.fact, through
-   PT.F) under a key of window.PT_FACTS with the value held there; at most two sentences on screen on every click; no
-   label box overlapping another on any click. A label: the text of
-   one element of words (a sentence, the title, the numeral, words of the kit's txt, a formula, an SVG text), its box
-   per line the ink of its text (the line's box from the layout, its top and bottom from the canvas metrics of its
-   face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by more than
-   1 px both ways.
+   PT.F) under a key of window.PT_FACTS with the value held there; at most two sentences on screen on every click, the
+   captions (PT.cap, .cap) counted with the text column's; no label box overlapping another on any click. A label: the
+   text of one element of words (a sentence, a caption, the title, the numeral, words of the kit's txt, a formula, an
+   SVG text), its box per line the ink of its text (the line's box from the layout, its top and bottom from the canvas
+   metrics of its face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by
+   more than 1 px both ways.
    window.PT_AUDIT(scenes, first): pt.js calls it in ?audit. */
 (function (global) {
   "use strict";
@@ -4143,7 +4143,7 @@ window.PT_FACTS = {
   /* type floors in stage px (the kit's rules: words 28, figures 38; KaTeX's scripts 25) */
   var FLOOR = { word: 28, figure: 38, "math base": 28, "math script": 25 };
   var SYMS = /^(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|nabla)$/;
-  var LABEL = ".stmt, .title, .num-big, .tex, .t, text";
+  var LABEL = ".stmt, .title, .num-big, .tex, .t, .cap, text";
   /* a figure: a number alone (its sign, digits, the comma of thousands, the point, a percent sign) */
   var FIG = /^[\u2212+\-]?\d[\d.,]*%?$/;
   function extraAudit(scenes, first) {
@@ -4217,7 +4217,7 @@ window.PT_FACTS = {
           if (el.closest(".btn")) size("word", px, num, s1);
           else if (!el.closest(".num-big") && hex(cs.color)) {
             if (el.closest(".katex")) size(el.closest(".msupsub") ? "math script" : "math base", px, num, s1);
-            else { size(FIG.test(s1) && !el.closest(".stmt, .title") ? "figure" : "word", px, num, s1); texts.push(s1); }
+            else { size(FIG.test(s1) && !el.closest(".stmt, .title, .cap") ? "figure" : "word", px, num, s1); texts.push(s1); }
           }
         }
         note(cs.backgroundColor, el, num);
@@ -4230,7 +4230,7 @@ window.PT_FACTS = {
        (nabla too) with its hat, subscript and star, one symbol each */
     function sentences(el) {
       var c = el.cloneNode(true);
-      Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.replaceWith("M"); });
+      Array.prototype.forEach.call(c.querySelectorAll(".katex, code"), function (k) { k.replaceWith("M"); });
       return (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
     }
     function symbols(src, into) {
@@ -4250,10 +4250,13 @@ window.PT_FACTS = {
         into[(hat ? "hat " : "") + (name.length > 1 ? "\\" + name : name) + tail] = 1;
       }
     }
-    var most = { s: [-1, ""], k: [-1, ""] };
+    var most = { s: [-1, ""], k: [-1, ""] }, caps = 0;
     function minimal(st, num, b) {
       var sent = 0, syms = {};
       Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { if (shown(el, st)) sent += sentences(el); });
+      Array.prototype.forEach.call(st.querySelectorAll(".capt .cap"), function (el) {
+        if (shown(el, st)) { sent += Math.max(1, sentences(el)); caps += 1; }
+      });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);
       });
@@ -4374,7 +4377,7 @@ window.PT_FACTS = {
     var nt = Object.keys(used).filter(function (h) { return !tokens[h]; }).length;
     lines.push("EXTRA " + (bad + stray + nt + over + overlaps + unkeyed === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length +
       " colours, " + nt + " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray +
-      " stray numbers; " + unkeyed + " numbers without their key; " + over + " clicks above two sentences; " + overlaps + " label overlaps");
+      " stray numbers; " + unkeyed + " numbers without their key; " + over + " clicks above two sentences, " + caps + " captions counted; " + overlaps + " label overlaps");
     pre.textContent += "\n" + lines.join("\n");
   }
   global.PT_AUDIT = extraAudit;
@@ -4608,10 +4611,11 @@ window.PT_FACTS = {
    - PTW.wall(o): a wall whose Box is exactly o.w x o.h px, its top left at (o.x, o.y): as many columns and rows of cells
      as fit with a pad of 2 px or more, the rest of each length split between its two pads. o.cut: a y in px where the
      wall is cut later (S.glide of the part under it): the rows are set so that the cut falls in the middle of the gap
-     between two rows. o.role: "data" (given data, X and y: Ghost and UnlitFig cells, each column its own share of
-     UnlitFig, 0.45 on average), "net" (the network's W and b: White and Ghost, o.share White, 0.8), "back" (a
-     gradient on the back of a W: Ghost and UnlitFig, o.share UnlitFig, 0.3), "blank" (no cells: the Box alone); o.seed
-     (1). Returns w:
+     between two rows. o.role: the colours of its cells by role (style/README.md, Rules, Colours by role; ROLES below,
+     through DL.Wall's shades): "data" (X and y: Ghost and Sky cells, each column its own share of Sky, 0.45 on
+     average), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the predictions: Mint, every
+     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient on the back of a W: Ghost and
+     UnlitFig, o.share UnlitFig, 0.3), "blank" (no cells: the Box alone); o.seed (1). Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.wall: the DL.Wall that holds the places
        of the cells (w.wall.left(j), w.wall.top(k), w.wall.cx(j), w.wall.cy(k), w.wall.cw, w.wall.ch);
        w.frame(y0, y1): the Box, or its part from y0 to y1 (px; the parts of a cut wall);
@@ -4635,16 +4639,19 @@ window.PT_FACTS = {
      on the sides "left" and "right" the figure turned, reading upward. A figure whose ground and two bars are longer
      than the line stands beside the line, outside it (pad 10 px). Its parts as DL.dims's (g.d0, g.d1, line.dl, g.dn,
      data-dims), so that S.dimsGlide works on it; "top" and "bottom" with the figure on the line: DL.dims itself.
-   - PTW.rand(seed): the generator, numbers in [0, 1). */
+   - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2;
   var CELL = 4, GAP = 2, PITCH = CELL + GAP, PAD = 2;
+  /* the shades of the cells by role, the dim one first, and the share of the bright one; one shade: every cell in it */
   var ROLES = {
-    data: { fills: ["Ghost", "UnlitFig"], share: 0.45 },
-    net: { fills: ["Ghost", "White"], share: 0.8 },
-    back: { fills: ["Ghost", "UnlitFig"], share: 0.3 },
-    blank: { fills: [], share: 0 }
+    data: { shades: ["Ghost", D.ROLES.data], share: 0.45 },
+    net: { shades: ["Ghost", D.ROLES.parameters], share: 0.8 },
+    pred: { shades: [D.ROLES.predictions], share: 1 },
+    loss: { shades: ["Unlit", D.ROLES.losses], share: 0.5 },
+    back: { shades: ["Ghost", "UnlitFig"], share: 0.3 },
+    blank: { shades: [], share: 0 }
   };
 
   /* ==== the generator: mulberry32 */
@@ -4684,13 +4691,13 @@ window.PT_FACTS = {
     var cx = fit(o.w), cy = o.cut == null ? fit(o.h) : fitCut(o.h, o.cut - o.y);
     var m = cx[0], n = cy[0], share = o.share == null ? role.share : o.share, r = rand(o.seed);
     var dw = new D.Wall({ x: o.x, y: o.y + cy[1] - cx[1], rows: n, cols: m, cw: CELL, ch: CELL, gx: GAP, gy: GAP, pad: cx[1],
-      fills: role.fills });
-    /* the counts: 1 the dim fill, 2 the bright one; data: each column its own share of the bright fill */
+      shades: role.shades });
+    /* the counts: 1 the dim shade, 2 the bright one (one shade: 1); data: each column its own share of the bright one */
     var col = [], counts = [], j, k;
     for (j = 0; j < m; j += 1) col.push(o.role === "data" || o.role == null ? share * (0.45 + 1.1 * r()) : share);
     for (k = 0; k < n; k += 1) {
       var row = [];
-      for (j = 0; j < m; j += 1) row.push(role.fills.length ? (r() < col[j] ? 2 : 1) : 0);
+      for (j = 0; j < m; j += 1) row.push(role.shades.length > 1 ? (r() < col[j] ? 2 : 1) : role.shades.length);
       counts.push(row);
     }
     var w = { box: { x: o.x, y: o.y, w: o.w, h: o.h }, ncols: m, nrows: n, padX: cx[1], padTop: cy[1], padBottom: cy[2], wall: dw,
@@ -4700,14 +4707,14 @@ window.PT_FACTS = {
       return D.rect(o.x, a, o.w, b - a, V("Box"));
     };
     w.cells = function (k0, k1) {
-      var by = role.fills.map(function () { return []; });
+      var by = role.shades.map(function () { return []; });
       for (var kk = k0; kk < k1; kk += 1) {
         for (var jj = 0; jj < m; jj += 1) {
           var c = counts[kk][jj];
           if (c > 0) by[c - 1].push([dw.left(jj), dw.top(kk)]);
         }
       }
-      return by.map(function (pts, i) { return cellPath(pts, role.fills[i]); }).join("");
+      return by.map(function (pts, i) { return cellPath(pts, role.shades[i]); }).join("");
     };
     w.rowsIn = function (y0, y1) {
       var k0 = 0, k1 = n;
@@ -4819,7 +4826,7 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, CELL: CELL, GAP: GAP, PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 
 </script>
@@ -4852,7 +4859,7 @@ window.PT_FACTS = {
      triangle's three points) }.
    - PTN.net(o): the parts, each its markup (SVG, stage px) and its box; n.P its places, n.o its options.
      n.X: the wall of X (PTW.wall, role data); n.W[k - 1], n.b[k - 1]: the walls of W_k and b_k (role net); n.y: y's
-     wall (PTW.vector, role data); n.l: l's wall (PTW.vector, role net; null without l); n.wall(part, k, o): a new
+     wall (PTW.vector, role data); n.l: l's wall (PTW.vector, role loss; null without l); n.wall(part, k, o): a new
      wall in the place of part ("X", "W", "b", "y", "l") with o.role, o.seed, o.share (new cells, a back, a blank);
      n.changed(part, k, o): the part's wall after a step, the same cells with o.share of them (0.12) changed, chosen
      by PTW.rand(o.seed). Each wall holds its seed, role and share (w.seed, w.role, w.share).
@@ -4947,7 +4954,7 @@ window.PT_FACTS = {
       q = q || {};
       var b = part === "W" ? R.W[k - 1] : part === "b" ? R.b[k - 1] : part === "X" ? R.X : part === "y" ? R.y : R.l;
       if (!b) throw new Error("PTN: no part " + part + (k ? " " + k : ""));
-      var role = q.role || (part === "X" || part === "y" ? "data" : "net"), s0 = q.seed == null ? seed + 1 : q.seed;
+      var role = q.role || (part === "X" || part === "y" ? "data" : part === "l" ? "loss" : "net"), s0 = q.seed == null ? seed + 1 : q.seed;
       var spec = { x: b.x, y: b.y, w: b.w, h: b.h, role: role, seed: s0, share: q.share };
       var w = part === "y" || part === "l" ? P.vector(spec) : P.wall(spec);
       w.seed = s0;
@@ -5084,7 +5091,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    1,
-   4
+   8
   ],
   "js": "scenes_problem.js"
  },
@@ -5095,8 +5102,8 @@ window.PT_PIECES = [
   "title": "The method",
   "kind": "engine",
   "scenes": [
-   5,
-   5
+   9,
+   9
   ],
   "js": "scenes_method.js"
  },
@@ -5116,8 +5123,8 @@ window.PT_PIECES = [
   "title": "Kaggle",
   "kind": "engine",
   "scenes": [
-   6,
-   10
+   10,
+   14
   ],
   "js": "scenes_kaggle.js"
  }
@@ -5126,7 +5133,7 @@ window.PT_PIECES = [
    window.PT. build.py inlines it after the kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py,
    window.PT_PIECES from pieces.py), audit.js and the drawing files, and before the piece's scene file; the scene file
    fills the registry (PT.scene), then the page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (10).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (14).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("420,708", "-0.31"), or the whole value of a list fact whose
@@ -5140,12 +5147,19 @@ window.PT_PIECES = [
      formulas). lines: [{ text, in, out }], in reading order, one sentence each: shown from click
      in (1) to click out - 1 (no out: to the last click), at most two on screen on any click (more: an error, as DL.say
      throws). The sentences on screen stack from the top under the title; one that a sentence above it leaves to
-     glides up to its new place on that click (S.glide), one that goes fades (S.leave, crossFade).
+     glides up to its new place on that click (S.glide), one that goes fades (S.leave, crossFade). For sentences about
+     the whole scene; a sentence about one object is a caption (PT.cap).
+   - PT.cap(S, text, o): a caption: one sentence about one object, beside it (the kit's DL.caption; style/README.md,
+     Rules, Captions; plan/advice/CAPTIONS.md). o as the kit's: to (the object's box) or at (the pointer's tip), side,
+     along, p, w, gap, in, delay, out, motion, area; and o.after: the caption before it about the same object (without
+     an out of its own): the two cross-fade on click in, in place of popIn. Two sentences in one caption: an error.
+     Returns the stage element (it.cap: side, tip, p, box). After a scene's build the page counts PT.say's sentences
+     and the captions on every click together: more than two on screen: an error.
    - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 10).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 10" (first and total from the pieces); Next on its
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 14).
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 14" (first and total from the pieces); Next on its
      last click opens the next piece at its first frame (an engine piece <file>#<first scene>.1, a session
      <file>#session-N&first), Back on its first click the piece before at its last frame (<file>#end,
      <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece of the holder
@@ -5229,8 +5243,43 @@ window.PT_PIECES = [
         if (ny !== y) { S.glide(s.it, b, { by: [0, ny - y] }); y = ny; }
       });
       if (s.outB) S.leave(s.it, s.outB, "crossFade");
+      noted(S, s.text, s.it);
     });
     return box;
+  }
+
+  /* ==== captions, and the count of a scene's sentences */
+  /* the sentences of a text: its ends of sentences, a formula and a code span one word each; one at least */
+  function sentencesIn(html) {
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    Array.prototype.forEach.call(d.querySelectorAll(".katex, code"), function (k) { k.textContent = "M"; });
+    return Math.max(1, (d.textContent.match(/[.!?](?=\s|$)/g) || []).length);
+  }
+  function noted(S, text, it) { (S.ptLines = S.ptLines || []).push({ text: text, it: it }); }
+  function cap(S, text, o) {
+    var q = {}, k, n = sentencesIn(text), it;
+    o = o || {};
+    if (n > 1) throw new Error("PT.cap: " + n + " sentences in one caption: " + text);
+    for (k in o) if (has(o, k) && k !== "after") q[k] = o[k];
+    it = D.caption(S, text, q);
+    if (o.after) {
+      if (o.after.outB) throw new Error("PT.cap: the caption before leaves on click " + o.after.outB + " by an out of its own: " + text);
+      S.swap(o.after, it, o.in || 1, "crossFade");
+    }
+    noted(S, text, it);
+    return it;
+  }
+  /* at most two sentences on screen on every click of a scene built, PT.say's and the captions together */
+  function counted(S) {
+    var rows = S.ptLines || [], b, on;
+    for (b = 1; b <= S.beats; b += 1) {
+      on = rows.filter(function (r) { return b >= r.it.inB && !(r.it.outB && b >= r.it.outB); });
+      if (on.length > 2) {
+        throw new Error("PT: scene " + (S.pt ? S.pt.n : "?") + ", " + on.length + " sentences on click " + b + ", at most two: " +
+          on.map(function (r) { return r.text.replace(/<[^>]*>/g, "").slice(0, 40); }).join(" | "));
+      }
+    }
   }
 
   /* ==== the formula strip: one formula at a time */
@@ -5302,6 +5351,7 @@ window.PT_PIECES = [
       return { title: spec.title, n: sn, build: function (S) {
         S.pt = { n: sn, num: o.first + j, title: spec.title, kicker: p ? p.title : "" };
         spec.build(S);
+        counted(S);
       } };
     });
     var go = function () {
@@ -5325,248 +5375,293 @@ window.PT_PIECES = [
   }
 
   global.PT = { PIECES: PIECES, FACTS: FACTS, TOTAL: TOTAL, SCENES: REG, F: F, Ftex: Ftex, value: value, minus: minus, say: say,
-    formula: formula, scene: scene, page: page, X: X0, W: W, FX: FX, FBASE: FBASE };
+    cap: cap, formula: formula, scene: scene, page: page, X: X0, W: W, FX: FX, FBASE: FBASE };
 })(window);
 
 </script>
 <script id="pt-scenes">
-/* scenes_kaggle.js: the scenes of "Kaggle" (4_kaggle.html), scenes 6 to 10 of plan/PLAN.md, "4_kaggle.html", 13 clicks
-   (2, 3, 2, 4, 2); places from plan/VISUAL.md, "Kaggle". Every number through PT.F with its key of model.py; the walls
-   from walls.js (PTW), the file drawing from drawings.js (PTD), the envelope from the kit (DL.drawing, S.unseal).
-   - The crowd: the teams as squares 6 px on a pitch of 9 px, 39 a row, square k rank k (rows of Unlit); scene 6 at
-     (700, 300) with "1,091 teams" over it; scenes 9 and 10 at (1450, 300) (VISUAL.md, K4). Ours (rank 449) lit: White
-     with the kit's halo (RHalo, 7 px), the Ink pointer under it on a Paper ground (it reads on the squares).
-   - Scene 7: the walls at scene 4's scale (0.45 px a feature, 600 px for 525,886 rows): X (700, 190) and y 40 px right
-     of it; X_test (1260, 190), 353 x 614, its dimension lines 785 (above) and 538,150 (left, turned); the sealed
-     envelope (150 px) right of X_test, its body centred on y 517; the symbols X and y over their walls, X_test over
-     its dimension line 785 (KaTeX 52 px, as scene 4's); click 2: the file drawing and its three rows (Inconsolata,
-     Code 34) under X_test.
-   - Scene 8: the training walls, their symbols and the file fade; X_test, its dimension lines, its symbol and the
-     envelope glide 520 px left (X_test at x 740), a copy at the old place fading as they go; the predictions (White
-     cells) 32 px right of X_test, y hat under them (KaTeX 48 px, as the method's); the result panel "Pearson" (empty)
-     at (1572, 480); click 2: the number line -1 to 1 (x 1372 to 1772, y 690).
-   - Scene 9: the symbols X_test and y hat fade with the predictions; X_test as two parts (the cut at y 497, drawn since
-     scene 7): the lower part glides 40 px down, each part with the break mark across it; the words "public" and
-     "private" over the places of their result panels (centred on the envelope, x 1233; the panels 200 x 82 at the
-     middle of each part); click 2: the private part's White frame; click 3: the envelope opens, the two panels rise
-     from its mouth; click 4: the crowd, ours lit, the pointer.
-   - The leaving ink of a scene's first click is drawn again in that scene and leaves (crossFade); what glides on a first
-     click leaves a copy at its old place that fades (Fade) as it glides.
-   - Scene 10: scene 9's ink fades; the link alone (an a element, target _blank, rel noopener; two lines broken after
-     "AIP-PAGE/") at (680, 747); click 2: the crowd as in scene 9 with five marks, each a leader (Ink on a Paper ground)
-     and its words: 1st (left of row 1), 10th and 100th (above), ours and 500th (below). */
+/* scenes_kaggle.js: the scenes of "Kaggle" (4_kaggle.html), scenes 10 to 14 of plan/PLAN.md, "4_kaggle.html", 14 clicks
+   (2, 3, 3, 4, 2); places from plan/VISUAL.md, "Kaggle". Every number through PT.F with its key of model.py; the walls
+   from walls.js (PTW), the file drawing from drawings.js (PTD), the envelope from the kit (DL.drawing, S.unseal); the
+   sentences beside their objects are captions (PT.cap). Colours by role: X_test Sky, the predictions Mint, their names
+   in the roles' Word colours; the scores White panels; the crowd Unlit, ours White.
+   - The crowd: the teams as squares 6 px on a pitch of 9 px, 39 a row, square k rank k (rows of Unlit); scene 10 at
+     (700, 300) with "1,091 teams" over it; scenes 13 and 14 at (1450, 300). Ours (rank 449) lit: White with the kit's
+     halo (RHalo, 7 px), the Ink pointer under it on a Paper ground (it reads on the squares).
+   - Scene 11: X_test alone at (740, 190), 353 x 614 (0.45 px a feature, 600 px for 525,886 rows, scene 8's scale), its
+     dimension lines 785 (above) and 538,150 (left, turned), its name over the line 785; the sealed envelope (150 px)
+     right of it, its body centred on y 517; click 2: submission.csv under X_test, the file drawing and its first lines
+     (Inconsolata, Code 34: the head "ID, prediction", three invented rows); click 3: a small copy of the file flies
+     into the envelope (it ends behind the envelope's body).
+   - Scene 12: X_test and the envelope stay; the predictions 32 px right of X_test, y hat under them; the result panel
+     "Pearson" (empty) at (1572, 480); click 2: the number line -1 to 1 (x 1372 to 1772, y 690) with a word over each
+     tick; click 3: the part of the line from -0.15 to 0.15 lit.
+   - Scene 13: X_test in its two parts, public over private in the proportion of "leaderboard shares" (49, 51: the cut at
+     y 491), the lower part 40 px down; right of each part its result panel, empty, its name over it (click 1 public,
+     click 2 private, the private part framed); click 3: the envelope opens, a card with the score rises into each
+     panel; click 4: the crowd, ours lit, the pointer, a leader from it to its caption under the crowd.
+   - Scene 14: the link (an a element, target _blank, rel noopener; two lines broken after "AIP-PAGE/") at (680, 747);
+     click 2: the crowd as in scene 13 with five marks, each a leader (Ink on a Paper ground) and its words: 1st (left of
+     row 1), 10th and 100th (above), ours and 500th (below).
+   - From scene to scene: what stays is drawn in the same elements at the same place (the engine shows it at once); what
+     goes is drawn again and fades on the new scene's first click (gone, goneCap). */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, F = PT.F;
+  var DATA = D.ROLES.data, PRED = D.ROLES.predictions;
   function num(key) { return +String(PT.value(key)).replace(/,/g, ""); }
-  /* a layer at (x, y): S.svg's element (its markup in stage px) placed there, so that a scene can draw the ink a glide
-     of the scene before left at its place (the same markup, the same place: the engine shows it at once) */
-  function lay(S, markup, x, y) {
-    return S.add('<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + markup + "</svg>", x, y, { cls: "layer" });
+  function svgs(S, list) { return list.map(function (m) { return S.svg(m); }); }
+  function down(markup, dy) { return '<g transform="translate(0,' + dy + ')">' + markup + "</g>"; }
+  function word(x, cy, s, anchor) { return D.label(x, cy, s, T.Label, V("Grey"), anchor || "middle"); }
+  /* the ink of the scene before that goes: drawn again, it fades on this scene's first click; goneCap: a caption
+     [text, options] of it (DL.caption: PT counts no sentence that is on its way out) */
+  function gone(S, markup) { S.leave(S.svg(markup), 1, "crossFade"); }
+  function goneCap(S, c) {
+    var o = {}, k, it;
+    for (k in c[1]) if (!/^(in|out|delay|after)$/.test(k)) o[k] = c[1][k];
+    it = D.caption(S, c[0], o);
+    it.plays = [];
+    S.leave(it, 1, "crossFade");
   }
 
   /* ==== the crowd */
   var TEAMS = num("teams"), RANK = num("rank"), PER = 39, SQ = 6, PITCH = 9, ROWS = Math.ceil(TEAMS / PER);
-  var C6 = [700, 300], C9 = [1450, 300], CH = PITCH * (ROWS - 1) + SQ;
+  var C6 = [700, 300], C9 = [1450, 300], CW = PITCH * (PER - 1) + SQ, CH = PITCH * (ROWS - 1) + SQ;
   function sqAt(c, r) { var i = r - 1; return [c[0] + PITCH * (i % PER), c[1] + PITCH * Math.floor(i / PER)]; }
   function row(c, k) {
     var d = "", n = Math.min(PER, TEAMS - PER * k);
     for (var j = 0; j < n; j += 1) d += "M" + (c[0] + PITCH * j) + " " + (c[1] + PITCH * k) + "h" + SQ + "v" + SQ + "h-" + SQ + "z";
     return '<path d="' + d + '" style="fill:' + V("Unlit") + '"/>';
   }
-  function crowd(c) { var out = ""; for (var k = 0; k < ROWS; k += 1) out += row(c, k); return out; }
-  function teamsLabel(S) { return D.label(C6[0], C6[1] - 30, F(S, "teams") + " teams", T.Label, V("Grey"), "start"); }
-  /* the crowd with ours lit: ours a lamp of the crowd's element that switches on (LightOn) once the crowd is in */
-  function crowdLit(c) {
-    var p = sqAt(c, RANK), h = T.Halo;
-    return crowd(c) + '<g class="lt" data-d="' + T.CrossFade + '">' + D.rect(p[0] - h, p[1] - h, SQ + 2 * h, SQ + 2 * h, V("RHalo")) +
-      D.rect(p[0], p[1], SQ, SQ, V("White")) + "</g>";
+  function rowsOf(c) { var out = []; for (var k = 0; k < ROWS; k += 1) out.push(row(c, k)); return out; }
+  function crowd(c) { return rowsOf(c).join(""); }
+  function teams(S, c) { return word(c[0], c[1] - 30, F(S, "teams") + " teams", "start"); }
+  /* ours lit: a lamp White with its halo */
+  function ours() {
+    var p = sqAt(C9, RANK), h = T.Halo;
+    return D.rect(p[0] - h, p[1] - h, SQ + 2 * h, SQ + 2 * h, V("RHalo")) + D.rect(p[0], p[1], SQ, SQ, V("White"));
   }
   /* the pointer under ours: 24 x 21, its tip 4 px under the halo; its Paper ground 3 px round it */
-  var PTR = (function () { var p = sqAt(C9, RANK); return { x: p[0] + SQ / 2, y: p[1] + SQ + T.Halo + 4 }; })();
+  var PTR = (function () { var p = sqAt(C9, RANK); return { x: p[0] + SQ / 2, y: p[1] + SQ + T.Halo + 4, h: 21 }; })();
   function pointer() {
-    var x = PTR.x, y = PTR.y, pts = [[x, y], [x + 12, y + 21], [x - 12, y + 21]].map(function (q) { return q.join(","); }).join(" ");
+    var x = PTR.x, y = PTR.y, pts = [[x, y], [x + 12, y + PTR.h], [x - 12, y + PTR.h]].map(function (q) { return q.join(","); }).join(" ");
     return '<polygon points="' + pts + '" style="fill:' + V("Paper") + ";stroke:" + V("Paper") + ';stroke-width:6;stroke-linejoin:round"/>' +
       '<polygon points="' + pts + '" style="fill:' + V("Ink") + '"/>';
   }
-
-  /* ==== the walls (scene 7's places; from scene 8 on the test group stands DX px left) */
-  var YT = 190, XH = Math.round(num("features") * 0.45), XHT = 600, HT = Math.round(XHT * num("test") / num("minutes"));
-  var XA = 700, VA = XA + XH + 40, XB = 1260, CUT = YT + HT / 2, DX = -520, GAP = 40;
-  var ENV = { cx: XB + XH + 140, s: 150 };
-  ENV.top = CUT + GAP / 2 - 0.72 * ENV.s;
-  var XL = XB + DX, C = ENV.cx + DX;
-  var XW = PTW.wall({ x: XA, y: YT, w: XH, h: XHT, role: "data", seed: 7 });
-  var YW = PTW.vector({ x: VA, y: YT, h: XHT, role: "data", seed: 8 });
-  var XTW = PTW.wall({ x: XB, y: YT, w: XH, h: HT, role: "data", seed: 61, cut: CUT });
-  var KC = XTW.rowsIn(YT, CUT)[1];
-  function training() { return XW.markup() + YW.markup(); }
-  function upper() { return XTW.frame(YT, CUT + 1) + XTW.cells(0, KC); }
-  function lower() { return XTW.frame(CUT, YT + HT) + XTW.cells(KC, XTW.nrows); }
-  function dims(S) {
-    var b = [XB, YT, XH, HT];
-    return D.dims(b, "top", F(S, "features"), { size: 38, off: 34 }) + PTW.dims(b, "left", F(S, "test"), { size: 38, off: 30 });
+  /* a leader across the squares: Ink 3 px on a Paper ground of 7 px */
+  function leader(pts) {
+    var o = { cap: "butt", join: "miter" };
+    return D.pline(pts, V("Paper"), 7, o) + D.pline(pts, V("Ink"), 3, o);
   }
-  function envelope(name) { return D.drawing(name || "envelope", ENV.cx, ENV.top, ENV.s); }
-  /* submission.csv under X_test: the file drawing (100 px) and its rows (ID, prediction; example submission) right of
-     it, centred together under X_test, the rows centred on the sticker's middle */
+
+  /* ==== X_test, its two parts, its dimension lines and its name; the envelope */
+  var SHARES = PT.value("leaderboard shares").split(", ").map(Number);
+  var XT = 740, YT = 190, XH = Math.round(num("features") * 0.45), HT = Math.round(600 * num("test") / num("minutes"));
+  var CUT = YT + Math.round(HT * SHARES[0] / 100), GAP = 40;
+  var XTW = PTW.wall({ x: XT, y: YT, w: XH, h: HT, role: "data", seed: 61, cut: CUT });
+  /* the wall in the elements that stand from scene to scene: per part its ground and its cells in four bands; d: the
+     delay of its entry (the grounds fade in, the bands cascade); no d: it stands. Returns { up, lo }, the elements of
+     each part */
+  function xtest(S, d) {
+    var o = d == null ? {} : { delay: d }, up = [S.svg(XTW.frame(YT, CUT + 1), o)], lo = [S.svg(XTW.frame(CUT, YT + HT), o)];
+    var ub = svgs(S, XTW.bands(4, YT, CUT)), lb = svgs(S, XTW.bands(4, CUT, YT + HT));
+    if (d != null) S.cascade(ub.concat(lb), 1, { delay: d + T.Fade });
+    return { up: up.concat(ub), lo: lo.concat(lb) };
+  }
+  function upper() { return XTW.frame(YT, CUT + 1) + XTW.bands(1, YT, CUT)[0]; }
+  function lower() { return XTW.frame(CUT, YT + HT) + XTW.bands(1, CUT, YT + HT)[0]; }
+  function dims(S) {
+    var b = [XT, YT, XH, HT];
+    return D.dims(b, "top", F(S, "features"), { size: 38, off: 24 }) + PTW.dims(b, "left", F(S, "test"), { size: 38, off: 30 });
+  }
+  /* the name: over the dimension line 785 (baseline NAME.over); scene 13, without the line: right over the wall */
+  var NAME = { over: 124, wall: YT - 18 };
+  function name(S, base, motion) { return D.texAt(S, "X_{\\mathrm{test}}", XT, base, 52, { col: DATA + "Word", motion: motion }); }
+  /* the envelope: its body (the lower 0.54 of the drawing) centred on y 517; its box while sealed */
+  var ENV = { cx: XT + XH + 143, s: 150, top: 517 - 0.72 * 150 };
+  var EBOX = [ENV.cx - 0.411 * ENV.s, ENV.top + 0.449 * ENV.s, 0.822 * ENV.s, 0.542 * ENV.s];
+  function envelope(which) { return D.drawing(which || "envelope", ENV.cx, ENV.top, ENV.s); }
+
+  /* ==== submission.csv under X_test: the file drawing (100 px) and its first lines right of it (the head, Grey, and the
+     rows of "example submission", Ink), the two centred together under X_test */
+  var FILE = (function () {
+    var rows = [], rx = /\((\d+), (-?[\d.]+)\)/g, m;
+    while ((m = rx.exec(PT.value("example submission")))) rows.push(m[1] + ", " + m[2]);
+    var lines = ["ID, prediction"].concat(rows), s = 100, w = PTD.width("file", s), gap = 24, pitch = 36, top = YT + HT + 24;
+    var tw = 0.5 * T.Code * Math.max.apply(null, lines.map(function (l) { return l.length; }));
+    var x0 = XT + (XH - w - gap - tw) / 2, h = pitch * (lines.length - 1) + 0.7 * T.Code;
+    return { lines: lines, s: s, cx: x0 + w / 2, cy: top + h / 2, x: x0 + w + gap, x1: x0 + w + gap + tw, y0: top + 0.35 * T.Code, pitch: pitch };
+  })();
+  /* the drawing's middle: 0.48 of its square */
+  function sheet(cx, cy, s) { return PTD.drawing("file", cx, cy - 0.48 * s, s); }
   function file(S) {
-    var rows = PT.value("example submission"), out = [], rx = /\((\d+), (-?[\d.]+)\)/g, m;
     F(S, "example submission");
-    while ((m = rx.exec(rows))) out.push(m[1] + ", " + m[2]);
-    var s = 100, fw = PTD.width("file", s), gap = 24, tw = 0.5 * T.Code * Math.max.apply(null, out.map(function (r) { return r.length; }));
-    var x0 = XB + XH / 2 - (fw + gap + tw) / 2, top = YT + HT + 24, mid = top + (8.9 + 87.1) / 2 * s / 100;
-    return PTD.drawing("file", x0 + fw / 2, top, s) + out.map(function (r, i) {
-      return D.mono(r, x0 + fw + gap, mid + 38 * (i - 1), T.Code, V("Ink"), "start");
+    return sheet(FILE.cx, FILE.cy, FILE.s) + FILE.lines.map(function (l, i) {
+      return D.mono(l, FILE.x, FILE.y0 + FILE.pitch * i, T.Code, V(i ? "Ink" : "Grey"), "start");
     }).join("");
   }
-  /* the predictions: White cells (role net, all lit), 32 px right of X_test after the glide */
-  var PRW = PTW.vector({ x: XL + XH + 32, y: YT, h: HT, role: "net", seed: 62, share: 1 });
-  /* the symbols (KaTeX, Ink): X and y as scene 4 draws them (52 px), centred over their walls, their baseline 18 px over
-     them; X_test at 52 px over its dimension line 785, from the wall's left edge (centred, it would end 2 px over the
-     Paper ground of the figure 785; under the wall stands the file of scene 7, right of it the envelope and, from scene
-     8 on, the predictions); y hat as the method draws it, 48 px, centred under the predictions, its baseline 58 px
-     under them (over them it would read as the end of the dimension line 785) */
-  var SFS = 52, SYB = YT - 18, STB = 124, YH = { x: XL + XH + 36, base: YT + HT + 58, size: 48 };
-  function symX(S, o) { return D.texAt(S, "X", XA + XH / 2, SYB, SFS, { anchor: "middle", motion: o && o.motion }); }
-  function symY(S, o) { return D.texAt(S, "y", VA + 4, SYB, SFS, { anchor: "middle", motion: o && o.motion }); }
-  function symTest(S, x, o) { return D.texAt(S, "X_{\\mathrm{test}}", x, STB, SFS, { motion: o && o.motion }); }
-  function symHat(S, o) { return D.texAt(S, "\\hat y", YH.x, YH.base, YH.size, { anchor: "middle", motion: o && o.motion }); }
-  /* a result panel: its White face 200 x 82 centred on (cx, cy), the halo (RHalo), its Box; a figure (Value) */
-  var PW = 200, PH = 82;
-  function panel(cx, cy, fig) {
+
+  /* ==== the predictions right of X_test, y hat (as the method draws it, 48 px) under them */
+  var PRW = PTW.vector({ x: XT + XH + 32, y: YT, h: HT, role: "pred", seed: 62 });
+  function yhat(S, motion) {
+    return D.texAt(S, "\\hat y", XT + XH + 36, YT + HT + 58, 48, { anchor: "middle", col: PRED + "Word", motion: motion });
+  }
+
+  /* ==== a result panel: its White face 200 x 82 centred on (cx, cy), the halo (RHalo), its Box; card: the face with a
+     figure (Value) */
+  var PW = 200, PH = 82, BOXH = PH + 2 * (T.Halo + T.BoxPad);
+  function face(cx, cy) { return D.rect(cx - PW / 2, cy - PH / 2, PW, PH, V("White")); }
+  function panel(cx, cy, title) {
     var h = T.Halo, p = T.BoxPad;
-    return D.rect(cx - PW / 2 - h - p, cy - PH / 2 - h - p, PW + 2 * (h + p), PH + 2 * (h + p), V("Box")) +
-      D.rect(cx - PW / 2 - h, cy - PH / 2 - h, PW + 2 * h, PH + 2 * h, V("RHalo")) + D.rect(cx - PW / 2, cy - PH / 2, PW, PH, V("White")) +
-      (fig ? D.fig(cx, cy, fig, T.Value, V("Ink")) : "");
+    return D.rect(cx - PW / 2 - h - p, cy - PH / 2 - h - p, PW + 2 * (h + p), BOXH, V("Box")) +
+      D.rect(cx - PW / 2 - h, cy - PH / 2 - h, PW + 2 * h, PH + 2 * h, V("RHalo")) + face(cx, cy) + word(cx, cy - BOXH / 2 - 24, title);
   }
-  function word(x, cy, s) { return D.label(x, cy, s, T.Label, V("Grey"), "middle"); }
-  var BOXH = PH + 2 * (T.Halo + T.BoxPad);
-  /* scene 8: the panel Pearson and the number line */
-  var PX = 1572, PY = 480, NL = { x0: 1372, x1: 1772, y: 690 };
-  function pearson() { return panel(PX, PY, "") + word(PX, PY - BOXH / 2 - 24, "Pearson"); }
+  function card(cx, cy, fig) { return face(cx, cy) + D.fig(cx, cy, fig, T.Value, V("Ink")); }
+
+  /* ==== scene 12: the panel Pearson and the number line */
+  var PX = 1572, PY = 480, NL = { x0: 1372, x1: 1772, y: 690, near: 0.15 };
+  function on(v) { return (NL.x0 + NL.x1) / 2 + (NL.x1 - NL.x0) / 2 * v; }
+  function line() {
+    return D.line(NL.x0, NL.y, NL.x1, NL.y, V("Ink"), 3) + [-1, 0, 1].map(function (v) {
+      return D.line(on(v), NL.y - 10, on(v), NL.y + 10, V("Ink"), 3);
+    }).join("");
+  }
   function ticks(S) {
-    var t = F(S, "axes").split("; ");
-    return t[t.length - 1].split(", ");
+    var lists = F(S, "axes").split("; "), t = lists[lists.length - 1].split(", ");
+    return t.map(function (v, i) { return D.fig(on(i - 1), NL.y + 44, v, T.Value, V("Grey"), { weight: 700 }); }).join("") +
+      word(on(-1), NL.y - 48, "opposite") + word(on(0), NL.y - 48, "no link") + word(on(1), NL.y - 48, "exact");
   }
-  function lineMk() {
-    var out = D.line(NL.x0, NL.y, NL.x1, NL.y, V("Ink"), 3);
-    [NL.x0, (NL.x0 + NL.x1) / 2, NL.x1].forEach(function (x) { out += D.line(x, NL.y - 10, x, NL.y + 10, V("Ink"), 3); });
-    return out;
+  /* the part of the line near 0, lit as a score panel: White 20 px high, its halo 4 px, its Box 5 px (White on Paper alone
+     does not read); it lies under the line */
+  function nearZero() {
+    var x = on(-NL.near), w = on(NL.near) - x;
+    return [[9, "Box"], [4, "RHalo"], [0, "White"]].map(function (r) {
+      return D.rect(x - r[0], NL.y - 10 - r[0], w + 2 * r[0], 20 + 2 * r[0], V(r[1]));
+    }).join("");
   }
-  function tickFigs(t) {
-    var xs = [NL.x0, (NL.x0 + NL.x1) / 2, NL.x1];
-    return t.map(function (v, i) { return D.fig(xs[i], NL.y + 44, PT.minus(v), T.Value, V("Grey"), { weight: 700 }); }).join("");
-  }
-  function tickWords() { return word((NL.x0 + NL.x1) / 2, NL.y - 40, "no link") + word(NL.x1, NL.y - 40, "exact"); }
-  /* scene 9: the parts (the lower one GAP px down), their marks, the words, the panels, the private part's frame */
-  var LO = { y: CUT + GAP, h: YT + HT - CUT };
-  function marks() {
-    return PTW.band({ x: XL, y: YT, w: XH, h: CUT - YT, role: "blank", at: (YT + CUT) / 2 }).mark +
-      PTW.band({ x: XL, y: LO.y, w: XH, h: LO.h, role: "blank", at: LO.y + LO.h / 2 }).mark;
-  }
-  var PUB = (YT + CUT) / 2, PRI = LO.y + LO.h / 2;
-  function words() { return word(C, PUB - BOXH / 2 - 24, "public") + word(C, PRI - BOXH / 2 - 24, "private"); }
-  /* the private part lit: a White line 3 px, 2 px inside the part's edge (on its Box: White on Paper does not read) */
-  function frame() { return '<g class="lt">' + D.rect(XL + 3.5, LO.y + 3.5, XH - 7, LO.h - 7, "none", { stroke: V("White"), sw: 3 }) + "</g>"; }
 
-  /* ==== scene 6 */
-  PT.scene(6, { title: "Kaggle", build: function (S) {
-    PT.say(S, [{ text: "Kaggle: a website where companies post data and teams compete to predict it." },
-      { text: "DRW's competition drew " + F(S, "teams") + " teams; it has ended, and Kaggle still scores late submissions.", in: 2 }]);
-    var rows = [];
-    for (var k = 0; k < ROWS; k += 1) rows.push(S.svg(row(C6, k)));
-    S.cascade(rows, 1);
-    S.svg(teamsLabel(S), { motion: "popIn" });
+  /* ==== scene 13: the middles of the two parts and of their panels; the private part's frame: a White line 3 px, 2 px
+     inside the part's edge */
+  var LO = { y: CUT + GAP, h: YT + HT - CUT }, PUB = (YT + CUT) / 2, PRI = LO.y + LO.h / 2;
+  function frame() { return '<g class="lt">' + D.rect(XT + 3.5, LO.y + 3.5, XH - 7, LO.h - 7, "none", { stroke: V("White"), sw: 3 }) + "</g>"; }
+
+  /* ==== the captions that stand on a scene's last click, [text, options]: PT.cap draws them there, goneCap fades them
+     in the next scene */
+  function capCrowd(S) {
+    return ["DRW's competition drew " + F(S, "teams") + " teams; it has ended, and Kaggle still scores late submissions.",
+      { to: [C6[0], C6[1], CW, CH], side: "below", in: 2 }];
+  }
+  function capFile() {
+    return ["A submission: one prediction per test minute, in <code>submission.csv</code>.",
+      { at: [FILE.x1 + 6, FILE.cy], side: "right", gap: 40, w: 560, p: 90, in: 2 }];
+  }
+  function capSend(S) {
+    return ["The notebook's last cell sends it; Kaggle takes at most " + F(S, "per day") + " a day.", { to: EBOX, side: "right", in: 3, delay: T.Fly }];
+  }
+
+  /* ==== scene 10 */
+  PT.scene(10, { title: "Kaggle", build: function (S) {
+    PT.say(S, [{ text: "Kaggle: a website where companies post data and teams compete to predict it." }]);
+    S.cascade(svgs(S, rowsOf(C6)), 1);
+    S.svg(teams(S, C6), { motion: "popIn" });
+    PT.cap.apply(PT, [S].concat(capCrowd(S)));
   } });
 
-  /* ==== scene 7: the training minutes, the test minutes and the sealed envelope; the submission */
-  PT.scene(7, { title: "A submission", build: function (S) {
-    PT.say(S, [{ text: "The test minutes: " + F(S, "test") + " rows; Kaggle keeps their moves sealed.", out: 3 },
-      { text: "A submission: one prediction per test minute, in submission.csv.", in: 2 },
-      { text: "The notebook's last cell sends it; Kaggle takes at most " + F(S, "per day") + " a day.", in: 3 }]);
-    /* scene 6's crowd fades, then the walls come */
-    S.leave(S.svg(crowd(C6) + teamsLabel(S)), 1, "crossFade");
-    var B = T.CrossFade;
-    S.svg(XW.frame() + YW.frame(), { delay: B });
-    S.svg(XTW.frame(YT, CUT + 1) + XTW.frame(CUT, YT + HT), { delay: B });
-    var xy = XW.bands(8), yv = YW.bands(8);
-    S.cascade(xy.map(function (b, i) { return S.svg(b + (yv[i] || "")); }), 1, { delay: B + T.Fade });
-    S.cascade(XTW.bands(4, YT, CUT).concat(XTW.bands(4, CUT, YT + HT)).map(function (b) { return S.svg(b); }), 1, { delay: B + T.Fade });
-    S.svg(dims(S), { motion: { name: "drawOn", delay: B + T.Fade } });
-    var pop = { motion: { name: "popIn", ink: true, delay: B + T.Fade } };
-    symX(S, pop);
-    symY(S, pop);
-    symTest(S, XB, pop);
-    S.svg(envelope(), { motion: { name: "dropIn", delay: B + T.Fade + T.Cascade } });
-    /* click 2: submission.csv */
+  /* ==== scene 11: the test minutes and the sealed envelope; the submission */
+  PT.scene(11, { title: "A submission", build: function (S) {
+    PT.say(S, []);
+    gone(S, crowd(C6) + teams(S, C6));
+    goneCap(S, capCrowd(S));
+    var B = T.CrossFade, C = B + T.Fade, E = C + T.Cascade / 2;
+    xtest(S, B);
+    S.svg(dims(S), { motion: { name: "drawOn", delay: C } });
+    name(S, NAME.over, { name: "popIn", ink: true, delay: C });
+    PT.cap(S, "The test minutes: " + F(S, "test") + " rows.", { at: [XT + XH + 6, 300], side: "right", w: 540, delay: C + T.PopIn, out: 2 });
+    /* click 2: submission.csv; click 3: its copy flies into the envelope (it lies under the envelope) */
     S.svg(file(S), { in: 2, motion: "popIn" });
+    S.svg(sheet(ENV.cx, EBOX[1] + EBOX[3] / 2, 56), { in: 3, motion: { name: "fly", from: [FILE.cx, FILE.cy], k: FILE.s / 56 } });
+    S.svg(envelope(), { motion: { name: "dropIn", delay: E } });
+    PT.cap(S, "Kaggle keeps the moves of these minutes sealed.", { to: EBOX, side: "right", w: 470, delay: E + T.DropIn, out: 2 });
+    PT.cap.apply(PT, [S].concat(capFile()));
+    PT.cap.apply(PT, [S].concat(capSend(S)));
   } });
 
-  /* ==== scene 8: the score */
-  PT.scene(8, { title: "The score", build: function (S) {
-    PT.say(S, [{ text: "The score: the Pearson correlation of the predictions with the sealed moves." },
-      { text: "1: the predictions rise and fall exactly with the moves; 0: no link.", in: 2 }]);
-    /* scene 7's last click: the training walls and the file fade; the test group glides left, a copy of it fading at
-       its old place */
-    S.leave(S.svg(training() + file(S)), 1, "crossFade");
-    S.leave(symX(S), 1, { name: "crossFade", dur: T.Fade });
-    S.leave(symY(S), 1, { name: "crossFade", dur: T.Fade });
-    S.leave(S.svg(upper() + lower() + dims(S) + envelope()), 1, { name: "crossFade", dur: T.Fade });
-    S.leave(symTest(S, XB), 1, { name: "crossFade", dur: T.Fade });
-    S.glide([S.svg(upper()), S.svg(lower()), S.svg(dims(S)), S.svg(envelope()), symTest(S, XB)], 1, { by: [DX, 0], open: true });
-    /* the predictions beside the envelope (cascade), their symbol y hat, the empty panel Pearson */
-    S.svg(PRW.frame(), { delay: T.GlideAside });
-    S.cascade(PRW.bands(8).map(function (b) { return S.svg(b); }), 1, { delay: T.GlideAside + T.Fade });
-    symHat(S, { motion: { name: "popIn", ink: true, delay: T.GlideAside + T.Fade } });
-    S.svg(pearson(), { motion: { name: "popIn", delay: T.GlideAside + T.Cascade / 2 } });
-    /* click 2: the number line from -1 to 1 */
-    var t = ticks(S);
-    S.svg(lineMk(), { in: 2, motion: "drawOn" });
-    S.svg(tickFigs(t) + tickWords(), { in: 2, motion: { name: "popIn", delay: T.DrawOn } });
+  /* ==== scene 12: the score */
+  function capNear() {
+    return ["Market moves are mostly noise, so even the best scores stay near 0.", { at: [on(0), NL.y + 74], side: "below", w: 600, in: 3 }];
+  }
+  PT.scene(12, { title: "The score", build: function (S) {
+    PT.say(S, []);
+    gone(S, file(S));
+    goneCap(S, capFile());
+    goneCap(S, capSend(S));
+    xtest(S);
+    S.svg(dims(S));
+    name(S, NAME.over);
+    S.svg(envelope());
+    /* the predictions, their name, the empty panel */
+    S.svg(PRW.frame(), { delay: T.Fade });
+    S.cascade(svgs(S, PRW.bands(8)), 1, { delay: 2 * T.Fade });
+    yhat(S, { name: "popIn", ink: true, delay: 2 * T.Fade });
+    S.svg(panel(PX, PY, "Pearson"), { motion: { name: "popIn", delay: 2 * T.Fade + T.Cascade / 2 } });
+    PT.cap(S, "The score: the Pearson correlation of the predictions " + D.m(D.tc(PRED, "\\hat y")) + " with the sealed moves.",
+      { at: [PX, PY - BOXH / 2 - 41], side: "above", delay: 2 * T.Fade + T.Cascade / 2 + T.PopIn, out: 2 });
+    /* click 3's lit part lies under the line of click 2 */
+    S.svg('<g class="lt">' + nearZero() + "</g>", { in: 3 });
+    S.svg(line(), { in: 2, motion: "drawOn" });
+    S.svg(ticks(S), { in: 2, motion: { name: "popIn", delay: T.DrawOn } });
+    var c = PT.cap(S, "1: the predictions rise and fall exactly with the moves; 0: no link.",
+      { at: [on(0), NL.y + 74], side: "below", w: 600, in: 2, delay: T.DrawOn + T.PopIn }), n = capNear();
+    n[1].after = c;
+    PT.cap(S, n[0], n[1]);
   } });
 
-  /* ==== scene 9: public and private; our run */
-  PT.scene(9, { title: "Public and private", build: function (S) {
-    var pub = F(S, "public"), pri = F(S, "private");
-    PT.say(S, [{ text: "While the competition ran, its leaderboard showed a public score, on part of the test minutes.", out: 3 },
-      { text: "The private score, on the rest, made the final ranking.", in: 2, out: 3 },
-      { text: "Our run: public " + pub + ", private " + pri + ".", in: 3 },
-      { text: "That private score would rank " + F(S, "rank") + " of " + F(S, "teams") + "; late submissions enter no leaderboard.", in: 4 }]);
-    /* scene 8's last click: the dimension lines, the predictions, the panel and the number line fade */
-    S.leave(lay(S, dims(S), DX, 0), 1, "crossFade");
-    S.leave(S.svg(PRW.markup() + pearson() + lineMk() + tickFigs(ticks(S)) + tickWords()), 1, "crossFade");
-    S.leave(symTest(S, XL), 1, { name: "crossFade", dur: T.Fade });
-    S.leave(symHat(S), 1, { name: "crossFade", dur: T.Fade });
-    /* the test minutes split: the upper part stays, the lower part glides GAP px down (a copy fading at its old place) */
-    lay(S, upper(), DX, 0);
-    S.leave(lay(S, lower(), DX, 0), 1, { name: "crossFade", dur: T.Fade });
-    S.glide(lay(S, lower(), DX, 0), 1, { by: [0, GAP], open: true });
-    /* click 2's frame before the marks: the break mark cuts it as it cuts the part */
+  /* ==== scene 13: public and private; our run */
+  function capRank(S) {
+    return ["That private score would rank " + F(S, "rank") + " of " + F(S, "teams") + "; late submissions enter no leaderboard.",
+      { at: [PTR.x, C9[1] + CH + 26], side: "below", w: 430, in: 4, delay: T.Cascade + T.LightOn + T.PopIn }];
+  }
+  /* the leader from the pointer down across the crowd to the caption's tip */
+  function stem() { return leader([[PTR.x, PTR.y + PTR.h], [PTR.x, C9[1] + CH + 20]]); }
+  PT.scene(13, { title: "Public and private", build: function (S) {
+    var pub = F(S, "public"), pri = F(S, "private"), shares = F(S, "leaderboard shares").split(", ");
+    PT.say(S, []);
+    gone(S, dims(S) + PRW.markup() + panel(PX, PY, "Pearson") + nearZero() + line() + ticks(S));
+    S.leave(yhat(S), 1, "crossFade");
+    goneCap(S, capNear());
+    /* the test minutes split: the upper part stays, the lower part glides down */
+    S.glide(xtest(S).lo, 1, { by: [0, GAP], open: true });
+    S.glide(name(S, NAME.over), 1, { by: [0, NAME.wall - NAME.over], open: true });
+    S.svg(panel(ENV.cx, PUB, "public"), { motion: { name: "popIn", delay: T.GlideAside } });
+    PT.cap(S, "While the competition ran, its leaderboard showed a public score, on " + shares[0] + "% of the test minutes.",
+      { at: [XT - 6, 405], side: "left", w: 608, delay: T.GlideAside + T.PopIn, out: 2 });
+    /* click 2: the private part */
     S.svg(frame(), { in: 2 });
-    S.svg(marks(), { delay: T.GlideAside });
-    S.svg(words(), { motion: { name: "popIn", delay: T.GlideAside } });
-    /* click 3: the envelope opens, the panels rise from its mouth */
-    var sealed = lay(S, envelope(), DX, 0), open = lay(S, envelope("envelope_open"), DX, 0);
-    S.unseal(sealed, open, 3, { env: { cx: C, top: ENV.top, s: ENV.s }, prices: [S.svg(panel(C, PUB, pub)), S.svg(panel(C, PRI, pri))] });
-    /* click 4: the crowd, ours lit, the pointer */
-    S.svg(crowdLit(C9), { in: 4, motion: "crossFade" });
-    S.svg(pointer(), { in: 4, motion: { name: "popIn", delay: T.CrossFade + T.LightOn } });
+    S.svg(panel(ENV.cx, PRI, "private"), { in: 2, motion: "popIn" });
+    PT.cap(S, "The private score, on the other " + shares[1] + "%, stayed hidden until the end and made the final ranking.",
+      { at: [XT - 6, 690], side: "left", w: 608, in: 2, delay: T.PopIn, out: 3 });
+    /* click 3: the envelope opens, a card with the score rises into each panel */
+    var sealed = S.svg(envelope()), open = S.svg(envelope("envelope_open"));
+    S.unseal(sealed, open, 3, { env: ENV, prices: [S.svg(card(ENV.cx, PUB, pub)), S.svg(card(ENV.cx, PRI, pri))] });
+    PT.cap(S, "The two scores of our run differ: they come from different minutes.",
+      { at: [EBOX[0] + EBOX[2] + 6, 500], side: "right", gap: 87, p: 75, in: 3, delay: T.Unseal, out: 4 });
+    /* click 4: the crowd, ours lit, the pointer and its leader to the caption */
+    S.cascade(svgs(S, rowsOf(C9)), 4);
+    S.svg(teams(S, C9), { in: 4, motion: "popIn" });
+    S.svg(stem(), { in: 4, motion: { name: "crossFade", delay: T.Cascade + T.LightOn } });
+    S.svg(ours(), { in: 4, motion: { name: "crossFade", dur: T.LightOn, delay: T.Cascade } });
+    S.svg(pointer(), { in: 4, motion: { name: "popIn", delay: T.Cascade + T.LightOn } });
+    PT.cap.apply(PT, [S].concat(capRank(S)));
   } });
 
-  /* ==== scene 10: your turn */
-  /* the five marks: per rank its words (the rank Label, Grey; the score Value, Ink) and its leader (Ink 3 px on a Paper
-     ground 7 px, so that it reads across the squares); 1st left of its row, 10th and 100th above, ours and 500th below,
-     the words of a lower level ending left of the leaders of the higher one */
+  /* ==== scene 14: your turn */
+  /* the five marks: per rank its words (the rank Label, Grey; the score Value, Ink) and its leader; 1st left of its row,
+     10th and 100th above, ours and 500th below, the words of a lower level ending left of the leaders of the higher one */
   function markWords(x, cy, w, f) {
     return '<text x="' + x + '" y="' + (cy + 0.362 * T.Value) + '" text-anchor="end" style="fill:' + V("Ink") +
       ";font-family:Inter;font-size:" + T.Label + "px;font-feature-settings:'tnum' 1;letter-spacing:0\">" +
       '<tspan style="font-weight:700;fill:' + V("Grey") + '">' + w + " </tspan>" +
       '<tspan style="font-weight:900;font-size:' + T.Value + "px;letter-spacing:-0.01em;fill:" + V("Ink") + '">' + f + "</tspan></text>";
-  }
-  function leader(pts) {
-    var o = { cap: "butt", join: "miter" };
-    return D.pline(pts, V("Paper"), 7, o) + D.pline(pts, V("Ink"), 3, o);
   }
   function markOf(m) {
     var p = sqAt(C9, m.r), cx = p[0] + SQ / 2, cy;
@@ -5581,37 +5676,38 @@ window.PT_PIECES = [
     cy = C9[1] + CH + 50 + 55 * (m.level - 1);
     return { words: markWords(cx + 10, cy, m.w, m.f), leader: leader([[cx, m.from || p[1] + SQ + 2], [cx, cy - 21]]) };
   }
-  var LINK_Y = 747;
-  PT.scene(10, { title: "Your turn", build: function (S) {
+  var LINK = { x: 680, y: 747 };
+  PT.scene(14, { title: "Your turn", build: function (S) {
     var board = F(S, "leaderboard").split(", ").map(function (e) { return e.split(" "); });
     var rank = F(S, "rank"), pri = F(S, "private");
-    PT.say(S, [{ text: "Open the notebook, save a copy, follow its setup, Run all." },
-      { text: "Then improve it with Claude Code; the " + board[0][0] + " team reached " + board[0][1] + ".", in: 2 }]);
-    /* scene 9's last click fades: click 1 shows the link alone */
-    S.leave(lay(S, upper(), DX, 0), 1, "crossFade");
-    S.leave(lay(S, lower(), DX, GAP), 1, "crossFade");
-    S.leave(S.svg(frame() + marks() + words()), 1, "crossFade");
-    S.leave(lay(S, envelope("envelope_open"), DX, 0), 1, "crossFade");
-    S.leave(S.svg(panel(C, PUB, F(S, "public")) + panel(C, PRI, pri)), 1, "crossFade");
-    S.leave(S.svg(crowdLit(C9) + pointer()), 1, "crossFade");
+    PT.say(S, [{ text: "Then improve it with Claude Code; the " + board[0][0] + " team reached " + board[0][1] + ".", in: 2 }]);
+    /* scene 13's last click fades: click 1 shows the link alone */
+    gone(S, upper() + down(lower(), GAP) + frame() + envelope("envelope_open") + panel(ENV.cx, PUB, "public") + panel(ENV.cx, PRI, "private") +
+      card(ENV.cx, PUB, F(S, "public")) + card(ENV.cx, PRI, pri) + crowd(C9) + teams(S, C9) + stem() + ours() + pointer());
+    S.leave(name(S, NAME.wall), 1, "crossFade");
+    goneCap(S, capRank(S));
     /* the link: an a element, its text Inconsolata (Code), Ink, broken after "AIP-PAGE/" */
     var link = F(S, "link"), cut = link.indexOf("AIP-PAGE/") + "AIP-PAGE/".length;
     S.add('<div class="t mono" style="font-size:' + T.Code + "px; line-height:1.35; color:" + V("Ink") + '"><a href="' + link +
       '" target="_blank" rel="noopener" style="color:' + V("Ink") + '; text-decoration:none">' + link.slice(0, cut) + "<br>" +
-      link.slice(cut) + "</a></div>", 680, LINK_Y, { delay: T.CrossFade });
-    /* click 2: the crowd as in scene 9, ours lit, the pointer; the five marks, one after another */
-    S.svg(crowdLit(C9), { in: 2, motion: "crossFade" });
-    S.svg(pointer(), { in: 2, motion: { name: "popIn", delay: T.CrossFade + T.LightOn } });
-    var by = {}, d0 = T.CrossFade + T.LightOn + T.PopIn;
+      link.slice(cut) + "</a></div>", LINK.x, LINK.y, { delay: T.CrossFade });
+    PT.cap(S, "Open the notebook, save a copy, follow its setup, Run all.", { at: [LINK.x + 80, LINK.y - 6], side: "above", p: 80, delay: T.CrossFade + T.Fade });
+    /* click 2: the crowd as in scene 13, ours lit, the pointer; the five marks, one after another */
+    S.svg(crowd(C9), { in: 2, motion: "crossFade" });
+    S.svg(word(C9[0] - 24, C9[1] + CH / 2, F(S, "teams") + " teams", "end"), { in: 2, motion: "crossFade" });
+    var by = {}, d0 = T.CrossFade + T.LightOn + T.PopIn, words = [];
     board.forEach(function (e) { by[parseInt(e[0], 10)] = e; });
     [{ r: 1, side: "left" }, { r: 10, side: "top", level: 1 }, { r: 100, side: "top", level: 2 },
-      { r: RANK, side: "bottom", level: 1, w: "ours " + rank + "th", f: pri, from: PTR.y + 21 }, { r: 500, side: "bottom", level: 2 }
+      { r: RANK, side: "bottom", level: 1, w: "ours " + rank + "th", f: pri, from: PTR.y + PTR.h }, { r: 500, side: "bottom", level: 2 }
     ].forEach(function (m, k) {
       if (!m.w) { m.w = by[m.r][0]; m.f = by[m.r][1]; }
       var mk = markOf(m), d = d0 + k * T.Stagger;
       S.svg(mk.leader, { in: 2, motion: { name: "drawOn", delay: d } });
-      S.svg(mk.words, { in: 2, motion: { name: "popIn", delay: d } });
+      words.push([mk.words, d]);
     });
+    S.svg(ours(), { in: 2, motion: { name: "crossFade", dur: T.LightOn, delay: T.CrossFade } });
+    S.svg(pointer(), { in: 2, motion: { name: "popIn", delay: T.CrossFade + T.LightOn } });
+    words.forEach(function (w) { S.svg(w[0], { in: 2, motion: { name: "popIn", delay: w[1] } }); });
   } });
 })();
 

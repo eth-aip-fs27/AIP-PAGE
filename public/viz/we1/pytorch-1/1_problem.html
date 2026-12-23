@@ -3893,7 +3893,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
-     opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 10);
+     opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 14);
    - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
      own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
@@ -3996,7 +3996,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* the links: a tab of the shell asks for its address; any other link of the page (an end button, the last slide's
      button) leads on as Next does. A click with a modifier key, and a link that opens a new tab (target _blank: the
-     notebook's link, PyTorch 1 scene 10), the browser opens as it does */
+     notebook's link, PyTorch 1 scene 14), the browser opens as it does */
   doc.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a || a.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -4062,18 +4062,18 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </script>
 <script id="pt-facts">
 window.PT_FACTS = {
- "axes": "minutes 0, 10, 20, 30, 40; price 100, 101, 102; Pearson 0, 0.01, 0.02, 0.03, 0.04, 0.05; -1, 0, 1",
+ "axes": "price 99, 100, 101, 102; Pearson 0, 0.01, 0.02, 0.03, 0.04, 0.05; -1, 0, 1",
  "batch": "4,096",
  "batches": "103",
  "epochs": "4",
  "example book": "98, 99, 100, 101, 102, 103",
- "example minute": "25",
+ "example minute": "26",
  "example price": "100.5, 101",
  "example relu": "-2, 0, 2",
  "example row": "12.5, 8.1, 6.4, 3.9, 10.3",
  "example shuffled": "318224, 9071, 402615, 77310, 250981, 141002",
  "example submission": "(1, 0.12), (2, -0.05), (3, 0.31)",
- "example walk": "100.2, 100.14, 100.12, 100.22, 100.4, 100.52, 100.65, 100.65, 100.58, 100.61, 100.55, 100.56, 100.64, 100.66, 100.74, 100.85, 100.92, 100.86, 100.88, 101, 101.17, 101.29, 101.24, 101.06, 101.24, 101.3, 100.99, 101.09, 101.11, 101.19, 101.31, 101.27, 101.36, 101.49, 101.37, 101.43, 101.5, 101.66, 101.68, 101.69, 101.8",
+ "example walk": "99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101",
  "example y": "-0.31",
  "features": "785",
  "groups": "20",
@@ -4130,12 +4130,12 @@ window.PT_FACTS = {
    type of words, figures (a number alone, outside the sentences and titles, in HTML or SVG) and math, at the size it
    shows; every number of 4 or more in its words that no number it declares covers ("stray"); per click the sentences
    and the symbols on screen. Added for this page (plan/PLAN.md, "Checks"): every number declared (S.fact, through
-   PT.F) under a key of window.PT_FACTS with the value held there; at most two sentences on screen on every click; no
-   label box overlapping another on any click. A label: the text of
-   one element of words (a sentence, the title, the numeral, words of the kit's txt, a formula, an SVG text), its box
-   per line the ink of its text (the line's box from the layout, its top and bottom from the canvas metrics of its
-   face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by more than
-   1 px both ways.
+   PT.F) under a key of window.PT_FACTS with the value held there; at most two sentences on screen on every click, the
+   captions (PT.cap, .cap) counted with the text column's; no label box overlapping another on any click. A label: the
+   text of one element of words (a sentence, a caption, the title, the numeral, words of the kit's txt, a formula, an
+   SVG text), its box per line the ink of its text (the line's box from the layout, its top and bottom from the canvas
+   metrics of its face; a KaTeX phantom, drawn transparent, has none); two labels overlap where boxes of each cross by
+   more than 1 px both ways.
    window.PT_AUDIT(scenes, first): pt.js calls it in ?audit. */
 (function (global) {
   "use strict";
@@ -4143,7 +4143,7 @@ window.PT_FACTS = {
   /* type floors in stage px (the kit's rules: words 28, figures 38; KaTeX's scripts 25) */
   var FLOOR = { word: 28, figure: 38, "math base": 28, "math script": 25 };
   var SYMS = /^(alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega|nabla)$/;
-  var LABEL = ".stmt, .title, .num-big, .tex, .t, text";
+  var LABEL = ".stmt, .title, .num-big, .tex, .t, .cap, text";
   /* a figure: a number alone (its sign, digits, the comma of thousands, the point, a percent sign) */
   var FIG = /^[\u2212+\-]?\d[\d.,]*%?$/;
   function extraAudit(scenes, first) {
@@ -4217,7 +4217,7 @@ window.PT_FACTS = {
           if (el.closest(".btn")) size("word", px, num, s1);
           else if (!el.closest(".num-big") && hex(cs.color)) {
             if (el.closest(".katex")) size(el.closest(".msupsub") ? "math script" : "math base", px, num, s1);
-            else { size(FIG.test(s1) && !el.closest(".stmt, .title") ? "figure" : "word", px, num, s1); texts.push(s1); }
+            else { size(FIG.test(s1) && !el.closest(".stmt, .title, .cap") ? "figure" : "word", px, num, s1); texts.push(s1); }
           }
         }
         note(cs.backgroundColor, el, num);
@@ -4230,7 +4230,7 @@ window.PT_FACTS = {
        (nabla too) with its hat, subscript and star, one symbol each */
     function sentences(el) {
       var c = el.cloneNode(true);
-      Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.replaceWith("M"); });
+      Array.prototype.forEach.call(c.querySelectorAll(".katex, code"), function (k) { k.replaceWith("M"); });
       return (c.textContent.match(/[.!?](?=\s|$)/g) || []).length;
     }
     function symbols(src, into) {
@@ -4250,10 +4250,13 @@ window.PT_FACTS = {
         into[(hat ? "hat " : "") + (name.length > 1 ? "\\" + name : name) + tail] = 1;
       }
     }
-    var most = { s: [-1, ""], k: [-1, ""] };
+    var most = { s: [-1, ""], k: [-1, ""] }, caps = 0;
     function minimal(st, num, b) {
       var sent = 0, syms = {};
       Array.prototype.forEach.call(st.querySelectorAll(".stmt.on"), function (el) { if (shown(el, st)) sent += sentences(el); });
+      Array.prototype.forEach.call(st.querySelectorAll(".capt .cap"), function (el) {
+        if (shown(el, st)) { sent += Math.max(1, sentences(el)); caps += 1; }
+      });
       Array.prototype.forEach.call(st.querySelectorAll(".katex annotation"), function (an) {
         if (shown(an, st)) symbols(an.textContent, syms);
       });
@@ -4374,7 +4377,7 @@ window.PT_FACTS = {
     var nt = Object.keys(used).filter(function (h) { return !tokens[h]; }).length;
     lines.push("EXTRA " + (bad + stray + nt + over + overlaps + unkeyed === 0 ? "PASSED" : "FAILED") + ": " + Object.keys(used).length +
       " colours, " + nt + " not tokens; type " + (bad ? bad + " below the floor" : "at or above the floors") + "; " + stray +
-      " stray numbers; " + unkeyed + " numbers without their key; " + over + " clicks above two sentences; " + overlaps + " label overlaps");
+      " stray numbers; " + unkeyed + " numbers without their key; " + over + " clicks above two sentences, " + caps + " captions counted; " + overlaps + " label overlaps");
     pre.textContent += "\n" + lines.join("\n");
   }
   global.PT_AUDIT = extraAudit;
@@ -4608,10 +4611,11 @@ window.PT_FACTS = {
    - PTW.wall(o): a wall whose Box is exactly o.w x o.h px, its top left at (o.x, o.y): as many columns and rows of cells
      as fit with a pad of 2 px or more, the rest of each length split between its two pads. o.cut: a y in px where the
      wall is cut later (S.glide of the part under it): the rows are set so that the cut falls in the middle of the gap
-     between two rows. o.role: "data" (given data, X and y: Ghost and UnlitFig cells, each column its own share of
-     UnlitFig, 0.45 on average), "net" (the network's W and b: White and Ghost, o.share White, 0.8), "back" (a
-     gradient on the back of a W: Ghost and UnlitFig, o.share UnlitFig, 0.3), "blank" (no cells: the Box alone); o.seed
-     (1). Returns w:
+     between two rows. o.role: the colours of its cells by role (style/README.md, Rules, Colours by role; ROLES below,
+     through DL.Wall's shades): "data" (X and y: Ghost and Sky cells, each column its own share of Sky, 0.45 on
+     average), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the predictions: Mint, every
+     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient on the back of a W: Ghost and
+     UnlitFig, o.share UnlitFig, 0.3), "blank" (no cells: the Box alone); o.seed (1). Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.wall: the DL.Wall that holds the places
        of the cells (w.wall.left(j), w.wall.top(k), w.wall.cx(j), w.wall.cy(k), w.wall.cw, w.wall.ch);
        w.frame(y0, y1): the Box, or its part from y0 to y1 (px; the parts of a cut wall);
@@ -4635,16 +4639,19 @@ window.PT_FACTS = {
      on the sides "left" and "right" the figure turned, reading upward. A figure whose ground and two bars are longer
      than the line stands beside the line, outside it (pad 10 px). Its parts as DL.dims's (g.d0, g.d1, line.dl, g.dn,
      data-dims), so that S.dimsGlide works on it; "top" and "bottom" with the figure on the line: DL.dims itself.
-   - PTW.rand(seed): the generator, numbers in [0, 1). */
+   - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2;
   var CELL = 4, GAP = 2, PITCH = CELL + GAP, PAD = 2;
+  /* the shades of the cells by role, the dim one first, and the share of the bright one; one shade: every cell in it */
   var ROLES = {
-    data: { fills: ["Ghost", "UnlitFig"], share: 0.45 },
-    net: { fills: ["Ghost", "White"], share: 0.8 },
-    back: { fills: ["Ghost", "UnlitFig"], share: 0.3 },
-    blank: { fills: [], share: 0 }
+    data: { shades: ["Ghost", D.ROLES.data], share: 0.45 },
+    net: { shades: ["Ghost", D.ROLES.parameters], share: 0.8 },
+    pred: { shades: [D.ROLES.predictions], share: 1 },
+    loss: { shades: ["Unlit", D.ROLES.losses], share: 0.5 },
+    back: { shades: ["Ghost", "UnlitFig"], share: 0.3 },
+    blank: { shades: [], share: 0 }
   };
 
   /* ==== the generator: mulberry32 */
@@ -4684,13 +4691,13 @@ window.PT_FACTS = {
     var cx = fit(o.w), cy = o.cut == null ? fit(o.h) : fitCut(o.h, o.cut - o.y);
     var m = cx[0], n = cy[0], share = o.share == null ? role.share : o.share, r = rand(o.seed);
     var dw = new D.Wall({ x: o.x, y: o.y + cy[1] - cx[1], rows: n, cols: m, cw: CELL, ch: CELL, gx: GAP, gy: GAP, pad: cx[1],
-      fills: role.fills });
-    /* the counts: 1 the dim fill, 2 the bright one; data: each column its own share of the bright fill */
+      shades: role.shades });
+    /* the counts: 1 the dim shade, 2 the bright one (one shade: 1); data: each column its own share of the bright one */
     var col = [], counts = [], j, k;
     for (j = 0; j < m; j += 1) col.push(o.role === "data" || o.role == null ? share * (0.45 + 1.1 * r()) : share);
     for (k = 0; k < n; k += 1) {
       var row = [];
-      for (j = 0; j < m; j += 1) row.push(role.fills.length ? (r() < col[j] ? 2 : 1) : 0);
+      for (j = 0; j < m; j += 1) row.push(role.shades.length > 1 ? (r() < col[j] ? 2 : 1) : role.shades.length);
       counts.push(row);
     }
     var w = { box: { x: o.x, y: o.y, w: o.w, h: o.h }, ncols: m, nrows: n, padX: cx[1], padTop: cy[1], padBottom: cy[2], wall: dw,
@@ -4700,14 +4707,14 @@ window.PT_FACTS = {
       return D.rect(o.x, a, o.w, b - a, V("Box"));
     };
     w.cells = function (k0, k1) {
-      var by = role.fills.map(function () { return []; });
+      var by = role.shades.map(function () { return []; });
       for (var kk = k0; kk < k1; kk += 1) {
         for (var jj = 0; jj < m; jj += 1) {
           var c = counts[kk][jj];
           if (c > 0) by[c - 1].push([dw.left(jj), dw.top(kk)]);
         }
       }
-      return by.map(function (pts, i) { return cellPath(pts, role.fills[i]); }).join("");
+      return by.map(function (pts, i) { return cellPath(pts, role.shades[i]); }).join("");
     };
     w.rowsIn = function (y0, y1) {
       var k0 = 0, k1 = n;
@@ -4819,7 +4826,7 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
-  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, CELL: CELL, GAP: GAP, PAD: PAD };
+  global.PTW = { wall: wall, vector: vector, band: band, lamps: lamps, dims: dims, rand: rand, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 
 </script>
@@ -4852,7 +4859,7 @@ window.PT_FACTS = {
      triangle's three points) }.
    - PTN.net(o): the parts, each its markup (SVG, stage px) and its box; n.P its places, n.o its options.
      n.X: the wall of X (PTW.wall, role data); n.W[k - 1], n.b[k - 1]: the walls of W_k and b_k (role net); n.y: y's
-     wall (PTW.vector, role data); n.l: l's wall (PTW.vector, role net; null without l); n.wall(part, k, o): a new
+     wall (PTW.vector, role data); n.l: l's wall (PTW.vector, role loss; null without l); n.wall(part, k, o): a new
      wall in the place of part ("X", "W", "b", "y", "l") with o.role, o.seed, o.share (new cells, a back, a blank);
      n.changed(part, k, o): the part's wall after a step, the same cells with o.share of them (0.12) changed, chosen
      by PTW.rand(o.seed). Each wall holds its seed, role and share (w.seed, w.role, w.share).
@@ -4947,7 +4954,7 @@ window.PT_FACTS = {
       q = q || {};
       var b = part === "W" ? R.W[k - 1] : part === "b" ? R.b[k - 1] : part === "X" ? R.X : part === "y" ? R.y : R.l;
       if (!b) throw new Error("PTN: no part " + part + (k ? " " + k : ""));
-      var role = q.role || (part === "X" || part === "y" ? "data" : "net"), s0 = q.seed == null ? seed + 1 : q.seed;
+      var role = q.role || (part === "X" || part === "y" ? "data" : part === "l" ? "loss" : "net"), s0 = q.seed == null ? seed + 1 : q.seed;
       var spec = { x: b.x, y: b.y, w: b.w, h: b.h, role: role, seed: s0, share: q.share };
       var w = part === "y" || part === "l" ? P.vector(spec) : P.wall(spec);
       w.seed = s0;
@@ -5084,7 +5091,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    1,
-   4
+   8
   ],
   "js": "scenes_problem.js"
  },
@@ -5095,8 +5102,8 @@ window.PT_PIECES = [
   "title": "The method",
   "kind": "engine",
   "scenes": [
-   5,
-   5
+   9,
+   9
   ],
   "js": "scenes_method.js"
  },
@@ -5116,8 +5123,8 @@ window.PT_PIECES = [
   "title": "Kaggle",
   "kind": "engine",
   "scenes": [
-   6,
-   10
+   10,
+   14
   ],
   "js": "scenes_kaggle.js"
  }
@@ -5126,7 +5133,7 @@ window.PT_PIECES = [
    window.PT. build.py inlines it after the kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py,
    window.PT_PIECES from pieces.py), audit.js and the drawing files, and before the piece's scene file; the scene file
    fills the registry (PT.scene), then the page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (10).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (14).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("420,708", "-0.31"), or the whole value of a list fact whose
@@ -5140,12 +5147,19 @@ window.PT_PIECES = [
      formulas). lines: [{ text, in, out }], in reading order, one sentence each: shown from click
      in (1) to click out - 1 (no out: to the last click), at most two on screen on any click (more: an error, as DL.say
      throws). The sentences on screen stack from the top under the title; one that a sentence above it leaves to
-     glides up to its new place on that click (S.glide), one that goes fades (S.leave, crossFade).
+     glides up to its new place on that click (S.glide), one that goes fades (S.leave, crossFade). For sentences about
+     the whole scene; a sentence about one object is a caption (PT.cap).
+   - PT.cap(S, text, o): a caption: one sentence about one object, beside it (the kit's DL.caption; style/README.md,
+     Rules, Captions; plan/advice/CAPTIONS.md). o as the kit's: to (the object's box) or at (the pointer's tip), side,
+     along, p, w, gap, in, delay, out, motion, area; and o.after: the caption before it about the same object (without
+     an out of its own): the two cross-fade on click in, in place of popIn. Two sentences in one caption: an error.
+     Returns the stage element (it.cap: side, tip, p, box). After a scene's build the page counts PT.say's sentences
+     and the captions on every click together: more than two on screen: an error.
    - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 10).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 10" (first and total from the pieces); Next on its
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 14).
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 14" (first and total from the pieces); Next on its
      last click opens the next piece at its first frame (an engine piece <file>#<first scene>.1, a session
      <file>#session-N&first), Back on its first click the piece before at its last frame (<file>#end,
      <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece of the holder
@@ -5229,8 +5243,43 @@ window.PT_PIECES = [
         if (ny !== y) { S.glide(s.it, b, { by: [0, ny - y] }); y = ny; }
       });
       if (s.outB) S.leave(s.it, s.outB, "crossFade");
+      noted(S, s.text, s.it);
     });
     return box;
+  }
+
+  /* ==== captions, and the count of a scene's sentences */
+  /* the sentences of a text: its ends of sentences, a formula and a code span one word each; one at least */
+  function sentencesIn(html) {
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    Array.prototype.forEach.call(d.querySelectorAll(".katex, code"), function (k) { k.textContent = "M"; });
+    return Math.max(1, (d.textContent.match(/[.!?](?=\s|$)/g) || []).length);
+  }
+  function noted(S, text, it) { (S.ptLines = S.ptLines || []).push({ text: text, it: it }); }
+  function cap(S, text, o) {
+    var q = {}, k, n = sentencesIn(text), it;
+    o = o || {};
+    if (n > 1) throw new Error("PT.cap: " + n + " sentences in one caption: " + text);
+    for (k in o) if (has(o, k) && k !== "after") q[k] = o[k];
+    it = D.caption(S, text, q);
+    if (o.after) {
+      if (o.after.outB) throw new Error("PT.cap: the caption before leaves on click " + o.after.outB + " by an out of its own: " + text);
+      S.swap(o.after, it, o.in || 1, "crossFade");
+    }
+    noted(S, text, it);
+    return it;
+  }
+  /* at most two sentences on screen on every click of a scene built, PT.say's and the captions together */
+  function counted(S) {
+    var rows = S.ptLines || [], b, on;
+    for (b = 1; b <= S.beats; b += 1) {
+      on = rows.filter(function (r) { return b >= r.it.inB && !(r.it.outB && b >= r.it.outB); });
+      if (on.length > 2) {
+        throw new Error("PT: scene " + (S.pt ? S.pt.n : "?") + ", " + on.length + " sentences on click " + b + ", at most two: " +
+          on.map(function (r) { return r.text.replace(/<[^>]*>/g, "").slice(0, 40); }).join(" | "));
+      }
+    }
   }
 
   /* ==== the formula strip: one formula at a time */
@@ -5302,6 +5351,7 @@ window.PT_PIECES = [
       return { title: spec.title, n: sn, build: function (S) {
         S.pt = { n: sn, num: o.first + j, title: spec.title, kicker: p ? p.title : "" };
         spec.build(S);
+        counted(S);
       } };
     });
     var go = function () {
@@ -5325,222 +5375,617 @@ window.PT_PIECES = [
   }
 
   global.PT = { PIECES: PIECES, FACTS: FACTS, TOTAL: TOTAL, SCENES: REG, F: F, Ftex: Ftex, value: value, minus: minus, say: say,
-    formula: formula, scene: scene, page: page, X: X0, W: W, FX: FX, FBASE: FBASE };
+    cap: cap, formula: formula, scene: scene, page: page, X: X0, W: W, FX: FX, FBASE: FBASE };
 })(window);
 
 </script>
 <script id="pt-scenes">
-/* scenes_problem.js: the scenes of "The problem" (1_problem.html), scenes 1 to 4 of plan/PLAN.md, "1_problem.html",
-   12 clicks (2, 2, 5, 3); places from plan/VISUAL.md, "Problem scenes", "The row", "The data". Every number through
-   PT.F with its key of model.py; the drawings from drawings.js (PTD), the walls from walls.js (PTW).
-   - Scene 1: the coin; the example walk on a DL.Graph (Box from (900, 250), 840 x 440: minutes 0 to 40 at 20 px,
-     price 100 to 102 at 200 px a unit); minute 25 lit (the band of minute 24 to 25, its segment White, the pointer);
-     the move y: a dashed level from the minute's end, the White arrow to minute 26's price.
-   - Scene 2: scene 1's plot shrinks to 680 x 280 at (920, 190) (resize about the fixed point of the two boxes,
-     (1005, 85)); its axes and pointer cross-fade to the small plot's; the coin and y fade; after minute 25 the walk
-     Ghost dashed and the arrow a dashed box "?"; the leader to the minute's numbers (five tiles, three dots).
-   - Scene 3: the row x (five panels, their heads and words), three dots and "780 more", the dimension line 785; y's
-     result panel, the move icon and y; the figure of y (flip); the goal path through a dashed box "?".
-   - Scene 4: X a wall 353 x 600 at (886, 262), its dimension lines 785 (above) and 525,886 (left, turned); y a wall
-     8 px wide at x 1279 and its dimension line; the cut at y 742: the part under it glides 40 px down, the dimension
-     lines glide into 420,708 and 105,178, the symbols cross-fade to X_train, y_train and X_valid, y_valid. */
+/* scenes_problem.js: the scenes of "The problem" (1_problem.html), scenes 1 to 8 of plan/PLAN.md, "1_problem.html":
+   DRW; the coin and its price; the people who wait to buy and to sell; the people in a hurry; the five public numbers and
+   the 780 secret ones; the move that follows; one minute as a row; the data. One example minute runs through all of them:
+   its place on the walk, its book of prices and coins, its five figures and its move (model.py, "example ..."). */
 (function () {
   "use strict";
-  var D = window.DL, T = D.T, V = D.V, F = PT.F;
-  var ITEMS = ["Sky", "Rose", "Mint", "Amber", "Lilac"], HEADS = ["paddle", "placard", "cart", "gavel", "bars"];
-  var WORDS = [["waiting", "to buy"], ["waiting", "to sell"], ["bought", "at once"], ["sold", "at once"], ["traded"]];
+  var D = window.DL, T = D.T, V = D.V, F = PT.F, R = D.ROLES;
+  var FADE = { name: "crossFade", dur: T.Fade };
 
-  function nums(s) { return String(s).split(", ").map(Number); }
-  function ghostBox(cx, cy, w, h) {
-    var g = T.GhostLine;
-    return D.rect(cx - w / 2 + g / 2, cy - h / 2 + g / 2, w - g, h - g, "none",
-      { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff }) + D.label(cx, cy, "?", T.Value, V("Ghost"), "middle");
+  /* ==== small parts */
+  function list(s) { return String(s).split(", "); }
+  function nums(s) { return list(s).map(Number); }
+  function pic(a) { return PTD.drawing.apply(null, a); }
+  /* the ink box [x, y, w, h] of a drawing placed as PTD.drawing(name, cx, top, s) */
+  function inkBox(a) {
+    var b = PTD.DRAWINGS[a[0]].box, w = PTD.width(a[0], a[3]);
+    return [a[1] - w / 2, a[2] + b[1] * a[3] / 100, w, (b[3] - b[1]) * a[3] / 100];
   }
+  /* a figure of 40 px, Inter Black, its middle at (cx, cy); a Grey label of 30 px */
+  function figure(cx, cy, s, col) { return D.fig(cx, cy, PT.minus(s), T.Value, V(col || "Ink")); }
+  function word(x, cy, s, anchor) { return D.label(x, cy, s, T.Label, V("Grey"), anchor || "start"); }
+  /* a dashed box: what is not there yet, or not known */
+  function dashed(x, y, w, h) {
+    var g = T.GhostLine;
+    return D.rect(x + g / 2, y + g / 2, w - g, h - g, "none", { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff });
+  }
+  function arrow(x0, x1, y) { return D.line(x0, y, x1 - 16, y, V("Ink"), 5) + D.poly([[x1, y], [x1 - 18, y - 10], [x1 - 18, y + 10]], V("Ink")); }
+  /* words that stay on one line, so that no line of a sentence holds a single word */
+  function nb(t) { return '<span class="nb">' + t + "</span>"; }
+  /* ink of the scene before that goes as this one opens */
+  function gone(S, marks) { marks.forEach(function (m) { S.leave(S.svg(m), 1, FADE); }); }
 
-  /* ==== the price: the example walk, the minute, its move y (the walk's step after the minute) and the ticks */
+  /* ==== scene 1: DRW, the coin, the question */
+  var FIRM = ["firm", 820, 470, 150], COIN = ["coin", 1180, 470, 150], NAME = word(820, 652, "DRW", "middle");
+  var TO_COIN = arrow(905, 1078, 545), TO_ASK = arrow(1268, 1432, 545);
+  var ASK = dashed(1452, 455, 196, 180) + PTD.drawing("move", 1522, 485, 120) + D.fig(1606, 545, "?", 64, V("Grey"));
+  PT.scene(1, { title: "DRW", build: function (S) {
+    PT.say(S, [{ text: "We train a PyTorch network for it.", in: 3 }]);
+    S.svg(pic(FIRM), { motion: "popIn" });
+    S.svg(NAME);
+    S.svg(TO_COIN, { in: 2, motion: "drawOn" });
+    S.svg(pic(COIN), { in: 2, motion: "popIn", delay: T.PopIn });
+    S.svg(TO_ASK, { in: 3, motion: "drawOn" });
+    S.svg(ASK, { in: 3, motion: "popIn", delay: T.PopIn });
+    PT.cap(S, "DRW: a trading firm in Chicago that buys and sells with its own money.", { to: inkBox(FIRM), side: "left", w: 488, out: 2 });
+    PT.cap(S, "DRW also trades crypto coins.", { to: inkBox(COIN), side: "below", in: 2, out: 3 });
+    PT.cap(S, "DRW ran an open competition: predict where a coin's price moves.",
+      { to: [1452, 455, 196, 180], side: "below", w: 606, p: 332, in: 3 });
+  } });
+
+  /* ==== the price of the coin: the example walk on a plot of 940 x 340 px, prices 99 to 102, no figures of time.
+     Minute m lit: the Grey band of the minute that ends at m, the walk in it White */
+  var PB = { x: 840, y: 350, w: 940, h: 340 };
   function price(S) {
     F(S, "example walk");
     F(S, "axes");
-    F(S, "example y");
-    var w = nums(PT.value("example walk")), m = +F(S, "example minute"), y = +PT.value("example y");
-    if (Math.abs(w[m + 1] - w[m] - y) > 1e-9) throw new Error("scenes_problem.js: the walk's step after minute " + m + " is not y");
-    var ax = PT.value("axes").split("; ");
-    return { w: w, m: m, y: y, tx: nums(ax[0].replace(/^\D+/, "")), ty: nums(ax[1].replace(/^\D+/, "")) };
+    return { w: nums(PT.value("example walk")), m: +PT.value("example minute"),
+      ticks: list(PT.value("axes").split("; ")[0].replace(/^\D+/, "")) };
   }
-  /* the plot of scene 1, or (small) its image in the box 680 x 280 at (920, 190) */
-  var KX = 680 / 840, KY = 280 / 440, PIVOT = [1005, 85], GROW = (1 / KX).toFixed(5) + "," + (1 / KY).toFixed(5);
-  function graph(p, small) {
-    var kx = small ? KX : 1, ky = small ? KY : 1;
-    return new D.Graph({ x: small ? 920 : 900, y: small ? 190 : 250, x0: 0, x1: 40, kx: 20 * kx, y0: 100, y1: 102, ky: 200 * ky,
-      padX: 20 * kx, pad: 20 * ky, marksX: [10, 20, 30], marksY: [100.5, 101, 101.5], ticksX: p.tx, ticksY: p.ty,
-      unitX: "minute", unitY: "price" });
+  var G = new D.Graph({ x: PB.x, y: PB.y, x0: 0, x1: 40, kx: 22.5, padX: 20, y0: 99, y1: 102, ky: 100, pad: 20, marksX: [], marksY: [],
+    ticksX: [], ticksY: [] });
+  function path(g, p, a, b, col, w, dash) {
+    var pts = [];
+    for (var i = a; i <= b; i += 1) pts.push([g.X(i), g.Y(p.w[i])]);
+    return D.pline(pts, V(col), w, dash ? { dash: dash } : null);
   }
-  function pts(w, a, b) {
-    var out = [];
-    for (var i = a; i <= b; i += 1) out.push([i, w[i]]);
+  /* the markup of the plot: ground, band, walk, segment (four layers), its ticks, its words; x: the lit minute */
+  function plotOf(p) {
+    var ticks = {};
+    p.ticks.forEach(function (t) { ticks[t] = D.fig(PB.x - 16, G.Y(+t), t, T.Value, V("Grey"), { weight: 700, anchor: "end" }); });
+    return {
+      ground: D.rect(PB.x, PB.y, PB.w, PB.h, V("Box")) + D.line(G.left, G.Y(100), G.right, G.Y(100), V("Unlit"), 3) +
+        D.line(G.left, G.Y(101), G.right, G.Y(101), V("Unlit"), 3),
+      band: D.rect(G.X(p.m - 1), G.top, G.kx, G.bottom - G.top, V("Grey")),
+      walk: path(G, p, 0, p.w.length - 1, "UnlitFig", 6),
+      lit: path(G, p, p.m - 1, p.m, "White", 8),
+      ticks: ticks, price: word(PB.x, PB.y - 26, "example price"), time: word(PB.x + PB.w, PB.y + PB.h + 30, "time", "end"), x: G.X(p.m - 0.5)
+    };
+  }
+
+  /* ==== scene 2: the coin, its name, its price */
+  var COIN_BY = [330 - COIN[1], 400 - COIN[2]], COIN2 = ["coin", 330, 400, 150];
+  var TAG = dashed(392, 384, 52, 52) + D.fig(418, 410, "?", T.Value, V("Grey")), BITCOIN = word(330, 556, "Bitcoin?", "middle");
+  PT.scene(2, { title: "A crypto coin", build: function (S) {
+    PT.say(S, []);
+    var p = price(S), q = plotOf(p), late = { delay: T.GlideAside / 2 };
+    gone(S, [pic(FIRM), NAME, TO_COIN, TO_ASK, ASK]);
+    S.glide(S.svg(pic(COIN)), 1, { by: COIN_BY, open: true });
+    S.svg(q.ground, late);
+    S.svg(q.band, { in: 3 });
+    S.svg(q.walk, { motion: "drawOn", delay: T.GlideAside / 2 });
+    S.svg(q.lit, { in: 3 });
+    p.ticks.forEach(function (t) { S.svg(q.ticks[t], late); });
+    S.svg(q.price, late);
+    S.svg(q.time, late);
+    S.svg(TAG, { in: 2, motion: "popIn" });
+    S.svg(BITCOIN, { in: 2, delay: T.PopIn });
+    var what = PT.cap(S, "A crypto coin, such as Bitcoin: digital money, bought and " + nb("sold on exchanges."),
+      { to: inkBox(COIN2), side: "below", w: 530, p: 174, delay: T.GlideAside / 2 });
+    PT.cap(S, "DRW does not name the coin; participants found its moves follow Bitcoin's.",
+      { at: [330, 573], side: "below", w: 530, p: 174, in: 2, out: 3, after: what });
+    PT.cap(S, "Its price keeps changing.", { at: [1310, PB.y - 6], side: "above", out: 2, delay: T.GlideAside });
+    PT.cap(S, "DRW's data describe the market minute by minute.", { at: [q.x, PB.y + PB.h + 6], side: "below", p: 496, in: 3 });
+  } });
+
+  /* ==== the people and the coins of scenes 3 and 4. A column of prices, one row each: left of it the people who wait
+     to buy, each with the coins wanted (rings); right of it the people who wait to sell, each with the coins for sale
+     (discs with a diamond, as the coin's drawing). A disc 20 px across on a pitch of 22; a part of a coin as that part
+     of a disc */
+  var CX = 1100, BUY_X = 1036, SELL_X = 1164, RAD = 10, PITCH = 22, EDGE = 2.5;
+  var ROWS = { 103: 400, 102: 468, 101: 536, 100: 640, 99: 708, 98: 776 };
+  /* the coins of the book (model.py, BOOK): the two rows of the example row, the others drawn only */
+  var COINS = { 103: 10, 102: 6, 99: 7, 98: 9.5 };
+  function place(side, i) { return side === "buy" ? BUY_X - RAD - PITCH * i : SELL_X + RAD + PITCH * i; }
+  /* the outline of the part of a disc between the shares a and b of its width */
+  function discPath(cx, cy, r, a, b) {
+    var x0 = cx - r + 2 * r * a, x1 = cx - r + 2 * r * b, f = D.f2;
+    var y0 = Math.sqrt(Math.max(0, r * r - (x0 - cx) * (x0 - cx))), y1 = Math.sqrt(Math.max(0, r * r - (x1 - cx) * (x1 - cx)));
+    return "M" + f(x0) + "," + f(cy - y0) + " A" + r + "," + r + " 0 0 1 " + f(x1) + "," + f(cy - y1) + " L" + f(x1) + "," + f(cy + y1) +
+      " A" + r + "," + r + " 0 0 1 " + f(x0) + "," + f(cy + y0) + " Z";
+  }
+  function disc(cx, cy, a, b, fill, edge) {
+    var r = RAD - EDGE / 2;
+    if (a === 0 && b === 1) return D.circ(cx, cy, r, fill, { stroke: V(edge), sw: EDGE });
+    return '<path d="' + discPath(cx, cy, r, a, b) + '" style="fill:' + fill + ";stroke:" + V(edge) + ";stroke-width:" + EDGE +
+      ';stroke-linejoin:round"/>';
+  }
+  /* a coin (or its part a to b): Ghost with a White diamond; lit: White with an Ink diamond */
+  function coin(cx, cy, lit, a, b) {
+    a = a || 0;
+    b = b == null ? 1 : b;
+    var h = 4, x0 = Math.max(cx - h, cx - RAD + 2 * RAD * a), x1 = Math.min(cx + h, cx - RAD + 2 * RAD * b), top = [], low = [];
+    [x0].concat(x0 < cx && x1 > cx ? [cx] : [], [x1]).forEach(function (x) {
+      var d = h - Math.abs(x - cx);
+      top.push([x, cy - d]);
+      low.unshift([x, cy + d]);
+    });
+    return disc(cx, cy, a, b, V(lit ? "White" : "Ghost"), "Ink") + (x1 - x0 > 1 ? D.poly(top.concat(low), V(lit ? "Ink" : "White")) : "");
+  }
+  /* a wanted coin: a ring, Ghost; lit: Ink */
+  function ring(cx, cy, lit, a, b) { return disc(cx, cy, a || 0, b == null ? 1 : b, "none", lit ? "Ink" : "Ghost"); }
+  /* the coins of a row, from the column outwards: [[cx, a, b], ...]; its outer end */
+  function row(side, q) {
+    var out = [], n = Math.floor(q + 1e-9), part = Math.round((q - n) * 10) / 10, i;
+    for (i = 0; i < n; i += 1) out.push([place(side, i), 0, 1]);
+    if (part > 0) out.push(side === "buy" ? [place(side, n), 1 - part, 1] : [place(side, n), 0, part]);
     return out;
   }
-  /* minute m lit: the Unlit band of minute m - 1 to m, the walk's segment over it White 6 px; the Ink pointer under
-     the plot (24 px wide) */
-  function band(g, p) { return D.rect(g.X(p.m - 1), g.top, g.kx, g.bottom - g.top, V("Unlit")); }
-  function segment(g, p) {
-    return D.pline([[g.X(p.m - 1), g.Y(p.w[p.m - 1])], [g.X(p.m), g.Y(p.w[p.m])]], V("White"), 6);
+  function endOf(side, q) {
+    var c = row(side, q), z = c[c.length - 1];
+    return side === "buy" ? z[0] - RAD + 2 * RAD * z[1] : z[0] - RAD + 2 * RAD * z[2];
   }
-  function pointer(g, p) {
-    var x = g.X(p.m - 0.5), y = g.box.y + g.box.h + 4;
-    return D.poly([[x, y], [x + 12, y + 21], [x - 12, y + 21]], V("Ink"));
+  /* a person who waits: 34 px high, 26 wide, the middle at (cx, cy) */
+  function person(cx, cy) {
+    function at(x, y) { return D.f2(cx + x) + "," + D.f2(cy + y) + " "; }
+    return D.circ(cx, cy - 10.5, 6.5, V("Grey")) + '<path d="M' + at(-13, 17) + "C" + at(-13, 3) + at(-8, -2) + at(0, -2) + "C" + at(8, -2) + at(13, 3) +
+      at(13, 17) + 'Z" style="fill:' + V("Grey") + '"/>';
   }
-  /* the move after minute m: a Ghost dashed level (6 on 5 off) from the minute's end past the next minute, a White
-     arrow of 4 px from it to the next price */
-  function move(g, p) {
-    var x0 = g.X(p.m), x1 = g.X(p.m + 1), y0 = g.Y(p.w[p.m]), y1 = g.Y(p.w[p.m + 1]), d = y1 > y0 ? 1 : -1, h = 14;
-    return D.line(x0, y0, x1 + 8, y0, V("Ghost"), T.GhostLine, "6 5") + D.line(x1, y0, x1, y1 - d * (h - 2), V("White"), 4) +
-      D.poly([[x1, y1], [x1 + 8, y1 - d * h], [x1 - 8, y1 - d * h]], V("White"));
+  function personX(side, q) { return endOf(side, q) + (side === "buy" ? -22 : 22); }
+  /* a person in a hurry, running to the right: about 108 px high, on the ground y; arm: its points */
+  function runner(x, y, arm) {
+    function limb(pts, w) { return D.pline(pts.map(function (q) { return [x + q[0], y + q[1]]; }), V("Grey"), w); }
+    return limb([[5, -76], [-4, -46]], 14) + limb(arm, 8) + limb([[-4, -45], [17, -34], [12, -7], [20, -5]], 10) +
+      limb([[-4, -45], [-11, -22], [-36, -17], [-40, -10]], 10) + D.circ(x + 14, y - 97, 11, V("Grey"));
   }
-  /* the symbol y of scene 1: White, above the level, right of the arrow */
-  function ySym(S, g, p, o) {
-    return D.texAt(S, "y", g.X(p.m + 1) + 12, g.Y(p.w[p.m]) - 16, T.Formula, { col: "White", in: o.in, motion: o.motion, delay: o.delay });
-  }
-  var COIN = ["coin", 765, 470, 150];
 
-  /* ==== scene 1 */
-  PT.scene(1, { title: "A price, minute by minute", build: function (S) {
-    PT.say(S, [{ text: "A crypto coin's price changes from minute to minute." },
-      { text: D.m("y") + ": the move of the price that follows.", in: 2 }]);
-    var p = price(S), g = graph(p);
-    S.svg(g.plot());
-    S.svg(band(g, p), { in: 2 });
-    S.svg(g.curve(pts(p.w, 0, 40)), { motion: "drawOn" });
-    S.svg(segment(g, p), { in: 2 });
-    S.svg(move(g, p), { in: 2, motion: "drawOn" });
-    ySym(S, g, p, { in: 2, motion: "popIn", delay: T.DrawOn });
-    S.svg(g.axes());
-    S.svg(pointer(g, p), { in: 2 });
-    S.svg(PTD.drawing.apply(null, COIN), { motion: "popIn" });
+  /* ==== the plot of scene 2 at half its size over the column, as scenes 3 and 4 show it (o.open: it glides there) */
+  var HALF = 0.5, PTOP = 100;
+  function smallPlot(S, p, open) {
+    var q = plotOf(p), by = [CX - HALF * q.x, PTOP - HALF * PB.y], left = HALF * PB.x + by[0], o = { s: HALF, by: by, open: open }, its = [];
+    function at(it, v) { S.glide(it, 1, { by: v, open: open }); its.push(it); }
+    [q.ground, q.band, q.walk, q.lit].forEach(function (m) { var it = S.svg(m); S.glide(it, 1, o); its.push(it); });
+    ["102", "100"].forEach(function (t) { at(S.svg(q.ticks[t]), [left - PB.x, HALF * G.Y(+t) + by[1] - G.Y(+t)]); });
+    at(S.svg(q.price), [left - PB.x, PTOP - PB.y]);
+    return its;
+  }
+  var LEADER = D.line(CX, PTOP + HALF * PB.h + 6, CX, 366, V("Ink"), 3);
+  var BUYERS = word(739, 592, "buyers"), SELLERS = word(1154, 352, "sellers");
+  var GAP = [1052, 566, 96, 44], GAP2 = [1052, 498, 96, 112];
+  var TAG_P = word(1012, 588, "price", "end") + D.poly([[1044, 588], [1023, 576], [1023, 600]], V("Ink"));
+
+  /* ==== scene 3: the people who wait */
+  PT.scene(3, { title: "Waiting to buy, waiting to sell", build: function (S) {
+    PT.say(S, [{ text: "The price lies between the two.", in: 3, out: 4 }]);
+    var p = price(S), q = plotOf(p), book = list(F(S, "example book")), r = list(F(S, "example row")), t0 = 600;
+    gone(S, [q.ticks["99"], q.ticks["101"], q.time, TAG, BITCOIN]);
+    var c0 = S.svg(pic(COIN));
+    S.glide(c0, 1, { by: COIN_BY });
+    S.leave(c0, 1, FADE);
+    smallPlot(S, p, true);
+    S.svg(LEADER, { motion: "drawOn", delay: t0 });
+    book.slice().reverse().forEach(function (v, k) { S.svg(figure(CX, ROWS[v], v), { delay: t0 + 300 + T.Stagger * k }); });
+    /* the rows of the buyers, the highest price first; then the rows of the sellers, the lowest price first */
+    function people(side, v, n, at, d) {
+      var qty = v === "100" ? +r[0] : v === "101" ? +r[1] : COINS[v], cy = ROWS[v], px = personX(side, qty), its = [];
+      var from = { name: "emerge", from: [px, cy] }, late = d + 2 * T.Stagger * n;
+      S.svg(person(px, cy), { in: at, motion: "popIn", delay: late });
+      row(side, qty).forEach(function (c) {
+        its.push(S.svg((side === "buy" ? ring : coin)(c[0], cy, false, c[1], c[2]), { in: at, motion: from, delay: late + T.PopIn / 2 }));
+      });
+      return its;
+    }
+    var d1 = t0 + 700, b100 = people("buy", "100", 0, 1, d1);
+    people("buy", "99", 1, 1, d1);
+    people("buy", "98", 2, 1, d1);
+    S.svg(BUYERS, { delay: d1 });
+    var s101 = people("sell", "101", 0, 2, 0);
+    people("sell", "102", 1, 2, 0);
+    people("sell", "103", 2, 2, 0);
+    S.svg(SELLERS, { in: 2 });
+    /* click 3: the gap between the two, the price in it */
+    S.svg(dashed.apply(null, GAP), { in: 3, motion: "popIn" });
+    S.svg(TAG_P, { in: 3, delay: T.PopIn });
+    /* click 4: the coins at 100 and at 101 light up one after the other, then their counts */
+    function light(its, side, cy) {
+      row(side, side === "buy" ? +r[0] : +r[1]).forEach(function (c, i) {
+        S.swap(its[i], S.svg((side === "buy" ? ring : coin)(c[0], cy, true, c[1], c[2]), { in: 4 }), 4,
+          { name: "crossFade", dur: T.LightOn, delay: T.LightStep * i });
+      });
+    }
+    light(b100, "buy", ROWS[100]);
+    light(s101, "sell", ROWS[101]);
+    var lit = [r[0], r[1]].map(function (q) { return Math.ceil(q) * T.LightStep; });
+    S.svg(figure(N12[0], N12[1], r[0]), { in: 4, motion: "popIn", delay: lit[0] });
+    S.svg(figure(N81[0], N81[1], r[1]), { in: 4, motion: "popIn", delay: lit[1] });
+    PT.cap(S, "In this minute people wait to buy: each offers a price for some coins.",
+      { at: [personX("buy", +r[0]) - 19, ROWS[100]], side: "left", out: 2, delay: d1 });
+    PT.cap(S, "Others wait to sell: each asks a price " + nb("for some coins."),
+      { at: [personX("sell", +r[1]) + 19, ROWS[101]], side: "right", w: 380, in: 2, out: 3 });
+    PT.cap(S, "Buyers offer at most 100, sellers ask at least 101: no trade yet.", { at: [1154, 600], side: "right", p: 17, in: 3, out: 4 });
+    PT.cap(S, "Waiting to buy: the " + r[0] + " coins wanted at the highest price offered.",
+      { at: [N12[0] - 48, N12[1]], side: "left", in: 4, delay: lit[0] });
+    PT.cap(S, "Waiting to sell: the " + r[1] + " coins for sale at the lowest price asked.",
+      { at: [N81[0], N81[1] + 25], side: "below", p: 168, in: 4, delay: lit[1] });
+  } });
+  /* the places of the two counts: beyond the people */
+  var N12 = [660, 640], N81 = [1432, 536];
+
+  /* ==== scene 4: the people in a hurry */
+  /* the cart, its load behind its front: the places of the coins in it, four to a row, then three, then two */
+  var CART = ["cart", 1330, 640, 120], LOAD = [[1307.5, 658], [1328.5, 658], [1349.5, 658], [1370.5, 658], [1318, 640], [1339, 640], [1360, 640],
+    [1328.5, 622], [1349.5, 622]];
+  var GAVEL = ["gavel", 730, 790, 96];
+  var BUYER = runner(1234, 752, [[6, -77], [22, -80], [38, -93]]), SELLER = runner(610, 880, [[6, -77], [22, -72], [40, -84]]), HAND = [652, 794];
+  /* the places of the two counts, beside the cart and the gavel */
+  var N64 = [1444, 706], N39 = [826, 838];
+  /* the sum under the column: the middles of its figures, the icons over them */
+  var SUM = { y: 912, top: 824, x: [968, 1098, 1238], plus: 1033, eq: 1163 }, SUM_IC = ["cart", "gavel", "bars"];
+  PT.scene(4, { title: "Bought at once, sold at once", build: function (S) {
+    PT.say(S, [{ text: "The price rises.", in: 4 }]);
+    var p = price(S), book = list(F(S, "example book")), r = list(F(S, "example row")), y1 = ROWS[101], y0 = ROWS[100];
+    /* scene 3's ink as it ends */
+    smallPlot(S, p, false);
+    S.svg(LEADER);
+    book.slice().reverse().forEach(function (v) {
+      var it = S.svg(figure(CX, ROWS[v], v));
+      if (v === "101") S.swap(it, S.svg(figure(CX, ROWS[v], v, "Ghost"), { in: 4 }), 4, "crossFade");
+    });
+    var seller;
+    [["buy", "100"], ["buy", "99"], ["buy", "98"], ["sell", "101"], ["sell", "102"], ["sell", "103"]].forEach(function (z) {
+      var top = z[1] === "100" || z[1] === "101", qty = z[1] === "100" ? +r[0] : z[1] === "101" ? +r[1] : COINS[z[1]], cy = ROWS[z[1]];
+      var it = S.svg(person(personX(z[0], qty), cy));
+      if (z[1] === "101") { seller = it; return; }
+      row(z[0], qty).forEach(function (c) { S.svg((z[0] === "buy" ? ring : coin)(c[0], cy, top, c[1], c[2])); });
+    });
+    S.svg(BUYERS);
+    S.svg(SELLERS);
+    var gap = S.svg(dashed.apply(null, GAP)), tag = S.svg(TAG_P);
+    S.svg(figure(N12[0], N12[1], r[0]));
+    S.svg(figure(N81[0], N81[1], r[1]));
+    /* the coins at 101: the rings they leave; the first 6.4 into the cart on click 1, the rest on click 4 */
+    var c8 = row("sell", +r[1]), n = Math.floor(+r[2]), cut = Math.round((+r[2] - n) * 10) / 10;
+    S.svg(c8.map(function (c) { return ring(c[0], y1, false, c[1], c[2]); }).join(""));
+    function into(it, c, k, at, i) {
+      S.glide(it, at, { path: [[LOAD[k][0] - c[0], LOAD[k][1] - y1]], delay: T.Stagger * i + (at === 1 ? T.DropIn : 0), open: at === 1 });
+    }
+    c8.forEach(function (c, i) {
+      if (i < n) { into(S.svg(coin(c[0], y1, true, c[1], c[2])), c, i, 1, i); return; }
+      if (i > n) { into(S.svg(coin(c[0], y1, true, c[1], c[2])), c, i, 4, i - n); return; }
+      var d = T.DropIn + T.Stagger * n, quick = { name: "crossFade", dur: T.LightOn };
+      S.leave(S.svg(coin(c[0], y1, true, c[1], c[2])), 1, { name: "crossFade", dur: T.LightOn, delay: d });
+      into(S.svg(coin(c[0], y1, true, cut, 1), { motion: quick, delay: d }), c, i, 4, 0);
+      into(S.svg(coin(c[0], y1, true, 0, cut), { delay: d }), c, i, 1, i);
+    });
+    S.svg(BUYER, { motion: "dropIn" });
+    S.svg(pic(CART), { motion: "dropIn" });
+    var seen = T.DropIn + T.Stagger * n + T.GlidePath, near = S.svg(figure(N64[0], N64[1], r[2]), { motion: "popIn", delay: seen });
+    /* click 2: a seller in a hurry: the first 3.9 of the coins wanted at 100 */
+    var left = [S.svg(SELLER, { in: 2, motion: "dropIn" }), S.svg(pic(GAVEL), { in: 2, motion: "dropIn" })];
+    var sold = row("buy", +r[3]);
+    sold.forEach(function (c, i) {
+      S.svg(coin(c[0], y0, true, c[1], c[2]), { in: 2, motion: { name: "fly", from: HAND }, delay: T.DropIn + 2 * T.Stagger * i });
+    });
+    var flown = T.DropIn + 2 * T.Stagger * sold.length + T.Fly;
+    left.push(S.svg(figure(N39[0], N39[1], r[3]), { in: 2, motion: "popIn", delay: flown }));
+    /* click 3: the sum of the two */
+    [[r[2], N64, [1330, 697], 2], [r[3], N39, [730, 838], 1.6], [r[4], null, null, 1]].forEach(function (z, k) {
+      var late = T.Stagger * k + (z[1] ? 0 : T.Fly), x = SUM.x[k];
+      S.svg(PTD.drawing(SUM_IC[k], x, SUM.top, 60), { in: 3, motion: z[1] ? { name: "fly", from: z[2], k: z[3] } : "popIn", delay: late });
+      S.svg(figure(x, SUM.y, z[0]), { in: 3, motion: z[1] ? { name: "fly", from: z[1] } : "popIn", delay: late });
+    });
+    S.svg(figure(SUM.plus, SUM.y, "+") + figure(SUM.eq, SUM.y, "="), { in: 3, delay: T.Fly });
+    /* click 4: all 8.1 coins at 101 bought: the gap grows, the price stands at 101 */
+    S.leave(near, 4, "crossFade");
+    left.forEach(function (it) { S.leave(it, 4, "crossFade"); });
+    S.leave(seller, 4, { name: "crossFade", delay: T.GlidePath });
+    S.swap(gap, S.svg(dashed.apply(null, GAP2), { in: 4 }), 4,
+      { name: "resize", pivot: [CX, GAP2[1] + GAP2[3]], k: "1," + (GAP[3] / GAP2[3]).toFixed(5), delay: T.GlidePath });
+    S.glide(tag, 4, { by: [0, ROWS[101] - 588], delay: T.GlidePath });
+    PT.cap(S, "Bought at once: a buyer in a hurry pays the lowest price asked.", { to: inkBox(CART), side: "below", p: 66, out: 2 });
+    PT.cap(S, "In this minute: " + r[2] + " coins.", { at: [N64[0] + 38, N64[1]], side: "right", w: 312, p: 60, out: 2, delay: seen });
+    PT.cap(S, "Sold at once: a seller in a hurry takes the highest price offered.", { at: [562, 820], side: "left", in: 2, out: 3 });
+    PT.cap(S, "In this minute: " + r[3] + " coins.", { at: [N39[0] + 38, N39[1]], side: "right", w: 420, p: 17, in: 2, out: 3, delay: flown });
+    PT.cap(S, "Traded: all coins that " + nb("changed hands in this minute."),
+      { at: [SUM.x[2] + 48, SUM.y], side: "right", w: 508, p: 80, in: 3, out: 4 });
+    PT.cap(S, "If buyers in a hurry take all " + r[1] + " coins, the lowest price asked becomes 102.",
+      { at: [N81[0] + 38, N81[1]], side: "right", w: 324, p: 90, in: 4 });
   } });
 
-  /* ==== scene 2: scene 1's ink as it ends, then the small plot */
-  PT.scene(2, { title: "The task", build: function (S) {
-    PT.say(S, [{ text: "The move that follows is unknown." },
-      { text: "Known: " + F(S, "features") + " numbers about the market, from DRW, a trading firm.",
-        in: 2 }]);
-    var p = price(S), g1 = graph(p), g = graph(p, true);
-    /* the plot shrinks: drawn small, it starts at scene 1's size (resize about PIVOT) */
-    var past = S.svg(g.plot() + band(g, p) + g.curve(pts(p.w, 0, p.m)) + segment(g, p));
-    S.swap(S.svg(""), past, 1, { name: "resize", pivot: PIVOT, k: GROW });
-    var known = S.svg(g.curve(pts(p.w, p.m, 40)) + move(g, p));
-    S.swap(S.svg(""), known, 1, { name: "resize", pivot: PIVOT, k: GROW });
-    /* after the resize the future Ghost dashed (10 on 8), the arrow a dashed box "?" above the level */
-    var future = g.cut(pts(p.w, p.m, 40)).map(function (seg) {
-      return D.pline(seg.map(function (q) { return [g.X(q[0]), g.Y(q[1])]; }), V("Ghost"), 4, { dash: "10 8" });
+  /* ==== the icons of the two who wait: the person of the rows with a coin wanted (a ring) or a coin for sale, on a
+     square of 100, a sticker as drawings.py draws them: an Ink edge, a White cut line, the fills */
+  var WAITS = (function () {
+    var head = "M51,25 A15,15 0 1 1 21,25 A15,15 0 1 1 51,25 Z", trunk = "M62,86 L10,86 C10,60 18,46 36,46 C54,46 62,60 62,86 Z";
+    var disk = "M92,66 A20,20 0 1 1 52,66 A20,20 0 1 1 92,66 Z", parts = [head, trunk, disk];
+    function cut(d, w, col) {
+      return '<path d="' + d + '" style="fill:' + V(col) + ";stroke:" + V(col) + ";stroke-width:" + w + ';stroke-linejoin:round"/>';
+    }
+    function fill(d, col) { return '<path d="' + d + '" style="fill:' + V(col) + '"/>'; }
+    var body = parts.map(function (d) { return cut(d, 12.2, "Ink"); }).join("") + parts.map(function (d) { return cut(d, 7, "White"); }).join("") +
+      fill(head, "Ghost") + fill(trunk, "Ghost") + fill("M62,86 L46,86 C46,64 44,52 38,46 C54,46.4 62,60 62,86 Z", "Grey") + cut(disk, 7, "White");
+    return { buyer: body + D.circ(72, 66, 17.5, V("White"), { stroke: V("Ink"), sw: 5 }),
+      seller: body + D.circ(72, 66, 17.5, V("Grey"), { stroke: V("Ink"), sw: 5 }) + D.poly([[72, 56], [82, 66], [72, 76], [62, 66]], V("White")) };
+  })();
+  /* the five icons: drawing name in a square of s px, its middle at cx, its top at top (as PTD.drawing) */
+  var ICONS = ["buyer", "seller", "cart", "gavel", "bars"];
+  function sign(name, cx, top, s) {
+    if (!WAITS[name]) return PTD.drawing(name, cx, top, s);
+    return '<g transform="translate(' + D.f2(cx - 0.51 * s) + "," + D.f2(top) + ") scale(" + s / 100 + ')">' + WAITS[name] + "</g>";
+  }
+
+  /* ==== the five numbers in panels, their icons and words over them (scenes 5 and 7): column j of a Box at (x, y) */
+  var WORDS = [["waiting", "to buy"], ["waiting", "to sell"], ["bought", "at once"], ["sold", "at once"], ["traded"]];
+  var CELL = T.PanelW + 2 * T.Halo, STEP = CELL + T.Gap, BOX_H = T.PanelH + 2 * T.Halo + 2 * T.BoxPad;
+  function colX(b, j) { return b.x + T.BoxPad + CELL / 2 + STEP * j; }
+  function face(col, halo, cx, cy, w) {
+    return D.rect(cx - w / 2 - T.Halo, cy - T.PanelH / 2 - T.Halo, w + 2 * T.Halo, T.PanelH + 2 * T.Halo, V(halo)) +
+      D.rect(cx - w / 2, cy - T.PanelH / 2, w, T.PanelH, V(col));
+  }
+  function faces(b, col, halo) { return ICONS.map(function (n, j) { return face(col, halo, colX(b, j), b.y + BOX_H / 2, T.PanelW); }).join(""); }
+  function ground(b) { return D.rect(b.x, b.y, b.w, b.h, V("Box")); }
+  function icon(b, j) { return sign(ICONS[j], colX(b, j), b.y - 76, 60); }
+  function names(b, j) {
+    return WORDS[j].map(function (w, k) { return word(colX(b, j), b.y - 102 - 34 * (WORDS[j].length - 1 - k), w, "middle"); }).join("");
+  }
+  /* one row of numbers too many to write: slivers 4 px wide on a pitch of 6, in n groups */
+  function slivers(b, pad, n) {
+    var m = Math.floor((b.w - 4 + 2) / 6), x0 = b.x + (b.w - 6 * m + 2) / 2, out = [], k, i, d;
+    for (k = 0; k < n; k += 1) {
+      d = "";
+      for (i = Math.round(m * k / n); i < Math.round(m * (k + 1) / n); i += 1) {
+        d += "M" + D.f2(x0 + 6 * i) + " " + (b.y + pad) + "h4v" + (b.h - 2 * pad) + "h-4z";
+      }
+      out.push('<path d="' + d + '" style="fill:' + V("Ghost") + '"/>');
+    }
+    return out;
+  }
+
+  /* ==== scene 5: the five public numbers, the 780 secret ones */
+  var FIVE = { x: 700, y: 540, w: 714, h: BOX_H }, SECRET = { x: 1440, y: 540, w: 351, h: 116 }, FIRM5 = ["firm", 1615, 372, 100];
+  var LOCK5 = ["lock", 1615, 543, 110];
+  var CODES = D.mono("X1", 1440, 690, T.Code, V("Grey"), "start") + D.mono("...", 1615, 690, T.Code, V("Grey"), "middle") +
+    D.mono("X780", 1791, 690, T.Code, V("Grey"), "end");
+  /* three examples of such numbers: tiles of 112 x 56 px, their words right of them */
+  var TILE = { x: 1146, y: 742, w: 112, h: 56, step: 80 };
+  function tile(k) {
+    var x = TILE.x, y = TILE.y + TILE.step * k, out = D.rect(x, y, TILE.w, TILE.h, V("Box")), cy = y + TILE.h / 2;
+    function curve(ys) { return D.pline(ys.map(function (v, i) { return [x + 12 + 88 * i / (ys.length - 1), y + v]; }), V("UnlitFig"), 4); }
+    if (k === 0) out += curve([44, 40, 41, 32, 33, 21, 12]);
+    if (k === 1) out += curve([28, 12, 44, 16, 40, 11, 30]);
+    if (k === 2) {
+      [[34, 14], [24, 30], [12, 38]].forEach(function (q, i) {
+        var yy = y + 9 + 14 * i;
+        out += D.rect(x + 53 - q[0], yy, q[0], 10, V("Ghost")) + D.rect(x + 59, yy, q[1], 10, V("Ghost"));
+      });
+      out += D.rect(x + 54.5, y + 5, 3, 46, V("UnlitFig"));
+    }
+    return out + word(x + TILE.w + 20, cy, ["how far the price moved lately", "how strongly it swings", "how many more buyers than sellers"][k]);
+  }
+  PT.scene(5, { title: "780 secret numbers", build: function (S) {
+    PT.say(S, [{ text: "DRW's own " + F(S, "secret") + " stay unknown.", in: 3 }]);
+    var p = price(S), r = list(F(S, "example row")), book = list(F(S, "example book"));
+    /* scene 4's ink as it ends, but the five numbers and their icons */
+    var end = smallPlot(S, p, false);
+    end = end.concat([LEADER].concat(book.map(function (v) { return figure(CX, ROWS[v], v, v === "101" ? "Ghost" : "Ink"); }),
+      [["buy", "100"], ["buy", "99"], ["buy", "98"], ["sell", "101"], ["sell", "102"], ["sell", "103"]].map(function (z) {
+        var all = z[1] === "101", qty = z[1] === "100" ? +r[0] : all ? +r[1] : COINS[z[1]], cy = ROWS[z[1]];
+        return (all ? "" : person(personX(z[0], qty), cy)) + row(z[0], qty).map(function (c) {
+          return (z[0] === "buy" || all ? ring : coin)(c[0], cy, z[1] === "100", c[1], c[2]);
+        }).join("");
+      }), row("buy", +r[3]).map(function (c) { return coin(c[0], ROWS[100], true, c[1], c[2]); }).join(""), BUYERS, SELLERS, dashed.apply(null, GAP2),
+      '<g transform="translate(0,-52)">' + TAG_P + "</g>", BUYER, loaded(+r[1], +r[2]) + pic(CART),
+      figure(SUM.plus, SUM.y, "+") + figure(SUM.eq, SUM.y, "=")
+    ).map(function (m) { return S.svg(m); }));
+    end.forEach(function (it) { S.leave(it, 1, FADE); });
+    /* the five numbers and their icons glide into the panels */
+    S.svg(ground(FIVE) + faces(FIVE, "White", "RHalo"));
+    [N12, N81, [SUM.x[0], SUM.y], [SUM.x[1], SUM.y], [SUM.x[2], SUM.y]].forEach(function (w, j) {
+      var cx = colX(FIVE, j), cy = FIVE.y + BOX_H / 2;
+      S.glide(S.svg(figure(w[0], w[1], r[j])), 1, { by: [cx - w[0], cy - w[1]], open: true });
+      if (j > 1) S.glide(S.svg(sign(ICONS[j], w[0], SUM.top, 60)), 1, { by: [cx - w[0], FIVE.y - 76 - SUM.top], open: true });
+      else S.svg(icon(FIVE, j), { motion: { name: "fly", from: [personX(j ? "sell" : "buy", +r[j]), w[1]], k: 0.6 }, delay: T.Stagger * j });
+      S.svg(names(FIVE, j), { delay: T.GlideAside + T.Stagger * j });
+    });
+    /* the 780: one row of slivers */
+    var late = T.GlideAside;
+    S.svg(ground(SECRET), { delay: late });
+    S.cascade(slivers(SECRET, 6, 6).map(function (m) { return S.svg(m); }), 1, { delay: late });
+    S.svg(D.dims([SECRET.x, SECRET.y, SECRET.w, SECRET.h], "top", F(S, "secret"), { size: 38, off: 24 }), { motion: "drawOn", delay: late });
+    S.svg(pic(FIRM5), { motion: "popIn", delay: late });
+    S.svg(pic(LOCK5), { in: 2, motion: "popIn" });
+    S.svg(CODES, { in: 2 });
+    [0, 1, 2].forEach(function (k) { S.svg(tile(k), { in: 3, motion: "popIn", delay: T.Stagger * k }); });
+    PT.cap(S, "These five numbers are public: anyone can see them " + nb("at the exchange."),
+      { at: [colX(FIVE, 2), FIVE.y + BOX_H + 6], side: "below", w: 530, out: 2, delay: late });
+    var own = PT.cap(S, "DRW adds " + F(S, "secret") + " numbers that its own trading systems compute.",
+      { to: inkBox(FIRM5), side: "above", delay: late });
+    PT.cap(S, "Their names are hidden, " + nb("X1 to X780:") + " only DRW knows what each one measures.",
+      { at: [1615, 716], side: "below", w: 500, in: 2, out: 3 });
+    PT.cap(S, "They are part of how DRW trades, so it keeps them secret.", { to: inkBox(FIRM5), side: "above", in: 2, out: 3, after: own });
+    PT.cap(S, "Firms compute numbers like these.", { at: [TILE.x - 6, TILE.y + TILE.step + TILE.h / 2], side: "left", p: 55, in: 3 });
+  } });
+  /* the coins in the cart after all q coins at 101 are bought, m of them first */
+  function loaded(q, m) {
+    var n = Math.floor(m), cut = Math.round((m - n) * 10) / 10;
+    return row("sell", q).map(function (c, i) {
+      var x = LOAD[i][0], y = LOAD[i][1];
+      return i === n ? coin(x, y, true, 0, cut) + coin(x, y, true, cut, 1) : coin(x, y, true, c[1], c[2]);
     }).join("");
-    var unknown = S.svg(future + ghostBox(g.X(p.m) + 29, g.Y(p.w[p.m]) - 34, 48, 56));
-    S.swap(known, unknown, 1, { name: "crossFade", delay: T.Resize });
-    /* the axes and the pointer of scene 1 cross-fade to the small plot's */
-    var axes = S.svg(g.axes() + pointer(g, p));
-    S.swap(S.svg(g1.axes() + pointer(g1, p)), axes, 1, "crossFade");
-    S.leave(ySym(S, g1, p, {}), 1, { name: "crossFade", dur: T.Fade });
-    S.leave(S.svg(PTD.drawing.apply(null, COIN)), 1, "crossFade");
-    /* click 2: the leader from the pointer down to the minute's numbers: five tiles 40 x 32 and three dots in a Box */
-    var px = g.X(p.m - 0.5), top = 600, x0 = px - 166, out = D.rect(x0, top, 332, 56, V("Box"));
-    S.svg(D.line(px, g.box.y + g.box.h + 25, px, top, V("Ink"), 3), { in: 2, motion: "drawOn" });
-    ITEMS.forEach(function (c, j) {
-      var x = x0 + 12 + 48 * j;
-      out += D.rect(x, top + 12, 40, 32, V(c + "Halo")) + D.rect(x + 3, top + 15, 34, 26, V(c));
-    });
-    for (var i = 0; i < 3; i += 1) out += D.circ(x0 + 266 + 24 * i, top + 28, 6, V("UnlitFig"));
-    S.svg(out, { in: 2, motion: { name: "emerge", from: [px, top], delay: T.DrawOn } });
+  }
+
+  /* ==== scene 6: the move after the minute. The walk from minute 14 to 38, prices 99.5 to 101.5 (150 px a unit) */
+  var FROM6 = 14, TO6 = 38;
+  var G6 = new D.Graph({ x: 760, y: 250, x0: FROM6, x1: TO6, kx: 26.5, padX: 22, y0: 99.5, y1: 101.5, ky: 150, pad: 20, marksX: [], marksY: [],
+    ticksX: [], ticksY: [] });
+  /* the minute's numbers as a strip under the plot, its middle under the lit minute */
+  var PX = G6.X(25.5), STRIP = { x: PX - 240, y: 720, w: 248, h: 48 }, BAND = { x: PX + 16, y: 720, w: 224, h: 48 };
+  var LOCK6 = [BAND.x + BAND.w / 2, 714];
+  function strip() {
+    var out = ground(STRIP);
+    for (var j = 0; j < 5; j += 1) out += D.rect(STRIP.x + 8 + 48 * j, STRIP.y + 8, 40, 32, V("White"));
+    return out;
+  }
+  function grown(from, to) {  /* the resize of an element drawn at box to that starts as box from */
+    var kx = from.w / to.w, ky = from.h / to.h;
+    return { name: "resize", pivot: [(from.x - kx * to.x) / (1 - kx), (from.y - ky * to.y) / (1 - ky)], k: kx.toFixed(5) + "," + ky.toFixed(5) };
+  }
+  function plot6(p) {
+    return D.rect(G6.box.x, G6.box.y, G6.box.w, G6.box.h, V("Box")) + D.line(G6.left, G6.Y(100), G6.right, G6.Y(100), V("Unlit"), 3) +
+      D.line(G6.left, G6.Y(101), G6.right, G6.Y(101), V("Unlit"), 3) + D.rect(G6.X(p.m - 1), G6.top, G6.kx, G6.bottom - G6.top, V("Grey")) +
+      path(G6, p, FROM6, p.m, "UnlitFig", 5) + path(G6, p, p.m - 1, p.m, "White", 8) +
+      ["100", "101"].map(function (t) { return D.fig(G6.box.x - 16, G6.Y(+t), t, T.Value, V("Grey"), { weight: 700, anchor: "end" }); }).join("") +
+      word(G6.box.x, G6.box.y - 26, "example price") + word(G6.box.x + G6.box.w, G6.box.y + G6.box.h + 30, "time", "end");
+  }
+  function later(p) { return path(G6, p, p.m, TO6, "Ghost", 5, "10 9"); }
+  /* the move: a dashed level from the minute's end, a White arrow from it to the next price */
+  function move(p) {
+    var x0 = G6.X(p.m), x1 = G6.X(p.m + 1), a = G6.Y(p.w[p.m]), b = G6.Y(p.w[p.m + 1]), d = b > a ? 1 : -1;
+    return D.line(x0 + 6, a, x1 + 30, a, V("UnlitFig"), T.GhostLine, "6 5") + D.line(x1, a, x1, b - d * 12, V("White"), 5) +
+      D.poly([[x1, b], [x1 + 9, b - d * 15], [x1 - 9, b - d * 15]], V("White"));
+  }
+  /* y: its panel (Sky), its icon, its symbol, one over the other */
+  var YB = { x: 1647, y: 430, w: T.ResultW + 2 * T.Halo + 2 * T.BoxPad, h: BOX_H }, YX = YB.x + YB.w / 2, YY = YB.y + YB.h / 2;
+  var Y_ICON = ["move", YX, YB.y - 76, 60], TEX = { x: D.tc(R.data, "x"), y: D.tc(R.data, "y"), X: D.tc(R.data, "X") };
+  function yBox() { return ground(YB) + face(R.data, R.data + "Halo", YX, YY, T.ResultW); }
+  function ySym(S, o) { return D.texAt(S, "y", YX, YB.y - 112, T.Symbol, { anchor: "middle", col: R.data + "Word", in: o.in, motion: o.motion }); }
+  var STRIP_W = word(PX, 802, "this minute's numbers", "middle"), LEAD6 = D.line(PX, G6.box.y + G6.box.h + 6, PX, 712, V("Ink"), 3);
+  PT.scene(6, { title: "The move that follows", build: function (S) {
+    PT.say(S, [{ text: "DRW does not say " + nb("how it measures the move."), in: 3 }], { title: "The move<br>that follows" });
+    var p = price(S), r = list(F(S, "example row")), j, m = [];
+    for (j = 0; j < 5; j += 1) m.push(icon(FIVE, j) + names(FIVE, j));
+    gone(S, m.concat([pic(FIRM5), CODES, D.dims([SECRET.x, SECRET.y, SECRET.w, SECRET.h], "top", F(S, "secret"), { size: 38, off: 24 }),
+      tile(0), tile(1), tile(2)]));
+    /* the panels, the band and the lock shrink to the strip, the figures go */
+    S.swap(S.svg(""), S.svg(strip()), 1, grown(FIVE, STRIP));
+    gone(S, r.map(function (v, k) { return figure(colX(FIVE, k), FIVE.y + BOX_H / 2, v); }));
+    S.swap(S.svg(""), S.svg(ground(BAND) + slivers(BAND, 4, 1)[0]), 1, grown(SECRET, BAND));
+    var s = 60 / LOCK5[3];
+    S.glide(S.svg(pic(LOCK5)), 1, { s: s, by: [LOCK6[0] - s * LOCK5[1], LOCK6[1] - s * LOCK5[2]], open: true });
+    S.svg(STRIP_W, { delay: T.Resize });
+    S.svg(LEAD6, { motion: "drawOn", delay: T.Resize });
+    S.svg(plot6(p), { motion: "crossFade", delay: T.Fade });
+    S.cascade([S.svg(later(p))], 1, { delay: T.Resize });
+    /* click 2: the move, y's panel */
+    S.svg(move(p), { in: 2, motion: "drawOn" });
+    D.texAt(S, "y", G6.X(p.m + 1), G6.Y(p.w[p.m]) - 20, T.Formula, { anchor: "middle", col: "White", in: 2, motion: "popIn", delay: T.DrawOn });
+    S.svg(yBox(), { in: 2, motion: "dropIn" });
+    S.svg(pic(Y_ICON), { in: 2, motion: "dropIn" });
+    ySym(S, { in: 2, motion: "dropIn" });
+    S.svg(figure(YX, YY, F(S, "example y")), { in: 3, motion: "popIn" });
+    PT.cap(S, "After each minute the coin's price moves on, up or down.", { at: [G6.X(33), G6.box.y - 6], side: "above", out: 2, delay: T.Resize });
+    var what = PT.cap(S, D.m(TEX.y) + ": the move of the coin's price after the minute; above 0 up, below 0 down.",
+      { at: [YX, YB.y + YB.h + 6], side: "below", w: 354, p: 264, in: 2 });
+    PT.cap(S, "Example: a move down, " + D.m(TEX.y + " = " + PT.Ftex(S, "example y")) + ".",
+      { at: [YX, YB.y + YB.h + 6], side: "below", w: 354, p: 264, in: 3, after: what });
   } });
 
-  /* ==== scene 3: the row x, y and the goal */
-  var BOX = { x: 760, y: 430, w: 844, h: 130 }, MID = 495, CELL = T.PanelW + 2 * T.Halo;
-  function colX(j) { return BOX.x + T.BoxPad + CELL / 2 + j * (CELL + T.Gap); }
-  var DOTS = (colX(4) + CELL / 2 + BOX.x + BOX.w - T.BoxPad) / 2, YX = 1736, YW = T.ResultW + 2 * T.Halo + 2 * T.BoxPad;
-  function litPanel(c, cx, s) {
-    return D.rect(cx - CELL / 2, MID - T.PanelH / 2 - T.Halo, CELL, T.PanelH + 2 * T.Halo, V(c + "Halo")) +
-      D.rect(cx - T.PanelW / 2, MID - T.PanelH / 2, T.PanelW, T.PanelH, V(c)) + D.fig(cx, MID, s, T.Value, V("Ink"));
-  }
-  function resPanel(s) {
-    var w = T.ResultW;
-    return D.rect(YX - w / 2 - T.Halo, MID - T.PanelH / 2 - T.Halo, w + 2 * T.Halo, T.PanelH + 2 * T.Halo, V("RHalo")) +
-      D.rect(YX - w / 2, MID - T.PanelH / 2, w, T.PanelH, V("White")) + (s ? D.fig(YX, MID, s, T.Value, V("Ink")) : "");
-  }
-  PT.scene(3, { title: "One minute, one row", build: function (S) {
-    PT.say(S, [{ text: "One minute as a row " + D.m("x") + ": five of its numbers in plain words.", out: 3 },
-      { text: F(S, "secret") + " more numbers; DRW keeps their meaning secret.", in: 2, out: 3 },
-      { text: D.m("y") + ": the move of the price that follows this minute.", in: 3 },
-      { text: "Our goal is to be able to predict " + D.m("y") + " from " + D.m("x") + ".", in: 5 }]);
-    var row = F(S, "example row").split(", ");
-    /* click 1: the box, the five columns (words, head, panel) one after another, the symbol x */
-    S.svg(D.rect(BOX.x, BOX.y, BOX.w, BOX.h, V("Box")));
-    ITEMS.forEach(function (c, j) {
-      var cx = colX(j), words = WORDS[j].map(function (wd, k) {
-        return D.label(cx, 328 - 38 * (WORDS[j].length - 1 - k), wd, T.Label, V("Grey"), "middle");
-      }).join("");
-      S.svg(words + PTD.drawing(HEADS[j], cx, BOX.y - 16 - T.Head, T.Head) + litPanel(c, cx, row[j]),
-        { motion: "popIn", delay: T.Stagger * (j + 1) });
+  /* ==== scene 7: the row x and y */
+  var ROW = { x: 760, y: YB.y, w: 826, h: BOX_H }, DOTS = 1530;
+  var X_AT = [ROW.x - 24, ROW.y + BOX_H / 2 + 0.2155 * T.Symbol], LOCK7 = ["lock", DOTS, ROW.y - 76, 60];
+  function more(S) { return word(DOTS, ROW.y - 136, "and " + F(S, "secret"), "middle") + word(DOTS, ROW.y - 102, "more", "middle") + pic(LOCK7); }
+  function dims785(S) { return D.dims([ROW.x, ROW.y, ROW.w, ROW.h], "bottom", F(S, "features"), { size: 38, off: 24 }); }
+  /* the goal: a path from x through a dashed box "?" to y */
+  var GOAL = (function () {
+    var x = ROW.x + ROW.w / 2, foot = ROW.y + ROW.h, y = 690, q = Math.round((x + YX) / 2), st = { join: "miter", cap: "butt" };
+    return D.pline([[x, foot + 6], [x, y], [q - 60, y]], V("Ink"), 5, st) + dashed(q - 60, y - 35, 120, 70) + D.fig(q, y, "?", T.Value, V("Grey")) +
+      D.pline([[q + 60, y], [YX, y], [YX, foot + 24]], V("Ink"), 5, st) + D.poly([[YX, foot + 6], [YX + 10, foot + 26], [YX - 10, foot + 26]], V("Ink"));
+  })();
+  var DOTS_M = [-25, 0, 25].map(function (d) { return D.circ(DOTS + d, ROW.y + BOX_H / 2, 6, V("UnlitFig")); }).join("");
+  PT.scene(7, { title: "One minute, one row", build: function (S) {
+    PT.say(S, [{ text: "Our goal is to be able " + nb("to predict " + D.m(TEX.y) + " from " + D.m(TEX.x) + "."), in: 4 }],
+      { title: "One minute,<br>one row" });
+    var p = price(S), r = list(F(S, "example row")), foot = ROW.y + ROW.h;
+    gone(S, [plot6(p) + later(p) + move(p), LEAD6, STRIP_W, strip(), ground(BAND) + slivers(BAND, 4, 1)[0],
+      PTD.drawing("lock", LOCK6[0], LOCK6[1], 60)]);
+    S.leave(D.texAt(S, "y", G6.X(p.m + 1), G6.Y(p.w[p.m]) - 20, T.Formula, { anchor: "middle", col: "White" }), 1, FADE);
+    /* y stands where scene 6 leaves it, in the row's line */
+    S.svg(yBox());
+    S.svg(pic(Y_ICON));
+    ySym(S, {});
+    S.svg(figure(YX, YY, F(S, "example y")));
+    /* click 1: the strip grows into the row; its five numbers one after the other */
+    S.swap(S.svg(""), S.svg(ground(ROW) + faces(ROW, R.data, R.data + "Halo")), 1, grown({ x: STRIP.x, y: STRIP.y, w: 480, h: 48 }, ROW));
+    ICONS.forEach(function (n, j) {
+      var late = T.Resize + T.Stagger * j;
+      S.svg(names(ROW, j) + icon(ROW, j), { motion: "popIn", delay: late });
+      S.svg(figure(colX(ROW, j), ROW.y + BOX_H / 2, r[j]), { motion: "popIn", delay: late });
     });
-    D.texAt(S, "x", BOX.x - 24, MID + 0.2155 * T.Symbol, T.Symbol, { anchor: "end", motion: "popIn" });
-    /* click 2: the dots, "780 more" over them, the dimension line 785 under the box */
-    var dots = "";
-    for (var i = -1; i <= 1; i += 1) dots += D.circ(DOTS + 24 * i, MID, 6, V("UnlitFig"));
-    S.svg(dots + D.label(DOTS, BOX.y - 16 - T.Head / 2, F(S, "secret") + " more", T.Label, V("Grey"), "middle"), { in: 2, motion: "popIn" });
-    S.svg(D.dims([BOX.x, BOX.y, BOX.w, BOX.h], "bottom", F(S, "features"), { size: 38 }), { in: 2, motion: "drawOn" });
-    /* click 3: y's result panel, empty, in its Box; the move icon and the symbol y over it (dropIn) */
-    var icon = PTD.width("move", T.Head), symW = 0.49 * T.Symbol, gap = 12, left = YX - (icon + gap + symW) / 2;
-    S.svg(D.rect(YX - YW / 2, BOX.y, YW, BOX.h, V("Box")) + PTD.drawing("move", left + icon / 2, BOX.y - 16 - T.Head, T.Head),
-      { in: 3, motion: "dropIn" });
-    var empty = S.svg(resPanel(""), { in: 3, motion: "dropIn" });
-    D.texAt(S, "y", left + icon + gap, BOX.y - 16 - T.Head / 2 + 0.2155 * T.Symbol, T.Symbol, { in: 3, motion: "dropIn" });
-    /* click 4: the figure of y */
-    S.swap(empty, S.svg(resPanel(F(S, "example y"))), 4, "flip");
-    /* click 5: the goal, an Ink path of 5 px from under x through a dashed box "?" (120 x 70) to y's panel */
-    var gy = 686, qx = 1459, cap = { join: "miter", cap: "butt" }, foot = BOX.y + BOX.h;
-    S.svg(D.pline([[1182, 614], [1182, gy], [qx - 60, gy]], V("Ink"), 5, cap) + ghostBox(qx, gy, 120, 70) +
-      D.pline([[qx + 60, gy], [YX, gy], [YX, foot + 20]], V("Ink"), 5, cap) +
-      D.poly([[YX, foot + 2], [YX + 10, foot + 22], [YX - 10, foot + 22]], V("Ink")), { in: 5, motion: "drawOn" });
+    D.texAt(S, "x", X_AT[0], X_AT[1], T.Symbol, { anchor: "end", col: R.data + "Word", motion: "popIn" });
+    /* click 2: the 780 more */
+    S.svg(DOTS_M, { in: 2, motion: "popIn" });
+    S.svg(more(S), { in: 2, motion: "popIn", delay: T.Stagger });
+    var dims = S.svg(dims785(S), { in: 2, motion: "drawOn", delay: T.PopIn });
+    /* click 4: the goal; the dimension line gives way to its path */
+    S.leave(dims, 4, FADE);
+    S.svg(GOAL, { in: 4, motion: "drawOn" });
+    PT.cap(S, "One minute as a row " + D.m(TEX.x) + ": first its five public numbers.",
+      { at: [colX(ROW, 2), foot + 6], side: "below", out: 2, delay: T.Resize });
+    PT.cap(S, "Then its " + F(S, "secret") + " secret numbers: " + F(S, "features") + " in all.",
+      { at: [DOTS, foot + 42], side: "below", w: 414, p: 300, in: 2, out: 3 });
+    PT.cap(S, D.m(TEX.y) + ": the move of the coin's price that follows this minute.",
+      { at: [YX, foot + 6], side: "below", gap: 56, in: 3, out: 4 });
   } });
 
-  /* ==== scene 4: X and y, the cut at 80% */
+  /* ==== scene 8: X and y, the cut at 80% */
   var XB = [886, 262, 353, 600], CUT = 742, DROP = 40, VX = 1279, SX = 1400, FS = 52;
   function part(b, y0, y1) { return [b[0], y0, b[2], y1 - y0]; }
-  PT.scene(4, { title: "The data", build: function (S) {
-    var sh = F(S, "shares").split(", ");
-    PT.say(S, [{ text: D.m("X") + ": one row per minute.", out: 3 },
-      { text: D.m("y") + ": the move that followed each minute.", in: 2, out: 3 },
-      { text: D.m("X_{\\mathrm{train}}, y_{\\mathrm{train}}") + ": the first " + sh[0] + "% of the minutes, to train.", in: 3 },
-      { text: D.m("X_{\\mathrm{valid}}, y_{\\mathrm{valid}}") + ": the last " + sh[1] + "%, to check.", in: 3 }]);
-    var top = XB[1], bot = XB[1] + XB[3], gone = [], dims = { size: 38, off: 30 };
-    /* click 1: X, its Box in two parts at the cut, its cells in bands (cascade), its dimension lines, the symbol X */
-    var X = PTW.wall({ x: XB[0], y: top, w: XB[2], h: XB[3], role: "data", seed: 7, cut: CUT });
-    S.svg(X.frame(top, CUT + 1));
-    gone.push(S.svg(X.frame(CUT, bot)));
-    var bands = X.bands(8, top, CUT).map(function (b) { return S.svg(b); });
-    var low = X.bands(2, CUT, bot).map(function (b) { return S.svg(b); });
-    S.cascade(bands.concat(low), 1, { delay: T.Fade });
-    gone = gone.concat(low);
-    S.svg(D.dims(XB, "top", F(S, "features"), { size: 38, off: 34 }), { motion: "drawOn" });
-    var xDim = S.svg(PTW.dims(XB, "left", F(S, "minutes"), dims), { motion: "drawOn" });
-    var base = (top + bot) / 2 + 0.34 * FS, ink = { name: "popIn", ink: true };
-    var symX = D.texAt(S, "X\\phantom{, y}", SX, base, FS, { motion: ink });
-    /* click 2: y, the same height (dropIn), its dimension line right of it, the symbol y right of that */
-    var Y = PTW.vector({ x: VX, y: top, h: XB[3], role: "data", seed: 8, cut: CUT }), yb = [VX, top, Y.box.w, XB[3]];
-    var cutK = Y.rowsIn(top, CUT)[1];
-    S.svg(Y.frame(top, CUT + 1) + Y.cells(0, cutK), { in: 2, motion: "dropIn" });
-    gone.push(S.svg(Y.frame(CUT, bot) + Y.cells(cutK, Y.nrows), { in: 2, motion: "dropIn" }));
-    var yDim = S.svg(PTW.dims(yb, "right", F(S, "minutes"), dims), { in: 2, motion: "drawOn" });
-    var symY = D.texAt(S, "\\phantom{X}, y", SX, base, FS, { in: 2, motion: ink });
-    /* click 3: the part under the cut glides down; the dimension lines glide into the two parts; the symbols */
-    S.glide(gone, 3, { by: [0, DROP] });
+  PT.scene(8, { title: "The data", build: function (S) {
+    PT.say(S, []);
+    var sh = list(F(S, "shares")), r = list(F(S, "example row")), top = XB[1], bot = XB[1] + XB[3], cut = [], m = [], j;
+    var dims = { size: 38, off: 30 };
+    /* scene 7's ink: the row x goes into X, y into y, the rest fades */
+    for (j = 0; j < 5; j += 1) m.push(names(ROW, j) + icon(ROW, j));
+    gone(S, m.concat([more(S), GOAL]));
+    S.leave(D.texAt(S, "x", X_AT[0], X_AT[1], T.Symbol, { anchor: "end", col: R.data + "Word" }), 1, FADE);
+    var figs = r.map(function (v, k) { return figure(colX(ROW, k), ROW.y + BOX_H / 2, v); }).join("");
+    S.leave(S.svg(ground(ROW) + faces(ROW, R.data, R.data + "Halo") + DOTS_M + figs), 1, { name: "shrink", to: [XB[0] + XB[2] / 2, top + 4] });
+    /* click 1: X, its Box in two parts at the cut, its cells in bands, its dimension lines, its symbol */
+    var X = PTW.wall({ x: XB[0], y: top, w: XB[2], h: XB[3], role: "data", seed: 7, cut: CUT }), late = T.Shrink / 2;
+    S.svg(X.frame(top, CUT + 1), { delay: late });
+    cut.push(S.svg(X.frame(CUT, bot), { delay: late }));
+    var bands = X.bands(8, top, CUT).map(function (b) { return S.svg(b); }), low = X.bands(2, CUT, bot).map(function (b) { return S.svg(b); });
+    S.cascade(bands.concat(low), 1, { delay: late + T.Fade });
+    cut = cut.concat(low);
+    S.svg(D.dims(XB, "top", F(S, "features"), { size: 38, off: 34 }), { motion: "drawOn", delay: late });
+    var xDim = S.svg(PTW.dims(XB, "left", F(S, "minutes"), dims), { motion: "drawOn", delay: late });
+    var base = (top + bot) / 2 + 0.34 * FS, ink = { name: "popIn", ink: true }, sky = R.data + "Word";
+    var symX = D.texAt(S, "X\\phantom{, y}", SX, base, FS, { motion: ink, col: sky });
+    /* click 2: y, the same height, its dimension line right of it, its symbol */
+    var Y = PTW.vector({ x: VX, y: top, h: XB[3], role: "data", seed: 8, cut: CUT }), yb = [VX, top, Y.box.w, XB[3]], k0 = Y.rowsIn(top, CUT)[1];
+    [S.svg(yBox()), S.svg(pic(Y_ICON)), ySym(S, {}), S.svg(figure(YX, YY, F(S, "example y")))].forEach(function (it) {
+      S.leave(it, 2, { name: "shrink", to: [VX + 4, top + 4] });
+    });
+    S.svg(Y.frame(top, CUT + 1), { in: 2, delay: late });
+    cut.push(S.svg(Y.frame(CUT, bot), { in: 2, delay: late }));
+    var yTop = S.svg(Y.cells(0, k0)), yLow = S.svg(Y.cells(k0, Y.nrows));
+    S.cascade([yTop, yLow], 2, { delay: late + T.Fade });
+    cut.push(yLow);
+    var yDim = S.svg(PTW.dims(yb, "right", F(S, "minutes"), dims), { in: 2, motion: "drawOn", delay: late });
+    var symY = D.texAt(S, "\\phantom{X}, y", SX, base, FS, { in: 2, motion: ink, delay: late, col: sky });
+    /* click 3: the part under the cut glides down; the dimension lines glide into the two parts; the names */
+    S.glide(cut, 3, { by: [0, DROP] });
     [[XB, "left", xDim], [yb, "right", yDim]].forEach(function (q) {
       var tr = S.svg(PTW.dims(part(q[0], top, CUT), q[1], F(S, "train"), dims));
       var va = S.svg(PTW.dims(part(q[0], CUT + DROP, bot + DROP), q[1], F(S, "valid"), dims));
       S.dimsGlide(q[2], tr, 3);
       S.swap(q[2], va, 3, { name: "dimsGlide", from: q[2] });
     });
-    S.swap(symX, D.texAt(S, "X_{\\mathrm{train}}, y_{\\mathrm{train}}", SX, (top + CUT) / 2 + 0.34 * FS, FS, { in: 3 }), 3, "crossFade");
-    S.swap(symY, D.texAt(S, "X_{\\mathrm{valid}}, y_{\\mathrm{valid}}", SX, (CUT + DROP + bot + DROP) / 2 + 0.34 * FS, FS, { in: 3 }), 3,
-      "crossFade");
+    function pair(w) { return "X_{\\mathrm{" + w + "}}, y_{\\mathrm{" + w + "}}"; }
+    function word3(w) { return D.m(D.tc(R.data, pair(w))); }
+    S.swap(symX, D.texAt(S, pair("train"), SX, (top + CUT) / 2 + 0.34 * FS, FS, { in: 3, col: sky }), 3, "crossFade");
+    S.swap(symY, D.texAt(S, pair("valid"), SX, (CUT + bot) / 2 + DROP + 0.34 * FS, FS, { in: 3, col: sky }), 3, "crossFade");
+    PT.cap(S, D.m(TEX.X) + ": one row per minute.", { at: [796, 562], side: "left", out: 2, delay: late });
+    PT.cap(S, D.m(TEX.y) + ": the move that " + nb("followed each minute."), { at: [VX + 4, top - 6], side: "above", w: 420, p: 17, in: 2, out: 3 });
+    PT.cap(S, word3("train") + ": the first " + nb(sh[0] + "% of the minutes, to train."),
+      { at: [796, (top + CUT) / 2], side: "left", w: 490, in: 3 });
+    PT.cap(S, word3("valid") + ": the last " + nb(sh[1] + "%, to check."), { at: [796, (CUT + bot) / 2 + DROP], side: "left", w: 490, in: 3 });
   } });
 })();
 

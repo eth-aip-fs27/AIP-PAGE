@@ -58,7 +58,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `4727d26` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `666d1db` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `d336c48` |
-| `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `5c086a1` |
+| `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `701f77e` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `60baca5` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
@@ -446,3 +446,6 @@ Visualizations, Coding exercises.
 - 2026-12-23: PyTorch 1's visualization recopied, w1-lecture-material `4727d26`: the review of the whole page (what
   DRW trades, what Kaggle and PyTorch are, two sentences as captions beside the price), the kit of setup 7330162;
   only this folder copied.
+- 2026-12-23: the Babylonian square root's alternative version recopied, w1-lecture-material `701f77e`: weekend 1's
+  conventions (y Sky, theta hat Amber, y hat Mint, L and R Rose; captions beside their objects in both parts and the
+  live coding); only this folder copied.

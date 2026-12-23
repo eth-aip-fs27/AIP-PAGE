@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entanglement: AI Project, quantum computing</title>
 <!-- A page of the quantum computing visualization (weekend 1, AIP FS27), one file: built by
-     quantum-computing/source/build.py from source/ and AIP's kit (setup/style at f09e612), all inlined.
+     quantum-computing/source/build.py from source/ and AIP's kit (setup/style at 6c4d51e), all inlined.
      Clicks: Next, Back, the arrow keys, PageDown; #N.b opens scene N at click b. ?static, ?grid, ?beats, ?audit:
      the engine's flags (aip-engine.js). -->
 <style id="katex-css">
@@ -192,12 +192,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .stmt.on { opacity: 1; }
 .stmt .n { font-weight: 900; font-feature-settings: "tnum" 1; }
 .stmt.head { font-weight: 900; margin-bottom: 10px; }
-.stmt code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
-.nb, .stmt .katex { white-space: nowrap; }
+.stmt code, .cap code, .code-w { font-family: "Incon"; font-weight: 700; font-size: 1.08em; }
+.nb, .stmt .katex, .cap .katex { white-space: nowrap; }
 /* sentences without numbers: one or two a scene, a step or a slide (DL.say; the shell's .stmt.say) */
 .stmts.say .stmt, .stmt.say { grid-template-columns: 1fr; }
 .stmts.say .stmt .n { display: none; }
 .mix .katex { font-size: 1.1em; }
+/* a caption (DL.caption, DL.capMarkup; README.md, Rules, Captions): its element at the pointer's tip; the outline,
+   White with an Ink edge, an svg path from the tip; the words in the box over it, Statement, Inter Medium, Ink */
+.capt > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cap { position: absolute; box-sizing: border-box; padding: 14px 20px 16px; font-size: var(--dlStatement); line-height: 1.25;
+  font-weight: 500; color: var(--dlInk); white-space: normal; }
 
 /* the foot: one square per scene or step, the buttons */
 .btn { position: absolute; height: 56px; min-width: 132px; box-sizing: border-box; padding: 0 22px;
@@ -277,7 +282,9 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
    Items are parameters: DL.items([{ colour, shape, init }, ...]) or DL.items([{ colour, drawing, init }, ...]) sets
    each item's colour (Sky, Amber, Rose, Mint, Lilac, Olive, Plum, Azure, Lime), shape (circle, square, triangle,
    diamond) or drawing (a name of DRAWINGS: barley, dates, fish, leeks, wool, oil, raisins, stool, weight) and
-   initial; the components take an item by its index. An icon of items/ (ICONS: pouch, envelope,
+   initial; the components take an item by its index. On a page without item colours the panels take a role's
+   colour by its name (DL.ROLES: data Sky, parameters Amber, predictions Mint, losses Rose; K1, 22 December 2026).
+   An icon of items/ (ICONS: pouch, envelope,
    envelope_open, discount, extra, donkey) has no item colour: DL.drawing draws it by name.
    Drawing functions return SVG markup in stage coordinates (1920 x 1080 px); a Stage places it, click by click. */
 (function (global) {
@@ -729,10 +736,16 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     }
     return ITEMS;
   }
-  function itemFill(i) { return V(ITEMS[i].colour); }
-  function itemHalo(i) { return V(ITEMS[i].colour + "Halo"); }
-  function itemWord(i) { return V(ITEMS[i].colour + "Word"); }
-  function itemWordHex(i) { return C[ITEMS[i].colour + "Word"]; }
+  /* the colour of i: an item's index, or an item colour's name (a role's colour: K1, 22 December 2026), as DL.Falk's
+     faces; DL.panel, DL.entry, DL.signBox's items, DL.tube's runs, DL.values and DL.tc take either */
+  function colourOf(i) { return COLOURS.indexOf(i) >= 0 ? i : ITEMS[i].colour; }
+  function itemFill(i) { return V(colourOf(i)); }
+  function itemHalo(i) { return V(colourOf(i) + "Halo"); }
+  function itemWord(i) { return V(colourOf(i) + "Word"); }
+  function itemWordHex(i) { return C[colourOf(i) + "Word"]; }
+  /* colours by role (K1, 22 December 2026; README.md, Rules, Colours by role): on a page without item colours, the
+     colour of each role; a page shows item colours or role colours, one kind per page */
+  var ROLES = Object.freeze({ data: "Sky", parameters: "Amber", predictions: "Mint", losses: "Rose" });
 
   /* ==== arithmetic: a scene computes what it shows; S.fact compares it with the number it must show */
   function inner(x, u) {
@@ -902,7 +915,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   Geo.prototype.cx = function (x0, j, w) { return x0 + this.pad + this.cell(w) / 2 + j * (this.cell(w) + this.gap); };
   Geo.prototype.cy = function (y0, r) { return y0 + this.pad + this.rowH() / 2 + r * (this.rowH() + this.gap); };
 
-  /* one panel centred on (cx, cy). kind: "lit" (item i, with halo; it switches on d ms after its element appears),
+  /* one panel centred on (cx, cy). kind: "lit" (item i, with halo; it switches on d ms after its element appears; i
+     an item's index or an item colour's name, a role's colour: the face that colour, its Halo, an Ink figure),
      "zero" (unlit, its figure in --dlUnlitFig), "ghost" (a missing partner: the dashed outline), "res" (a result:
      white, with the grey halo; it switches on d ms after its element appears), "dark" (unlit, no figure) */
   function panel(kind, i, cx, cy, w, h, v, o) {
@@ -928,7 +942,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       { halo: G.halo, fs: G.fs, d: o && o.d });
   }
 
-  /* a sign box at (x, y) holding rows of entries; o.items: the item of each column (0, 1, 2, ...). o.d: when the
+  /* a sign box at (x, y) holding rows of entries; o.items: the item of each column (0, 1, 2, ...), or an item
+     colour's name (a role's colour: ["Amber", "Amber"]). o.d: when the
      first panel switches on (ms after the element appears); the panels follow one another by --dlStagger.
      Returns the markup and the geometry: box x, y, w, h and the centres cx[j], cy[r]. */
   function signBox(G, x, y, rows, o) {
@@ -1809,10 +1824,12 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
 
   /* ==== the wall (G11, 19 December 2026; the market's section F, then G): a ledger too big for figures, its purchases
      as rows and its goods as columns of cells in a Box, a cell's shade its count: 0 blank (the Box shows through), 1
-     Ghost, 2 UnlitFig, 3 and more White (o.fills, one per count from 1); no figures (4000 figures would break the type
-     floors).
+     Ghost, 2 UnlitFig, 3 and more White; no figures (4000 figures would break the type floors).
      new DL.Wall(o): o.rows by o.cols cells (200 by 20), the Box's top left at (o.x, o.y); a cell o.cw x o.ch px (20 x 2),
-     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8).
+     o.gx px between two columns (5), o.gy px between two rows (1), o.pad px between the cells and the Box's edges (8);
+     o.shades (K1, 22 December 2026): the colour tokens of the counts from 1, the last for that count and more;
+     Wall.SHADES.counts ["Ghost", "UnlitFig", "White"] by default, Wall.SHADES.data ["Ghost", "Sky", "White"] the
+     data's (README.md, Rules, Colours by role); o.fills: the older name of o.shades. w.shades: the shades drawn.
      w.box: x, y, w, h; w.nrows, w.ncols; w.cx(j), w.cy(k): the middle of column j, of row k; w.rowBox(k): [x, y, w, h] of
      row k's cells.
      The markup: w.frame() the Box; w.row(k, counts) the cells of row k, a rect per count above 0; w.rows(X) the rows
@@ -1824,10 +1841,14 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     this.nrows = o.rows || 200; this.ncols = o.cols || 20;
     this.cw = o.cw || 20; this.ch = o.ch || 2; this.gx = o.gx == null ? 5 : o.gx; this.gy = o.gy == null ? 1 : o.gy;
     this.pad = o.pad == null ? 8 : o.pad;
-    this.fills = o.fills || ["Ghost", "UnlitFig", "White"];
+    this.shades = (o.shades || o.fills || Wall.SHADES.counts).slice();
+    this.shades.forEach(function (s) { if (!C[s]) throw new Error("DL.Wall: shade " + s + " is no colour token"); });
+    this.fills = this.shades;
     this.box = { x: o.x || 0, y: o.y || 0, w: 2 * this.pad + this.ncols * this.cw + (this.ncols - 1) * this.gx,
       h: 2 * this.pad + this.nrows * this.ch + (this.nrows - 1) * this.gy };
   }
+  Wall.SHADES = Object.freeze({ counts: Object.freeze(["Ghost", "UnlitFig", "White"]),
+    data: Object.freeze(["Ghost", ROLES.data, "White"]) });
   Wall.prototype.left = function (j) { return this.box.x + this.pad + j * (this.cw + this.gx); };
   Wall.prototype.top = function (k) { return this.box.y + this.pad + k * (this.ch + this.gy); };
   Wall.prototype.cx = function (j) { return this.left(j) + this.cw / 2; };
@@ -1837,7 +1858,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   Wall.prototype.row = function (k, counts) {
     var w = this, y = this.top(k), out = "";
     counts.forEach(function (c, j) {
-      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.fills[Math.min(c, w.fills.length) - 1]));
+      if (c > 0) out += rect(w.left(j), y, w.cw, w.ch, V(w.shades[Math.min(c, w.shades.length) - 1]));
     });
     return out;
   };
@@ -1870,7 +1891,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return '<div class="tex" style="font-size:' + size + "px;" + (style || "") + '">' + html + "</div>";
   }
   function m(src) { return global.katex ? global.katex.renderToString(src, { throwOnError: false }) : src; }
-  /* a figure in a formula in the word colour of item i */
+  /* a figure in a formula in the word colour of item i; a role's symbol in its Word colour:
+     DL.tc(DL.ROLES.data, "X") */
   function tc(i, s) { return "\\textcolor{" + itemWordHex(i) + "}{" + s + "}"; }
 
   /* ==== the stage. Every element has its place from the scene's first click: it appears at click "in" and fades
@@ -3176,6 +3198,88 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     box.classList.add("say");
     return box;
   }
+  /* ==== captions (CK, 23 December 2026; PRINCIPLES.md 24; README.md, Rules, Captions; weekend 1's convention,
+     approved by Carlos on 22 December 2026): a sentence about one object stands beside that object. A White box, an
+     Ink edge of CAP.edge px, square corners; a pointer from the box to the object, 2 * CAP.half px wide at the box,
+     its tip CAP.tip px off the object, CAP.gap px long by default (o.gap: longer where other ink stands between). Its
+     words: Statement, Inter Medium, line height 1.25, Ink, padding 14, 20, 16 px (.cap, aip-page.css); 414 px wide
+     beside the object (three columns), 560 above or below it (four); inside CAP.area (x 96 to 1824, y 90 to 970),
+     over no other ink. No role colour: a role's symbol in its sentence in its Word colour,
+     DL.m(DL.tc(DL.ROLES.data, "X")). Stage px throughout. ?audit checks each caption on every click (aip-engine.js). */
+  var CAP = Object.freeze({ gap: 30, tip: 6, p: 38, pWide: 64, half: 13, edge: 2.5,
+    area: Object.freeze([T.Margin, 90, 1920 - T.Margin, 970]) });
+  /* the width of n columns of the grid, their gutters between */
+  function colsW(n) { return n * T.Col + (n - 1) * T.Gutter; }
+  /* the pointer's place p along a side of len px, between lo and hi, its base inside the box */
+  function clampP(p, lo, hi, len) { return Math.min(Math.max(p, lo, CAP.half + 4), hi, len - CAP.half - 4); }
+  /* the tip: o.at, or CAP.tip px off side s of the object's box o.to ([x, y, w, h] or { x, y, w, h }), at o.along
+     (0 to 1, 0.5) along that side */
+  function capTip(o, s) {
+    if (o.at) return [o.at[0], o.at[1]];
+    if (!o.to) throw new Error("DL.caption: o.to or o.at");
+    var b = Array.isArray(o.to) ? { x: o.to[0], y: o.to[1], w: o.to[2], h: o.to[3] } : o.to, a = o.along == null ? 0.5 : o.along;
+    if (s === "right") return [b.x + b.w + CAP.tip, b.y + a * b.h];
+    if (s === "left") return [b.x - CAP.tip, b.y + a * b.h];
+    if (s === "above") return [b.x + a * b.w, b.y - CAP.tip];
+    return [b.x + a * b.w, b.y + b.h + CAP.tip];
+  }
+  /* the outline: the box r ([x, y, w, h] from the tip) and the pointer to the tip (0, 0), one path */
+  function capPath(s, r) {
+    var L = r[0], Tp = r[1], R = r[0] + r[2], B = r[1] + r[3], h = CAP.half, pts;
+    if (s === "right") pts = [[L, Tp], [R, Tp], [R, B], [L, B], [L, h], [0, 0], [L, -h]];
+    else if (s === "left") pts = [[L, Tp], [R, Tp], [R, -h], [0, 0], [R, h], [R, B], [L, B]];
+    else if (s === "below") pts = [[L, Tp], [-h, Tp], [0, 0], [h, Tp], [R, Tp], [R, B], [L, B]];
+    else pts = [[L, Tp], [R, Tp], [R, B], [h, B], [0, 0], [-h, B], [L, B]];
+    return "M" + pts.map(function (q) { return f2(q[0]) + "," + f2(q[1]); }).join(" L") + " Z";
+  }
+  /* a caption's markup for any host in stage px (the stage, the shell's caption layer): { html, tip, draw }. Its
+     element stands at the tip (translate(tip)); draw(el) lays the box out once its words have their size (the path,
+     the box moved along its side to stay inside o.area) and returns { side, tip, p, box } (box [x, y, w, h] in stage
+     px at the element's first place), or null while el has no layout. o as DL.caption's. */
+  function capMarkup(text, o) {
+    o = o || {};
+    var s = o.side || "right", beside = s === "right" || s === "left", tip = capTip(o, s), A = o.area || CAP.area;
+    if (!/^(right|left|above|below)$/.test(s)) throw new Error("DL.caption: no side " + s);
+    var g = o.gap == null ? CAP.gap : o.gap, w = o.w || colsW(beside ? 3 : 4), p = o.p == null ? (beside ? CAP.p : CAP.pWide) : o.p;
+    if (!beside && o.p == null) p = clampP(p, tip[0] + w - A[2], tip[0] - A[0], w);
+    if (!beside && o.p < 0) p = clampP(w + o.p, 0, w, w);
+    var pos = s === "right" ? "left:" + g + "px; top:" + (-p) + "px;" : s === "left" ? "left:" + (-g - w) + "px; top:" + (-p) + "px;" :
+      s === "below" ? "left:" + (-p) + "px; top:" + g + "px;" : "left:" + (-p) + "px; bottom:" + g + "px;";
+    var html = '<svg width="1" height="1"><path d="" style="fill:' + V("White") + ";stroke:" + V("Ink") + ";stroke-width:" + CAP.edge +
+      ';stroke-linejoin:miter"/></svg><div class="cap" style="' + pos + " width:" + w + 'px;">' + text + "</div>";
+    function draw(el) {
+      var bx = el.querySelector(".cap"), path = el.querySelector("path");
+      if (beside && (o.p == null || o.p < 0)) {
+        var H = bx.offsetHeight, q = o.p == null ? clampP(CAP.p, tip[1] + H - A[3], tip[1] - A[1], H) : clampP(H + o.p, 0, H, H);
+        if (q !== p) { p = q; bx.style.top = (-p) + "px"; }
+      }
+      var r = [bx.offsetLeft, bx.offsetTop, bx.offsetWidth, bx.offsetHeight];
+      if (!r[2]) return null;
+      path.setAttribute("d", capPath(s, r));
+      return { side: s, tip: tip, p: p, box: [tip[0] + r[0], tip[1] + r[1], r[2], r[3]] };
+    }
+    return { html: html, tip: tip, draw: draw };
+  }
+  /* DL.caption(S, text, o): a caption on stage S. o.to the object's box ([x, y, w, h] or { x, y, w, h }) and o.side
+     ("right" by default, "left", "above", "below": where the box stands), o.along (0 to 1, 0.5): where along that side
+     the tip meets it; or o.at, the tip [x, y]. o.p: px from the box's start (its top beside the object, its left above
+     or below it) to the pointer (38 beside, 64 above or below), a negative o.p from its end (its bottom, its right);
+     without o.p the box moves along its side to stay inside o.area ([x0, y0, x1, y1], CAP.area by default). o.w (414 beside, 560 above or below), o.gap (30), o.in,
+     o.delay, o.motion (popIn about the tip), o.out (it leaves by a cross-fade on that click: the next click, unless
+     the next sentence is about the same object). A caption whose object glides goes with it: in the same S.glide
+     list, or in the rise list of S.eclipse; else it leaves on that click (o.out). Returns the stage element;
+     it.cap = { side, tip, p, box }. */
+  function caption(S, text, o) {
+    o = o || {};
+    var mk = capMarkup(text, o);
+    var it = S.add(mk.html, mk.tip[0], mk.tip[1], { in: o.in, delay: o.delay, cls: "capt",
+      motion: o.motion || { name: "popIn", pivot: mk.tip } });
+    function draw() { var c = mk.draw(it.el); if (c) it.cap = c; }
+    draw();
+    if (global.ResizeObserver) new global.ResizeObserver(draw).observe(it.el.querySelector(".cap"));
+    if (o.out) S.leave(it, o.out, "crossFade");
+    return it;
+  }
   /* the road (R15, 22 December 2026; round 5, decision 10): the titles of a module's parts numbered 1 to N, Formula
      size in the Black face, Grey, title n (from 1) in Ink, lines ROAD.pitch px apart (line height 1.1), a column of
      ROAD.num px for the numbers, its top left at (o.x, o.y), ROAD.x and ROAD.y by default; one element (o.in: its
@@ -3235,8 +3339,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
   }
 
   global.DL = { C: C, T: T, RAW: RAW, NAMES: NAMES, V: V, items: items, itemFill: itemFill, itemHalo: itemHalo,
-    itemWord: itemWord, itemWordHex: itemWordHex, inner: inner, matvec: matvec, matmat: matmat, f2: f2, rect: rect,
-    circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
+    itemWord: itemWord, itemWordHex: itemWordHex, ROLES: ROLES, inner: inner, matvec: matvec, matmat: matmat, f2: f2,
+    rect: rect, circ: circ, poly: poly, line: line, text: text, fig: fig, label: label, mono: mono, pyName: pyName,
     DRAWINGS: DRAWINGS, ICONS: ICONS, drawing: drawing, drawingW: drawingW, shapeW: headW, headW: headW, markW: markW, initialW: initialW, mark: mark, initial: initial,
     shapeSVG: shapeSVG, shapeWOf: shapeWOf, shapeOf: shapeOf, head: head, heads: heads, emblem: emblem, Geo: Geo, panel: panel,
     entry: entry, signBox: signBox, resultBox: resultBox, ghost: ghost, rowNums: rowNums, tube: tube, runs: runs,
@@ -3245,7 +3349,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     check: check, svgBox: svgBox, txt: txt,
     tex: tex, m: m, tc: tc, Stage: Stage, sym: sym, symC: symC, words: words, chrome: chrome, statements: statements,
     texAt: texAt, TEXBASE: TEXBASE, Card: Card,
-    say: say, road: road, ROAD: ROAD, square: square, colX: colX,
+    say: say, caption: caption, capMarkup: capMarkup, CAP: CAP, road: road, ROAD: ROAD, square: square, colX: colX,
     GRID: GRID, newStage: newStage, fit: fit, inkBox: inkBox, MOTIONS: MOTIONS, SHAPE: SHAPE, movieTimes: movieTimes,
     placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, dims: dims };
 })(window);
@@ -3468,8 +3572,153 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
         var r = inkRect(S, it, b);
         return r ? [r[0] - 8, r[1] - 8, r[2] + 8, r[3] + 8].map(Math.round).join(" ") : "0 0 0 0";
       }
+      /* ==== the captions (DL.caption; README.md, Rules, Captions; CK, 23 December 2026), on every click: each inside
+         DL.CAP.area (x 96 to 1824, y 90 to 970); its pointer's base inside its box; no ink of another element shown
+         under its outline (sampled every 8 px: an SVG shape where it is painted, a word where its letters stand), nor
+         words of the left column; its box White, its edge Ink, its words Ink or a role's Word colour (DL.ROLES); with
+         the sentences of the left column, at most two sentences on screen (rule Minimal; a code span one word); on a
+         click where an element glides or goes under the outcome of an eclipse, a caption shown on the click before
+         whose tip stands within 10 px of that element's ink glides with it or leaves. Each fault a line with WRONG or
+         OUTSIDE (tools/check_nojump.py prints them) */
+      var INK = "path, rect, circle, ellipse, line, polyline, polygon, text, image, use", NEAR = 10;
+      var WORDS = [D.C.Ink].concat(Object.keys(D.ROLES).map(function (r) { return D.C[D.ROLES[r] + "Word"]; }));
+      function painted(e, x, y) {
+        if (!e.isPointInFill) return true;
+        var m = e.getScreenCTM(), cs = getComputedStyle(e), pt;
+        if (!m) return false;
+        pt = new DOMPoint(x, y).matrixTransform(m.inverse());
+        return (cs.fill !== "none" && e.isPointInFill(pt)) || (cs.stroke !== "none" && e.isPointInStroke(pt));
+      }
+      /* the boxes of the words in el (its text nodes outside SVG) */
+      function wordBoxes(el) {
+        var out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
+        while ((n = w.nextNode())) {
+          if (!/\S/.test(n.nodeValue) || n.parentNode.closest("svg, .katex-mathml")) continue;
+          rg.selectNodeContents(n);
+          Array.prototype.forEach.call(rg.getClientRects(), function (r) { if (r.width && r.height) out.push(r); });
+        }
+        return out;
+      }
+      function meets(q, o) { return q.right > o.left && q.left < o.right && q.bottom > o.top && q.top < o.bottom; }
+      function hexOf(c) {
+        var mm = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || "");
+        if (!mm || (mm[4] !== undefined && +mm[4] === 0)) return null;
+        return "#" + [mm[1], mm[2], mm[3]].map(function (v) { return ("0" + (+v).toString(16)).slice(-2); }).join("").toUpperCase();
+      }
+      /* the sentences of an element's words: its ends of sentences, a code span one word, a formula none; one at least */
+      function sentences(el) {
+        var c = el.cloneNode(true);
+        Array.prototype.forEach.call(c.querySelectorAll(".katex"), function (k) { k.textContent = "M"; });
+        Array.prototype.forEach.call(c.querySelectorAll("code"), function (k) { k.textContent = "M"; });
+        return Math.max(1, (c.textContent.match(/[.!?](?=\s|$)/g) || []).length);
+      }
+      function isCap(it) { return /\bcapt\b/.test(it.el.className); }
+      function capsOn(S) { return S.items.filter(function (it) { return isCap(it) && it.el.style.opacity !== "0"; }); }
+      function capAudit(S, b, name) {
+        var out = [], caps = capsOn(S);
+        if (!caps.length) return out;
+        var n = 0;
+        (S.stmts || []).forEach(function (s) {
+          if (s.el.classList.contains("on") && !s.el.classList.contains("head")) n += sentences(s.el);
+        });
+        caps.forEach(function (c) { n += sentences(c.el.querySelector(".cap")); });
+        if (n > 2) out.push(name + " click " + b + ": WRONG " + n + " sentences on screen with the captions, at most two");
+        caps.forEach(function (c) {
+          var k = S.items.indexOf(c), here = name + " click " + b + ": caption e" + k, path = c.el.querySelector("path"), cp = c.cap;
+          if (!cp || !path.getAttribute("d")) { out.push(here + " WRONG: not drawn"); return; }
+          var o = path.getBoundingClientRect(), r = c.el.querySelector(".cap").getBoundingClientRect(), pts = [], x, y;
+          var A = D.CAP.area, H = D.CAP.half, cs = getComputedStyle(path);
+          if (o.left < A[0] - 1 || o.right > A[2] + 1 || o.top < A[1] - 1 || o.bottom > A[3] + 1) {
+            out.push(here + " OUTSIDE x " + A[0] + " to " + A[2] + ", y " + A[1] + " to " + A[3] + ": " +
+              [o.left, o.top, o.right, o.bottom].map(Math.round).join(" "));
+          }
+          var beside = cp.side === "right" || cp.side === "left", room = beside ? r.height : r.width;
+          if (cp.p < H + 2 || room - cp.p < H + 2) out.push(here + " WRONG: its pointer at " + cp.p + " px, outside its box of " + Math.round(room) + " px");
+          if (hexOf(cs.fill) !== D.C.White || hexOf(cs.stroke) !== D.C.Ink) {
+            out.push(here + " WRONG: its box " + hexOf(cs.fill) + " with the edge " + hexOf(cs.stroke) + ", White with an Ink edge");
+          }
+          Array.prototype.forEach.call([c.el.querySelector(".cap")].concat(Array.prototype.slice.call(c.el.querySelectorAll(".cap *"))), function (e) {
+            var own = Array.prototype.some.call(e.childNodes, function (t) { return t.nodeType === 3 && /\S/.test(t.nodeValue); });
+            if (!own || e.closest(".katex-mathml")) return;
+            var h = hexOf(getComputedStyle(e).color);
+            if (WORDS.indexOf(h) < 0) out.push(here + " WRONG: words in " + h + ", Ink or a role's Word colour: \"" + e.textContent.slice(0, 24) + "\"");
+          });
+          for (y = o.top + 2; y < o.bottom - 1; y += 8) for (x = o.left + 2; x < o.right - 1; x += 8) if (painted(path, x, y)) pts.push([x, y]);
+          function inside(q) { return pts.filter(function (pt) { return pt[0] >= q.left && pt[0] <= q.right && pt[1] >= q.top && pt[1] <= q.bottom; }); }
+          function report(what, pt) { out.push(here + " WRONG: over the ink of " + what + " at " + Math.round(pt[0]) + ", " + Math.round(pt[1])); }
+          S.items.forEach(function (it, j) {
+            if (it === c || it.el.style.opacity === "0" || /\bmo\b/.test(it.el.className)) return;
+            var hit = null;
+            Array.prototype.some.call(it.el.querySelectorAll(INK), function (e) {
+              var q = e.getBoundingClientRect();
+              if (!meets(q, o)) return false;
+              var simple = /^(text|image|use)$/.test(e.tagName);
+              return inside(q).some(function (pt) { if (simple || painted(e, pt[0], pt[1])) { hit = [e.tagName, pt]; return true; } return false; });
+            });
+            if (!hit) wordBoxes(it.el).some(function (q) { var a = meets(q, o) && inside(q); if (a && a.length) hit = ["words", a[0]]; return !!hit; });
+            if (hit) report("e" + j + " (" + hit[0] + ")", hit[1]);
+          });
+          Array.prototype.forEach.call(S.root.querySelectorAll(".stmts"), function (box) {
+            var hit = null;
+            Array.prototype.forEach.call(box.children, function (row) {
+              if (hit || (row.classList.contains("stmt") && !row.classList.contains("on"))) return;
+              wordBoxes(row).some(function (q) { var a = meets(q, o) && inside(q); if (a && a.length) hit = a[0]; return !!hit; });
+            });
+            if (hit) report("the left column", hit);
+          });
+        });
+        return out;
+      }
+      /* the elements whose ink stands within NEAR px of the tip of each caption shown on click b, where click b + 1
+         holds a glide or an eclipse: { caption index: [element indices] } */
+      function capNear(S, b) {
+        var near = {};
+        if (!S.items.some(function (it) { return it.places.some(function (pl) { return pl.at === b + 1; }); }) &&
+            !(S.eclipses || []).some(function (E) { return E.at === b + 1; })) return near;
+        capsOn(S).forEach(function (c) {
+          var k = S.items.indexOf(c), pl = S.placeAt(c, b);
+          near[k] = [];
+          S.items.forEach(function (it, j) {
+            if (it === c || isCap(it) || it.el.style.opacity === "0" || /\bmo\b/.test(it.el.className)) return;
+            var r = inkRect(S, it, b);
+            if (!r) return;
+            var dx = Math.max(r[0] - pl.x, 0, pl.x - r[2]), dy = Math.max(r[1] - pl.y, 0, pl.y - r[3]);
+            if (Math.sqrt(dx * dx + dy * dy) <= NEAR) near[k].push(j);
+          });
+        });
+        return near;
+      }
+      /* on click b, each caption of near (click b - 1) still shown: glides with each element at its tip that glides;
+         stays only if no element at its tip goes under the outcome of an eclipse of click b (an element of its
+         argument, or ink that the outcome covers: the argument's box) */
+      function capFollow(S, b, near, name) {
+        var out = [], ecs = (S.eclipses || []).filter(function (E) { return E.at === b; });
+        var tops = ecs.map(function (E) { return E.rise.map(function (it) { return inkRect(S, it, b); }).filter(Boolean); });
+        function covered(r, top) {
+          return top.some(function (q) { return r[0] >= q[0] - 1.5 && r[1] >= q[1] - 1.5 && r[2] <= q[2] + 1.5 && r[3] <= q[3] + 1.5; });
+        }
+        Object.keys(near).forEach(function (k) {
+          var c = S.items[+k];
+          if (c.el.style.opacity === "0") return;
+          var c0 = S.placeAt(c, b - 1), c1 = S.placeAt(c, b), here = name + " click " + b + ": caption e" + k;
+          near[k].forEach(function (j) {
+            var e = S.items[j], e0 = S.placeAt(e, b - 1), e1 = S.placeAt(e, b);
+            if (e1.at === b && (Math.abs((c1.x - c0.x) - (e1.x - e0.x)) > 0.5 || Math.abs((c1.y - c0.y) - (e1.y - e0.y)) > 0.5)) {
+              out.push(here + " WRONG: stays while e" + j + ", the object at its tip, glides");
+            }
+            ecs.forEach(function (E, q) {
+              if (E.rise.indexOf(c) >= 0 || E.rise.indexOf(e) >= 0) return;
+              var r = e.el.style.opacity === "0" ? null : inkRect(S, e, b);
+              if (E.under.indexOf(e) >= 0 || (r && covered(r, tops[q]))) {
+                out.push(here + " WRONG: stays while e" + j + ", the object at its tip, goes under the outcome of the eclipse on click " + b);
+              }
+            });
+          });
+        });
+        return out;
+      }
       var lines = [], moved = 0, gone = 0, count = 0, wrong = 0, facts = 0, nums = 0, outside = 0, glides = 0, exits = 0;
-      var ecl = 0, eclBad = 0;
+      var ecl = 0, eclBad = 0, capN = 0, capBad = 0;
       lines.push("fonts: " + FACES.map(function (f) {
         return f + ": " + (document.fonts.check(f) ? "loaded" : "MISSING");
       }).join("; "));
@@ -3478,9 +3727,12 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
         sta.classList.add("static");
         var Sa;
         try { Sa = build(a, sta); } catch (err) { lines.push(name + ": ERROR " + err + " " + (err.stack || "")); moved += 1; sta.remove(); continue; }
-        var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0;
+        var Ba = Sa.beats, recs = [], sm = 0, sg = 0, cnt = 0, sgl = 0, sx = 0, near = {};
         for (var ba = 1; ba <= Ba; ba += 1) {
           Sa.apply(ba, false);
+          capN += capsOn(Sa).length;
+          capAudit(Sa, ba, name).concat(capFollow(Sa, ba, near, name)).forEach(function (l) { capBad += 1; lines.push(l); });
+          near = capNear(Sa, ba);
           var rec = {};
           Sa.items.forEach(function (it, k) {
             if (it.el.style.opacity === "0") return;
@@ -3593,10 +3845,10 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
         moved += sm; gone += sg; count += cnt; glides += sgl; exits += sx;
         sta.remove();
       }
-      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 ? "PASSED" : "FAILED") + ": " + count +
-        " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " + facts +
-        " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page" +
-        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : ""));
+      lines.push("AUDIT " + (moved === 0 && wrong === 0 && outside === 0 && eclBad === 0 && capBad === 0 ? "PASSED" : "FAILED") + ": " +
+        count + " element-clicks, " + moved + " moved, " + glides + " glides, " + exits + " exits, " + gone + " hidden later; " +
+        facts + " numbers, " + wrong + " wrong; " + nums + " numerals, " + outside + " outside the page" +
+        (ecl ? "; " + ecl + " eclipses, " + eclBad + " wrong" : "") + (capN ? "; " + capN + " caption-clicks, " + capBad + " caption faults" : ""));
       var pre = document.createElement("pre");
       pre.id = "audit";
       pre.textContent = lines.join("\n");
@@ -4193,7 +4445,16 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     var still = this.root.classList.contains("static"), go = !!animate && b === this.beat + 1 && !still, self = this;
     qfinish(this);
     this.qjobs = [];
+    /* Next before a click has played to its end: an element of that click still waiting for its delay, and staying on the
+       new click, shows at once (its pending fade would keep waiting) */
+    if (animate && !still) this.items.forEach(function (it) {
+      if (!it.shown || b < it.inB || (it.outB && b >= it.outB) || !it.el.getAnimations) return;
+      it.el.getAnimations().forEach(function (a) { if (global.CSSTransition && a instanceof global.CSSTransition) a.finish(); });
+    });
+    /* Back, and an address of a later click: the click complete at once, without the delays of its reveals */
+    var delays = animate && b !== this.beat + 1 ? this.items.map(function (it) { var d = it.delay; it.delay = 0; return d; }) : null;
     apply0.call(this, b, animate);
+    if (delays) this.items.forEach(function (it, k) { it.delay = delays[k]; });
     if (b === 0) return;
     (this.qdyn || []).forEach(function (d) {
       var el = d.it.el.firstElementChild || d.it.el, v = valueAt(d.states, b);
@@ -4653,7 +4914,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     ["Quantum operators", "The reflection, the emulator, Hadamard", "Quantum operators"],
     ["Entanglement", "Two qubits, read as one", "Entanglement"],
     ["The Deutsch\u2013Jozsa algorithm", "Zero-constant or balanced? One call of the circuit", "Deutsch\u2013Jozsa"],
-    ["Grover's algorithm", "A lock's combination among N, in about \u221AN rounds", "Grover"]
+    ["Grover's algorithm", "A lock's needle among N combinations, in about \u221AN queries", "Grover"]
   ];
   function frontArc(sx, sy, x, k, sw) {
     var rx = x - sx, ry = (k || 0.16) * rx;
@@ -4741,8 +5002,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     3: [["The operator E", "Its matrix, E on 00"], ["Entangled qubits", "Reading the result, Alice and Bob"]],
     4: [["The problem", "Zero-constant or balanced?"], ["Trying inputs", "The classical cost"],
       ["The quantum answer", "H, the emulator, H, then a reading"], ["One call", "Classical and quantum calls side by side; why it matters"]],
-    5: [["The lock", "Three dials, one combination opens it"], ["One round", "Mark, then mirror at the average"],
-      ["More rounds", "Round two, round three, how many rounds"]]
+    5: [["The lock", "An electronic lock, its needle, guessing and Grover"], ["Grover's idea", "Rotations raise the needle's probability"],
+      ["Grover's rotation", "The emulator, then a mirror at the average"]]
   };
   /* a separator: the page's planet close up, its parts as moons, the part at hand lit (an operator's disc on page 2),
      the part's name over it. QC.separator(S, page, j, kicker) (j from 1; the kicker as the page's scenes) */
@@ -5437,7 +5698,9 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
       ' 0" dur="40s" repeatCount="indefinite"/>' + lands(cx - r) + lands(cx - r + W) + "</g>";
     s += '<g><animateTransform attributeName="transform" type="translate" values="0 0;' + f2(-W) + ' 0" dur="24s" repeatCount="indefinite"/>' +
       clouds(cx - r) + clouds(cx - r + W) + "</g>";
-    s += QC.circle(cx - 0.2 * r, cy - 0.18 * r, 1.08 * r + 60, "none", 'stroke="' + C.Ink + '" stroke-opacity="0.18" stroke-width="120"') + "</g>";
+    /* the shadow: the disc less a circle of 1.08 r about a point up and to the left, as the crescent seen */
+    var pa = f2(cx + 0.7885 * r) + " " + f2(cy - 0.615 * r), pb = f2(cx - 0.5289 * r) + " " + f2(cy + 0.8487 * r), ri = f2(1.08 * r);
+    s += path("M " + pa + " A " + f2(r) + " " + f2(r) + " 0 0 1 " + pb + " A " + ri + " " + ri + " 0 0 0 " + pa + " Z", C.Ink, 'fill-opacity="0.18"') + "</g>";
     s += path("M " + f2(cx - 0.72 * r) + " " + f2(cy - 0.3 * r) + " A " + f2(0.78 * r) + " " + f2(0.78 * r) + " 0 0 1 " + f2(cx - 0.3 * r) + " " + f2(cy - 0.72 * r),
       "none", 'stroke="' + C.White + '" stroke-opacity="0.75" stroke-width="7" stroke-linecap="round"');
     return s + QC.circle(cx, cy, r, "none", ED);
@@ -5488,8 +5751,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     return s;
   }
   /* sparkles: four-pointed Amber stars twinkling, small Ink dots */
-  var SPARKS = [[1010, 150, 15, 0], [1185, 235, 10, 0.7], [1330, 150, 13, 1.3], [1470, 250, 9, 0.4], [1255, 370, 8, 1.9], [1390, 640, 12, 0.9],
-    [1185, 700, 9, 1.6], [1060, 600, 10, 2.2], [1770, 650, 11, 0.2], [1490, 450, 9, 1.1], [730, 150, 12, 1.4], [1790, 170, 10, 0.5]];
+  var SPARKS = [[1010, 150, 15, 0], [1185, 235, 10, 0.7], [1330, 150, 13, 1.3], [1470, 250, 9, 0.4], [1255, 370, 8, 1.9], [1400, 730, 12, 0.9],
+    [1230, 800, 9, 1.6], [1060, 720, 10, 2.2], [1770, 650, 11, 0.2], [1490, 450, 9, 1.1], [730, 150, 12, 1.4], [1790, 170, 10, 0.5]];
   function sparksMk() {
     return SPARKS.map(function (q) {
       var s = q[2], d = "M 0 " + (-s) + " Q 0 0 " + s + " 0 Q 0 0 0 " + s + " Q 0 0 " + (-s) + " 0 Q 0 0 0 " + (-s) + " Z";
@@ -5608,7 +5871,7 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     QC.say(S, [{ text: "Reading " + m(PHI) + " gives 00 or 11, each with probability " + m("\\tfrac{1}{2}") + ".", in: 1 },
       { text: "Never 01 or 10: both qubits read the same value.", in: 3 }]);
     var A = QC.qarray(S, withP2({ x: 700, y: 380, alphas: E00, name: PHI, in: 1 }));
-    QC.caption(S, "Squares: " + m("0.71^2 \\approx 0.5") + " for 00 and 11, 0 for 01 and 10.", { to: A.cells[0], side: "right", w: 400, in: 1, out: 2 });
+    QC.caption(S, "Squares: " + m("0.71^2 \\approx 0.5") + " for 00 and 11, 0 for 01 and 10.", { to: [A.x, A.y, A.w, A.h], side: "right", w: 460, in: 1, out: 2 });
     var GX = 1640, GY = A.strip[1] + A.strip[3] / 2, SC = [A.strip[0] + A.strip[2] / 2, GY];
     S.svg(QC.gate(GX, GY, 150, { w: 50 }) + QC.text(GX, GY - 92, "charge sensor", 26, C.Grey, 700, "middle"), { in: 1 });
     var SX = A.x + A.w + 50, DX = 84, cnt = [0, 0, 0, 0], step = 1000;
@@ -5661,10 +5924,11 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     }
     branch(2, 0, 290);
     branch(3, 1, 800);
-    QC.caption(S, "The 1st reads 0: of 00 and 01, only 00 has an alpha other than 0.", { to: [A.x, A.cy[1] - 10, 1, 20], side: "left", p: 17,
-      w: 330, in: 2, out: 3, delay: 1600 });
-    QC.caption(S, "The 1st reads 1: of 10 and 11, only 11 has an alpha other than 0.", { to: [A.x, A.cy[2] - A.rowH / 2, 1, 2 * A.rowH], side: "left", p: 20,
-      w: 330, in: 3, out: 4, delay: 1600 });
+    var FR = [A.x, A.y, A.w, A.h];
+    QC.caption(S, "The 1st reads 0: of 00 and 01, only 00 has an alpha other than 0.", { to: FR, side: "below", w: A.w, p: A.w / 2,
+      in: 2, out: 3, delay: 1600 });
+    QC.caption(S, "The 1st reads 1: of 10 and 11, only 11 has an alpha other than 0.", { to: FR, side: "below", w: A.w, p: A.w / 2,
+      in: 3, out: 4, delay: 1600 });
   }
 
   /* e06: Alice computes phi and keeps its 1st entry; Bob takes the 2nd to Alpha Centauri */
@@ -5756,8 +6020,8 @@ body, .t, .btn, .stmt, .qw, .cap { font-family: var(--qcSans); }
     QC.play(S, 2, function () { return jump([bo, cb], 1500); });
     QC.caption(S, "Alice passes her entry, the 1st, through a charge sensor: 0.", { to: [ALICE.cell[0] - 26, ALICE.cell[1] - 70, 52, 1], side: "above", w: 380,
       in: 1, out: 3, delay: 1200 });
-    QC.caption(S, "Bob does the same with his, the 2nd, one second later: 0, with certainty.", { to: [BOB1.cell[0] - 26, BOB1.cell[1] - 26, 52, 52], side: "left",
-      along: 0.85, p: 24, w: 400, in: 2, delay: 1200 });
+    QC.caption(S, "Bob reads the 2nd, one second later: 0, with certainty.", { to: [BOB1.cell[0] - 26, BOB1.cell[1] - 26, 52, 52], side: "left",
+      along: 0.85, p: 24, w: 500, in: 2, delay: 1200 });
   }
 
   /* e08: the conclusion, a picture and a phrase a click */

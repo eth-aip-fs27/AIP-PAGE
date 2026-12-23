@@ -58,7 +58,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `6e85a37` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `e0df871` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `ebef53a` |
-| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `357d044` |
+| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `25350df` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -374,3 +374,7 @@ Visualizations, Coding exercises.
   its pieces, as PyTorch 1's holder; only this folder copied.
 - 2026-12-22: the module recopied, w1-cx-private `5b052f7` (K1): the kit of setup `a1c29b0` inlined (colours by role,
   `DL.Wall`'s `shades`), the pages' words, numbers, colours and motions unchanged; only this folder copied.
+- 2026-12-23: the quantum computing visualization recopied, w1-lecture-material `25350df` (Carlos, 23 December 2026,
+  its `REQUEST.md` section 4): Grover's algorithm reworked (the electronic lock and its needle, applications, guessing
+  against Grover's queries, Grover's idea with a counter of the queries of the lock, Grover's rotation one alpha at a
+  time); 15 scenes, 61 clicks; the other four pages and the holder unchanged; only this folder copied.

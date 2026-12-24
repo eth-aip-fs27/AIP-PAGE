@@ -128,8 +128,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `80ff22e`. Linked on weekend 3's page; its files load nothing from
-  other hosts and ask search engines to leave them out.
+  `w3-rag/contrastive-learning/sketch/`, commit `22dc936`. Linked on weekend 3's page; its files load nothing from other
+  hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -611,3 +611,5 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   and 4).
 - 2026-12-24: weekend 3's agenda on the site ("Weekend 3's agenda"), from the master spreadsheet, with chips to the
   Matchmaker, the two stories on contrastive learning and WattBot's notebook, which no page linked before.
+- 2026-12-24: sketch on contrastive learning, from setup `22dc936`: a tenth of the memory in Safari and on the iPhone;
+  no change to see.

@@ -4382,6 +4382,29 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     return G;
   }
 
+  /* ==== paint(svg, markup): the markup becomes the svg's picture, and only what differs from the picture before is touched. Safari and the
+     iPhone hold on to the styles of every new element: a picture made new 60 times a second filled 1.5 GB in scene 4 (24 December 2026) */
+  var SHEET = document.createElement("template");
+  function paint(svg, markup) {
+    if (svg.dlMarkup === markup) return;
+    svg.dlMarkup = markup;
+    SHEET.innerHTML = "<svg>" + markup + "</svg>";
+    become(svg, SHEET.content.firstChild);
+  }
+  function become(old, neu) { /* the children of old become those of neu */
+    var p = old.firstChild, q = neu.firstChild, p2, q2, A, i;
+    for (; q; q = q2, p = p2) {
+      q2 = q.nextSibling; p2 = p && p.nextSibling;
+      if (!p) { old.appendChild(q); continue; }
+      if (p.nodeName !== q.nodeName) { old.replaceChild(q, p); continue; }
+      if (p.nodeType !== 1) { if (p.data !== q.data) p.data = q.data; continue; }
+      for (A = q.attributes, i = 0; i < A.length; i += 1) if (p.getAttribute(A[i].name) !== A[i].value) p.setAttributeNS(A[i].namespaceURI, A[i].name, A[i].value);
+      for (A = p.attributes, i = A.length - 1; i >= 0; i -= 1) if (!q.hasAttribute(A[i].name)) p.removeAttribute(A[i].name);
+      become(p, q);
+    }
+    for (; p; p = p2) { p2 = p.nextSibling; old.removeChild(p); }
+  }
+
   /* ==== a picture that moves: draw(g, b) gives its markup on click b; g(k): the share of click k played (0 before it, 1 after it). Next
      plays the click (o.dur[k] ms, 500 by default) and a press during the play goes on; Back, an address, ?static,
      ?beats show its end (with ?at=0.5: every click half played). o.linear[k]: click k at an even speed (a run) */
@@ -4392,7 +4415,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     it.el.dlFit = true;
     if (o.beats) S.beats = Math.max(S.beats, o.beats);
     Object.keys(o.dur || {}).forEach(function (k) { S.beats = Math.max(S.beats, +k); });
-    function put(b, t) { now = [b, t]; svg.innerHTML = draw(function (k) { return b > k ? 1 : (b === k ? t : 0); }, b); }
+    function put(b, t) { now = [b, t]; paint(svg, draw(function (k) { return b > k ? 1 : (b === k ? t : 0); }, b)); }
     it.redraw = function () { put(now[0], now[1]); };
     S.apply = function (b, animate, once) {
       var go = !!animate && !once && b === this.beat + 1 && !this.root.classList.contains("static");

@@ -33,11 +33,15 @@
 
 # %% [hidden] Preparation: run this cell first (helper files)
 import os
+import subprocess
 import urllib.request
 HELPERS = "https://eth-aip-fs27.github.io/AIP-PAGE/exercises/we1/poker/"
 for name in ["flop_poker.py", "poker_prepare.py", "poker_finish.py"]:
     if not os.path.exists(name):
-        urllib.request.urlretrieve(HELPERS + name, name)
+        try:
+            urllib.request.urlretrieve(HELPERS + name, name)
+        except OSError:  # a Python without certificates, as python.org's on a Mac: curl
+            subprocess.run(["curl", "-fsS", "-o", name, HELPERS + name], check=True)
 
 # %% [markdown]
 # ## Data

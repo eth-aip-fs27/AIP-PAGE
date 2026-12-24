@@ -16,6 +16,7 @@ indices into bots, the names).
 """
 import os
 import re
+import subprocess
 import urllib.request
 
 import numpy as np
@@ -37,7 +38,7 @@ def load_data():
     data_round_<n>.npz with the largest n. In Colab it first asks for the file. Without any: the file of a rehearsal,
     from the course site."""
     if colab_files is not None:
-        print("Choose the newest data file from the arena's page; Cancel keeps the file that is here.")
+        print("Choose the newest data file from the arena's page. Cancel: the newest file here, else the rehearsal's.")
         colab_files.upload()
     path = _newest_file()
     if path is None:
@@ -62,10 +63,14 @@ def _newest_file():
 
 
 def _download(name):
-    """A file of the course site into the working folder."""
+    """A file of the course site into the working folder, with curl where Python has no certificates (python.org's on a
+    Mac)."""
     try:
-        urllib.request.urlretrieve(SITE + name, name + ".part")
-    except OSError as error:
+        try:
+            urllib.request.urlretrieve(SITE + name, name + ".part")
+        except OSError:
+            subprocess.run(["curl", "-fsS", "-o", name + ".part", SITE + name], check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
         raise RuntimeError("The download of %s failed (%s). Download the newest data file from the arena's page, put "
                            "it in this folder and run again." % (SITE + name, error)) from None
     os.replace(name + ".part", name)
@@ -93,9 +98,7 @@ def shuffle(X, Y):
 def show_rows(X, Y, count=5):
     """Prints the shapes of X and Y and their first rows: the cards as X counts them, the ranks and the suits apart
     (AK/hs: an ace and a king, a heart and a spade), the chips, who acts first, and the four values of Y."""
-    print("X:", tuple(X.shape), " Y:", tuple(Y.shape),
-          " (a row: one decision; X: its 37 inputs, the cards as ranks/suits; Y: the chips after fold, pass, raise 1, "
-          "raise 2)")
+    print("X:", tuple(X.shape), " Y:", tuple(Y.shape), " (a row: one decision; hand and flop: ranks/suits)")
     print("%-4s %-6s %-9s %8s %11s %12s   %6s %6s %8s %8s" % ("row", "hand", "flop", "my chips", "other chips",
                                                              "I act first", "fold", "pass", "raise 1", "raise 2"))
     for i in range(min(count, len(X))):

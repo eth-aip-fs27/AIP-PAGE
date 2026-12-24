@@ -114,7 +114,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - The in-class project's notebook (flop poker), the script it is built from and its three helper files:
   `public/exercises/we1/poker/` (`poker_template.ipynb`, `poker_template.py`, `flop_poker.py`, `poker_prepare.py`,
   `poker_finish.py`), with the data of a rehearsal of the arena (`data_rehearsal.npz`, which the notebook takes while no
-  data file of the arena lies beside it), from `setup`, `w1-project/template/`, commit `e6b8669`. The agenda links the notebook as Colab
+  data file of the arena lies beside it), from `setup`, `w1-project/template/`, commit `eb118ef`. The agenda links the notebook as Colab
   opens it from this repository on GitHub (`POKER_NOTEBOOK` in `src/data/weekends.ts`) and the script as a file of
   this site (`POKER_SCRIPT`); the notebook's first cell, and the script's, download the three helper files from the
   site.
@@ -504,3 +504,6 @@ Visualizations, Coding exercises.
   the game first, everything animated; three possible outcomes of one action side by side; the arena in rounds, after
   each one data file for all teams; the network 37, 32, 4; no validation data; 15 scenes and 12 steps, 129 clicks;
   only these two folders copied.
+- 2026-12-24: flop poker's notebook, script and helper files recopied, setup `eb118ef`: a failed download goes through curl, so
+  that the script starts on a Mac whose Python has no certificates (found by running the published script in an empty
+  folder); only this folder copied.

@@ -122,7 +122,8 @@ def _bare(text, unit):
         for name in [one] + OTHER_NAMES.get(one, "").split():
             t = re.sub(r"(?<![a-z%s])%s(?:s|es)?(?![a-z0-9])" % ("0-9.," if name[0].isdigit() else "", re.escape(name)), " ", t)
     t = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", t.replace("/", " "))
-    return re.sub(r"[\s+-]+$", "", " ".join(t.split()))
+    t = re.sub(r"[\s+-]+$", "", " ".join(t.split()))
+    return t.replace(" ", "") if re.fullmatch(r"\d{1,3}(?: \d{3})+", t) else t  # "1 200"
 
 
 def _simple(text):

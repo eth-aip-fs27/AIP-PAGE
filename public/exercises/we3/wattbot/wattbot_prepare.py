@@ -94,7 +94,7 @@ def _download_paper(row):
         return None
     for wait in (2, 5, 0):
         try:
-            r = requests.get(row["pdf"], timeout=60, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
+            r = requests.get(row["pdf"], timeout=60)
             r.raise_for_status()
             if r.content[:4] == b"%PDF":
                 with open(path, "wb") as f:

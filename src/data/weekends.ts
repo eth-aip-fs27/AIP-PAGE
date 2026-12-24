@@ -7,9 +7,11 @@ import type { Weekend } from '../types';
  * Syllabus, read on 2026-12-17; the topics worded as in the info-session deck of
  * 4 December 2026. The agenda of weekend 1: Carlos, 22 December 2026, in the
  * spreadsheet's time grid and breaks. Each row ends where the next begins;
- * Friday ends at 17:00, Saturday at 13:00 (src/data/calendar.ts). The plans of
- * weekends 2 to 6 in the sheet are drafts and stay off the site: their agendas
- * show as not out yet.
+ * Friday ends at 17:00, Saturday at 13:00 (src/data/calendar.ts). The agenda of
+ * weekend 3: the spreadsheet's, read on 24 December 2026, with a chip for all that
+ * can be opened, sketches too (Carlos, that day). The plans of weekends 2, 4, 5
+ * and 6 in the sheet are drafts and stay off the site: their agendas show as not
+ * out yet.
  *
  * To update content, edit the objects below. Each weekend has a Friday and a
  * Saturday agenda plus a `resources` list (the Materials list).
@@ -121,6 +123,22 @@ const POKER_NOTEBOOK =
 const POKER_SCRIPT = exercise(1, 'poker/poker_template.py');
 /** The rules sheet of flop poker, one A4 page (Carlos, 23 December 2026: on the course site, beside the notebook). */
 const POKER_RULES = exercise(1, 'poker/flop_poker_rules.pdf');
+
+/** Weekend 3, sketches for Carlos's review: the Matchmaker (cosine similarity). */
+const MATCHMAKER = viz(3, 'matchmaker-sketch');
+/**
+ * Weekend 3, the sketch on contrastive learning: index.html lists its scenes. Scene 1 (speed dating) goes on to its
+ * training, then to scene 3 (the useless shop) and its training; each scene is a page of its own.
+ */
+const CONTRASTIVE = viz(3, 'contrastive-learning-sketch');
+const SPEED_DATING = viz(3, 'contrastive-learning-sketch', '1_speed_dating.html');
+const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html');
+/**
+ * The notebook of weekend 3's in-class competition (WattBot), opened in Colab from this repository on GitHub. Its
+ * first cell downloads its helper and data files from this site, public/exercises/we3/wattbot/.
+ */
+const WATTBOT_NOTEBOOK =
+  'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we3/wattbot/wattbot_template.ipynb';
 
 /** One row per day for a weekend whose agenda is not out yet: the chip "To be announced". */
 const NOT_OUT_YET = { time: '', title: '', type: 'tba' } as const;
@@ -257,10 +275,59 @@ export const weekends: Weekend[] = [
     theme: 'Lecturer: Carlos',
     dates: '19-20 February 2027',
     startISO: '2027-02-19',
-    summary: 'The agenda is not out yet.',
-    friday: [NOT_OUT_YET],
-    saturday: [NOT_OUT_YET],
-    resources: [],
+    summary: '',
+    // The master spreadsheet's rows of 24 December 2026 (CLAUDE.md, "Weekend 3's agenda").
+    friday: [
+      {
+        time: '08:00',
+        title: 'Contrastive learning and cosine similarity',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [{ label: 'Matchmaker', url: MATCHMAKER }],
+      },
+      { time: '09:00', title: 'Contrastive learning', type: 'exercise' },
+      {
+        time: '10:00',
+        title: 'Contrastive learning',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [
+          { label: 'Speed dating', url: SPEED_DATING },
+          { label: 'The useless shop', url: USELESS_SHOP },
+        ],
+      },
+      { time: '10:30', title: 'Coffee break', type: 'break' },
+      { time: '11:00', title: 'Contrastive learning', type: 'exercise' },
+      { time: '12:00', title: 'HNSW', type: 'lecture', who: 'Carlos' },
+      { time: '13:00', title: 'Lunch break', type: 'break' },
+      { time: '14:00', title: 'HNSW', type: 'exercise' },
+      { time: '15:00', title: 'AI seminar', type: 'lecture' },
+      { time: '15:30', title: 'Coffee break', type: 'break' },
+      { time: '16:00', title: 'AI seminar', type: 'lecture' },
+    ],
+    saturday: [
+      {
+        time: '08:00',
+        title: 'In-class competition: WattBot',
+        type: 'project',
+        links: [{ label: 'Notebook', url: WATTBOT_NOTEBOOK }],
+      },
+      {
+        time: '09:00',
+        title: 'In-class competition: WattBot',
+        type: 'project',
+        links: [{ label: 'Notebook', url: WATTBOT_NOTEBOOK }],
+      },
+      { time: '10:00', title: 'Coffee break', type: 'break' },
+      { time: '10:30', title: 'Project work', type: 'project', who: 'TAs' },
+    ],
+    resources: [
+      { group: 'Visualizations', label: 'Cosine similarity: the Matchmaker', url: MATCHMAKER },
+      { group: 'Visualizations', label: 'Contrastive learning: speed dating', url: SPEED_DATING },
+      { group: 'Visualizations', label: 'Contrastive learning: the useless shop', url: USELESS_SHOP },
+      { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
+      { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK },
+    ],
   },
   {
     id: 'we4',

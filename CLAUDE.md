@@ -24,7 +24,7 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 |---|---|---|---|---|
 | 1 | 22, 23 January 2027 | Carlos | Statistical learning theory | on the site |
 | 2 | 5, 6 February 2027 | Ami | Agentic AI | not out yet |
-| 3 | 19, 20 February 2027 | Carlos | Retrieval-augmented generation | not out yet |
+| 3 | 19, 20 February 2027 | Carlos | Retrieval-augmented generation | on the site |
 | 4 | 5, 6 March 2027 | Ami | Post-training | not out yet |
 | 5 | 19, 20 March 2027 | Carlos, Ami | Large-scale AI | not out yet |
 | 6 | 16, 17 April 2027 | Carlos, Ami | Team presentations | not out yet |
@@ -34,7 +34,8 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
   grid: each row ends where the next begins; Friday ends at 17:00, Saturday at 13:00 (the weekend template); the
   breaks at the spreadsheet's times. Rows of type `exercise` show "CX" before their title (the page adds it).
   "PyTorch" spelled so in both rows.
-- Weekends 2 to 6: date, lecturer and topic; the summary "The agenda is not out yet." and one `tba` row per day,
+- Weekend 3: the spreadsheet's agenda ("Weekend 3's agenda" below).
+- Weekends 2, 4, 5 and 6: date, lecturer and topic; the summary "The agenda is not out yet." and one `tba` row per day,
   shown as "To be announced". Their plans in the spreadsheet are drafts and stay off the site.
 - Left out until there is data: office hours, rooms, polls, projects, Moodle, decks.
 
@@ -122,20 +123,20 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `cf0132e`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
+  `cf0132e`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `80ff22e`. No page of the site links it; its files load nothing from
+  `w3-rag/contrastive-learning/sketch/`, commit `80ff22e`. Linked on weekend 3's page; its files load nothing from
   other hosts and ask search engines to leave them out.
-- Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
-  2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's pages on
-  Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`, `wattbot_prepare.py`,
-  `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`, `kaggle.html`),
-  from `setup`, `w3-rag/competition/`: `template/`, `data/` and `kaggle/`, commit `48efbc8`. No page of the site links
-  them; the notebook downloads its five files from here and the papers from arXiv's public copy. The hidden questions and
-  their answers stay off the site.
+- Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
+  December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
+  pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
+  `wattbot_prepare.py`, `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`, `kaggle.html`), from
+  `setup`, `w3-rag/competition/`: `template/`, `data/` and `kaggle/`, commit `48efbc8`. Weekend 3's page links the
+  notebook, as Colab opens it; the notebook downloads its five files from here and the papers from arXiv's public copy.
+  The hidden questions and their answers stay off the site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## Weekend 1's agenda
@@ -174,6 +175,30 @@ consider pertinent"). Part 7 (any curve) and exercise 7 are archived (w1-cx-priv
 a coding exercise session is a detour from its part. Linear algebra: parts 1 to 3; Neural networks: parts 4 to 6;
 Market: the market's pages 1 to 4. No chip and no Materials entry for a session. Each chip is also in the weekend's
 Materials list: Recaps, Visualizations, Coding exercises.
+
+## Weekend 3's agenda
+
+The master spreadsheet's rows, read on 24 December 2026. Carlos, that day: "I'm looking for the chips and the weekend
+schedule there." Every page or notebook of weekend 3 that can be opened gets a chip in its row and an entry in the
+Materials list, sketches too. The spreadsheet's agenda still changes: read it again before editing these rows.
+
+| Row | Chips, left to right |
+|---|---|
+| Friday 08:00, Contrastive learning and cosine similarity | Matchmaker |
+| Friday 09:00, CX Contrastive learning | |
+| Friday 10:00, Contrastive learning | Speed dating, The useless shop |
+| Friday 10:30, Coffee break | |
+| Friday 11:00, CX Contrastive learning | |
+| Friday 12:00, HNSW | |
+| Friday 13:00, Lunch break | |
+| Friday 14:00, CX HNSW | |
+| Friday 15:00, AI seminar | |
+| Friday 15:30, Coffee break | |
+| Friday 16:00, AI seminar | |
+| Saturday 08:00, In-class competition: WattBot (Project) | Notebook |
+| Saturday 09:00, In-class competition: WattBot (Project) | Notebook |
+| Saturday 10:00, Coffee break | |
+| Saturday 10:30, Project work (Project, TAs) | |
 
 ## Changes to AINIT-PAGE's code
 
@@ -584,3 +609,5 @@ Materials list: Recaps, Visualizations, Coding exercises.
   (minimum-scale in the viewport tag).
 - 2026-12-24: sketch on contrastive learning, from setup `80ff22e`: the nabla of a matrix stands on top of it (scenes 2
   and 4).
+- 2026-12-24: weekend 3's agenda on the site ("Weekend 3's agenda"), from the master spreadsheet, with chips to the
+  Matchmaker, the two stories on contrastive learning and WattBot's notebook, which no page linked before.

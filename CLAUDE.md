@@ -125,9 +125,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `cf0132e`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
-  `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`),
-  from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `4ddbac9`. No page of the site links it; its files load
-  nothing from other hosts and ask search engines to leave them out.
+  `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
+  `3_useless_shop.html`, `softmax.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `9e03b84`. No page
+  of the site links it; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
   2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's pages on
   Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`, `wattbot_prepare.py`,
@@ -567,3 +567,5 @@ Materials list: Recaps, Visualizations, Coding exercises.
 - 2026-12-24: the module recopied, w1-cx-private `3e401e9` (R19 and R20): page 5 anew, scenes 34 to 42 (the fee from
   the answers, the row h, h . v, W v); page 6 with the fee stack, scenes 43 to 49, the new lamps by the fast eclipse;
   the foot 49 scenes; only this folder copied.
+- 2026-12-24: Weekend 3, the sketch on contrastive learning: scene 3 of 4 joined (the useless shop's search, with the
+  extra scene on the softmax), from setup `9e03b84`; scenes 2 and 4 follow.

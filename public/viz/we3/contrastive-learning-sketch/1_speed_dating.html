@@ -4203,7 +4203,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     var ids = [o[0], o[1], o[3], o[4], o[2]];
     RAG.items = ids.map(function (id) { return H.items.filter(function (t) { return t.id === id; })[0]; });
     RAG.asks = ids.map(function (id) { return H.pairs.filter(function (t) { return t.item === id; })[0].q; });
-    var v = unit(d[0].map(function (x, t) { return x + 0.35 * d[1][t]; })), S = d.map(function (x) { return dot(v, x); });
+    var v = unit(d[0].map(function (x, t) { return x + 0.35 * d[1][t]; })), S = d.map(function (x) { return Math.round(100 * dot(v, x)) / 100; }); /* two decimals: every step of the softmax holds as printed */
     RAG.ask = { q: H.chat.q, v: v, D: d, S: S, E: S.map(Math.exp), P: softmax(S), rank: [0, 1, 4, 2, 3] };
   })(global.SHOP);
 
@@ -4434,17 +4434,24 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
      back to the same click */
   function button(S, label, page, x, y, o) {
     var it = S.add('<button type="button" style="font:700 30px Inter; padding:14px 26px 16px; color:var(--dlInk); background:var(--dlWhite); border:3px solid var(--dlInk); border-radius:12px; cursor:pointer;">' + label + "</button>", x, y, o);
-    it.el.firstChild.addEventListener("click", function () { this.blur(); openPage(page, (o && o.back) || "Back"); });
+    it.el.firstChild.addEventListener("click", function () { this.blur(); openPage(page, (o && o.back) || "Back", S.root); });
     return it;
   }
-  function openPage(page, back) {
+  function openPage(page, back, root) {
     var d = document.createElement("div"), b;
     d.style.cssText = "position:fixed; left:0; top:0; right:0; bottom:0; z-index:99; background:" + PAPER;
     d.innerHTML = '<iframe src="' + page + '" allow="fullscreen" style="position:absolute; left:0; top:0; width:100%; height:100%; border:0;"></iframe>' +
-      '<button type="button" style="position:absolute; right:2.5vw; top:9vh; font:700 max(14px,1.5vw) Inter; padding:0.6em 1.1em; color:#fff; background:var(--dlInk); border:0; border-radius:10px; cursor:pointer;">' + back + "</button>";
+      '<button type="button" style="position:absolute; font-family:Inter; font-weight:700; padding:0.45em 0.9em 0.5em; color:#fff; background:var(--dlInk); border:0; border-radius:0.35em; cursor:pointer;">' + back + "</button>";
     document.body.appendChild(d);
     b = d.querySelector("button");
-    function shut() { d.remove(); global.focus(); }
+    /* the button under the running head of the page it covers, at the right margin, whatever the window's shape */
+    function put() {
+      var r = root ? root.getBoundingClientRect() : { left: 0, top: 0, width: global.innerWidth }, k = r.width / 1920;
+      b.style.top = f2(r.top + 100 * k) + "px"; b.style.right = f2(global.innerWidth - r.left - 1824 * k) + "px"; b.style.fontSize = f2(28 * k) + "px";
+    }
+    function shut() { global.removeEventListener("resize", put); d.remove(); global.focus(); }
+    put();
+    global.addEventListener("resize", put);
     b.addEventListener("click", shut);
     d.querySelector("iframe").addEventListener("load", function () {
       try { this.contentWindow.focus(); this.contentWindow.addEventListener("keydown", function (e) { if (e.key === "Escape") shut(); }); } catch (x) { /* a page from a disk: the button only */ }

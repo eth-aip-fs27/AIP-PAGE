@@ -132,7 +132,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
-  `2_the_search.html`, `3_building_the_map.html`), from `setup`, `w3-rag/hnsw/sketch/`, commit `5851dc3`. Linked on
+  `2_the_search.html`, `3_building_the_map.html`), from `setup`, `w3-rag/hnsw/sketch/`, commit `dfb2632`. Linked on
   weekend 3's page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
@@ -632,3 +632,4 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   `755fb95`.
 - 2026-12-24: Weekend 3, the sketch on HNSW (Lonely Socks AG): scene 3, building the map, with its chip, from setup
   `5851dc3`.
+- 2026-12-24: Weekend 3, the sketch on HNSW: repairs after an independent review, from setup `dfb2632`.

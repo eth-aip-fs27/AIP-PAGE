@@ -4151,7 +4151,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the speed dating: 4 ladies, 5 gentlemen, 10 of the 20 dates took place. stars: the ratings, null: no date.
      F0, M0: the first guesses, 3 numbers per person, exactly as printed. nabla: for every entry the ratio
      (new mean loss - mean loss) / eps, eps added to that entry alone. runs[n]: all numbers after n iterations */
-  var SD = { ladies: ["Alice", "Carol", "Eve", "Grace"], men: ["Bob", "Dan", "Frank", "Ivan", "Karl"],
+  var SD = { ladies: ["Mona", "Nina", "Olga", "Rosa"], men: ["Emil", "Leo", "Paul", "Tim", "Urs"],
     stars: [[3, null, null, 0, 5], [2, 4, 4, null, null], [null, 1, null, null, 5], [null, null, 2, 1, null]],
     F0: [[-0.2, 0.6, 0.3], [0.2, 0.5, 0.9], [-0.1, -0.9, 0.7], [-0.6, 0.3, -0.2]],
     M0: [[0.6, -0.3, -1], [-0.4, -0.8, 0.8], [-0.1, 1, 0.1], [0.5, 0.6, -0.2], [-0.6, -0.1, -0.7]], eps: 0.1, alpha: 0.5, N: 30 };
@@ -4756,18 +4756,22 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     return s;
   }
   function chatbot(S) {
-    C.say(S, [[1, "We want a chatbot: customers ask about our products, and it answers."], [3, "The chatbot answers with the products that fit."],
-      [4, "The products are in a database, the question is in the customer's own words."], [5, "How does the chatbot find the products that fit?"]]);
-    C.live(S, function (g) {
+    C.say(S, [[1, "We want a chatbot: customers ask about our products, and it answers."], [3, "The chatbot answers with the three best matches."],
+      [4, "The products are in a database. A search for the word <b>sofa</b> finds nothing there."],
+      [5, "How does the chatbot find the products that fit? This step is the retrieval in RAG."]]);
+    C.live(S, asks, { dur: { 1: 1200, 2: 2400, 3: 2200, 4: 1300, 5: 900 }, linear: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 } });
+  }
+  /* the slide's picture; gone: without the question, for click 1 of 3.4, where its bubble leaves the window */
+  function asks(g, gone) {
       var a = g(1), t = g(2), n = g(3), d = g(4), q = g(5), u = part(d, 0, 0.5), out;
-      out = at(W.x + W.w / 2, W.y + W.h / 2, swell(lin(a, 0, 0.45)), move(-W.x - W.w / 2, -W.y - W.h / 2, chat({ typed: lin(t, 0, 0.72), sent: part(t, 0.78, 1), dots: lin(n, 0, 0.3), said: lin(n, 0.3, 0.4),
-        cards: [0, 1, 2].map(function (k) { return lin(n, 0.5 + 0.15 * k, 0.66 + 0.15 * k); }), lit: lin(d, 0.75, 1) })));
+      out = at(W.x + W.w / 2, W.y + W.h / 2, swell(lin(a, 0, 0.45)), move(-W.x - W.w / 2, -W.y - W.h / 2, chat({ typed: gone === true ? 0 : lin(t, 0, 0.72), sent: gone === true ? 0 : part(t, 0.78, 1), dots: lin(n, 0, 0.3), said: lin(n, 0.3, 0.4),
+        cards: [0, 1, 2].map(function (k) { return lin(n, 0.5 + 0.15 * k, 0.66 + 0.15 * k); }), lit: gone === true ? 0 : lin(d, 0.75, 1) })));
       out += fade(3 * lin(a, 0.4, 0.8), at(1430, mix(760, 932, u), mix(1.08, 0.62, u) * mix(0.8, 1, pop(lin(a, 0.4, 0.9))), SOFA));
       out += at(1546, 456, swell(lin(d, 0.35, 0.75)), drum());
       out += C.curve([[1002, 340], [1080, 330], [1160, 380], [1262, 440]], part(q, 0, 0.6), { w: 7, head: 26 }) + at(1130, 366, pop(lin(q, 0.5, 1)), disc(0, 0, 50, GOLD, 6) + words(0, 0, "?", 72, { a: "middle", w: 900 }));
       return out;
-    }, { dur: { 1: 1200, 2: 2400, 3: 2200, 4: 1300, 5: 900 }, linear: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 } });
   }
+  window.CHATBOT = { rest: function () { return asks(function () { return 1; }, true); }, q: { x: W.x + W.w - W.pad - 0.982 * em(H.chat.q) * 31 - 52, y: W.y + W.bar + 24, w: 0.982 * em(H.chat.q) * 31 + 52, h: 70 } };
 
   window.SLIDES.push({ title: H.name, build: story }, { title: "The catalogue", build: catalogue }, { title: "A chatbot for the shop", build: chatbot });
 })();
@@ -4907,6 +4911,16 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       }).join("");
   }
 
+  /* click 1 of 3.4: the question's bubble leaves the chat window of 3.3 (the rest fades) and grows into the bubble of its row; e: the share */
+  var REST33 = window.CHATBOT.rest(), Q33 = window.CHATBOT.q;
+  function leaves(e) {
+    var m = part(e, 0.08, 0.72), z = 2.1, a = mix(Q33.w / 2, 130 * z, m), b = mix(Q33.h / 2, 60 * z, m), r = mix(26, 12 * z, m), q = 12 * z * m, t = 18 * z * part(e, 0.62, 0.85), n = mix(207, 255, m).toFixed(0) + "," + mix(225, 255, m).toFixed(0) + "," + mix(250, 255, m).toFixed(0);
+    function p() { return [].slice.call(arguments).map(f2).join(","); }
+    return move(mix(Q33.x + Q33.w / 2, 960 + z * (X.bubble - 494), m), mix(Q33.y + Q33.h / 2, 590, m), shape("M" + p(r - a, -b) + " H" + f2(a - r) + " Q" + p(a, -b, a, r - b) + " V" + f2(b - q) + " Q" + p(a, b, a - q, b) + " H" + f2(r - a) + " Q" + p(-a, b, -a, b - r) +
+      " V" + f2(b / 3) + " L" + p(-a - t, b / 5) + " L" + p(-a, 0) + " V" + f2(r - b) + " Q" + p(-a, -b, r - a, -b) + " Z", "rgb(" + n + ")", mix(4, 2.5 * z, m)) +
+      fade(1 - part(e, 0.05, 0.36), word(26 - a, 0, A.q, 31, { w: 500 })) + fade(part(e, 0.3, 0.56), move(0, 0, para(-110, 0, ASK, 26, 32), b / 60)));
+  }
+
   /* ==== the picture on click k of the 20, g(k) its played share */
   var RUN7 = [0.18, 0.42, 0.62, 0.79, 0.93], RUN11 = [0, 0.36, 0.67, 0.93];
   function picture(g) {
@@ -4926,7 +4940,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     var dim = 0.68 * part(g(9), 0, 0.1) * (1 - end), lit = five.map(function (k) { return 1 - dim * (1 - part(u[k], 0, 0.1) * upTo(k, 0, 0.1)); });
 
     /* the table: the question's row, the products' rows */
-    var table = fade(part(g(1), 0, 0.4), C.person(X.person, YQ, 84, COAT)) + fade(part(g(1), 0.4, 1), move(X.bubble, YQ, bubble(part(g(4), 0, 0.2) * (1 - seen)))) +
+    var table = fade(part(g(1), 0.62, 0.95), C.person(X.person, YQ, 84, COAT)) + (g(1) < 1 ? "" : move(X.bubble, YQ, bubble(part(g(4), 0, 0.2) * (1 - seen)))) +
       way(456, YQ, g(2), part(g(3), 0.64, 1)) + reading(bubble(0), X.bubble, YQ, A.v, g(3)) + fade(part(g(3), 0.8, 1), word(X.vec, YQ - 45, "embedding", 24, { a: "middle", col: GREY }));
     five.forEach(function (k) {
       var op = k ? part(g(7), 0.04 + 0.03 * k, 0.12 + 0.03 * k) : part(g(6), 0.04, 0.18);
@@ -4954,14 +4968,14 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     }).join(""));
 
     /* the similarities: each comes from the dial to its row */
-    var th = Math.PI / 2, shown = part(g(9), 0.05, 0.22), tip = five.map(function (k) { return part(u[k], 0.12, 0.28) * (k < 4 ? 1 - part(u[k + 1], 0.04, 0.14) : 1 - part(g(12), 0, 0.3)); });
+    var th = Math.PI / 2, shown = part(g(9), 0.1, 0.24), tip = five.map(function (k) { return part(u[k], 0.12, 0.28) * (k < 4 ? 1 - part(u[k + 1], 0.04, 0.14) : 1 - part(g(12), 0, 0.3)); });
     u.forEach(function (t, k) { th = mix(th, ANGLE[k], part(t, 0.28, 0.62)); });
     th = mix(th, ANGLE[A.rank[0]], part(g(12), 0.1, 0.9));
     tip[A.rank[0]] = Math.max(tip[A.rank[0]], part(g(12), 0.4, 0.8));
     table += fade(part(g(9), 0, 0.15), word(X.sim, HEAD - 27, "cosine", 24, { a: "middle" }) + word(X.sim, HEAD, "similarity", 24, { a: "middle" }));
     var there = u.map(function (t) { return part(t, 0.66, 0.98); }), away = part(g(14), 0, 0.1);
     five.forEach(function (k) { if (there[k] < 1) table += fade(part(g(9), 0, 0.15), C.cell(X.sim, Y[k], undefined, { w: 92, h: 50 })); });
-    var face = fade(shown * (1 - away), dial(th, part(u[0], 0.12, 0.28), tip) + fade(part(u[0], 0.3, 0.4), C.cell(READ.x, READ.y, Math.cos(th), READ)));
+    var face = fade(shown * (1 - away), dial(th, part(u[0], 0.12, 0.28), tip) + fade(part(u[0], 0.3, 0.4), C.cell(READ.x, READ.y, Math.cos(th), READ) + word(READ.x, READ.y + 66, "cosine of the angle", 26, { a: "middle", col: GREY })));
     five.forEach(function (k) {
       var a = there[k], c = C.cell(mix(READ.x, X.sim, a), mix(READ.y, Y[k], a), A.S[k], { w: mix(READ.w, 92, a), h: mix(READ.h, 50, a), fs: mix(READ.fs, 28, a) });
       if (a > 0) { if (a < 1) face += c; else table += c; }
@@ -5009,7 +5023,10 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
     /* the customer's chat: the first three of the ranking; then back to the encoder */
     var c19 = g(19), last = part(g(20), 0, 0.4);
-    out = fade(1 - part(c19, 0, 0.16), table + face) + fade(1 - last, pie + list) + fade(part(c19, 0.14, 0.3), chat(c19));
+    var aside = 466 * z7 * (1 - part(g(9), 0, 0.12)); /* the rows stand in the middle until the dial needs the right half */
+    if (aside > 0) table = move(aside, 0, table);
+    if (g(1) < 1) out += fade(1 - part(g(1), 0, 0.3), REST33) + leaves(g(1));
+    out += fade(1 - part(c19, 0, 0.16), table + face) + fade(1 - last, pie + list) + fade(part(c19, 0.14, 0.3), chat(c19));
     for (i = 0; i < 3 && c19 > 0; i += 1) {
       var fly = part(c19, 0.4 + 0.15 * i, 0.68 + 0.15 * i), q = seat(i);
       if (fly > 0) out += icon(BEST[i], mix(X.list, q[0], fly), mix(Y[i] - 12, q[1] - 52, fly), mix(62, 118, fly));
@@ -5019,14 +5036,15 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   /* a slide's clicks 1 to n are the picture's clicks from + 1 to from + n */
   function show(S, from, n, dur, linear) {
-    C.live(S, function (g) { return picture(function (k) { return k <= from ? 1 : k > from + n ? 0 : g(k - from); }); }, { dur: dur, linear: linear, beats: n });
+    var it = C.live(S, function (g) { return picture(function (k) { return k <= from ? 1 : k > from + n ? 0 : g(k - from); }); }, { dur: dur, linear: linear, beats: n }), base = S.apply;
+    S.apply = function (b, animate, once) { if (this.beat === 0) it.el.style.transition = "none"; base.call(this, b, animate, once); }; /* the picture goes on from the slide before, without the kit's fade */
   }
 
   window.SLIDES.push({ title: "The strategy", build: function (S) {
     C.say(S, [[1, "A customer asks."], [2, "An encoder, a neural network, reads the question."], [3, "Out comes a vector: the embedding of the question."],
       [4, "The embedding holds the main features of the question."], [5, "How do we train this network? We do that later."],
-      [6, "The same encoder reads the products."], [7, "Every product gets its embedding."]]);
-    show(S, 0, 7, { 1: 900, 2: 600, 3: 2400, 4: 1600, 5: 600, 6: 2800, 7: 3000 }, { 1: true, 3: true, 4: true, 6: true, 7: true });
+      [6, "The same encoder reads each product: its name and its description."], [7, "Every product gets its embedding, here five of the twelve."]]);
+    show(S, 0, 7, { 1: 1700, 2: 600, 3: 2400, 4: 1600, 5: 600, 6: 2800, 7: 3000 }, { 1: true, 3: true, 4: true, 6: true, 7: true });
   } }, { title: "Which product fits?", build: function (S) {
     C.say(S, [[1, "The question and the products are vectors now. Which product fits the question?"], [2, "We compare: the cosine similarity of the question and the first product."],
       [3, "The same for the second product."], [4, "And for the other three."], [5, "The closer to 1, the better it fits."]]);
@@ -5034,10 +5052,10 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     S.fact("similarities", A.S.map(function (v) { return C.show(v, 2); }).join(" "), "0.96 0.60 \u22120.36 \u22120.93 \u22120.12");
   } }, { title: "From similarities to a ranking", build: function (S) {
     C.say(S, [[1, "Which products do we show, and in which order?"], [2, "The softmax turns the similarities into probabilities."], [3, "Together they make 1."],
-      [4, "The best matches get most of the probability."], [5, "A pie chart: one slice for each product."], [6, "The largest slice comes first."],
-      [7, "The customer sees the best match first."], [8, "The encoder is not trained yet. That comes next."]]);
+      [4, "The best matches get most of the probability. The order stays the same."], [5, "A pie chart: one slice for each product."], [6, "The largest slice comes first. The training will need these probabilities, too."],
+      [7, "The customer sees the best match first."], [8, "This works only with a trained encoder. How do we train it?"]]);
     show(S, 12, 8, { 2: 2800, 3: 1300, 4: 600, 5: 2800, 6: 3000, 7: 2400, 8: 900 }, { 2: true, 3: true, 5: true, 6: true, 7: true });
-    C.button(S, "How does the softmax work?", "softmax.html", X.soft - 22, 225, { in: 2, back: "Back to the shop" });
+    C.button(S, "How does the softmax work?", "softmax.html", X.soft - 22, 225, { in: 2, out: 7, back: "Back to the shop" });
     S.fact("probabilities", A.P.map(function (v) { return C.show(v, 2); }).join(" "), "0.41 0.28 0.11 0.06 0.14");
     S.fact("ranking", A.rank.map(function (i) { return R.items[i].id; }).join(" "), SHOP.chat.order.join(" "));
   } });

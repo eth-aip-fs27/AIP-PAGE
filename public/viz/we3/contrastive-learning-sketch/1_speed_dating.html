@@ -4151,7 +4151,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the speed dating: 4 ladies, 5 gentlemen, 10 of the 20 dates took place. stars: the ratings, null: no date.
      F0, M0: the first guesses, 3 numbers per person, exactly as printed. nabla: for every entry the ratio
      (new mean loss - mean loss) / eps, eps added to that entry alone. runs[n]: all numbers after n iterations */
-  var SD = { ladies: ["Alice", "Carol", "Eve", "Grace"], men: ["Bob", "Dan", "Frank", "Ivan", "Karl"],
+  var SD = { ladies: ["Mona", "Nina", "Olga", "Rosa"], men: ["Emil", "Leo", "Paul", "Tim", "Urs"],
     stars: [[3, null, null, 0, 5], [2, 4, 4, null, null], [null, 1, null, null, 5], [null, null, 2, 1, null]],
     F0: [[-0.2, 0.6, 0.3], [0.2, 0.5, 0.9], [-0.1, -0.9, 0.7], [-0.6, 0.3, -0.2]],
     M0: [[0.6, -0.3, -1], [-0.4, -0.8, 0.8], [-0.1, 1, 0.1], [0.5, 0.6, -0.2], [-0.6, -0.1, -0.7]], eps: 0.1, alpha: 0.5, N: 30 };
@@ -4504,16 +4504,16 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   /* ==== the people. A name's width (Inter Bold, em) turns "centred on x" into "ends at x": so a name under its head and the same name
      flush right beside its row glide into each other */
-  var EM = { Alice: 2.473, Carol: 2.612, Eve: 1.803, Grace: 2.922, Bob: 1.905, Dan: 1.925, Frank: 2.777, Ivan: 2.083, Karl: 1.978 };
+  var EM = { Mona: 2.749, Nina: 2.237, Olga: 2.255, Rosa: 2.411, Emil: 2.062, Leo: 1.774, Paul: 2.123, Tim: 1.851, Urs: 1.699 };
   function named(n, x, cy, size, halo) { return word(x + EM[n] * size / 2, cy, n, size, { a: "end", halo: halo }); }
   function bust(w, x, y, s) { return C.person(x, y, s, w === "F" ? C.LADY : C.MAN); }
   function nameOf(w, k) { return (w === "F" ? LAD : MEN)[k]; }
 
   /* ==== 1.1: the rounds: who dates whom, the shares of the click when the pair is picked and when it sits at the lady's table. The order
      keeps two gentlemen who walk in opposite directions apart. w: "F" a lady, "M" a gentleman; k: which one */
-  var ROUNDS = [[["Alice", "Bob", 0.12, 0.42], ["Carol", "Dan", 0.31, 0.61], ["Eve", "Karl", 0.5, 0.8], ["Grace", "Frank", 0.7, 1]],
-    [["Alice", "Karl", 0.3, 0.62], ["Grace", "Ivan", 0.56, 0.8], ["Eve", "Dan", 0.66, 0.9], ["Carol", "Bob", 0.76, 1]],
-    [["Alice", "Ivan", 0.36, 0.74], ["Carol", "Frank", 0.7, 1]]].map(function (r) { return r.map(function (d) { return { F: LAD.indexOf(d[0]), M: MEN.indexOf(d[1]), a: d[2], b: d[3] }; }); });
+  var ROUNDS = [[["Mona", "Emil", 0.12, 0.42], ["Nina", "Leo", 0.31, 0.61], ["Olga", "Urs", 0.5, 0.8], ["Rosa", "Paul", 0.7, 1]],
+    [["Mona", "Urs", 0.3, 0.62], ["Rosa", "Tim", 0.56, 0.8], ["Olga", "Leo", 0.66, 0.9], ["Nina", "Emil", 0.76, 1]],
+    [["Mona", "Tim", 0.36, 0.74], ["Nina", "Paul", 0.7, 1]]].map(function (r) { return r.map(function (d) { return { F: LAD.indexOf(d[0]), M: MEN.indexOf(d[1]), a: d[2], b: d[3] }; }); });
   var DATES = [].concat.apply([], ROUNDS), BIG = 124, SEAT = 86, NAME = 84; /* a bust's size; from the table's middle to a seat; from a bust to its name */
   var YF = 290, YT = 500, YC = 658, YM = 820; /* the ladies' row, the tables, the corridor where the gentlemen walk, their row */
   function tableX(i) { return 420 + 360 * i; }
@@ -4549,7 +4549,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   window.SLIDES.push({ title: "Speed dating", build: function (S) {
     C.say(S, [[1, "Four ladies and five gentlemen have signed up at Matchmaker."], [2, "This time we ask them no questions."],
-      [3, "We pick pairs at random and send them on dates."], [4, "We pick new pairs."], [5, "And two last dates."], [6, "Time is up: 10 dates, out of 20 possible ones."]]);
+      [3, "We pick pairs at random and send them on dates."], [4, "We pick new pairs."], [5, "There is time for two last dates."], [6, "Time is up: 10 dates, out of 20 possible ones."]]);
     S.fact("the dates of the rounds are the places with a rating", DATES.map(function (d) { return d.F + "," + d.M; }).sort().join(" "), GIVEN.map(String).sort().join(" "));
     S.fact("dates, possible ones", DATES.length + " " + LAD.length * MEN.length, "10 20");
     C.live(S, function (g) {
@@ -4572,11 +4572,11 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   /* ==== 1.2: the table of the ratings */
   { title: "The ratings", build: function (S) {
-    C.say(S, [[1, "After a date the lady rates it: 0 to 5 stars."], [2, "Alice gives Bob 3 stars."], [3, "Every lady rates her dates."],
+    C.say(S, [[1, "After a date the lady rates it: 0 to 5 stars."], [2, "Mona gives Emil 3 stars."], [3, "Every lady rates her dates."],
       [4, "There was no time for everyone to date everyone: 10 question marks."], [5, "The same ratings as numbers."]]);
-    S.fact("Alice's stars for Bob, question marks", SD.stars[0][0] + " " + OPEN.length, "3 10");
+    S.fact("Mona's stars for Emil, question marks", SD.stars[0][0] + " " + OPEN.length, "3 10");
     C.live(S, function (g) {
-      var t = g(1), s = "", away = part(t, 0.1, 0.62), five = [1567, T.cy(0)]; /* five: where Alice's stars show first, large */
+      var t = g(1), s = "", away = part(t, 0.1, 0.62), five = [1567, T.cy(0)]; /* five: where Mona's stars show first, large */
       if (t < 1) s += fade(1 - part(t, 0, 0.18), links(function () { return 1; }) + tally(DATES.length)) + all(function (w, k) { /* the people of 1.1 become the names of the table */
         var p = home(w, k), n = nameOf(w, k), q = w === "F" ? [T.x - 24 - 34 * EM[n] - 45, T.cy(k)] : [T.cx(k), T.y - 90];
         return fade(1 - part(t, 0.1, 0.34), bust(w, mix(p[0], q[0], away), mix(p[1], q[1], away), mix(BIG, 60, away)));
@@ -4604,11 +4604,11 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== 1.3: one rating on the real line: scaled, shifted; then the six possible ones, then all */
   { title: "Ratings that look like cosine similarities", build: function (S) {
     var MINI = { x: 104, y: 238, cw: 52, ch: 33, gap: 5 }, U = 200, X0 = 560, YL = 810, YB = 745, H = 42, R = 62, DARK = "#8A6500"; /* the real line: v stands at X0 + U v */
-    var v0 = SD.stars[0][0], K = SD.scale(1) - SD.scale(0), DOWN = SD.scale(0); /* Alice's stars for Bob; the scale: times K = 2/5, plus DOWN = -1 */
+    var v0 = SD.stars[0][0], K = SD.scale(1) - SD.scale(0), DOWN = SD.scale(0); /* Mona's stars for Emil; the scale: times K = 2/5, plus DOWN = -1 */
     function X(v) { return X0 + U * v; }
     function num(v) { return C.show(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1); }
     function bar(a, b, y, h, col, o) { return D.rect(a, y - h / 2, Math.max(0, b - a), h, col, o); }
-    C.say(S, [[1, "A rating lies between 0 and 5, a cosine similarity between &#8722;1 and 1."], [2, "We zoom in on one rating: 3 of 5 stars."],
+    C.say(S, [[1, "Later we compare ratings with cosine similarities. Both need the same range: &#8722;1 to 1."], [2, "We zoom in on one rating: 3 of 5 stars."],
       [3, "The golden bar: the 3 stars. The black bar: the range from 0 to 5."], [4, "Scale: times 2/5. The 5 becomes 2, the 3 becomes 1.2."],
       [5, "Shift: minus 1. The range 0 to 2 becomes &#8722;1 to 1."], [6, "The six possible ratings."], [7, "The same for all ten ratings."]]);
     S.fact("times 2/5: 5 and 3; minus 1: 0, 3, 5", [K * 5, K * v0, DOWN, SD.scale(v0), SD.scale(5)].map(function (v) { return v.toFixed(1); }).join(" "), "2.0 1.2 -1.0 0.2 1.0");
@@ -4639,7 +4639,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       var c = mix(1, K, g(4)), d = DOWN * g(5), at = function (v) { return X(c * v + d); }, on = 1 - part(g(6), 0, 0.14), out = "";
       var f = part(g(2), 0.35, 0.85), l = part(g(3), 0, 0.35), b3 = part(g(3), 0.35, 0.68), b5 = part(g(3), 0.68, 1);
       if (g(2) && on) {
-        out += fade(part(g(2), 0.55, 0.75), bust("F", 488, 296, 104) + named("Alice", 488, 376, 30) + C.arrow([564, 296], [636, 296]) + bust("M", 712, 296, 104) + named("Bob", 712, 376, 30));
+        out += fade(part(g(2), 0.55, 0.75), bust("F", 488, 296, 104) + named("Mona", 488, 376, 30) + C.arrow([564, 296], [636, 296]) + bust("M", 712, 296, 104) + named("Emil", 712, 376, 30));
         if (l) out += D.line(100, YL, mix(100, 1806, l), YL, INK, 5) + (l === 1 ? C.arrow([1760, YL], [1824, YL]) : "") + [-2, -1, 0, 1, 2, 3, 4, 5, 6].map(function (v) {
           return fade(cut(mix(100, 1824, l), X(v), X(v) + 20), D.line(X(v), YL - 12, X(v), YL + 12, INK, 4) + word(X(v), YL + 46, num(v), 32, { a: "middle", col: GREY }));
         }).join("");
@@ -4667,16 +4667,16 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   /* ==== 1.4: the question marks */
   { title: "The mission", build: function (S) {
-    var SMALL = { x: 230, y: 380, cw: 112, ch: 72, gap: 8 }, G = LAD.indexOf("Grace"), K = MEN.indexOf("Karl"), PEOPLE = LAD.concat(MEN);
-    C.say(S, [[1, "Our mission: fill in the question marks."], [2, "Would Grace like Karl?"],
-      [3, "The first Matchmaker knew everybody's interests. Here we know none."], [4, "So we guess them."]]);
-    S.fact("Grace and Karl had no date", String(SD.stars[G][K]), "null");
+    var SMALL = { x: 230, y: 380, cw: 112, ch: 72, gap: 8 }, G = LAD.indexOf("Rosa"), K = MEN.indexOf("Urs"), PEOPLE = LAD.concat(MEN);
+    C.say(S, [[1, "Our mission: fill in the question marks."], [2, "Would Rosa like Urs?"],
+      [3, "With everybody's interests we could compute cosine similarities. But we know none."], [4, "So we guess the interests."]]);
+    S.fact("Rosa and Urs had no date", String(SD.stars[G][K]), "null");
     C.live(S, function (g) {
       var z = part(g(3), 0, 0.35) * (1 - g(4)), L = {}, k, s, size = { size: mix(34, 28, z) }, two = part(g(2), 0, 1) * (1 - part(g(3), 0, 0.15));
       for (k in TL) L[k] = SMALL[k] == null ? TL[k] : mix(TL[k], SMALL[k], z);
       L = C.mat(L);
       s = SD.Y.map(function (r, i) { return r.map(function (v, j) { return L.cell(i, j, v, v === null && g(1) < 1 ? { fs: 48 * (1 + 0.5 * Math.sin(Math.PI * g(1))) } : {}); }).join(""); }).join("") + L.rowNames(LAD, size) + L.colNames(MEN, size);
-      s += fade(two, L.ring(G, K) + bust("F", 1450, 560, 150) + named("Grace", 1450, 668, 34) + word(1570, 575, "?", 90, { a: "middle", w: 900 }) + bust("M", 1690, 560, 150) + named("Karl", 1690, 668, 34));
+      s += fade(two, L.ring(G, K) + bust("F", 1450, 560, 150) + named("Rosa", 1450, 668, 34) + word(1570, 575, "?", 90, { a: "middle", w: 900 }) + bust("M", 1690, 560, 150) + named("Urs", 1690, 668, 34));
       if (g(3) && g(4) < 1) s += fade(1 - part(g(4), 0, 0.5), fade(part(g(3), 0.25, 0.4), ASKS.map(function (a, k) { return word(1384 + 150 * k, 252, a, 30, { a: "middle" }); }).join("")) +
         PEOPLE.map(function (n, k) {
           var y = 306 + 67 * k + (k >= LAD.length ? 22 : 0);
@@ -4759,8 +4759,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   window.SLIDES.push({ title: "We guess", build: function (S) {
     var EX = { x: 920, y: 680 }, LAD = [0, 0.4, 0.72, 1], GEN = [0, 0.31, 0.57, 0.8, 1], t0 = C.mat(T0);
     C.say(S, [[1, "We put the ratings aside. We need them again later."], [2, "The names make room for two matrices."],
-      [3, "How many interests describe a person? We choose 3."], [4, "Three places for Alice."], [5, "We guess at random."],
-      [6, "The same for the other ladies."], [7, "The same for the gentlemen."], [9, "All 27 numbers are random guesses. They are only a starting point."]]);
+      [3, "We choose only how many interests: 3. We do not say which ones."], [4, "Three places for Mona."], [5, "We guess at random."],
+      [6, "The same for the other ladies."], [7, "The same for the gentlemen."], [9, "These vectors are called embeddings. For now they are random guesses, a starting point."]]);
     goesOn(S, C.live(S, function (g) {
       var u = part(g(2), 0, 0.65), v = part(g(4), 0.1, 1), ex = part(g(3), 0, 0.2) * (1 - part(g(4), 0, 0.3));
       /* click 1: the ratings go aside; 2: the names go to their places, the room for the matrices */
@@ -4768,7 +4768,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       out += SD.ladies.map(function (n, i) { return word(mix(t0.x, F.x, u) - 24, mix(t0.cy(i), F.cy(i), u), n, NAME, { a: "end" }); }).join("");
       out += SD.men.map(function (n, j) { return word(mix(t0.cx(j), M.cx(j), u), mix(t0.y, M.y, u) - 32, n, NAME, { a: "middle" }); }).join("");
       out += fade(part(g(2), 0.6, 1) * (1 - g(9)), room(F) + room(M));
-      /* 3: a person is described by 3 places; 4: the places go to Alice */
+      /* 3: a person is described by 3 places; 4: the places go to Mona */
       out += fade(ex, C.person(EX.x - 92, EX.y + 31, 110, C.WHITE));
       out += fade(part(g(3), 0.75, 1) * (1 - part(g(4), 0, 0.3)), dim(EX.x, EX.x + F.w, EX.y + 98, "3 interests"));
       if (!g(5)) {
@@ -4820,7 +4820,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       word(p[0], p[1] - 58, v, 44, { a: "middle", w: 900, halo: true })));
     /* the list of the guesses */
     IMP.forEach(function (x, n) {
-      var op = n ? lin(t, HOPS[n] - 0.3 * (HOPS[n] - HOPS[n - 1]), HOPS[n]) : part(e2, 0.5, 1), cx = 210 + 150 * n;
+      var op = n ? lin(t, HOPS[n] - 0.3 * (HOPS[n] - HOPS[n - 1]), HOPS[n]) : part(e3, 0, 0.05), cx = 210 + 150 * n;
       list += fade(op, word(cx, 830, fig(x, n), 34, { a: "middle", w: n === IMP.length - 1 ? 900 : 700 }) + (n ? C.arrow([cx - 91, 830], [cx - 59, 830], { w: 4, head: 14, col: GREY }) : ""));
     });
     /* click 4: up, and the 27 guesses under it */
@@ -4832,7 +4832,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     return (k ? C.arrow([880, BOT], [mix(900, x - 86, k), BOT], { w: 6, head: 26 }) : "") + pop(x, BOT, part(e, 0.85, 1), word(x, BOT, "?", 170, { a: "middle", w: 900 }));
   }
 
-  window.SLIDES.push({ title: "Flashback: the square root of 47", build: function (S) {
+  window.SLIDES.push({ title: "Flashback: the Babylonian square root", build: function (S) {
     C.say(S, [[1, "Weekend 1: we looked for the square root of 47."], [2, "We started with a guess."], [3, "Then we improved it, again and again."],
       [4, "Now we do the same, with 27 guesses at once."]]);
     goesOn(S, C.live(S, function (g) {
@@ -4867,10 +4867,14 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       line(x + 26, y + 174, x + 438, y + 174, INK, 3) + word(x + 26, y + 234, "cosine similarity", 30) + pop(x + 380, y + 234, u, C.cell(x + 380, y + 234, YH[i][j], { w: 116, h: 66, dec: 2 }));
   }
 
+  /* "Mona and Emil: -0.71" */
+  function pair(k) { var p = PAIRS[k]; return SD.ladies[p[0]] + " and " + SD.men[p[1]] + ": " + C.show(YH[p[0]][p[1]], 2).replace("\u2212", "&#8722;"); }
+
   window.SLIDES.push({ title: "Do the guesses fit?", build: function (S) {
-    C.say(S, [[1, "What do our guesses say about each pair?"], [2, "One place for every pair."]].concat(PAIRS.map(function (p, k) {
-      return [3 + k, "Here goes the cosine similarity of " + SD.ladies[p[0]] + " and " + SD.men[p[1]] + "."];
-    }), [[6, "The same for all other pairs."], [7, "Every pair has a number now, also those who never met."]]));
+    C.say(S, [[1, "What do our guesses say about each pair?"], [2, "One place for every pair."],
+      [3, "Here goes the cosine similarity of " + pair(0) + ". By our guesses, a bad match."], [4, "The cosine similarity of " + pair(1) + ". By our guesses, a good match."],
+      [5, "The cosine similarity of " + pair(2) + ". By our guesses, an even better match."], [6, "The same for all other pairs."],
+      [7, "Every pair has a number now, also those who never met. Do the numbers match the ratings?"]]);
     goesOn(S, C.live(S, function (g, b) {
       var a = part(g(1), 0.1, 0.8), late = part(g(1), 0.7, 1), T = C.mat(TS), lights = [], out = "", k = 0, e = g(6), s;
       /* click 1: back from the flashback */
@@ -4916,7 +4920,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       }
       return out;
     }, { dur: { 1: 1200, 2: 800, 3: 2400, 4: 2000, 5: 2000, 6: 3200, 7: 700 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true } }));
-    S.fact("Alice Bob, Carol Frank, Grace Karl", PAIRS.map(function (p) { return C.show(YH[p[0]][p[1]], 2); }).join(" "), "\u22120.71 0.54 0.72");
+    S.fact("Mona Emil, Nina Paul, Rosa Urs", PAIRS.map(function (p) { return C.show(YH[p[0]][p[1]], 2); }).join(" "), "\u22120.71 0.54 0.72");
     S.fact("pairs", PAIRS.length + REST.length, SD.ladies.length * SD.men.length);
   } });
 })();

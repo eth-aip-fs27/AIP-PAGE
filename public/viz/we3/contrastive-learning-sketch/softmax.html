@@ -4151,7 +4151,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the speed dating: 4 ladies, 5 gentlemen, 10 of the 20 dates took place. stars: the ratings, null: no date.
      F0, M0: the first guesses, 3 numbers per person, exactly as printed. nabla: for every entry the ratio
      (new mean loss - mean loss) / eps, eps added to that entry alone. runs[n]: all numbers after n iterations */
-  var SD = { ladies: ["Alice", "Carol", "Eve", "Grace"], men: ["Bob", "Dan", "Frank", "Ivan", "Karl"],
+  var SD = { ladies: ["Mona", "Nina", "Olga", "Rosa"], men: ["Emil", "Leo", "Paul", "Tim", "Urs"],
     stars: [[3, null, null, 0, 5], [2, 4, 4, null, null], [null, 1, null, null, 5], [null, null, 2, 1, null]],
     F0: [[-0.2, 0.6, 0.3], [0.2, 0.5, 0.9], [-0.1, -0.9, 0.7], [-0.6, 0.3, -0.2]],
     M0: [[0.6, -0.3, -1], [-0.4, -0.8, 0.8], [-0.1, 1, 0.1], [0.5, 0.6, -0.2], [-0.6, -0.1, -0.7]], eps: 0.1, alpha: 0.5, N: 30 };
@@ -4491,7 +4491,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   var n = 5, SUM = A.E.reduce(function (s, v) { return s + v; }, 0), TOP = 2.7;
   /* rows: the middle of row k, of the sums; columns: the icon, the name, then for s, e, p the middle of the number (X) and the zero of the bar (Z) */
   var Y0 = 316, DY = 88, YS = 766, CW = 112, CH = 60, BAR = 34, W = 395, U = W / SUM;
-  var XI = 134, XN = 188, X = { s: 394, e: 786, p: 1349 }, Z = { s: 582, e: 858, p: 1421 };
+  var XK = 104, XI = 157, XN = 203, X = { s: 394, e: 786, p: 1349 }, Z = { s: 582, e: 858, p: 1421 };
   function cy(k) { return Y0 + DY * k; }
 
   /* ==== the drawings */
@@ -4557,7 +4557,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   window.SLIDES.push({ title: "How the softmax works", build: function (S) {
     C.say(S, [[1, "Five numbers, one for each product. Some are negative."],
-      [2, "Step 1: the exponential makes every number positive."],
+      [2, "Step 1: the exponential makes every number positive. " + D.m("e") + " is a fixed number, about 2.72."],
       [3, "The same for the others. Their order stays the same."],
       [4, "Step 2: add them up."],
       [5, "Step 3: divide each one by the sum."],
@@ -4570,9 +4570,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
       /* click 1: the five numbers, large in the middle; on click 2 they make room at the right */
       t = part(g(2), 0, 0.2);
-      a = head("s", "s_i", "similarity") + axis("s") + word(Z.s, cy(n - 1) + 62, "0", 26, { a: "middle", col: C.GREY });
+      a = C.math(XK - 6, 259, "i", 36, C.GREY) + head("s", "s_i", "similarity") + axis("s") + word(Z.s, cy(n - 1) + 62, "0", 26, { a: "middle", col: C.GREY });
       for (k = 0; k < n; k += 1) {
-        a += C.move(XI - 38, cy(k) - 38, items[k].icon, 0.76) + word(XN, cy(k), items[k].short, 30) + cell("s", X.s, cy(k), A.S[k]) + bar("s", Z.s, cy(k), A.S[k], g(1));
+        a += word(XK, cy(k), String(k + 1), 26, { a: "middle", col: C.GREY }) + C.move(XI - 35, cy(k) - 35, items[k].icon, 0.7) + word(XN, cy(k), items[k].short, 30) + cell("s", X.s, cy(k), A.S[k]) + bar("s", Z.s, cy(k), A.S[k], g(1));
       }
       out += C.move(mix(960 - 1.25 * 399, 0, t), mix(560 - 1.25 * 492, 0, t), a, mix(1.25, 1, t));
 

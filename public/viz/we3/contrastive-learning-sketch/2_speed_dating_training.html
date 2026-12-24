@@ -4151,7 +4151,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the speed dating: 4 ladies, 5 gentlemen, 10 of the 20 dates took place. stars: the ratings, null: no date.
      F0, M0: the first guesses, 3 numbers per person, exactly as printed. nabla: for every entry the ratio
      (new mean loss - mean loss) / eps, eps added to that entry alone. runs[n]: all numbers after n iterations */
-  var SD = { ladies: ["Alice", "Carol", "Eve", "Grace"], men: ["Bob", "Dan", "Frank", "Ivan", "Karl"],
+  var SD = { ladies: ["Mona", "Nina", "Olga", "Rosa"], men: ["Emil", "Leo", "Paul", "Tim", "Urs"],
     stars: [[3, null, null, 0, 5], [2, 4, 4, null, null], [null, 1, null, null, 5], [null, null, 2, 1, null]],
     F0: [[-0.2, 0.6, 0.3], [0.2, 0.5, 0.9], [-0.1, -0.9, 0.7], [-0.6, 0.3, -0.2]],
     M0: [[0.6, -0.3, -1], [-0.4, -0.8, 0.8], [-0.1, 1, 0.1], [0.5, 0.6, -0.2], [-0.6, -0.1, -0.7]], eps: 0.1, alpha: 0.5, N: 30 };
@@ -4767,7 +4767,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   function ring(x, y, w, h, u) { return fade(u, D.rect(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10, "none", { stroke: INK, sw: 5, extra: ' rx="11"' })); }
   function rings(G, list, u, q) { return u <= 0 ? "" : fade(u, list.map(function (p) { return G.ring(p[0], p[1], q || { pad: 3, rx: 9 }); }).join("")); }
 
-  /* ==== all numbers when Alice's first number is v and the others are the first guesses */
+  /* ==== all numbers when Mona's first number is v and the others are the first guesses */
   var X = SD.F0[0][0], EPS = SD.eps, AL = SD.alpha, NAB = R[0].dF[0][0], NEW = X - AL * NAB, B0 = R[0].L, A0 = SD.lossAt(SD.F0, SD.M0, "F", 0, 0, X + EPS), L1 = SD.lossAt(SD.F0, SD.M0, "F", 0, 0, NEW);
   function numbers(v) {
     var F = SD.F0.map(function (r) { return r.slice(); });
@@ -4918,7 +4918,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   function rowRing(G, u) { return fade(u, G.row(0, { pad: 3, rx: 9 })); }
 
   window.SLIDES.push({ title: "One entry", build: function (S) {
-    C.say(S, [[1, "How do we improve the loss? Take one entry: Alice's first number."], [2, "We call it " + sx + ". What happens if we change it, and only it?"], [3, "Every value of " + sx + " has its loss " + slb + ". Now we are at " + sb + "."],
+    C.say(S, [[1, "How do we improve the loss? Take one entry: Mona's first number."], [2, "We call it " + sx + ". What happens if we change it, and only it?"], [3, "Every value of " + sx + " has its loss " + slb + ". Now we are at " + sb + "."],
       [4, "Add a small " + sE + " to it."], [5, "All of " + slb + " is computed again: the predictions, the losses, their average."], [6, "The new loss is " + sa + ". This is the triangle of the hop."],
       [7, "The ratio of its two sides is " + sN + "."], [8, sN + ": how much the loss changes when this entry changes."], [9, "The update formula of weekend 1, with " + sA + " = " + AL + "."],
       [10, "The entry is updated: the loss falls from " + f4(B0) + " to " + f4(L1) + "."]]);
@@ -5047,8 +5047,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     };
     return M;
   }
-  /* the dates, and the places without one; Grace and Karl first, the other nine row by row */
-  var ME = SD.ladies.indexOf("Grace"), HIM = SD.men.indexOf("Karl"), dates = [], holes = [];
+  /* the dates, and the places without one; Rosa and Urs first, the other nine row by row */
+  var ME = SD.ladies.indexOf("Rosa"), HIM = SD.men.indexOf("Urs"), dates = [], holes = [];
   SD.Y.forEach(function (r, i) { r.forEach(function (v, j) { if (v !== null) dates.push([i, j]); else if (i !== ME || j !== HIM) holes.push([i, j]); }); });
   function stars(v) { return (v + 1) * 5 / 2; }
 
@@ -5080,15 +5080,15 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   window.SLIDES.push({ title: "The missing ratings", build: function (S) {
     C.say(S, [[1, "After the training: our numbers " + HAT + " and the ratings " + WHY + "."],
       [2, "Where there was a date, the two nearly agree."],
-      [3, "Grace never met Karl. The number in the same place of " + HAT + " is our prediction."],
+      [3, "Rosa never met Urs. The number in the same place of " + HAT + " is our prediction."],
       [4, "The same for the other nine question marks."],
       [5, "Back to stars: plus 1, then times 5/2."],
       [6, "And that is it."]]);
-    var X1 = 372, X2 = 1548, YB = 868; /* Grace, Karl and the box between them */
+    var X1 = 372, X2 = 1548, YB = 868; /* Rosa, Urs and the box between them */
 
     C.live(S, function (g) {
       var t = g(1), A = lay("P", t), B = lay("Y", t), named = Math.max(0, 2 * t - 1), out = "";
-      /* how much of the picture is dimmed: the places without a date (click 2), all but Grace and Karl (click 3), Y-hat (click 5) */
+      /* how much of the picture is dimmed: the places without a date (click 2), all but Rosa and Urs (click 3), Y-hat (click 5) */
       var d2 = part(g(2), 0, 0.1) * (1 - part(g(3), 0, 0.1)), d3 = part(g(3), 0, 0.1) * (1 - part(g(4), 0, 0.06)), d5 = part(g(5), 0, 0.08);
       function pair(i, j) { return i === ME && j === HIM; }
       function dim(i, j) { return 1 - 0.72 * Math.max(SD.Y[i][j] === null ? d2 : 0, pair(i, j) ? 0 : d3); }
@@ -5130,14 +5130,14 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       var on = 1 - part(g(4), 0, 0.06);
       out += fade(part(g(3), 0.1, 0.2) * (1 - part(g(3), 0.8, 0.92)), B.ring(ME, HIM, { pad: 3, sw: 6, rx: 15 })) + fade(part(g(3), 0.26, 0.36) * on, A.ring(ME, HIM, { pad: 3, sw: 6, rx: 15 }));
 
-      /* click 6: the answer for Grace and Karl */
+      /* click 6: the answer for Rosa and Urs */
       var m = g(6);
-      out += fade(m, B.ring(ME, HIM, { pad: 4, sw: 7, rx: 16 }) + C.person(X1 - 150 * (1 - m), YB, 130, C.LADY) + word(X1 - 90 - 150 * (1 - m), YB, "Grace", 32, { a: "end" }) +
-        C.person(X2 + 150 * (1 - m), YB, 130, C.MAN) + word(X2 + 90 + 150 * (1 - m), YB, "Karl", 32));
+      out += fade(m, B.ring(ME, HIM, { pad: 4, sw: 7, rx: 16 }) + C.person(X1 - 150 * (1 - m), YB, 130, C.LADY) + word(X1 - 90 - 150 * (1 - m), YB, "Rosa", 32, { a: "end" }) +
+        C.person(X2 + 150 * (1 - m), YB, 130, C.MAN) + word(X2 + 90 + 150 * (1 - m), YB, "Urs", 32));
       return out;
     }, { dur: { 1: 900, 2: 2400, 3: 2400, 4: 3000, 5: 2600, 6: 800 }, linear: { 2: true, 3: true, 4: true, 5: true } });
-    C.box(S, "Grace and Karl should meet: " + C.show(stars(R.Yh[ME][HIM]), 1) + " of 5 stars.", 960 - 450, YB - 44, 900, { in: 6, delay: 350, css: " text-align:center; font-size:38px;" });
-    S.fact("Grace and Karl, stars", C.show(stars(R.Yh[ME][HIM]), 1), "4.8");
+    C.box(S, "Rosa and Urs should meet: " + C.show(stars(R.Yh[ME][HIM]), 1) + " of 5 stars.", 960 - 450, YB - 44, 900, { in: 6, delay: 350, css: " text-align:center; font-size:38px;" });
+    S.fact("Rosa and Urs, stars", C.show(stars(R.Yh[ME][HIM]), 1), "4.8");
     S.fact("question marks filled", holes.length + 1, 10);
   } }, { title: "Summary", build: function (S) {
     var LINES = ["Some ratings are known, many are missing.", "We guess 3 numbers for every person.",

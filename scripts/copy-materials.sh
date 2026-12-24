@@ -173,6 +173,6 @@ echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WB_FILES $WB_DATA kaggle.htm
 CLS="$SITE/public/viz/we3/contrastive-learning-sketch"
 snapshot "$SETUP" cls w3-rag/contrastive-learning/sketch
 rm -rf "$CLS"
-CLS_FILES="index.html 1_speed_dating.html 2_speed_dating_training.html 3_useless_shop.html softmax.html"
+CLS_FILES="index.html 1_speed_dating.html 2_speed_dating_training.html 3_useless_shop.html softmax.html 4_useless_shop_training.html"
 copy "$TMP/cls/w3-rag/contrastive-learning/sketch" "$CLS" $CLS_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $CLS_FILES | wc -w | tr -d ' ') files to public/viz/we3/contrastive-learning-sketch/"

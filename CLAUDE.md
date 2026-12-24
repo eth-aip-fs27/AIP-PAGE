@@ -133,7 +133,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `2_the_search_in_python.html`, `3_building_the_map.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `9bd1297`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `57523ab`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
@@ -646,3 +646,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   `fa4b142`.
 - 2026-12-24: HNSW: the five old addresses lead to the same slide of the new page (Carlos: "correct and verify chips in
   the webpage"), setup `9bd1297`
+- 2026-12-24: 24 December 2026, about 23:40: at every step of a walk the sock looked for sends out a wave and the
+  nearest neighbour resonates; the ticks stand on the street; the six candidates come from a beam search; the network of
+  socks can be held and moved (setup `57523ab`)

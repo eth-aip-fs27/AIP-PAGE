@@ -4800,8 +4800,9 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
      {kind: "fee", row: 0, W: "W", x: "purchase", wx: "inner(W[0], purchase)", b: "b", z: "...", s: "lamp"}   one row of W:
                          its tube, the inner product, the limit, how far past it, one lamp (N1)
      {kind: "stack", x: "purchase", W: "W", b: "b", h: "h", v: "v", c: "c", y: "inner(h, v) + c"}    the stack in rows
-                         (R7): the purchase, W, b, the lamps of a layer (z in place of h: without the step), the fee;
-                         x "h1" and W "W2": the second layer on the lamps of the first; x "[25]": one input (R8)
+                         (R7): the purchase, W, b, the lamps of a layer (z in place of h: without the step), the fee
+                         as a stack (R21); x "h1" and W "W2": the second layer on the lamps of the first (R8)
+     {kind: "wv", W: "W", v: "v", result: "matvec(W, v)"}   W v in page 2's scheme, v a column (R21)
      {kind: "rowmat", v: "v", W: "W", result: "matmat([v], W)"}   Falk's scheme of the row v times W, no tubes (N1)
      {kind: "graph", f: "f", W: "W", b: "b", v: "v", c: "c", miss: "miss(W, b, v, c)", band: "5"}   any curve (U1): the
                          curve f, the stairs of the lamps, the miss where the gap is largest, the band; mark: a point
@@ -5057,12 +5058,14 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
   }
   /* the vectors of a product for DL.innerFly: cells, figures (null: a missing partner), faces, the whole box */
   function side(cells, figs, faces, box) { return { cells: cells, figs: figs, faces: faces, box: box }; }
-  /* the motion part of the products list (each {a, b, slot, meet, runs: [ids], result: id}), drawn last */
-  function plays(P, list) {
-    if (!list.length) return;
-    var sig = list.map(function (q) { return q.a.figs.join(",") + "." + q.b.figs.join(","); }).join("|");
-    P.add("ip@" + sig, '<g class="ip"></g>', { m: "innerFly", on: "both", d: T.Fade, list: list });
-    P.plays({ keys: ["ip@"] });
+  /* the motion part of the products list (each {a, b, slot, meet, runs: [ids], result: id}), drawn last; keys: the
+     prefixes of further parts whose motions make the play (the stack's b, lamps and fee; R21) */
+  function plays(P, list, keys) {
+    if (list.length) {
+      var sig = list.map(function (q) { return q.a.figs.join(",") + "." + q.b.figs.join(","); }).join("|");
+      P.add("ip@" + sig, '<g class="ip"></g>', { m: "innerFly", on: "both", d: T.Fade, list: list });
+    }
+    if (list.length || keys) P.plays({ keys: ["ip@"].concat(keys || []) });
   }
 
   /* ==== stall: the prices above the heads, the purchases under them, per purchase its tube and its result */
@@ -5443,9 +5446,10 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
   }
 
   /* ==== rowmat (N1, 17 December 2026): Falk's scheme of a row vector v times a matrix W whose columns are the items,
-     as 01_products scene 34: W at the top right with the heads over its columns and its name before it; v as a row
-     of white panels left of the result, its name before it; the result v W under W (a matrix of one row, or a
-     vector), its name under it; no tubes (an entry may be negative). Panels 112 x 68: a figure of four characters. */
+     as round 4's 01_products drew Two make one (scene 42 since R17, in page 2's scheme since R19): W at the top
+     right with the heads over its columns and its name before it; v as a row of white panels left of the result,
+     its name before it; the result v W under W (a matrix of one row, or a vector), its name under it; no tubes (an
+     entry may be negative). Panels 112 x 68: a figure of four characters. */
   var GR = new D.Geo({ w: 112, h: 68, rw: 112 });
   function rowmat(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending;
@@ -5629,47 +5633,61 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     P.fact(sp.miss, rnd(m));
   }
 
-  /* ==== stack (R7, 21 December 2026; R8, 22 December 2026): parts 4 to 7 in rows, the kit's DL.Falk (the stack of
-     01_products pages 4 to 7; round 4 PLAN.md, decision 13; REQUEST.md 11). Every vector a row. The input x at the
-     bottom left, its heads above it, its name above them; by its length: the purchase (three: the goods' heads and
-     faces), the lamps of a layer before (two: lamps, the discount and the extra above them; R8), the weight (one:
-     Lime, the weight above it; R8). W at the top right, the input's heads before its rows (a W of other rows than the
-     input has entries: the goods' heads, when it has a row per good), the icons of the quantities above its columns
-     (pouch and weight; discount and extra once the lamps stand; the second layer: discount and extra; the weight:
-     the weight, then the extra), its name over its heads; b, a row under W, "+" before it; the result row on the
-     baseline under b: x W (xw), or x W + b (z) in its place, its name after it when it fits (14 characters before the
-     donkey of a fee, 19 without); the lamps h in the result
-     row's places (a figure turns into a lamp; h that raised: dashed lamps); the charges v, a row under the lamp row,
-     "+" c "=" y on its right, the donkey above y (y that raised: the dashed outline). col (0 or 1): one column of W at
-     work (One lamp): W, b and the result's places whole, xw and z numbers, the lamp h a number. steps: expressions of
-     single steps, each a lamp with its code before it, under the input; also: expressions of results (a fee), each a
-     panel with its code before it, there. In an exercise (the checks from y 690) W's block and its heads stand left
-     out where the picture has a fee or the input is a purchase: the input, b, the result row, the lamps and the fee;
-     the icons above b. Without them W stands (R8: the second layer's W of exercise 6), its name left of its heads; a
-     W of three rows without the icons above it and without b, its name above it. A long name of the input ends 10 px
-     before W's column.
-     Plays (the kit's DL.innerFly, fast): x W column by column into the result row, where xw stands and equals x W;
-     the lamp row (or z) with v into y, where y stands and equals that product plus c. A W with other rows than the
-     input has entries (Sizes, R8): the dimension lines of the input's entries (under it; in an exercise above its
-     name, W's rows without heads) and of W's rows (on its right); where the lamps or the fee raised, the product of the input with W's column 0 stops at its missing
-     partner (Python stops in inner). Panels 84 x 72 (figures 41 px, lamps of radius 36: the lamp's figure at the
-     floor of 38 px), heads and icons 60 px; no tubes (the fee row needs the width). The keys of the parts carry the
+  /* ==== stack (R7, 21 December 2026; R8, 22 December 2026; R21, 24 December 2026): parts 4 to 6 in rows, the kit's
+     DL.Falk (the stack of 01_products pages 4 to 6; round 4 PLAN.md, decision 13; round 5 PLAN.md, decisions 2, 8 and
+     16). Every vector a row. The input x at the bottom left, its heads above it, its name above them; by its length:
+     the purchase (three: the goods' heads and faces), the lamps of a layer before (two: lamps, the discount and the
+     extra above them), the weight (one: Lime, the weight above it). W at the top right, the input's heads before its
+     rows, the pouch and the weight above its columns on every step (the second layer: none; the weight: the weight),
+     its name over its heads; b, a row under W, "+" before it; the result row on the baseline under b: x W (xw), or
+     x W + b (z) in its place; the lamps h in the result row's places, the lamps' icons under them (the discount and
+     the extra; the weight: the extra); h that raised: dashed lamps. The fee as a stack (decision 8), right of the
+     lamps: v, the charges, a column (rows White and Lime, the lamps' icons before them, its name over them), the
+     donkey above it; c under v, "+" before it; y under c, on the result row's line (y that raised: the dashed
+     outline); z in the lamps' place (without the step) the same. col (0 or 1): one column of W at work (One lamp):
+     W, b and the result's places whole, xw and z numbers, the lamp h a number. steps and also: expressions of single
+     steps (a lamp each) and of results (a panel each), each with its code: under the input; with the fee stack
+     (presenter) above the input, the first code at the height of W's name; in an exercise above the input's name.
+     In an exercise W's block and its heads stand left out where the picture has a fee or the input is a purchase
+     (the icons above b); without them W stands, its name left of its heads.
+     The names of the results (code), each where it fits, clear of every mark, within the picture's region: the
+     result row's right of the row (before the fee stack, or before x 1824), else under the row (under the lamps'
+     icons; in an exercise only without lamps); y's under y's box, right-aligned with it, clear of the lamps' icons,
+     else above the donkey (above W's icons and W's name where it would reach them); a name that fits nowhere is
+     left out.
+     Plays, one per run (P.plays: Skip while it plays), each stage where the picture newly draws it:
+       x W    column by column into the result row (the kit's DL.innerFly, fast), where xw stands and is x W;
+       b      onto x W: b's entries fly down onto the result row, the sums z turn in over x W (flip), where z replaces
+              x W (W drawn);
+       lamps  the fast form of applying a function (decision 16; the kit's S.eclipse, fast; R15's option eclipse):
+              the lamp row lit St.lift px under the result row (CrossFade), InnerHold there, its glide up into the
+              result row's places (GlidePath); the entries it covers leave by a cross-fade; the lamps' icons glide
+              with it (presenter) or fade in under it as it lands (exercise: the room above the checks);
+       fee    after the lamps: the lamp row (or z) with v's column into y's place, h . v (DL.innerFly, fast), then c's
+              entry flies down onto it and y turns in over it (flip), where y stands and equals h . v + c.
+     Panels 84 x 52 (decision 2, compact: figures 38 px, halo 4; lamps of radius 26, their figures 38 px), heads and
+     icons 60 px; wide (exercise 5: y -117, four characters): the stack KS.wide px further left, the fee stack's
+     panels as much wider (a second DL.Falk: the kit has one geometry per stack). The keys of the parts carry the
      input's length (and "w" where an exercise draws W) and W's rows where they differ from the input's: the parts
      keep their places on every step (the shell's audit). */
-  var GK = new D.Geo({ w: 84, h: 72, rw: 84 }), KCOL = ["White", "Lime"];
-  var KS = { xW: 1254, xW1: 1150, join: 60, head: T.Head, dims: 150, wide: 28 };
+  var GK = new D.Geo({ w: 84, h: 52, halo: 4, fs: 38, rw: 84 }), KCOL = ["White", "Lime"];
+  /* xW: W's left edge (xW1: the weight; xWex: an exercise that draws W); y, yEx: the result row's top (presenter,
+     exercise); top, topEx, bot, botEx: the picture's region (decision 2); gap: a name to a mark; bAt: b's entries fly */
+  var KS = { xW: 1254, xW1: 1150, xWex: 1200, join: 60, head: T.Head, dims: 150, wide: 28, y: 700, yEx: 504, gap: 16,
+    top: 228, topEx: 168, bot: 960, botEx: 666, bAt: T.Fade + T.Switch };
   function nOf(n, f) { var a = []; for (var k = 0; k < n; k += 1) a.push(f(k)); return a; }
-  /* the input by its length: its faces, its heads, the icons above W's columns (before and once the lamps stand) and
+  /* the input by its length: its faces, its heads, the icons above W's columns, the lamps' icons under the lamps and
      the faces of the result row and the lamps */
   function inputOf(n, nc) {
+    var two = nc === 2;
     if (n === 1) {
       return { kind: "weight", faces: ["Lime"], heads: ["weight"], icons: nOf(nc, function () { return "weight"; }),
-        icons2: nOf(nc, function () { return "extra"; }), colours: nOf(nc, function () { return "Lime"; }) };
+        lampIcons: nOf(nc, function () { return "extra"; }), colours: nOf(nc, function () { return "Lime"; }) };
     }
-    var two = nc === 2, lamps = n === 2;
+    var lamps = n === 2;
     return { kind: lamps ? "lamps" : "purchase", faces: lamps ? KCOL : nOf(n, function (j) { return j; }),
       heads: lamps ? ["discount", "extra"] : nOf(n, function (j) { return j; }),
-      icons: two ? (lamps ? ["discount", "extra"] : ["pouch", "weight"]) : null, icons2: two ? ["discount", "extra"] : null,
+      icons: two && !lamps ? ["pouch", "weight"] : null, lampIcons: two ? ["discount", "extra"] : null,
       colours: two ? KCOL : nOf(nc, function () { return "White"; }) };
   }
   function partOf(Fk, name) {
@@ -5677,6 +5695,24 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     return "";
   }
   function bits(v) { return Array.isArray(v) && v.length > 0 && v.every(bit); }
+  /* a lamp of face f in a cell of G centred on (cx, cy), as the kit's lamps of DL.Falk (false: a dark place; null:
+     the dashed lamp), its figure at G.fs (the compact panels: 38 px, the floor of a figure) */
+  function lampMk(G, f, cx, cy, v) {
+    var r = G.h / 2, hr = r + G.halo + G.pad, g = T.GhostLine;
+    if (v === false) return D.circ(cx, cy, hr, V("Box")) + D.circ(cx, cy, r, V("Unlit"));
+    if (v === null) {
+      return D.circ(cx, cy, hr, V("Box")) + D.circ(cx, cy, r - g / 2, "none", { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff });
+    }
+    return D.lamp(cx, cy, r, D.num(v), { on: v !== 0, colour: typeof f === "number" ? null : f, halo: G.halo, pad: G.pad, fs: G.fs });
+  }
+  /* an entry of face f (White, or an item colour's name: Lime) of G centred on (cx, cy) */
+  function facePanel(G, f, cx, cy, q) {
+    if (+rnd(q) === 0) return D.panel("zero", 0, cx, cy, G.w, G.h, 0, { halo: G.halo, fs: G.fs });
+    return D.panel(f === "White" ? "res" : "lit", f, cx, cy, G.w, G.h, D.num(rnd(q)), { halo: G.halo, fs: G.fs });
+  }
+  /* markup shown only for a while (mo.until), hidden at rest */
+  function onlyMk(s) { return '<g class="only" style="opacity:0">' + s + "</g>"; }
+  function boxHit(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
   function stack(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending, col = isNum(sp.col) ? sp.col : null;
     var x = sp.x ? vec(got(vs, sp.x)) : null, W = sp.W ? mat(got(vs, sp.W)) : null;
@@ -5688,10 +5724,8 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     var cut = W !== null && W.length !== n, fee0 = !!(sp.v || sp.c || sp.y);
     /* in an exercise W stands only without a fee, for an input other than a purchase (its places before the run) */
     var showW = !ex ? W !== null : !fee0 && In.kind !== "purchase", G = GK, tall = ex && showW && Wd.length > 2;
-    /* the presenter's stack from y 742, its last row 24 px above the foot's buttons (R11); wide (exercise 5): the stack
-       KS.wide px further left, y's panel as much wider (a figure of four characters, -117) */
-    var wide = sp.wide === true ? KS.wide : 0;
-    var y = !ex ? 742 : showW ? 565 : 392, xW = (n === 1 ? KS.xW1 : KS.xW) - wide, xIn = xW - KS.join - G.boxW(n);
+    var wide = sp.wide === true ? KS.wide : 0, top = ex ? KS.topEx : KS.top, bot = ex ? KS.botEx : KS.bot;
+    var y = ex ? KS.yEx : KS.y, xW = (n === 1 ? KS.xW1 : ex && showW ? KS.xWex : KS.xW) - wide, xIn = xW - KS.join - G.boxW(n);
     /* the keys: by the input's length, the layout and W's rows */
     var tg = (n === NI ? "" : "-" + n) + (ex && showW ? "w" : ""), tw = tg + (cut ? "-r" + W.length : "");
     var b = sp.b ? vec(got(vs, sp.b)) : null;
@@ -5711,19 +5745,41 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     else if (hbad) lamps = nOf(nc, function () { return null; });
     var v = sp.v ? vec(got(vs, sp.v)) : null, c = sp.c ? got(vs, sp.c) : undefined, yv = sp.y ? got(vs, sp.y) : undefined;
     if (v && v.length !== nc) v = null;
-    var fee = fee0 ? { v: v || nOf(nc, function () { return false; }), c: isNum(c) ? c : null, y: !pend && isNum(yv) ? yv : null } : null;
+    var yok = fee0 && !pend && isNum(yv), ybad = fee0 && !pend && !!sp.y && failed(vs, sp.y);
+    var vcol = (v || nOf(nc, function () { return false; })).map(function (q) { return [q]; });
     var rowsW = cut ? (W.length === NI && !ex ? nOf(NI, function (i) { return i; }) : false) : null;
-    var Fk = new D.Falk(G, { x: xIn, y: y, head: KS.head, input: { rows: [x], faces: In.faces, heads: In.heads },
-      stacks: [{ W: Wd, rows: rowsW, icons: In.icons, icons2: In.icons2, b: tall ? null : b || nOf(nc, function () { return false; }),
-        res: res ? [res] : null, lamps: lamps ? [lamps] : null, at: "place", colours: In.colours }],
-      fee: fee });
-    var St = Fk.stacks[0], ic = Fk.input.cy[0];
+    var stacks = [{ W: Wd, rows: rowsW, icons: In.icons, lampIcons: In.lampIcons, b: tall ? null : b || nOf(nc, function () { return false; }),
+      res: res ? [res] : null, at: "place", colours: In.colours }];
+    /* the fee as a stack (decision 8; the kit's fee stack, R15): W the charges v as one column, b the entry c, res y */
+    var feeSt = { W: vcol, icons: ["donkey"], b: [isNum(c) ? c : false], res: yok ? [[yv]] : null };
+    if (fee0) stacks.push(feeSt);
+    var Fk = new D.Falk(G, { x: xIn, y: y, head: KS.head, input: { rows: [x], faces: In.faces, heads: In.heads }, stacks: stacks });
+    var St = Fk.stacks[0], ic = Fk.input.cy[0], Ff = Fk, Fs = fee0 ? Fk.stacks[1] : null, fp = "stack 2 ", Gf = G;
+    /* wide: the fee stack of a second DL.Falk at the same place, its panels KS.wide px wider */
+    if (fee0 && wide) {
+      Gf = new D.Geo({ w: G.w + wide, h: G.h, halo: G.halo, fs: G.fs, rw: G.w + wide });
+      Ff = new D.Falk(Gf, { x: Fs.W.x - KS.join - Gf.boxW(nc), y: y, head: KS.head,
+        input: { rows: [nOf(nc, function () { return false; })], faces: In.colours, heads: false },
+        stacks: [{ W: vcol, rows: In.lampIcons, icons: ["donkey"], b: feeSt.b, res: feeSt.res }] });
+      Fs = Ff.stacks[0];
+      fp = "stack 1 ";
+    }
+    /* the marks a name keeps clear of: [x0, y0, x1, y1] */
+    var marks = [];
+    function mark(bx) { if (bx) marks.push([bx[0], bx[1], bx[0] + bx[2], bx[1] + bx[3]]); }
+    function nameBox(s, x0, cy, anchor) {
+      var w = s.length * T.Code / 2, a = anchor === "end" ? x0 - w : anchor === "middle" ? x0 - w / 2 : x0;
+      return [a, cy - T.Code / 2, a + w, cy + T.Code / 2];
+    }
     /* the input: its box, entries (the lamps of a layer before as lamps), heads and name */
     var inMk = In.kind === "lamps" && bits(x) ? partOf(Fk, "input") + x.map(function (q, j) {
-      return D.lamp(Fk.input.cx[j], ic, G.h / 2, q, { on: q !== 0, colour: In.faces[j], halo: G.halo, pad: G.pad });
+      return lampMk(G, In.faces[j], Fk.input.cx[j], ic, q);
     }).join("") + Fk.only(["input head"]) : Fk.only(["input"]);
-    var nx = Math.min(Fk.input.x + Fk.input.w / 2, xW - 10 - sp.x.length * T.Code / 4);
-    P.add("k-x" + tg, inMk + D.mono(LC.esc(sp.x), nx, y - 16 - KS.head - 30, T.Code, V("Ink"), "middle", 700));
+    var ny = y - 16 - KS.head - 30, nx = Math.min(Fk.input.x + Fk.input.w / 2, xW - 10 - sp.x.length * T.Code / 4);
+    P.add("k-x" + tg, inMk + D.mono(LC.esc(sp.x), nx, ny, T.Code, V("Ink"), "middle", 700));
+    mark(Fk.input.box);
+    Fk.inHeadBox.forEach(mark);
+    marks.push(nameBox(sp.x, nx, ny, "middle"));
     if (showW) {
       /* W's entries: the faces of the input's columns; a W of a row per good in another place: the goods' faces */
       var wMk = cut ? partOf(Fk, "stack 1 W") + W.map(function (r, i) {
@@ -5733,65 +5789,81 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
       var hl = St.headBox.reduce(function (a, q) { return q ? Math.min(a, q[0]) : a; }, xW);
       var wn = !ex ? [St.sym.W[0], St.sym.W[1], "end"] : tall ? [xW, St.W.y - 30, "start"] : [hl - 20, St.W.y + St.W.h / 2, "end"];
       P.add("k-W" + tw, wMk + Fk.only(["stack 1 head"]) + D.mono(LC.esc(sp.W), wn[0], wn[1], T.Code, V("Ink"), wn[2], 700));
+      mark(St.W.box);
+      St.headBox.forEach(mark);
+      marks.push(nameBox(sp.W, wn[0], wn[1], wn[2]));
     }
-    /* the icons above W's columns (above b in an exercise without W): the lamps' where the picture has lamps (h), also
-       before an exercise's run (its lamps' places stand); one set cross-fades into the other (a declared exit) */
-    var icons = sp.h ? St.icons2 : St.icons, dy = !showW && St.b ? St.b.y - St.W.y : 0;
-    if (icons && icons.length && !tall) {
-      P.add((sp.h ? "k-ic2" : "k-ic") + tw, dy ? '<g transform="translate(0,' + dy + ')">' + icons.join("") + "</g>" : icons.join(""),
-        { m: "crossFade", on: "swap", swap: "k-ic" });
+    /* the pouch and the weight above W's columns (above b in an exercise without W), on every step */
+    var dy = !showW && St.b ? St.b.y - St.W.y : 0;
+    if (St.icons.length && !tall) {
+      P.add("k-ic" + tw, dy ? '<g transform="translate(0,' + dy + ')">' + St.icons.join("") + "</g>" : St.icons.join(""));
+      St.iconBox.forEach(function (q) { if (q) mark([q[0], q[1] + dy, q[2], q[3]]); });
     }
     if (b && !tall) {
       P.add("k-b" + tg, Fk.only(["stack 1 b", "stack 1 plus"]));
       P.fact(sp.b, fmt(b));
+      mark(St.b.box);
     }
     /* the result row: its box, then the figures (xw or z), the lamps, or the places */
     P.add("k-rb" + tg, partOf(Fk, "stack 1 result"));
-    var cells = "", ids = [];
+    mark(St.res.box);
+    var cells = "";
     for (var j = 0; j < nc; j += 1) {
       var cx = St.res.cx[j], cy = St.res.cy[0], at = col === null || col === j;
-      if (lamps !== null && at) cells += wrap("c0_" + j, partOf(Fk, "stack 1 lamp 1," + (j + 1)));
+      if (lamps !== null && at) cells += wrap("c0_" + j, lampMk(G, In.colours[j], cx, cy, lamps[j]));
       else if (res !== null && at) cells += wrap("c0_" + j, partOf(Fk, "stack 1 result 1," + (j + 1)));
-      else if (sp.h && (pend || at)) cells += D.circ(cx, cy, G.h / 2 + G.halo + G.pad, V("Box")) + D.circ(cx, cy, G.h / 2, V("Unlit"));
+      else if (sp.h && (pend || at)) cells += lampMk(G, null, cx, cy, false);
       else cells += D.panel(!pend && at && she ? "ghost" : "dark", 0, cx, cy, G.w, G.h);
-      ids.push("c0_" + j);
     }
-    /* eclipse (R15, off by default; R21 turns it on): the lamps by the fast form of applying a function (the kit's
-       S.eclipse, fast; style/README.md, rule Applying a function): their row, its box with them, lit St.lift px under
-       its place (CrossFade), InnerHold there, then its glide to its place (GlidePath); the entries it covers (x W or
-       z, the places, lamps before) leave by a cross-fade, gone as it lands; the row's name cross-fades as they leave;
-       the fee's products start as it lands (LC.paint) */
-    var ecl = sp.eclipse === true && lamps !== null && !hbad;
+    /* the lamps by the fast form of applying a function (decision 16): their row, its box with them, lit St.lift px
+       under its place, InnerHold there, then its glide to its place; the entries it covers (x W or z, the places,
+       lamps before) leave by a cross-fade, gone as it lands; a row of figures in the place of lamps: they cross-fade
+       out. b onto x W: z turns in over x W (flip) as b's entries land */
+    var ecl = sp.eclipse === true && lamps !== null && !hbad, licons = lamps !== null && !hbad && !!In.lampIcons;
     if (ecl) ["k-r-", "k-pl", "k-h"].forEach(function (q) { P.gone(q, { m: "crossFade", d: T.InnerHold + T.GlidePath }); });
-    P.add((hbad ? "k-hx" : lamps !== null ? "k-h" : res !== null ? "k-r-" + (sp.z ? "z" : "xw") : "k-pl") + tg,
-      ecl ? partOf(Fk, "stack 1 result") + cells : cells, ecl ? { m: "eclipse", on: "both", lift: St.lift } : undefined);
+    else P.gone("k-h", { m: "crossFade" });
+    P.gone("k-li", { m: "crossFade" });
+    var rk = hbad ? "k-hx" : lamps !== null ? "k-h" : res !== null ? "k-r-" + (sp.z ? "z" : "xw") : "k-pl";
+    var bfly = rk === "k-r-z" && b && showW && !tall && col === null;
+    P.add(rk + tg, ecl ? partOf(Fk, "stack 1 result") + cells : cells,
+      ecl ? { m: "eclipse", on: "both", lift: St.lift } : bfly ? { m: "flip", on: "swap", swap: "k-r-xw", d: KS.bAt + T.Fly } : undefined);
+    if (bfly) {
+      var bdy = St.res.cy[0] - St.b.cy[0];
+      P.add("k-bf" + tg, onlyMk('<g transform="translate(0,' + bdy + ')">' + Fk.only(nOf(nc, function (q) { return "stack 1 b " + (q + 1); })) + "</g>"),
+        { m: "fly", on: "swap", swap: "k-r-xw", from: [0, -bdy], d: KS.bAt, until: KS.bAt + T.Fly });
+    }
+    /* the lamps' icons under the lamps: keyed by the lamps they name, so that a new lamp row brings its own */
+    if (licons) {
+      P.add("k-li" + tg + "-" + lamps.join(""), Fk.only(["stack 1 lamp icon"]),
+        ecl ? (ex ? { m: "fade", d: 0, after: true } : { m: "eclipse", on: "both", lift: St.lift }) : undefined);
+      St.lampIconBox.forEach(mark);
+    }
     if (!pend && she) P.fact(she, shown !== null ? (col !== null ? rnd(shown) : fmt(shown)) : "not defined");
     if (!pend && sp.h && h !== null) P.fact(sp.h, col !== null ? rnd(h) : fmt(h));
     else if (hbad) P.fact(sp.h, "not defined");
-    /* the name of the result row; a name no longer drawn fades out, or cross-fades into the name that replaces it
-       (declared exits) */
-    var rname = sp.name || (lamps !== null ? sp.h : she);
-    P.gone("k-rn-", { m: "fade" });
-    if (rname && rname.length <= (fee0 ? 14 : 19)) {
-      P.add("k-rn-" + tg + "-" + rname, D.mono(LC.esc(rname), St.res.x + St.res.w + 24, St.res.cy[0], T.Code, V("Ink"), "start", 700),
-        ecl ? { m: "crossFade", on: "swap", swap: "k-rn-", d: T.InnerHold + T.GlidePath } : { m: "crossFade", on: "swap", swap: "k-rn-" });
-    }
-    /* single steps and results under the input: the code, then a lamp or a panel; with a fee row (the presenter: the
-       row of v under the input's right end) above the input instead, each code centred over its lamp or panel, the
-       first code at the height of W's name, its panel at W's first row (R11: session 4, step 5) */
-    var up = !!fee && !ex, ux = Fk.input.x + Fk.input.w / 2, uy = St.sym.W[1];
-    var bx = Fk.input.x, by = y + G.boxH(1) + G.gap + G.boxH(1) / 2, items = "";
+    /* single steps and results: the code, then a lamp or a panel; under the input; with the fee stack (presenter)
+       above it, each code centred over its lamp or panel, the first code at the height of W's name, its panel at W's
+       first row (R11); in an exercise above the input's name */
+    var up = fee0 && !ex, ux = Fk.input.x + Fk.input.w / 2, uy = St.sym.W[1];
+    var bx = Fk.input.x, by = y + G.boxH(1) + G.gap + G.boxH(1) / 2, items = "", ey = ny - T.Code / 2 - KS.gap - G.boxH(1) / 2;
     list(sp.steps).concat(list(sp.also)).forEach(function (e, k) {
       var isStep = k < list(sp.steps).length, val = got(vs, e), w = e.length * T.Code * 0.5, cx = bx + w + 20 + G.boxW(1) / 2, cy = by;
-      if (up) {
-        items += D.mono(LC.esc(e), ux, uy, T.Code, V("Ink"), "middle", 700);
+      if (up || ex) {
         cx = ux;
-        cy = uy + St.W.cy[0] - St.sym.W[1];
-        uy = cy + G.boxH(1) / 2 + 60;
-      } else items += D.mono(LC.esc(e), bx + w, by, T.Code, V("Ink"), "end", 700);
+        cy = up ? uy + St.W.cy[0] - St.sym.W[1] : ey;
+        var cyc = up ? uy : cy - G.boxH(1) / 2 - G.gap - T.Code / 2;
+        items += D.mono(LC.esc(e), ux, cyc, T.Code, V("Ink"), "middle", 700);
+        marks.push(nameBox(e, ux, cyc, "middle"));
+        if (up) uy = cy + G.boxH(1) / 2 + 60;
+        else ey = cyc - T.Code / 2 - KS.gap - G.boxH(1) / 2;
+      } else {
+        items += D.mono(LC.esc(e), bx + w, by, T.Code, V("Ink"), "end", 700);
+        marks.push(nameBox(e, bx + w, by, "end"));
+      }
       items += D.rect(cx - G.boxW(1) / 2, cy - G.boxH(1) / 2, G.boxW(1), G.boxH(1), V("Box"));
+      mark([cx - G.boxW(1) / 2, cy - G.boxH(1) / 2, G.boxW(1), G.boxH(1)]);
       if (pend) items += isStep ? D.circ(cx, cy, G.h / 2, V("Unlit")) : D.panel("dark", 0, cx, cy, G.w, G.h);
-      else if (isStep && bit(val)) { items += D.lamp(cx, cy, G.h / 2, val, { on: val === 1, halo: G.halo, pad: G.pad }); P.fact(e, rnd(val)); }
+      else if (isStep && bit(val)) { items += lampMk(G, "White", cx, cy, val); P.fact(e, rnd(val)); }
       else if (!isStep && isNum(val)) { items += D.panel("res", 0, cx, cy, G.w, G.h, D.num(rnd(val)), { halo: G.halo, fs: G.fs }); P.fact(e, rnd(val)); }
       else items += D.panel("ghost", 0, cx, cy, G.w, G.h);
       bx = cx + G.boxW(1) / 2 + 40;
@@ -5828,85 +5900,135 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
           b: side(wc, wf, wfa, St.W.cols[0]), slot: [St.res.cx[0], St.res.cy[0]], result: null });
       }
     }
-    if (!fee) { plays(P, list2); return; }
-    /* the fee row: v, "+", c, "=", y and the donkey; the lamps (or z) with v into y */
-    P.add("k-v" + tg, Fk.only(["fee v"]) + D.mono(LC.esc(sp.v || "v"), Fk.fee.sym.v[0], Fk.fee.sym.v[1], T.Code, V("Ink"), "end", 700));
-    if (v) P.fact(sp.v, fmt(v));
-    /* wide: y's box, its entry, place or dashed outline and the donkey above it drawn here, the panel G.w + wide */
-    var Fy = Fk.fee.y, ycx = Fy.cx[0] + wide / 2, yw = G.w + wide, hs = KS.head;
-    P.add("k-c" + tg, Fk.only(["fee plus", "fee c", "fee eq"].concat(wide ? [] : ["fee icon"])) +
-      (wide ? D.drawing("donkey", ycx, Fy.y - 16 - hs, hs) : ""));
-    if (isNum(c)) P.fact(sp.c, rnd(c));
-    P.add("k-yb" + tg, wide ? D.rect(Fy.x, Fy.y, Fy.w + wide, Fy.h, V("Box")) : partOf(Fk, "fee y"));
-    var yok = !pend && isNum(yv), ybad = !pend && sp.y && failed(vs, sp.y);
-    var yent = !wide ? partOf(Fk, "fee y entry") :
-      yok && +rnd(yv) === 0 ? D.panel("zero", 0, ycx, Fy.cy[0], yw, G.h, 0, { halo: G.halo, fs: G.fs }) :
-      yok ? D.panel("res", 0, ycx, Fy.cy[0], yw, G.h, D.num(rnd(yv)), { halo: G.halo, fs: G.fs }) : "";
-    P.add((yok ? "k-y" : ybad ? "k-yx" : "k-yp") + tg, yok ? wrap("y", yent) :
-      ybad ? D.panel("ghost", 0, ycx, Fy.cy[0], yw, G.h) : wide ? D.panel("dark", 0, ycx, Fy.cy[0], yw, G.h) : partOf(Fk, "fee y place"));
-    if (yok) P.fact(sp.y, rnd(yv));
-    else if (ybad) P.fact(sp.y, "not defined");
-    var left = lamps !== null && !hbad && col === null ? h : (sp.z && z !== null && col === null ? z : null);
-    if (yok && v && left && isNum(c) && same(yv, dot(left, v) + c)) {
-      list2.push({ a: side(St.res.cells[0], left, In.colours, St.res.rows[0]), b: side(Fk.fee.v.cells[0], v, In.colours, Fk.fee.v.rows[0]),
-        slot: [ycx, Fy.cy[0]], result: "y" });
+    var keys = ["k-bf", "k-r-z", "k-rn-", "k-h", "k-li", "k-fv", "k-cf", "k-y"];
+    /* the name of the result row: right of it where it fits, else under it (a name no longer drawn fades out, or
+       cross-fades into the name that replaces it: declared exits) */
+    var rname = sp.name || (lamps !== null ? sp.h : she), rbox = null, rd = bfly ? KS.bAt + T.Fly : 0;
+    P.gone("k-rn-", { m: "fade" });
+    if (rname) {
+      var rlim = fee0 ? Fs.res.x - KS.gap : RIGHT, rcx = [St.res.x + St.res.w + 24, St.res.cy[0]];
+      var under = (licons ? St.lampIconBox[0][1] + KS.head : St.res.y + St.res.h) + KS.gap + T.Code / 2;
+      var cand = [["r", rcx[0], rcx[1]], ["u", St.res.x, under]].filter(function (q) {
+        var bxn = nameBox(rname, q[1], q[2], "start");
+        return bxn[2] <= rlim && bxn[3] <= bot && !(q[0] === "u" && ex && licons) && !marks.some(function (mk) { return boxHit(bxn, mk); });
+      })[0];
+      if (cand) {
+        rbox = nameBox(rname, cand[1], cand[2], "start");
+        P.add("k-rn-" + tg + "-" + cand[0] + "-" + rname, D.mono(LC.esc(rname), cand[1], cand[2], T.Code, V("Ink"), "start", 700),
+          { m: "crossFade", on: "swap", swap: "k-rn-", d: rd, after: true });
+      }
     }
-    plays(P, list2);
+    if (!fee0) { plays(P, list2, keys); return; }
+    /* the fee stack: v's column, its heads, the donkey and its name; "+" and c; y's box, then y, its dashed outline
+       or its place */
+    var Fx = Fs.res.cx[0], Fy = Fs.res.cy[0];
+    P.add("k-v" + tg, Ff.only([fp + "W", fp + "head", fp + "icon"]) +
+      D.mono(LC.esc(sp.v || "v"), Fs.sym.W[0], Fs.sym.W[1], T.Code, V("Ink"), "end", 700));
+    if (v) P.fact(sp.v, fmt(v));
+    P.add("k-c" + tg, Ff.only([fp + "b", fp + "plus"]));
+    if (isNum(c)) P.fact(sp.c, rnd(c));
+    P.add("k-yb" + tg, partOf(Ff, fp + "result"));
+    var dk = Fs.iconBox[0];
+    mark(Fs.W.box); Fs.headBox.forEach(mark); mark(dk); mark(Fs.b.box); mark(Fs.res.box);
+    marks.push(nameBox(sp.v || "v", Fs.sym.W[0], Fs.sym.W[1], "end"));
+    /* the play of the fee: the lamp row (or z) with v's column into y's place (h . v, a fact of its own), then c's
+       entry flies down onto it and y turns in over it; after the lamps' glide (after: LC.paint) */
+    var left = lamps !== null && !hbad && col === null ? h : (sp.z && z !== null && col === null ? z : null);
+    var chain = yok && v && left && isNum(c) && same(yv, dot(left, v) + c);
+    var IF = D.innerFast(nc), tLand = T.Fade + IF.land[nc - 1], tC = T.Fade + IF.end + IP_GAP, tF = tC + T.Fly;
+    if (yok) {
+      P.add("k-y" + tg, partOf(Ff, fp + "result 1,1"), chain ? { m: "flip", on: "both", d: tF, after: true } : undefined);
+      P.fact(sp.y, rnd(yv));
+    } else if (ybad) {
+      P.add("k-yx" + tg, D.panel("ghost", 0, Fx, Fy, Gf.w, Gf.h));
+      P.fact(sp.y, "not defined");
+    } else P.add("k-yp" + tg, partOf(Ff, fp + "place 1,1"));
+    if (chain) {
+      /* keyed by the fee's numbers (a new fee plays anew; no part leaving by a motion holds the id hv) */
+      var hvv = dot(left, v), sigF = "-" + left.join(",") + "." + v.join(",") + "+" + c;
+      P.fact("inner(" + (lamps !== null ? sp.h : sp.z) + ", " + sp.v + ")", rnd(hvv));
+      P.add("k-fv" + tg + sigF, onlyMk(wrap("hv", facePanel(Gf, "White", Fx, Fy, hvv))), { m: "hold", on: "both", until: tF, after: true });
+      P.add("k-cf" + tg + sigF, onlyMk('<g transform="translate(' + (Fx - Fs.b.cx[0]) + "," + (Fy - Fs.b.cy[0]) + ')">' + partOf(Ff, fp + "b 1") + "</g>"),
+        { m: "fly", on: "both", from: [Fs.b.cx[0] - Fx, Fs.b.cy[0] - Fy], d: tC, until: tF, after: true });
+      P.gone("k-yp", { m: "crossFade", d: tLand, after: true });
+      list2.push({ a: side(St.res.cells[0], left, In.colours, St.res.rows[0]),
+        b: side(Fs.W.cells.map(function (r) { return r[0]; }), v, In.colours, Fs.W.cols[0]), slot: [Fx, Fy], result: "hv" });
+    }
+    /* the name of y: under y's box, right-aligned with it, else above the donkey (above every mark it would reach) */
+    P.gone("k-yn", { m: "fade" });
+    var yname = sp.y, yr = Fs.res.x + Fs.res.w;
+    if (yname && yok) {
+      if (rbox) marks.push(rbox);
+      var ywn = yname.length * T.Code / 2, yu = nameBox(yname, yr, Fs.res.y + Fs.res.h + KS.gap + T.Code / 2, "end"), place = null;
+      if (yu[0] >= 826 && yu[3] <= bot && !marks.some(function (mk) { return boxHit(yu, mk); })) place = ["u", yu];
+      else {
+        var lineB = dk[1] - KS.gap, span = [yr - ywn, 0, yr, 0];
+        for (var guard = 0; guard < 6; guard += 1) {
+          span[1] = lineB - T.Code; span[3] = lineB;
+          var hit = marks.filter(function (mk) { return boxHit(span, mk); });
+          if (!hit.length) break;
+          lineB = Math.min.apply(null, hit.map(function (mk) { return mk[1]; })) - KS.gap;
+        }
+        if (span[0] >= 826 && span[1] >= top && !marks.some(function (mk) { return boxHit(span, mk); })) place = ["a", span];
+      }
+      if (place) {
+        P.add("k-yn" + tg + "-" + place[0] + "-" + yname, D.mono(LC.esc(yname), yr, (place[1][1] + place[1][3]) / 2, T.Code, V("Ink"), "end", 700),
+          chain ? { m: "fade", d: tF, after: true } : undefined);
+      }
+    }
+    plays(P, list2, keys);
   }
 
-  /* ==== wv (R7, 21 December 2026): W v, one amount per good, as a row (Two make one; 01_products scene 34): the
-     charges v a row at the top right, the lamps' icons above it; W under it, its columns under v's entries, the goods'
-     heads before its rows; the result row at the bottom left, the goods' heads above it, entry i the inner product of
-     row i of W with v (DL.innerFly, fast, row by row), its name after it. */
+  /* ==== wv (R7, 21 December 2026; R21, 24 December 2026: page 2's scheme, as 01_products scene 42; round 5 PLAN.md,
+     decision 8): W v, one amount per good, a column (Two make one). W at the left, the goods' heads before its rows,
+     the discount and the extra above its columns, its name over its heads; v, the charges, a column at W's upper
+     right (rows White and Lime), the discount and the extra before its rows, its name over them; W v a column under
+     v, right of W, its rows on W's rows, entry i the inner product of row i of W with v (DL.innerFly, fast, row by
+     row), its name right of it at its middle. Panels 84 x 52 (compact, as the stack). */
+  var KV = { xv: 1400, gap: 172, yW: 500, yWex: 420 };
   function wv(P) {
     var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", pend = !!P.o.pending, G = GK;
     var W = sp.W ? mat(got(vs, sp.W)) : null, v = sp.v ? vec(got(vs, sp.v)) : null;
     if (!W || W.length !== NI || W[0].length !== 2) return;
     P.fact(sp.W, fmt(W));
-    var y0 = ex ? 200 : 262, xW = RIGHT - G.boxW(2) - 20, yv = y0 + 76, yW = yv + G.boxH(1) + G.gap;
-    var Fw = new D.Falk(G, { x: xW, y: yW, head: KS.head, input: { rows: W, faces: [0, 0], heads: false } });
+    var xv = KV.xv, xW = xv - KV.gap - G.boxW(2), yW = ex ? KV.yWex : KV.yW, yv = yW - G.gap - G.boxH(2);
+    var hw = Math.max.apply(null, IT.map(function (it, i) { return D.headW(i, T.Head); }));
+    var iw = Math.max(D.drawingW("discount", T.Head), D.drawingW("extra", T.Head));
+    var hx = xW - 20 - hw / 2, hv = xv - 20 - iw / 2;
+    var cxW = [0, 1].map(function (j) { return G.cx(xW, j); }), cyW = nOf(NI, function (i) { return G.cy(yW, i); });
+    var cxv = G.cx(xv, 0), cyv = [0, 1].map(function (r) { return G.cy(yv, r); });
     /* W: its entries in the goods' colours by row */
-    var cellsW = "", hx = xW - 20 - F.hw / 2;
-    W.forEach(function (r, i) {
-      r.forEach(function (c, j) { cellsW += D.panel("lit", i, G.cx(xW, j), G.cy(yW, i), G.w, G.h, D.num(rnd(c)), { halo: G.halo, fs: G.fs }); });
-    });
-    P.add("w-W", D.rect(xW, yW, G.boxW(2), G.boxH(NI), V("Box")) + cellsW +
-      W.map(function (r, i) { return D.head(i, hx, G.cy(yW, i) - T.Head / 2, T.Head); }).join("") +
-      D.mono(LC.esc(sp.W), hx - F.hw / 2 - 20, yW + G.boxH(NI) / 2, T.Code, V("Ink"), "end", 700));
+    P.add("w-W", D.rect(xW, yW, G.boxW(2), G.boxH(NI), V("Box")) + W.map(function (r, i) {
+      return r.map(function (q, j) { return D.entry(i, cxW[j], cyW[i], G, q === 0 ? 0 : D.num(rnd(q))); }).join("");
+    }).join("") + IT.map(function (it, i) { return D.head(i, hx, cyW[i] - T.Head / 2, T.Head); }).join("") +
+      ["discount", "extra"].map(function (nm, j) { return D.drawing(nm, cxW[j], yW - 16 - T.Head, T.Head); }).join("") +
+      D.mono(LC.esc(sp.W), xW - 16, yW - T.SymbolM / 2, T.Code, V("Ink"), "end", 700));
     if (v && v.length === 2) {
-      P.add("w-v", D.rect(xW, yv, G.boxW(2), G.boxH(1), V("Box")) + v.map(function (c, j) {
-        var f = KCOL[j], cx = G.cx(xW, j), cy = G.cy(yv, 0);
-        return f === "White" ? D.panel("res", 0, cx, cy, G.w, G.h, D.num(rnd(c)), { halo: G.halo, fs: G.fs }) :
-          '<g class="pn" data-d="0">' + D.rect(cx - G.w / 2 - G.halo, cy - G.h / 2 - G.halo, G.w + 2 * G.halo, G.h + 2 * G.halo,
-            V("LimeHalo"), { cls: "halo" }) + D.rect(cx - G.w / 2, cy - G.h / 2, G.w, G.h, V("Lime"), { cls: "face" }) +
-          D.fig(cx, cy, D.num(rnd(c)), G.fs, V("Ink"), { cls: "fig" }) + "</g>";
-      }).join("") + ["discount", "extra"].map(function (nm, j) { return D.drawing(nm, G.cx(xW, j), yv - 16 - T.Head, T.Head); }).join("") +
-        D.mono(LC.esc(sp.v), hx - F.hw / 2 - 20, G.cy(yv, 0), T.Code, V("Ink"), "end", 700));
+      P.add("w-v", D.rect(xv, yv, G.boxW(1), G.boxH(2), V("Box")) +
+        v.map(function (q, r) { return facePanel(G, KCOL[r], cxv, cyv[r], q); }).join("") +
+        ["discount", "extra"].map(function (nm, r) { return D.drawing(nm, hv, cyv[r] - T.Head / 2, T.Head); }).join("") +
+        D.mono(LC.esc(sp.v), xv - 16, yv - T.SymbolM / 2, T.Code, V("Ink"), "end", 700));
       P.fact(sp.v, fmt(v));
     }
     if (!sp.result) return;
-    var R = got(vs, sp.result), ok = !pend && vec(R) && R.length === NI, xr = xW - 20 - F.hw - 60 - G.boxW(NI);
-    var yr = yW + G.boxH(NI) - G.boxH(1), cyr = G.cy(yr, 0), cells = "";
+    var R = got(vs, sp.result), ok = !pend && vec(R) && R.length === NI, cells = "";
     for (var i = 0; i < NI; i += 1) {
-      var cx = G.cx(xr, i);
-      if (pend) cells += D.panel("dark", 0, cx, cyr, G.w, G.h);
-      else if (ok) cells += wrap("w" + i, D.panel("lit", i, cx, cyr, G.w, G.h, D.num(rnd(R[i])), { halo: G.halo, fs: G.fs, d: 0 }));
-      else cells += D.panel("ghost", 0, cx, cyr, G.w, G.h);
+      if (pend) cells += D.panel("dark", 0, cxv, cyW[i], G.w, G.h);
+      else if (ok) cells += wrap("w" + i, facePanel(G, "White", cxv, cyW[i], R[i]));
+      else cells += D.panel("ghost", 0, cxv, cyW[i], G.w, G.h);
     }
-    P.add("w-Rb", D.rect(xr, yr, G.boxW(NI), G.boxH(1), V("Box")) +
-      IT.map(function (it, i) { return D.head(i, G.cx(xr, i), yr - 16 - T.Head, T.Head); }).join(""));
+    P.add("w-Rb", D.rect(xv, yW, G.boxW(1), G.boxH(NI), V("Box")));
     P.add(ok ? "w-R" : "w-Rp", cells);
     if (!pend) P.fact(sp.result, ok ? fmt(R) : "not defined");
     var nm = sp.name || sp.result;
-    P.add("w-Rn", D.mono(LC.esc(nm), xr + G.boxW(NI) / 2, yr - 16 - T.Head - 30, T.Code, V("Ink"), "middle", 700));
+    P.add("w-Rn", D.mono(LC.esc(nm), xv + G.boxW(1) + 24, cyW[1], T.Code, V("Ink"), "start", 700));
     if (!ok || !v || v.length !== 2) return;
-    var list2 = [];
+    var list2 = [], vb = [xv + G.pad, yv + G.pad, G.cell(), G.boxH(2) - 2 * G.pad];
     W.forEach(function (r, i) {
       if (!same(R[i], dot(r, v))) return;
-      list2.push({ a: side(Fw.input.cells[i], r, [FACES[i], FACES[i]], Fw.input.rows[i]),
-        b: side([0, 1].map(function (j) { return cellB(G, G.cx(xW, j), G.cy(yv, 0)); }), v, KCOL,
-          [xW + G.pad, G.cy(yv, 0) - G.rowH() / 2, G.boxW(2) - 2 * G.pad, G.rowH()]),
-        slot: [G.cx(xr, i), cyr], result: "w" + i });
+      list2.push({ a: side(cxW.map(function (cx) { return cellB(G, cx, cyW[i]); }), r, [FACES[i], FACES[i]],
+        [xW + G.pad, cyW[i] - G.rowH() / 2, G.boxW(2) - 2 * G.pad, G.rowH()]),
+        b: side(cyv.map(function (cy) { return cellB(G, cxv, cy); }), v, KCOL, vb), slot: [cxv, cyW[i]], result: "w" + i });
     });
     plays(P, list2);
   }
@@ -5941,7 +6063,9 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
      first states (G16); the last stays), burst (G10: the part hops up by SHAPE.hop and back; with mo.from it comes out
      of that point at 0.3 of its size, a nabla out of its entry), innerFly (R6: below; the market's pictures since R9).
      G30: a part whose markup is in g.only shows only for a while: with mo.only while it glides, with mo.until (ms
-     from the paint) from its motion's start to then; at rest it is hidden.
+     from the paint) from its motion's start to then; at rest it is hidden. R21: "hold", no motion of its own (a part
+     shown only for a while, mo.until); mo.after: the motion starts after an eclipse of the same paint (its delay,
+     mo.until and the leaving of the parts it replaces, CrossFade + InnerHold + GlidePath later), as innerFly does.
      Without animate (?fast, ?audit, a reload) every part stands at its end at once. A part drawn as before is kept. The kept parts are appended again in the order of parts; a part that
      leaves by a motion stands right under the part that replaces it (its new markup, or the part whose mo.swap begins
      its key), so that the parts drawn over it (the tube over its lights, a box over its panel) do not cover it while
@@ -5991,6 +6115,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
       g.lcPlay = on && mo.m !== "fade" ? mo : null;
       g.lcNow = !!(on && mo.m === "now");
       g.lcDelay = on && mo.m === "fade" ? mo.d || 0 : 0;
+      g.lcAfter = !!(on && mo.after);
       g.setAttribute("data-key", key);
       g.setAttribute("data-src", String(p[1].length));
       g.setAttribute("class", "pg");
@@ -6021,12 +6146,13 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
       each(lts, function (l) { l.style.transition = "none"; l.style.opacity = 0; });
     });
     void svg.getBoundingClientRect();
-    /* a part that eclipses (R15): the products of the same paint start as it lands */
+    /* a part that eclipses (R15): the products of the same paint start as it lands, and so do the motions with
+       mo.after (R21: the stack's fee after its lamps, and the parts that leave with mo.after) */
     var eclipsed = fresh.some(function (g) { return g.lcPlay && g.lcPlay.m === "eclipse"; }) ? T.CrossFade + T.InnerHold + T.GlidePath : 0;
     fresh.forEach(function (g) {
       if (g.lcNow) { void g.getBoundingClientRect(); g.style.transition = ""; return; }
-      if (g.lcPlay) { play(g, g.lcPlay, boxes, g.lcPlay.m === "innerFly" ? eclipsed : 0); return; }
-      var d0 = g.lcDelay;
+      if (g.lcPlay) { play(g, g.lcPlay, boxes, g.lcPlay.m === "innerFly" || g.lcAfter ? eclipsed : 0); return; }
+      var d0 = g.lcDelay + (g.lcAfter ? eclipsed : 0);
       g.style.transition = "";
       if (d0) g.style.transitionDelay = d0 + "ms";
       g.style.opacity = 1;
@@ -6041,7 +6167,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
         l.style.opacity = 1;
       });
     });
-    leaving.forEach(function (l) { leave(l[0], l[1]); });
+    leaving.forEach(function (l) { leave(l[0], l[1], l[1].after ? eclipsed : 0); });
   };
   function applies(mo, changed, swap) {
     if (!mo) return false;
@@ -6074,10 +6200,11 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     el.style.transformOrigin = "0px 0px";
     return el.animate(frames, { duration: o.duration, delay: o.delay || 0, easing: o.easing || "linear", fill: o.fill || "backwards" });
   }
-  /* the old markup of a part leaves: it fades out (crossFade) or turns to its edge (flip), then goes */
-  function leave(g, mo) {
+  /* the old markup of a part leaves: it fades out (crossFade) or turns to its edge (flip), then goes; off: ms more
+     (mo.after: after an eclipse of the same paint) */
+  function leave(g, mo, off) {
     g.removeAttribute("data-key");
-    var d = mo.d || 0, a;
+    var d = (mo.d || 0) + (off || 0), a;
     if (mo.m === "now" || mo.m === "movie") { g.parentNode.removeChild(g); return; }
     if (mo.m === "fade") {
       a = anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: T.Fade, delay: d, fill: "forwards" });
@@ -6196,7 +6323,8 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
        mo.until from its motion's start to mo.until (ms from the paint), then fading out (the market's session 3, step
        6: the row out of the wall and back) */
     if (mo.only || mo.until != null) {
-      var o1 = mo.until != null ? mo.until : d + (mo.dur || T.GlidePath), fo = mo.until != null ? T.Fade : 0, on = Math.max(1, o1 - d);
+      var o1 = mo.until != null ? mo.until + (mo.after ? after || 0 : 0) : d + (mo.dur || T.GlidePath), fo = mo.until != null ? T.Fade : 0;
+      var on = Math.max(1, o1 - d);
       each(g.querySelectorAll(".only"), function (o) {
         anim(o, [{ offset: 0, opacity: 1 }, { offset: on / (on + fo), opacity: 1 }, { offset: 1, opacity: fo ? 0 : 1 }],
           { duration: on + fo, delay: d, fill: "none" });

@@ -4215,7 +4215,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     for (k = Math.ceil((w[0] - c.ox) / c.u / st); c.ox + k * st * c.u <= w[2]; k += 1) {
       p = c.ox + k * st * c.u;
       g += line(p, w[1], p, w[3], V("Line"), 2);
-      if (k && !o.bare && p < w[2] - 8 && p > w[0] + 10) n += word(p, c.oy + (o.up ? -26 : 26), show(k * st, dec), 24, { a: "middle", w: 500, col: V("Grey"), halo: true });
+      if (k && !o.bare && p < w[2] - 8 && p > w[0] + 10) n += (o.mid && k * st === 1 ? rect(p - (dec ? 24 : 12), c.oy - 40, dec ? 48 : 24, 28, V("Paper")) : "") +
+        word(p, c.oy + (o.up ? -26 : 26), show(k * st, dec), 24, { a: "middle", w: 500, col: V("Grey"), halo: true });
     }
     for (k = Math.ceil((c.oy - w[3]) / c.u / st); c.oy - k * st * c.u >= w[1]; k += 1) {
       p = c.oy - k * st * c.u;
@@ -4352,13 +4353,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       return (o && o.dots ? M.dotAt(p) : fade(op, arrow([c.ox, c.oy], p))) + word(p[0] + 18, p[1] + (n === "Eve" ? 20 : -10), n, 32, { halo: true });
     }).join("");
   }
-  /* the circle of radius 1 as far as the window w shows it */
+  /* the half of the circle of radius 1 right of the karaoke axis, as far as the window w shows it */
   function circle(c, w) {
     var out = "", run = [], i, p;
     function cut() { if (run.length > 1) out += M.path(run, INK, 3, { dash: "10 8" }); run = []; }
     for (i = 0; i <= 180; i += 1) {
       p = at(c, [Math.cos(i * Math.PI / 90), Math.sin(i * Math.PI / 90)]);
-      if (p[0] >= w[0] && p[0] <= w[2] && p[1] >= w[1] && p[1] <= w[3]) run.push(p); else cut();
+      if (p[0] >= c.ox - 1 && p[0] <= w[2] && p[1] >= w[1] && p[1] <= w[3]) run.push(p); else cut();
     }
     cut();
     return out;
@@ -4536,6 +4537,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         var y = 500 + k * 122;
         S.svg((k ? arrow([1577, y - 44], [1577, y - 6], { w: 5, head: 20 }) : "") + rect(X, y, RIGHT - X, 74, V("White"), { stroke: INK, sw: 3 }) +
           word((X + RIGHT) / 2, y + 37, s, 36, { a: "middle" }), { in: 6 + k });
+      });
+      tell(S, "It is the cosine of their angle, hence the name cosine similarity.", { in: 9, y: 540 });
+      ps.forEach(function (p, k) {
+        var deg = Math.round(ang2(p[0], p[1])), c = Math.cos(deg * Math.PI / 180);
+        tex(S, "\\cos " + deg + "^\\circ \\approx " + tn(c, 2), T.Margin, 744 + 78 * k, 50, { in: 9 });
+        S.fact("cos " + deg, show(c, 2), show(cos2(p[0], p[1]), 2));
       });
     } },
     /* 9 */

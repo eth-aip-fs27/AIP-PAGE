@@ -121,7 +121,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `eb39071`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
+  `a20f66f`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## Weekend 1's agenda
@@ -495,3 +495,5 @@ Visualizations, Coding exercises.
   breaks its lines in Safari as in Chrome; only this folder copied.
 - 2026-12-24: PyTorch 1's visualization recopied, w1-lecture-material `227699c`: scenes 15 and 16 with the scores of the
   published notebook, run on Colab on 24 December 2026 (Carlos: "Yes"); only this folder copied.
+- 2026-12-24: the Matchmaker sketch recopied, setup `a20f66f`: slide 8 ends on why it is called cosine (111 clicks); only
+  this folder copied.

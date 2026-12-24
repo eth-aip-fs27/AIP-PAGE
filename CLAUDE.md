@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `53a5381` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `53a5381` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `53a5381` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `eeb275d` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `3e97fec` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4061317` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1891de1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `1891de1` |
@@ -491,3 +491,5 @@ Visualizations, Coding exercises.
 - 2026-12-24: the Matchmaker sketch of weekend 3, setup `eb39071` (Carlos, 24 December 2026: "publish it on the website so
   I can review it"): `public/viz/we3/matchmaker-sketch/`, 15 slides, 110 clicks, reached by its address only;
   `copy-materials.sh` section 9; only this folder copied.
+- 2026-12-24: PyTorch 1's visualization recopied, w1-lecture-material `3e97fec`: the caption of the method's ninth click
+  breaks its lines in Safari as in Chrome; only this folder copied.

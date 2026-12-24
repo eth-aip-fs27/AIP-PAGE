@@ -6213,7 +6213,7 @@ window.PT_PIECES = [
     var ec = S.eclipses[S.eclipses.length - 1];
     prod[1].forEach(function (it) { S.leave(it, 9, { name: "crossFade", delay: ec.gone - T.CrossFade }); });
     n.tex(S, "H_2", P.names.H[1], { in: 9, motion: "popIn", delay: ec.lands });
-    cap("Layer 2 does the same with " + m("H_1") + ": " + sz[2] + " lamps for each minute.", over2, 520, 9);
+    cap("Layer 2 does the same with " + '<span class="nb">' + m("H_1") + ":</span> " + sz[2] + " lamps for each minute.", over2, 520, 9);   /* nb: Safari breaks a line between a formula and its colon */
 
     /* ==== clicks 10 to 13: y hat, y_train, l, l bar */
     function under(nm, text, w, at) { cap(text, { at: [nm.cx, nm.base + 18], side: "below", gap: 18 }, w, at, T.PopIn); }

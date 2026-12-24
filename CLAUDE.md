@@ -42,7 +42,7 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 
 Copies, byte for byte, of built pages, under `public/viz/we1/`, of the notebook of PyTorch 1 with its helper
 files, under `public/exercises/we1/drw/`, and of the in-class project's notebook with its script, helper files and
-rules sheet, under `public/exercises/we1/poker/`. `bash scripts/copy-materials.sh` recopies all of them from the clones of
+rules sheet, under `public/exercises/we1/poker/`; of weekend 3, a sketch and a notebook, for review. `bash scripts/copy-materials.sh` recopies all of them from the clones of
 `eth-aip-fs27/w1-cx-private`, `eth-aip-fs27/w1-lecture-material` and `eth-aip-fs27/setup`, which sit beside this
 folder, compares each copy with `cmp` and prints each repository's commit. It copies what is committed at each
 clone's HEAD (`git archive`), so uncommitted work in a clone stays off the site, and it names a clone whose copied
@@ -124,6 +124,12 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
   `a20f66f`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
+- Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
+  2026: "Lets do wattbot"), with its three helper files and two data files: `public/exercises/we3/wattbot/`
+  (`wattbot_template.ipynb`, `wattbot_prepare.py`, `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`),
+  from `setup`, `w3-rag/competition/template/` and `data/`, commit `31ccb90`. No page of the site links it; the notebook
+  downloads the other five files from here and the papers from arXiv's public copy. The hidden questions and their
+  answers stay off the site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## Weekend 1's agenda
@@ -507,3 +513,5 @@ Visualizations, Coding exercises.
 - 2026-12-24: flop poker's notebook, script and helper files recopied, setup `eb118ef`: a failed download goes through curl, so
   that the script starts on a Mac whose Python has no certificates (found by running the published script in an empty
   folder); only this folder copied.
+- 2026-12-24: the notebook of weekend 3's competition (WattBot), setup `31ccb90`: `public/exercises/we3/wattbot/`, six
+  files, reached by its address only; `copy-materials.sh` section 10; only this folder copied.

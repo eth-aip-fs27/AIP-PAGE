@@ -4307,7 +4307,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
    (MARKET_FACTS), for the pages of the market, the gradient descent module of weekend 1. Written by model/market.py:
    change market.json or market.py, then run python3 model/market.py. window.AIP_MARKET: data (market.json without
    its "about" notes), facts (key: the number as the pages write it), runs (run30, trace2, lbarE, lbarF, foundF, sgdG,
-   foundG, wall, toy, ledger3, hops5; model/CLAUDE.md, "The market"). */
+   foundG, batchG, wall, toy, ledger3, hops5; model/CLAUDE.md, "The market"). */
 window.AIP_MARKET = {
   "data": {
     "A": {"alpha": 0.2, "eps": 1, "rounds": 30, "seed": 1515},
@@ -4334,6 +4334,7 @@ window.AIP_MARKET = {
     },
     "G": {
       "alpha": 0.01,
+      "alphaB": 0.05,
       "batch": 20,
       "batches": [1, 20, 200],
       "epochs": 5,
@@ -4398,11 +4399,24 @@ window.AIP_MARKET = {
     "a2": "16",
     "alpha1": "0.2",
     "alpha2": "0.05",
+    "alphaB": "0.05",
     "alphaF": "0.05",
     "alphaG": "0.01",
     "b0": "64",
     "b2": "36",
     "batch": "20",
+    "batch 1": "13.5",
+    "batch 40": "13.5, 2.61, 0.173, 0.0255, 0.00579, 0.00116, 0.000263, 7.42e-05, 1.69e-05, 7.1e-06, 1.57e-06, 8e-07, 7.33e-07, 1.33e-06, 1.45e-06, 1.52e-06, 1.2e-06, 1.05e-06, 1.1e-06, 1.34e-06, 6.81e-07, 1.13e-06, 1.28e-06, 1.97e-06, 5.98e-07, 9.63e-07, 1.41e-06, 1.88e-06, 1.68e-06, 1.41e-06, 1.82e-06, 1.57e-06, 1.2e-06, 2.14e-06, 9.32e-07, 7.02e-07, 1.36e-06, 1.74e-06, 1.23e-06, 1.11e-06",
+    "batch ends 40": "2.02, 7, 2.01, 2.05, 5.53, 6.44, 3.79, 6.08, 2.04, 5.56, 2.68, 4.97, 5.31, 2.58, 5.44, 5.61, 3.17, 4.36, 4.55, 6.57; 1.87, 7.84, 1.81, 1.4, 5.77, 6.83, 3.2, 6.73, 2.59, 5.79, 2.89, 4.94, 5.06, 2.17, 5.83, 5.28, 2.25, 4.68, 4.77, 6.79; 2, 8.04, 1.93, 1.15, 5.94, 7.02, 3.13, 6.96, 2.87, 5.95, 2.99, 4.99, 5.05, 2.14, 5.97, 5.21, 2.12, 4.91, 4.92, 6.98; 2, 8.01, 1.95, 1.05, 5.96, 7.02, 3.04, 6.98, 2.94, 5.95, 3, 4.99, 5.02, 2.05, 5.98, 5.1, 2.04, 4.95, 4.95, 6.97; 2.01, 8.01, 1.98, 1.02, 5.98, 7.01, 3.03, 6.99, 2.98, 5.99, 3.01, 5, 5.01, 2.03, 5.98, 5.05, 2.02, 4.98, 4.98, 6.98; 2, 8.01, 1.99, 1.01, 5.99, 7.01, 3.01, 7, 2.99, 5.99, 3, 5, 5.01, 2.01, 5.99, 5.02, 2.01, 4.99, 4.99, 6.99; 2, 8, 1.99, 1, 6, 7, 3.01, 7, 2.99, 6, 3, 5, 5, 2, 6, 5.01, 2, 5, 4.99, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7; 2, 8, 2, 1, 6, 7, 3, 7, 3, 6, 3, 5, 5, 2, 6, 5, 2, 5, 5, 7",
+    "batch lbar 1": "2140.6",
+    "batch lbar steps": "2140, 870.5, 361, 230.3, 145.1, 85.04, 43.63, 32.44, 20.63, 14.29, 13.49",
+    "batch nablas 1": "-73.7, -42, -52.6, -75.1, -77.5, -100.1, -61.4, -79.4, -43.5, -127.3, -110.7, -101.3, -115.7, -69, -87.6, -99.6, -77.4, -91.6, -77, -73.2",
+    "batch orders": "189, 177, 69, 26, 68, 103, 137, 106, 91, 152, 120, 15, 122, 148, 43, 136, 16, 140, 185, 38; 175, 118, 7, 13, 168, 64, 14, 63, 89, 155, 156, 35, 110, 95, 135, 71, 44, 57, 128, 134; 116, 183, 193, 133, 167, 190, 121, 131, 46, 3, 37, 179, 92, 166, 76, 45, 77, 174, 74, 145; 54, 58, 12, 132, 55, 199, 191, 60, 67, 104, 113, 79, 198, 75, 119, 5, 78, 111, 115, 124; 197, 172, 10, 101, 31, 59, 196, 143, 56, 163, 102, 9, 99, 93, 30, 36, 24, 81, 19, 146; 82, 100, 97, 6, 144, 159, 195, 108, 182, 73, 147, 41, 169, 39, 158, 94, 4, 88, 127, 98; 65, 188, 138, 150, 87, 83, 84, 42, 153, 48, 2, 125, 23, 49, 181, 129, 11, 61, 28, 66; 184, 151, 142, 126, 17, 27, 161, 96, 180, 149, 173, 80, 107, 33, 1, 171, 154, 29, 8, 22; 186, 164, 0, 18, 21, 162, 51, 165, 170, 85, 194, 20, 139, 52, 40, 90, 34, 187, 62, 53; 160, 32, 86, 123, 47, 105, 176, 109, 50, 114, 72, 178, 117, 112, 192, 157, 25, 141, 70, 130; 25, 0, 123, 28, 93, 62, 44, 122, 64, 147, 133, 154, 185, 198, 26, 42, 163, 120, 8, 113; 122, 15, 101, 109, 166, 106, 96, 67, 137, 10, 169, 66, 151, 136, 158, 105, 73, 175, 104, 190; 71, 7, 143, 122, 14, 47, 35, 6, 1, 48, 97, 39, 84, 113, 170, 169, 63, 34, 102, 106; 156, 127, 104, 97, 172, 33, 62, 38, 151, 76, 194, 140, 165, 135, 168, 45, 192, 116, 36, 39; 19, 153, 76, 9, 199, 184, 82, 175, 50, 92, 131, 46, 174, 2, 122, 152, 129, 168, 177, 31; 14, 151, 162, 197, 15, 57, 20, 129, 158, 111, 149, 137, 45, 75, 33, 83, 2, 70, 22, 92; 134, 129, 170, 88, 194, 139, 90, 71, 136, 120, 44, 96, 54, 121, 2, 45, 126, 192, 199, 164; 144, 76, 140, 177, 173, 92, 118, 47, 170, 71, 45, 162, 196, 139, 91, 97, 190, 14, 194, 82; 27, 98, 185, 118, 82, 143, 164, 174, 160, 154, 61, 136, 173, 6, 34, 156, 21, 129, 90, 152; 98, 30, 190, 186, 48, 103, 119, 92, 0, 81, 182, 62, 96, 97, 9, 85, 196, 84, 189, 33; 169, 137, 36, 69, 160, 45, 156, 149, 4, 96, 32, 80, 175, 144, 88, 159, 37, 193, 77, 157; 60, 85, 28, 41, 178, 196, 76, 0, 27, 100, 6, 180, 137, 169, 152, 103, 188, 160, 135, 123; 179, 55, 190, 184, 61, 34, 68, 69, 122, 73, 152, 24, 150, 187, 145, 132, 44, 160, 123, 51; 70, 157, 111, 52, 121, 125, 198, 146, 156, 126, 13, 160, 38, 5, 119, 135, 72, 189, 190, 112; 120, 140, 195, 179, 142, 42, 163, 118, 133, 70, 151, 69, 74, 105, 11, 115, 166, 64, 58, 36; 16, 190, 22, 26, 111, 15, 115, 27, 116, 95, 87, 140, 36, 184, 141, 44, 48, 17, 8, 193; 180, 65, 193, 115, 60, 21, 13, 194, 122, 135, 39, 181, 87, 178, 126, 177, 96, 123, 184, 139; 44, 0, 77, 101, 57, 35, 13, 139, 65, 30, 120, 190, 39, 179, 162, 117, 174, 112, 36, 51; 106, 32, 155, 50, 109, 125, 39, 105, 44, 197, 177, 65, 52, 2, 138, 187, 34, 184, 25, 29; 80, 100, 87, 102, 43, 45, 199, 14, 145, 142, 86, 133, 7, 192, 44, 169, 84, 179, 6, 125; 158, 41, 26, 50, 89, 146, 76, 98, 6, 73, 0, 57, 139, 154, 95, 59, 45, 176, 128, 27; 63, 193, 87, 20, 12, 109, 175, 115, 93, 82, 49, 138, 43, 33, 44, 116, 11, 130, 181, 101; 138, 85, 37, 17, 30, 124, 102, 197, 4, 151, 10, 93, 155, 121, 158, 116, 13, 125, 157, 83; 184, 129, 20, 30, 134, 107, 27, 28, 102, 24, 89, 16, 67, 161, 168, 146, 153, 126, 63, 192; 4, 22, 76, 6, 187, 164, 123, 26, 10, 159, 90, 13, 21, 136, 124, 135, 140, 194, 9, 1; 73, 106, 69, 89, 151, 28, 176, 98, 121, 27, 77, 37, 17, 51, 155, 166, 72, 108, 80, 34; 36, 55, 151, 49, 66, 60, 158, 160, 8, 21, 173, 70, 54, 32, 93, 71, 188, 94, 190, 140; 47, 112, 161, 135, 6, 57, 197, 108, 11, 102, 62, 101, 52, 142, 43, 50, 173, 117, 194, 121; 83, 27, 101, 14, 183, 141, 78, 64, 108, 82, 26, 151, 61, 40, 52, 168, 49, 186, 66, 24; 26, 54, 117, 37, 15, 84, 53, 91, 145, 160, 152, 72, 61, 21, 119, 41, 81, 5, 198, 79; 112, 115, 124, 113, 47, 153, 46, 59, 32, 65, 36, 54, 131, 49, 164, 146, 34, 108, 195, 55; 134, 45, 168, 161, 116, 114, 4, 169, 77, 155, 120, 179, 191, 92, 52, 125, 132, 121, 195, 122; 174, 4, 68, 51, 118, 122, 1, 188, 130, 34, 110, 85, 168, 80, 117, 156, 84, 21, 89, 74; 198, 23, 129, 145, 76, 89, 133, 117, 17, 153, 13, 60, 143, 191, 138, 88, 192, 74, 22, 87; 30, 6, 16, 43, 28, 42, 109, 196, 25, 111, 172, 180, 90, 35, 132, 77, 12, 105, 148, 54; 189, 13, 116, 159, 111, 105, 25, 132, 5, 30, 74, 52, 145, 109, 127, 65, 33, 139, 55, 73; 165, 167, 21, 186, 138, 140, 66, 120, 131, 147, 74, 94, 130, 113, 194, 51, 164, 129, 193, 97; 187, 0, 168, 106, 148, 129, 104, 192, 145, 36, 39, 149, 81, 94, 56, 9, 116, 152, 90, 3; 111, 183, 36, 116, 85, 2, 71, 184, 7, 164, 173, 191, 12, 79, 189, 104, 18, 179, 163, 137",
+    "batch rows 1": "189, 177, 69, 26, 68, 103, 137, 106, 91, 152, 120, 15, 122, 148, 43, 136, 16, 140, 185, 38",
+    "batch rows 2": "175, 118, 7, 13, 168, 64, 14, 63, 89, 155, 156, 35, 110, 95, 135, 71, 44, 57, 128, 134",
+    "batch steps": "2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400",
+    "batch theta 1": "5.68, 4.1, 4.63, 5.75, 5.87, 7, 5.07, 5.97, 4.17, 8.36, 7.53, 7.06, 7.78, 5.45, 6.38, 6.98, 5.87, 6.58, 5.85, 5.66",
+    "batch thetas": "5.68, 4.1, 4.63, 5.75, 5.87, 7, 5.07, 5.97, 4.17, 8.36, 7.53, 7.06, 7.78, 5.45, 6.38, 6.98, 5.87, 6.58, 5.85, 5.66; 3.19, 2.24, 1.61, 2.85, 3.49, 4.31, 1.77, 4.17, 0.07, 4.65, 3.03, 4.82, 5.99, 2.78, 4.45, 4.88, 4.48, 4.5, 4.16, 5.22; 4.44, 4.56, 3.03, 4.18, 5.82, 5.71, 4.5, 5.66, 0.89, 6.91, 4.51, 6.16, 6.86, 4.33, 6.4, 5.89, 6, 6.18, 5.37, 6.95; 2.57, 4.2, 2.46, 2.94, 5.27, 4.66, 3.76, 4.01, -0.03, 5.65, 2.86, 4.84, 5.78, 3.83, 4.9, 4.49, 4.09, 4.44, 4.2, 5.76; 3.1, 6.16, 2.83, 3.38, 6.07, 5.91, 4.98, 5.44, 1.03, 6.44, 3.33, 5.59, 6.64, 4.45, 6, 5.55, 4.16, 5.11, 5.15, 6.81; 2.41, 5.99, 2.14, 2.8, 5.11, 5.65, 4.19, 5.05, 0.82, 5.55, 2.6, 5.12, 6.11, 3.48, 5.56, 5.39, 3.58, 4.45, 4.34, 6.32; 2.46, 6.69, 2.18, 3.21, 5.79, 6.39, 4.76, 5.96, 1.53, 6.02, 3.05, 5.12, 6.2, 3.5, 5.8, 5.61, 3.74, 4.51, 4.63, 6.76; 1.94, 6.79, 1.97, 2.49, 5.37, 6.05, 3.97, 5.82, 1.57, 5.69, 2.89, 4.76, 5.71, 2.94, 5.7, 5.61, 3.57, 4.18, 4.27, 6.52; 2.24, 7.15, 2.14, 2.47, 5.62, 6.53, 4.05, 6.25, 2.14, 5.82, 3.05, 5.05, 5.72, 2.95, 5.79, 5.71, 3.73, 4.35, 4.62, 6.61; 2.02, 7, 2.01, 2.05, 5.53, 6.44, 3.79, 6.08, 2.04, 5.56, 2.68, 4.97, 5.31, 2.58, 5.44, 5.61, 3.17, 4.36, 4.55, 6.57",
     "catch": "32",
     "counts": "0, 0, 0, 0, 1, 2, 3",
     "crossing": "2, 5",
@@ -4573,6 +4587,189 @@ window.AIP_MARKET = {
     "yhat_eps": "18"
   },
   "runs": {
+    "batchG": {
+      "batches": [
+        [189, 177, 69, 26, 68, 103, 137, 106, 91, 152, 120, 15, 122, 148, 43, 136, 16, 140, 185, 38],
+        [175, 118, 7, 13, 168, 64, 14, 63, 89, 155, 156, 35, 110, 95, 135, 71, 44, 57, 128, 134],
+        [116, 183, 193, 133, 167, 190, 121, 131, 46, 3, 37, 179, 92, 166, 76, 45, 77, 174, 74, 145],
+        [54, 58, 12, 132, 55, 199, 191, 60, 67, 104, 113, 79, 198, 75, 119, 5, 78, 111, 115, 124],
+        [197, 172, 10, 101, 31, 59, 196, 143, 56, 163, 102, 9, 99, 93, 30, 36, 24, 81, 19, 146],
+        [82, 100, 97, 6, 144, 159, 195, 108, 182, 73, 147, 41, 169, 39, 158, 94, 4, 88, 127, 98],
+        [65, 188, 138, 150, 87, 83, 84, 42, 153, 48, 2, 125, 23, 49, 181, 129, 11, 61, 28, 66],
+        [184, 151, 142, 126, 17, 27, 161, 96, 180, 149, 173, 80, 107, 33, 1, 171, 154, 29, 8, 22],
+        [186, 164, 0, 18, 21, 162, 51, 165, 170, 85, 194, 20, 139, 52, 40, 90, 34, 187, 62, 53],
+        [160, 32, 86, 123, 47, 105, 176, 109, 50, 114, 72, 178, 117, 112, 192, 157, 25, 141, 70, 130]
+      ],
+      "ends40": [
+        [
+          2.02, 7.0, 2.01, 2.05, 5.53, 6.44, 3.79, 6.08, 2.04, 5.56, 2.68, 4.97, 5.31, 2.58, 5.44, 5.61, 3.17, 4.36,
+          4.55, 6.57
+        ],
+        [
+          1.87, 7.84, 1.81, 1.4, 5.77, 6.83, 3.2, 6.73, 2.59, 5.79, 2.89, 4.94, 5.06, 2.17, 5.83, 5.28, 2.25, 4.68,
+          4.77, 6.79
+        ],
+        [
+          2.0, 8.04, 1.93, 1.15, 5.94, 7.02, 3.13, 6.96, 2.87, 5.95, 2.99, 4.99, 5.05, 2.14, 5.97, 5.21, 2.12, 4.91,
+          4.92, 6.98
+        ],
+        [
+          2.0, 8.01, 1.95, 1.05, 5.96, 7.02, 3.04, 6.98, 2.94, 5.95, 3.0, 4.99, 5.02, 2.05, 5.98, 5.1, 2.04, 4.95,
+          4.95, 6.97
+        ],
+        [
+          2.01, 8.01, 1.98, 1.02, 5.98, 7.01, 3.03, 6.99, 2.98, 5.99, 3.01, 5.0, 5.01, 2.03, 5.98, 5.05, 2.02, 4.98,
+          4.98, 6.98
+        ],
+        [
+          2.0, 8.01, 1.99, 1.01, 5.99, 7.01, 3.01, 7.0, 2.99, 5.99, 3.0, 5.0, 5.01, 2.01, 5.99, 5.02, 2.01, 4.99, 4.99,
+          6.99
+        ],
+        [2.0, 8.0, 1.99, 1.0, 6.0, 7.0, 3.01, 7.0, 2.99, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.01, 2.0, 5.0, 4.99, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0],
+        [2.0, 8.0, 2.0, 1.0, 6.0, 7.0, 3.0, 7.0, 3.0, 6.0, 3.0, 5.0, 5.0, 2.0, 6.0, 5.0, 2.0, 5.0, 5.0, 7.0]
+      ],
+      "last40": [
+        [160, 32, 86, 123, 47, 105, 176, 109, 50, 114, 72, 178, 117, 112, 192, 157, 25, 141, 70, 130],
+        [25, 0, 123, 28, 93, 62, 44, 122, 64, 147, 133, 154, 185, 198, 26, 42, 163, 120, 8, 113],
+        [122, 15, 101, 109, 166, 106, 96, 67, 137, 10, 169, 66, 151, 136, 158, 105, 73, 175, 104, 190],
+        [71, 7, 143, 122, 14, 47, 35, 6, 1, 48, 97, 39, 84, 113, 170, 169, 63, 34, 102, 106],
+        [156, 127, 104, 97, 172, 33, 62, 38, 151, 76, 194, 140, 165, 135, 168, 45, 192, 116, 36, 39],
+        [19, 153, 76, 9, 199, 184, 82, 175, 50, 92, 131, 46, 174, 2, 122, 152, 129, 168, 177, 31],
+        [14, 151, 162, 197, 15, 57, 20, 129, 158, 111, 149, 137, 45, 75, 33, 83, 2, 70, 22, 92],
+        [134, 129, 170, 88, 194, 139, 90, 71, 136, 120, 44, 96, 54, 121, 2, 45, 126, 192, 199, 164],
+        [144, 76, 140, 177, 173, 92, 118, 47, 170, 71, 45, 162, 196, 139, 91, 97, 190, 14, 194, 82],
+        [27, 98, 185, 118, 82, 143, 164, 174, 160, 154, 61, 136, 173, 6, 34, 156, 21, 129, 90, 152],
+        [98, 30, 190, 186, 48, 103, 119, 92, 0, 81, 182, 62, 96, 97, 9, 85, 196, 84, 189, 33],
+        [169, 137, 36, 69, 160, 45, 156, 149, 4, 96, 32, 80, 175, 144, 88, 159, 37, 193, 77, 157],
+        [60, 85, 28, 41, 178, 196, 76, 0, 27, 100, 6, 180, 137, 169, 152, 103, 188, 160, 135, 123],
+        [179, 55, 190, 184, 61, 34, 68, 69, 122, 73, 152, 24, 150, 187, 145, 132, 44, 160, 123, 51],
+        [70, 157, 111, 52, 121, 125, 198, 146, 156, 126, 13, 160, 38, 5, 119, 135, 72, 189, 190, 112],
+        [120, 140, 195, 179, 142, 42, 163, 118, 133, 70, 151, 69, 74, 105, 11, 115, 166, 64, 58, 36],
+        [16, 190, 22, 26, 111, 15, 115, 27, 116, 95, 87, 140, 36, 184, 141, 44, 48, 17, 8, 193],
+        [180, 65, 193, 115, 60, 21, 13, 194, 122, 135, 39, 181, 87, 178, 126, 177, 96, 123, 184, 139],
+        [44, 0, 77, 101, 57, 35, 13, 139, 65, 30, 120, 190, 39, 179, 162, 117, 174, 112, 36, 51],
+        [106, 32, 155, 50, 109, 125, 39, 105, 44, 197, 177, 65, 52, 2, 138, 187, 34, 184, 25, 29],
+        [80, 100, 87, 102, 43, 45, 199, 14, 145, 142, 86, 133, 7, 192, 44, 169, 84, 179, 6, 125],
+        [158, 41, 26, 50, 89, 146, 76, 98, 6, 73, 0, 57, 139, 154, 95, 59, 45, 176, 128, 27],
+        [63, 193, 87, 20, 12, 109, 175, 115, 93, 82, 49, 138, 43, 33, 44, 116, 11, 130, 181, 101],
+        [138, 85, 37, 17, 30, 124, 102, 197, 4, 151, 10, 93, 155, 121, 158, 116, 13, 125, 157, 83],
+        [184, 129, 20, 30, 134, 107, 27, 28, 102, 24, 89, 16, 67, 161, 168, 146, 153, 126, 63, 192],
+        [4, 22, 76, 6, 187, 164, 123, 26, 10, 159, 90, 13, 21, 136, 124, 135, 140, 194, 9, 1],
+        [73, 106, 69, 89, 151, 28, 176, 98, 121, 27, 77, 37, 17, 51, 155, 166, 72, 108, 80, 34],
+        [36, 55, 151, 49, 66, 60, 158, 160, 8, 21, 173, 70, 54, 32, 93, 71, 188, 94, 190, 140],
+        [47, 112, 161, 135, 6, 57, 197, 108, 11, 102, 62, 101, 52, 142, 43, 50, 173, 117, 194, 121],
+        [83, 27, 101, 14, 183, 141, 78, 64, 108, 82, 26, 151, 61, 40, 52, 168, 49, 186, 66, 24],
+        [26, 54, 117, 37, 15, 84, 53, 91, 145, 160, 152, 72, 61, 21, 119, 41, 81, 5, 198, 79],
+        [112, 115, 124, 113, 47, 153, 46, 59, 32, 65, 36, 54, 131, 49, 164, 146, 34, 108, 195, 55],
+        [134, 45, 168, 161, 116, 114, 4, 169, 77, 155, 120, 179, 191, 92, 52, 125, 132, 121, 195, 122],
+        [174, 4, 68, 51, 118, 122, 1, 188, 130, 34, 110, 85, 168, 80, 117, 156, 84, 21, 89, 74],
+        [198, 23, 129, 145, 76, 89, 133, 117, 17, 153, 13, 60, 143, 191, 138, 88, 192, 74, 22, 87],
+        [30, 6, 16, 43, 28, 42, 109, 196, 25, 111, 172, 180, 90, 35, 132, 77, 12, 105, 148, 54],
+        [189, 13, 116, 159, 111, 105, 25, 132, 5, 30, 74, 52, 145, 109, 127, 65, 33, 139, 55, 73],
+        [165, 167, 21, 186, 138, 140, 66, 120, 131, 147, 74, 94, 130, 113, 194, 51, 164, 129, 193, 97],
+        [187, 0, 168, 106, 148, 129, 104, 192, 145, 36, 39, 149, 81, 94, 56, 9, 116, 152, 90, 3],
+        [111, 183, 36, 116, 85, 2, 71, 184, 7, 164, 173, 191, 12, 79, 189, 104, 18, 179, 163, 137]
+      ],
+      "lbar1": 2140.6,
+      "lbar40": [
+        2140.0, 13.488675471588579, 2.605919419572767, 0.17275276058176697, 0.0254610230911151, 0.005788805753696464,
+        0.001156769360746459, 0.0002626530924101832, 7.420637072883886e-05, 1.69134915244122e-05,
+        7.096271861326412e-06, 1.5716986113908704e-06, 7.996160483843323e-07, 7.327151283323377e-07,
+        1.3270407313936584e-06, 1.4480506067592722e-06, 1.518283246515612e-06, 1.2025073804640853e-06,
+        1.046381814171498e-06, 1.0991188991311262e-06, 1.3443456765761485e-06, 6.812970007024277e-07,
+        1.1328886067129882e-06, 1.2764905018567617e-06, 1.9735428546913725e-06, 5.98037881870927e-07,
+        9.627965853409275e-07, 1.414939332666834e-06, 1.8783745284543085e-06, 1.6776225355383779e-06,
+        1.4073286811121273e-06, 1.8241214605239523e-06, 1.5717180176943387e-06, 1.2001506895452325e-06,
+        2.141448332142778e-06, 9.322518309407042e-07, 7.018913053401791e-07, 1.3616814125729063e-06,
+        1.7350395027955997e-06, 1.2299230068653275e-06, 1.1069559569076056e-06
+      ],
+      "lbarSteps": [
+        2140.0, 870.4576561208922, 360.9526781473915, 230.31361669033373, 145.14927607975304, 85.03884534589592,
+        43.63268052769854, 32.435541574063386, 20.625252439129394, 14.286948707184852, 13.488675471588579
+      ],
+      "nablas1": [
+        -73.7, -42.0, -52.6, -75.1, -77.5, -100.1, -61.4, -79.4, -43.5, -127.3, -110.7, -101.3, -115.7, -69.0, -87.6,
+        -99.6, -77.4, -91.6, -77.0, -73.2
+      ],
+      "race": [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190,
+        200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400
+      ],
+      "thetas": [
+        [
+          5.68, 4.1, 4.63, 5.75, 5.87, 7.0, 5.07, 5.97, 4.17, 8.36, 7.53, 7.06, 7.78, 5.45, 6.38, 6.98, 5.87, 6.58,
+          5.85, 5.66
+        ],
+        [
+          3.19, 2.24, 1.61, 2.85, 3.49, 4.31, 1.77, 4.17, 0.07, 4.65, 3.03, 4.82, 5.99, 2.78, 4.45, 4.88, 4.48, 4.5,
+          4.16, 5.22
+        ],
+        [
+          4.44, 4.56, 3.03, 4.18, 5.82, 5.71, 4.5, 5.66, 0.89, 6.91, 4.51, 6.16, 6.86, 4.33, 6.4, 5.89, 6.0, 6.18,
+          5.37, 6.95
+        ],
+        [
+          2.57, 4.2, 2.46, 2.94, 5.27, 4.66, 3.76, 4.01, -0.03, 5.65, 2.86, 4.84, 5.78, 3.83, 4.9, 4.49, 4.09, 4.44,
+          4.2, 5.76
+        ],
+        [
+          3.1, 6.16, 2.83, 3.38, 6.07, 5.91, 4.98, 5.44, 1.03, 6.44, 3.33, 5.59, 6.64, 4.45, 6.0, 5.55, 4.16, 5.11,
+          5.15, 6.81
+        ],
+        [
+          2.41, 5.99, 2.14, 2.8, 5.11, 5.65, 4.19, 5.05, 0.82, 5.55, 2.6, 5.12, 6.11, 3.48, 5.56, 5.39, 3.58, 4.45,
+          4.34, 6.32
+        ],
+        [
+          2.46, 6.69, 2.18, 3.21, 5.79, 6.39, 4.76, 5.96, 1.53, 6.02, 3.05, 5.12, 6.2, 3.5, 5.8, 5.61, 3.74, 4.51,
+          4.63, 6.76
+        ],
+        [
+          1.94, 6.79, 1.97, 2.49, 5.37, 6.05, 3.97, 5.82, 1.57, 5.69, 2.89, 4.76, 5.71, 2.94, 5.7, 5.61, 3.57, 4.18,
+          4.27, 6.52
+        ],
+        [
+          2.24, 7.15, 2.14, 2.47, 5.62, 6.53, 4.05, 6.25, 2.14, 5.82, 3.05, 5.05, 5.72, 2.95, 5.79, 5.71, 3.73, 4.35,
+          4.62, 6.61
+        ],
+        [
+          2.02, 7.0, 2.01, 2.05, 5.53, 6.44, 3.79, 6.08, 2.04, 5.56, 2.68, 4.97, 5.31, 2.58, 5.44, 5.61, 3.17, 4.36,
+          4.55, 6.57
+        ]
+      ]
+    },
     "foundF": [
       2.0003659764085326, 8.000321542985015, 1.9992765114402176, 1.0004478460800137, 5.999529945844295,
       7.000125540974107, 3.000352247769191, 6.9996707119899515, 2.9996561335154728, 5.999291685422842,
@@ -7359,8 +7556,8 @@ window.AIP_MARKET = {
    2026).
    Page 3, "SGD": scenes 35 and 36, large scale and the loop of gradient descent (G25, 23 December 2026), scenes 37 to
    40 SGD's steps in the loop (G26, 23 December 2026), scene 41 the race to epoch 40, full batch's run and SGD's, each
-   a movie (G27, 23 December 2026); page 4, "Mini-batches": G.6 to G.8 as scenes 42 to 44, sober (G12, 19 December
-   2026).
+   a movie (G27, 23 December 2026); page 4, "Mini-batches": scenes 42 to 44, a mini-batch of 20 from one shuffle an
+   epoch, its loop and its run to epoch 40 (G28, 24 December 2026), scene 45 G12's G.8, the steps of an epoch.
    Every scene by the minimal rule (briefs/MINIMAL.md): a title, one or two sentences and one picture; one click adds
    one thing, each with its motion (the kit's DL.MOTIONS by their names).
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/market.js, window.AIP_MARKET);
@@ -9897,9 +10094,10 @@ window.AIP_MARKET = {
   /* ==== pages 3 and 4, "SGD" and "Mini-batches" (G12, 19 December 2026; GD-PLAN.md, section G). Page 3: F's wall
      (DL.Wall, as session 2's step 9 draws it) left of the picture; the loop of gradient descent (G25, scenes 35 and
      36); SGD's steps in the loop (G26, scenes 37 to 40: session 3's steps 6 and 7, model/market.py's runs: sgdG); the
-     race to epoch 40 in the loops, full batch (lbarF) and SGD (sgdG.race), each run a movie (G27, scene 41). Page 4,
-     sober (fades only): three walls at 0.6 of their size, the batch's loss, a table. Places and reasons:
-     05_market/CLAUDE.md, "Page 3" and "Page 4". */
+     race to epoch 40 in the loops, full batch (lbarF) and SGD (sgdG.race), each run a movie (G27, scene 41). Page 4
+     (G28): a batch's 20 rows out of the wall into X_B (scene 42), the batch's loop (43), its run beside page 3's plot
+     (44, model/market.py's runs: batchG); G12's table (45). Places and reasons: 05_market/CLAUDE.md, "Page 3" and
+     "Page 4". */
   var WR = MK.runs.wall, WX = WR.X, WY = WR.y, NW = WX.length, NJ = WX[0].length;
   var GD = DA.G, SG = MK.runs.sgdG, LBF = MK.runs.lbarF;
   var K6 = SG.step6.k, KS = SG.k, THS = SG.thetas;
@@ -9913,10 +10111,7 @@ window.AIP_MARKET = {
     return null;
   })();
   function lg(v) { return Math.log(v) / Math.LN10; }
-  var FORM3 = {
-    sgd: "\\text{SGD: stochastic gradient descent}",
-    batch: "\\bar l_B = \\text{mean of } l_k \\text{ over the batch } B"
-  };
+  var FORM3 = { sgd: "\\text{SGD: stochastic gradient descent}" };
 
   /* ==== the wall at (700, 170), 511 x 615: its rows in blocks of 10 (G.1's cascade: 20 layers); the words down its
      rows turned up, 16 px left of it (beside the sentences there is no room for them across); a lit row (G26): its
@@ -9933,8 +10128,6 @@ window.AIP_MARKET = {
     return ['<g transform="rotate(-90 ' + D.f2(x) + " " + D.f2(cy) + ')">' + D.label(x, cy, NW + " purchases", s, V("Grey"), "middle") +
       "</g>", D.label(WB.x + WB.w / 2, WB.y - 16 - 0.362 * s, NJ + " goods", s, V("Grey"), "middle")];
   }
-  function pointerMk(x, cy) { return D.poly([[x, cy], [x + 24, cy - 12], [x + 24, cy + 12]], V("Ink")); }
-  function allLitMk(w) { return D.rect(w.left(0), w.top(0) - 1, WW, w.top(NW - 1) - w.top(0) + w.ch + 2, V("White")); }
   /* the roulette's path: one lap over the rows from 3 rows past stop, the jumps shrinking (15 places) */
   function rowPath(stop) {
     var from = (stop + 3) % NW, span = NW - 3, n = 14, out = [];
@@ -9950,26 +10143,6 @@ window.AIP_MARKET = {
   }
   function wallFacts(S) { F(S, "M", NW); F(S, "N", NJ); }
 
-  /* ==== page 4: the wall at 0.6 of its size, three side by side at x 711, 1098 and 1485, top 290; lit rows White bars
-     of 6 px (3.6 on screen) about their rows, all 200: the wall's rows White; one row: the pointer at its full size */
-  var WL0 = new D.Wall({ x: 0, y: 0, rows: NW, cols: NJ }), SMALL = 0.6, SWX = [711, 1098, 1485], SWY = 290;
-  var SWW = SMALL * WL0.box.w, SWH = SMALL * WL0.box.h;
-  /* the rows of a batch of n: step 6's drawn row; the first n rows that step 7 draws, each once; all */
-  function batchRows(n) {
-    if (n === 1) return [K6];
-    var out = [];
-    KS.forEach(function (k) { if (out.length < n && out.indexOf(k) < 0) out.push(k); });
-    return out;
-  }
-  function smallWallMk(i, n) {
-    var lit = "";
-    if (n >= NW) lit = allLitMk(WL0);
-    else batchRows(n).forEach(function (k) { lit += D.rect(WL0.left(0), WL0.cy(k) - 3, WW, 6, V("White")); });
-    var out = '<g transform="translate(' + SWX[i] + "," + SWY + ") scale(" + SMALL + ')">' + WL0.frame() + WL0.rows(WX).join("") + lit + "</g>";
-    if (n === 1) out += pointerMk(SWX[i] + SWW + 6, SWY + SMALL * WL0.cy(K6));
-    return out + D.label(SWX[i] + SWW / 2, SWY + SWH + 16 + 0.362 * T.Label, n + (n === 1 ? " purchase" : " purchases"), T.Label,
-      V("Grey"), "middle");
-  }
   /* G.8's table: a Box of result panels 170 x 92 (figures 52 px, page 1's; "mini-batch" and "full batch" above two
      columns 196 px apart stand 50 px apart), the methods above its columns, the counts left of its rows */
   var TB4 = new D.Geo({ w: 170, h: 92, halo: 7, gap: 12, pad: 12, fs: 52, rw: 170 }), TBX = 1140, TBY = 340;
@@ -11014,31 +11187,411 @@ window.AIP_MARKET = {
     } }
   ];
 
+  /* ==== page 4, "Mini-batches" (G28, 24 December 2026; round 2's PLAN.md, decisions 16, 20, 21, 22 and 25; Carlos, 22
+     December 2026, FEEDBACK.md, item 5: "we slice 20 purchases out, create a new matrix"; 05_market/CLAUDE.md, "Page 4:
+     the layout (G28)"). Page 3's places: the wall and y at half size about (700, 100) (CQ), theta hat at SGD's place (x
+     1464), the sealed prices at the picture's right edge (scene 35's). The batches from one shuffle an epoch
+     (model/market.py, batchG): a batch's rows lit as White bars over the wall's rows, 6 px high (3 on screen), 70 ms
+     apart, no pointer; its rows glide out of the wall into X_B, a wall of 20 rows at (780, 487) in the data's shades,
+     y's 20 cells into y_B. The batch's loop on X_B's middle row (y 524.5, in the gap between theta hat's rows 8 and 9): the arrow
+     from X_B under theta hat's Box to y hat_B, then the columns y hat_B, y_B and l_k, 34 px wide at x 1632, 1702 and
+     1772, their cells 18 x 2 in line with X_B's rows; l bar_B's panel under them (x 1640 to 1800, y 640), the back arrow
+     up at x 1818, over the top and down onto theta hat (G26's last leg and tag); the nablas 12 px left of theta hat's
+     Box, the tag eps right of it on row 3 (TAG4). The plot of l bar per epoch under X_B: page 3's window race0 and
+     scale, its top pad 68 px (the start's two figures stand over full batch's curve). In the roles' colours: X_B and
+     y_B Sky, theta hat Amber, y hat_B Mint, l_k, l bar_B and the mini-batch's curve Rose, the curves of SGD and full
+     batch UnlitFig; the symbols in their Word colours; the arrows, nabla, eps and alpha Ink; the counts Grey */
+  var BG = MK.runs.batchG, NB = GD.batch, PER = NW / NB;
+  var XBW = new D.Wall({ x: 780, y: 487, rows: NB, cols: NJ, shades: D.Wall.SHADES.data }), XBB = XBW.box;
+  var MB = (function () {
+    var q = { mid: XBB.y + XBB.h / 2, base: XBB.y - 16, yh: 1632, nr: SL.th - 12, xv: 1818, lb: { cx: 1720, cy: 640, w: 160, h: 36 } };
+    q.y = q.yh + 70;
+    q.l = q.y + 70;
+    q.arrows = {
+      yh: [[XBB.x + XBB.w + 6, q.mid], [q.yh - 6, q.mid]],
+      l: [[q.yh + LO.cw + 6, q.mid], [q.l - 6, q.mid]],
+      lb: [[q.l + LO.cw / 2, XBB.y + XBB.h + 6], [q.l + LO.cw / 2, q.lb.cy - q.lb.h / 2 - 2 - 6]],
+      back: [[q.lb.cx + q.lb.w / 2 + 2 + 6, q.lb.cy], [q.xv, q.lb.cy], [q.xv, LO.run], [SL.land, LO.run], [SL.land, WB.y - 3]]
+    };
+    /* the count of steps midway between the compact wall and y, on y 290 */
+    q.count = [(cq([WB.x + WB.w, 0])[0] + cq([LO.y, 0])[0]) / 2, 290];
+    return q;
+  })();
+  /* batch 1 at the guess, worked here from the wall: its losses, l bar_B (1 decimal), the nablas by a hop of eps on each
+     entry of the batch's mean loss (1 decimal), the prices after its step (2 decimals); those of the model's run */
+  var MB1 = (function () {
+    var B = BG.batches[0], th = GUESS3;
+    function lossB(t) { var s = 0; B.forEach(function (k) { s += loss1(t, k); }); return s / B.length; }
+    var lb = lossB(th), nab = th.map(function (v, j) {
+      var h = th.slice();
+      h[j] = v + GD.eps;
+      return (lossB(h) - lb) / GD.eps;
+    });
+    var q = { B: B, lbar: Number(lb.toFixed(1)), nabS: nab.map(function (v) { return Number(v.toFixed(1)); }),
+      afterS: th.map(function (v, j) { return r2(v - GD.alphaB * nab[j]); }) };
+    if (fmt(q.nabS) !== fmt(BG.nablas1) || fmt(q.afterS) !== fmt(BG.thetas[0]) || q.lbar !== Number(BG.lbar1.toFixed(1)))
+      throw new Error("G28: batch 1's numbers differ from batchG");
+    return q;
+  })();
+  /* the strip's formulas at 36 px (FRS4): at 43 px l bar_B's line would reach x 1454, into the nablas of rows 18 and 19
+     (from x 1343) */
+  var FORM5 = {
+    yh: rc("predictions", "\\hat y_B") + " = " + rc("data", "X_B") + " \\, " + rc("parameters", "\\hat\\theta"),
+    lb: [rc("losses", "\\bar l_B") + " = \\text{mean of }", rc("losses", "l_k"), "\\text{ over the batch } " + rc("data", "B") + " =",
+      String(MB1.lbar)],
+    upd: rc("parameters", "\\hat\\theta") + " \\leftarrow " + rc("parameters", "\\hat\\theta") + " - \\alpha \\nabla, \\quad \\alpha = " +
+      GD.alphaB
+  };
+  /* the place at half size (CQ) that puts a markup's point m on the full wall's point p (on the compact wall or y): a
+     glide { s: CQ.s, about: [0, 0], by } from the markup's own place; back to it by { s: 1 / CQ.s, by: -by / CQ.s } */
+  function mbBy(p, m) {
+    return [CQ.about[0] * (1 - CQ.s) + CQ.s * (p[0] - m[0]), CQ.about[1] * (1 - CQ.s) + CQ.s * (p[1] - m[1])];
+  }
+  function mbColMk(x) { return D.rect(x, XBB.y, LO.cw, XBB.h, V("Box")); }
+  function mbCellMk(x, i, col) { return D.rect(x + (LO.cw - LO.cell) / 2, XBW.top(i), LO.cell, XBW.ch, V(col)); }
+  /* the copies of batch B: per row, in the batch's order, its cells as X_B's row i and y's cell as y_B's cell i, their
+     markup at those places (it.by: their places in the compact wall and y; it.i: the row's place in the batch) */
+  function mbCopies(S, B, o) {
+    var out = [];
+    B.forEach(function (k, i) {
+      var r = S.svg(XBW.row(i, WX[k]), o), c = S.svg(mbCellMk(MB.y, i, D.ROLES.data), o), off = (LO.cw - LO.cell) / 2;
+      r.by = mbBy([WL.left(0), WL.top(k)], [XBW.left(0), XBW.top(i)]);
+      c.by = mbBy([LO.y + off, WL.top(k)], [MB.y + off, XBW.top(i)]);
+      r.i = c.i = i;
+      out.push(r, c);
+    });
+    return out;
+  }
+  /* the copies in the compact wall and y from click 1; on click at they glide out into X_B and y_B (GlideAside, 70 ms
+     apart in the batch's order, entering); on click back they glide back into the wall and y */
+  function mbOut(S, cp, at) {
+    cp.forEach(function (it) {
+      S.glide(it, 1, { s: CQ.s, about: [0, 0], by: it.by });
+      if (at) S.glide(it, at, { s: 1 / CQ.s, about: [0, 0], by: [-it.by[0] / CQ.s, -it.by[1] / CQ.s], enters: true, delay: it.i * T.Stagger });
+    });
+  }
+  function mbBack(S, cp, at) {
+    cp.forEach(function (it) { S.glide(it, at, { s: CQ.s, about: [0, 0], by: it.by, delay: it.i * T.Stagger }); });
+  }
+  /* a batch's rows lit: White bars 6 px high about the rows, placed at half size (CQ); lights: each a light (.lt)
+     switching on 70 ms after the one before, in the batch's order */
+  function mbLitMk(B, lights) {
+    return B.map(function (k, i) {
+      return D.rect(WL.left(0), WL.cy(k) - 3, WW, 6, V("White"), lights ? { cls: "lt", extra: ' data-d="' + i * T.Stagger + '"' } : null);
+    }).join("");
+  }
+  function mbLit(S, B, o) { var it = S.svg(mbLitMk(B, true), o); S.glide(it, 1, CQ); return it; }
+  /* page 3's compact wall and y (frame and blocks; y's Box, blocks, pouch and symbol), placed at half size (CQ) */
+  function mbWall(S, o) {
+    var all = [S.svg(WL.frame(), o)];
+    BLOCKS.forEach(function (mk) { all.push(S.svg(mk, o)); });
+    all = all.concat(els(loY(S, { box: o, blocks: o, pouch: o, sym: o })));
+    S.glide(all, 1, CQ);
+    return all;
+  }
+  /* theta hat at SGD's place: its Box, its 20 entries (prices th), its symbol */
+  function mbTheta(S, th, o) {
+    o = o || {};
+    return { box: S.svg(D.rect(SL.th, WB.y, SL.bw, SL.bh, V("Box")), o.box),
+      ents: th ? th.map(function (v, j) { return S.svg(slEntMk(j, v, true), oneOf(o.ents, j)); }) : [], sym: slSyms(S, "th", o.sym) };
+  }
+  /* theta hat's 20 faces without figures (the run's movie draws the figures) */
+  function mbFacesMk() {
+    return GUESS3.map(function (v, j) { return loFaceMk(SL.thx, LO.cy(j), SL.g.w, SL.g.h, D.ROLES.parameters); }).join("");
+  }
+  /* the symbols: X_B left of its Box on its middle row; y_B, y hat_B and l_k centred 16 px over their columns; l bar_B
+     12 px under its panel */
+  function mbSym(S, key, o) {
+    var q = {
+      xb: ["data", "X_B", XBB.x - 16, MB.mid + 0.34 * SYM3, "end"],
+      yb: ["data", "y_B", MB.y + LO.cw / 2, MB.base, "middle"],
+      yh: ["predictions", "\\hat y_B", MB.yh + LO.cw / 2, MB.base, "middle"],
+      l: ["losses", "l_k", MB.l + LO.cw / 2, MB.base, "middle"],
+      lb: ["losses", "\\bar l_B", MB.lb.cx, MB.lb.cy + MB.lb.h / 2 + 2 + 12 + 0.7 * SYM3, "middle"]
+    }[key];
+    return loSym(S, q[0], q[1], q[2], q[3], q[4], o);
+  }
+  /* "20 purchases" under X_B, centred, its cap height 16 px under X_B's Box (over it, it stood 6 px under the compact
+     wall's corner, the free width between the wall and y 5 px short of its own) */
+  function mbCountMk() {
+    return D.label(XBB.x + XBB.w / 2, XBB.y + XBB.h + 16 + 0.365 * T.Label, NB + " purchases", T.Label, V("Grey"), "middle");
+  }
+  function mbArrow(S, key, o) { return arrow(S, MB.arrows[key], o); }
+  /* l bar_B's panel: the face (Halo and face) and the figure apart; empty, Unlit */
+  function mbLbFaceMk(empty) {
+    var b = MB.lb;
+    return empty ? D.rect(b.cx - b.w / 2, b.cy - b.h / 2, b.w, b.h, V("Unlit")) : loFaceMk(b.cx, b.cy, b.w, b.h, D.ROLES.losses);
+  }
+  /* nabla j, Value 40 px, Ink, its right end 12 px left of theta hat's Box; nabla's symbol over them */
+  function mbNabMk(j, v) {
+    return D.text(MB.nr, LO.cy(j) + 0.362 * T.Value, D.num(v), T.Value, V("Ink"), { weight: 700, anchor: "end", ls: "0" });
+  }
+  function mbNabSym(S, o) { return loSym(S, null, "\\nabla", MB.nr - 4, LO.base, "end", o); }
+  function mbEps(S, o) {
+    o = o || {};
+    return D.texAt(S, "\\varepsilon = " + GD.eps, TAG4.x, TAG4.base, T.Value, { anchor: "start", in: o.in, delay: o.delay, motion: o.motion });
+  }
+  /* the batch's loop between two steps (scene 43's end on): the arrows (under the Boxes they pass), the compact wall
+     and y, X_B and the columns empty, their symbols, the lit batch o.lit, theta hat (o.th: its
+     prices; null: its faces alone, the movie's figures over them), l bar_B's panel empty, the tag nabla */
+  function mbLoop(S, o) {
+    var q = { all: [] };
+    ["yh", "l"].forEach(function (k) { q.all = q.all.concat(mbArrow(S, k, { motion: null }).all); });
+    q.all = q.all.concat(mbWall(S));
+    q.all.push(S.svg(XBW.frame()), S.svg(mbColMk(MB.yh)), S.svg(mbColMk(MB.y)), S.svg(mbColMk(MB.l)));
+    q.lit = o.lit ? mbLit(S, o.lit) : null;
+    var th = mbTheta(S, o.th);
+    q.ents = th.ents;
+    q.all.push(th.box, th.sym);
+    if (!o.th) q.all.push(S.svg(mbFacesMk()));
+    ["xb", "yb", "yh", "l", "lb"].forEach(function (k) { q.all.push(mbSym(S, k)); });
+    q.all.push(S.svg(mbLbFaceMk(true)));
+    ["lb", "back"].forEach(function (k) { q.all = q.all.concat(mbArrow(S, k, { motion: null }).all); });
+    q.all.push(slSyms(S, "tag"));
+    return q;
+  }
+  /* the plot of l bar per epoch under X_B (scene 44): race0's window, page 3's scale, its top pad 68 px (box 575 to
+     894.2); the mini-batch's points: epoch 1 step by step (1/10 of an epoch apart), then an epoch a point */
+  var PL4 = new D.Graph({ x: 760, y: 575, x0: RW0[0][0], x1: RW0[0][1], kx: 11, y0: RW0[1][0], y1: RW0[1][1], ky: 24, pad: 16,
+    padTop: 68, padX: 20, marksX: [], marksY: [], size: T.Value });
+  function mbPt(t) {
+    return t <= PER ? [PL4.X(t / PER), PL4.Y(lg(BG.lbarSteps[t]))] : [PL4.X(t / PER), PL4.Y(lg(BG.lbar40[t / PER]))];
+  }
+  function mbAxisMk() {
+    var fy = PL4.figY();
+    return PL4.plot() + RW0[0].map(function (e) { return D.fig(PL4.X(e), fy, String(e), T.Value, V("Grey"), { weight: 700 }); }).join("") +
+      D.label(PL4.X((RW0[0][0] + RW0[0][1]) / 2), fy, "epochs", T.Label, V("Grey"), "middle");
+  }
+  function mbPlSym(S, o) { return loSym(S, "losses", "\\bar l", PL4.box.x - 16, mbPt(0)[1] + 0.34 * SYM3, "end", o); }
+  /* full batch's curve and SGD's as page 3's race ends them, UnlitFig (a line of 4 px, dots of radius 5 at the epochs),
+     their names at their ends, right-aligned at epoch 40: full batch 10 px over the highest of its epochs 27 to 40 (the
+     name spans epochs 27.5 to 40), SGD 14 px over the highest of its epochs 34 to 40 */
+  function mbOthersMk() {
+    var E = RACE.epochs, end = PL4.X(E), fb = [], sg = [], top;
+    for (var e = 0; e <= E; e += 1) fb.push([PL4.X(e), PL4.Y(lg(LBF[e]))]);
+    SG.lbarSteps.forEach(function (l, t) { sg.push([PL4.X(t / NW), PL4.Y(lg(l))]); });
+    var sge = SG.lbar40.slice(2).map(function (l, i) { return [PL4.X((1 + (i + 2) * NW) / NW), PL4.Y(lg(l))]; });
+    var out = D.pline(fb, V("UnlitFig"), 4) + dotsMk(fb.slice(1), "UnlitFig") + D.pline(sg.concat(sge), V("UnlitFig"), 4) +
+      dotsMk([sg[NW + 1]].concat(sge), "UnlitFig");
+    top = Math.min.apply(null, fb.slice(27).map(function (p) { return p[1]; }));
+    out += D.text(end, top - 10, "full batch", T.Label, V("UnlitFig"), { weight: 700, anchor: "end", ls: "0" });
+    top = Math.min.apply(null, sge.slice(32).map(function (p) { return p[1]; }));
+    return out + D.text(end, top - 14, "SGD", T.Label, V("UnlitFig"), { weight: 700, anchor: "end", ls: "0" });
+  }
+  /* the mini-batch's first step (Rose, dots at both ends); the figures of the start and of step 1 (Rose, Value 40 px), 20
+     px right of the start, 52 and 8 px over it: right of it full batch's curve runs */
+  function mbSegMk() {
+    var a = mbPt(0), b = mbPt(1);
+    return D.pline([a, b], V("Rose"), 4) + [a, b].map(function (p) { return D.circ(p[0], p[1], 5, V("Rose")); }).join("");
+  }
+  function mbStartMk(v, dy) {
+    return D.text(PL4.X(0) + 20, mbPt(0)[1] + dy + 0.362 * T.Value, String(v), T.Value, V("Rose"), { weight: 700, anchor: "start", ls: "0" });
+  }
+  /* after the run: the figure of epoch 1, 39 px right of its point and 38 px under it, between full batch's curve and
+     its own; "mini-batch" from epoch 12, 14 px over the highest point of either curve, its own and SGD's, at epochs 12
+     to 27 (the name spans epochs 12 to 26.5) */
+  function mbWordsMk(v) {
+    var p = mbPt(PER), top = Infinity;
+    for (var e = 12; e <= 27; e += 1) top = Math.min(top, mbPt(e * PER)[1], PL4.Y(lg(SG.lbar40[e])));
+    return D.text(p[0] + 39, p[1] + 38 + 0.362 * T.Value, String(v), T.Value, V("Rose"), { weight: 700, anchor: "start", ls: "0" }) +
+      D.text(PL4.X(12), top - 14, "mini-batch", T.Label, V("Rose"), { weight: 700, anchor: "start", ls: "0" });
+  }
+  /* the run's states (scene 44; round 2's PLAN.md, decision 25), a state per entry of batchG.race (the steps from the
+     guess): the batch of that step lit (one path at half size), theta hat's 20 prices after it (one text of tspans; the
+     last state's figures a text each, as the audit reads a figure), the count "n steps", the mini-batch's curve Rose to
+     that step, dots at the epochs and at its head within epoch 1; the last state at rest: epoch 40's last batch and
+     prices */
+  var MBR = BG.race.map(function (t) {
+    if (t <= PER) return { t: t, B: BG.batches[t - 1], th: BG.thetas[t - 1] };
+    return { t: t, B: BG.last40[t / PER - 1], th: BG.ends40[t / PER - 1] };
+  });
+  function mbCurveMk(t, last) {
+    var pts = [], dots = [], s;
+    for (s = 0; s <= Math.min(t, PER); s += 1) pts.push(mbPt(s));
+    for (s = 2 * PER; s <= t; s += PER) pts.push(mbPt(s));
+    for (s = PER; s <= t; s += PER) dots.push(mbPt(s));
+    if (!last && t < PER) dots.push(mbPt(t));
+    return D.pline(pts, V("Rose"), 4) + dotsMk(dots, "Rose");
+  }
+  function mbStateMk(i, last) {
+    var r = MBR[i], g = r.th.map(function (v, j) { return [SL.thx, LO.cy(j), v]; });
+    var bars = '<g transform="translate(' + D.f2(CQ.about[0] * (1 - CQ.s)) + "," + D.f2(CQ.about[1] * (1 - CQ.s)) + ") scale(" + CQ.s +
+      ')">' + pathMk(rectsD(r.B.map(function (k) { return [WL.left(0), WL.cy(k) - 3, WW, 6]; })), V("White")) + "</g>";
+    return bars + figsMk(g, "Ink", last) + D.label(MB.count[0], MB.count[1], r.t + " steps", T.Label, V("Grey"), "middle") +
+      mbCurveMk(r.t, last);
+  }
+  /* scene 44's end (scene 45 opens on it): the loop with theta hat's faces, the run's last state, the plot, its curves
+     and words */
+  function mbEnd(S) {
+    var all = mbLoop(S, {}).all;
+    return all.concat([S.svg(mbStateMk(MBR.length - 1, true)), S.svg(mbAxisMk()), mbPlSym(S), S.svg(mbOthersMk()), S.svg(mbSegMk()),
+      S.svg(mbWordsMk(Number(BG.lbar40[1].toFixed(1))))]);
+  }
+
   var P4 = [
-    { title: "Batches", build: function (S) {
-      var per = batchFacts(S);
+    /* ==== scene 42 (G28; round 2's PLAN.md, decisions 16, 20 and 21): page 3's places; batch 1's 20 rows light, 70
+       ms apart, and glide out of the wall into X_B, in the batch's order, y's 20 cells into y_B */
+    { title: "A batch", build: function (S) {
+      F(S, "batch", NB);
+      F(S, "guess G", GUESS3);
+      F(S, "sealedF", WR.sealed);
+      F(S, "batch rows 1", BG.batches[0]);
+      say(S, this, [
+        { text: "Between one and all: a mini-batch of " + NB + " purchases.", in: 1 },
+        { text: "A new order each epoch: every purchase once, " + NB + " at a time.", in: 4 }
+      ]);
+      var C1 = { motion: "crossFade" };
+      /* click 1: the compact wall and y, theta hat at the guess, the sealed prices (crossFade). X_B's Box and y_B's
+         column first (click 3), under the copies; the copies under theta hat's Box (y's cells pass under it) and under
+         the lit rows (they glide out from under them) */
+      mbWall(S, C1);
+      S.svg(XBW.frame(), { in: 3, motion: "crossFade" });
+      S.svg(mbColMk(MB.y), { in: 3, motion: "crossFade" });
+      mbOut(S, mbCopies(S, BG.batches[0], { in: 3 }), 3);
+      mbTheta(S, GUESS3, { box: C1, ents: C1, sym: C1 });
+      /* click 2: batch 1's rows light, 70 ms apart (lights) */
+      mbLit(S, BG.batches[0], { in: 2 });
+      loSealed(S, { box: C1, prices: C1, sym: C1 });
+      /* click 3: the copies glide out (mbOut); the names and "20 purchases" as the first rows land */
+      ["xb", "yb"].forEach(function (k) { mbSym(S, k, { in: 3, delay: T.GlideAside, motion: "crossFade" }); });
+      S.svg(mbCountMk(), { in: 3, delay: T.GlideAside, motion: "crossFade" });
+    } },
+
+    /* ==== scene 43 (G28; round 2's PLAN.md, decisions 20 and 21): the batch's loop, one step: y hat_B, l_k, l bar_B,
+       the nablas, the step; the copies glide back as batch 2's rows light */
+    { title: "Its loop", build: function (S) {
+      var B1 = BG.batches[0], B2 = BG.batches[1];
+      F(S, "batch", NB);
+      F(S, "guess G", GUESS3);
+      F(S, "sealedF", WR.sealed);
+      F(S, "batch rows 1", B1);
+      F(S, "batch rows 2", B2);
+      F(S, "batch lbar 1", MB1.lbar);
+      F(S, "eps2", GD.eps);
+      F(S, "batch nablas 1", MB1.nabS);
+      F(S, "alphaB", GD.alphaB);
+      F(S, "batch theta 1", MB1.afterS);
       say(S, this, []);
-      /* the wall of the batch: a caption above it, on one line (at 560 px "mini-batch" broke at its hyphen) */
-      capt(S, "Between one and all: a mini-batch.", { to: [SWX[1], SWY, SWW, SWH], side: "above", w: 600, in: 2 });
-      per.forEach(function (n, i) { S.svg(smallWallMk(i, n), { delay: i * T.CrossFade, motion: "crossFade" }); });
-    } },
-
-    { title: "The batch's loss", build: function (S) {
-      var per = batchFacts(S), fade = { name: "crossFade", dur: T.Fade };
-      say(S, this, [{ text: "The batch's mean loss gives the nablas.", in: 2 }]);
-      /* the walls of one and of all purchases fade; the batch's stays */
-      per.forEach(function (n, i) {
-        var it = S.svg(smallWallMk(i, n));
-        if (n !== GD.batch) S.leave(it, 1, fade);
+      var FADE = { name: "crossFade", dur: T.Fade }, P;
+      function IN(at, d) { return { in: at, delay: d || 0, motion: "crossFade" }; }
+      /* click 5: a caption left of the nablas, its tip 12 px off the widest, on row 13 (under X_B, over the strip) */
+      var wide = 0;
+      MB1.nabS.forEach(function (v, j) { if (figW(v, T.Value) > figW(MB1.nabS[wide], T.Value)) wide = j; });
+      var nw = figW(MB1.nabS[wide], T.Value) + 6;
+      capt(S, "The batch's mean loss gives the nablas.", { to: [MB.nr - nw, WB.y, nw, SL.bh], side: "left",
+        along: (LO.cy(13) - WB.y) / SL.bh, in: 5, out: 7 });
+      /* the arrows of clicks 1 and 2 first, under theta hat's Box and y_B's column, which they pass */
+      mbArrow(S, "yh", { in: 1 });
+      mbArrow(S, "l", { in: 2 });
+      /* scene 42's end; y hat_B's and l_k's columns (clicks 1 and 2) under their cells */
+      mbWall(S);
+      S.svg(XBW.frame());
+      S.svg(mbColMk(MB.y));
+      S.svg(mbColMk(MB.yh), IN(1));
+      S.svg(mbColMk(MB.l), IN(2));
+      var cp = mbCopies(S, B1);
+      var th = mbTheta(S, GUESS3);
+      var lit1 = mbLit(S, B1);
+      els(loSealed(S)).forEach(function (it) { S.leave(it, 1, FADE); });
+      ["xb", "yb"].forEach(function (k) { mbSym(S, k); });
+      S.svg(mbCountMk());
+      /* click 1: the sealed prices go; the arrow (drawOn), y hat_B's column and symbol, y hat_B = X_B theta hat in the
+         strip; its 20 cells (cascade) */
+      mbSym(S, "yh", IN(1));
+      var yf = slForm(S, FORM5.yh, IN(1, T.CrossFade));
+      var yh = B1.map(function (k, i) { return S.svg(mbCellMk(MB.yh, i, D.ROLES.predictions)); });
+      S.cascade(yh, 1, { delay: 2 * T.CrossFade });
+      /* click 2: the line goes; the arrow (drawOn), l_k's column and symbol; its 20 cells (cascade) */
+      S.leave(yf, 2, FADE);
+      mbSym(S, "l", IN(2));
+      var ls = B1.map(function (k, i) { return S.svg(mbCellMk(MB.l, i, D.ROLES.losses)); });
+      S.cascade(ls, 2, { delay: T.DrawOn });
+      /* click 3: the arrow down (drawOn); l bar_B = mean of l_k over the batch B = 2140.6 in the strip, l_k flying out
+         of its column (the cells stay); 2140.6 into l bar_B's panel, its face and symbol as it lands */
+      mbArrow(S, "lb", { in: 3 });
+      P = FORM5.lb;
+      var D3 = T.CrossFade, D3b = D3 + T.Fly, D3c = D3b + T.CrossFade, D3d = D3c + T.CrossFade;
+      var lf = [slForm(S, parts(P, [0]), IN(3)),
+        slForm(S, parts(P, [1]), { in: 3, delay: D3, motion: { name: "fly", from: [MB.l + LO.cw / 2, MB.mid], k: 0.4, ink: true } }),
+        slForm(S, parts(P, [2]), IN(3, D3b)), slForm(S, parts(P, [3]), IN(3, D3c))];
+      var face = S.svg(mbLbFaceMk(false), IN(3, D3d + T.Fly - T.CrossFade));
+      mbSym(S, "lb", IN(3, D3d + T.Fly - T.CrossFade));
+      var lbf = S.svg(loFigMk(MB.lb.cx, MB.lb.cy, MB1.lbar), { in: 3, delay: D3d, motion: { name: "fly", from: lf[3], k: KFE4, ink: true } });
+      /* click 4: the strip's line goes (2140.6 stands in l bar_B's panel; the line ended 4 px off the nabla of row 19);
+         the back arrow to theta hat (drawOn), the tags nabla and eps = 0.001; the nablas out of theta hat's entries
+         (burst), nabla over them */
+      lf.forEach(function (it) { S.leave(it, 4, FADE); });
+      mbArrow(S, "back", { in: 4 });
+      slSyms(S, "tag", IN(4, T.DrawOn));
+      var eps = mbEps(S, IN(4, T.DrawOn));
+      var nabs = MB1.nabS.map(function (v, j) { return S.svg(mbNabMk(j, v), { in: 4 }); });
+      S.burst(th.ents, nabs, 4, { delay: T.DrawOn + T.CrossFade });
+      var nsym = mbNabSym(S, IN(4, T.DrawOn + T.CrossFade));
+      /* click 6: theta hat <- theta hat - alpha nabla, alpha = 0.05 in the strip; the 20 entries flip */
+      var uf = slForm(S, FORM5.upd, IN(6));
+      th.ents.forEach(function (it, j) {
+        S.swap(it, S.svg(slEntMk(j, MB1.afterS[j], true), { in: 6 }), 6, { name: "flip", delay: T.CrossFade });
       });
-      formula(S, FORM3.batch, { delay: T.Fade, motion: "crossFade" });
+      /* click 7: y hat_B's and l_k's cells, l bar_B's figure, the nablas, the tag eps and the line go, l bar_B's face
+         empties; the copies glide back into the wall and y (GlideAside, 70 ms apart) as batch 2's rows light */
+      yh.concat(ls, nabs, [lbf, nsym, eps, uf, lit1]).forEach(function (it) { S.leave(it, 7, FADE); });
+      S.swap(face, S.svg(mbLbFaceMk(true), { in: 7 }), 7, FADE);
+      mbBack(S, cp, 7);
+      mbLit(S, B2, { in: 7 });
     } },
 
+    /* ==== scene 44 (G28; round 2's PLAN.md, decision 25): page 3's plot beside the loop with full batch's and SGD's
+       curves; the mini-batch's first step, then its run to epoch 40, a movie */
+    { title: "Its progress", build: function (S) {
+      F(S, "batch", NB);
+      F(S, "batch rows 2", BG.batches[1]);
+      F(S, "batch theta 1", MB1.afterS);
+      F(S, "lbarF0", LOV.lb0);
+      var steps = F(S, "batch lbar steps", BG.lbarSteps.map(function (v) { return Number(v.toPrecision(4)); }));
+      F(S, "batch orders", [BG.batches[0]].concat(MBR.map(function (r) { return r.B; })));
+      F(S, "batch steps", BG.race);
+      F(S, "batch thetas", BG.thetas);
+      F(S, "batch ends 40", BG.ends40);
+      F(S, "batch 40", BG.lbar40.slice(1).map(sig3));
+      var b1 = F(S, "batch 1", Number(BG.lbar40[1].toFixed(1)));
+      F(S, "lbarF 40", LBF.slice(1, RACE.epochs + 1).map(sig3));
+      F(S, "sgd 40", SG.lbar40.slice(1).map(sig3));
+      F(S, "sgd lbar steps", SG.lbarSteps.map(function (v) { return Number(v.toPrecision(3)); }));
+      F(S, "race0", RW0);
+      if (MBR.length !== PER - 1 + RACE.epochs - 1 || BG.lbar40.length !== RACE.epochs + 1) throw new Error("G28: the run's states");
+      say(S, this, [{ text: "After one epoch: mini-batch " + b1 + ", in " + PER + " steps.", in: 3 }]);
+      var FADE = { name: "crossFade", dur: T.Fade }, k;
+      /* scene 43's end; "20 purchases" fades on click 1, where the plot comes */
+      var q = mbLoop(S, { lit: BG.batches[1], th: MB1.afterS });
+      S.leave(S.svg(mbCountMk()), 1, FADE);
+      /* click 1, after the count's fade (it stands where the plot's Box comes): the plot (crossFade): its axes, its
+         symbol, full batch's and SGD's curves with their names; the mini-batch's first step (drawOn), the figures of
+         its two points */
+      var D1 = T.Fade;
+      S.svg(mbAxisMk(), { delay: D1, motion: "crossFade" });
+      mbPlSym(S, { delay: D1, motion: "crossFade" });
+      S.svg(mbOthersMk(), { delay: D1, motion: "crossFade" });
+      S.svg(mbSegMk(), { delay: D1 + T.CrossFade, motion: "drawOn" });
+      var figs = [S.svg(mbStartMk(LOV.lb0, -52), { delay: D1 + T.CrossFade + T.DrawOn, motion: "crossFade" }),
+        S.svg(mbStartMk(steps[1], -8), { delay: D1 + T.CrossFade + T.DrawOn, motion: "crossFade" })];
+      /* click 2: theta hat's figures, batch 2's lit rows and the two figures go (the movie draws the faces' figures and
+         the lit rows); the run, then the figure of epoch 1 and the name */
+      q.ents.forEach(function (it) { S.leave(it, 2, NOW); });
+      S.svg(mbFacesMk(), { in: 2, motion: NOW });
+      S.leave(q.lit, 2, NOW);
+      figs.forEach(function (it) { S.leave(it, 2, FADE); });
+      var mv = [];
+      for (k = 0; k < MBR.length; k += 1) mv.push(mbStateMk(k, k === MBR.length - 1));
+      S.movie(2, mv);
+      S.svg(mbWordsMk(b1), { in: 2, delay: movieEnd(mv.length), motion: "crossFade" });
+    } },
+
+    /* ==== scene 45: G12's G.8, the steps of an epoch per method (until G29 replaces it); scene 44's end goes as it
+       opens */
     { title: "Steps per epoch", build: function (S) {
       var per = batchFacts(S), steps = F(S, "steps per epoch", per.map(function (n) { return NW / n; }));
       say(S, this, [{ text: "PyTorch trains in mini-batches.", in: 2 }]);
-      before(S, FORM3.batch);
-      S.leave(S.svg(smallWallMk(per.indexOf(GD.batch), GD.batch)), 1, { name: "crossFade", dur: T.Fade });
+      mbEnd(S).forEach(function (it) { S.leave(it, 1, { name: "crossFade", dur: T.Fade }); });
       S.svg(tableMk([per, steps]), { delay: T.Fade, motion: "crossFade" });
       button(S, CURVE7, "Part 7, any curve", 3, "crossFade");
     } }
@@ -11223,8 +11776,8 @@ window.AIP_MARKET = {
     pre.textContent += "\n" + lines.join("\n");
   }
 
-  /* ==== the pages: PAGES[n - 1] (1: A; 2: D; 3 and 4: G); FIRST: each page's first scene in the market's TOTAL (44
-     since G26: 1, 19, 35, 42), from the pages' lengths; NEXT: where a page's last click leads (GD-PLAN.md, "Next
+  /* ==== the pages: PAGES[n - 1] (1: A; 2: D; 3 and 4: G); FIRST: each page's first scene in the market's TOTAL (45
+     since G28: 1, 19, 35, 42), from the pages' lengths; NEXT: where a page's last click leads (GD-PLAN.md, "Next
      buttons") */
   var PAGES = [{ file: "05_market_1_method.html", title: "The market", scenes: P1 },
     { file: "05_market_2_purchases.html", title: "Many purchases", scenes: P2 },

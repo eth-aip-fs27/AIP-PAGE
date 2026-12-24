@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, and of weekend 3 a sketch into
+# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, and of weekend 3 two sketches into
 # public/viz/we3/ and a notebook into public/exercises/we3/, byte for byte, from the clones of their source
 # repositories, which sit beside this site's folder; then prints each repository's commit.
 # The copies and their sources: CLAUDE.md, "Materials". The script copies what is committed at each clone's
@@ -167,3 +167,12 @@ copy "$TMP/wattbot/w3-rag/competition/template" "$WATTBOT" $WB_FILES
 copy "$TMP/wattbot/w3-rag/competition/data" "$WATTBOT" $WB_DATA
 copy "$TMP/wattbot/w3-rag/competition/kaggle" "$WATTBOT" kaggle.html
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WB_FILES $WB_DATA kaggle.html | wc -w | tr -d ' ') files to public/exercises/we3/wattbot/"
+
+# 11. Weekend 3: the sketch on contrastive learning (speed dating, then the useless shop), a start page and one file per
+# finished scene, for Carlos's review (24 December 2026). No page of the site links it.
+CLS="$SITE/public/viz/we3/contrastive-learning-sketch"
+snapshot "$SETUP" cls w3-rag/contrastive-learning/sketch
+rm -rf "$CLS"
+CLS_FILES="index.html 1_speed_dating.html"
+copy "$TMP/cls/w3-rag/contrastive-learning/sketch" "$CLS" $CLS_FILES
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $CLS_FILES | wc -w | tr -d ' ') files to public/viz/we3/contrastive-learning-sketch/"

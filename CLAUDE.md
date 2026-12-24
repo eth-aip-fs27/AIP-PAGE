@@ -123,6 +123,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
   `cf0132e`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
+- Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
+  2026: "publish on the website as soon as they have something I can review"):
+  `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`),
+  from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `4ddbac9`. No page of the site links it; its files load
+  nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
   2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's pages on
   Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`, `wattbot_prepare.py`,
@@ -557,3 +562,5 @@ Materials list: Recaps, Visualizations, Coding exercises.
 - 2026-12-24: the module recopied, w1-cx-private `d4b0a3e` (R18): part 4 anew, scenes 23 to 33: the carrier's rule,
   the limits subtracted from the matrix product, the lamps 1 or 0 with their icons below, the fee as a stack with v
   after the lamps' eclipse; the new numbers in the model, the shell's pages and the exercises; only this folder copied.
+- 2026-12-24: weekend 3's sketch on contrastive learning, setup `4ddbac9`: the start page and scene 1 (speed dating, the
+  ratings and the guesses; 7 slides, 42 clicks); scenes 2 to 4 follow; only these files copied.

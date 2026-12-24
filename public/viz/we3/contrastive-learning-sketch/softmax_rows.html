@@ -4776,7 +4776,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   }
 
   window.SLIDES.push({ title: "The softmax, row by row", build: function (S) {
-    C.say(S, [[1, "Five questions, five documents. For each question we want probabilities over the documents."], [2, "We take out row 1: question 1 and its similarities to the five documents."],
+    C.say(S, [[1, "For each question we want probabilities over the five documents."], [2, "We take out row 1: question 1 and its similarities to the five documents."],
       [3, "First, times 5. Without it, even a perfect match would get a probability of at most " + show(TOP, 2) + "."], [4, "The exponential: all five numbers are positive now."],
       [5, "The sum of the five: " + show(STEPS[0].t, 2) + "."], [6, "Each number divided by the sum: " + show(STEPS[0].e[0], 2) + " / " + show(STEPS[0].t, 2) + " = " + show(STEPS[0].p[0], 2) + "."], [7, "Together they make 1: the probabilities for question 1."],
       [8, "Row 2: the same steps."], [9, "The other three rows."], [10, "One question, one row: each row adds up to 1. That is why we go row by row."]]);

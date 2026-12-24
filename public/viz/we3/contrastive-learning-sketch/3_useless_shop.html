@@ -4325,6 +4325,21 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       '<path d="M-26,12 Q-11,' + (24 + b) + ' 5,13" style="fill:none;' + k + '"/></g>';
   }
 
+  /* ==== a document: a sheet with a folded corner, sharp corners else (a question's slip has round ones). leaf: its top left corner at (x, y), w x h px, the
+     fold f px; o.sw the line. paper: a small one, its middle at (cx, cy), h px high and 0.82 h wide: lines instead of words, over them the picture of the
+     product j that it is about (j null: lines only) */
+  function leaf(x, y, w, h, f, o) {
+    var k = "stroke:" + INK + ";stroke-width:" + f2((o && o.sw) || 3) + ";stroke-linejoin:round";
+    return '<path d="M' + f2(x) + "," + f2(y) + " H" + f2(x + w - f) + " L" + f2(x + w) + "," + f2(y + f) + " V" + f2(y + h) + " H" + f2(x) + ' Z" style="fill:' + WHITE + ";" + k +
+      '"/><path d="M' + f2(x + w - f) + "," + f2(y) + " V" + f2(y + f) + " H" + f2(x + w) + ' Z" style="fill:' + PAPER + ";" + k + '"/>';
+  }
+  function paper(j, cx, cy, h) {
+    var w = 0.82 * h, x = cx - w / 2, y = cy - h / 2, z = 0.57 * h;
+    function row(at, long) { return line(x + 0.14 * h, y + at * h, x + (0.14 + long) * h, y + at * h, GREY, Math.max(1.6, 0.045 * h)); }
+    return leaf(x, y, w, h, 0.22 * h, { sw: Math.max(2, 0.034 * h) }) + (j == null ? row(0.34, 0.3) + row(0.5, 0.54) + row(0.66, 0.54) + row(0.82, 0.38) :
+      move(cx - z / 2, y + 0.42 * h - z / 2, RAG.items[j].icon, z / 100) + row(0.79, 0.54) + row(0.9, 0.34));
+  }
+
   /* ==== lines and arrows */
   function path(pts, col, w, o) {
     o = o || {};
@@ -4488,7 +4503,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   global.CL = { SD: SD, RAG: RAG, SHOP: global.SHOP, dot: dot, len: len, unit: unit, cosine: cosine, table: table, softmax: softmax, turn: turn, step: step, show: show, INK: INK, GREY: GREY, GHOST: GHOST,
     PAPER: PAPER, WHITE: WHITE, GOLD: GOLD, BLUE: BLUE, RED: RED, LAY: LAY, LADY: LADY, MAN: MAN, lit: lit, ink: ink, tone: tone, word: word, fade: fade, move: move, name: name, math: math, sex: sex, cell: cell, mat: mat, star: star, stars: stars,
-    person: person, encoder: encoder, path: path, arrow: arrow, curve: curve, plot: plot, live: live, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, button: button, openPage: openPage, run: run };
+    person: person, encoder: encoder, leaf: leaf, paper: paper, path: path, arrow: arrow, curve: curve, plot: plot, live: live, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, button: button, openPage: openPage, run: run };
 })(window);
 
 </script>
@@ -4911,8 +4926,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 </script>
 <script>
 /* s3_search.js: the search (block F of BLOCKS.md; notes/page-3.jpg, upper half, and page-4.jpg, left part).
-   3.4 "The strategy": the question goes through the encoder, then the products. 3.5 "Which product fits?": the cosine similarity of the
-   question with each product. 3.6 "From similarities to a ranking": softmax, probabilities, pie chart, ranking, the chat.
+   3.4 "The strategy": the question goes through the encoder, then the documents about the products (Carlos, 24 December 2026: what goes in "is not
+   the product, but a document with info about the product"). 3.5 "Which product fits?": the cosine similarity of the question with each document. 3.6 "From similarities to a ranking": softmax, probabilities, pie chart, ranking, the chat.
    One picture for the three slides: its clicks are counted on (3.4: 1 to 7, 3.5: 8 to 12, 3.6: 13 to 20) and every piece keeps its place, so
    the first click of a slide is the last picture of the slide before. All numbers: C.RAG.ask. */
 (function () {
@@ -4921,9 +4936,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   var INK = C.INK, GREY = C.GREY, GHOST = C.GHOST, WHITE = C.WHITE, COAT = "#5B9AED", five = [0, 1, 2, 3, 4];
 
   /* ==== the places. YQ: the question's row, Y: the five products' rows, HEAD: the columns' names; X: the middles of the columns (bar:
-     where the bars start). COAT: the customer's, as on slide 3.3 */
+     where the bars start), doc: the document beside its card, open: where it is read. COAT: the customer's, as on slide 3.3 */
   var YQ = 285, Y = five.map(function (i) { return 424 + 106 * i; }), YSUM = 914;
-  var X = { person: 134, bubble: 320, card: 248, enc: 552, vec: 766, sim: 962, soft: 1046, prob: 1137, bar: 1190, pie: 1457, list: 1766 };
+  var X = { person: 134, bubble: 320, card: 248, doc: 430, open: 319, enc: 552, vec: 766, sim: 962, soft: 1046, prob: 1137, bar: 1190, pie: 1457, list: 1766 };
   var MOUTH = X.enc - 70, HEAD = 347, UNIT = 200, PIE = { x: X.pie, y: 640, r: 140 }, DIAL = { x: 1440, y: 756, r: 250 };
 
   /* the share of an even e between a and b, not eased: the time of one thing in a run */
@@ -4955,6 +4970,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   function icon(i, cx, cy, s) { return move(cx - s / 2, cy - s / 2, R.items[i].icon, s / 100); }
   var NAMES = R.items.map(function (t) { return lines(t.name, 26, 200); }), ASK = lines(A.q, 26, 224);
   function card(i) { return D.rect(-152, -44, 304, 88, WHITE, { stroke: INK, sw: 2.5, extra: ' rx="12"' }) + icon(i, -106, 0, 68) + para(-60, 0, NAMES[i], 26, 31); }
+  /* the document about product i, large enough to be read: its name and its description */
+  var TEXT = R.items.map(function (t) { return lines(t.line, 18, 266); });
+  function doc(i) { return C.leaf(-145, -46, 290, 92, 20, { sw: 2.5 }) + word(-131, -25, R.items[i].name, 20) + para(-131, 12, TEXT[i], 18, 23, { w: 500 }); }
   /* the main words of the question, where they stand in its bubble */
   var KEYS = ["gym", "Sunday"].map(function (s) {
     var n = ASK.findIndex(function (t) { return t.indexOf(s) >= 0; });
@@ -5060,9 +5078,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
     /* == 3.4: the camera (large on the question's row, then with the first product, then all), the encoder and its readings */
     var z7 = part(g(7), 0, 0.16), zoom = mix(2.1, 1, z7), tx = mix(960 - 2.1 * 494, 0, z7), ty = mix(mix(590, 395, part(g(6), 0, 0.18)) - 2.1 * YQ, 0, z7);
-    var turn = five.map(function (k) { return k ? seg(g(7), RUN7[k - 1], RUN7[k]) : seg(g(6), 0.12, 1); });
-    var read = turn.map(function (t) { return seg(t, 0.2, 1); }), ye = YQ;
-    turn.forEach(function (t, k) { ye = mix(ye, Y[k], part(t, 0, 0.22)); });
+    var turn = five.map(function (k) { return k ? seg(g(7), RUN7[k - 1], RUN7[k]) : seg(g(6), 0.46, 1); });
+    var read = turn.map(function (t, k) { return k ? seg(t, 0.2, 1) : t; }), ye = YQ;
+    turn.forEach(function (t, k) { ye = mix(ye, Y[k], k ? part(t, 0, 0.22) : part(g(6), 0.06, 0.2)); });
     ye = mix(ye, YQ, part(g(7), 0.93, 1));
     var now = [g(3)].concat(read).filter(function (u) { return u > 0 && u < 1; })[0] || 0, seen = part(g(6), 0, 0.1);
 
@@ -5075,8 +5093,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     var table = fade(part(g(1), 0.62, 0.95), C.person(X.person, YQ, 84, COAT)) + (g(1) < 1 ? "" : move(X.bubble, YQ, bubble(part(g(4), 0, 0.2) * (1 - seen)))) +
       way(456, YQ, g(2), part(g(3), 0.64, 1)) + reading(bubble(0), X.bubble, YQ, A.v, g(3)) + fade(part(g(3), 0.8, 1), word(X.vec, YQ - 45, "embedding", 24, { a: "middle", col: GREY }));
     five.forEach(function (k) {
-      var op = k ? part(g(7), 0.04 + 0.03 * k, 0.12 + 0.03 * k) : part(g(6), 0.04, 0.18);
-      table += fade(op * lit[k], move(X.card, Y[k], card(k)) + way(404, Y[k], part(read[k], 0, 0.3), part(read[k], 0.64, 1)) + reading(card(k), X.card, Y[k], A.D[k], read[k]));
+      var op = k ? part(g(7), 0.04 + 0.03 * k, 0.12 + 0.03 * k) : part(g(6), 0.02, 0.12), open = k ? part(turn[k], 0, 0.2) : part(g(6), 0.2, 0.32); /* the document grows out of the small one */
+      table += fade(op * lit[k], move(X.card, Y[k], card(k)) + fade(k ? 1 : part(g(6), 0.12, 0.2), C.paper(null, X.doc, Y[k], 54)) + way(456, Y[k], part(read[k], 0, 0.3), part(read[k], 0.64, 1)) +
+        (open > 0 && read[k] <= 0 ? fade(part(open, 0, 0.3), move(mix(X.doc, X.open, open), Y[k], doc(k), mix(0.15, 1, open))) : "") + reading(doc(k), X.open, Y[k], A.D[k], read[k]));
     });
     /* the main words of the question go through the encoder to a place under the embedding; how do we train the encoder? */
     if (seen < 1) {
@@ -5175,11 +5194,11 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   window.SLIDES.push({ title: "The strategy", build: function (S) {
     C.say(S, [[1, "A customer asks."], [2, "An encoder, a neural network (a transformer), reads the question."], [3, "Out comes a vector: the embedding of the question."],
       [4, "The embedding holds the main features of the question."], [5, "How do we train this network? We do that later."],
-      [6, "The same encoder reads each product: its name and its description."], [7, "Every product gets its embedding, here five of the twelve."]]);
-    show(S, 0, 7, { 1: 1700, 2: 600, 3: 2400, 4: 1600, 5: 600, 6: 2800, 7: 3000 }, { 1: true, 3: true, 4: true, 6: true, 7: true });
+      [6, "The same encoder reads a document about each product: its name and its description."], [7, "Every document gets its embedding, here five of the twelve."]]);
+    show(S, 0, 7, { 1: 1700, 2: 600, 3: 2400, 4: 1600, 5: 600, 6: 4400, 7: 3600 }, { 1: true, 3: true, 4: true, 6: true, 7: true });
   } }, { title: "Which product fits?", build: function (S) {
-    C.say(S, [[1, "The question and the products are vectors now. Which product fits the question?"], [2, "We compare: the cosine similarity of the question and the first product."],
-      [3, "The same for the second product."], [4, "And for the other three."], [5, "The closer to 1, the better it fits."]]);
+    C.say(S, [[1, "The question and the documents are vectors now. Which product fits the question?"], [2, "We compare: the cosine similarity of the question and the first document."],
+      [3, "The same for the second document."], [4, "And for the other three."], [5, "The closer to 1, the better it fits."]]);
     show(S, 7, 5, { 2: 2400, 3: 2000, 4: 3000, 5: 900 }, { 2: true, 3: true, 4: true });
     S.fact("similarities", A.S.map(function (v) { return C.show(v, 2); }).join(" "), "0.98 0.24 \u22120.24 \u22120.71 \u22120.08");
   } }, { title: "From similarities to a ranking", build: function (S) {

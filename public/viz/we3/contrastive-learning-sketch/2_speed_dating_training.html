@@ -4325,6 +4325,21 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       '<path d="M-26,12 Q-11,' + (24 + b) + ' 5,13" style="fill:none;' + k + '"/></g>';
   }
 
+  /* ==== a document: a sheet with a folded corner, sharp corners else (a question's slip has round ones). leaf: its top left corner at (x, y), w x h px, the
+     fold f px; o.sw the line. paper: a small one, its middle at (cx, cy), h px high and 0.82 h wide: lines instead of words, over them the picture of the
+     product j that it is about (j null: lines only) */
+  function leaf(x, y, w, h, f, o) {
+    var k = "stroke:" + INK + ";stroke-width:" + f2((o && o.sw) || 3) + ";stroke-linejoin:round";
+    return '<path d="M' + f2(x) + "," + f2(y) + " H" + f2(x + w - f) + " L" + f2(x + w) + "," + f2(y + f) + " V" + f2(y + h) + " H" + f2(x) + ' Z" style="fill:' + WHITE + ";" + k +
+      '"/><path d="M' + f2(x + w - f) + "," + f2(y) + " V" + f2(y + f) + " H" + f2(x + w) + ' Z" style="fill:' + PAPER + ";" + k + '"/>';
+  }
+  function paper(j, cx, cy, h) {
+    var w = 0.82 * h, x = cx - w / 2, y = cy - h / 2, z = 0.57 * h;
+    function row(at, long) { return line(x + 0.14 * h, y + at * h, x + (0.14 + long) * h, y + at * h, GREY, Math.max(1.6, 0.045 * h)); }
+    return leaf(x, y, w, h, 0.22 * h, { sw: Math.max(2, 0.034 * h) }) + (j == null ? row(0.34, 0.3) + row(0.5, 0.54) + row(0.66, 0.54) + row(0.82, 0.38) :
+      move(cx - z / 2, y + 0.42 * h - z / 2, RAG.items[j].icon, z / 100) + row(0.79, 0.54) + row(0.9, 0.34));
+  }
+
   /* ==== lines and arrows */
   function path(pts, col, w, o) {
     o = o || {};
@@ -4488,7 +4503,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   global.CL = { SD: SD, RAG: RAG, SHOP: global.SHOP, dot: dot, len: len, unit: unit, cosine: cosine, table: table, softmax: softmax, turn: turn, step: step, show: show, INK: INK, GREY: GREY, GHOST: GHOST,
     PAPER: PAPER, WHITE: WHITE, GOLD: GOLD, BLUE: BLUE, RED: RED, LAY: LAY, LADY: LADY, MAN: MAN, lit: lit, ink: ink, tone: tone, word: word, fade: fade, move: move, name: name, math: math, sex: sex, cell: cell, mat: mat, star: star, stars: stars,
-    person: person, encoder: encoder, path: path, arrow: arrow, curve: curve, plot: plot, live: live, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, button: button, openPage: openPage, run: run };
+    person: person, encoder: encoder, leaf: leaf, paper: paper, path: path, arrow: arrow, curve: curve, plot: plot, live: live, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, button: button, openPage: openPage, run: run };
 })(window);
 
 </script>

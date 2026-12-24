@@ -127,9 +127,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
-  `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `62c97da`. Linked on weekend 3's page; its files load nothing from other
-  hosts and ask search engines to leave them out.
+  `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
+  `softmax_rows.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `c98ac79`. Linked on weekend 3's
+  page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `2_the_search_in_python.html`, `3_building_the_map.html`, `3_building_the_map_in_python.html`),
@@ -651,3 +651,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   socks can be held and moved (setup `57523ab`)
 - 2026-12-24: weekend 3's chip "Speed dating" moved from Friday 10:00 to Friday 08:00, right of "Matchmaker" (Carlos: "Yes,
   move it").
+- 2026-12-24: Weekend 3, the sketch on contrastive learning, after Carlos's review: the encoder reads a document about
+  each product, not the product; slide 4.5 applies the softmax in one step, its button opens the optional scene
+  `softmax_rows.html`; slide 4.9 goes on to the softmax, the pie chart and the ranking; setup `c98ac79`.

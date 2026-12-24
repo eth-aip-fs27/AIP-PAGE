@@ -1584,14 +1584,12 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
                  row); faces per column (an item's index, or a colour token: "Lime"; items 0, 1, ... by default); heads
                  per column above it (an item's index: its head; a name: a drawing or an icon; false: none; the faces
                  that are items by default); nums: the row numbers right of the block
-       stacks    [{ W, rows, icons, icons2, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
+       stacks    [{ W, rows, icons, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
                  { dots: true }], left to right; stack k + 1 takes the result row of stack k as its input. W: the
                  parameter block at the top right, one row per input entry (its faces those of the input's columns);
                  rows: the heads before its rows (an item's index or a name; stack 1: the input's heads; stack k + 1:
-                 the lampIcons of stack k, else its icons2, else its icons); icons: above its columns, over the unit
-                 words units; icons2 (kept until the pages and the shell leave it; R23 removes it if unused): the
-                 icons the columns take when their entries turn into lamps, at the same places (a cross-fade: pouch
-                 into discount); lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
+                 the lampIcons of stack k, else its icons); icons: above its columns, over the unit words units;
+                 lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
                  box (lamps "below": their own box; in "place": the result's), centred on its column, at the size
                  head; b: the bias row under W, "+" before it; res: the result row on the baseline under it (none:
                  its places, unlit panels; dark lamps when the lamps stand in place); lamps: the lamp row, at "place"
@@ -1600,9 +1598,6 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
                  { full, limits }: between the input and the result, one per row and column, full the value of a
                  full tube per column, limits per column (stack 1 only); sym: the width kept for the symbol of W left
                  of its heads (SHAPE.falk.sym). dots: three ink dots on the baseline, layers left out.
-       fee       (kept until the pages and the shell leave it; R23 removes it if unused) { v, c, y, icon }: the
-                 charges v, a row under the last stack's lamp row (or result row), one entry under each lamp; "+" and
-                 c, "=" and y on its right, the icon (donkey) above y
        gap       between blocks one over the other (G.gap); head: the size of heads and icons (Head)
      The fee as a stack (R15; round 5, decision 8): one more stack, right of a stack whose lamps stand in place: W the
      charges v, one column; b the entry c; res the entry y; icons the donkey above v's column; no lamps. The heads of
@@ -1613,12 +1608,11 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
      Each block: { box: [x, y, w, h] (for DL.dims), x, y, w, h, cx[j], cy[r], cells[r][j] (a cell's halo box, for
      DL.innerFly), rows[r], cols[j] (the boxes of a row's and a column's cells), frame (the box's markup), entries[r][j]
      (one markup each) }. F.input; F.stacks[k]: { W, b, res, lamps (a block of lamps: entries the lit or unlit lamps,
-     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], icons2[j], iconBox[j], units[j],
+     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], iconBox[j], units[j],
      lampIcons[j] and lampIconBox[j] (parts "stack k lamp icon j"), lift (from the lamps "below" to their place: the
      result row's height plus gap; S.eclipse's lift), plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns
      it }), sym: { W, res, lamps } (the anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows
-     left-aligned), right }; F.fee: { v, c,
-     y (blocks), plus, eq, icon, iconBox, sym: { v, y } }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
+     left-aligned), right }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
      the order of drawing; F.svg: all of it; F.boxes: [name, [x, y, w, h]] of every part's outer box and of the room
      kept for symbols, for tools/check_stack.py. Every markup is SVG in stage px: an element of its own on a page
      (S.svg), the same markup on every scene that shows it (S.kept). */
@@ -1708,7 +1702,7 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
       put("row numbers", F.nums, [right + 8, y, SF.num - 8, rb]);
       right += SF.num;
     }
-    var prev = { block: F.input, faces: faces, heads: heads, right: right }, last = null;
+    var prev = { block: F.input, faces: faces, heads: heads, right: right };
     F.stacks = (spec.stacks || []).map(function (st, k) {
       var S = { spec: st }, pre = "stack " + (k + 1) + " ";
       if (st.dots) {
@@ -1761,7 +1755,7 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
         if (sw) boxes.push([pre + "symbol W", [xW - 20 - sw, yW + S.W.h / 2 - T.SymbolM / 2, sw, T.SymbolM]]);
       }
       S.W.entries.forEach(function (row, i) { row.forEach(function (mk, j) { put(pre + "W " + (i + 1) + "," + (j + 1), mk); }); });
-      S.units = []; S.icons = []; S.icons2 = []; S.iconBox = [];
+      S.units = []; S.icons = []; S.iconBox = [];
       var uy = yW - SF.unit, itop = (st.units ? uy - 15 - SF.icon / 2 : yW - 16) - hs;
       range(nc).forEach(function (j) {
         var cx = S.W.cx[j];
@@ -1770,9 +1764,8 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
           put(pre + "unit " + (j + 1), S.units[j], [cx - S.W.cols[j][2] / 2, uy - 15, S.W.cols[j][2], 30]);
         }
         if (st.icons && st.icons[j]) {
-          var iw = Math.max(drawingW(st.icons[j], hs), st.icons2 && st.icons2[j] ? drawingW(st.icons2[j], hs) : 0);
+          var iw = drawingW(st.icons[j], hs);
           S.icons[j] = drawing(st.icons[j], cx, itop, hs);
-          if (st.icons2 && st.icons2[j]) S.icons2[j] = drawing(st.icons2[j], cx, itop, hs);
           S.iconBox[j] = [cx - iw / 2, itop, iw, hs];
           put(pre + "icon " + (j + 1), S.icons[j], S.iconBox[j]);
         }
@@ -1837,39 +1830,9 @@ Object.assign(window.AIP_MODEL.facts, {"(x3W+b).v": "-125", "X34": "1, 2, 2; 1, 
       }
       S.right = xW + wW;
       S.lampRow = lampRow;
-      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons2 || st.icons || null, right: S.right };
-      last = S;
+      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons || null, right: S.right };
       return S;
     });
-    if (spec.fee && last) {
-      var fe = spec.fee, L = last.lampRow, yv = L.y + L.h + gap, fx = L.x, ff = last.spec.colours || range(fe.v.length).map(function () { return "White"; });
-      var Fe = F.fee = {};
-      Fe.v = falkBlock(G, fx, yv, [fe.v], ff);
-      put("fee v", Fe.v.frame, Fe.v.box);
-      Fe.v.entries[0].forEach(function (mk, j) { put("fee v " + (j + 1), mk); });
-      var cyv = yv + row1 / 2, xc = fx + Fe.v.w + 2 * SF.sign;
-      Fe.plus = fig(fx + Fe.v.w + SF.sign, cyv, "+", SF.signSize, V("Ink"));
-      put("fee plus", Fe.plus, [fx + Fe.v.w + SF.sign - 18, cyv - 20, 36, 40]);
-      Fe.c = falkBlock(G, xc, yv, [[fe.c == null ? false : fe.c]], ["White"]);
-      put("fee c", Fe.c.frame, Fe.c.box);
-      put("fee c entry", Fe.c.entries[0][0]);
-      var xy = xc + Fe.c.w + 2 * SF.sign;
-      Fe.eq = fig(xc + Fe.c.w + SF.sign, cyv, "=", SF.signSize, V("Ink"));
-      put("fee eq", Fe.eq, [xc + Fe.c.w + SF.sign - 18, cyv - 14, 36, 28]);
-      Fe.y = falkBlock(G, xy, yv, [[fe.y == null ? false : fe.y]], ["White"]);
-      put("fee y", Fe.y.frame, Fe.y.box);
-      put("fee y place", Fe.y.places[0][0]);
-      if (fe.y != null) put("fee y entry", Fe.y.entries[0][0]);
-      var ic = fe.icon === undefined ? "donkey" : fe.icon;
-      if (ic) {
-        var iw2 = drawingW(ic, hs), icx = Fe.y.cx[0];
-        Fe.icon = drawing(ic, icx, yv - 16 - hs, hs);
-        Fe.iconBox = [icx - iw2 / 2, yv - 16 - hs, iw2, hs];
-        put("fee icon", Fe.icon, Fe.iconBox);
-      }
-      Fe.sym = { v: [fx - 22, cyv], y: [xy + Fe.y.w + 24, cyv] };
-      boxes.push(["symbol v", [fx - 22 - SF.symV, cyv - T.Symbol / 2, SF.symV, T.Symbol]]);
-    }
     F.parts = parts;
     F.boxes = boxes;
     F.svg = parts.map(function (p) { return p[1]; }).join("");
@@ -4835,16 +4798,26 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
   FULL[M.currency] = 100;
   FULL[M.weight_unit] = 40;
 
-  var G = new D.Geo({ w: 84, h: 68 }), GF = new D.Geo({ w: 84, h: 68, rw: 84 });
-  /* stall: the boxes at x, the tubes at tx, the results at px (P1's L1 in the shell's size) */
-  var S = { px: RIGHT - G.boxW(1, G.rw) };
-  S.tx = S.px - 26 - (T.TubeLen + 2 * T.TubeEnd);
-  S.x = S.tx - 56 - G.boxW(NI);
-  /* falk: u or U and the result at xR, the tubes at tx, the row indices at nx, X at xX (P1's L2, shorter tubes) */
-  var TL = 260, F = { xR: RIGHT - GF.boxW(2) };
-  F.tx = F.xR - 20 - (TL + 2 * T.TubeEnd);
+  /* the panels of the kinds fee and fee with row (no step draws them since R7) */
+  var G = new D.Geo({ w: 84, h: 68 }), GF = new D.Geo({ w: 84, h: 68, rw: 84 }), TL = 260;
+  /* R23 (round 5 PLAN.md, decision 2): a picture that does not fit its region takes the compact panels for its kind in
+     its mode, on every step alike: 84 x 52, figures 38 px, halo 4, tubes 30 px high. Regions: x 826 to 1830; y 168 in
+     an exercise (24 px under the tabs) or 228 in a session (24 px under the prompt bar) to 666 (24 px above the
+     checks) or 960 (24 px above the foot's buttons). stall and falk fitted neither mode at 84 x 68 (x from 776 and
+     818, y from 159; exercise 3 to x 1871): the compact panels in both modes, shorter tubes (the names of x and X
+     from x 829 at least) */
+  var GC = new D.Geo({ w: 84, h: 52, halo: 4, fs: 38 }), GCF = new D.Geo({ w: 84, h: 52, halo: 4, fs: 38, rw: 84 }), TUBE_C = 30;
+  /* stall: the boxes at x, the tubes at tx (len long, th high), the results at px (P1's L1 in the shell's size) */
+  var ST = { g: GC, len: 290, th: TUBE_C, px: RIGHT - GC.boxW(1, GC.rw) };
+  ST.tx = ST.px - 26 - (ST.len + 2 * T.TubeEnd);
+  ST.x = ST.tx - 56 - GC.boxW(NI);
+  /* falk: u or U and the result at xR, the tubes at tx (len long, th high), the row indices at nx, X at xX (P1's L2,
+     shorter tubes); right of U the room of the dimension line of U's rows (47 px; session 3 and exercise 3, step 4)
+     within x 1830 */
+  var F = { g: GCF, len: 176, th: TUBE_C, xR: 1830 - 47 - GCF.boxW(2) };
+  F.tx = F.xR - 20 - (F.len + 2 * T.TubeEnd);
   F.nx = F.tx - 14;
-  F.xX = F.nx - 36 - GF.boxW(NI);
+  F.xX = F.nx - 36 - GCF.boxW(NI);
   /* the heads before the rows of u or U: the kit's Head (60 px), centred on one axis 20 px from the box by the widest */
   F.hw = Math.max.apply(null, IT.map(function (it, j) { return D.headW(j, T.Head); }));
   F.hx = F.xR - 20 - F.hw / 2;
@@ -4972,7 +4945,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
      product plays when the run's result is that product of the entries drawn, or when the result raised and the
      lengths differ (the stop); a result of other code (a slip of an exercise) shows without a play. The icons above
      the totals: the pouch over shekels, the weight over kg (decision 12); results in kg in Lime. Dimension lines where
-     the lengths differ: the purchase's (X's columns) against u's (U's rows), as page 1, scene 7 and page 2, scene 13. */
+     the lengths differ: the purchase's (X's columns) against u's (U's rows), as page 1, scene 8 and page 2, scene 15. */
   var FACES = IT.map(function (it) { return it.colour; }), IP_GAP = 80, IS = 48;
   function cellB(g, cx, cy, w) { return [cx - g.cell(w) / 2, cy - g.rowH() / 2, g.cell(w), g.rowH()]; }
   function ringMk(b) {
@@ -5002,7 +4975,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
      its run when o.values; o: full, len, h */
   function tubeRuns(tx, cy, x, us, o, id) {
     var to = { full: o.full, len: o.len, h: o.h }, t = D.tube(tx, cy, D.runs(x, us), to), at = 0, q = 0, ids = [], out = "";
-    var vals = o.values ? D.values(t.spans, cy + T.TubeH / 2 + 38, T.Value).split("</text>").slice(0, -1) : [];
+    var vals = o.values ? D.values(t.spans, cy + (o.h || T.TubeH) / 2 + 38, T.Value).split("</text>").slice(0, -1) : [];
     x.forEach(function (c, j) {
       var mk;
       if (!c || !us[j]) mk = D.rect(t.x + t.cap + at * t.k - 2, cy - t.h / 2, 4, t.h, "none");
@@ -5070,8 +5043,10 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
 
   /* ==== stall: the prices above the heads, the purchases under them, per purchase its tube and its result */
   function stall(P) {
-    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise";
-    var y0 = ex ? 200 : 272, yH = y0 + G.boxH(1) + 16, ys = [yH + T.Head + 16];
+    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", S = ST, G = S.g;
+    /* the dimension line over u 54 px above it: from y 168 in an exercise, 258 in a session, so that the caption of
+       session 1, step 5 stands in three lines right of u between the prompt bar and the pouch (R23) */
+    var y0 = ex ? 222 : 312, yH = y0 + G.boxH(1) + 16, ys = [yH + T.Head + 16];
     ys.push(ys[0] + G.boxH(1) + 22);
     var u = sp.u ? vec(got(vs, sp.u)) : null, xe = list(sp.x).slice(0, 2), xs = xe.map(function (e) { return vec(got(vs, e)); });
     var n = NI;
@@ -5116,7 +5091,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
       if (x && u && x.length === u.length && counts(x) && u.every(function (p) { return p >= 0; })) {
         var total = dot(x, u), full = FULL[unit] || 100;
         while (total > full) full += FULL[unit] || 100;
-        var tr = tubeRuns(S.tx, cy, x, u, { full: full, values: true }, "t" + r);
+        var tr = tubeRuns(S.tx, cy, x, u, { full: full, len: S.len, h: S.th, values: true }, "t" + r);
         ids = tr.ids;
         P.add("t" + r, tr.svg);
         var kx = P.keys[xe[r]], ku = P.keys[sp.u];
@@ -5152,8 +5127,10 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
      top right (heads before its rows, units above its columns, the icons above them), the result under u or U, the
      tubes between; the pairs of a product meet left of the heads of u or U, pair j at the height of row j */
   function falk(P) {
-    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise";
-    var yU = ex ? 200 : 250, yX = yU + GF.boxH(NI) + (ex ? 12 : 30);
+    var sp = P.spec, vs = P.values, ex = P.o.mode === "exercise", GF = F.g, TL = F.len;
+    /* the icons above U 103 px above it: from y 168 in an exercise (U 224 px, 12 px, X 154 px: to y 661), 228 in a
+       session (R23) */
+    var yU = ex ? 271 : 331, yX = yU + GF.boxH(NI) + (ex ? 12 : 30);
     var X = sp.X ? mat(got(vs, sp.X)) : null, Ue = sp.U || sp.u, Uv = got(vs, Ue), U = null;
     if (sp.U) U = mat(Uv);
     else if (sp.u && vec(Uv)) U = Uv.map(function (c) { return [c]; });
@@ -5210,7 +5187,7 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     prods.forEach(function (q) { (rows[q.i] = rows[q.i] || []).push(q.j); });
     if (fits) {
       Object.keys(rows).forEach(function (i0) {
-        var i = +i0, row = X[i], out = "", hs = k > 1 ? 30 : T.TubeH;
+        var i = +i0, row = X[i], out = "", hs = k > 1 ? 30 : F.th;
         rows[i].forEach(function (j) {
           var col = U.map(function (r) { return r[j]; }), full = FULL[units[j]] || 100;
           if (!col.every(function (p) { return p >= 0; })) return;
@@ -5258,7 +5235,13 @@ window.LCD = {"exercise":{"given":"purchase = [2, 3, 2]\npurchase2 = [2, 2, 0]\n
     P.add("Rb", box(GF, F.xR, yX, m, k, GF.rw));
     P.add("R", rcells);
     var name = sp.name || (sp.kind === "matrix" ? "" : sp.result);
-    if (name) {
+    /* in an exercise right of the result's box, 10 px from it, where it ends within x 1830 (Inconsolata Bold: 0.46 of
+       the size a character), else left out: under the box stand the checks (R23) */
+    if (name && ex) {
+      if (F.xR + GF.boxW(k, GF.rw) + 10 + name.length * T.Code * 0.46 <= 1830) {
+        P.add("Rname@" + name, D.mono(LC.esc(name), F.xR + GF.boxW(k, GF.rw) + 10, yX + GF.boxH(m) / 2, T.Code, V("Ink"), "start", 700));
+      }
+    } else if (name) {
       var w = GF.boxW(k, GF.rw), lx = F.xR + w / 2, anchor = "middle";
       if (name.length * T.Code * 0.5 > w) { lx = RIGHT; anchor = "end"; }
       P.add("Rname", D.mono(LC.esc(name), lx, yX + GF.boxH(m) + 34, T.Code, V("Ink"), anchor, 700));

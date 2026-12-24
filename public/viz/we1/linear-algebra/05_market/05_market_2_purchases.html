@@ -1114,14 +1114,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
                  row); faces per column (an item's index, or a colour token: "Lime"; items 0, 1, ... by default); heads
                  per column above it (an item's index: its head; a name: a drawing or an icon; false: none; the faces
                  that are items by default); nums: the row numbers right of the block
-       stacks    [{ W, rows, icons, icons2, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
+       stacks    [{ W, rows, icons, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
                  { dots: true }], left to right; stack k + 1 takes the result row of stack k as its input. W: the
                  parameter block at the top right, one row per input entry (its faces those of the input's columns);
                  rows: the heads before its rows (an item's index or a name; stack 1: the input's heads; stack k + 1:
-                 the lampIcons of stack k, else its icons2, else its icons); icons: above its columns, over the unit
-                 words units; icons2 (kept until the pages and the shell leave it; R23 removes it if unused): the
-                 icons the columns take when their entries turn into lamps, at the same places (a cross-fade: pouch
-                 into discount); lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
+                 the lampIcons of stack k, else its icons); icons: above its columns, over the unit words units;
+                 lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
                  box (lamps "below": their own box; in "place": the result's), centred on its column, at the size
                  head; b: the bias row under W, "+" before it; res: the result row on the baseline under it (none:
                  its places, unlit panels; dark lamps when the lamps stand in place); lamps: the lamp row, at "place"
@@ -1130,9 +1128,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
                  { full, limits }: between the input and the result, one per row and column, full the value of a
                  full tube per column, limits per column (stack 1 only); sym: the width kept for the symbol of W left
                  of its heads (SHAPE.falk.sym). dots: three ink dots on the baseline, layers left out.
-       fee       (kept until the pages and the shell leave it; R23 removes it if unused) { v, c, y, icon }: the
-                 charges v, a row under the last stack's lamp row (or result row), one entry under each lamp; "+" and
-                 c, "=" and y on its right, the icon (donkey) above y
        gap       between blocks one over the other (G.gap); head: the size of heads and icons (Head)
      The fee as a stack (R15; round 5, decision 8): one more stack, right of a stack whose lamps stand in place: W the
      charges v, one column; b the entry c; res the entry y; icons the donkey above v's column; no lamps. The heads of
@@ -1143,12 +1138,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      Each block: { box: [x, y, w, h] (for DL.dims), x, y, w, h, cx[j], cy[r], cells[r][j] (a cell's halo box, for
      DL.innerFly), rows[r], cols[j] (the boxes of a row's and a column's cells), frame (the box's markup), entries[r][j]
      (one markup each) }. F.input; F.stacks[k]: { W, b, res, lamps (a block of lamps: entries the lit or unlit lamps,
-     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], icons2[j], iconBox[j], units[j],
+     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], iconBox[j], units[j],
      lampIcons[j] and lampIconBox[j] (parts "stack k lamp icon j"), lift (from the lamps "below" to their place: the
      result row's height plus gap; S.eclipse's lift), plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns
      it }), sym: { W, res, lamps } (the anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows
-     left-aligned), right }; F.fee: { v, c,
-     y (blocks), plus, eq, icon, iconBox, sym: { v, y } }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
+     left-aligned), right }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
      the order of drawing; F.svg: all of it; F.boxes: [name, [x, y, w, h]] of every part's outer box and of the room
      kept for symbols, for tools/check_stack.py. Every markup is SVG in stage px: an element of its own on a page
      (S.svg), the same markup on every scene that shows it (S.kept). */
@@ -1238,7 +1232,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       put("row numbers", F.nums, [right + 8, y, SF.num - 8, rb]);
       right += SF.num;
     }
-    var prev = { block: F.input, faces: faces, heads: heads, right: right }, last = null;
+    var prev = { block: F.input, faces: faces, heads: heads, right: right };
     F.stacks = (spec.stacks || []).map(function (st, k) {
       var S = { spec: st }, pre = "stack " + (k + 1) + " ";
       if (st.dots) {
@@ -1291,7 +1285,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         if (sw) boxes.push([pre + "symbol W", [xW - 20 - sw, yW + S.W.h / 2 - T.SymbolM / 2, sw, T.SymbolM]]);
       }
       S.W.entries.forEach(function (row, i) { row.forEach(function (mk, j) { put(pre + "W " + (i + 1) + "," + (j + 1), mk); }); });
-      S.units = []; S.icons = []; S.icons2 = []; S.iconBox = [];
+      S.units = []; S.icons = []; S.iconBox = [];
       var uy = yW - SF.unit, itop = (st.units ? uy - 15 - SF.icon / 2 : yW - 16) - hs;
       range(nc).forEach(function (j) {
         var cx = S.W.cx[j];
@@ -1300,9 +1294,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           put(pre + "unit " + (j + 1), S.units[j], [cx - S.W.cols[j][2] / 2, uy - 15, S.W.cols[j][2], 30]);
         }
         if (st.icons && st.icons[j]) {
-          var iw = Math.max(drawingW(st.icons[j], hs), st.icons2 && st.icons2[j] ? drawingW(st.icons2[j], hs) : 0);
+          var iw = drawingW(st.icons[j], hs);
           S.icons[j] = drawing(st.icons[j], cx, itop, hs);
-          if (st.icons2 && st.icons2[j]) S.icons2[j] = drawing(st.icons2[j], cx, itop, hs);
           S.iconBox[j] = [cx - iw / 2, itop, iw, hs];
           put(pre + "icon " + (j + 1), S.icons[j], S.iconBox[j]);
         }
@@ -1367,39 +1360,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       }
       S.right = xW + wW;
       S.lampRow = lampRow;
-      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons2 || st.icons || null, right: S.right };
-      last = S;
+      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons || null, right: S.right };
       return S;
     });
-    if (spec.fee && last) {
-      var fe = spec.fee, L = last.lampRow, yv = L.y + L.h + gap, fx = L.x, ff = last.spec.colours || range(fe.v.length).map(function () { return "White"; });
-      var Fe = F.fee = {};
-      Fe.v = falkBlock(G, fx, yv, [fe.v], ff);
-      put("fee v", Fe.v.frame, Fe.v.box);
-      Fe.v.entries[0].forEach(function (mk, j) { put("fee v " + (j + 1), mk); });
-      var cyv = yv + row1 / 2, xc = fx + Fe.v.w + 2 * SF.sign;
-      Fe.plus = fig(fx + Fe.v.w + SF.sign, cyv, "+", SF.signSize, V("Ink"));
-      put("fee plus", Fe.plus, [fx + Fe.v.w + SF.sign - 18, cyv - 20, 36, 40]);
-      Fe.c = falkBlock(G, xc, yv, [[fe.c == null ? false : fe.c]], ["White"]);
-      put("fee c", Fe.c.frame, Fe.c.box);
-      put("fee c entry", Fe.c.entries[0][0]);
-      var xy = xc + Fe.c.w + 2 * SF.sign;
-      Fe.eq = fig(xc + Fe.c.w + SF.sign, cyv, "=", SF.signSize, V("Ink"));
-      put("fee eq", Fe.eq, [xc + Fe.c.w + SF.sign - 18, cyv - 14, 36, 28]);
-      Fe.y = falkBlock(G, xy, yv, [[fe.y == null ? false : fe.y]], ["White"]);
-      put("fee y", Fe.y.frame, Fe.y.box);
-      put("fee y place", Fe.y.places[0][0]);
-      if (fe.y != null) put("fee y entry", Fe.y.entries[0][0]);
-      var ic = fe.icon === undefined ? "donkey" : fe.icon;
-      if (ic) {
-        var iw2 = drawingW(ic, hs), icx = Fe.y.cx[0];
-        Fe.icon = drawing(ic, icx, yv - 16 - hs, hs);
-        Fe.iconBox = [icx - iw2 / 2, yv - 16 - hs, iw2, hs];
-        put("fee icon", Fe.icon, Fe.iconBox);
-      }
-      Fe.sym = { v: [fx - 22, cyv], y: [xy + Fe.y.w + 24, cyv] };
-      boxes.push(["symbol v", [fx - 22 - SF.symV, cyv - T.Symbol / 2, SF.symV, T.Symbol]]);
-    }
     F.parts = parts;
     F.boxes = boxes;
     F.svg = parts.map(function (p) { return p[1]; }).join("");

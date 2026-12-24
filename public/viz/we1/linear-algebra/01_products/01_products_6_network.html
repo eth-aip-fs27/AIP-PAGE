@@ -1114,14 +1114,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
                  row); faces per column (an item's index, or a colour token: "Lime"; items 0, 1, ... by default); heads
                  per column above it (an item's index: its head; a name: a drawing or an icon; false: none; the faces
                  that are items by default); nums: the row numbers right of the block
-       stacks    [{ W, rows, icons, icons2, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
+       stacks    [{ W, rows, icons, lampIcons, units, b, res, lamps, at, colours, tubes, sym } or
                  { dots: true }], left to right; stack k + 1 takes the result row of stack k as its input. W: the
                  parameter block at the top right, one row per input entry (its faces those of the input's columns);
                  rows: the heads before its rows (an item's index or a name; stack 1: the input's heads; stack k + 1:
-                 the lampIcons of stack k, else its icons2, else its icons); icons: above its columns, over the unit
-                 words units; icons2 (kept until the pages and the shell leave it; R23 removes it if unused): the
-                 icons the columns take when their entries turn into lamps, at the same places (a cross-fade: pouch
-                 into discount); lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
+                 the lampIcons of stack k, else its icons); icons: above its columns, over the unit words units;
+                 lampIcons (R15): per column a drawing or an icon under the lamp row, 16 px under its
                  box (lamps "below": their own box; in "place": the result's), centred on its column, at the size
                  head; b: the bias row under W, "+" before it; res: the result row on the baseline under it (none:
                  its places, unlit panels; dark lamps when the lamps stand in place); lamps: the lamp row, at "place"
@@ -1130,9 +1128,6 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
                  { full, limits }: between the input and the result, one per row and column, full the value of a
                  full tube per column, limits per column (stack 1 only); sym: the width kept for the symbol of W left
                  of its heads (SHAPE.falk.sym). dots: three ink dots on the baseline, layers left out.
-       fee       (kept until the pages and the shell leave it; R23 removes it if unused) { v, c, y, icon }: the
-                 charges v, a row under the last stack's lamp row (or result row), one entry under each lamp; "+" and
-                 c, "=" and y on its right, the icon (donkey) above y
        gap       between blocks one over the other (G.gap); head: the size of heads and icons (Head)
      The fee as a stack (R15; round 5, decision 8): one more stack, right of a stack whose lamps stand in place: W the
      charges v, one column; b the entry c; res the entry y; icons the donkey above v's column; no lamps. The heads of
@@ -1143,12 +1138,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      Each block: { box: [x, y, w, h] (for DL.dims), x, y, w, h, cx[j], cy[r], cells[r][j] (a cell's halo box, for
      DL.innerFly), rows[r], cols[j] (the boxes of a row's and a column's cells), frame (the box's markup), entries[r][j]
      (one markup each) }. F.input; F.stacks[k]: { W, b, res, lamps (a block of lamps: entries the lit or unlit lamps,
-     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], icons2[j], iconBox[j], units[j],
+     places the dark ones), heads[i] and headBox[i] (before W's rows), icons[j], iconBox[j], units[j],
      lampIcons[j] and lampIconBox[j] (parts "stack k lamp icon j"), lift (from the lamps "below" to their place: the
      result row's height plus gap; S.eclipse's lift), plus, tubes[r][j] ({ body, lights, limit, t: as DL.tube returns
      it }), sym: { W, res, lamps } (the anchors of the symbols: [x, cy]; W right-aligned over the heads, the rows
-     left-aligned), right }; F.fee: { v, c,
-     y (blocks), plus, eq, icon, iconBox, sym: { v, y } }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
+     left-aligned), right }; F.inHeads[j], F.inHeadBox[j], F.nums, F.sym.input; F.parts: [name, markup] in
      the order of drawing; F.svg: all of it; F.boxes: [name, [x, y, w, h]] of every part's outer box and of the room
      kept for symbols, for tools/check_stack.py. Every markup is SVG in stage px: an element of its own on a page
      (S.svg), the same markup on every scene that shows it (S.kept). */
@@ -1238,7 +1232,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       put("row numbers", F.nums, [right + 8, y, SF.num - 8, rb]);
       right += SF.num;
     }
-    var prev = { block: F.input, faces: faces, heads: heads, right: right }, last = null;
+    var prev = { block: F.input, faces: faces, heads: heads, right: right };
     F.stacks = (spec.stacks || []).map(function (st, k) {
       var S = { spec: st }, pre = "stack " + (k + 1) + " ";
       if (st.dots) {
@@ -1291,7 +1285,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         if (sw) boxes.push([pre + "symbol W", [xW - 20 - sw, yW + S.W.h / 2 - T.SymbolM / 2, sw, T.SymbolM]]);
       }
       S.W.entries.forEach(function (row, i) { row.forEach(function (mk, j) { put(pre + "W " + (i + 1) + "," + (j + 1), mk); }); });
-      S.units = []; S.icons = []; S.icons2 = []; S.iconBox = [];
+      S.units = []; S.icons = []; S.iconBox = [];
       var uy = yW - SF.unit, itop = (st.units ? uy - 15 - SF.icon / 2 : yW - 16) - hs;
       range(nc).forEach(function (j) {
         var cx = S.W.cx[j];
@@ -1300,9 +1294,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           put(pre + "unit " + (j + 1), S.units[j], [cx - S.W.cols[j][2] / 2, uy - 15, S.W.cols[j][2], 30]);
         }
         if (st.icons && st.icons[j]) {
-          var iw = Math.max(drawingW(st.icons[j], hs), st.icons2 && st.icons2[j] ? drawingW(st.icons2[j], hs) : 0);
+          var iw = drawingW(st.icons[j], hs);
           S.icons[j] = drawing(st.icons[j], cx, itop, hs);
-          if (st.icons2 && st.icons2[j]) S.icons2[j] = drawing(st.icons2[j], cx, itop, hs);
           S.iconBox[j] = [cx - iw / 2, itop, iw, hs];
           put(pre + "icon " + (j + 1), S.icons[j], S.iconBox[j]);
         }
@@ -1367,39 +1360,9 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       }
       S.right = xW + wW;
       S.lampRow = lampRow;
-      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons2 || st.icons || null, right: S.right };
-      last = S;
+      prev = { block: lampRow, faces: colours, heads: st.lampIcons || st.icons || null, right: S.right };
       return S;
     });
-    if (spec.fee && last) {
-      var fe = spec.fee, L = last.lampRow, yv = L.y + L.h + gap, fx = L.x, ff = last.spec.colours || range(fe.v.length).map(function () { return "White"; });
-      var Fe = F.fee = {};
-      Fe.v = falkBlock(G, fx, yv, [fe.v], ff);
-      put("fee v", Fe.v.frame, Fe.v.box);
-      Fe.v.entries[0].forEach(function (mk, j) { put("fee v " + (j + 1), mk); });
-      var cyv = yv + row1 / 2, xc = fx + Fe.v.w + 2 * SF.sign;
-      Fe.plus = fig(fx + Fe.v.w + SF.sign, cyv, "+", SF.signSize, V("Ink"));
-      put("fee plus", Fe.plus, [fx + Fe.v.w + SF.sign - 18, cyv - 20, 36, 40]);
-      Fe.c = falkBlock(G, xc, yv, [[fe.c == null ? false : fe.c]], ["White"]);
-      put("fee c", Fe.c.frame, Fe.c.box);
-      put("fee c entry", Fe.c.entries[0][0]);
-      var xy = xc + Fe.c.w + 2 * SF.sign;
-      Fe.eq = fig(xc + Fe.c.w + SF.sign, cyv, "=", SF.signSize, V("Ink"));
-      put("fee eq", Fe.eq, [xc + Fe.c.w + SF.sign - 18, cyv - 14, 36, 28]);
-      Fe.y = falkBlock(G, xy, yv, [[fe.y == null ? false : fe.y]], ["White"]);
-      put("fee y", Fe.y.frame, Fe.y.box);
-      put("fee y place", Fe.y.places[0][0]);
-      if (fe.y != null) put("fee y entry", Fe.y.entries[0][0]);
-      var ic = fe.icon === undefined ? "donkey" : fe.icon;
-      if (ic) {
-        var iw2 = drawingW(ic, hs), icx = Fe.y.cx[0];
-        Fe.icon = drawing(ic, icx, yv - 16 - hs, hs);
-        Fe.iconBox = [icx - iw2 / 2, yv - 16 - hs, iw2, hs];
-        put("fee icon", Fe.icon, Fe.iconBox);
-      }
-      Fe.sym = { v: [fx - 22, cyv], y: [xy + Fe.y.w + 24, cyv] };
-      boxes.push(["symbol v", [fx - 22 - SF.symV, cyv - T.Symbol / 2, SF.symV, T.Symbol]]);
-    }
     F.parts = parts;
     F.boxes = boxes;
     F.svg = parts.map(function (p) { return p[1]; }).join("");
@@ -4618,7 +4581,7 @@ window.AIP_MODEL = {
 
   /* ==== formulas: one whole formula per click (the minimal rule); its left edge at x, the top of its box at y */
   function formula(S, src, x, y, inB, delay) { return S.add(D.tex(src, T.Formula), x, y, { in: inB, delay: delay }); }
-  /* a product that is not defined: the product, then the words (KaTeX's \text, as "if" in the cases of scene 30) */
+  /* a product that is not defined: the product, then the words (KaTeX's \text, as "if" in the cases of scene 31) */
   function undefinedTex(src) { return src + " \\ \\text{is not defined}"; }
   /* a vector (4, 1, 1) with each entry in its item's word colour */
   function vtex(v) { return "(" + v.map(function (c, j) { return D.tc(j, c); }).join(",\\ ") + ")"; }
@@ -6225,7 +6188,7 @@ window.AIP_MODEL = {
 
   /* ==== page 6 with the fee stack (R20, 24 December 2026; briefs/R20.md; round 5 PLAN.md, decisions 5, 7, 8, 11, 16
      and 17): the kit's DL.Falk in rows, three stacks one after the other (falk6). Purchase 1 at the bottom left (x 414,
-     y 740), the goods' heads above it; stack 1: W_1 with the goods' heads before its rows and the pouch and the weight
+     y 736), the goods' heads above it; stack 1: W_1 with the goods' heads before its rows and the pouch and the weight
      above its columns, b_1 under it, the lamps h_1 in the result's place, the discount and the extra under them; stack
      2: W_2 with h_1's icons before its rows, b_2, the new lamps h_2 in its result's place, the discount and the extra
      under them; the fee stack: v a column with h_2's icons before its rows, the donkey above it, c under it, y under c
@@ -6233,7 +6196,7 @@ window.AIP_MODEL = {
      opens with its glide FEE6 px right (S.glide, open). A new lamp (scenes 46 and 47, newLamp6): on click 2 b_2's entry
      pops in, h_1 times W_2's column (S.innerFly, fast) lands in the lamp's place, b_2's entry flies down onto it, the
      sum turns in (flip); on click 3 the lamp by the kit's fast eclipse (decision 16): it cross-fades in 116 px under
-     its place (y 856 to 962) over h_2's icon, which leaves, holds, glides up over the sum, which leaves; the icon comes
+     its place (y 852 to 958) over h_2's icon, which leaves, holds, glides up over the sum, which leaves; the icon comes
      back as it lands. The lamp by the eclipse on the click after its sum: the eclipse's audit wants its argument shown
      on the click before (as page 4's scene 30). Every element of h_2's row but its box carries an empty rect of the
      row's box (row6): the eclipse's audit takes ink whose box is a rising element's as that element's (the row's box
@@ -6242,7 +6205,9 @@ window.AIP_MODEL = {
      formula of y, right of h_1's on line 1). Scene 49 (GS, panels 64 x 56): the network in general, the fee stack after
      layer L, y's symbol ending on the margin. */
   var W2 = M.W2, B2 = M.b2;
-  var K6 = { x: 414, y: 740, top: [680, 145], top2: [1035, 235], mat: [1380, 130], fy: [1250, 145] };
+  /* K6.y 736 (740 before; R23): the new lamp's start 116 px under its place ends at y 958, 26 px above the foot's
+     buttons (y 984; round 5 PLAN.md, decision 2) */
+  var K6 = { x: 414, y: 736, top: [680, 145], top2: [1035, 235], mat: [1380, 130], fy: [1250, 145] };
   /* the stacks of purchase x: the lamps o.h1 and o.h2 (none: their places; o.res2: a result row in h_2's place), the fee
      stack, y = o.y (none: its place) */
   function falk6(x, o) {
@@ -6515,7 +6480,7 @@ window.AIP_MODEL = {
      role (decision 16): x and the curve Sky; W, b, v and c Amber; y and the stairs Mint; the largest gap Rose; x W + b
      in UnlitFig cells; the lamps White, Unlit at 0. The numbers: model.js, functions (model.py: per function its
      curve, per lamp count the limits t, v, c and the largest gap) and lamps. */
-  var FN7 = M.functions, LAMPS7 = M.lamps.counts, ST7 = { n: M.lamps.start, x: {}, ecl: null };
+  var FN7 = M.functions, LAMPS7 = M.lamps.counts, ST7 = { n: M.lamps.start, x: {}, ecl: null, live: null };
   FN7.forEach(function (f) { ST7.x[f.slug] = f.x.default; });
   /* the sentence of each function under its title, without numbers */
   var SAY7 = { day: "The hours from sunrise to sunset in Zurich, over a year.",
@@ -6739,6 +6704,30 @@ window.AIP_MODEL = {
       });
     });
   }
+  /* Back on a scene that a pick built with the lamps' eclipse on click 8, 9 or 10 (ST7.live, set by build7): the scene
+     built anew at the click before, as without the pick (the lamps from click 7 on), at once as the engine's Back; the
+     keys and the foot's Back, caught before the engine's (U4 left, R23, 24 December 2026). Before, Back showed the
+     pick's build at that click: the network without its lamps on clicks 7 to 9 */
+  function back7() {
+    function hit(e) {
+      var L = ST7.live, mm = /^#(\d+)(?:\.(\d+))?$/.exec(global.location.hash || "");
+      if (!L || !mm || +mm[1] !== L.num) return;
+      var c = mm[2] ? parseInt(mm[2], 10) : 1;
+      if (c <= 1) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      ST7.live = null;
+      global.history.replaceState(null, "", "#" + L.num + "." + (c - 1));
+      replay7();
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") hit(e);
+    }, true);
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".btn") : null;
+      if (b && b.textContent.trim() === "Back") hit(e);
+    }, true);
+  }
   /* a function's scene (12 clicks). Every element that the last click does not show leaves by a cross-fade: the plot
      of Function on click 3, the plot of Network, the stack and the lamps' numbers on click 11 (x W + b's cells as
      the lamps land); the captions on the click after them (the source) or with v (the pick: v's column stands
@@ -6747,6 +6736,7 @@ window.AIP_MODEL = {
     var g = geo7(), G = g.G, s = f.slug, n = ST7.n, x = ST7.x[s], q = net7(f, n, x), sl = slots7(n, q.h);
     var E = ST7.ecl && ST7.ecl.slug === s ? ST7.ecl.at : 7, out = [], pts = pts7(f);
     ST7.ecl = null;
+    ST7.live = E > 7 ? { num: sc.num, at: E } : null;
     function K(k) { return k >= 8 && k <= E ? k - 1 : k; }
     function el(mk, o) { var it = S.svg(mk, o); out.push(it); return it; }
     function pop(k, inB, d0) { return { in: inB, delay: (d0 || 0) + POP + k * T.Stagger, motion: "popIn" }; }
@@ -7058,6 +7048,7 @@ window.AIP_MODEL = {
     o.first = first;
     /* ?lamps=4, 8, 16 or 32: page 7 opens with that many lamps (a link, the looks; U4) */
     if (LAMPS7.indexOf(+q.get("lamps")) >= 0) ST7.n = +q.get("lamps");
+    if (n === 7 || n === 0) back7();
     recap(scenes, o);
     D.run(scenes, o);
     if (q.has("audit")) extraAudit(scenes, first);

@@ -330,7 +330,7 @@ def _sign_in():
 
 
 def _download_hidden():
-    """Downloads the hidden questions into DATA."""
-    said = kaggle_cli("competitions", "download", COMP, "-f", "hidden.csv", "-p", DATA)
+    """Downloads the competition's files from Kaggle into DATA; hidden.csv is one of them."""
+    said = kaggle_cli("competitions", "download", COMP, "-p", DATA, "--unzip", "-q")
     if not os.path.exists(os.path.join(DATA, "hidden.csv")):
         raise RuntimeError("No questions. Join the competition on Kaggle and accept its rules first. Kaggle said:\n" + said)

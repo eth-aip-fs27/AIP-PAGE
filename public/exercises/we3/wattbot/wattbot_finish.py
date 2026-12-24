@@ -12,8 +12,8 @@ import wattbot_prepare as prep
 
 def read(reply):
     """(answer, sources) from the last lines "ANSWER: ..." and "SOURCE: ..." of a reply."""
-    answer = re.findall(r"ANSWER\W*:\s*(.*)", reply or "")
-    source = re.findall(r"SOURCES?\W*:\s*(.*)", reply or "")
+    answer = re.findall(r"(?i)\banswer[^\w\n]*:[ \t]*(.*)", reply or "")
+    source = re.findall(r"(?i)\bsources?[^\w\n]*:[ \t]*(.*)", reply or "")
     answer = answer[-1].strip().strip("*`\"' ") if answer else "NONE"
     known = prep.paper_names()
     source = [n for n in sorted(metric.names(source[-1])) if n in known] if source else []

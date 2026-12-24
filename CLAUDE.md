@@ -127,7 +127,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
   2026: "Lets do wattbot"), with its three helper files and two data files: `public/exercises/we3/wattbot/`
   (`wattbot_template.ipynb`, `wattbot_prepare.py`, `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`),
-  from `setup`, `w3-rag/competition/template/` and `data/`, commit `31ccb90`. No page of the site links it; the notebook
+  from `setup`, `w3-rag/competition/template/` and `data/`, commit `40d8b2c`. No page of the site links it; the notebook
   downloads the other five files from here and the papers from arXiv's public copy. The hidden questions and their
   answers stay off the site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
@@ -515,3 +515,5 @@ Visualizations, Coding exercises.
   folder); only this folder copied.
 - 2026-12-24: the notebook of weekend 3's competition (WattBot), setup `31ccb90`: `public/exercises/we3/wattbot/`, six
   files, reached by its address only; `copy-materials.sh` section 10; only this folder copied.
+- 2026-12-24: the notebook of weekend 3's competition recopied, setup `40d8b2c`: replies without an answer line are read as NONE; only this
+  folder copied.

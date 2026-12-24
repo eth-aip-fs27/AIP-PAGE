@@ -131,10 +131,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `w3-rag/contrastive-learning/sketch/`, commit `62c97da`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
-  soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
-  `2_the_search.html`, `2_the_search_in_python.html`, `3_building_the_map.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `52125e9`. Linked on weekend 3's page; its files load nothing from other
-  hosts and ask search engines to leave them out.
+  soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`), from `setup`,
+  `w3-rag/hnsw/sketch/`, commit `fa4b142`. One page with all parts and one chip (Carlos, 24 December 2026: "merge all
+  the chips into one and all the visualizations into one"). It loads nothing from other hosts and asks search engines to
+  leave it out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -195,7 +195,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 | Friday 10:00, Contrastive learning | Speed dating, The useless shop |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Contrastive learning | |
-| Friday 12:00, HNSW | Lonely Socks AG, The search, The search in Python (optional), Building the map, Building the map in Python (optional) |
+| Friday 12:00, HNSW | Lonely Socks AG |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX HNSW | |
 | Friday 15:00, AI seminar | |
@@ -640,3 +640,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-24: the sketch on HNSW after Carlos's review: the walk from its entry point in a close-up, a list of three
   with one step a click, why a link is not needed, the limit M, every sock of the map with its four steps, a separator
   before each of the eight parts; the Python on two optional pages; setup `52125e9`.
+- 2026-12-24: the sketch on HNSW (Lonely Socks AG) on one page, as Carlos asked: eight parts and an optional one with
+  the Python, a button for every part, full screen from part to part; one chip and one entry in the materials; setup
+  `fa4b142`.

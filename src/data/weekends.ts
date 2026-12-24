@@ -133,13 +133,8 @@ const MATCHMAKER = viz(3, 'matchmaker-sketch');
 const CONTRASTIVE = viz(3, 'contrastive-learning-sketch');
 const SPEED_DATING = viz(3, 'contrastive-learning-sketch', '1_speed_dating.html');
 const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html');
-/** Weekend 3, the sketch on HNSW: index.html lists its scenes; each scene is a page of its own and goes on to the next. */
+/** Weekend 3, the sketch on HNSW: one page with all its parts. */
 const HNSW = viz(3, 'hnsw-sketch');
-const LONELY_SOCKS = viz(3, 'hnsw-sketch', '1_lonely_socks.html');
-const HNSW_SEARCH = viz(3, 'hnsw-sketch', '2_the_search.html');
-const HNSW_SEARCH_PYTHON = viz(3, 'hnsw-sketch', '2_the_search_in_python.html');
-const HNSW_BUILDING = viz(3, 'hnsw-sketch', '3_building_the_map.html');
-const HNSW_BUILDING_PYTHON = viz(3, 'hnsw-sketch', '3_building_the_map_in_python.html');
 /**
  * The notebook of weekend 3's in-class competition (WattBot), opened in Colab from this repository on GitHub. Its
  * first cell downloads its helper and data files from this site, public/exercises/we3/wattbot/.
@@ -310,13 +305,7 @@ export const weekends: Weekend[] = [
         title: 'HNSW',
         type: 'lecture',
         who: 'Carlos',
-        links: [
-          { label: 'Lonely Socks AG', url: LONELY_SOCKS },
-          { label: 'The search', url: HNSW_SEARCH },
-          { label: 'The search in Python (optional)', url: HNSW_SEARCH_PYTHON },
-          { label: 'Building the map', url: HNSW_BUILDING },
-          { label: 'Building the map in Python (optional)', url: HNSW_BUILDING_PYTHON },
-        ],
+        links: [{ label: 'Lonely Socks AG', url: HNSW }],
       },
       { time: '13:00', title: 'Lunch break', type: 'break' },
       { time: '14:00', title: 'HNSW', type: 'exercise' },
@@ -345,12 +334,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: speed dating', url: SPEED_DATING },
       { group: 'Visualizations', label: 'Contrastive learning: the useless shop', url: USELESS_SHOP },
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
-      { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: LONELY_SOCKS },
-      { group: 'Visualizations', label: 'HNSW: the search', url: HNSW_SEARCH },
-      { group: 'Visualizations', label: 'HNSW: the search in Python (optional)', url: HNSW_SEARCH_PYTHON },
-      { group: 'Visualizations', label: 'HNSW: building the map', url: HNSW_BUILDING },
-      { group: 'Visualizations', label: 'HNSW: building the map in Python (optional)', url: HNSW_BUILDING_PYTHON },
-      { group: 'Visualizations', label: 'HNSW: the list of its scenes', url: HNSW },
+      { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK },
     ],
   },

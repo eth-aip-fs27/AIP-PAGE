@@ -1,15 +1,24 @@
 """The competition's score: for each question 0.8 for the right answer and 0.2 for the right source.
 
 Kaggle calls score(solution, submission, row_id_column_name); the notebook's score() uses this same file.
-What counts as the same value follows the metric of WattBot 2026 by Chris Endemann, University of
-Wisconsin-Madison (Score.py, MIT licence, https://github.com/carpentries-incubator/ML_with_AWS_SageMaker).
+What counts as the same value starts from the metric of WattBot 2026 by Chris Endemann, University of
+Wisconsin-Madison (Score.py, MIT licence, https://github.com/carpentries-incubator/ML_with_AWS_SageMaker);
+this one also reads the right value in other spellings: "about 4%", "$30M", "seven times", "1,000x".
 """
+import itertools
 import math
 import re
 
 import pandas as pd
 
 BLANK = {"", "none", "nan", "na", "n/a", "is_blank", "unknown"}
+DIGITS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
+SIZES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "trillion": 1e12}
+HEDGES = ("about|approximately|approx|around|roughly|almost|nearly|over|more than|less than|under|at least|at most|up to|"
+          "between|from|in|an|a|the")
+CHANGE = "larger more higher greater longer faster lower less fewer smaller increase decrease reduction improvement"
+OTHER_NAMES = {"multiplier": "x time fold as much many " + CHANGE, "percent": "pct per cent " + CHANGE, "hour": "hr h",
+               "usd": "dollar us", "ton": "tonne t", "liter": "litre l", "year": "yr"}
 
 
 class ParticipantVisibleError(Exception):
@@ -19,8 +28,8 @@ class ParticipantVisibleError(Exception):
 def score(solution: pd.DataFrame, submission: pd.DataFrame, row_id_column_name: str) -> float:
     """For each question 0.8 for the right answer and 0.2 for the right source; the score is the mean.
 
-    answer: a number within 0.1% of the right one; words, whatever their case and punctuation; 1 for true and
-    0 for false; NONE if the papers do not answer the question.
+    answer: a number within 0.1% of the right one, with or without its unit; words, whatever their case and
+    punctuation; 1 for true and 0 for false; NONE if the papers do not answer the question.
     source: the paper's name; several names separated by spaces. Partial credit (F1) if some are missing or too many.
     """
     for column in (row_id_column_name, "answer", "source"):
@@ -49,19 +58,16 @@ def right_answer(truth, given, unit=""):
     wanted, kind = _collection(truth)
     if kind is None:
         return _same(truth, given, unit)
-    values, given_kind = _collection(given)
-    if given_kind is None:
-        between = re.fullmatch(r"(\d[\d.,]*)\s*(?:-|–|to|and)\s*(\d[\d.,]*)\s*\D*", given)  # "4.2 to 6.6", "4.2–6.6 L"
-        if between:
-            values, given_kind = [between.group(1), between.group(2)], "range"
-    if given_kind is not None:
-        return len(values) == len(wanted) and all(
-            _same(a, b, unit) for a, b in zip(sorted(wanted, key=_order), sorted(values, key=_order)))
-    ends = [number(v) for v in wanted]
-    if kind == "range" and len(ends) == 2 and None not in ends:  # any number between the two ends
+    values = _collection(given)[0]
+    if values is None and kind == "range":
         x = number(given, unit)
-        return x is not None and min(ends) - _slack(min(ends)) <= x <= max(ends) + _slack(max(ends))
-    return False
+        ends = [number(v) for v in wanted]
+        if x is not None and len(ends) == 2 and None not in ends:  # any number between the two ends
+            return min(ends) - _slack(min(ends)) <= x <= max(ends) + _slack(max(ends))
+    if values is None:
+        values = _two_ends(given, unit) or re.split(r"\s*(?:,(?!\d{3}\b)|;|&|\band\b)\s*", given)
+    return len(values) == len(wanted) <= 6 and any(
+        all(_same(a, b, unit) for a, b in zip(wanted, order)) for order in itertools.permutations(values))
 
 
 def source_f1(truth, given):
@@ -85,43 +91,82 @@ def is_blank(value):
 
 
 def number(text, unit=""):
-    """The number in the text, or None: "1,438", "43 percent" (unit percent), "$5", "true"."""
-    t = str(text).strip().lower().rstrip(".")
-    if t in ("true", "yes"):
-        return 1.0
-    if t in ("false", "no"):
-        return 0.0
-    for word in re.split(r"[\s/]+", str(unit).lower()):
-        if re.search(r"[a-z]", word):
-            t = re.sub(r"\b%s\b" % re.escape(word), " ", t)
-    t = re.sub(r"[%$€~≈]", " ", t).strip()
-    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    """The number in the text, or None: "1,438", "about 43%" and "43 percent" (unit percent), "1,000x" and "seven times"
+    (unit multiplier), "$30M" (unit USD), "true". A number with another unit is None: "43 MWh" (unit kWh)."""
+    truth_value = re.fullmatch(r"[\W01]*(?:for )?(true|false|yes|no)[\W01]*", str(text).strip().lower())
+    if truth_value:
+        return float(truth_value.group(1) in ("true", "yes"))
+    return _value(_bare(text, unit))
+
+
+def _value(t):
+    size = re.fullmatch(r"(\S*\d) ?(%s)" % "|".join(SIZES), t)
     try:
-        x = float(t)
+        x = float(size.group(1)) * SIZES[size.group(2)] if size else float(t)
     except ValueError:
         return None
     return x if math.isfinite(x) else None
 
 
+def _bare(text, unit):
+    """The text without its unit, a remark in brackets at the end, words such as "about", and commas in numbers."""
+    t = _simple(text)
+    t = re.sub(r"(?<=\S)\s*\([^()]*\)$", "", t).rstrip(". ")
+    t = re.sub(r"[%$€~≈<>≤≥]", " ", t)
+    t = re.sub(r"\b(%s)\b" % "|".join(DIGITS), lambda m: DIGITS[m.group()], t)
+    t = re.sub(r"^\s*(?:(?:%s)\b\s*)+" % HEDGES, "", t)
+    words = [w for w in re.split(r"[\s/-]+", _simple(unit)) if re.search(r"[a-z]", w) and w not in BLANK]
+    words += [a + b for a, b in zip(words, words[1:])]  # "gco2" for "g co2"
+    for word in words:
+        one = word[:-1] if word.endswith("s") and len(word) > 2 else word
+        for name in [one] + OTHER_NAMES.get(one, "").split():
+            t = re.sub(r"(?<![a-z%s])%s(?:s|es)?(?![a-z0-9])" % ("0-9.," if name[0].isdigit() else "", re.escape(name)), " ", t)
+    t = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", t.replace("/", " "))
+    return re.sub(r"[\s+-]+$", "", " ".join(t.split()))
+
+
+def _simple(text):
+    t = str(text).strip().lower().replace("×", "x").replace("−", "-").replace("_", " ")
+    return re.sub(r"co[2₂](?:eq|e)?(?![a-z0-9])", "co2", t)
+
+
+def _two_ends(text, unit):
+    """["4.2", "6.6"] for "4.2 to 6.6", "4.2-6.6 L" or "between 4.2 and 6.6"; None for anything else."""
+    ends = re.fullmatch(r"([\d.]+(?: ?(?:%s))?) ?(?:-|–|—|to|and) ?([\d.]+(?: ?(?:%s))?)" % (("|".join(SIZES),) * 2), _bare(text, unit))
+    return list(ends.groups()) if ends else None
+
+
 def _slack(x):
-    return max(0.001 * abs(x), 0.001)
+    """0.1%, or 0.001 if that is more; for numbers below 0.005 only a fifth: 0 is not the same as 0.0003."""
+    return max(0.001 * abs(x), min(0.001, 0.2 * abs(x)))
 
 
-def _same(a, b, unit=""):
-    x, y = number(a, unit), number(b, unit)
-    if x is not None and y is not None:
-        return abs(x - y) <= _slack(x)
-    return _words(a) == _words(b)
+def _same(truth, given, unit=""):
+    x = number(truth, unit)
+    if x is None:
+        return _same_words(truth, given)
+    y = number(given, unit)
+    return y is not None and abs(x - y) <= _slack(x)
+
+
+def _same_words(truth, given):
+    """The same words, or at most 3 words more: "Senator Edward J. Markey", "net zero commitments". After a name with a
+    digit nothing may follow: "GPT-4 Turbo" is not "GPT-4"."""
+    a, b = _words(truth), _words(re.sub(r"(?<=\S)\s*\([^()]*\)\s*$", "", given))
+    if a.replace(" ", "") == b.replace(" ", ""):
+        return True
+    before, found, after = (" %s " % b).partition(" %s " % a)
+    more = (before + " " + after).split()
+    if not found or len(more) > 3 or re.search(r"[,;/]", given):
+        return False
+    if {"not", "no", "non", "without", "and", "or", "nor", "than", "versus", "vs"} & set(more):
+        return False
+    return not re.search(r"\d", b) or not (after.strip() or re.search(r"\d", before))
 
 
 def _words(text):
     t = re.sub(r"[^\w\s]", " ", str(text).lower())
     return re.sub(r"^(the|a|an) ", "", " ".join(t.split()))
-
-
-def _order(value):
-    x = number(value)
-    return (0, x, "") if x is not None else (1, 0.0, _words(value))
 
 
 def _collection(text):

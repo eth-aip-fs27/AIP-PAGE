@@ -47,6 +47,12 @@ def score(solution: pd.DataFrame, submission: pd.DataFrame, row_id_column_name: 
     answer: a number within 0.1% of the right one, with or without its unit; words, whatever their case and
     punctuation; 1 for true and 0 for false; NONE if the papers do not answer the question.
     source: the paper's name; several names separated by spaces. Partial credit (F1) if some are missing or too many.
+
+    >>> solution = pd.DataFrame({"id": ["a", "b"], "answer": ["0.42", "NONE"], "source": ["jegham2025", "NONE"],
+    ...                          "unit": ["Wh", "none"]})
+    >>> entry = pd.DataFrame({"id": ["a", "b"], "answer": ["about 0.42 Wh", "NONE"], "source": ["jegham2025", "jegham2025"]})
+    >>> score(solution, entry, "id")
+    0.9
     """
     for column in (row_id_column_name, "answer", "source"):
         if column not in submission.columns:

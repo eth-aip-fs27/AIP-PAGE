@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WattBot in class: the texts on Kaggle</title>
+<style>
+body { max-width: 42em; margin: 2em auto; padding: 0 1em; background: white; color: black;
+       font: 17px/1.5 Helvetica, Arial, sans-serif; overflow-wrap: anywhere; }
+h1 { font-size: 1.6em; margin: 0 0 1em; }
+h2 { font-size: 1.3em; margin: 2em 0 0.5em; padding-top: 0.8em; border-top: 1px solid black; }
+h3 { font-size: 1.05em; margin: 1.5em 0 0.4em; }
+a { color: inherit; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid black; padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
+code { font-size: 0.95em; }
+pre { border: 1px solid black; padding: 0.6em; overflow-x: auto; }
+li { margin: 0.3em 0; }
+</style>
+</head>
+<body>
+<h1>WattBot in class</h1>
+<h2>Overview: Description</h2>
+<p>Your pipeline answers 240 questions from 119 papers and reports on the energy, water and carbon footprint of AI, and it names the paper behind each answer.</p>
+<p>An example: "What is the energy consumption (in Wh) of a single short query to GPT-4o?" Answer: 0.42. Source: jegham2025.</p>
+<h3 id="start">Start</h3>
+<p>The template is a Colab notebook. It downloads the papers, trains a search model, lets a language model answer the questions and sends the entry:</p>
+<p><a href="https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we3/wattbot/wattbot_template.ipynb">https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we3/wattbot/wattbot_template.ipynb</a></p>
+<ol type="1">
+<li>On this page: Join Competition, accept the rules.</li>
+<li>In Colab: the steps at the top of the notebook, then Runtime, Run all.</li>
+<li>Improve your pipeline on the practice questions. The notebook has 220 of them, with their answers.</li>
+<li>For an entry: <code>questions = load_hidden()</code> in the cell Answers; run that cell, then the cell Entry on Kaggle.</li>
+</ol>
+<h3 id="origin">Origin</h3>
+<p>After WattBot 2026 by Chris Endemann, University of Wisconsin-Madison: <a href="https://www.kaggle.com/competitions/WattBot2026">https://www.kaggle.com/competitions/WattBot2026</a></p>
+<p>The practice questions come from their open lesson, CC BY 4.0: <a href="https://github.com/carpentries-incubator/ML_with_AWS_SageMaker">https://github.com/carpentries-incubator/ML_with_AWS_SageMaker</a></p>
+<p>The 240 questions of this competition are new.</p>
+
+<h2>Overview: Evaluation</h2>
+<p>Each question counts 0.8 for the right answer and 0.2 for the right source. The score is the mean over the questions.</p>
+<h3 id="answer">Answer</h3>
+<table>
+<thead>
+<tr>
+<th>The question asks for</th>
+<th>Right is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a number</td>
+<td>the number in the question's unit, within 0.1%</td>
+</tr>
+<tr>
+<td>a number that the papers give as a range</td>
+<td>any number in the range</td>
+</tr>
+<tr>
+<td>several values</td>
+<td>all of them, separated by commas</td>
+</tr>
+<tr>
+<td>words</td>
+<td>the words; case and punctuation do not matter</td>
+</tr>
+<tr>
+<td>true or false</td>
+<td>1 for true, 0 for false</td>
+</tr>
+<tr>
+<td>something that is not in the papers</td>
+<td><code>NONE</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="source">Source</h3>
+<p>The paper's name as in the notebook, for example <code>jegham2025</code>; several names are separated by spaces. If a paper is missing or one too many is named, a part of the 0.2 counts (F1 score). <code>NONE</code> if the papers do not answer the question.</p>
+<h3 id="ranking">Ranking</h3>
+<p>During the competition the ranking shows the score on one half of the questions. The final ranking uses the other half.</p>
+<h3 id="file">File</h3>
+<p>One row per question, as in <code>sample_submission.csv</code>:</p>
+<pre><code>id,answer,source
+h001,NONE,NONE
+h002,NONE,NONE</code></pre>
+
+<h2>Data</h2>
+<ul>
+<li><code>hidden.csv</code>: the 240 questions, with <code>id</code>, <code>question</code> and <code>unit</code> (the unit of the answer, or <code>none</code>).</li>
+<li><code>sample_submission.csv</code>: an entry in the right form, with <code>NONE</code> everywhere.</li>
+</ul>
+<p>The papers and the 220 practice questions with their answers come with the notebook.</p>
+
+<h2>Rules</h2>
+<ol type="1">
+<li>The pipeline writes the answers. Nobody types answers in by hand.</li>
+<li>Allowed: every search method, every open model that runs in Colab, and the Gemini models that Colab offers without a key. No other paid models, so that all teams have the same means.</li>
+<li>Until the end, no team shares code or answers with another team.</li>
+<li>The questions are for this competition only. Please do not pass them on.</li>
+</ol>
+
+</body>
+</html>

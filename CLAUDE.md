@@ -132,8 +132,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
-  `2_the_search.html`, `3_building_the_map.html`), from `setup`, `w3-rag/hnsw/sketch/`, commit `dfb2632`. Linked on
-  weekend 3's page; its files load nothing from other hosts and ask search engines to leave them out.
+  `2_the_search.html`, `2_the_search_in_python.html`, `3_building_the_map.html`, `3_building_the_map_in_python.html`),
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `52125e9`. Linked on weekend 3's page; its files load nothing from other
+  hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -194,7 +195,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 | Friday 10:00, Contrastive learning | Speed dating, The useless shop |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Contrastive learning | |
-| Friday 12:00, HNSW | Lonely Socks AG, The search, Building the map |
+| Friday 12:00, HNSW | Lonely Socks AG, The search, The search in Python (optional), Building the map, Building the map in Python (optional) |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX HNSW | |
 | Friday 15:00, AI seminar | |
@@ -636,3 +637,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-24: the module recopied, w1-cx-private `97df89e` (R21 and R22): sessions 4 to 6 and exercises 4 to 6 draw the
   fee as a stack (the lamps, h . v, W v), the market's session pages rebuilt; the deck (frames 1 to 41) stays off the
   site; only this folder copied.
+- 2026-12-24: the sketch on HNSW after Carlos's review: the walk from its entry point in a close-up, a list of three
+  with one step a click, why a link is not needed, the limit M, every sock of the map with its four steps, a separator
+  before each of the eight parts; the Python on two optional pages; setup `52125e9`.

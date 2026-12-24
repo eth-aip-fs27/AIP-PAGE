@@ -4116,7 +4116,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
 </script>
 <script>
-window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5], [43, 11], [47, 21], [14, 19], [21, 11], [11, 17], [49, 26], [51, 17], [32, 5], [26, 9], [54, 23], [34, 2], [31, 22], [13, 28], [45, 2], [39, 24], [59, 23], [56, 27], [35, 8]], "M": 4, "heads": [18, 28, 35, 45, 54], "efBuild": 6, "measure": {"socks": 10000, "numbers": 32, "groups": 100, "M": 8, "efBuild": 60, "questions": 1000, "stops": 1253, "links": 46406, "rows": [{"ef": 1, "found": 381, "compared": 68}, {"ef": 3, "found": 643, "compared": 92}, {"ef": 10, "found": 925, "compared": 135}, {"ef": 30, "found": 997, "compared": 186}, {"ef": 100, "found": 1000, "compared": 295}, {"ef": 300, "found": 1000, "compared": 1133}]}}; window.CODE = {"nearest": ["def nearest(socks, q):", "    return sorted(socks, key=lambda s: dist(s, q))"], "walk": ["def walk(links, here, q):", "    while True:", "        best = nearest([here] + links[here], q)[0]", "        if best == here:", "            return here", "        here = best"], "beam_search": ["def beam_search(links, start, q, ef):", "    best, done = [start], []", "    while True:", "        todo = [s for s in best if s not in done]", "        if todo == []:", "            return best", "        here = todo[0]", "        done.append(here)", "        best = nearest(set(best + links[here]), q)[:ef]"], "choose": ["def choose(new, near):", "    chosen = []", "    for s in nearest(near, new):", "        if all(dist(s, new) < dist(s, c) for c in chosen):", "            chosen.append(s)", "    return chosen[:M]"], "link": ["def link(links, new, start):", "    near = beam_search(links, start, new, 6)", "    links[new] = choose(new, near)", "    for s in links[new]:", "        links[s].append(new)", "        if len(links[s]) > 2 * M:", "            links[s] = choose(s, links[s])"], "insert": ["def insert(new):", "    stop = walk(highway, first, new)", "    link(street, new, stop)", "    if two_heads():", "        link(highway, new, first)"], "build": ["for sock in socks[1:]:", "    insert(sock)"], "search": ["def search(q, K, ef):", "    stop = walk(highway, first, q)", "    return beam_search(street, stop, q, ef)[:K]"]}; window.SLIDES = [];
+window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5], [43, 11], [47, 21], [14, 19], [21, 11], [11, 17], [49, 26], [51, 17], [32, 5], [26, 9], [54, 23], [34, 2], [31, 22], [13, 28], [45, 2], [39, 24], [59, 23], [56, 27], [35, 8]], "M": 8, "heads": [18, 28, 35, 45, 54], "efBuild": 6, "parts": [{"name": "Lonely Socks AG", "under": ["Lonely", "Socks AG"]}, {"name": "A row with a highway", "under": ["A row with", "a highway"]}, {"name": "The map", "under": ["The map"]}, {"name": "The walk", "under": ["The walk"]}, {"name": "A list of three", "under": ["A list", "of three"]}, {"name": "Which links?", "under": ["Which", "links?"]}, {"name": "A new sock", "under": ["A new", "sock"]}, {"name": "The whole map", "under": ["The whole", "map"]}], "measure": {"socks": 10000, "numbers": 32, "groups": 100, "M": 8, "efBuild": 60, "questions": 1000, "stops": 1253, "links": 32863, "rows": [{"ef": 1, "found": 253, "compared": 47}, {"ef": 3, "found": 476, "compared": 66}, {"ef": 10, "found": 782, "compared": 106}, {"ef": 30, "found": 963, "compared": 160}, {"ef": 100, "found": 995, "compared": 247}, {"ef": 300, "found": 997, "compared": 878}]}}; window.CODE = {"nearest": ["def nearest(socks, q):", "    best = socks[0]", "    for s in socks:", "        if dist(s, q) < dist(best, q):", "            best = s", "    return best"], "farthest": ["def farthest(socks, q):", "    worst = socks[0]", "    for s in socks:", "        if dist(s, q) > dist(worst, q):", "            worst = s", "    return worst"], "walk": ["def walk(links, here, q):", "    while True:", "        best = here", "        for s in links[here]:", "            if dist(s, q) < dist(best, q):", "                best = s", "        if best == here:", "            return here", "        here = best"], "beam_search": ["def beam_search(links, start, q, ef):", "    best = [start]", "    todo = [start]", "    while todo != []:", "        here = nearest(todo, q)", "        todo.remove(here)", "        for s in links[here]:", "            if s not in best:", "                best.append(s)", "                todo.append(s)", "        while len(best) > ef:", "            out = farthest(best, q)", "            best.remove(out)", "            if out in todo:", "                todo.remove(out)", "    return best"], "choose": ["def choose(new, near):", "    chosen = []", "    while near != [] and len(chosen) < M:", "        s = nearest(near, new)", "        near.remove(s)", "        take = True", "        for c in chosen:", "            if dist(s, c) <= dist(s, new):", "                take = False", "        if take:", "            chosen.append(s)", "    return chosen"], "link": ["def link(links, new, start):", "    near = beam_search(links, start, new, 6)", "    links[new] = choose(new, near)", "    for s in links[new]:", "        links[s].append(new)", "        if len(links[s]) > M:", "            links[s] = choose(s, links[s])"], "insert": ["def insert(new):", "    stop = walk(highway, first, new)", "    link(street, new, stop)", "    if two_heads():", "        link(highway, new, first)"], "build": ["first = socks[0]", "street = {first: []}", "highway = {first: []}", "for sock in socks:", "    if sock != first:", "        insert(sock)"], "search": ["def search(q, K, ef):", "    stop = walk(highway, first, q)", "    best = beam_search(street, stop, q, ef)", "    while len(best) > K:", "        best.remove(farthest(best, q))", "    return best"]}; window.ASIDES = {"Which links?": ["3_building_the_map_in_python.html#1", "in Python (optional)"], "A new sock on the map": ["3_building_the_map_in_python.html#2", "in Python (optional)"], "The whole map": ["3_building_the_map_in_python.html#3", "in Python (optional)"], "The whole search": ["2_the_search_in_python.html#4", "in Python (optional)"]}; window.SLIDES = [];
 </script>
 <script>
 /* base.js: what the pages of the HNSW sketch share (AIP FS27, weekend 3): words, arrows, a plot, a picture that moves (HN.live), the frame
@@ -4290,8 +4290,10 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
     D.run(slides.map(function (s) {
       return { title: s.plain || s.title, build: function (S) {
         D.chrome(S, "", o.head);
-        S.add('<div class="title mix" style="width:1300px; white-space:nowrap; font-size:50px;">' + s.title + "</div>", T.Margin, 44);
+        if (!s.sep) S.add('<div class="title mix" style="width:1300px; white-space:nowrap; font-size:50px;">' + s.title + "</div>", T.Margin, 44); /* a separator (C.sep) has its name in the picture */
         s.build(S);
+        var a = s.sep ? null : (global.ASIDES || {})[s.title]; /* the slide's version in Python, and the way back (build.py); a separator may have the name of a slide, and gets no link */
+        if (a) S.add('<a class="aside" href="' + a[0] + '" style="font:700 26px/1 Inter; color:var(--dlGrey); text-decoration:underline; text-underline-offset:5px; white-space:nowrap">' + a[1] + "</a>", 990, 997, { in: /optional/.test(a[1]) ? Math.max(1, S.beats) : 1 });
         var c = S.add(D.txt("", T.RunHead, "med grey tn"), 760, 998), base = S.apply;
         S.apply = function (b, animate, once) { c.el.firstChild.textContent = "click " + Math.max(1, b) + " of " + this.beats; base.call(this, b, animate, once); };
       } };
@@ -4368,7 +4370,7 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
     L[p] = pick.chosen.slice();
     pick.chosen.forEach(function (s) {
       L[s].push(p);
-      if (L[s].length > 2 * TOY.M) { trims.push({ s: s, had: L[s].slice() }); L[s] = choose(s, L[s]).chosen; }
+      if (L[s].length > TOY.M) { trims.push({ s: s, had: L[s].slice() }); L[s] = choose(s, L[s]).chosen; }
     });
     return { near: near, pick: pick, links: pick.chosen, trims: trims };
   }
@@ -4445,7 +4447,7 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
     return R;
   }
 
-  /* ==== the map. Length to the right (8 to 61), how loud upwards (0 to 30); k px a unit; o: x, y (its top left), k, h (a sock's height), tilt (0 flat, 1 lying
+  /* ==== the map. Length to the right (8 to 61), how loud upwards (0 to 30); k px a unit; o: x, y (its top left), k, h (a sock's height), fs (the size of its number), tilt (0 flat, 1 lying
      on a floor: M.W, M.Ht its size in px), sheet (the floor's fill). M.at(s) the place of a sock or of [length, loud].
      M.paper(e); M.axes(); M.links(L, e): e.op(a, b), e.col, e.w, e.t(a, b) the share drawn from a; M.link(a, b, t, e); M.socks(e): e.names, e.op(s), e.loud false: white;
      M.sock(s, e); M.ask(q, e): the customer's sock; M.spot(q): its place, a disc (38 lies on the link from 32 to 41: no sock of the map); M.ring(s, col, w); M.tag(s, text, e): words beside a sock (e.dx, e.dy, e.a, e.col, e.size) */
@@ -4463,9 +4465,9 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
     M.link = function (a, b, t, e) { e = e || {}; if (t <= 0) return ""; var p = M.at(a), q = C.at2(p, M.at(b), t == null ? 1 : t); return D.line(p[0], p[1], q[0], q[1], e.col || C.GHOST, e.w || 4, e.dash); };
     M.links = function (L, e) { e = e || {}; return pairs(L).map(function (c) { return fade(e.op ? e.op(c[0], c[1]) : 1, M.link(c[0], c[1], e.t ? e.t(c[0], c[1]) : 1, e)); }).join(""); };
     M.way = function (L, e) { e = e || {}; return M.links(L || TOY.highway, { col: WAY, w: e.w || Math.max(8, 0.45 * M.k), op: e.op, t: e.t }); };
-    M.sock = function (s, e) { e = e || {}; var p = M.at(s), q = at(s); return sock(p[0], p[1], e.h || M.h, { loud: e.loud === false ? null : q[1], s: e.s == null ? q[0] : e.s, col: e.col, sw: e.sw }); };
+    M.sock = function (s, e) { e = e || {}; var p = M.at(s), q = at(s); return sock(p[0], p[1], e.h || M.h, { loud: e.loud === false ? null : q[1], s: e.s == null ? q[0] : e.s, col: e.col, sw: e.sw, fs: o.fs }); };
     M.socks = function (e) { e = e || {}; return nearest(e.names || TOY.names, [0, 99]).map(function (s) { return fade(e.op ? e.op(s) : 1, M.sock(s, e)); }).join(""); };
-    M.ask = function (q, e) { e = e || {}; var p = M.at(q); return yours(p[0], p[1], e.h || M.h, { loud: q[1], s: q[0] }); };
+    M.ask = function (q, e) { e = e || {}; var p = M.at(q); return yours(p[0], p[1], e.h || M.h, { loud: q[1], s: q[0], fs: o.fs }); };
     M.spot = function (q) { var p = M.at(q); return disc(p[0], p[1], 15, WHITE, WHITE, 0) + disc(p[0], p[1], 8, ASK, INK, 3); };
     M.ring = function (s, col, w, r) { var p = M.at(s); return ring(p[0] + 0.1 * M.h, p[1] + 0.12 * M.h, r || 0.74 * M.h, col, w); };
     M.tag = function (s, text, e) { e = e || {}; var p = M.at(s); return word(p[0] + (e.dx == null ? 0.72 * M.h : e.dx), p[1] + (e.dy || 0), text, e.size || 26, { a: e.a, col: e.col, w: e.w || 700, halo: true }); };
@@ -4576,23 +4578,26 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
 
 </script>
 <script>
-/* s3_links.js: slides 3.1 (which links does a new sock get?) and 3.2 (the same choice in Python). The sock that comes in is 35, the last one of the
-   toy: its candidates, every decision and every distance come from T.hist, C.walk and C.dist.
-   Left for s3_insert.js, which is loaded after this file: C.E */
-(function () {
+/* film.js: what the slides share since Carlos's review of 24 December 2026, on HN (base.js, toy.js):
+   C.film: a click as a row of states, one after another; C.goesOn; C.code: a word of the program in a sentence
+   C.street: the camera on the street, from the two floors (z 0) to the close-up (z 1)
+   C.board: the list of the best socks with its places, distances and ticks
+   C.sep: the slide before each part */
+(function (global) {
   "use strict";
-  var C = window.HN, D = window.DL, T = C.TOY, P = C.P, word = C.word, fade = C.fade, mix = C.mix, part = C.part, INK = C.INK, GREY = C.GREY, WHITE = C.WHITE, ASK = C.ASK, BEST = C.BEST, BAD = C.lit("bad");
+  var C = global.HN, D = global.DL, T = C.TOY, P = C.P, word = C.word, fade = C.fade, mix = C.mix, part = C.part, INK = C.INK, GREY = C.GREY, WHITE = C.WHITE, BEST = C.BEST, V = {};
   function has(l, s) { return l.indexOf(s) >= 0; }
 
-  /* film(first, [[click, [ms, { what changes }], ...], ...]): a click is a row of states. A state holds shares (none: 0), names and lists, and keeps
-     what the one before it had. at(g): a(k) the share of k now (l(k): at an even speed), A and B the states before and after, e the share of the way
-     from A to B, ms its time; dur, linear: for C.live */
-  function film(first, clicks) {
+  /* ==== film(first, [[click, [ms, { what changes }], ...], ...]): a click is a row of states (rows may be nested: [click, [ms, {}], rows, [ms, {}]]). A state holds shares (none: 0),
+     names and lists, and keeps what the one before it had. at(g) gives m: m.A and m.B the states before and after, m.p the share of the way between them at an even speed, m.e the same eased,
+     m.a(k) the share of k now (m.l(k): at an even speed), m.ms its time. dur, linear: for C.live. last: the last state. m = C.still(state): a film that stands */
+  V.film = function (first, clicks) {
     var F = [{ s: first, k: 0, a: 0, b: 1, ms: 1 }], dur = {}, linear = {};
+    function flat(rows) { return rows.reduce(function (l, f) { return l.concat(typeof f[0] === "number" ? [f] : flat(f)); }, []); }
     clicks.forEach(function (c) {
-      var sum = 0, t = 0;
-      c.slice(1).forEach(function (f) { sum += f[0]; });
-      c.slice(1).forEach(function (f) {
+      var rows = flat(c.slice(1)), sum = 0, t = 0;
+      rows.forEach(function (f) { sum += f[0]; });
+      rows.forEach(function (f) {
         var s = {}, o = F[F.length - 1].s, k;
         for (k in o) s[k] = o[k];
         for (k in f[1]) s[k] = f[1][k];
@@ -4601,32 +4606,114 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
       });
       dur[c[0]] = sum; linear[c[0]] = true;
     });
-    return { dur: dur, linear: linear, last: F[F.length - 1].s, at: function (g) {
-      var i = 0, j, f, m;
+    return { dur: dur, linear: linear, first: first, last: F[F.length - 1].s, at: function (g) {
+      var i = 0, j, f;
       for (j = 1; j < F.length; j += 1) if (g(F[j].k) > F[j].a) i = j;
       f = F[i];
-      m = { A: F[Math.max(0, i - 1)].s, B: f.s, p: i ? Math.min(1, (g(f.k) - f.a) / (f.b - f.a)) : 1, ms: f.ms };
-      m.e = part(m.p, 0, 1);
-      m.a = function (k) { return mix(m.A[k] || 0, m.B[k] || 0, m.e); };
-      m.l = function (k) { return mix(m.A[k] || 0, m.B[k] || 0, m.p); };
-      return m;
+      return moment(F[Math.max(0, i - 1)].s, f.s, i ? Math.min(1, (g(f.k) - f.a) / (f.b - f.a)) : 1, f.ms);
     } };
+  };
+  function moment(A, B, p, ms) {
+    var m = { A: A, B: B, p: p, ms: ms, e: part(p, 0, 1) };
+    m.a = function (k) { return mix(A[k] || 0, B[k] || 0, m.e); };
+    m.l = function (k) { return mix(A[k] || 0, B[k] || 0, m.p); };
+    return m;
   }
+  V.still = function (s) { return moment(s, s, 1, 1); };
   /* the picture goes on from the slide before: it shows at once, without the kit's fade */
-  function goesOn(S, it) { var base = S.apply; S.apply = function (b, animate, once) { if (this.beat === 0) it.el.style.transition = "none"; base.call(this, b, animate, once); }; }
-  function code(s) { return '<span class="code-w">' + s + "</span>"; }
+  V.goesOn = function (S, it) { var base = S.apply; S.apply = function (b, animate, once) { if (this.beat === 0) it.el.style.transition = "none"; base.call(this, b, animate, once); }; };
+  V.panel = C.code; /* toy.js: the panel with Python */
+  V.code = function (s) { return '<span class="code-w">' + s + "</span>"; };
+
+  /* ==== the camera. blend(p, q, t): from one place of a map to another (x, y, k, h, fs, tilt). DOWN, UP: the two floors; FLAT: the large flat map; CLOSE: the street around 35, in FRAME [x, y, w, h] */
+  V.DOWN = { x: 150, y: 640, k: 22, h: 51, fs: 24, tilt: 1 }; V.UP = { x: 150, y: 258, k: 22, h: 51, fs: 24, tilt: 1 }; V.FLAT = { x: 330, y: 245, k: 21, h: 56, fs: 26, tilt: 0 };
+  V.FRAME = [96, 225, 1364, 720]; V.CLOSE = { x: -350, y: -283, k: 42, h: 80, fs: 34, tilt: 0 };
+  V.blend = function (p, q, t) { return { x: mix(p.x, q.x, t), y: mix(p.y, q.y, t), k: mix(p.k, q.k, t), h: mix(p.h, q.h, t), fs: mix(p.fs, q.fs, t), tilt: mix(p.tilt || 0, q.tilt || 0, t) }; };
+  /* street(z, o): o.from (DOWN), o.to (CLOSE), o.frame (FRAME). F.M the map; F.paper(e) its sheet, which becomes the frame; F.clip(markup): what lies outside of the sheet is cut off (for links that
+     lead out of the picture); F.inside(s): does sock s stand in the frame at the end? F.see(s, far): 1, or for a sock outside 1 - far: let them go (far 0 to 1) before the camera moves (z) */
+  V.street = function (z, o) {
+    o = o || {};
+    var from = o.from || V.DOWN, to = o.to || V.CLOSE, r = o.frame || V.FRAME, low = C.map(from), end = C.map(to), F = { M: C.map(V.blend(from, to, z)) };
+    F.edge = [[8, 0, 0, 1], [61, 0, 1, 1], [61, 30, 1, 0], [8, 30, 0, 0]].map(function (c) { return C.at2(low.at([c[0], c[1]]), [r[0] + c[2] * r[2], r[1] + c[3] * r[3]], z); });
+    F.paper = function (e) { e = e || {}; return D.poly(F.edge, e.fill || WHITE, { stroke: e.col || C.GHOST, sw: e.sw || 2.5 }); };
+    F.inside = function (s) { var p = end.at(s); return p[0] > r[0] + 40 && p[0] < r[0] + r[2] - 70 && p[1] > r[1] + 30 && p[1] < r[1] + r[3] - 45; };
+    F.see = function (s, far) { return F.inside(s) ? 1 : 1 - far; };
+    F.clip = function (markup) {
+      var pts = F.edge.map(function (p) { return D.f2(p[0]) + "," + D.f2(p[1]); }).join(" "), id = "cut" + pts.replace(/[^0-9]/g, "");
+      return markup ? '<clipPath id="' + id + '"><polygon points="' + pts + '"/></clipPath><g clip-path="url(#' + id + ')">' + markup + "</g>" : "";
+    };
+    return F;
+  };
+
+  /* ==== the list of the best (beam search). G: x, y (the first place's top left), w, h (a place), n (how many places), per (places a row; all), q (whose distances stand under the socks), col.
+     B.place(i): the middle of place i; B.high: a sock's height there; B.frames(op(i)); B.seat(x, y, s, o): a sock with its distance (o.d its share) and tick (o.tick its share), o.h its height;
+     B.turn(a, b, e, from): from the state a to b, each { list, ticks }: who is out falls and fades, who stays slides, who is new comes from from(s): [x, y, height] */
+  V.board = function (G) {
+    var B = {}, per = G.per || G.n, high = Math.min(0.4 * G.h, 0.5 * G.w);
+    B.high = high; B.G = G;
+    B.place = function (i) { return [G.x + G.w * (i % per + 0.5), G.y + (G.h + 10) * Math.floor(i / per) + 0.4 * G.h]; };
+    B.frames = function (op) { var s = "", i, p; for (i = 0; i < G.n; i += 1) { p = B.place(i); s += fade(op ? op(i) : 1, D.rect(p[0] - G.w / 2 + 5, p[1] - 0.4 * G.h, G.w - 10, G.h, WHITE, { stroke: G.col || BEST, sw: 5, extra: ' rx="12"' })); } return s; };
+    B.seat = function (x, y, s, o) {
+      o = o || {};
+      var h = o.h || high, k = o.tick || 0, u = 0.3 * high, r = x + G.w / 2 - 5 - 0.42 * u, t = y - 0.4 * G.h, a = [r - u, t + u], b = [r - 0.65 * u, t + 1.4 * u], c = [r, t + 0.55 * u];
+      return C.sock(x - 0.08 * h, y - 0.06 * h, h, { loud: C.spot(s)[1], s: C.spot(s)[0], fs: Math.max(24, 0.39 * h) }) + (o.d === 0 ? "" : fade(o.d == null ? 1 : o.d, word(x, y + (o.gap || 0.42 * G.h), C.dist(s, G.q).toFixed(1), 26, { a: "middle", col: GREY }))) +
+        (k ? C.path([a, C.at2(a, b, Math.min(1, 3 * k))].concat(k > 1 / 3 ? [C.at2(b, c, 1.5 * k - 0.5)] : []), C.ink("way"), 6) : "");
+    };
+    B.turn = function (a, b, e, from) {
+      var out = "";
+      function tick(s) { return mix(has(a.ticks || [], s) ? 1 : 0, has(b.ticks || [], s) ? 1 : 0, e); }
+      a.list.forEach(function (s, i) {
+        var j = b.list.indexOf(s), p = B.place(i), q = j < 0 ? [p[0], p[1] + 60 * e] : C.at2(p, B.place(j), e);
+        out += fade(j < 0 ? 1 - Math.min(1, 1.6 * e) : 1, B.seat(q[0], q[1], s, { tick: tick(s) }));
+      });
+      b.list.forEach(function (s, j) {
+        if (has(a.list, s)) return;
+        var q = B.place(j), p = from ? from(s) : [q[0], q[1] - 40, high];
+        out += fade(Math.min(1, 4 * e), B.seat(mix(p[0], q[0], e), mix(p[1], q[1], e), s, { h: mix(p[2], high, e), d: part(e, 0.6, 1), tick: tick(s) }));
+      });
+      return out;
+    };
+    return B;
+  };
+
+  /* ==== the parts, and the slide before each: C.sep(n), n from 1. T.parts: [name, name in lines under its sock] (build.py). A washing line with a sock for every part, the one that begins now in its colour */
+  V.sep = function (n) {
+    var L = T.parts, names = L.map(function (p) { return p.name; }), N = L.length, x0 = 210, step = (1710 - x0) / (N - 1), y = 610;
+    return { title: names[n - 1], sep: n, build: function (S) {
+      C.live(S, function (g) {
+        var e = g(1);
+        return word(960, 300, "Part " + n + " of " + N, 34, { a: "middle", col: GREY }) + word(960, 400, names[n - 1], 104, { a: "middle", w: 900 }) + D.line(96, y, 1824, y, INK, 5) +
+          L.map(function (p, i) {
+            var on = i + 1 === n, x = x0 + step * i, h = on ? mix(110, 170, e) : 110, w = 0.5 * h, k = i + 1 < n ? 1 : on ? e : 0, loud = 4 + 24 * i / (N - 1);
+            return (k < 1 ? C.sock(x, y + 0.7 * w, h, { w: w, s: "", loud: null, col: C.GHOST }) : "") + fade(k, C.sock(x, y + 0.7 * w, h, { w: w, s: "", loud: loud })) + word(x, y + 0.55 * w + 0.12 * h, String(i + 1), on ? 44 : 34, { a: "middle", w: 900, col: k > 0 ? INK : GREY }) +
+              p.under.map(function (s, j) { return word(x, y + 212 + 34 * j, s, 26, { a: "middle", col: on ? INK : GREY, w: on ? 900 : 700 }); }).join("");
+          }).join("");
+      }, { dur: { 1: 700 } });
+    } };
+  };
+
+  for (var k in V) C[k] = V[k];
+})(window);
+
+</script>
+<script>
+window.SLIDES.push(HN.sep(6));
+</script>
+<script>
+/* s3_links.js: 3.1 "Which links?": which links a new sock gets, and why (W22), and M, the most links a sock may have (W24). First idea, every sock linked to its two nearest: islands.
+   Then sock 35, the last one of the toy, comes in. A link to every candidate costs comparisons, so it gets only those that a walk needs: a walk stands at 35 and wants to go to the candidate.
+   If a chosen sock is nearer to it, the walk gets there without a link (34, through 32); if none is, it is stuck (41): link. That is the rule, and the other three candidates follow it.
+   Every decision, distance and walk is computed: T.hist, C.choose, C.dist, C.walk */
+(function () {
+  "use strict";
+  var C = window.HN, D = window.DL, T = C.TOY, P = C.P, word = C.word, fade = C.fade, mix = C.mix, part = C.part, at2 = C.at2, has = C.has;
+  var INK = C.INK, GREY = C.GREY, WHITE = C.WHITE, ASK = C.ASK, BEST = C.BEST, BAD = C.lit("bad"), BADW = C.ink("bad"), ASKW = C.ink("ask");
   function mono(x, y, s, size, col, a) { return D.mono(s, x, y, size || 29, col || INK, a || "start", 700); }
   /* a number on the map, white around it */
-  function num(x, cy, s, size, a, col) {
-    return '<text x="' + D.f2(x) + '" y="' + D.f2(cy + 0.362 * size) + '" text-anchor="' + a + '" style="fill:' + (col || INK) + ";font-family:Inter;font-weight:700;font-size:" + size + "px;font-feature-settings:'tnum' 1;paint-order:stroke;stroke-linejoin:round;stroke-width:9px;stroke:" + WHITE + '">' + s + "</text>";
+  function num(x, cy, s, size, a, col, w) {
+    return '<text x="' + D.f2(x) + '" y="' + D.f2(cy + 0.362 * size) + '" text-anchor="' + a + '" style="fill:' + (col || INK) + ";font-family:Inter;font-weight:" + (w || 700) + ";font-size:" + D.f2(size) + "px;font-feature-settings:'tnum' 1;paint-order:stroke;stroke-linejoin:round;stroke-width:9px;stroke:" + WHITE + '">' + s + "</text>";
   }
   function cross(x, y, r, w) { return D.line(x - r, y - r, x + r, y + r, BAD, w) + D.line(x - r, y + r, x + r, y - r, BAD, w); }
-  /* the lines of a panel that are lit: those of the state before go as the new ones come */
-  function lit(m) {
-    var o = {}, r = Math.min(1, m.p * m.ms / 160), a = m.A.lit || [], b = m.B.lit || [];
-    a.forEach(function (i) { o[i] = has(b, i) ? 1 : 1 - r; }); b.forEach(function (i) { if (!has(a, i)) o[i] = r; });
-    return o;
-  }
 
   /* ==== sock 35 comes in: its candidates, the decisions one after another */
   var N = T.hist[T.hist.length - 1], NEW = N.p, NEAR = N.on.near.best, STEPS = N.on.pick.steps, CHOSEN = N.on.links, OLD = T.names.filter(function (s) { return s !== NEW; });
@@ -4634,80 +4721,17 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
   function km(a, b) { return C.dist(a, b).toFixed(1); }
   function before(s) { return CHOSEN.filter(function (c) { return NEAR.indexOf(c) < NEAR.indexOf(s); }); } /* the socks chosen before s has its turn */
 
-  /* the new sock and what is around it, on a map M. The shares of a film's state m: net (the links of the street), c32 (candidate 32: a blue edge), f32 (the line from 32 to the new sock),
-     b34 (the line from 34 to the chosen sock nearest to it), x34 (no link), l32 (a link), quiet (the rest pale), fall (the new sock comes in). o.num: the distances at the lines;
-     o.all: a line to every chosen sock; o.op(s): the share of an old sock and of its links that shows; o.thick: the share of the links of the new sock */
-  var AT = { 34: [[12, 45, "start"], [-28, 12, "end"], 0.68], 41: [[-58, 26, "start"], [40, 30, "middle"], 0.5], 43: [[52, -46, "middle"], [24, 4, "start"], 0.5], 26: [[-64, -34, "middle"], [-30, 46, "middle"], 0.5], 28: [[112, 118, "start"], [-22, 5, "end"], 0.5] };
-  function town(M, m, o) {
-    o = o || {};
-    var a = m.a, q = 0.72 * a("quiet"), big = M.k > 18, out = "", nums = "", p = M.at(NEW), fall = a("fall"), w = big ? 9 : 7, see = o.op || function () { return 1; }, cmp = {};
-    function to(t) { return o.all ? before(t.s) : t.by ? [t.by] : []; }
-    STEPS.forEach(function (t) { to(t).forEach(function (c) { cmp[t.s + " " + c] = cmp[c + " " + t.s] = a("b" + t.s); }); });
-    out += fade(a("net") * (1 - q), M.links(T.before.street, { op: function (x, y) { return see(x, true) * see(y, true) * (1 - (cmp[x + " " + y] || 0)); } }));
-    STEPS.forEach(function (t) {
-      var s = t.s, f = a("f" + s), b = t.by ? a("b" + s) : 0, x = a("x" + s), e = AT[s], u = C.at2(M.at(s), p, 0.5), v;
-      if (f) out += M.link(s, NEW, f, { col: ASK, w: 5 });
-      if (b) out += to(t).map(function (c) { return M.link(s, c, b, { col: INK, w: 4, dash: "9 7" }); }).join("");
-      out += fade(o.thick === undefined ? 1 : o.thick, M.link(NEW, s, a("l" + s), { col: INK, w: w }));
-      if (x) { v = C.at2(M.at(s), p, e[2]); nums += fade(x, cross(v[0], v[1], big ? 16 : 11, big ? 9 : 6)); }
-      if (o.num && f && e) nums += fade(part(f, 0.5, 1), num(u[0] + e[0][0], u[1] + e[0][1], t.d.toFixed(1), 30, e[0][2], C.ink("ask")));
-      if (o.num && b) { v = C.at2(M.at(s), M.at(t.by), 0.5); nums += fade(part(b, 0.5, 1), num(v[0] + e[1][0], v[1] + e[1][1], t.db.toFixed(1), 30, e[1][2])); }
-    });
-    OLD.forEach(function (s) { var r = M.at(s), k = a("c" + s); if (k) out += fade(k, C.sock(r[0], r[1], M.h, { col: BEST, sw: big ? 15 : 13 })); });
-    out += M.socks({ names: OLD, op: function (s) { return see(s) * (1 - (has(CHOSEN, s) ? 0 : q)); } });
-    if (fall) out += fade(Math.min(1, 2 * fall), C.yours(p[0], p[1] - 130 * (1 - fall), M.h, { loud: P[NEW][1], s: NEW }));
-    return out + nums;
-  }
-  /* the large map and its close-up around the new sock (z: 0 to 1): first the socks that would leave the frame go (near: their share), then the map grows */
-  var BIG = { x: 330, y: 245, k: 21, h: 56 }, CLOSE = { x: -350, y: -283, k: 42, h: 56 }, SMALL = { x: 960, y: 240, k: 16, h: 51 }, FRAME = [96, 225, 1364, 720];
-  function blend(p, q, t) { return { x: mix(p.x, q.x, t), y: mix(p.y, q.y, t), k: mix(p.k, q.k, t), h: mix(p.h, q.h, t), tilt: mix(p.tilt || 0, q.tilt || 0, t) }; }
-  function inside(s) { var p = C.map(CLOSE).at(s); return p[0] > FRAME[0] + 30 && p[0] < FRAME[0] + FRAME[2] - 60 && p[1] > FRAME[1] + 30 && p[1] < FRAME[1] + FRAME[3] - 40; }
-  function sheet(z) { return D.rect(mix(BIG.x, FRAME[0], z), mix(BIG.y, FRAME[1], z), mix(53 * BIG.k, FRAME[2], z), mix(30 * BIG.k, FRAME[3], z), WHITE, { stroke: C.GHOST, sw: 2.5 }); }
-  function near(r) { return function (s) { return has(NEAR, s) ? 1 : 1 - (inside(s) ? 0.65 : 1) * r; }; }
 
-  /* ==== 3.1 */
+  /* ==== 3.1. The first idea: every sock linked to its two nearest, and the island of 10 with a walk on it */
   var ISLE = [T.names[0]], WALK = C.walk(T.links2, T.names[0], T.q);
   (function () { var i = 0; for (; i < ISLE.length; i += 1) T.links2[ISLE[i]].forEach(function (s) { if (!has(ISLE, s)) ISLE.push(s); }); ISLE.sort(function (a, b) { return a - b; }); })();
   function two(s) { return C.nearest(T.names.filter(function (t) { return t !== s; }), s).slice(0, 2); }
-  /* the list on the right: the candidates, the nearest first, and what becomes of each */
-  var LX = 1484, LY = 330, LH = 86, LW = 340;
-  function rows(m, M) {
-    var out = "", l = m.B.list ? m.l("list") : 1, q = 0.72 * m.a("quiet");
-    if (!m.B.list) return m.A.list && m.e < 1 ? fade(1 - m.e, rows({ A: m.A, B: m.A, a: function (k) { return m.A[k] || 0; }, l: function (k) { return m.A[k] || 0; } }, M)) : "";
-    out += fade(part(l, 0.6, 1), word(LX + 4, LY - 66, "distance to " + NEW, 26, { col: GREY }));
-    NEAR.forEach(function (s, i) {
-      var y = LY + LH * i, u = part(l, i / 9, i / 9 + 0.44), t = step(s), p = C.at2(M.at(s), [LX + 36, y - 6], u), no = t.take ? 0 : m.a("v" + s); /* no: it is out, its blue goes, as on the map */
-      function box(col, sw) { return D.rect(LX, y - 38, LW, 76, WHITE, { stroke: col, sw: sw, extra: ' rx="12"' }); }
-      out += fade(Math.min(1, 3 * u) * (t.take ? 1 : 1 - q), fade(u, box(C.GHOST, 2.5) + fade(1 - no, box(BEST, 4))) + C.sock(p[0], p[1], 56, { loud: P[s][1], s: s }) +
-        fade(part(u, 0.6, 1), word(LX + 160, y, t.d.toFixed(1), 28, { a: "end", col: C.ink("ask") })) + fade(m.a("v" + s), t.take ? word(LX + 184, y, "link", 28, { w: 900 }) : word(LX + 184, y, "through " + t.by, 26, { col: C.ink("bad") })));
-    });
-    return out;
-  }
-  function not(keys, o) { keys.forEach(function (k) { o[k] = 0; }); return o; }
-  function gone(s) { return not(["f" + s, "b" + s, "x" + s], {}); }
-  /* one candidate: the line to the new sock, the line to the chosen sock nearest to it, the decision */
-  function decide(s, v) {
-    var t = step(s), a = {}, b = {}, c = {};
-    a["f" + s] = 1; b["b" + s] = 1; c["v" + s] = 1;
-    if (t.take) c["l" + s] = 1; else { c["x" + s] = 1; c["c" + s] = 0; }
-    return [[600 * v, a], [600 * v, b], [500 * v, c]];
-  }
-  var film1 = film({ two: 1, old35: 1 }, [
-    [1, [300, {}], [3200, { run: T.sorted.length }]],
-    [2, [600, { isle: 1 }], [400, { yours: 1, ring: WALK.path[0], on: 1 }]].concat(WALK.path.slice(1).map(function (s) { return [650, { ring: s }]; })),
-    [3, [600, { two: 0, isle: 0, old35: 0, yours: 0, on: 0 }], [400, { net: 1 }], [800, { fall: 1 }]],
-    [4, [500, { c32: 1, c34: 1, c41: 1, c43: 1, c26: 1, c28: 1, far: 1 }], [900, { close: 1 }], [1100, { list: 1 }], [600, { l32: 1, v32: 1 }]],
-    [5].concat(decide(34, 1)),
-    [6, [300, gone(34)]].concat(decide(41, 1)),
-    [7, [250, gone(41)]].concat(decide(43, 0.75), [[250, {}], [250, gone(43)]], decide(26, 0.75), [[250, {}], [250, gone(26)]], decide(28, 0.75)),
-    [8, [300, (function () { var o = gone(28); NEAR.forEach(function (s) { o["c" + s] = 0; }); return o; })()], [900, { close: 0 }], [500, { far: 0, quiet: 1 }]]
-  ]);
-  function island(M, m) { /* the first idea: every sock linked to its two nearest */
+  function island(M, m) {
     var a = m.a, r = m.p, n = T.sorted.length, run = m.B.run === n && !m.A.run ? n * Math.pow(r, 1.6) : (m.B.run || 0), out = "", i = a("isle"), t = a("two"), f = m.e, p;
     function grow(l) { return l.map(function (s) { var u = Math.min(1, Math.max(0, run - T.sorted.indexOf(s))); return u ? two(s).map(function (v) { return M.link(s, v, u); }).join("") : ""; }).join(""); }
     out = fade(t, grow(ISLE) + fade(1 - 0.72 * i, grow(T.sorted.filter(function (s) { return !has(ISLE, s); }))));
     if (m.B.ring && a("on")) {
-      p = m.A.ring ? C.at2(M.at(m.A.ring), M.at(m.B.ring), f) : M.at(m.B.ring);
+      p = m.A.ring ? at2(M.at(m.A.ring), M.at(m.B.ring), f) : M.at(m.B.ring);
       i = WALK.path.indexOf(m.B.ring);
       out += fade(a("on"), WALK.path.slice(1, i).map(function (s, k) { return M.link(WALK.path[k], s, 1, { col: INK, w: 7 }); }).join("") + (i ? D.line(M.at(WALK.path[i - 1])[0], M.at(WALK.path[i - 1])[1], p[0], p[1], INK, 7) : ""));
     }
@@ -4715,387 +4739,801 @@ window.TOY = {"socks": [[10, 23], [18, 21], [23, 17], [16, 24], [28, 17], [41, 5
     if (m.B.run && run < 4) return { links: out, ring: fade(Math.min(1, 4 * run, 4 - run), C.ring(M.at(T.sorted[i])[0] + 0.1 * M.h, M.at(T.sorted[i])[1] + 0.12 * M.h, 0.74 * M.h, INK, 6)) };
     return { links: out, ring: p ? fade(a("on"), C.ring(p[0] + 0.1 * M.h, p[1] + 0.12 * M.h, 0.74 * M.h, INK, 6)) : "" };
   }
-  window.SLIDES.push({ title: "Which links?", build: function (S) {
-    C.say(S, [[1, "Who draws the links? First idea: link every sock to its two nearest."], [2, "The baby socks know only each other. A walk from 10 never leaves this island."],
-      [3, "Better: links in different directions, as on our map. Say sock 35 comes in only now."], [4, "Its six nearest socks are the candidates. First the nearest, 32: link."],
-      [5, "34 is nearer to 32 than to 35: you reach it through 32. No link."], [6, "41 is nearer to 35 than to 32: link."],
-      [7, "43 is reached through 41, and 26 through 32. The last one, 28: link."], [8, "Three links, in three directions."]]);
-    S.fact("the island", ISLE.join(" "), "10 11 13 14 16 18"); S.fact("the walk on the island", has(ISLE, WALK.end), true);
-    S.fact("the new sock", NEW, 35); S.fact("the six nearest", C.nearest(OLD, NEW).slice(0, 6).join(" "), NEAR.join(" ")); S.fact("the first candidate", NEAR[0], 32);
-    S.fact("34 to 32, to 35", [km(34, 32), km(34, 35)].join(" "), "3.6 6.1"); S.fact("41 to 35, to 32", [km(41, 35), km(41, 32)].join(" "), "6.7 9.0");
-    S.fact("43 and 26 are reached through", [step(43).by, step(26).by].join(" "), "41 32"); S.fact("the links", CHOSEN.join(" "), "32 41 28");
-    C.live(S, function (g) {
-      var m = film1.at(g), a = m.a, z = a("close"), M = C.map(blend(BIG, CLOSE, z)), I = island(M, m), out = sheet(z) + fade(z ? 0 : 1 - a("far"), M.axes()) + I.links;
-      if (a("two")) out += fade(a("two"), M.socks({ names: OLD.concat(a("old35") ? [NEW] : []), op: function (s) { return (has(ISLE, s) ? 1 : 1 - 0.72 * a("isle")); } }) + fade(a("yours"), M.ask(T.q)) + I.ring);
-      if (a("two") < 1) out += fade(1 - a("two"), town(M, m, { num: true, op: near(a("far")) }));
-      return out + rows(m, M);
-    }, { dur: film1.dur, linear: film1.linear });
-  } });
 
-  /* ==== 3.2 */
-  var K = C.code({ names: ["choose"], x: 96, y: 235, w: 830 }), DEF = K.find("def"), EMPTY = K.find("chosen = []"), FOR = K.find("for s in nearest"), IF = K.find("if all"), ADD = K.find("append"), RET = K.find("return");
-  /* the table under the panel: a row for every pass of the loop; its columns: s, its distance to the new sock, the comparison for every chosen sock c, the value of the condition */
-  var HY = 600, RH = 53, X0 = 152, X1 = 356, X2 = 582, X3 = 764, X4 = 800;
-  function sk(x, y, s, h) { return C.sock(x, y - 0.1 * h, h, { loud: P[s][1], s: s }); }
-  function rowY(i) { return HY + 60 + RH * i; }
-  function table(m, M) {
-    var a = m.a, l = m.l("near"), out = "", r = 0;
-    if (!l) return "";
-    if (m.B.s) { r = NEAR.indexOf(m.B.s); if (m.A.s) r = mix(NEAR.indexOf(m.A.s), r, m.e); out += fade(a("bar"), D.rect(X0 - 48, rowY(r) - RH / 2 + 1, 830 - 8, RH - 2, WHITE, { stroke: ASK, sw: 3, extra: ' rx="7"' })); }
-    out += fade(part(l, 0.6, 1), mono(X0, HY, "near", 29, INK, "middle"));
-    out += fade(a("dist"), word(X1 - 64, HY, "to", 26, { a: "end", col: GREY }) + C.yours(X1 - 32, HY - 4, 42, { loud: P[NEW][1], s: NEW }));
-    [[32, X2], [41, X3]].forEach(function (c) { out += fade(a("h" + c[0]), mono(c[1] - 62, HY, "c =", 29, INK, "end") + sk(c[1] - 32, HY, c[0], 42)); });
-    out += fade(a("cond"), mono(X4, HY, "all(...)", 29, INK) + word(X2 - 156, rowY(0), "nothing chosen yet", 26, { w: 500, col: GREY }));
+  /* ==== sock 35. The camera: C.FLAT, the whole map; SIX, 35 with its six candidates, the same close-up as on 2.3 and 2.4; FOUR, closer still: 35 with the first three candidates */
+  var SIX = { x: -283, y: -224, k: 39, h: 76, fs: 33, tilt: 0 }, FOUR = { x: -1716, y: -1586, k: 86, h: 98, fs: 42, tilt: 0 }, FIRST = NEAR.slice(0, 3);
+  function framed(s) { return C.street(1, { from: C.FLAT, to: SIX }).inside(s); }
+  /* from the middle of a sock h px high to its edge, in the direction u */
+  function reach(h, u) { return h * Math.min((u[1] < 0 ? 0.38 : 0.62) / Math.max(1e-6, Math.abs(u[1])), (u[0] > 0 && u[1] / u[0] > 0.35 ? 0.82 : 0.31) / Math.max(1e-6, Math.abs(u[0]))); }
+  /* the line from sock a to sock b: p, q its ends, u its direction, from and to: the shares of it where it leaves a and comes to b, mid: the middle of what is seen of it */
+  function seg(M, a, b) {
+    var p = M.at(a), q = M.at(b), L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], r = reach(M.h, u) / L, s = 1 - reach(M.h, [-u[0], -u[1]]) / L;
+    return { p: p, q: q, L: L, u: u, from: r, to: s, mid: (r + s) / 2 };
+  }
+  /* a number beside a line: at the share t of it, side 1: on the right of somebody who goes from a to b */
+  function beside(M, a, b, t, side, s, size, col, w, gap) {
+    var l = seg(M, a, b), n = [-side * l.u[1], side * l.u[0]], c = at2(l.p, l.q, t == null ? l.mid : t), wide = size * (0.31 * (s.length - 1) + 0.14), r = Math.abs(n[0]) * wide + Math.abs(n[1]) * 0.37 * size + 0.36 * size + (gap || 0);
+    return num(c[0] + n[0] * r, c[1] + n[1] * r, s, size, "middle", col, w);
+  }
+
+  function against(s) { return s === 28 ? before(s) : [step(s).by]; } /* the chosen socks whose distance to s is shown: the nearest; for 28 both */
+  /* the links that 35 has before s has its turn, and the walk from 35 to s over them */
+  function tryOut(s) {
+    var L = {}, k; for (k in T.before.street) L[k] = T.before.street[k].slice();
+    L[NEW] = before(s); L[NEW].forEach(function (c) { L[c].push(NEW); });
+    return C.walk(L, NEW, s);
+  }
+
+  /* The state of the film. Clicks 1 to 3 (island()): two, old35, run, isle, yours, ring, on; net: the links of the street; fall: 35 comes in.
+     The camera: far: what lies outside of SIX goes; six; aside: what lies outside of FOUR goes; four; quiet: what is not a candidate is pale.
+     The links 35 could have: maybe: dashed, to all six; thin: all six drawn; rest: five of them go. M: limit, dots, n (how many links 35 has). The rule: rule. The list on the right: list, turn (whose turn).
+     The walk: walk: its ring is there; way: a list of socks, go: how far; trail: arrows behind it; tug: it pulls towards 41; stuck; you, cost, count: your sock and its comparisons; start, out: the
+     rings of the walks to all six, and how far they are; plain: 35 without its amber edge.
+     For a candidate s: cs: its blue edge; ws: it is wanted (amber); qs: a dashed line with a question mark; fs: the line from 35 with its number; bs: the one from the chosen sock; xs: the red cross;
+     ls: the link; ks: the ink edge of a chosen sock; vs: the word in the list */
+  function all(k, v, o) { o = o || {}; NEAR.forEach(function (s) { o[k + s] = v; }); return o; }
+  function gone(s, o) { o = o || {}; ["f", "b", "x", "q", "w"].forEach(function (k) { o[k + s] = 0; }); return o; }
+  var TO34 = tryOut(34).path, TO41 = tryOut(41), VISIT = [28, NEW], film1 = C.film({ two: 1, old35: 1, n: 0 }, [
+    [1, [300, {}], [3200, { run: T.sorted.length }]],
+    [2, [600, { isle: 1 }], [400, { yours: 1, ring: WALK.path[0], on: 1 }], WALK.path.slice(1).map(function (s) { return [650, { ring: s }]; })],
+    [3, [600, { two: 0, isle: 0, old35: 0, yours: 0, on: 0 }], [400, { net: 1 }], [800, { fall: 1 }]],
+    [4, [500, all("c", 1, { far: 1 })], [900, { six: 1 }], [1100, { list: 1 }], [700, { maybe: 1 }]],
+    [5, [700, { thin: 1, maybe: 0 }], [400, { walk: 1, way: VISIT, go: 0, you: 1 }], [700, { go: 1 }], [2400, { count: 6, cost: 1 }]],
+    [6, [400, { walk: 0, cost: 0, you: 0 }], [500, { limit: 1 }], [700, { dots: 1 }], [700, { n: 6 }]],
+    [7, [700, { rest: 1, n: 1 }], [700, { turn: 32, l32: 1, v32: 1, k32: 1 }]],
+    [8, [400, { aside: 1, turn: 34 }], [900, { four: 1 }], [500, { plain: 1, w34: 1 }], [400, { walk: 1, way: TO34, go: 0 }], [600, { q34: 1 }]],
+    [9, [700, { b34: 1 }], [700, { f34: 1, q34: 0 }], [500, { trail: 1 }], [900, { go: 1 }], [900, { go: 2 }]],
+    [10, [500, { x34: 1 }], [500, { v34: 1, c34: 0 }]],
+    [11, [400, gone(34, { walk: 0, trail: 0 })], [500, { turn: 41, w41: 1, walk: 1, way: [NEW, 41], go: 0 }], [700, { b41: 1 }], [700, { f41: 1 }]],
+    [12, [900, { tug: 1 }], [400, { stuck: 1 }], [1300, {}], [300, { stuck: 0, trail: 1 }], [700, { l41: 1, v41: 1, n: 2 }], [800, { go: 1 }]],
+    [13, [500, { walk: 0, trail: 0, w41: 0, plain: 0, turn: 0, k41: 1, c34: 1, f34: 1, b34: 1, x34: 1 }], [800, { rule: 1 }]],
+    [14, [400, gone(41, gone(34, { c34: 0 }))], [900, { four: 0 }], [300, { aside: 0 }], [500, { turn: 43, b43: 1 }], [500, { f43: 1 }], [500, { x43: 1, v43: 1, c43: 0 }], [300, {}], [500, { turn: 26, b26: 1 }], [500, { f26: 1 }], [500, { x26: 1, v26: 1, c26: 0 }]],
+    [15, [300, gone(43, gone(26))], [600, { turn: 28, f28: 1 }], [900, { b28: 1 }], [300, {}], [700, { l28: 1, v28: 1, k28: 1, n: 3 }]],
+    [16, [400, gone(28, all("k", 0, { turn: 0, rule: 0, quiet: 1 }))], [400, { start: 1 }], [900, { out: 1 }], [900, { out: 2 }], [500, {}], [300, { start: 0 }], [900, { six: 0 }], [500, { far: 0 }]]
+  ]);
+  var OUT = NEAR.map(function (s) { return C.walk(T.street, NEW, s).path; });
+
+  /* where the numbers of a candidate stand: [share of the line from 35, side, share of the cross], then for every line from a chosen sock [share, side] */
+  var AWAY = { 34: [[0.36, -1, 0.66], [0.46, 1, 8]], 41: [[0.46, 1], [null, 1]], 43: [[0.4, -1, 0.7], [null, 1]], 26: [[0.36, 1, 0.68], [null, -1]], 28: [[0.24, -1], [0.45, -1], [0.42, 1]] };
+  function fs(m) { return m.a("six") < 1 ? mix(26, 33, m.a("six")) : mix(33, 42, m.a("four")); }
+  function scene(M, F, m) {
+    var a = m.a, h = M.h, z = a("six"), y = a("four"), big = mix(z, 2, y), far = a("far"), quiet = a("quiet"), out = "", nums = "", p = M.at(NEW), size = mix(34, 44, y);
+    function see(s) { return has(NEAR, s) ? (has(FIRST, s) ? 1 : 1 - a("aside")) : (framed(s) ? mix(1, 0.3, Math.max(far, quiet)) : (1 - far) * mix(1, 0.3, quiet)) * (1 - a("aside")); }
+    function width(a, b, c) { return big > 1 ? mix(b, c, big - 1) : mix(a, b, big); }
+    /* the street */
+    out += fade(a("net"), F.clip(M.links(T.before.street, { w: width(4, 5, 7), op: function (x, y) { return Math.min(see(x), see(y)) * mix(1, 0.6, Math.max(z, quiet)); } })));
+    /* the links that 35 could have: dashed, then thin */
     NEAR.forEach(function (s, i) {
-      var y = rowY(i), u = part(l, i / 9, i / 9 + 0.44), p = C.at2(M.at(s), [X0, y], u), t = step(s);
-      out += fade(Math.min(1, 3 * u), sk(p[0], p[1], s, mix(M.h, 42, u)));
-      out += fade(part(m.l("dist"), i / 9, i / 9 + 0.44), word(X1, y, km(s, NEW), 28, { a: "end", col: C.ink("ask") }));
-      before(s).forEach(function (c) { var x = c === 32 ? X2 : X3, no = C.dist(s, c) <= C.dist(s, NEW); out += fade(a("t" + s), word(x, y, km(s, NEW) + " &lt; " + km(s, c), 28, { a: "end", col: no ? C.ink("bad") : INK })); });
-      out += fade(a("r" + s), mono(X4, y, t.take ? "True" : "False", 29, t.take ? INK : C.ink("bad")));
+      var may = part(m.l("maybe"), i / 9, i / 9 + 0.44), thin = part(m.l("thin"), i / 9, i / 9 + 0.44), rest = i ? 1 - a("rest") : 1 - a("l" + s), hot = m.B.count ? Math.max(0, 1 - Math.abs(2 * (m.l("count") - i) - 1)) : 0;
+      if (may && !a("thin")) out += M.link(NEW, s, may, { col: ASK, w: 5, dash: "12 9" });
+      if (a("thin") && a("maybe")) out += fade(a("maybe"), M.link(NEW, s, 1, { col: ASK, w: 5, dash: "12 9" }));
+      out += fade(rest, M.link(NEW, s, thin, { col: INK, w: 4 + 12 * hot }));
+    });
+    /* a candidate: its distance to 35, the one to the chosen socks, the decision. A line grows when it comes and fades when it goes */
+    function line(x, y, key, o, late) { var v = a(key), out = m.B[key] ? 0 : 1, t = late ? part(v, late[0], late[1]) : v; return v ? fade(out ? v : 1, M.link(x, y, out ? 1 : t, o)) : ""; }
+    STEPS.forEach(function (t) {
+      var s = t.s, f = a("f" + s), b = a("b" + s), q = a("q" + s), l = seg(M, NEW, s), x = AWAY[s], c;
+      if (q) { out += line(NEW, s, "q" + s, { col: ASK, w: width(4, 6, 7), dash: "14 10" }); c = at2(l.p, l.q, l.mid); nums += fade(q, C.disc(c[0], c[1], 32, WHITE, ASK, 5) + word(c[0], c[1], "?", 46, { a: "middle", w: 900, col: ASKW })); }
+      if (f) { out += line(NEW, s, "f" + s, { col: ASK, w: width(4, 6, 7) }); nums += fade(part(f, 0.5, 1), beside(M, NEW, s, x[0][0], x[0][1], t.d.toFixed(1), size, ASKW, 900)); }
+      if (b) against(s).forEach(function (c, i, L) { /* two of them one after the other */
+        var on = [i / L.length, (i + 1) / L.length];
+        out += line(c, s, "b" + s, { col: INK, w: width(4, 5, 6), dash: "11 8" }, on); nums += fade(m.B["b" + s] ? part(b, mix(on[0], on[1], 0.5), on[1]) : part(b, 0.5, 1), beside(M, c, s, x[i + 1][0], x[i + 1][1], km(s, c), size, INK, 900, x[i + 1][2]));
+      });
+      out += M.link(NEW, s, a("l" + s), { col: INK, w: width(8, 11, 14) });
+      if (a("x" + s)) { c = at2(l.p, l.q, x[0][2] || l.mid); nums += fade(a("x" + s), cross(c[0], c[1], width(11, 17, 24), width(6, 9, 13))); }
+    });
+    /* the walks to all six, at the end */
+    var o = a("out"), tips = {};
+    if (a("start")) OUT.forEach(function (w) {
+      var i = Math.min(w.length - 2, Math.floor(o)), u = Math.min(1, o - i), k;
+      if (o >= 1) for (k = 1; k < w.length - 1; k += 1) out += M.link(w[k], w[k + 1], Math.min(1, Math.max(0, o - k)), { col: INK, w: width(6, 8, 8) });
+      tips[o ? w.slice(0, i + 2).join(" ") : NEW] = at2(M.at(w[i]), M.at(w[i + 1]), u);
+    });
+    out += trail(M, m);
+    /* the socks: a candidate has a blue edge, a chosen one an ink edge */
+    OLD.forEach(function (s) {
+      var r = M.at(s), free = see(s) * (1 - a("w" + s)), k = a("k" + s), c = Math.max(a("c" + s), quiet && has(NEAR, s) ? part(o, OUT[NEAR.indexOf(s)].length - 1.3, OUT[NEAR.indexOf(s)].length - 1) : 0);
+      [[BEST, c * (1 - k)], [INK, k]].forEach(function (e) { if (e[1]) out += fade(e[1] * free, C.sock(r[0], r[1], h, { col: e[0], sw: width(13, 15, 17) })); });
+    });
+    out += C.nearest(OLD, [0, 99]).map(function (s) { var r = M.at(s), w = a("w" + s), v = see(s); return v <= 0 ? "" : fade(w, C.yours(r[0], r[1], h, { loud: P[s][1], s: s, fs: M.fs || fs(m) })) + (w < 1 ? fade(v * (1 - w), M.sock(s)) : ""); }).join("");
+    var fall = a("fall"), pl = a("plain");
+    if (fall) out += fade(Math.min(1, 2 * fall), fade(1 - pl, C.yours(p[0], p[1] - 130 * (1 - fall), h, { loud: P[NEW][1], s: NEW, fs: fs(m) })) + (pl ? fade(pl, M.sock(NEW)) : ""));
+    Object.keys(tips).forEach(function (k) { out += fade(a("start"), round(M, tips[k])); });
+    return out + ring(M, m) + nums + words(M, m);
+  }
+  function where(M, m) { /* the ring's place on its way: the way, how far, the point */
+    var S = m.B.walk ? m.B : m.A, W = S.way, go = m.A.way === m.B.way ? m.a("go") : S.go || 0, i = W ? Math.min(W.length - 1, Math.floor(go)) : 0;
+    if (m.B.tug && !m.A.tug) go = 0.11 * Math.pow(Math.sin(2 * Math.PI * m.p), 2); /* it pulls towards 41, twice, and there is no link */
+    return !W ? null : { way: W, go: go, at: i + 1 < W.length ? at2(M.at(W[i]), M.at(W[i + 1]), go - i) : M.at(W[i]) };
+  }
+  function round(M, p, col) { return C.ring(p[0] + 0.16 * M.h, p[1] + 0.12 * M.h, 0.82 * M.h, col || INK, 7); } /* around a sock with a coloured edge */
+  function ring(M, m) { var w = where(M, m); return w ? fade(m.a("walk"), round(M, w.at, m.a("stuck") > 0.5 ? BAD : INK)) : ""; }
+  /* an arrow on every link of the way: its tip follows the ring, and comes to the sock when the ring goes on. back: how far before the middle of its sock the ring is met */
+  function trail(M, m) {
+    var w = where(M, m), o = m.a("trail"), h = M.h;
+    function back(u) { var c = -0.16 * u[0] - 0.12 * u[1]; return h * (c + Math.sqrt(c * c - 0.04 + 0.77)); }
+    return !w || !o ? "" : fade(o, w.way.slice(1).map(function (s, i) {
+      var l = seg(M, w.way[i], s), on = w.go - i, a = l.from * l.L + 12, b = on < 1 ? on * l.L - back(l.u) : l.L - mix(back(l.u), (1 - l.to) * l.L + 10, Math.min(1, 3 * (on - 1)));
+      return b < a + 6 ? "" : C.arrow(at2(l.p, l.q, a / l.L), at2(l.p, l.q, b / l.L), { w: 14, head: 46 });
+    }).join(""));
+  }
+  function words(M, m) {
+    var a = m.a, h = M.h, out = "", p = M.at(NEW), n = Math.max(1, Math.min(6, Math.floor(m.l("count") + 0.5))), k = a("cost") ? Math.min(1, 4 * m.l("count")) : 0;
+    if (m.B.cost || m.A.cost) out += fade(m.B.cost ? k : a("cost"), word(1030, 298, n + (n === 1 ? " comparison" : " comparisons"), 52, { w: 900 }) + word(1030, 356, "with your sock", 34, { col: GREY }));
+    out += fade(a("you"), C.yours(920, 318, 104, { loud: T.q[1], s: T.q[0], fs: 38 }));
+    FIRST.forEach(function (s) { var r = M.at(s); if (a("w" + s)) out += fade(a("w" + s), word(r[0] + 1.16 * h, r[1] + 0.3 * h, "wanted", 36, { col: ASKW, w: 900 })); });
+    if (a("stuck")) out += fade(a("stuck"), word(p[0] + 0.12 * h, p[1] + 1.14 * h, "stuck", 46, { a: "middle", w: 900, col: BADW, halo: true }));
+    return out;
+  }
+
+  /* ==== on the right: the candidates with their distance to 35, the nearest first, and what becomes of each; under them M and the links that 35 has */
+  var LX = 1484, LY = 330, LH = 86, LW = 340;
+  function rows(m, M) {
+    var l = m.l("list"), out = "";
+    if (!l) return "";
+    out += fade(part(l, 0.6, 1), word(LX + 4, LY - 66, "distance to " + NEW, 26, { col: GREY }));
+    NEAR.forEach(function (s, i) {
+      var y = LY + LH * i, u = part(l, i / 9, i / 9 + 0.44), t = step(s), p = at2(M.at(s), [LX + 36, y - 6], u), v = m.a("v" + s), no = t.take ? 0 : v, now = mix(m.A.turn === s ? 1 : 0, m.B.turn === s ? 1 : 0, m.e);
+      function box(col, sw) { return D.rect(LX, y - 38, LW, 76, WHITE, { stroke: col, sw: sw, extra: ' rx="12"' }); }
+      out += fade(Math.min(1, 3 * u), fade(u, box(C.GHOST, 2.5) + fade(1 - no, box(BEST, 4)) + fade(t.take ? v : 0, box(INK, 4)) + fade(now, box(ASK, 7))) + C.sock(p[0], p[1], mix(M.h, 56, u), { loud: P[s][1], s: s, fs: mix(fs(m), 26, u) }) +
+        fade(part(u, 0.6, 1), word(LX + 160, y, t.d.toFixed(1), 30, { a: "end", col: ASKW })) + fade(v, t.take ? word(LX + 184, y, "link", 30, { w: 900 }) : word(LX + 184, y, "through " + t.by, 26, { col: BADW })));
     });
     return out;
   }
-  /* under the map: the variables; a sock comes from the map to new and to s, from s to the list, from the list to the line that gives it back */
-  var NX = 1112, SX = 1330, SY = 790, CY = 885, HL = 54, ST = 72;
-  function seat(i) { return [NX + 8 + ST * i, CY]; }
-  function vars(m, M) {
-    var A = m.A, B = m.B, a = m.a, e = m.e, out = "", ca = A.chosen || [], cb = B.chosen || [], n = mix(ca.length, cb.length, e), back = m.l("back"), v = a("vn"), w = C.at2(M.at(NEW), [NX, SY], v);
-    if (v) out += fade(v, mono(NX - 54, SY, "new =", 29, INK, "end")) + fade(Math.min(1, 4 * v), C.yours(w[0], w[1] - 0.1 * HL * v, mix(M.h, HL, v), { loud: P[NEW][1], s: NEW }));
-    out += fade(a("vs"), mono(SX - 54, SY, "s =", 29, INK, "end"));
-    if (A.s && A.s !== B.s) out += fade(1 - Math.min(1, 2 * e), sk(SX, SY, A.s, HL));
-    if (B.s) { var f = A.s === B.s ? 1 : e, p = C.at2(M.at(B.s), [SX, SY], f); out += fade(Math.min(1, 4 * f), sk(p[0], p[1], B.s, mix(M.h, HL, f))); }
-    out += fade(a("vc"), mono(NX - 54, CY, "chosen =", 29, INK, "end") + mono(NX - 30, CY, "[", 44, INK, "middle") + mono(NX - 8 + ST * n, CY, "]", 44, INK, "middle"));
-    cb.forEach(function (s, i) { var q = has(ca, s) ? seat(i) : C.at2([SX, SY], seat(i), e); out += sk(q[0], q[1], s, HL); });
-    if (back) out += CHOSEN.map(function (s, i) { var u = part(back, i / 6, i / 6 + 0.66), q = C.at2(seat(i), [K.x + K.w - 194 + 62 * i, K.y(RET)], u); return fade(Math.min(1, 4 * u), sk(q[0], q[1], s, mix(HL, 36, u))); }).join("");
-    out += fade(a("cap"), mono(1490, SY, "M = " + T.M, 29));
-    return out;
+  function limit(m) {
+    var o = m.a("limit"), d = m.l("dots"), n = m.a("n"), i, out = "", now = Math.round(n);
+    if (!o) return "";
+    out += fade(o, mono(LX + 4, 842, "M = " + T.M, 50) + word(LX + 156, 843, "links at most", 28, {}));
+    for (i = 0; i < T.M; i += 1) out += fade(part(d, i / 12, i / 12 + 0.3), C.disc(LX + 20 + 43 * i, 893, 15, WHITE, INK, 3) + fade(Math.min(1, Math.max(0, n - i)), C.disc(LX + 20 + 43 * i, 893, 15, INK, INK, 3)));
+    return out + fade(part(m.l("dots"), 0.6, 1) * Math.min(1, 4 * n), word(LX + 4, 936, NEW + " has " + now + (now === 1 ? " link" : " links"), 26, { col: GREY }));
   }
-  function pass(s, v) { /* one pass of the loop: the line for, the line if, for a sock that is taken the line append */
-    var t = step(s), i = NEAR.indexOf(s), last = NEAR[i - 1], one = gone(last), two = {}, three = {}, four = { lit: [ADD], chosen: CHOSEN.slice(0, CHOSEN.indexOf(s) + 1) }, out;
-    one.lit = [FOR]; one.s = s; one["f" + s] = 1;
-    two.lit = [IF]; two["b" + s] = 1; two["t" + s] = 1;
-    three["r" + s] = 1; if (!t.take) { three["x" + s] = 1; three["c" + s] = 0; }
-    four["l" + s] = 1; four["f" + s] = 0; four["b" + s] = 0; four["h" + s] = 1;
-    out = [[450 * v, one], [600 * v, two], [400 * v, three]];
-    return t.take ? out.concat([[550 * v, four]]) : out;
+  /* the rule, in the free corner above 41 and 43 */
+  function rule(m) {
+    var o = m.a("rule"), x = 868, y = 244, w = 572;
+    function role(s, col) { return '<tspan style="font-weight:900;fill:' + col + '">' + s + "</tspan>"; }
+    return !o ? "" : fade(o, D.rect(x, y, w, 162, WHITE, { stroke: INK, sw: 4 }) + ["No link if a " + role("chosen sock", INK), "is nearer to the " + role("candidate", C.ink("best")), "than the " + role("new sock", ASKW) + " is."].map(function (s, i) { return word(x + 28, y + 38 + 44 * i, s, 38, { w: 500 }); }).join(""));
   }
-  var ALL = { c32: 1, c34: 1, c41: 1, c43: 1, c26: 1, c28: 1 }, film2 = (function () {
-    var f = {}, k; for (k in film1.last) f[k] = film1.last[k];
-    function plus(o, p) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in p) r[k] = p[k]; return r; }
-    return film(f, [
-      [1, [400, { list: 0, quiet: 0, l32: 0, l41: 0, l28: 0 }], [900, { glide: 1 }], [400, { panel: 1 }], [700, { lit: [DEF], vn: 1 }], [300, ALL], [900, { near: 1 }]],
-      [2, [600, { lit: [EMPTY], vc: 1, chosen: [] }], [1000, { lit: [FOR], dist: 1, f32: 1, f34: 1, f41: 1, f43: 1, f26: 1, f28: 1 }], [700, { vs: 1, s: 32, bar: 1, f34: 0, f41: 0, f43: 0, f26: 0, f28: 0 }]],
-      [3, [600, { lit: [IF], cond: 1, r32: 1 }], [700, { lit: [ADD], chosen: [32], l32: 1, f32: 0, h32: 1 }]].concat(pass(34, 1.1)),
-      [4].concat(pass(41, 0.85), pass(43, 0.8), pass(26, 0.75), pass(28, 0.75)),
-      [5, [500, plus(not(["f28", "b28", "c32", "c41", "c28", "bar"], {}), { lit: [RET], cap: 1 })], [900, { back: 1 }]]
-    ]);
-  })();
-  function left(m, M) { return fade(m.a("panel"), K.show({ lit: lit(m) })) + table(m, M) + vars(m, M); }
-  window.SLIDES.push({ title: "Choosing links in Python", build: function (S) {
-    C.say(S, [[1, code("new") + " is the new sock, " + code("near") + " are its candidates."], [2, "Go through them, the nearest first."], [3, "Is " + code("s") + " nearer to the new sock than to every chosen one? Then take it."],
-      [4, "The others: 41 yes, 43 no, 26 no, 28 yes."], [5, "A new sock gets at most " + code("M") + " links. Here " + code("M") + " is 4."]]);
-    S.fact("M", T.M, 4); S.fact("yes and no", STEPS.map(function (t) { return t.s + (t.take ? " yes" : " no"); }).join(", "), "32 yes, 34 no, 41 yes, 43 no, 26 no, 28 yes"); S.fact("at most M", CHOSEN.length <= T.M, true);
-    var it = C.live(S, function (g) {
-      var m = film2.at(g), z = m.a("glide"), M = C.map(blend(BIG, SMALL, z));
-      return M.paper() + (z ? "" : fade(m.a("list"), M.axes())) + town(M, m, { all: true }) + rows(m, C.map(BIG)) + left(m, M);
-    }, { dur: film2.dur, linear: film2.linear });
-    goesOn(S, it);
-  } });
 
-  C.E = { film: film, goesOn: goesOn, code: code, mono: mono, lit: lit, has: has, town: town, near: near, blend: blend, NEW: NEW, NEAR: NEAR, STEPS: STEPS, CHOSEN: CHOSEN, OLD: OLD, SMALL: SMALL, CLOSE: CLOSE, FRAME: FRAME,
-    left: function () { return left(film2.at(function () { return 1; }), C.map(SMALL)); } }; /* left: what stands beside the map on the last picture of 3.2 */
+  window.SLIDES.push({ title: "Which links?", build: function (S) {
+    C.say(S, [[1, "Who draws the links? First idea: link every sock to its two nearest."], [2, "The baby socks know only each other. A walk from 10 never leaves this island."],
+      [3, "Better: links in different directions, as on our map. Say sock 35 comes in only now."], [4, "Its six nearest socks are the candidates. Why not link 35 with all six?"],
+      [5, "Every link costs: a walk that comes by compares your sock with every neighbour."], [6, "So there is a limit: no sock has more than " + C.code("M") + " links. Here " + C.code("M") + " is 8."],
+      [7, "Below the limit, 35 gets only links that a walk needs. The nearest, 32, gets the first."], [8, "Now 34. Say somebody wants 34, and the walk stands at 35. Does it need a link?"],
+      [9, "No: 32 is nearer to 34 than 35 is, 3.6 against 6.1. So the walk goes to 32, then to 34."], [10, "34 is reached through 32. A link from 35 would only cost."],
+      [11, "Now 41. 32 is farther away from it than 35 is, 9.0 against 6.7."], [12, "Without a link the walk would be stuck at 35: a dead end. So 41 gets a link."],
+      [13, "The rule: no link if a chosen sock is nearer to the candidate than the new sock is."], [14, "43 is nearer to 41 than to 35, and 26 is nearer to 32: no links."],
+      [15, "28 is nearer to 35 than to 32 and to 41: link."], [16, "Three links, in three directions. From 35 a walk now reaches all six candidates."]]);
+    S.fact("the island", ISLE.join(" "), "10 11 13 14 16 18"); S.fact("the walk on the island", has(ISLE, WALK.end), true);
+    S.fact("the new sock", NEW, 35); S.fact("the six nearest", C.nearest(OLD, NEW).slice(0, 6).join(" "), NEAR.join(" ")); S.fact("in this order", NEAR.join(" "), "32 34 41 43 26 28"); S.fact("comparisons", NEAR.length, 6); S.fact("M", T.M, 8);
+    S.fact("34 to 32, to 35", [km(34, 32), km(34, 35)].join(" "), "3.6 6.1"); S.fact("the walk to 34", TO34.join(" "), "35 32 34"); S.fact("41 to 32, to 35", [km(41, 32), km(41, 35)].join(" "), "9.0 6.7"); S.fact("the walk to 41 is stuck at", TO41.end, 35);
+    S.fact("43 to 41, to 35", [km(43, 41), km(43, 35)].join(" "), "6.3 8.5"); S.fact("26 to 32, to 35", [km(26, 32), km(26, 35)].join(" "), "7.2 9.1"); S.fact("28 to 35, to 32, to 41", [km(28, 35), km(28, 32), km(28, 41)].join(" "), "11.4 12.6 17.7");
+    S.fact("reached through", STEPS.filter(function (t) { return !t.take; }).map(function (t) { return t.s + ":" + t.by; }).join(" "), "34:32 43:41 26:32"); S.fact("the links", CHOSEN.join(" "), "32 41 28"); S.fact("the rule once more", C.choose(NEW, NEAR).chosen.join(" "), CHOSEN.join(" "));
+    S.fact("no sock with more than M links", T.names.filter(function (s) { return T.street[s].length > T.M; }).length, 0);
+    S.fact("a link where the walk is stuck, and only there", NEAR.filter(function (s) { return tryOut(s).end !== s; }).join(" "), CHOSEN.join(" ")); S.fact("the walks from 35 end at", OUT.map(function (w) { return w[w.length - 1]; }).join(" "), NEAR.join(" "));
+    C.live(S, function (g) {
+      var m = film1.at(g), a = m.a, z = a("six"), y = a("four"), F = C.street(z, { from: C.FLAT, to: SIX }), M = y ? C.map(C.blend(SIX, FOUR, y)) : F.M, I = island(M, m), out = F.paper() + fade(z ? 0 : 1 - a("far"), M.axes()) + I.links;
+      if (a("two")) out += fade(a("two"), M.socks({ names: OLD.concat(a("old35") ? [NEW] : []), op: function (s) { return (has(ISLE, s) ? 1 : 1 - 0.72 * a("isle")); } }) + fade(a("yours"), M.ask(T.q)) + I.ring);
+      if (a("two") < 1) out += fade(1 - a("two"), scene(M, F, m));
+      return out + rule(m) + rows(m, M) + limit(m);
+    }, { dur: film1.dur, linear: film1.linear });
+  } });
 })();
 
 </script>
 <script>
-/* s3_insert.js: slides 3.3 (a new sock comes onto the map, in four steps) and 3.4 (the same in Python). Every step is the insertion of sock 35
-   (T.hist); the sock with too many links is T.trim. Uses C.E of s3_links.js, which is loaded before this file */
+window.SLIDES.push(HN.sep(7));
+</script>
+<script>
+/* s3_insert.js: slide 3.2 "A new sock on the map": how sock 35 came in, step by step (the last entry of T.hist); the sock with one link too many is 28 (T.trim). Needs no other slide's file.
+   One picture: two floors; the street's floor, later the highway's, stands up and fills the frame on the left. On the right stand the four steps, under them the list of six, the links of 28, or
+   the coins. A click is a row of states (C.film); what a state holds is named beside the function that draws it */
 (function () {
   "use strict";
-  var C = window.HN, D = window.DL, E = C.E, T = C.TOY, P = C.P, word = C.word, fade = C.fade, mix = C.mix, part = C.part, mono = E.mono, has = E.has, blend = E.blend, code = E.code;
-  var INK = C.INK, GREY = C.GREY, WHITE = C.WHITE, WAY = C.WAY, ASK = C.ASK, BEST = C.BEST, BAD = C.lit("bad");
-  var N = T.hist[T.hist.length - 1], NEW = E.NEW, OLD = E.OLD, SMALL = E.SMALL, FRAME = E.FRAME, WALK = N.stop, BEAM = N.on.near, LINKS = N.on.links, UP2 = N.up.links, HIGH = T.before.highway;
-  var STOPS = T.stops.filter(function (s) { return s !== NEW; });
+  var C = window.HN, D = window.DL, T = C.TOY, P = C.P, word = C.word, fade = C.fade, mix = C.mix, part = C.part, at2 = C.at2, has = C.has;
+  var INK = C.INK, GREY = C.GREY, GHOST = C.GHOST, WHITE = C.WHITE, WAY = C.WAY, ASK = C.ASK, BEST = C.BEST, BAD = C.lit("bad"), MINT = "rgba(226,250,244,0.88)", HALO = { low: WHITE, top: "#E3F9F4" }; /* round a number: the colour of its floor */
 
-  /* ==== the picture of both slides: the street and the highway, as two floors (fl 1) or lying on each other at the small place (fl 0); the street's floor can stand up and come
-     nearer (close): around the new sock, or around the sock with too many links (star) */
-  var DOWN = { x: 150, y: 640, k: 22, h: 51, tilt: 1 }, UP = { x: 150, y: 258, k: 22, h: 51, tilt: 1 }, STAR = { x: -380, y: -47, k: 38, h: 51, tilt: 0 };
-  var MID = T.trim.s, TRIM = C.choose(MID, T.trim.had).steps, MORE = T.trim.extra.map(function (p) { return p[0]; });
-  function at(M, a, b, e) { return a && b ? C.at2(M.at(a), M.at(b), e) : M.at(b || a); }
-  function ring(p, h, op) { return fade(op, C.ring(p[0] + 0.1 * h, p[1] + 0.12 * h, 0.74 * h, INK, 6)); }
-  function yours(M, s, dy) { var p = M.at(s); return C.yours(p[0], p[1] + (dy || 0), M.h, { loud: P[s][1], s: s }); }
-  function edge(M, s) { var p = M.at(s); return C.sock(p[0], p[1], M.h, { col: BEST, sw: 13 }); }
-  /* an arrow from sock a to sock b, from edge to edge, on the left of the line between them: one there and one back do not meet.
-     reach: how far a sock h px high reaches from its middle in the direction u, beside it by v or by -v, and 10 px more */
+  /* ==== what happened: walk (on the highway), then on each floor the beam search, the six it found, the choice, the links */
+  var N = T.hist[T.hist.length - 1], NEW = N.p, OLD = T.names.filter(function (s) { return s !== NEW; }), STOPS = T.stops.filter(function (s) { return s !== NEW; }), WALK = N.stop;
+  function did(h, before, after) { return { beam: h.near.steps, six: h.near.best, pick: h.pick.steps, links: h.links, before: before, after: after }; }
+  var LOW = did(N.on, T.before.street, N.street), TOP = did(N.up, T.before.highway, N.highway);
+  var MID = T.trim.s, HAD = T.trim.had, MORE = T.trim.extra.map(function (p) { return p[0]; }), NOW = HAD.slice(0, HAD.length - MORE.length), TRIM = C.choose(MID, HAD).steps, LINE = TRIM.map(function (t) { return t.s; });
+  function km(a, b) { return C.dist(a, b).toFixed(1); }
+
+  /* ==== places. The two floors are as wide as the frame, the column on the right begins at X. Cameras of the street: beam (all that the search looks at), pick (the six), star (28 and its links); high: the highway from above */
+  var FRAME = [96, 225, 1272, 720], X = 1392, DOWN = { x: 96, y: 652, k: 20.5, h: 51, fs: 24, tilt: 1 }, UP = { x: 96, y: 252, k: 20.5, h: 51, fs: 24, tilt: 1 };
+  var CAM = { beam: { x: -66, y: 30, k: 30, h: 70, fs: 29, tilt: 0 }, pick: { x: -350, y: -253, k: 40.5, h: 66, fs: 28, tilt: 0 }, star: { x: -168, y: -23, k: 36, h: 68, fs: 29, tilt: 0 }, high: { x: 125, y: 169, k: 25, h: 76, fs: 33, tilt: 0 } };
+  function inside(cam, s) {
+    var c = CAM[cam], p = C.map(c).at(s), r = FRAME;
+    if (cam === "pick") return has(LOW.six, s) ? 1 : 0;
+    return p[0] - 0.31 * c.h > r[0] + 8 && p[0] + 0.82 * c.h < r[0] + r[2] - 8 && p[1] - 0.38 * c.h > r[1] + 8 && p[1] + 0.62 * c.h < r[1] + r[3] - 8 ? 1 : 0;
+  }
+
+  /* ==== small drawings */
+  function num(x, cy, s, size, a, col, halo) { /* a number on the map, the colour of the floor around it */
+    return '<text x="' + D.f2(x) + '" y="' + D.f2(cy + 0.362 * size) + '" text-anchor="' + a + '" style="fill:' + (col || INK) + ";font-family:Inter;font-weight:700;font-size:" + size + "px;font-feature-settings:'tnum' 1;paint-order:stroke;stroke-linejoin:round;stroke-width:10px;stroke:" + (halo || WHITE) + '">' + s + "</text>";
+  }
+  function cross(p, r, w) { return D.line(p[0] - r, p[1] - r, p[0] + r, p[1] + r, BAD, w) + D.line(p[0] - r, p[1] + r, p[0] + r, p[1] - r, BAD, w); }
+  function box(x, y, w, h, col, sw, dash) { return D.rect(x, y, w, h, "none", { stroke: col, sw: sw, extra: ' rx="12"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") }); }
+  /* an arrow from sock a to sock b, from edge to edge, on the left of the line between them (side -1: on the right): one there and one back do not meet.
+     reach: how far a sock h px high reaches from its middle in the direction u, beside it by v or by -v, and some px more */
   function reach(h, u, v) {
     function out(i, low, high, d) { return Math.abs(u[i]) < 1e-6 ? 1e9 : ((u[i] > 0 ? high * h + 10 : -low * h - 10) - d * v[i]) / u[i]; }
     return Math.max.apply(null, [1, -1].map(function (d) { return Math.min(out(0, 0.31, 0.82, d), out(1, 0.38, 0.62, d)); }));
   }
-  function arrow(M, a, b, t) {
+  function arrow(M, a, b, t, side) {
     if (!t) return "";
-    var p = M.at(a), q = M.at(b), L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], v = [0.2 * M.h * u[1], -0.2 * M.h * u[0]], r = reach(M.h, u, v), s = L - reach(M.h, [-u[0], -u[1]], v);
+    var p = M.at(a), q = M.at(b), L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], w = 0.17 * M.h * (side || 1), v = [w * u[1], -w * u[0]], r = reach(M.h, u, v), s = L - reach(M.h, [-u[0], -u[1]], v);
     function on(l) { return [p[0] + u[0] * l + v[0], p[1] + u[1] * l + v[1]]; }
-    return C.arrow(on(r), on(mix(r + 4, s, t)), { w: 6, head: 22 });
+    return C.arrow(on(r), on(mix(r + 4, s, t)), { w: 7, head: 24 });
   }
-  function scene(m) {
-    var a = m.a, A = m.A, B = m.B, e = m.e, f = a("fl"), z = a("close"), y = a("star"), low = blend(SMALL, DOWN, f), M = C.map(z ? blend(low, blend(E.CLOSE, STAR, y), z) : low), F = blend(SMALL, UP, f), U, out = "", p, q;
-    F.sheet = "rgba(226,250,244,0.88)"; U = C.map(F);
-    var near = E.near(a("far")), high = part(f, 0.15, 1) * (1 - a("far")), hw = Math.max(high, a("hw"));
-    function see(s, street) { return (y ? mix(near(s), s === MID || has(T.trim.had, s) ? 1 : z ? 0 : 0.25, near(s) ? y : late(y)) : near(s)) * (has(STOPS, s) ? 1 : 1 - 0.68 * a("pale")) * (street ? (1 - 0.35 * z) * (1 - y) : 1); }
-    function post(s, t) { var u = U.at(s), v = M.at(s); return t ? D.line(u[0], v[1], u[0], mix(v[1], u[1], t), C.GHOST, 3, "3 9") : ""; }
-    /* the street's floor */
-    p = [[8, 0], [61, 0], [61, 30], [8, 30]].map(C.map(low).at); q = [[0, 1], [1, 1], [1, 0], [0, 0]];
-    out += D.poly(p.map(function (c, i) { return C.at2(c, [FRAME[0] + q[i][0] * FRAME[2], FRAME[1] + q[i][1] * FRAME[3]], z); }), WHITE, { stroke: C.GHOST, sw: 2.5 });
-    (A.look === B.look ? [[A.look, 1]] : [[A.look, 1 - e], [B.look, e]]).forEach(function (l) { if (l[0]) out += fade(l[1], T.before.street[l[0]].map(function (s) { return M.link(l[0], s, 1, { col: INK, w: 5 }); }).join("")); });
-    out += LINKS.map(function (s) { return fade(1 - a("one"), arrow(M, NEW, s, a("there" + s)) + arrow(M, s, NEW, a("back" + s))); }).join("");
-    out += fade((1 - 0.8 * a("pale")) * (1 - y), LINKS.map(function (s) { return M.link(NEW, s, a("one" + s), { col: INK, w: 4 }) + M.link(s, NEW, a("both" + s), { col: INK, w: 8 }); }).join(""));
-    if (y) out += star(M, m);
-    out += E.town(M, m, { op: see, thick: 1 - y }) + (y ? stars(M, m) : "");
-    if (B.bring || A.bring) out += ring(at(M, A.bring, B.bring, e), M.h, a("br"));
-    /* the highway's floor */
-    if (high) out += fade(high, STOPS.map(function (s) { return post(s, 1); }).join("") + post(NEW, a("post")) + U.paper());
-    if (hw) out += fade(hw, U.way(HIGH, { w: mix(8, 10, f) }));
-    UP2.forEach(function (s) { out += U.link(NEW, s, a("g" + s), { col: WAY, w: mix(8, 10, f) }); });
-    if (B.ringu || A.ringu) {
-      p = at(U, A.ringu, B.ringu, e); q = WALK.path.indexOf(B.ringu || A.ringu);
-      out += fade(a("way"), WALK.path.slice(1, q).map(function (s, k) { return U.link(WALK.path[k], s, 1, { col: INK, w: 6 }); }).join("") + (q > 0 ? D.line(U.at(WALK.path[q - 1])[0], U.at(WALK.path[q - 1])[1], p[0], p[1], INK, 6) : ""));
-    }
-    if (f || hw) {
-      STOPS.forEach(function (s) { var k = a("e" + s); if (k) out += fade(k, edge(U, s)); });
-      out += fade(hw, U.socks({ names: STOPS }));
-    }
-    if (a("disc")) { q = U.at(NEW); out += fade(a("disc"), C.disc(q[0], q[1], 13, ASK, INK, 3)); }
-    if (a("stop")) out += fade(a("stop"), yours(U, NEW));
-    if (B.ringu || A.ringu) { q = M.at(B.ringu || A.ringu); if (a("down")) out += fade(a("way"), D.line(p[0], p[1] + 28, p[0], mix(p[1] + 28, q[1] - 18, a("down")), INK, 6)); p = C.at2(p, q, a("down")); out += ring(p, M.h, a("ru")); }
-    return out;
+  function between(m, key, f) { return mix(f(m.A[key]), f(m.B[key]), m.e); } /* the share that a list or a name of the state gives */
+  function on(m, key, s) { return between(m, key, function (l) { return l && has(l, s) ? 1 : 0; }); }
+
+  /* ==== the choice of links for sock p, on the map M: a candidate's shares, key + letter + name: f the amber line to p, b the dashed line to the chosen sock nearest to it, x no link. spots: where
+     the two distances stand: [share of the way from the candidate, dx, dy, anchor], the cross: share of the way, and the bow of the dashed line, px, where a third sock stands on the straight way */
+  function bow(p, q, h, t) { var L = Math.hypot(q[0] - p[0], q[1] - p[1]), r = at2(p, q, t), k = 4 * h * t * (1 - t) / L; return [r[0] + k * (q[1] - p[1]), r[1] - k * (q[0] - p[0])]; }
+  function choice(M, m, key, p, pick, spots) {
+    var lines = "", words = "";
+    function text(s, to, o, v, k, col, h) { var q = bow(M.at(s), M.at(to), h || 0, o[0]); return fade(part(k, 0.5, 1), num(q[0] + o[1], q[1] + o[2], v.toFixed(1), 32, o[3], col, HALO[key === "h" ? "top" : "low"])); }
+    pick.forEach(function (t) {
+      var f = m.a(key + "f" + t.s), b = m.a(key + "b" + t.s), x = m.a(key + "x" + t.s), o = spots[t.s] || [];
+      if (f) lines += M.link(t.s, p, f, { col: ASK, w: 8 });
+      if (b) lines += o[3] ? C.path(DOTS.map(function (u) { return bow(M.at(t.s), M.at(t.by), o[3], b * u); }), INK, 5, { dash: "11 8" }) : M.link(t.s, t.by, b, { col: INK, w: 5, dash: "11 8" });
+      if (x) words += fade(x, cross(at2(M.at(t.s), M.at(p), o[2] || 0.5), 17, 10));
+      if (f && o[0]) words += text(t.s, p, o[0], t.d, f, C.ink("ask"));
+      if (b && o[1]) words += text(t.s, t.by, o[1], t.db, b, INK, o[3]);
+    });
+    return [lines, words];
   }
-  /* sock 28 after three more socks: its nine links, and what the rule leaves of them, the nearest first. star: the links, under the socks; a link that goes turns rose, a dashed line
-     shows the sock through which the other one is reached; stars: the three more socks */
-  var TURN = 1.7; /* a decision begins before the one before it has faded */
-  function late(y) { return part(y, 0.7, 1); } /* a sock from outside of the frame shows only near its place */
-  function done(m, i) { return Math.min(1, Math.max(0, (m.l("trim") - i) / TURN)); }
-  function came(m, s) { return part(m.l("more"), MORE.indexOf(s) / 4, MORE.indexOf(s) / 4 + 0.5); }
+  var DOTS = [], SPOTS = {
+    a: { 32: [[0.5, 26, 26, "start"]], 34: [[0.5, 26, 22, "start"], [0.5, -20, 16, "end"], 0.62], 41: [[0.5, -16, 30, "middle"], [0.5, 0, 34, "middle"]], 43: [[0.62, -10, -34, "middle"], [0.5, 26, 6, "start"], 0.4], 26: [[0.62, 6, -36, "middle"], [0.5, -20, 34, "middle"], 0.4], 28: [[0.45, 26, -16, "start"], [0.5, -22, 14, "end"]] },
+    h: { 28: [[0.5, 26, -14, "start"]], 45: [[0.5, -38, 56, "middle"], [0.62, 16, -30, "start"]], 18: [[0.4, -24, 34, "end"], [0.5, 0, -36, "middle"], 0.55], 54: [[0.36, -26, -16, "end"], [0.5, 28, 10, "start"], 0.52], 10: [[0.42, -20, 38, "end"], [0.5, 8, -34, "middle"], 0.5, 84] },
+    t: { 25: [[0.5, -20, 22, "end"]], 23: [[0.5, 0, 36, "middle"], [0.5, -22, -8, "end"], 0.5], 33: [[0.5, 6, 38, "middle"], [0.4, 16, -30, "middle"]], 31: [[0.5, 24, 14, "start"], [0.5, -6, -34, "middle"]], 26: [[0.5, -22, 0, "end"], [0.5, 22, 16, "start"]],
+      37: [[0.5, -22, 30, "end"], [0.5, 24, -12, "start"], 0.35], 35: [[0.5, -24, 18, "end"], [0.5, 22, 4, "start"], 0.35], 43: [[0.62, -8, 36, "middle"], [0.5, 6, -32, "middle"], 0.35], 41: [[0.4, -26, 18, "end"], [0.5, 20, -8, "start"], 0.3, -96] }
+  };
+  for (var i = 0; i <= 32; i += 1) DOTS.push(i / 32);
+
+  /* ==== a floor: low (the street) or its counterpart, the highway. The state: near, high (the floor stands up: 0 to 1), cam (the street's camera), far (who stands outside of the frame is gone), floor
+     (on which floor the search is), look (the sock whose links are lit), tags (whose distance to 35 is shown), good (of these: in ink), on (who has a blue edge: the list), lit (the others are pale;
+     none: all lit), net, net2 (the links that were there before), plain, plain2 (35's links are links like the others), fall (35 comes), stop (35 rises to the highway), halo (its amber edge) */
+  function street(m) { return C.street(m.a("near"), { from: DOWN, to: C.blend(CAM[m.A.cam], CAM[m.B.cam], m.e), frame: FRAME }); }
+  function highway(m) { return C.street(m.a("high"), { from: UP, to: CAM.high, frame: FRAME }); }
+  function glow(m, s) { return between(m, "lit", function (l) { return !l || has(l, s) ? 1 : 0.3; }); }
+  function town(m, F, low, under) {
+    var a = m.a, M = F.M, G = low ? LOW : TOP, key = low ? "a" : "h", mine = m.B.floor === (low ? "low" : "top"), names = low ? OLD : STOPS, near = low ? a("near") : a("high"), wide = low ? mix(4, 5, near) : 10;
+    var lines = "", socks = "", words = "", col = low ? GHOST : WAY, plain = a(low ? "plain" : "plain2"), pick = choice(M, m, key, NEW, G.pick, SPOTS[key]), cmp = {}, q;
+    function see(s) { return low ? 1 - a("far") * (1 - mix(inside(m.A.cam, s), inside(m.B.cam, s), m.e)) : 1; }
+    G.pick.concat(low ? TRIM : []).forEach(function (t, i) { if (t.by) cmp[t.s + " " + t.by] = cmp[t.by + " " + t.s] = Math.max(cmp[t.s + " " + t.by] || 0, a((i < G.pick.length ? key : "t") + "b" + t.s)); });
+    lines += M.links(G.before, { col: col, w: wide, op: function (x, y) { return a(low ? "net" : "net2") * see(x) * see(y) * Math.min(glow(m, x), glow(m, y)) * (1 - (cmp[x + " " + y] || 0)) * (low && a("star") && (x === MID || y === MID) ? 1 - a("star") : 1); } });
+    lines += fade(plain, G.links.map(function (s) { return fade(Math.min(glow(m, s), glow(m, NEW)) * (low && s === MID ? 1 - a("star") : 1), M.link(NEW, s, 1, { col: col, w: wide })); }).join(""));
+    if (mine) [[m.A.look, m.A.look === m.B.look ? 0 : 1 - m.e, 1], [m.B.look, 1, m.A.look === m.B.look ? 1 : m.e]].forEach(function (l) { if (l[0] && l[1]) lines += fade(l[1], G.before[l[0]].map(function (s) { return M.link(l[0], s, l[2], { col: INK, w: 7 }); }).join("")); });
+    lines += pick[0] + fade(1 - plain, G.links.map(function (s) { var side = !low && s === 45 ? -1 : 1; /* away from the dashed line of 45 to 28 */ return arrow(M, NEW, s, a(key + "l" + s), side) + arrow(M, s, NEW, a(key + "r" + s), side); }).join(""));
+    if (low && a("star")) { q = star(M, m); lines += q[0]; words += q[1]; }
+    /* the socks, the upper ones first; a pale one lies on a white one: no line shines through */
+    C.nearest(names, [0, 99]).forEach(function (s) {
+      var o = see(s), g = glow(m, s), p = M.at(s), b = mine ? on(m, "on", s) : 0;
+      if (o) socks += fade(o, fade(b, C.sock(p[0], p[1], M.h, { col: BEST, sw: 0.24 * M.h })) + (g < 1 ? M.sock(s, { col: WHITE, loud: false, s: "" }) : "") + fade(g, M.sock(s)));
+    });
+    if (low && a("star")) socks += guests(M, m);
+    q = low ? a("fall") : a("stop");
+    if (q) socks += low ? comes(m, M, q) : me(m, at2(street(m).M.at(NEW), M.at(NEW), q), M.h, M.h > 60 ? 33 : 24);
+    if (mine) names.forEach(function (s) { var o = on(m, "tags", s), p = M.at(s), t = near > 0.5 ? 1 : 0, w = (TAG[key + t] || {})[s] || (t ? [0.31 * M.h + 14, -0.12 * M.h, "start"] : [30, -46, "start"]), k = on(m, "good", s), text = km(s, NEW) + (t ? "" : " away"); if (o) words += fade(o, fade(1 - k, num(p[0] + w[0], p[1] + w[1], text, t ? 30 : 28, w[2], GREY, HALO[low ? "low" : "top"])) + fade(k, num(p[0] + w[0], p[1] + w[1], text, t ? 30 : 28, w[2], INK, HALO[low ? "low" : "top"]))); });
+    q = F.clip(lines) + (under || "") + (low && m.A.cam !== m.B.cam ? F.clip(socks) : socks) + words + pick[1];
+    function name(x, y) { return word(x, y, low ? "the street" : "the highway", 26, { col: low ? GREY : C.ink("way") }); }
+    return F.paper(low ? {} : { fill: MINT }) + q + fade(1 - part(near, 0, 0.25), name(96, (low ? DOWN : UP).y - 2)) + fade(part(near, 0.7, 1), name(F.edge[3][0] + 18, F.edge[3][1] + 22)); /* it goes with the upper left corner of the sheet */
+  }
+  /* where the distances stand: on a floor (0) and in the frame (1), where not on the right of the number */
+  var TAG = { h0: { 45: [58, -10, "start"], 54: [6, -46, "middle"] }, h1: { 54: [-36, -24, "end"] }, a1: { 23: [-36, 18, "end"], 32: [-38, 26, "end"], 34: [76, 20, "start"] } };
+  /* the new sock: large on the right, then on its place on the street */
+  var BIG = [1556, 590, 190, 74];
+  function me(m, p, h, fs) { var o = { loud: P[NEW][1], s: NEW, fs: fs }; return fade(m.a("halo"), C.yours(p[0], p[1], h, o)) + C.sock(p[0], p[1], h, o); }
+  function comes(m, M, f) { var p = at2(BIG, M.at(NEW), f); return me(m, [p[0], p[1] - 120 * Math.sin(Math.PI * f)], mix(BIG[2], M.h, f), mix(BIG[3], M.h > 60 ? 0.43 * M.h : 24, f)); }
+
+  /* ==== 28 has one link too many. star: the share of this picture; links: those of 28 that stand in its places; came: the three more socks; t...: the choice */
+  function out28(m, t) { return t.take ? 0 : m.a("tv" + t.s); } /* the share of "no link" */
+  function came(m, s) { return !has(MORE, s) || has(m.A.came || [], s) ? 1 : has(m.B.came || [], s) ? part(m.p, 0.6, 1) : 0; } /* its link to 28 grows when it has landed */
   function star(M, m) {
-    var o = m.B.star ? m.a("star") : late(m.a("star")), k = Math.min(1, M.k / STAR.k + 0.2); /* they go before the floor lies down */
-    return TRIM.map(function (t, i) {
-      var u = done(m, i), op = (E.near(1)(t.s) ? o : late(o)) * (has(MORE, t.s) ? came(m, t.s) : 1), on = part(u, 0.05, 0.3), off = part(u, 0.65, 1);
-      return t.take ? fade(op, M.link(MID, t.s, 1, { col: INK, w: (6 + 4 * u) * k })) : fade(op * (1 - on), M.link(MID, t.s, 1, { col: INK, w: 6 * k })) + fade(op * on * (1 - 0.7 * off), M.link(MID, t.s, 1, { col: BAD, w: 6 * k })) +
-        fade(op * (1 - off), M.link(t.s, t.by, on, { col: INK, w: 4 * k, dash: "9 7" }));
+    var lines = "", pick = choice(M, m, "t", MID, TRIM, SPOTS.t), o = m.a("star");
+    TRIM.forEach(function (t) {
+      var x = m.a("tx" + t.s), out = out28(m, t);
+      lines += fade(1 - out, M.link(MID, t.s, came(m, t.s), { col: INK, w: 6 + 3 * m.a("tl" + t.s) })) + fade(x, M.link(MID, t.s, 1, { col: BAD, w: 6 }));
+    });
+    return [fade(o, lines + pick[0]), fade(o, pick[1])];
+  }
+  function guests(M, m) {
+    return MORE.map(function (s) {
+      var k = has(m.A.came || [], s) && has(m.B.came || [], s) ? 1 : on(m, "came", s), p = M.at(s), y = p[1] - (has(m.B.came || [], s) && !has(m.A.came || [], s) ? 130 * (1 - part(m.p, 0, 0.6)) : 0);
+      return fade(Math.min(1, 3 * k), fade(m.a("fresh"), C.yours(p[0], y, M.h, { loud: P[s][1], s: s, fs: 29 })) + C.sock(p[0], y, M.h, { loud: P[s][1], s: s, fs: 29 }));
     }).join("");
   }
-  function stars(M, m) { return MORE.map(function (s) { var u = came(m, s), p = M.at(s); return fade(late(m.a("star")) * Math.min(1, 2 * u), fade(m.a("fresh"), C.yours(p[0], p[1] - 130 * (1 - u), M.h, { loud: P[s][1], s: s })) + C.sock(p[0], p[1] - 130 * (1 - u), M.h, { loud: P[s][1], s: s })); }).join(""); }
-  function links(m) { var n = T.before.street[MID].length + 1; MORE.forEach(function (s) { if (came(m, s) > 0.8) n += 1; }); TRIM.forEach(function (t, i) { if (!t.take && done(m, i) > 0.65) n -= 1; }); return n; }
 
-  /* ==== 3.3 */
-  var FOUR = ["Find the place", "Choose links", "Link both ways", "Toss two coins"];
-  function four(m) {
-    var o = m.a("steps"), out = "", i, y, r = Math.min(1, m.p * m.ms / 260), now = r < 0.5 && m.A.st ? m.A.st : m.B.st;
+  /* ==== the column on the right */
+  var FOUR = ["Find its place", "Choose links", "Link both ways", "Toss two coins"];
+  function steps(m) { /* steps: they come one after another; st: the one that runs (0: none) */
+    var o = m.l("steps"), r = part(Math.min(1, m.p * m.ms / 350), 0, 1), s = m.A.st || 0, t = m.B.st || 0, out = "";
     if (!o) return "";
-    if (m.B.st) { y = 300 + 72 * (mix(m.A.st || m.B.st, m.B.st, part(r, 0, 1)) - 1); out += fade(m.A.st ? 1 : m.e, D.rect(1540, y - 29, 284, 58, WHITE, { stroke: ASK, sw: 3, extra: ' rx="7"' })); }
-    for (i = 0; i < 4; i += 1) out += word(1560, 300 + 72 * i, FOUR[i], 30, { col: now && now !== i + 1 ? GREY : INK });
+    if (s || t) out += fade(s && t ? 1 : t ? r : 1 - r, D.rect(X + 5, 224 + 54 * (mix(s || t, t || s, r) - 1), 422, 54, WHITE, { stroke: ASK, sw: 4, extra: ' rx="7"' }));
+    return out + FOUR.map(function (f, i) {
+      var on = mix(!s || s === i + 1 ? 1 : 0, !t || t === i + 1 ? 1 : 0, r), y = 251 + 54 * i;
+      function line(col) { return word(X + 26, y, String(i + 1), 32, { w: 900, col: col }) + word(X + 66, y, f, 32, { col: col }); }
+      return fade(part(o, i / 4, i / 4 + 0.25), fade(1 - on, line(GREY)) + fade(on, line(INK)));
+    }).join("");
+  }
+  /* from one list to the next, places by place(i), socks by seat(p, s, [height on the map, share of the flight] or null, share of what stands under it): who goes falls, who stays slides, who is new comes from the map, one after another */
+  function late(a, b) { return a.some(function (s) { return !has(b, s); }) ? 0.2 : 0; } /* those who stay wait until those who go are gone */
+  function turn(m, a, b, place, seat, from) {
+    var p = m.p, fresh = b.filter(function (s) { return !has(a, s); }), t0 = late(a, b), t1 = a.length ? t0 + 0.25 : 0, n = fresh.length, w = (1 - t1) / (1 + 0.5 * (n - 1)), out = "";
+    a.forEach(function (s, i) {
+      var j = b.indexOf(s), q = place(i), f = part(p, 0, 0.3);
+      if (j < 0) out += fade(1 - f, seat([q[0], q[1] + 70 * f], s, null, 1));
+      else out += seat(at2(q, place(j), part(p, t0, t0 + 0.4)), s, null, 1);
+    });
+    fresh.forEach(function (s, i) { var f = part(p, t1 + 0.5 * w * i, t1 + 0.5 * w * i + w), q = from(s); if (f > 0) out += seat(at2(q, place(b.indexOf(s)), f), s, [q[2], f], part(f, 0.6, 1)); });
+    return out;
+  }
+  /* the list of six. frames: its share; list; ticks; mark: whose turn it is; cand: they are the candidates now; key + v...: what becomes of each */
+  var Y = 508, PW = 144, PH = 200, B6 = C.board({ x: X, y: Y, w: PW, h: PH, n: 6, per: 3, q: P[NEW] });
+  function six(m, M) {
+    var o = m.a("frames"), key = m.B.floor === "low" ? "a" : "h", G = m.B.floor === "low" ? LOW : TOP, a = m.A.list || [], b = m.B.list || [], out = "", cand = m.a("cand"), up = m.a("verdict");
+    if (!o) return "";
+    out += fade(1 - cand, word(X + 5, Y - 28, "list of six", 32, { w: 900 })) + fade(cand, word(X + 5, Y - 28, "candidates", 32, { w: 900 })) + word(X + 3 * PW - 5, Y - 28, "distance to " + NEW, 26, { a: "end", col: GREY });
+    function take(s) { return G.links.indexOf(s) >= 0; }
+    for (var i = 0; i < 6; i += 1) {
+      var p = B6.place(i), s = b[i], v = s ? m.a(key + "v" + s) : 0, k = m.A.frames ? 1 : part(m.l("frames"), i / 8, i / 8 + 0.35);
+      out += fade(k, D.rect(p[0] - PW / 2 + 5, p[1] - 0.4 * PH, PW - 10, PH, WHITE, { stroke: BEST, sw: 5, extra: ' rx="12"' }) + fade(v, D.rect(p[0] - PW / 2 + 5, p[1] - 0.4 * PH, PW - 10, PH, WHITE, { stroke: s && take(s) ? INK : GHOST, sw: s && take(s) ? 6 : 3, extra: ' rx="12"' })));
+    }
+    out += turn(m, a, b, B6.place, function (p, s, fly, d) {
+      var v = m.a(key + "v" + s), no = take(s) ? 0 : v, tick = on(m, "ticks", s);
+      return fade(1 - 0.65 * no, B6.seat(p[0], p[1], s, { d: 0, tick: tick, h: fly ? mix(fly[0], 72, fly[1]) : 72 }) + fade(d, word(p[0], p[1] + mix(80, 64, up), km(s, NEW), 30, { a: "middle", col: GREY }))) +
+        fade(v, take(s) ? word(p[0], p[1] + 98, "link", 28, { a: "middle", w: 900 }) : word(p[0], p[1] + 98, "no link", 28, { a: "middle", col: C.ink("bad") }));
+    }, function (s) { var p = M.at(s); return [p[0], p[1], M.h]; });
+    [[m.A.mark, m.A.mark === m.B.mark ? 0 : 1 - m.e, a], [m.B.mark, m.A.mark === m.B.mark ? 1 : m.e, b]].forEach(function (l) { /* whose turn it is: its place in ink */
+      if (!l[0] || !l[1] || (!has(a, l[0]) && !has(b, l[0]))) return;
+      var i = a.indexOf(l[0]), j = b.indexOf(l[0]), t0 = late(a, b), p = at2(B6.place(i < 0 ? j : i), B6.place(j < 0 ? i : j), part(m.p, t0, t0 + 0.4));
+      out += fade(l[1], box(p[0] - PW / 2 + 5, p[1] - 0.4 * PH, PW - 10, PH, INK, 9));
+    });
     return fade(o, out);
   }
-  function edges(list, o) { OLD.forEach(function (s) { o["c" + s] = has(list, s) ? 1 : 0; }); return o; }
-  function search(v) { /* the beam search on the street: the ring goes to the next sock, then the blue edges are the list */
-    var out = [];
-    BEAM.steps.forEach(function (t, i) { var w = i < 2 ? 1 : 0.55; out.push([400 * v * w, { bring: t.here, look: t.here, br: 1 }], [400 * v * w, edges(t.best, {})]); });
+  /* the links of 28: eight places, and a ninth that does not exist (rose). links: who stands there; dist: the distances to 28; tv...: what becomes of each */
+  var Y9 = 500, H9 = 138;
+  function place9(i) { return [X + PW * (i % 3 + 0.5), Y9 + (H9 + 10) * Math.floor(i / 3) + 50]; }
+  function frame9(p, fill, col, sw, dash) { return D.rect(p[0] - PW / 2 + 5, p[1] - 50, PW - 10, H9, fill, { stroke: col, sw: sw, extra: ' rx="12"' + (dash ? ' stroke-dasharray="12 9"' : "") }); }
+  function nine(m, M) {
+    var o = m.a("star"), a = m.A.links || [], b = m.B.links || [], out = "", n = 0, d9 = m.a("dist"), i, over = b[T.M] ? on(m, "links", b[T.M]) : a[T.M] ? 1 - m.e : 0;
+    if (!o) return "";
+    TRIM.forEach(function (t) { if ((has(NOW, t.s) || has(a, t.s) || (has(b, t.s) && m.p > 0.8)) && out28(m, t) < 0.5) n += 1; });
+    for (i = 0; i < T.M; i += 1) out += frame9(place9(i), WHITE, GHOST, 3);
+    out += fade(over, frame9(place9(T.M), WHITE, GHOST, 3) + fade(1 - d9, frame9(place9(T.M), WHITE, BAD, 6, true)));
+    out += word(X + 5, Y - 36, MID + " has " + n + " links", 32, { w: 900, col: n > T.M ? C.ink("bad") : INK }) + D.mono("M = " + T.M, X + 3 * PW - 5, Y - 36, 34, INK, "end", 700);
+    out += turn(m, a, b, place9, function (p, s, fly, d) {
+      var t = TRIM[LINE.indexOf(s)], no = out28(m, t), l = m.a("tl" + s), v = m.a("tv" + s), y = p[1] - 4 + mix(14, 0, d9);
+      return fade(l, frame9(p, "none", INK, 6)) + fade(on9(m, s), frame9(p, "none", INK, 9)) + fade(1 - 0.7 * no, C.sock(p[0] - 5, y, fly ? mix(fly[0], 64, fly[1]) : 64, { loud: P[s][1], s: s, fs: 28 }) + fade(d9 * d * (1 - v), word(p[0], p[1] + 66, km(s, MID), 28, { a: "middle", col: GREY }))) +
+        fade(v, word(p[0], p[1] + 66, t.take ? "link" : "no link", 28, { a: "middle", w: t.take ? 900 : 700, col: t.take ? INK : C.ink("bad") }));
+    }, function (s) { var p = M.at(s); return [p[0], p[1], M.h]; });
+    return fade(o, out);
+  }
+  function on9(m, s) { return between(m, "turn", function (v) { return v === s ? 1 : 0; }); } /* whose turn it is */
+  /* the large sock (big), the coins (coin, toss), what sock 35 has in the end (sum) */
+  function rest(m) {
+    var out = fade(m.a("big"), me(m, BIG, BIG[2], BIG[3]) + word(1608, 768, P[NEW][0] + " cm", 40, { a: "middle" }) + word(1608, 824, "loud " + P[NEW][1], 40, { a: "middle" }));
+    if (m.a("coin")) out += fade(m.a("coin"), C.coin(1530, 700, 66, true, m.l("toss")) + C.coin(1690, 700, 66, true, m.l("toss")));
+    if (m.a("sum")) out += fade(m.a("sum"), word(X + 5, 520, "links of " + NEW, 32, { w: 900 }) + [["on the highway", TOP], ["on the street", LOW]].map(function (r, i) {
+      var y = 580 + 184 * i;
+      return word(X + 5, y, r[0], 28, { col: i ? GREY : C.ink("way") }) + r[1].links.map(function (s, k) { return C.sock(X + 46 + 110 * k, y + 76, 72, { loud: P[s][1], s: s, fs: 31 }); }).join("");
+    }).join(""));
     return out;
   }
-  var film3 = E.film({ net: 1, fall: 1, l32: 1, l41: 1, l28: 1, old: 1 }, [
-    [1, [400, { old: 0, l32: 0, l41: 0, l28: 0, fall: 0 }], [1100, { fl: 1 }], [500, { steps: 1 }], [800, { fall: 1 }]],
-    [2, [500, { st: 1, disc: 1, ringu: WALK.path[0], ru: 1, way: 1 }]].concat(WALK.path.slice(1).map(function (s) { return [750, { ringu: s }]; })),
-    [3, [700, { down: 1 }], [100, { bring: MID, br: 1, ru: 0 }]].concat(search(1), [[300, { br: 0, look: null }]]),
-    [4, [400, { far: 1, st: 2, way: 0, disc: 0 }], [1000, { close: 1 }]].concat(E.STEPS.map(function (t) { var o = {}; if (t.take) o["there" + t.s] = 1; else o["c" + t.s] = 0; return [t.take ? 500 : 300, o]; })),
-    [5, [300, edges([], { st: 3, ringu: null, bring: null, down: 0 })]].concat(LINKS.map(function (s) { var o = {}; o["back" + s] = 1; return [700, o]; })),
-    [6, [400, { one: 1, l32: 1, l41: 1, l28: 1 }], [900, { star: 1 }], [1400, { more: 1, fresh: 1 }], [400, { fresh: 0 }], [3800, { trim: TRIM.length - 1 + TURN }]],
-    [7, [900, { close: 0, st: 4, star: 0 }], [400, { far: 0 }], [900, { coins: 1 }], [600, { post: 1 }], [400, { stop: 1 }]],
-    [8, [500, { st: 1, e10: 1, e18: 1, e28: 1, e45: 1, e54: 1 }], [500, { st: 2, e10: 0, e18: 0, e54: 0 }], [800, { st: 3, g28: 1, g45: 1 }], [300, { e28: 0, e45: 0 }]]
-  ]);
-  window.SLIDES.push({ title: "A new sock on the map", build: function (S) {
-    C.say(S, [[1, "From the start: sock 35 comes in, 35 cm, loud 8. Four steps."], [2, "Find its place. The walk on the highway ends at 28."], [3, "From 28, a beam search on the street, with a list of six."],
-      [4, "Choose links in different directions: 32, 41 and 28."], [5, "Links go both ways: 32 now has a link to 35 too."], [6, "An old sock may have eight links, twice " + code("M") + ". With a ninth it chooses again, same rule."],
-      [7, "Two coins: two heads. 35 also gets a stop on the highway."], [8, "There the same again: find, choose, link."]]);
-    S.fact("sock 35", P[NEW].join(" "), "35 8"); S.fact("the walk on the highway", WALK.path.join(" "), "10 18 28"); S.fact("the list", T.efBuild, 6); S.fact("the links", LINKS.join(" "), "32 41 28");
-    S.fact("at most", 2 * T.M, 8); S.fact("28 after three more socks", [T.trim.had.length, T.trim.keep.length].join(" "), "9 4"); S.fact("two heads", has(T.heads, NEW), true); S.fact("links on the highway", UP2.join(" "), "28 45");
-    var it = C.live(S, function (g) {
-      var m = film3.at(g), a = m.a, y = a("star");
-      return scene(m) + (a("old") ? fade(a("old"), E.left()) : "") + four(m) + fade(part(y, 0.7, 1), C.count(1430, 800, links(m), { label: "links of " + MID + ", at most " + 2 * T.M }) + fade(Math.min(1, 3 * m.l("more")), word(1430, 280, "suppose three more socks come: " + MORE.slice().sort().join(", "), 28, { a: "end" }))) +
-        (a("coins") ? fade(Math.min(1, 6 * m.l("coins")), C.coin(1600, 760, 50, true, m.l("coins")) + C.coin(1734, 760, 50, true, m.l("coins"))) : "");
-    }, { dur: film3.dur, linear: film3.linear });
-    E.goesOn(S, it);
-  } });
 
-  /* ==== 3.4 */
-  var K = C.code({ names: ["insert", "link"], x: 96, y: 235, w: 830, size: 27 });
-  var DEF = K.find("def insert"), STOP = K.find("stop = walk"), CALL = K.find("link(street"), HEADS = K.find("two_heads"), CALL2 = K.find("link(highway"), DEFL = K.find("def link"), NEARL = K.find("near = beam"), PICK = K.find("links[new] = choose"), FOR = K.find("for s in"),
-    ADD = K.find("append"), IF = K.find("if len"), AGAIN = K.find("links[s] = choose");
-  /* under the map: the variables and the lists of links, one row each: { n: name, l: socks, y: row, x: px to the right, one: a sock, not a list }. A row keeps its
-     name: its socks slide, a new one comes from the map, one that is out falls */
-  var RX = 1126, RY = 764, RP = 54, RH = 44, RS = 60;
-  function sk(x, y, s, h) { return (s === NEW ? C.yours : C.sock)(x, y - 0.1 * h, h, { loud: P[s][1], s: s, halo: 9 }); }
-  function rows(m, M) {
-    var A = m.A.rows || [], B = m.B.rows || [], e = m.e, out = "";
-    function find(L, n) { return L.filter(function (r) { return r.n === n; })[0]; }
-    function names(r, y, n) { var x = RX + (r.x || 0); return mono(x, y, r.n + " =", 29, INK, "end") + (r.one ? "" : mono(x + 24, y, "[", 40, INK, "middle") + mono(x + 40 + RS * n, y, "]", 40, INK, "middle")); }
-    function spot(r, i, y) { return [RX + (r.x || 0) + (r.one ? 42 : 52) + RS * i, y]; }
-    A.forEach(function (r) { if (!find(B, r.n)) out += fade(1 - Math.min(1, 2 * e), names(r, RY + RP * r.y, r.l.length) + r.l.map(function (s, i) { var q = spot(r, i, RY + RP * r.y); return sk(q[0], q[1], s, RH); }).join("")); });
-    B.forEach(function (r) {
-      var o = find(A, r.n), y = RY + RP * mix(o ? o.y : r.y, r.y, e), old = A.some(function (t) { return !find(B, t.n) && t.y === r.y; }); /* old: a row that goes stood here */
-      out += fade(o ? 1 : old ? part(e, 0.5, 1) : Math.min(1, 2 * e), names(r, y, mix(o ? o.l.length : r.l.length, r.l.length, e)));
-      if (o) o.l.forEach(function (s, i) { var q = spot(r, i, y); if (!has(r.l, s)) out += fade(1 - e, sk(q[0], q[1] + 50 * e, s, RH)); });
-      r.l.forEach(function (s, i) {
-        var j = o ? o.l.indexOf(s) : -1, q = spot(r, i, y), from = j >= 0 ? spot(r, j, y) : M.at(s), p = C.at2(from, q, e);
-        out += fade(j >= 0 ? 1 : Math.min(1, 4 * e), sk(p[0], p[1], s, j >= 0 ? RH : mix(M.h, RH, e)));
-      });
-    });
-    return out;
+  /* ==== the film */
+  function fresh(t) { return t.links.filter(function (s) { return !has(t.old, s); }); }
+  /* one round of the beam search: the ring goes to the best sock without a tick; its tick, its links; the distances of the new ones; the list */
+  function round(t, v) {
+    var f = fresh(t);
+    return [[450 * v, { here: t.here, mark: t.here, look: null, tags: [], good: t.added }], [550 * v, { ticks: t.done, look: t.here }]].concat(f.length ? [[400 * v, { tags: f }]] : [], t.added.length ? [[(700 + 300 * t.added.length) * v, { list: t.best, on: t.best }]] : [[350 * v, {}]]);
   }
-  var film4 = (function () {
-    var first = {}, k, NEWR = { n: "new", l: [NEW], y: 0, one: 1 }, STOPR = { n: "stop", l: [MID], y: 0, x: 210, one: 1 }, STARTR = { n: "start", l: [MID], y: 0, x: 210, one: 1 };
-    var NEARR = { n: "near", l: BEAM.best, y: 1 }, THERE = { n: "links[" + NEW + "]", l: LINKS, y: 2 }, TOP = { n: "links[" + NEW + "]", l: LINKS, y: 0 }, street = T.before.street, back = [], done = [TOP];
-    function row(s, l, y) { return { n: "links[" + s + "]", l: l, y: y }; }
-    function val(i, t) { var v = {}; v[i] = t; return v; }
-    for (k in film3.last) first[k] = film3.last[k];
-    first.hw = 1; first.one = 0;
-    LINKS.forEach(function (s) { first["there" + s] = first["back" + s] = 0; }); /* the arrows of 3.3 have become lines */
-    LINKS.forEach(function (s, i) {
-      var a = { lit: [FOR], vals: val(FOR, "s = " + s), bring: s, br: 1, rows: done.concat([row(s, street[s], i + 1)]) }, b = { lit: [ADD], rows: done.concat([row(s, N.street[s], i + 1)]) };
-      b["both" + s] = 1; done = b.rows;
-      back.push([500, a], [750, b]);
-      if (i < LINKS.length - 1) back.push([500, { lit: [IF], vals: val(IF, N.street[s].length + " > " + 2 * T.M + ": False") }]);
-    });
-    return E.film(first, [
-      [1, [500, { steps: 0, coins: 0, l32: 0, l41: 0, l28: 0, g28: 0, g45: 0, stop: 0, post: 0, trim: 0, more: 0 }], [1000, { fl: 0 }], [500, { panel: 1, lit: [DEF], rows: [NEWR] }], [400, { lit: [STOP], pale: 1, ringu: WALK.path[0], ru: 1, way: 1 }]].concat(
-        WALK.path.slice(1).map(function (s) { return [650, { ringu: s }]; }), [[600, { rows: [NEWR, STOPR] }]]),
-      [2, [700, { lit: [CALL] }], [900, { lit: [DEFL], vals: val(DEFL, "links = street, start = " + MID), pale: 0, hw: 0, way: 0, rows: [NEWR, STARTR] }]],
-      [3, [150, { lit: [NEARL], vals: {}, bring: MID, br: 1, ru: 0 }]].concat(search(0.55), [[800, { br: 0, look: null, rows: [NEWR, STARTR, NEARR] }], [900, { lit: [PICK], one32: 1, one41: 1, one28: 1, c34: 0, c43: 0, c26: 0, rows: [NEWR, STARTR, NEARR, THERE] }]]),
-      [4, [400, { c32: 0, c41: 0, c28: 0, ringu: null, bring: LINKS[0], rows: [TOP] }]].concat(back),
-      [5, [1300, { lit: [IF], vals: val(IF, N.street[MID].length + " > " + 2 * T.M + ": False"), rows: [row(MID, N.street[MID], 1)] }], [400, { vals: {}, later: 1, star: 1, br: 0 }], [900, { more: 1 }],
-        [800, { vals: val(IF, T.trim.had.length + " > " + 2 * T.M + ": True"), rows: [row(MID, T.trim.had, 1)] }], [300, { lit: [AGAIN] }], [2200, { trim: TRIM.length - 1 + TURN }], [700, { rows: [row(MID, T.trim.keep, 1)] }]],
-      [6, [900, { lit: [HEADS], vals: {}, later: 0, star: 0, br: 0, rows: [], coins2: 1, stop: 1 }], [500, { vals: val(HEADS, "True") }], [900, { lit: [CALL2], pale: 1, hw: 1, rows: [{ n: "highway[" + NEW + "]", l: UP2, y: 1 }], g28: 1, g45: 1 }]]
-    ]);
-  })();
-  window.SLIDES.push({ title: "Inserting in Python", build: function (S) {
-    C.say(S, [[1, "First the highway: walk to the stop nearest to the new sock."], [2, "Then link the new sock on the street, starting there."], [3, code("link") + ": find six candidates with the beam search, then choose."],
-      [4, "Every chosen sock gets the link back."], [5, "Too many links? Choose again. The dropped ones keep their link to 28."], [6, "Two heads: link it on the highway too."]]);
-    S.fact("stop", WALK.end, 28); S.fact("six candidates", BEAM.best.length, 6); S.fact("links of 28 now", N.street[MID].length, 6);
-    var it = C.live(S, function (g) {
-      var m = film4.at(g), a = m.a, c = m.l("coins2"), y = K.y(HEADS);
-      return scene(m) + four(m) + (a("coins") ? fade(a("coins"), C.coin(1600, 760, 50, true) + C.coin(1734, 760, 50, true)) : "") + fade(a("panel"), K.show({ lit: E.lit(m), vals: m.B.vals })) + rows(m, C.map(SMALL)) +
-        fade(a("later"), word(RX + 24, RY, "suppose three more socks came", 28, { col: GREY })) + (c ? fade(Math.min(1, 6 * c), C.coin(740, y, 18, true, c) + C.coin(788, y, 18, true, c)) : "");
-    }, { dur: film4.dur, linear: film4.linear });
-    E.goesOn(S, it);
+  function shares(l) { var o = {}; l.forEach(function (k) { o[k[0]] = k[1]; }); return o; }
+  function plus(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+  function gone(key, s) { return shares([[key + "f" + s, 0], [key + "b" + s, 0], [key + "x" + s, 0]]); }
+  /* one decision, the i-th of G.pick: what the one before it showed goes (stay: it stays); the amber line, the dashed line; link, or no link and no blue edge any more */
+  function decide(key, G, i, v, stay) {
+    var t = G.pick[i], left = G.pick.filter(function (c, k) { return c.take || k > i; }).map(function (c) { return c.s; });
+    return [[550 * v, plus(i && !stay ? gone(key, G.pick[i - 1].s) : {}, shares([[key === "t" ? "turn" : "mark", t.s], [key + "f" + t.s, 1]]))]].concat(t.by ? [[550 * v, shares([[key + "b" + t.s, 1]])]] : [],
+      [[500 * v, shares([[key + "v" + t.s, 1], [key + (t.take ? "l" : "x") + t.s, 1]].concat(key === "t" ? [] : [["on", left]]))]]);
+  }
+  function choose(key, G, speed) { return G.pick.map(function (t, i) { return decide(key, G, i, speed(i)); }); }
+  function last(l) { return l[l.length - 1]; }
+  function walked(i) { return WALK.path.slice(0, i + 1); }
+  var SEEN = WALK.seen;
+  var film = C.film({ down: 1, up: 1, posts: 1, cam: "beam", floor: "top", net: 1, net2: 1, halo: 1 }, [
+    [1, [500, {}], [700, { big: 1 }], [1100, { fall: 1 }], [1000, { steps: 1 }]],
+    [2, [350, { st: 1 }], [600, { spot: 1 }], [400, { here: WALK.path[0], ring: 1, tags: [WALK.path[0]], good: [WALK.path[0]], trail: 1 }], WALK.path.slice(1).map(function (s, i) { return [[350, { tags: walked(i + 1) }], [650, { here: s, good: [s] }]]; }), [500, { tags: SEEN }], [300, {}]],
+    [3, [300, { tags: [], trail: 0, spot: 0 }], [700, { drop: 1 }], [500, { up: 0, posts: 0, far: 1, big: 0, floor: "low" }], [1000, { near: 1 }], [600, { frames: 1 }], [900, { list: [MID], on: [MID], mark: MID }]],
+    [4, round(LOW.beam[0], 1.1)],
+    [5, round(LOW.beam[1], 1.1)],
+    [6, LOW.beam.slice(2).map(function (t, i) { return round(t, i ? 0.75 : 0.9); }), [500, { ring: 0, look: null, tags: [], mark: null, cand: 1 }]],
+    [7, [350, { st: 2, ticks: [], lit: [NEW].concat(LOW.six), net: 0.45, verdict: 1 }], [800, { cam: "pick" }], [250, { rule7: 1 }], choose("a", LOW, function (i) { return i < 3 ? 0.7 : 0.5; }), [350, plus(gone("a", last(LOW.pick).s), { mark: null })]],
+    [8, [400, { st: 3, rule7: 0 }], LOW.links.map(function (s) { return [700, shares([["ar" + s, 1]])]; }), [200, {}]],
+    [9, [500, { frames: 0, plain: 1, on: [], lit: null, net: 1 }], [900, { cam: "star" }], LOW.links.map(function (s) { return [400, shares([["n" + s, 1]])]; }), [600, { star: 1, lit: [MID].concat(NOW), links: [], came: [] }], [1400, { links: NOW }]],
+    [10, [400, { n32: 0, n41: 0, n28: 0, halo: 0, fresh: 1 }], MORE.map(function (s, i) { return [[700, { came: MORE.slice(0, i + 1) }], [600, { links: NOW.concat(MORE.slice(0, i + 1)) }]]; }), [200, {}]],
+    [11, [300, { fresh: 0, dist: 1, rule11: 1 }], [800, { links: LINE }], choose("t", { pick: TRIM }, function (i) { return i < 3 ? 0.6 : i < 5 ? 0.45 : 0.33; }), [300, plus(gone("t", last(TRIM).s), { turn: null })], [800, { links: T.trim.keep }]],
+    [12, [500, { rule11: 0, star: 0, lit: null, halo: 1, came: [] }], [1000, { near: 0 }], [600, { far: 0, up: 1, posts: 1, st: 4 }], [1000, { coin: 1, toss: 1 }], [800, { stop: 1 }]],
+    [13, [300, { coin: 0, st: 1, floor: "top", drop: 0, list: [], on: [], ticks: [], verdict: 0, cand: 0, down: 0, posts: 0 }], [900, { high: 1 }], [400, { frames: 1 }], [600, { here: TOP.beam[0].here, ring: 1, list: [TOP.beam[0].here], on: [TOP.beam[0].here] }],
+      TOP.beam.map(function (t, i) { return round(t, i < 3 ? 0.55 : 0.4); }), [350, { ring: 0, look: null, tags: [], mark: null, cand: 1 }]],
+    [14, [500, { st: 2, ticks: [], net2: 0.35, verdict: 1, rule: 1 }], decide("h", TOP, 0, 1.1)],
+    [15, decide("h", TOP, 1, 1.2)],
+    [16, decide("h", TOP, 2, 1.2)],
+    [17, decide("h", TOP, 3, 1.2), decide("h", TOP, 4, 1.1, true)],
+    [18, [500, plus(plus(gone("h", TOP.pick[3].s), gone("h", TOP.pick[4].s)), { st: 3, rule: 0, mark: null })], TOP.links.map(function (s) { return [700, shares([["hr" + s, 1]])]; }), [500, { plain2: 1, net2: 1, frames: 0, on: [] }], [1000, { high: 0 }], [600, { down: 1, posts: 1, st: 0 }], [600, { sum: 1 }]]
+  ]);
+
+  function scene(m) {
+    var a = m.a, S = street(m), H = highway(m), M = S.M, U = H.M, out = "", p, q, u, v;
+    function way(s, t) { var p = U.at(s), q = M.at(s); return t ? D.line(p[0], q[1], p[0], mix(q[1], p[1], t), GHOST, 3, "3 9") : ""; }
+    p = M.at(NEW); q = U.at(NEW);
+    if (a("down")) out += fade(a("down"), town(m, S, true, fade(a("posts"), STOPS.map(function (s) { return way(s, 1); }).join("") + way(NEW, a("stop"))) + (a("spot") ? D.line(p[0], p[1] - 24, p[0], mix(p[1] - 24, q[1], part(a("spot"), 0, 0.8)), ASK, 6, "3 10") : "")));
+    if (a("up")) out += fade(a("up"), town(m, H, false));
+    if (a("spot")) out += fade(part(a("spot"), 0.7, 1), C.disc(q[0], q[1], 13, ASK, INK, 3));
+    if (a("trail")) { /* the way of the ring on the highway */
+      var i = WALK.path.indexOf(m.A.here || m.B.here), j = WALK.path.indexOf(m.B.here);
+      out += fade(a("trail"), WALK.path.slice(1, j + 1).map(function (s, k) { return U.link(WALK.path[k], s, k + 1 > i ? m.e : 1, { col: INK, w: 7 }); }).join("") + U.socks({ names: walked(j) }));
+    }
+    if (a("ring")) {
+      u = m.A.here || m.B.here; v = m.B.here || m.A.here;
+      p = at2(at2(U.at(u), U.at(v), m.e), at2(M.at(u), M.at(v), m.e), a("drop")); q = mix(U.h, M.h, a("drop"));
+      out += fade(a("ring"), C.ring(p[0] + 0.1 * q, p[1] + 0.12 * q, 0.78 * q, INK, 7));
+    }
+    LOW.links.forEach(function (s) { var k = a("n" + s), o = COUNTS[s], p = M.at(s); if (k) out += fade(k, num(p[0] + o[0], p[1] + o[1], LOW.after[s].length + " links", 30, o[2], INK)); });
+    RULES.forEach(function (r) { out += fade(a(r[0]), rule(r)); });
+    return out + steps(m) + six(m, m.B.floor === "low" ? M : U) + nine(m, M) + rest(m);
+  }
+  var COUNTS = { 32: [-34, 6, "end"], 41: [70, 10, "start"], 28: [2, -60, "end"] };
+  /* the rule in a box, where it covers nothing: for 35 on the street, for 28, for 35 on the highway. x, y, w, its lines */
+  var RULES = [["rule7", 780, 246, 570, ["No link if a chosen sock is nearer", "to the candidate than " + NEW + " is."]], ["rule11", 112, 782, 344, ["No link if a chosen", "sock is nearer to the", "candidate than " + MID + " is."]], ["rule", 118, 812, 570, ["No link if a chosen sock is nearer", "to the candidate than " + NEW + " is."]]];
+  function rule(r) { return D.rect(r[1], r[2], r[3], 40 * r[4].length + 32, WHITE, { stroke: INK, sw: 3 }) + r[4].map(function (s, i) { return word(r[1] + 22, r[2] + 36 + 40 * i, s, 29); }).join(""); }
+
+  var EM = C.code("M"), SAY = ["From the start: sock 35 comes in, 35 cm, loud 8. Four steps.", "Step 1, find its place. The walk begins at 10, as always, and ends on the highway at 28.", "Down to the street. We want its six nearest socks: a beam search with a list of six.",
+    "28 gets its tick, and its neighbours fill the list: 41, 43, 26, 31 and 23.", "The best one without a tick is 41. 32 and 34 come in, 31 and 23 go.", "Then 32, 34, 43 and 26: nobody better comes in. These six are the candidates.",
+    "Step 2, choose links, with our rule: 32, 41 and 28.", "Step 3, link both ways: 32, 41 and 28 also get a link to 35.", "Has one of them too many now? No sock has more than " + EM + " = 8 links. 28 has six.",
+    "Suppose 25, 37 and 33 come in too. Now 28 has nine links, one more than " + EM + ".", "So 28 chooses again among all nine, with the same rule. Four links stay.", "Step 4, toss two coins. Two heads: 35 also gets a stop on the highway.",
+    "There the same steps again. First the list of six: only five stops, all of them come in.", "Now the rule. 28 is the nearest: link.", "45 is nearer to 35 than to 28, 11.7 against 22.7: link.", "18 is nearer to 28 than to 35, 10.8 against 21.4: no link.",
+    "54 is nearer to 45, 22.8 against 24.2, and 10 is nearer to 28: no links.", "Both ways again. 35 now stands on both floors, and searches can use it."];
+  function numbers(s) { return (s.replace(/<[^>]+>/g, "").match(/\d+(\.\d+)?/g) || []).join(" "); }
+  function facts(S) { /* the numbers of every sentence, then what it says in words */
+    var B = LOW.beam, H = TOP.pick, L = LOW.links;
+    function pair(t) { return [km(t.s, t.by), km(t.s, NEW)]; }
+    function say(l) { return l.map(function (t) { return t.s + (t.take ? " link" : " by " + t.by); }).join(", "); }
+    [[NEW].concat(P[NEW]), [1, T.names[0], last(WALK.path)], [], [B[0].here].concat(B[0].added), [B[1].here].concat(B[1].added, B[1].dropped), B.slice(2).map(function (t) { return t.here; }), [2].concat(L), [3].concat(L, NEW), [T.M, MID], MORE.slice().concat(MID), [MID], [4, NEW], [],
+      [H[0].s], [H[1].s, NEW, H[1].by].concat(pair(H[1]).reverse()), [H[2].s, H[2].by, NEW].concat(pair(H[2])), [H[3].s, H[3].by].concat(pair(H[3]), H[4].s, H[4].by), [NEW]].forEach(function (v, i) { S.fact("click " + (i + 1), v.join(" "), numbers(SAY[i])); });
+    S.fact("sentences", SAY.length, 18); S.fact("steps", FOUR.length, 4); S.fact("the walk", WALK.path.join(" "), "10 18 28"); S.fact("the list", T.efBuild, 6); S.fact("its six nearest", C.nearest(OLD, NEW).slice(0, 6).join(" "), LOW.six.join(" "));
+    S.fact("nobody better comes in", B.slice(2).every(function (t) { return !t.added.length; }), true); S.fact("the choice on the street", say(LOW.pick), "32 link, 34 by 32, 41 link, 43 by 41, 26 by 32, 28 link");
+    S.fact("links back", L.concat(TOP.links).every(function (s, i) { return has((i < L.length ? LOW : TOP).after[s], NEW); }), true); S.fact("links of 32, 41, 28 now", L.map(function (s) { return LOW.after[s].length; }).join(" "), "5 6 6"); S.fact("28 has six", [NOW.length, LOW.after[MID].join(" ")].join(": "), "6: " + NOW.join(" "));
+    S.fact("nine, one more than M", [HAD.length, T.M + 1].join(" "), "9 9"); S.fact("four stay", [T.trim.keep.length, C.choose(MID, HAD).chosen.join(" ")].join(": "), "4: " + T.trim.keep.join(" ")); S.fact("28's choice", say(TRIM), "25 link, 23 by 25, 33 link, 31 link, 26 link, 37 by 33, 35 by 33, 43 by 33, 41 by 33");
+    S.fact("two heads", has(T.stops, NEW), true); S.fact("five stops, all on the list", [STOPS.length, TOP.six.length].join(" "), "5 5"); S.fact("the choice on the highway", say(H), "28 link, 45 link, 18 by 28, 54 by 45, 10 by 28"); S.fact("on both floors", [T.street[NEW].join(" "), T.highway[NEW].join(" ")].join(", "), "32 41 28, 28 45");
+  }
+
+  window.SLIDES.push({ title: "A new sock on the map", build: function (S) {
+    facts(S);
+    C.say(S, SAY.map(function (s, i) { return [i + 1, s]; }));
+    C.live(S, function (g) { return scene(film.at(g)); }, { dur: film.dur, linear: film.linear });
   } });
 })();
 
 </script>
 <script>
-/* s3_whole.js: slides 3.5 (the whole map, sock after sock), 3.6 (the whole search, the test with 10,000 socks), 3.7 (HNSW on one page) */
+window.SLIDES.push(HN.sep(8));
+</script>
+<script>
+/* s3_whole.js: 3.3 "The whole map": every sock comes in over the four steps of 3.2, the first two slowly, the others faster and faster. 3.4 "The whole search": both floors once more, a list of six
+   from close up, K, and the test with 10,000 socks. 3.5 "HNSW on one page". Every step comes from T.hist, C.walk, C.beam, C.choose and T.measure */
 (function () {
   "use strict";
-  var C = window.HN, D = window.DL, T = C.TOY, w = C.word, INK = C.INK, GREY = C.GREY, WAY = C.WAY, ASK = C.ASK, BEST = C.BEST;
-  function mono(x, y, s, size, col, a) { return D.mono(s, x, y, size || 29, col || INK, a || "start", 700); }
+  var C = window.HN, D = window.DL, T = C.TOY, P = C.P, word = C.word, fade = C.fade, mix = C.mix, at2 = C.at2, part = C.part, has = C.has;
+  var INK = C.INK, GREY = C.GREY, GHOST = C.GHOST, WHITE = C.WHITE, WAY = C.WAY, ASK = C.ASK, BLUE = C.BEST, RED = C.lit("bad"), REDW = C.ink("bad"), GREEN = C.ink("way");
+  var H = T.hist, N = T.names.length, FIRST = T.names[0], UP = C.map(C.UP), LOW = C.map(C.DOWN), GAP = (UP.at([8, 0])[1] + LOW.at([8, 30])[1]) / 2, BACK = C.nearest(T.names, [0, 99]); /* GAP: between the floors; BACK: the order in which a map draws its socks */
+  function lin(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+  function code(t) { return '<tspan style="font-family:Incon;font-weight:700;font-size:1.14em">' + t + "</tspan>"; }   /* a letter of the program in the words of a picture */
+  function keep(f) { var o = {}; return function (s) { return o[s] || (o[s] = f(s)); }; }        /* a sock that stands still is drawn once */
 
-  /* ==== 3.5 */
+  /* ==== the two floors. o: st, hw: the links on the street and on the highway; names, stops: the socks on each; low, high: markup under the socks of a floor; mid: sock s, which comes in, in its place
+     among the others; over: over all */
+  var sockL = keep(function (s) { return LOW.sock(s); }), sockU = keep(function (s) { return UP.sock(s); }), SHEET = LOW.paper(), SHEET2 = UP.paper({ fill: "rgba(226,250,244,0.88)" });
+  var WORDS = word(1366, 522, "highway", 30, { col: GREEN }) + word(1366, 904, "street", 30, { col: GREY });
+  function post(s, t) { var x = UP.at(s)[0], y = LOW.at(s)[1]; return D.line(x, y, x, mix(y, UP.at(s)[1], t == null ? 1 : t), GHOST, 3, "3 9"); }
+  function floors(o) {
+    return SHEET + LOW.links(o.st) + o.stops.map(function (s) { return post(s); }).join("") + (o.low || "") + BACK.map(function (s) { return s === o.s ? o.mid : has(o.names, s) ? sockL(s) : ""; }).join("") +
+      SHEET2 + UP.way(o.hw, { w: 10 }) + (o.high || "") + o.stops.map(sockU).join("") + (o.over || "") + WORDS;
+  }
+  function ring(p, op, h) { h = h || LOW.h; return fade(op, C.ring(p[0] + 0.1 * h, p[1] + 0.12 * h, 0.74 * h, INK, 6)); }
+  function entry(op) { var p = UP.at(FIRST); return fade(op, C.path([[p[0] - 28, p[1] - 28], [p[0] - 66, p[1] - 66]], INK, 4) + word(p[0] - 70, p[1] - 90, "entry point", 30, { a: "middle", w: 900 })); }
+  function named(L) { return Object.keys(L).map(Number); }
+  /* a sock that comes in: amber around it (its share), dy px above its place */
+  function fresh(M, s, p, amber, op) { return fade(op, fade(amber, C.yours(p[0], p[1], M.h, { loud: P[s][1], s: s, fs: C.DOWN.fs })) + C.sock(p[0], p[1], M.h, { loud: P[s][1], s: s, fs: C.DOWN.fs })); }
+
+  /* ==== one function for every sock. Its time: what happens one after another, each with its weight. share(i, u): of each what has played at the share u of the time of sock number i */
+  var PARTS = ["fall", "walk", "down", "beam", "pick", "both", "coins", "stop", "end"];
+  var PLAN = H.map(function (h, i) {
+    if (!i) return null;
+    var w = { fall: 0.5, walk: 0.55 + 0.25 * (h.stop.path.length - 1), down: 0.4, beam: 0.75 + 0.1 * h.on.near.steps.length, pick: 0.7 + 0.08 * h.on.pick.steps.length, both: 0.7, coins: 0.8, stop: h.up ? 0.7 : 0, end: 0.2 };
+    var sum = PARTS.reduce(function (v, k) { return v + w[k]; }, 0), t = 0, o = {};
+    PARTS.forEach(function (k) { o[k] = [t / sum, (t + w[k]) / sum]; t += w[k]; });
+    return o;
+  });
+  function share(i, u) { var o = {}; PARTS.forEach(function (k) { var a = PLAN[i][k]; o[k] = a[1] > a[0] ? lin(u, a[0], a[1]) : 0; }); return o; }
+  /* the two coins of every sock, as on 1.5: H a head, T the 1; two heads for T.heads and no other */
+  var TOSS = { 11: "TT", 13: "HT", 14: "TH", 16: "TT", 21: "HT", 23: "TH", 26: "TT", 31: "HT", 32: "TT", 34: "TH", 39: "TT", 41: "HT", 43: "TH", 47: "TT", 49: "TH", 51: "HT", 56: "TH", 59: "HT" };
+  T.heads.forEach(function (s) { TOSS[s] = "HH"; });
+
+  /* sock number i comes in, at the share u of its time: the two floors */
+  function picked(t, i, k) { var m = H[i].on.pick.steps.length; return lin(t.pick, 0.7 * k / m, 0.7 * k / m + Math.max(0.3, 0.7 / m)); } /* the decision on candidate k */
+  function come(i, u) {
+    var h = H[i], old = H[i - 1], s = h.p, t = share(i, u), p = LOW.at(s), q = UP.at(s), low = "", high = "", over = "", K = h.on.pick.steps, gone = lin(t.pick, 0, 0.3);
+    /* the ring: along the highway, down, from one sock of the beam search to the next */
+    var path = h.stop.path, m = path.length - 1, w = m * lin(t.walk, 0.3, 1), j = Math.max(0, Math.min(m - 1, Math.floor(w))), r = m ? at2(UP.at(path[j]), UP.at(path[j + 1]), part(w - j, 0, 1)) : UP.at(path[0]), end = UP.at(h.stop.end), d = part(t.down, 0, 1);
+    var B = h.on.near.steps, n = B.length, bt = t.beam * n, k = Math.min(n - 1, Math.floor(bt)), f = bt - k, e = part(f, 0.35, 0.85), x, here = LOW.at(B[k].here);
+    if (k) here = at2(LOW.at(B[k - 1].here), here, part(f, 0, 0.35));
+    if (d > 0) r = d < 1 ? at2(end, LOW.at(h.stop.end), d) : here;
+    if (gone < 1) {
+      for (x = Math.max(0, k - 2); x <= k; x += 1) low += fade((1 - lin(bt - x - 1, 0, 1.5)) * (1 - gone), old.street[B[x].here].map(function (v) { return LOW.link(B[x].here, v, lin(bt - x, 0.3, 0.6), { col: INK, w: 6 }); }).join(""));
+      x = mix(end[1], LOW.at(h.stop.end)[1], d);
+      if (x > GAP) low += fade(1 - gone, D.line(end[0], GAP, end[0], x, INK, 6));
+      high += fade(1 - gone, C.path(path.slice(0, j + 1).map(UP.at).concat([m ? at2(UP.at(path[j]), UP.at(path[j + 1]), part(w - j, 0, 1)) : UP.at(path[0])]).concat(d > 0 ? [[end[0], Math.min(GAP, x)]] : []), INK, 6));
+      over += ring(r, (i === 1 ? 1 : lin(t.walk, 0, 0.25)) * (1 - gone));
+    }
+    /* the list of the best: blue edges; then the links that are chosen, the others for a moment in red; both ways */
+    function listed(v) { return d < 1 ? (v === B[0].here ? lin(t.down, 0.8, 1) : 0) : mix(has(B[k].old, v) ? 1 : 0, has(B[k].best, v) ? 1 : 0, e); }
+    var both = part(t.both, 0, 0.55), settle = lin(t.both, 0.65, 1);
+    T.names.slice(0, i).forEach(function (v) {
+      var a = listed(v), o; if (!a) return;
+      K.forEach(function (c, y) { if (c.s === v) a *= c.take ? 1 - settle : 1 - picked(t, i, y); });
+      o = LOW.at(v); low += fade(a, C.sock(o[0], o[1], LOW.h, { col: BLUE, sw: 14 }));
+    });
+    K.forEach(function (c, y) {
+      var a = picked(t, i, y);
+      if (!a) return;
+      low += c.take ? (both ? LOW.link(s, c.s, both < 1 ? 0 : 1) : "") + fade(1 - settle, LOW.link(s, c.s, part(a, 0, 1), { col: INK, w: 5 }) + LOW.link(c.s, s, both, { col: INK, w: 11 })) : fade(1 - lin(t.both, 0, 0.3), LOW.link(s, c.s, part(a, 0, 0.6), { col: RED, w: 5 }));
+    });
+    /* the sock itself, its place on the highway's floor, and with two heads its stop */
+    var amber = 1 - t.end, fall = part(t.fall, 0, 1), mark = lin(t.walk, 0, 0.3) * (1 - (h.up ? lin(t.stop, 0, 0.4) : lin(t.coins, 0.85, 1))), rise = part(t.stop, 0, 0.5);
+    if (mark) low += fade(mark, D.line(p[0], p[1], p[0], mix(p[1], q[1], lin(t.walk, 0, 0.3)), ASK, 5, "3 9"));
+    if (h.up && rise) {
+      low += D.line(p[0], p[1], p[0], mix(p[1], q[1], rise), GHOST, 3, "3 9");
+      high += h.up.links.map(function (v) { return UP.link(s, v, part(t.stop, 0.45, 1), { col: WAY, w: 10 }); }).join("");
+      over += fresh(UP, s, at2(p, q, rise), amber, 1);
+    }
+    return floors({ st: old.street, hw: old.highway, names: T.names.slice(0, i), stops: named(old.highway), s: s, low: low, mid: fresh(LOW, s, [p[0], p[1] - 110 * (1 - fall)], amber, Math.min(1, 3 * t.fall)), high: high + (mark ? fade(mark * lin(t.walk, 0.2, 0.3), UP.spot(P[s])) : ""), over: over }) + entry(1) + side(i, t);
+  }
+
+  /* on the right: the four steps, the one that runs lit; the list of six, small; the coins; the socks on the map */
+  var STEP = ["Find its place", "Choose links", "Link both ways", "Toss two coins"], SY = 252, SH = 50, BOX = { x: 1540, y: 494, w: 95, h: 102 };
+  function box(k) { return [BOX.x + BOX.w * (k % 3 + 0.5), BOX.y + (BOX.h + 8) * Math.floor(k / 3)]; } /* the middle of its upper edge */
+  function four(t, op) {
+    var pos = part(t.pick, 0, 0.25) + part(t.both, 0, 0.25) + part(t.coins, 0, 0.25), on = lin(t.fall, 0.4, 1) * (1 - t.end), y = SY + SH * pos;
+    function line(k, col) { return word(1556, SY + SH * k, String(k + 1), 29, { w: 900, col: col }) + word(1586, SY + SH * k, STEP[k], 29, { col: col }); }
+    return fade(op, fade(on, D.rect(1540, y - 23, 284, 46, WHITE, { stroke: ASK, sw: 4, extra: ' rx="7"' })) + STEP.map(function (s, k) { var l = Math.max(0, 1 - Math.abs(pos - k)); return fade(on * (1 - l), line(k, GREY)) + fade(1 - on * (1 - l), line(k, INK)); }).join(""));
+  }
+  function seat(x, y, s, op, tick, shown) {
+    var r = x + 0.5 * BOX.w - 12, a = [r - 15, y + 21], b = [r - 10, y + 27], c = [r, y + 14];
+    return fade(op, C.sock(x - 5, y + 32, 52, { loud: P[s][1], s: s })) + (tick ? fade(shown, C.path([a, at2(a, b, Math.min(1, 3 * tick))].concat(tick > 1 / 3 ? [at2(b, c, 1.5 * tick - 0.5)] : []), GREEN, 5)) : "");
+  }
+  function list(i, t) {
+    var B = H[i].on.near.steps, K = H[i].on.pick.steps, n = B.length, bt = t.beam * n, k = Math.min(n - 1, Math.floor(bt)), f = bt - k, e = part(f, 0.35, 0.85), a = t.down < 1 ? [] : B[k].old, b = t.down < 1 ? [] : B[k].best, out = "", slow = i <= 2;
+    function done(v) { return mix(k && has(B[k - 1].done, v) ? 1 : 0, has(B[k].done, v) ? 1 : 0, part(f, 0.3, 0.7)); }
+    var ticks = 1 - lin(t.pick, 0, 0.2); /* the search is over: the ticks go, "link" or "no" comes */
+    function frame(y) { /* blue; ink around a sock that gets a link, thin and grey around one that gets none */
+      var c = K[y], o = c ? picked(t, i, y) : 0, q = box(y);
+      function edge(col, sw) { return D.rect(q[0] - BOX.w / 2 + 4, q[1], BOX.w - 8, BOX.h, WHITE, { stroke: col, sw: sw, extra: ' rx="10"' }); }
+      return (o ? edge(c.take ? INK : GHOST, c.take ? 4.5 : 2.5) : "") + fade(1 - o, edge(BLUE, 4.5));
+    }
+    for (var y = 0; y < T.efBuild; y += 1) out += frame(y);
+    a.forEach(function (v, y) {
+      var z = b.indexOf(v), p = box(y), q = z < 0 ? [p[0], p[1] + 40 * e] : at2(p, box(z), e), c = z < 0 ? null : K[z], no = c && c.s === v && !c.take ? picked(t, i, z) : 0, first = !k ? lin(f, 0, 0.2) : 1;
+      out += seat(q[0], q[1], v, (z < 0 ? 1 - e : 1) * (1 - 0.65 * no) * first, done(v), ticks);
+    });
+    b.forEach(function (v, z) {
+      if (has(a, v)) return;
+      var q = box(z), g = LOW.at(v), p = slow ? [mix(g[0] + 5, q[0], e), mix(g[1] - 32, q[1], e)] : [q[0], q[1] - 16 * (1 - e)], c = K[z], no = c && c.s === v && !c.take ? picked(t, i, z) : 0;
+      out += seat(p[0], p[1], v, Math.min(1, 4 * e) * (1 - 0.65 * no), done(v), ticks);
+    });
+    K.forEach(function (c, z) { var q = box(z), op = lin(picked(t, i, z), 0.4, 0.9); out += fade(op, word(q[0], q[1] + 85, c.take ? "link" : "no", 24, { a: "middle", w: 900, col: c.take ? INK : REDW })); });
+    return out;
+  }
+  function coins(s, t) {
+    var two = TOSS[s] === "HH";
+    return [0, 1].map(function (k) { var v = lin(t.coins, 0.2 * k, 0.65 + 0.2 * k); return v <= 0 ? "" : fade(lin(v, 0, 0.15), C.coin(1580 + 80 * k, 778 + 4 * v * (1 - v) * (2.4 * 34 - 32), 34, TOSS[s][k] === "H", v)); }).join("") +
+      fade(lin(t.coins, 0.85, 1), word(1714, 778, two ? "a stop" : "no stop", 27, { w: 900, col: two ? GREEN : GREY }));
+  }
+  var FULL = (function () { var o = {}; PARTS.forEach(function (k) { o[k] = 1; }); return o; })();
+  function count(n, op) { return fade(op == null ? 1 : op, C.count(1824, 884, n, { label: n === 1 ? "sock on the map" : "socks on the map" })); }
+  function side(i, t) {
+    var start = i === 1 ? lin(t.fall, 0, 0.6) : 1, left = i > 1 ? 1 - lin(t.fall, 0, 0.7) : 0; /* left: what the sock before it has left here */
+    return four(t, start) + fade(start, word(1544, 470, "the list of six", 26, { col: GREY })) + (left > 0 ? list(i - 1, FULL) + fade(1 - left, list(i, share(i, 0))) + fade(left, coins(H[i - 1].p, FULL)) : fade(start, list(i, t)) + coins(H[i].p, t)) + count(i + (t.both >= 1 ? 1 : 0));
+  }
+
+  /* the first sock: it falls onto the street, its stop rises to the highway, the ring waits there */
+  function first(u) {
+    var p = LOW.at(FIRST), q = UP.at(FIRST), rise = part(u, 0.3, 0.62), f = part(u, 0, 0.25);
+    return SHEET + (rise ? post(FIRST, rise) : "") + fade(Math.min(1, 6 * u), C.sock(p[0], p[1] - 110 * (1 - f), LOW.h, { loud: P[FIRST][1], s: FIRST, fs: C.DOWN.fs })) + SHEET2 +
+      (rise ? C.sock(p[0], mix(p[1], q[1], rise), UP.h, { loud: P[FIRST][1], s: FIRST, fs: C.UP.fs }) : "") + ring(q, lin(u, 0.68, 0.76)) + entry(lin(u, 0.76, 0.9)) + WORDS + count(1, lin(u, 0.2, 0.3));
+  }
+
+  /* the runs: which socks come in on which click, and how many ms each of them takes */
+  var RUN = { 2: [1, [6000]], 3: [2, [5000]], 4: [3, [2600, 2400, 2100, 1900, 1700, 1500]], 5: [9, [1400, 1300, 1200, 1100, 1000, 950, 900, 900, 900, 900, 900, 950, 1000, 1100, 1600]] };
+  function sum(l) { return l.reduce(function (a, b) { return a + b; }, 0); }
+  function now(g) { /* [number of the sock that comes in, the share of its time] */
+    var b = 5, l, t, k = 0;
+    while (b > 2 && !g(b)) b -= 1;
+    l = RUN[b][1]; t = g(b) * sum(l);
+    while (k < l.length - 1 && t >= l[k]) { t -= l[k]; k += 1; }
+    return [RUN[b][0] + k, Math.min(1, t / l[k])];
+  }
+
+  /* the whole map, a: the count of what is on it (click 6), b: three searches, one after another, and a sock that comes in later (click 7). The picture with which 3.4 begins */
+  var LINKS = C.pairs(T.street).sort(function (a, b) { return P[a[0]][0] + P[a[1]][0] - P[b[0]][0] - P[b[1]][0]; }), LONG = C.pairs(T.highway).sort(function (a, b) { return P[a[0]][0] + P[a[1]][0] - P[b[0]][0] - P[b[1]][0]; });
+  var ASKED = [[22, 14], [44, 24], [47, 12]].map(function (q) { var up = C.walk(T.highway, FIRST, q), down = C.walk(T.street, up.end, q); return { q: q, up: up.path, down: down.path }; });
+  var LATER = T.trim.extra[1][0], THERE = C.choose(LATER, C.beam(T.street, C.walk(T.highway, FIRST, LATER).end, LATER, T.efBuild).best).chosen;
+  /* a walk over both floors, v of its steps done: the way behind it as a line, the ring at its end; low: under the socks of the street, high: under those of the highway, over: over all */
+  function trip(W, v) {
+    var stops = W.up.map(UP.at), all = stops.concat(W.down.map(LOW.at)), m = stops.length, k = Math.max(0, Math.min(all.length - 2, Math.ceil(v) - 1)), at = at2(all[k], all[k + 1], v - k), x = stops[m - 1][0];
+    return { low: at[1] > GAP ? C.path([[x, GAP]].concat(all.slice(m, k + 1), [at]), INK, 6) : "", high: C.path(k < m - 1 ? stops.slice(0, k + 1).concat([at]) : stops.concat([[x, k < m ? Math.min(GAP, at[1]) : GAP]]), INK, 6), over: ring(at, 1) };
+  }
+  /* the sock that comes in later, b its share: [under the socks, over them] */
+  function later(b) {
+    var p = LOW.at(LATER), f = part(b, 0, 0.5);
+    return b <= 0 ? ["", ""] : [THERE.map(function (s) { return LOW.link(LATER, s, part(b, 0.5, 1), { col: INK, w: 5, dash: "10 8" }); }).join(""), fresh(LOW, LATER, [p[0], p[1] - 110 * (1 - f)], 1, Math.min(1, 3 * f))];
+  }
+  function number(y, n, s, col, op) { return fade(op, word(1624, y, String(n), 60, { a: "end", w: 900, col: col }) + word(1640, y + 6, s, 34, { col: col })); }
+  function counts(a) {
+    var l = Math.round(LINKS.length * lin(a, 0.12, 0.5)), t = Math.ceil(T.stops.length * lin(a, 0.58, 0.74)), w = Math.ceil(LONG.length * lin(a, 0.78, 0.94));
+    return number(740, N, "socks", INK, lin(a, 0.08, 0.13)) + number(814, l, "links", INK, lin(a, 0.1, 0.14)) + number(366, t, "stops", GREEN, lin(a, 0.56, 0.6)) + number(440, w, "links", GREEN, lin(a, 0.76, 0.8));
+  }
+  function whole(a, b) {
+    var low = "", high = "", over = "", back = 1 - lin(a, 0.5, 0.58), L = later(lin(b, 0.72, 1));
+    if (a < 1) {
+      LINKS.forEach(function (l, k) { var v = lin(a, 0.12 + 0.38 * k / LINKS.length, 0.12 + 0.38 * (k + 2) / LINKS.length); if (v) low += fade(back, LOW.link(l[0], l[1], v, { col: INK, w: 7 })); });
+      T.stops.forEach(function (s, k) { var n = T.stops.length, v = lin(a, 0.58 + 0.16 * k / n, 0.58 + 0.16 * (k + 1) / n); if (v) over += fade((1 - lin(a, 0.76, 0.82)) * v, C.ring(UP.at(s)[0] + 0.1 * UP.h, UP.at(s)[1] + 0.12 * UP.h, mix(54, 38, v), GREEN, 6)); });
+      LONG.forEach(function (l, k) { var n = LONG.length, v = lin(a, 0.78 + 0.16 * k / n, 0.78 + 0.16 * (k + 1) / n); if (v) high += fade(1 - lin(a, 0.95, 1), UP.link(l[0], l[1], v, { col: GREEN, w: 14 })); });
+    }
+    if (b > 0 && b < 1) ASKED.forEach(function (W, k) {
+      var t = lin(b, 0.02 + 0.23 * k, 0.25 + 0.23 * k), op = lin(t, 0, 0.12) * (1 - lin(t, 0.88, 1)), v = (W.up.length + W.down.length - 1) * lin(t, 0.12, 0.8), q = LOW.at(W.q), r;
+      if (!op) return;
+      r = trip(W, Math.floor(v) + part(v % 1, 0, 1));
+      low += fade(op, D.line(q[0], q[1], q[0], UP.at(W.q)[1], ASK, 5, "3 9") + r.low); high += fade(op, r.high + UP.spot(W.q)); over += fade(op, LOW.spot(W.q) + r.over);
+    });
+    return floors({ st: T.street, hw: T.highway, names: T.names, stops: T.stops, low: low + L[0], high: high, over: over + L[1] }) + entry(1) + counts(a);
+  }
+
   window.SLIDES.push({ title: "The whole map", build: function (S) {
-    C.say(S, [[1, "Sock 10 is the first, it stands on both floors. Every other sock takes the four steps."], [2, "The other 23 socks come in."],
-      [3, "36 links on the street, 6 stops and 7 links on the highway: the map of the search."],
-      [4, "It is built once. Every search uses it, and new socks can come in at any time."]]);
-    var F = C.floors(1), K = C.code({ names: ["build"], x: 1440, y: 400, w: 384, size: 27 }), n = T.names.length, H = T.hist;
-    S.fact("links on the street", C.pairs(T.street).length, 36); S.fact("stops", Object.keys(T.highway).length, 6); S.fact("highway links", C.pairs(T.highway).length, 7); S.fact("socks after the first", n - 1, 23);
-    /* the first five socks take twice the time of the others */
-    var from = [0], total = 0, i;
-    for (i = 1; i < n; i += 1) { total += i <= 5 ? 2.2 : 1; from.push(total); }
-    var way = C.walk(T.highway, 10, T.q), down = C.walk(T.street, way.end, T.q);
-    S.fact("the search ends at", down.end, 41);
+    C.say(S, [[1, "Sock 10 is the first. It stands on both floors, and every search begins there."], [2, "Sock 18: find its place, choose links, link both ways, toss two coins."], [3, "Sock 23, the same four steps."],
+      [4, "The next six socks, a little faster."], [5, "And the other fifteen."], [6, "36 links on the street, 6 stops and 7 links on the highway: the map of the search."], [7, "It is built once. Every search uses it, and new socks can come in at any time."]]);
+    S.fact("the first socks", T.names.slice(0, 3).join(" "), "10 18 23"); S.fact("10 has a stop", has(T.stops, FIRST), true); S.fact("the list of six", T.efBuild, 6); S.fact("the next ones", RUN[4][1].length, 6); S.fact("the others", N - RUN[5][0], 15); S.fact("their times", RUN[5][1].length, 15);
+    S.fact("links on the street", LINKS.length, 36); S.fact("stops", T.stops.length, 6); S.fact("links on the highway", LONG.length, 7); S.fact("two heads", T.sorted.filter(function (s) { return TOSS[s] === "HH"; }).join(" "), T.stops.slice(1).join(" "));
+    S.fact("socks that had to choose again", H.reduce(function (n, h, i) { return n + (i ? h.on.trims.length + (h.up ? h.up.trims.length : 0) : 0); }, 0), 0); /* come() draws no such step */
     C.live(S, function (g) {
-      var t = g(2) * total, k = 0, u = 1, i, h, out, up = "", s, p;
-      for (i = 1; i < n; i += 1) if (t > from[i - 1]) { k = i; u = Math.min(1, (t - from[i - 1]) / (from[i] - from[i - 1])); }
-      h = H[k]; s = h.p;
-      var fresh = k > 0 && u < 1, old = fresh ? H[k - 1] : h, fall = C.part(u, 0, 0.4), grow = C.part(u, 0.35, 0.75), rise = C.part(u, 0.55, 1);
-      out = F.down.paper() + F.down.links(old.street);
-      if (fresh) out += h.on.links.map(function (v) { return F.down.link(s, v, grow); }).join("");
-      var stops = Object.keys(old.highway).map(Number), pale = g(4), a = F.up.at(35), b = F.down.at(35), q = C.part(pale, 0.45, 0.65);
-      function line(M, L, t) { return L.slice(1).map(function (v, i) { return M.link(L[i], v, C.part(t, i / (L.length - 1), (i + 1) / (L.length - 1)), { col: INK, w: 6 }); }).join(""); }
-      if (q) out += D.line(a[0], a[1], a[0], C.mix(a[1], b[1], q), INK, 6);
-      if (pale) out += line(F.down, down.path, C.part(pale, 0.65, 0.8));
-      out += F.down.socks({ names: T.names.slice(0, fresh ? k : k + 1) });
-      if (fresh) { p = F.down.at(s); out += C.fade(Math.min(1, 3 * u), C.yours(p[0], p[1] - 130 * (1 - fall), F.down.h, { loud: C.P[s][1], s: s })); }
-      up = F.posts(stops) + F.up.paper() + F.up.way(old.highway);
-      if (fresh && h.up) up += C.fade(rise, F.posts([s])) + h.up.links.map(function (v) { return F.up.link(s, v, rise, { col: WAY, w: 10 }); }).join("");
-      up += F.up.socks({ names: stops }) + (fresh && h.up ? C.fade(rise, F.up.sock(s)) : "");
-      return out + up +
-        (pale ? line(F.up, way.path, C.part(pale, 0, 0.45)) + F.up.socks({ names: T.stops }) + C.fade(C.part(pale, 0, 0.2), F.down.spot(T.q) + F.up.spot(T.q)) : "") +
-        K.show({ lit: { 1: fresh ? 1 : 0 } }) + C.count(1824, 800, k + 1, { label: k ? "socks on the map" : "sock on the map" }) +
-        C.fade(g(3), w(1440, 590, "highway: 6 stops, 7 links", 28, { col: C.ink("way") }) + w(1530, 690, "street: 24 socks,", 28) + w(1530, 726, "36 links", 28));
-    }, { dur: { 2: 9500, 3: 500, 4: 2600 }, linear: { 2: true, 4: true } });
+      if (!g(2)) return first(g(1));
+      if (g(6)) return whole(g(6), g(7)) + fade(1 - lin(g(6), 0, 0.07), side(N - 1, FULL));
+      var a = now(g);
+      return come(a[0], a[1]);
+    }, { dur: { 1: 2600, 2: sum(RUN[2][1]), 3: sum(RUN[3][1]), 4: sum(RUN[4][1]), 5: sum(RUN[5][1]), 6: 3400, 7: 4600 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true } });
   } });
 
-  /* ==== 3.6 */
+  /* ==== 3.4. Your sock, its way over the highway, the list of six on the street, from close up. A film's state: off: what 3.3 has left goes; you: your sock on the right, fly: a small one goes to its
+     place, spots: its places on both floors; at: the steps of the walk that are done, ring; far, z: the camera; big: your sock at its place; board: the list; here: the sock whose turn it is, look: its links; k: K */
+  var Q = T.q, WALK = C.walk(T.highway, FIRST, Q), SEARCH = C.beam(T.street, WALK.end, Q, 6), SIX = SEARCH.best, THREE = SIX.slice(0, 3), WAY1 = { up: WALK.path, down: [WALK.end] }, LAST = WALK.path.length;
+  var NEARBY = { x: -312, y: -213, k: 38.5, h: 74, fs: 32 }, PANE = [96, 225, 1174, 720], BOARD = C.board({ x: 1303, y: 292, w: 170, h: 196, n: 6, per: 3, q: Q }), YOU = [1588, 330, 96, 34];
+  function compared(k) { return WALK.seen.concat(k < 0 ? [] : SEARCH.steps[k].seen).filter(function (s, i, l) { return l.indexOf(s) === i; }).length; }
+  var FILM = C.film({ list: [], ticks: [], here: WALK.end, n: 0 }, [
+    [1, [400, { off: 1 }], [500, { you: 1 }], [900, { fly: 1 }], [700, { spots: 1 }], [500, { ring: 1, n: WALK.steps[0].seen.length }], WALK.path.slice(1).map(function (s, i) { return [850, { at: i + 1, n: WALK.steps[i + 1].seen.length }]; })],
+    [2, [700, { at: LAST }], [300, { far: 1 }], [1200, { z: 1 }], [600, { big: 1 }], [250, { board: 1 }], [550, { list: [WALK.end] }], SEARCH.steps.map(function (t, i) {
+      var l = [[i < 2 ? 400 : 250, { ticks: t.done, look: t.here }], [t.added.length ? 1000 : 150, { list: t.best, n: compared(i) }]];
+      return i ? [[i < 2 ? 450 : 300, { here: t.here }]].concat(l) : l;
+    }), [500, { ring: 0, look: null }]],
+    [3, [600, { k: 1 }], [900, { three: 1 }]]
+  ]);
+  function yours(p) { return C.yours(p[0], p[1], p[2], { loud: Q[1], s: Q[0], fs: p[3] }); }
+  function search(m) {
+    var a = m.a, A = m.A, B = m.B, z = a("z"), far = a("far"), F = C.street(z, { to: NEARBY, frame: PANE }), M = F.M, h = M.h, L = a("off") < 1 ? later(1) : ["", ""], keep = 1 - a("off"), pale = 0.7 * a("three"), r = trip(WAY1, a("at")), q = M.at(Q), u = UP.at(Q), out, p, k;
+    function see(s) { return F.see(s, far) * (has(THREE, s) ? 1 : 1 - pale); }
+    function on(s) { return mix(has(A.list, s) ? 1 : 0, has(B.list, s) ? 1 : 0, m.e) * (has(THREE, s) ? 1 : 1 - a("three")); }
+    out = M.links(T.street, { w: mix(4, 5, z), op: function (a, b) { return Math.max(F.see(a, far), F.see(b, far)); } });
+    out = F.paper() + fade(1 - pale, z ? F.clip(out) : out) + fade(1 - far, T.stops.map(function (s) { return post(s); }).join("")) + fade(keep, L[0]);
+    if (a("spots")) out += fade(1 - far, D.line(q[0], q[1], q[0], mix(q[1], u[1], lin(a("spots"), 0, 0.7)), ASK, 5, "3 9"));
+    (A.look === B.look ? [[A.look, 1]] : [[A.look, 1 - m.e], [B.look, m.e]]).forEach(function (l) { if (l[0]) out += F.clip(fade(l[1], T.street[l[0]].map(function (s) { return M.link(l[0], s, 1, { col: INK, w: 9 }); }).join(""))); });
+    if (a("three")) out += THREE.map(function (s, i) { return M.link(Q, s, part(a("three"), 0.2 * i, 0.2 * i + 0.6), { col: ASK, w: 9 }); }).join("");
+    if (a("ring")) out += fade((1 - far) * a("ring"), r.low);
+    out += BACK.map(function (s) { var o = see(s), v = z ? on(s) : 0; p = M.at(s); return o <= 0 ? "" : (o < 1 && far === 1 ? M.sock(s, { col: WHITE, loud: false, s: "" }) : "") + fade(o, M.sock(s)) + (v ? fade(v, C.ring(p[0] + 0.1 * h, p[1] + 0.12 * h, 0.74 * h, BLUE, 7)) : ""); }).join("");
+    out += fade(keep, L[1]) + fade(1 - far, SHEET2 + UP.way(T.highway, { w: 10 }) + fade(a("ring"), r.high) + T.stops.map(sockU).join("") + fade(lin(a("spots"), 0.7, 1), UP.spot(Q)) + entry(1) + WORDS) + fade(lin(z, 0.8, 1), word(124, 912, "street", 30, { col: GREY }));
+    out += fade(lin(a("spots"), 0, 0.2) * (1 - a("big")), M.spot(Q));
+    if (a("ring")) { k = A.here === B.here ? M.at(B.here) : at2(M.at(A.here), M.at(B.here), m.e); out += a("at") < LAST ? fade(a("ring"), r.over) : fade(a("ring"), C.ring(k[0] + 0.1 * h, k[1] + 0.12 * h, 0.74 * h, INK, mix(6, 9, z))); }
+    return out + fade(keep, counts(1)) + right(m, F);
+  }
+  /* on the right: your sock, large, which goes to its place on the street; the list of six, and K of them; the counter */
+  function right(m, F) {
+    var a = m.a, k = a("fly"), q = LOW.at(Q), b = a("big"), M = F.M, p = M.at(Q), t = a("k"), o = 1 - lin(b, 0, 0.3), out = "";
+    out += b ? yours([mix(YOU[0], p[0], b), mix(YOU[1], p[1], b), mix(YOU[2], M.h, b), mix(YOU[3], NEARBY.fs, b)]) : fade(a("you"), yours(YOU));
+    out += fade(a("you") * o, word(YOU[0] + 18, 436, "your sock", 26, { a: "middle" }) + D.mono("[" + Q.join(", ") + "]", YOU[0] + 18, 476, 34, INK, "middle", 700));
+    if (k > 0 && k < 1) out += yours([mix(YOU[0], q[0], k), mix(YOU[1], q[1], k), mix(YOU[2], 24, k), mix(YOU[3], 10, k)]);
+    if (a("board")) out += fade(a("board"), word(1310, 254, "the list of six", 30, { col: GREY }) + six(m, t));
+    if (t) out += fade(t, D.rect(1296, 283, 524, 214, "none", { stroke: INK, sw: 7, extra: ' rx="16"' }) + D.mono("K = 3", 1818, 252, 44, INK, "end", 700));
+    return out + (m.B.n ? fade(Math.max(a("ring"), a("board")), C.count(1824, 884, m.p > 0.5 ? m.B.n : m.A.n || m.B.n, m.B.k ? { label: "of " + N + " socks compared" } : {})) : "");
+  }
+  function six(m, t) { /* the list; with K, the three places after it step back and down */
+    function row(k) { return BOARD.frames(function (i) { return Math.floor(i / 3) === k ? 1 : 0; }) + (t ? SIX.slice(3 * k, 3 * k + 3).map(function (s, i) { var p = BOARD.place(3 * k + i); return BOARD.seat(p[0], p[1], s, { tick: 1 }); }).join("") : ""); }
+    var M = C.map(NEARBY);
+    return row(0) + '<g transform="translate(0 ' + D.f2(18 * t) + ')">' + fade(1 - 0.7 * t, row(1)) + "</g>" + (t ? "" : BOARD.turn(m.A, m.B, m.e, function (s) { var p = M.at(s); return [p[0], p[1], M.h]; }));
+  }
+
+  /* the test: how many of the 1,000 searches find the nearest sock, and how many socks they compare */
+  var TEST = [1, 3, 10, 30, 100].map(function (ef) { return T.measure.rows.filter(function (r) { return r.ef === ef; })[0]; }), PLOT = C.plot({ x: 800, y: 280, w: 1024, h: 588, x0: 0, x1: 300, y0: 0, y1: 1000, tx: [0, 100, 200, 300], ty: [0, 250, 500, 750, 1000], dx: 0, dy: 0,
+    nx: "socks compared, of " + C.thousands(T.measure.socks), ny: "nearest sock found, of " + C.thousands(T.measure.questions) + " searches" });
+  var LABEL = [[28, -14], [28, 12], [30, 30], [-14, 50], [18, 50]]; /* where the words of each point stand beside it */
+  function test(come, one, more, big) {
+    var out = fade(come, PLOT.base);
+    function X(v) { return PLOT.X(v); }
+    function Y(v) { return PLOT.Y(v); }
+    out += [[C.thousands(T.measure.socks) + " made-up socks,", T.measure.numbers + " numbers each"], ["one highway, " + code("M") + " = " + T.measure.M + ",", "a list of " + T.measure.efBuild + " when building"], [C.thousands(T.measure.questions) + " searches for", "the nearest sock, " + code("K") + " = 1"]].map(function (l, i) {
+      return fade(part(come, 0.15 * i, 0.4 + 0.15 * i), word(96, 402 + 150 * i, l[0], 34) + word(96, 446 + 150 * i, l[1], 34)); }).join("");
+    TEST.forEach(function (r, i) {
+      var on = i ? part(more, (i - 1) / 4, i / 4) : one, x = X(r.compared), y = Y(r.found), b = i === 4 ? big : 0, col = b > 0.5 ? ASK : WHITE, o = TEST[i - 1], at = LABEL[i];
+      if (!on) return;
+      if (i) out += D.line(X(o.compared), Y(o.found), mix(X(o.compared), x, on), mix(Y(o.found), y, on), BLUE, 7);
+      out += fade(i ? lin(on, 0.6, 1) : on, (b ? D.line(x, y, x, mix(y, Y(0), b), ASK, 5, "4 10") + fade(b, word(x - 18, Y(0) - 30, r.compared + " compared", 32, { a: "end", w: 900, col: ASK })) : "") + word(x + at[0], y + at[1], "ef = " + r.ef, 32, { w: 900, col: col }) +
+        word(x + at[0], y + at[1] + 38, r.found + " found", 28, { col: col }));
+    });
+    TEST.forEach(function (r, i) { var on = i ? lin(more, (i - 0.4) / 4, i / 4) : one, b = i === 4 ? big : 0; if (on) out += fade(on, C.disc(X(r.compared), Y(r.found), 14 + 6 * b, b > 0.5 ? ASK : BLUE, INK, 3)); });
+    return out;
+  }
   window.SLIDES.push({ title: "The whole search", build: function (S) {
-    var R = T.measure.rows, r = {}; R.forEach(function (x) { r[x.ef] = x; });
-    C.say(S, [[1, "First the walk on the highway, then the beam search on the street."], [2, "K is how many socks you want. For your sock and K = 3: 41, 35 and 34."],
-      [3, "Is it good? A test: 10,000 made-up socks with 32 numbers each, 1,000 searches."], [4, "ef = 1, the walk: it finds the nearest in 381 of 1,000 searches."],
-      [5, "A longer list finds more: ef = 3, 10, 30, 100."], [6, "With ef = 30: 997 of 1,000 found, and only 186 of 10,000 socks compared."]]);
-    var K = C.code({ names: ["search"], w: 830 }), M = C.map({ x: 960, y: 240, k: 16 }), way = C.walk(T.highway, 10, T.q), list = C.beam(T.street, way.end, T.q, 6).best, three = list.slice(0, 3);
-    S.fact("the three", three.join(" "), "41 35 34"); S.fact("found with ef 1", r[1].found, 381); S.fact("found with ef 30", r[30].found, 997); S.fact("compared with ef 30", r[30].compared, 186);
-    S.fact("socks, numbers, searches", [T.measure.socks, T.measure.numbers, T.measure.questions].join(" "), "10000 32 1000");
-    var G = C.plot({ x: 1090, y: 290, w: 734, h: 520, x0: 0, x1: 300, y0: 0, y1: 1000, tx: [0, 100, 200, 300], ty: [0, 250, 500, 750, 1000], dx: 0, dy: 0, nx: "socks compared, of 10,000", ny: "nearest sock found, of 1,000 searches" });
-    var pts = [1, 3, 10, 30, 100].map(function (ef) { return [r[ef].compared, r[ef].found, ef]; });
-    C.live(S, function (g) {
-      var a = g(1), gone = C.part(g(3), 0, 0.4), come = C.part(g(3), 0.4, 1), k2 = g(2), out;
-      var h = C.part(a, 0.05, 0.5), s = C.part(a, 0.6, 1), wait = 1 - C.part(a, 0.5, 0.62); /* wait: the walk is still on the highway */
-      out = K.show({ lit: { 1: C.part(a, 0, 0.1) * (1 - C.part(a, 0.5, 0.6)), 2: C.part(a, 0.5, 0.6) * (1 - gone) } });
-      out += C.fade(1 - gone, M.paper() + C.fade((1 - 0.65 * wait) * (1 - 0.65 * k2), M.links(T.street)) + C.fade((1 - 0.65 * s) * (1 - 0.65 * k2), M.way()) + way.path.slice(1).map(function (v, i) { return M.link(way.path[i], v, C.part(h, i / 3, (i + 1) / 3), { col: INK, w: 6 }); }).join("") +
-        C.shades(M, function (v) { return (three.indexOf(v) < 0 ? 1 - 0.65 * k2 : 1) * (T.stops.indexOf(v) < 0 ? 1 - 0.65 * wait : 1); }) + M.spot(T.q) +
-        list.map(function (v, i) { return C.fade(s * (three.indexOf(v) < 0 ? 1 - k2 : 1), M.ring(v, BEST, 5)); }).join("") +
-        (h < 1 || s < 0.5 ? M.ring(way.path[Math.min(3, Math.round(3 * h))], INK, 5) : ""));
-      out += C.fade(k2 * (1 - gone), mono(120, 500, "search(q, K=3, ef=6)") + three.map(function (v, i) { var x = 170 + 150 * i; return C.sock(x, 580, 66, { loud: C.P[v][1], s: v }) + w(x + 6, 652, C.dist(v, T.q).toFixed(1) + " away", 26, { a: "middle", col: GREY }); }).join(""));
-      if (come) out += C.fade(come, w(120, 750, "10,000 made-up socks, 32 numbers each", 30) + w(120, 796, "one highway, M = " + T.measure.M + ", a list of " + T.measure.efBuild + " when building", 30) + w(120, 842, "1,000 searches for the nearest sock (K = 1)", 30) + G.base);
-      pts.forEach(function (p, i) {
-        var on = i === 0 ? g(4) : C.part(g(5), (i - 1) / 4, i / 4), x = G.X(p[0]), y = G.Y(p[1]), big = p[2] === 30 ? g(6) : 0;
-        if (i && on) out += D.line(G.X(pts[i - 1][0]), G.Y(pts[i - 1][1]), C.mix(G.X(pts[i - 1][0]), x, on), C.mix(G.Y(pts[i - 1][1]), y, on), BEST, 6);
-        out += C.fade(on, C.disc(x, y, 13 + 6 * big, big ? ASK : BEST, INK, 3) + (p[2] === 10 ? w(x - 26, y - 6, "ef = 10", 28, { a: "end", col: "#fff", w: 900 }) : p[2] === 100 ? w(x + 10, y + 44, "ef = 100", 28, { a: "end", col: "#fff", w: 900 }) :
-          w(x + 26, y + 34, "ef = " + p[2], 28, { col: big ? ASK : "#fff", w: 900 })));
-      });
-      if (g(6)) out += C.fade(g(6), D.line(G.X(r[30].compared), G.Y(r[30].found) + 24, G.X(r[30].compared), G.Y(0), ASK, 4, "4 10"));
-      return out;
-    }, { dur: { 1: 3600, 2: 700, 3: 1200, 4: 500, 5: 2400, 6: 600 }, linear: { 1: true, 3: true, 5: true } });
+    C.say(S, [[1, "Your sock again, 38 cm, loud 5. From 10, the walk on the highway ends at 35."], [2, "Down to the street: a beam search with a list of six."], [3, "How many socks do you want? This number is called " + C.code("K") + ". For " + C.code("K") + " = 3: 41, 35 and 34."],
+      [4, "Is it good? A test: 10,000 made-up socks with 32 numbers each, 1,000 searches."], [5, C.code("ef") + " = 1, the walk: it finds the nearest in 253 of 1,000 searches."], [6, "A longer list finds more: " + C.code("ef") + " = 3, 10, 30, 100."],
+      [7, "With " + C.code("ef") + " = 100: 995 of 1,000 found, and only 247 of 10,000 socks compared."]]);
+    S.fact("your sock", Q.join(" "), "38 5"); S.fact("the walk on the highway", WALK.path.join(" "), "10 18 28 35"); S.fact("the list of six", SIX.length, 6); S.fact("the six nearest", C.nearest(T.names, Q).slice(0, 6).join(" "), SIX.join(" ")); S.fact("K = 3", THREE.join(" "), "41 35 34");
+    S.fact("the test: socks, numbers, searches", [T.measure.socks, T.measure.numbers, T.measure.questions].join(" "), "10000 32 1000"); S.fact("ef", TEST.map(function (r) { return r.ef; }).join(" "), "1 3 10 30 100"); S.fact("found with ef = 1", TEST[0].found, 253); S.fact("found with ef = 100", TEST[4].found, 995);
+    S.fact("compared with ef = 100", TEST[4].compared, 247);
+    C.goesOn(S, C.live(S, function (g) {
+      var gone = part(g(4), 0, 0.35);
+      return (gone < 1 ? fade(1 - gone, search(FILM.at(g))) : "") + (g(4) ? test(lin(g(4), 0.25, 1), g(5), g(6), g(7)) : "");
+    }, { dur: { 1: FILM.dur[1], 2: FILM.dur[2], 3: FILM.dur[3], 4: 1800, 5: 600, 6: 3200, 7: 900 }, linear: { 1: true, 2: true, 3: true, 4: true, 6: true } }));
   } });
 
-  /* ==== 3.7 */
+  /* ==== 3.5. Left: the two floors, small, then seven of them; right: the operations, the three numbers, and what the socks are in RAG */
+  var DOWN2 = C.map({ x: 96, y: 530, k: 10.5, tilt: 1 }), UP2 = C.map({ x: 96, y: 300, k: 10.5, tilt: 1 }), LX = 800, TX = 1040;
+  var OPS = [["the walk", ["to the neighbour nearest to your sock, until none is nearer"]], ["beam search", ["the same, with a list of the " + code("ef") + " best"]], ["a search", ["from the first sock, walk on the highway,", "beam search on the street, keep " + code("K")]],
+    ["choosing links", ["none where a chosen sock is nearer"]], ["a new sock", ["find its place, choose links, link both ways, toss coins"]]];
+  var TABLE = [["M", "links of a sock, at most", String(T.M), "16", "(on the street 32)"], ["efConstruction", "list length, building", String(T.efBuild), "200", ""], ["ef", "list length, searching", "3 or 6", code("K") + " or more", ""]];
+  var STACK = (function () { var n = 1e8, l = []; while (n >= 1) { l.push(n); n /= 16; } return l; })();
+  function dots(M, names) { return names.map(function (s) { var p = M.at(s); return C.disc(p[0], p[1], 9, C.colour(P[s][1]), INK, 2); }).join(""); }
+  function rounded(v) { return v > 1e6 ? C.thousands(v) : v > 1000 ? C.thousands(100 * Math.round(v / 100)) : String(Math.round(v)); }
+  function sheet(x, y, col, ask) { return D.rect(x - 38, y - 48, 76, 96, WHITE, { stroke: col, sw: ask ? 7 : 3, extra: ' rx="6"' }) + (ask ? word(x, y, "?", 58, { a: "middle", w: 900 }) : [-28, -14, 0, 14, 28].map(function (d) { return D.line(x - 25, y + d, x + (d === 28 ? 8 : 25), y + d, GREY, 4); }).join("")); }
+  function page(g) {
+    var out = "", a = 1 - part(g(3), 0, 0.3), b = lin(g(3), 0.3, 1), y = 250;
+    out += fade(a, DOWN2.paper() + DOWN2.links(T.street, { w: 2.5 }) + T.stops.map(function (s) { var u = UP2.at(s), v = DOWN2.at(s); return D.line(u[0], u[1], u[0], v[1], GHOST, 2.5, "3 9"); }).join("") + dots(DOWN2, T.names) + UP2.paper({ fill: "rgba(226,250,244,0.88)" }) + UP2.way(T.highway, { w: 6 }) + dots(UP2, T.stops) +
+      word(96, 268, "highway", 30, { col: GREEN }) + word(96, 702, "street", 30, { col: GREY }));
+    if (b) out += STACK.map(function (v, i) {
+      var y = 724 - 72 * i, up = i > 0;
+      return fade(part(b, i / 9, i / 9 + 0.25), D.poly([[96, y + 24], [340, y + 24], [400, y - 20], [156, y - 20]], up ? "#E2FAF4" : WHITE, { stroke: up ? GREEN : INK, sw: 2.5 }) + word(438, y + 2, rounded(v) + (i === 0 ? " socks" : i === STACK.length - 1 ? " stops" : ""), 32, { col: up ? GREEN : INK }));
+    }).join("") + fade(lin(b, 0.2, 0.4), C.arrow([414, 720], [414, 658], { w: 4, head: 16, col: GREY }) + word(438, 689, "one in 16", 24, { col: GREY }) + word(96, 236, "in practice, " + code("M") + " = 16:", 28, { col: GREY }));
+    OPS.forEach(function (o, i) {
+      var t = part(g(1), 0.17 * i, 0.17 * i + 0.3);
+      out += fade(t, word(LX, y, o[0], 30, { w: 900 }) + o[1].map(function (l, k) { return word(TX, y + 37 * k, l, 28, { w: 500 }); }).join(""));
+      y += 54 + 37 * (o[1].length - 1);
+    });
+    if (g(2)) out += fade(part(g(2), 0, 0.4), word(1440, 594, "our toy", 26, { a: "middle", col: GREY }) + word(1670, 594, "in practice", 26, { a: "middle", col: GREY }) + D.line(LX, 618, 1824, 618, GHOST, 2.5)) + TABLE.map(function (o, i) {
+      var y = 654 + 56 * i;
+      return fade(part(g(2), 0.15 + i / 5, 0.45 + i / 5), D.mono(o[0], LX, y, 31, INK, "start", 700) + word(TX, y, o[1], 28, { w: 500 }) + word(1440, y, o[2], 33, { a: "middle", w: 900 }) + word(1670, y, o[3] + (o[4] ? '<tspan dx="10" style="font-weight:500;font-size:26px">' + o[4] + "</tspan>" : ""), 33, { a: "middle", w: 900 }));
+    }).join("");
+    out += fade(g(4), word(96, 818, "our test, " + C.thousands(T.measure.socks) + " socks, " + code("ef") + " = " + TEST[4].ef + ":", 28) + word(96, 872, (T.measure.questions - TEST[4].found) + " of " + C.thousands(T.measure.questions) + " missed", 46, { w: 900, col: REDW }));
+    if (g(5)) {
+      var t = part(g(5), 0.4, 0.9), x = 850, h = 884;
+      out += fade(part(g(5), 0, 0.25), [35, 41, 28].map(function (s, i) { return fade(1 - t, C.sock(x + 106 * i - 8, h - 8, 76, { loud: P[s][1] })) + fade(t, sheet(x + 106 * i, h, INK)); }).join("") + word(x + 292, h, "passages of text", 30) + fade(1 - t, C.yours(1492, h - 8, 76, { loud: Q[1] })) + fade(t, sheet(1500, h, ASK, true)) + word(1580, h, "the question", 30));
+    }
+    return out;
+  }
   window.SLIDES.push({ title: "HNSW on one page", build: function (S) {
-    C.say(S, [[1, "Five operations on one data structure."], [2, "Three numbers to set."], [3, "One sock in M goes up a floor. With M = 16: about 7 floors, not 14."], [4, "It can miss the nearest: approximate nearest neighbour search."],
+    C.say(S, [[1, "Five operations on one data structure."], [2, "Three numbers to set."], [3, "In practice one sock in " + C.code("M") + " goes up a floor. With " + C.code("M") + " = 16: about 7 floors, not 14."], [4, "It can miss the nearest: approximate nearest neighbour search."],
       [5, "In RAG the socks are passages of text, and your sock is the question."]]);
-    var F = C.floors(1, { down: { x: 96, y: 480, k: 11 }, up: { x: 96, y: 280, k: 11 } }), n = 1e8, floors = [];
-    S.fact("M", T.M, 4); S.fact("ef when building", T.efBuild, 6); S.fact("the test: ef, found", [T.measure.rows[3].ef, T.measure.rows[3].found].join(" "), "30 997"); S.fact("one sock in M goes up, in the test", Math.round(T.measure.socks / T.measure.stops), T.measure.M);
-    while (n >= 1) { floors.push(n); n /= 16; }
-    S.fact("floors", floors.length, 7);
-    function dots(M, names) { return names.map(function (s) { var p = M.at(s); return C.disc(p[0], p[1], 9, C.colour(C.P[s][1]), INK, 2); }).join(""); }
-    function round(v) { return v > 1e6 ? C.thousands(v) : v > 1000 ? C.thousands(100 * Math.round(v / 100)) : String(Math.round(v)); }
-    function sheet(x, y, col, q) { return D.rect(x - 38, y - 48, 76, 96, C.WHITE, { stroke: col, sw: q ? 7 : 3, extra: ' rx="6"' }) + (q ? w(x, y, "?", 58, { a: "middle", w: 900 }) : [-28, -14, 0, 14, 28].map(function (d) { return D.line(x - 25, y + d, x + (d === 28 ? 8 : 25), y + d, GREY, 4); }).join("")); }
-    var OPS = [["walk", "to the linked sock nearest to yours, until none is nearer"], ["beam_search", "the same, with a list of the ef best"], ["search", "walk on the highway, beam_search on the street, keep K"], ["choose", "links in different directions"],
-      ["insert", "find, choose, link both ways, toss coins"]];
-    var TAB = [["M", "links of a new sock, at most", "4", "16"], ["efConstruction", "list length, building", "6", "200"], ["ef", "list length, searching", "3 or 6", "K or more"]];
-    C.live(S, function (g) {
-      var out = "", a = 1 - C.part(g(3), 0, 0.4), b = C.part(g(3), 0.4, 1);
-      out += C.fade(a, F.down.paper() + F.down.links(T.street, { w: 2.5 }) + dots(F.down, T.names) + F.posts(T.stops, { w: 2.5 }) + F.up.paper() + F.up.way(T.highway, { w: 6 }) + dots(F.up, T.stops) +
-        w(96, 246, "highway", 28, { col: C.ink("way") }) + w(96, 664, "street", 28));
-      if (b) out += floors.map(function (v, i) {
-        var y = 700 - 70 * i, op = C.part(b, i / 9, i / 9 + 0.25), up = i > 0;
-        return C.fade(op, D.poly([[96, y + 24], [400, y + 24], [460, y - 18], [156, y - 18]], up ? "#E2FAF4" : C.WHITE, { stroke: up ? C.ink("way") : INK, sw: 2.5 }) + w(490, y + 3, round(v) + (i === 0 ? " socks" : i === 6 ? " stops" : ""), 30, { col: up ? C.ink("way") : INK }));
-      }).join("");
-      OPS.forEach(function (o, i) { var y = 246 + 50 * i, t = C.part(g(1), 0.17 * i, 0.17 * i + 0.3); out += C.fade(t, mono(860, y, o[0], 31) + w(1050, y, o[1], 28, { w: 500 })); });
-      if (g(2)) out += C.fade(C.part(g(2), 0, 0.4), w(1530, 520, "our toy", 26, { a: "middle", col: GREY }) + w(1720, 520, "in practice", 26, { a: "middle", col: GREY }) + D.line(860, 544, 1824, 544, C.GHOST, 2.5)) +
-        TAB.map(function (o, i) { var y = 580 + 56 * i; return C.fade(C.part(g(2), 0.15 + i / 5, 0.45 + i / 5), mono(860, y, o[0], 28) + w(1062, y, o[1], 28, { w: 500 }) + w(1530, y, o[2], 32, { a: "middle", w: 900 }) + w(1720, y, o[3], 32, { a: "middle", w: 900 })); }).join("");
-      out += C.fade(g(4), w(96, 800, "our test, 10,000 socks, ef = 30: " + (1000 - T.measure.rows[3].found) + " of 1,000 missed", 28));
-      if (g(5)) {
-        var t5 = C.part(g(5), 0.35, 0.85), names = [35, 41, 28], x = 900;
-        out += C.fade(C.part(g(5), 0, 0.25), names.map(function (s, i) { return C.fade(1 - t5, C.sock(x + 110 * i, 860, 84, { loud: C.P[s][1] })) + C.fade(t5, sheet(x + 110 * i, 866, INK)); }).join("") +
-          w(x + 300, 866, "passages", 30) + C.fade(1 - t5, C.yours(1500, 860, 84, { loud: 5 })) + C.fade(t5, sheet(1500, 866, ASK, true)) + w(1590, 866, "your question", 30));
-      }
-      return out;
-    }, { dur: { 1: 1400, 2: 1200, 3: 1600, 4: 500, 5: 1600 }, linear: { 1: true, 2: true, 3: true, 5: true } });
+    S.fact("operations", OPS.length, 5); S.fact("numbers", TABLE.length, 3); S.fact("the toy: M, the list when building", [T.M, T.efBuild].join(" "), "8 6"); S.fact("floors with one in 16", STACK.length, 7); S.fact("floors with one in 4", Math.floor(Math.log(1e8) / Math.log(4)) + 1, 14);
+    S.fact("missed with ef = 100", [TEST[4].ef, T.measure.questions - TEST[4].found].join(" "), "100 5"); S.fact("one sock in M goes up, in the test", Math.round(T.measure.socks / T.measure.stops), T.measure.M);
+    C.live(S, page, { dur: { 1: 1600, 2: 1200, 3: 1800, 4: 500, 5: 1700 }, linear: { 1: true, 2: true, 3: true, 5: true } });
   } });
 })();
 

@@ -1,6 +1,7 @@
 #!/bin/bash
-# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, byte for byte, from the clones
-# of their source repositories, which sit beside this site's folder; then prints each repository's commit.
+# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, and a sketch of weekend 3 into
+# public/viz/we3/, byte for byte, from the clones of their source repositories, which sit beside this site's folder;
+# then prints each repository's commit.
 # The copies and their sources: CLAUDE.md, "Materials". The script copies what is committed at each clone's
 # HEAD (git archive), so that uncommitted work in a clone stays off the site; it names a clone whose copied
 # folders hold uncommitted changes.
@@ -148,3 +149,10 @@ rm -rf "$DEST/babylonian-square-root-alt"
 ALT_FILES="index.html 1_guess.html 2_method.html 3_live_coding.html"
 copy "$TMP/alt/babylonian-square-root-alt" "$DEST/babylonian-square-root-alt" $ALT_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $ALT_FILES | wc -w | tr -d ' ') files to public/viz/we1/babylonian-square-root-alt/"
+
+# 9. Weekend 3: the Matchmaker sketch, one file, for Carlos's review (24 December 2026). No page of the site links it.
+SKETCH="$SITE/public/viz/we3/matchmaker-sketch"
+snapshot "$SETUP" sketch w3-rag/similarity/sketch
+rm -rf "$SKETCH"
+copy "$TMP/sketch/w3-rag/similarity/sketch" "$SKETCH" index.html
+echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/matchmaker-sketch/"

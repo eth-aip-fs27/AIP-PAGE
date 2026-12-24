@@ -119,6 +119,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - The rules sheet of flop poker, one A4 page: `public/exercises/we1/poker/flop_poker_rules.pdf`, from `setup`,
   `w1-project/rules/rules.pdf`, commit `ea96dbf`, linked beside the notebook (`POKER_RULES`; Carlos, 23 December 2026:
   "Course site"); a click saves the file. It gives the order of the morning without times.
+- Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
+  `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
+  `eb39071`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
 
 ## Weekend 1's agenda
@@ -485,3 +488,6 @@ Visualizations, Coding exercises.
   imports, `shuffle` and slices in the code; the vectors of the prediction and the loss close up; the submission as
   a spreadsheet; the Pearson correlation on Kaggle's side; 16 scenes and 12 steps, 137 clicks; only these two
   folders copied.
+- 2026-12-24: the Matchmaker sketch of weekend 3, setup `eb39071` (Carlos, 24 December 2026: "publish it on the website so
+  I can review it"): `public/viz/we3/matchmaker-sketch/`, 15 slides, 110 clicks, reached by its address only;
+  `copy-materials.sh` section 9; only this folder copied.

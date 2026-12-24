@@ -3,7 +3,8 @@
 Kaggle calls score(solution, submission, row_id_column_name); the notebook's score() uses this same file.
 What counts as the same value starts from the metric of WattBot 2026 by Chris Endemann, University of
 Wisconsin-Madison (Score.py, MIT licence, https://github.com/carpentries-incubator/ML_with_AWS_SageMaker);
-this one also reads the right value in other spellings: "about 4%", "$30M", "seven times", "1,000x".
+this one also reads the right value in other spellings: "about 4%", "$30M", "seven times", "1,000x",
+"3 minutes for CPU and 5 minutes for GPU".
 """
 import itertools
 import math
@@ -13,12 +14,20 @@ import pandas as pd
 
 BLANK = {"", "none", "nan", "na", "n/a", "is_blank", "unknown"}
 DIGITS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
-SIZES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "trillion": 1e12}
+SIZES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mil": 1e6, "mln": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "bil": 1e9,
+         "bln": 1e9, "billion": 1e9, "tn": 1e12, "trillion": 1e12}
 HEDGES = ("about|approximately|approx|around|roughly|almost|nearly|over|more than|less than|under|at least|at most|up to|"
           "between|from|in|an|a|the")
 CHANGE = "larger more higher greater longer faster lower less fewer smaller increase decrease reduction improvement"
 OTHER_NAMES = {"multiplier": "x time fold as much many " + CHANGE, "percent": "pct per cent " + CHANGE, "hour": "hr h",
                "usd": "dollar us", "ton": "tonne t", "liter": "litre l", "year": "yr"}
+# After a number, these words make it another quantity: "43 MWh" is not 43 kWh. Words of one or two letters do so as well.
+OTHER_QUANTITY = re.compile(
+    r"\w{1,2}|[kmgtpnuµμ]?(?:wh|hz|bps|flops?|ib)|(?:kilo|mega|giga|tera|peta|milli|micro|nano)\w+|watts?|joules?|btu|"
+    r"grams?|tons?|tonnes?|pounds?|lbs|ounces?|lit(?:er|re)s?|gallons?|met(?:er|re)s?|miles?|feet|acres?|hectares?|cubic|square|"
+    r"secs?|seconds?|mins?|minutes?|hrs|hours?|days?|weeks?|months?|years?|decades?|daily|monthly|yearly|annually|"
+    r"percent(?:age)?|pct|points?|times|fold|bits?|bytes?|usd|dollars?|cents?|eur|euros?|chf|gbp|"
+    r"hundreds?|thousands?|dozens?|half|quarters?|per|each|every|not|none|without|less|more|minus|plus|versus")
 
 
 class ParticipantVisibleError(Exception):
@@ -66,6 +75,8 @@ def right_answer(truth, given, unit=""):
             return min(ends) - _slack(min(ends)) <= x <= max(ends) + _slack(max(ends))
     if values is None:
         values = _two_ends(given, unit) or re.split(r"\s*(?:,(?!\d{3}\b)|;|&|\band\b)\s*", given)
+        if number(wanted[0]) is not None:
+            values = [_without_label(v) for v in values]
     return len(values) == len(wanted) <= 6 and any(
         all(_same(a, b, unit) for a, b in zip(wanted, order)) for order in itertools.permutations(values))
 
@@ -96,7 +107,11 @@ def number(text, unit=""):
     truth_value = re.fullmatch(r"[\W01]*(?:for )?(true|false|yes|no)[\W01]*", str(text).strip().lower())
     if truth_value:
         return float(truth_value.group(1) in ("true", "yes"))
-    return _value(_bare(text, unit))
+    t = _bare(text, unit)
+    more = re.fullmatch(r"([\d.]+(?: ?(?:%s))?)((?: [a-z][a-z-]*){1,3})" % "|".join(SIZES), t)
+    if more and not any(OTHER_QUANTITY.fullmatch(w) or w in SIZES for w in more.group(2).split()):
+        return _value(more.group(1))  # "792 edge results" (unit results), "25,000 GPU hours" (unit hours)
+    return _value(t)
 
 
 def _value(t):
@@ -127,14 +142,24 @@ def _bare(text, unit):
 
 
 def _simple(text):
-    t = str(text).strip().lower().replace("×", "x").replace("−", "-").replace("_", " ")
+    t = str(text).strip().lower().replace("×", "x").replace("−", "-").replace("_", " ").replace("∼", "~")
+    t = re.sub(r"[·⋅∙]", " ", t)
     return re.sub(r"co[2₂](?:eq|e)?(?![a-z0-9])", "co2", t)
 
 
 def _two_ends(text, unit):
-    """["4.2", "6.6"] for "4.2 to 6.6", "4.2-6.6 L" or "between 4.2 and 6.6"; None for anything else."""
-    ends = re.fullmatch(r"([\d.]+(?: ?(?:%s))?) ?(?:-|–|—|to|and) ?([\d.]+(?: ?(?:%s))?)" % (("|".join(SIZES),) * 2), _bare(text, unit))
+    """["4.2", "6.6"] for "4.2 to 6.6", "4.2-6.6 L", "between 4.2 and 6.6" or "4.2% (low) to 6.6% (high)"; None for
+    anything else."""
+    t = re.sub(r"(?<=[\d%])\s*~\s*(?=\d)", "-", re.sub(r"\s*\([^()\d]*\)", "", _simple(text)))
+    one = r"([\d.]+(?: ?(?:%s))?)" % "|".join(SIZES)
+    ends = re.fullmatch(one + " ?(?:-|–|—|to|and) ?" + one, _bare(t, unit))
     return list(ends.groups()) if ends else None
+
+
+def _without_label(text):
+    """"100 g" for "Azure: 100 g" or "100 g for Azure"."""
+    t = re.sub(r"^[^:]{1,40}:\s*(?=\S)", "", text)
+    return re.sub(r"(?<=\S)\s+(?:for|in|on|at|with|by)\s.*$", "", t)
 
 
 def _slack(x):
@@ -146,13 +171,13 @@ def _same(truth, given, unit=""):
     x = number(truth, unit)
     if x is None:
         return _same_words(truth, given)
-    y = number(given, unit)
-    return y is not None and abs(x - y) <= _slack(x)
+    values = [number(part, unit) for part in re.split(r"\s*;\s*", str(given).strip("; "))]  # "1; true"
+    return all(y is not None and abs(x - y) <= _slack(x) for y in values)
 
 
 def _same_words(truth, given):
     """The same words, or at most 3 words more: "Senator Edward J. Markey", "net zero commitments". After a name with a
-    digit nothing may follow: "GPT-4 Turbo" is not "GPT-4"."""
+    digit nothing may follow: "GPT-4 Turbo" is not "GPT-4". A year may follow a name without one."""
     a, b = _words(truth), _words(re.sub(r"(?<=\S)\s*\([^()]*\)\s*$", "", given))
     if a.replace(" ", "") == b.replace(" ", ""):
         return True
@@ -162,7 +187,10 @@ def _same_words(truth, given):
         return False
     if {"not", "no", "non", "without", "and", "or", "nor", "than", "versus", "vs"} & set(more):
         return False
-    return not re.search(r"\d", b) or not (after.strip() or re.search(r"\d", before))
+    if not re.search(r"\d", a):
+        after = re.sub(r"\b(?:19|20)\d\d\b", "", after)
+        return not re.search(r"\d", before + after)
+    return not (after.strip() or re.search(r"\d", before))
 
 
 def _words(text):

@@ -60,7 +60,7 @@ rm -rf "$DEST/linear-algebra" "$DEST/babylonian-square-root"
 
 # 1. The linear algebra module and the market: the recaps (06_recaps/ and 03_exercises/03_exercises.html, one page
 # each that holds its pieces one at a time) and the built pages they load, in sibling folders, as the recaps load
-# them by ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/. Exercise 7 is a page of its own.
+# them by ../01_products/, ../02_live_coding/, ../03_exercises/ and ../05_market/.
 LA_PAGES="06_recaps/06_recaps_1_linear_algebra.html
 06_recaps/06_recaps_2_neural_networks.html
 06_recaps/06_recaps_3_market.html
@@ -71,7 +71,6 @@ LA_PAGES="06_recaps/06_recaps_1_linear_algebra.html
 01_products/01_products_4_step.html
 01_products/01_products_5_layer.html
 01_products/01_products_6_network.html
-01_products/01_products_7_curve.html
 02_live_coding/02_live_coding_products.html
 02_live_coding/02_live_coding_market.html
 03_exercises/03_exercises_1_inner.html
@@ -80,7 +79,6 @@ LA_PAGES="06_recaps/06_recaps_1_linear_algebra.html
 03_exercises/03_exercises_4_fee.html
 03_exercises/03_exercises_5_layer.html
 03_exercises/03_exercises_6_network.html
-03_exercises/03_exercises_7_curve.html
 05_market/05_market_1_method.html
 05_market/05_market_2_purchases.html
 05_market/05_market_3_sgd.html

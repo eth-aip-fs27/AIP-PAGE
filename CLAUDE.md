@@ -127,7 +127,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `4b05b49`. No page of the site links it; its files load nothing from
+  `w3-rag/contrastive-learning/sketch/`, commit `fec528a`. No page of the site links it; its files load nothing from
   other hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
   2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's pages on
@@ -576,3 +576,5 @@ Materials list: Recaps, Visualizations, Coding exercises.
   softmax page against the dictation (sentences, names of the people, joints between slides).
 - 2026-12-24: sketch on contrastive learning, from setup `4b05b49`: scene 4 (the training of the shop's encoder); all
   four scenes are on the site.
+- 2026-12-24: sketch on contrastive learning, from setup `fec528a`: scene 2 repaired after the check against the
+  dictation.

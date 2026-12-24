@@ -4606,7 +4606,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
      dA, dB } (B, dB as they stand in the picture: a column per person; l a matrix, dA and dB the nablas at these numbers), N the iterations,
      alpha. Looks: ch (36) the cells' height, cw: { A, P, Y, l, L } their widths, nameW the room of the row names, gapX (80) the largest
      space between two matrices, kind ("value" or "prob") and decY (1) for P and Y, lossCols (as Y; 1: a column), maxl, maxL, maxd the numbers of
-     the strongest colour, decL (4); ty, topL the plot's figures and its top */
+     the strongest colour, decL (4); ty, topL the plot's figures and its top;
+     side (38) how far left of their matrices the turned names of B and dB stand */
   function make(o) {
     var K = {}, ch = o.ch || 36, gap = 4, R = o.rows.length, N = o.cols.length, I = o.inner || 3, X0 = 96, X1 = 1824, ids = o.ids, NM = 46;
     var cw = { A: 77, P: 77, Y: 62, l: 62, L: 112 }, k;
@@ -4614,7 +4615,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     function H(n) { return n * (ch + gap) - gap; }
     function W(n, c) { return n * (c + gap) - gap; }
     var lc = o.lossCols || N, wA = W(I, cw.A), wB = W(N, cw.P), wY = W(N, cw.Y), wl = W(lc, cw.l), ax = X0 + (o.nameW || 78) + 16;
-    var gx = Math.min(o.gapX || 80, (X1 - ax - wA - wB - wY - wl - 72 - cw.L) / 3), top = 274, dy = 244, mid = Math.max(top + H(I), dy + H(R)) + 50;
+    var gx = Math.min(o.gapX || 80, (X1 - ax - wA - wB - wY - wl - 72 - cw.L) / 3), top = 274, dy = 244, mid = Math.max(top + H(I), dy + H(R)) + 50, side = o.side || 38;
     function g(role, x, y, rows, cols, w, kind, max, dec) { return grid({ role: role, x: x, y: y, rows: rows, cols: cols, cw: w, ch: ch, gap: gap, kind: kind, max: max, dec: dec, blank: role === "loss" }); }
     K.o = o; K.gapX = gx; K.NM = NM;
     K.A = g("par", ax, mid, R, I, cw.A, "value", 1);
@@ -4623,7 +4624,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     K.l = g("loss", K.Y.x + wY + gx, mid, R, lc, cw.l, "loss", o.maxl || 2.5, 2);
     K.B = g("par", K.P.x, top, I, N, cw.P, "value", 1);
     K.dA = g("none", X1 - 9 - wA, dy, R, I, cw.A, "value", o.maxd || 0.4, 2);
-    K.dB = g("none", K.P.x + wB + 108, top, I, N, cw.P, "value", o.maxd || 0.4, 2);
+    K.dB = g("none", K.P.x + wB + 70 + side, top, I, N, cw.P, "value", o.maxd || 0.4, 2);
     K.L = { cx: Math.min(X1, K.l.x + wl + 160 + cw.L) - cw.L / 2, cy: K.l.my, w: cw.L, h: 50 };
     K.nameY = mid + H(R) + 45; /* the middles of the names under the matrices */
     K.y0 = K.nameY + 41;
@@ -4635,14 +4636,14 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     K.rowNames = function () { return o.rows.map(function (t, i) { return C.word(K.A.x - 18, K.A.cy(i), t, 26, { a: "end" }); }).join(""); };
     K.colNames = function () { return o.cols.map(function (t, j) { return C.word(K.B.cx(j), K.B.y - 26, t, 26, { a: "middle" }); }).join(""); };
     /* the places of the matrices' names: [id, x, middle y, turned] */
-    K.ids = { A: [ids.A, K.A.mx, K.nameY], B: [ids.B, K.B.x - 38, K.B.my, -90], P: [ids.P, K.P.mx, K.nameY], Y: [ids.Y, K.Y.mx, K.nameY], l: [ids.l, K.l.mx, K.nameY],
-      L: [ids.L, K.L.cx, K.nameY], dA: ["d" + ids.A, K.dA.x - 68, K.dA.my], dB: ["d" + ids.B, K.dB.x - 38, K.dB.my, -90] };
+    K.ids = { A: [ids.A, K.A.mx, K.nameY], B: [ids.B, K.B.x - side, K.B.my, -90], P: [ids.P, K.P.mx, K.nameY], Y: [ids.Y, K.Y.mx, K.nameY], l: [ids.l, K.l.mx, K.nameY],
+      L: [ids.L, K.L.cx, K.nameY], dA: ["d" + ids.A, K.dA.x - 68, K.dA.my], dB: ["d" + ids.B, K.dB.x - side, K.dB.my, -90] };
     K.id = function (p) { var q = K.ids[p]; return C.name(q[0], q[1], q[2], NM, { rot: q[3] }); };
     /* the arrows: l to L; L to both nablas; the nablas to A (along the top) and to B */
     var jy = (K.dA.y + K.dA.h + mid) / 2;
     K.arrows = { sum: [[[K.l.x + wl + 15, K.L.cy], [K.L.cx - cw.L / 2 - 7, K.L.cy]]],
       up: [[[K.L.cx, K.L.cy - 32], [K.L.cx, K.dA.y + K.dA.h + 12]], [[K.L.cx, K.L.cy - 32], [K.L.cx, jy], [K.dB.mx, jy], [K.dB.mx, K.dB.y + K.dB.h + 12]]],
-      back: [[[K.dA.mx, K.dA.y - 10], [K.dA.mx, K.lane], [K.A.mx, K.lane], [K.A.mx, K.A.y - 12]], [[K.dB.x - 66, K.dB.my], [K.B.x + K.B.w + 12, K.dB.my]]] };
+      back: [[[K.dA.mx, K.dA.y - 10], [K.dA.mx, K.lane], [K.A.mx, K.lane], [K.A.mx, K.A.y - 12]], [[K.dB.x - side - 28, K.dB.my], [K.B.x + K.B.w + 12, K.dB.my]]] };
     K.arrow = function (id, share, hot) {
       return K.arrows[id].map(function (p) { return trail(p, share, { col: id === "sum" ? INK : GHOST, w: id === "sum" ? 5 : 4 }); }).join("") +
         (hot > 0 ? fade(hot, K.arrows[id].map(function (p) { return trail(p, share, { col: INK, w: 7, head: 24 }); }).join("")) : "");
@@ -4720,7 +4721,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the two trainings of weekend 3 */
   function dating() {
     var S = C.SD;
-    return make({ rows: S.ladies, cols: S.men, ids: { A: "Xf", B: "Xm", P: "Yh", Y: "Y", l: "l", L: "lb" }, N: S.N, alpha: S.alpha,
+    return make({ rows: S.ladies, cols: S.men, ids: { A: "Xf", B: "Xm", P: "Yh", Y: "Y", l: "l", L: "lb" }, N: S.N, alpha: S.alpha, side: 46,
       nums: function (n) { var r = S.runs[n]; return { A: r.F, B: C.turn(r.M), P: r.Yh, Y: S.Y, l: r.l, L: r.L, dA: r.dF, dB: C.turn(r.dM) }; } });
   }
   function shop() {
@@ -4796,8 +4797,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       (met > 0 ? fade(met, GAPS.map(function (p) { return P.ring(p[0], p[1], { pad: 1, sw: 4 }) + Y.ring(p[0], p[1], { pad: 1, sw: 4, rx: 9 }); }).join("")) : "");
   }
   window.SLIDES.push({ title: "Compare with the ratings", build: function (S) {
-    C.say(S, [[1, "What our guesses say about each pair."], [2, "And what the ladies said after their dates."], [3, "As in weekend 1: the ratings are " + sY + ", our predictions are " + sYh + "."],
-      [4, "The ladies' matrix is X with the female sign."], [5, "The gentlemen's matrix lies on its side, and so does its name."]]);
+    C.say(S, [[1, "What our guesses say about each pair."], [2, "And what the ladies said after their dates."], [3, "Like " + sym("data", "y") + " and " + sym("predictions", "\\hat y") + " in weekend 1: the ratings are " + sY + ", our predictions are " + sYh + "."],
+      [4, "The ladies' matrix is X with the female sign. It holds our guesses, not data."], [5, "The gentlemen are columns: their matrix lies on its side, and so does its name."]]);
     goesOn(S, C.live(S, function (g) {
       if (g(2) < 1) return arrive(part(g(2), 0, 0.75), part(g(2), 0.2, 1), 1 - g(1));
       var q = K.ids.B, u = part(g(5), 0.35, 1);
@@ -4808,17 +4809,17 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   /* ==== 2.2 the losses. Three dates with their calculation in the lower part, then the others, then the average */
   var SHOWN = [[0, 0], [2, 4], [3, 3]], REST = DATES.filter(function (p) { return !SHOWN.some(function (q) { return q[0] === p[0] && q[1] === p[1]; }); });
-  var CY = 846, C1 = [880, CY, 164, 84, 48], C2 = [1106, CY, 132, 84, 48], C3 = [1396, CY, 140, 84, 48];
+  var CY = 846, C1 = [864, CY, 132, 84, 48], C2 = [1090, CY, 164, 84, 48], C3 = [1396, CY, 140, 84, 48];
   var QP = { kind: "value", max: 1, dec: 2 }, QY = { kind: "value", max: 1, dec: 1 }, QL = { kind: "loss", max: 2.5, dec: 2 };
-  /* the calculation of one loss at the even share e of its click; gone: the share of it that has faded */
+  /* the calculation of one loss, (y - y-hat) squared as in weekend 1, at the even share e of its click; gone: the share of it that has faded */
   function calc(p, e, gone) {
     var i = p[0], j = p[1], a = part(e, 0.2, 0.46), z, sg = part(e, 0.42, 0.52), res = part(e, 0.56, 0.68);
     if (e <= 0 || gone >= 1) return "";
     z = fade(part(e, 0.06, 0.2), C.person(420, 812, 116, C.LADY) + word(420, 898, SD.ladies[i], 32, { a: "middle" }) + C.person(590, 812, 116, C.MAN) + word(590, 898, SD.men[j], 32, { a: "middle" }));
-    z += fade(sg, C.math(760, CY + 27, "(", 92, INK, true) + C.math(976, CY + 24, "\u2212", 70, INK, true) + C.math(1178, CY + 27, ")", 92, INK, true) + C.math(1216, CY - 14, "2", 46, INK, true) +
-      C.name("Yh", C1[0], CY - 84, 46) + C.name("Y", C2[0], CY - 84, 46));
+    z += fade(sg, C.math(760, CY + 27, "(", 92, INK, true) + C.math(944, CY + 24, "\u2212", 70, INK, true) + C.math(1178, CY + 27, ")", 92, INK, true) + C.math(1216, CY - 14, "2", 46, INK, true) +
+      C.name("Y", C1[0], CY - 84, 46) + C.name("Yh", C2[0], CY - 84, 46));
     z += fade(res, C.math(1258, CY + 24, "=", 70, INK, true) + C.name("l", C3[0], CY - 84, 46)) + pop(C3[0], CY, res, fly(C3, C3, N0.l[i][j], QL, 1));
-    z += a > 0 ? fly(place(K.P, i, j), C1, N0.P[i][j], QP, a) + fly(place(K.Y, i, j), C2, N0.Y[i][j], QY, a) : "";
+    z += a > 0 ? fly(place(K.Y, i, j), C1, N0.Y[i][j], QY, a) + fly(place(K.P, i, j), C2, N0.P[i][j], QP, a) : "";
     return fade(1 - gone, z);
   }
   /* the average: the ten losses in a row, divided by ten */
@@ -4838,8 +4839,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   }
   window.SLIDES.push({ title: "The loss", build: function (S) {
     function pair(p) { return SD.ladies[p[0]] + " and " + SD.men[p[1]]; }
-    C.say(S, [[1, "How far apart are the two? A new matrix " + sl + ", as in weekend 1."], [2, pair(SHOWN[0]) + ": the difference of the two numbers, squared."], [3, pair(SHOWN[1]) + ": far apart, a large loss."],
-      [4, pair(SHOWN[2]) + ": closer, a small loss."], [5, "The same for all other dates. No date, no loss."], [6, "The average of the ten losses is one number: " + slb + "."]]);
+    C.say(S, [[1, "How far apart are the two? The losses " + sl + " of weekend 1, now in a matrix."], [2, pair(SHOWN[0]) + ": the difference of the two numbers, squared."], [3, pair(SHOWN[1]) + ": far apart, a large loss."],
+      [4, pair(SHOWN[2]) + ": closer, a small loss."], [5, "The same for all other dates. No date, no loss."], [6, "The average of the ten losses is one number: " + slb + ", the mean loss of weekend 1."]]);
     var T = REST.map(function (_, k) { return 0.1 + 0.86 * Math.pow(k / REST.length, 0.8); }).concat([0.96]);
     goesOn(S, C.live(S, function (g) {
       var e = g(5), z, k, last = REST.length - 1, off = part(g(6), 0, 0.08);
@@ -4919,8 +4920,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 
   window.SLIDES.push({ title: "One entry", build: function (S) {
     C.say(S, [[1, "How do we improve the loss? Take one entry: Mona's first number."], [2, "We call it " + sx + ". What happens if we change it, and only it?"], [3, "Every value of " + sx + " has its loss " + slb + ". Now we are at " + sb + "."],
-      [4, "Add a small " + sE + " to it."], [5, "All of " + slb + " is computed again: the predictions, the losses, their average."], [6, "The new loss is " + sa + ". This is the triangle of the hop."],
-      [7, "The ratio of its two sides is " + sN + "."], [8, sN + ": how much the loss changes when this entry changes."], [9, "The update formula of weekend 1, with " + sA + " = " + AL + "."],
+      [4, "Add a small " + sE + " to it."], [5, "We compute " + slb + " again from the start: the predictions, the losses, their average."], [6, "The new loss is " + sa + ". This is the triangle of the hop."],
+      [7, "The ratio of its two sides is " + sN + "."], [8, sN + ": how much the loss changes when this entry changes.<br>It is positive: less " + sx + ", less loss."], [9, "Back to " + sx + " = " + C.show(X, 1) + ". The update formula of weekend 1, with " + sA + " = " + AL + "."],
       [10, "The entry is updated: the loss falls from " + f4(B0) + " to " + f4(L1) + "."]]);
     goesOn(S, C.live(S, function (g) {
       var e2 = g(2), e3 = g(3), e4 = g(4), e5 = g(5), e6 = g(6), e7 = g(7), e9 = g(9), e = g(10), back = part(e9, 0, 0.2), z, p;
@@ -4976,8 +4977,8 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   var NB = { A: N0.A, B: N0.B, P: N0.P, Y: SD.Y, l: N0.l, L: B0, dA: R[0].dF, dB: C.turn(R[0].dM) };
 
   window.SLIDES.push({ title: "All entries at once", build: function (S) {
-    C.say(S, [[1, "Back to the first guesses. The same works for all " + SMALL.length + " entries."], [2, "One hop for every entry, all at the same time."], [3, "Each triangle gives one number: its " + sN + "."],
-      [4, "The numbers go into two matrices: how much each entry changes the loss."], [5, "One formula updates all entries."], [6, "All entries change: the loss falls from " + f4(B0) + " to " + f4(R[1].L) + ". That is one iteration."]]);
+    C.say(S, [[1, "Back to the first guesses. The same works for all " + SMALL.length + " entries."], [2, SMALL.length + " hops side by side, one per entry. In each hop, only that entry changes."], [3, "Each triangle gives one number: its " + sN + "."],
+      [4, "The numbers go into two matrices: how much each entry changes the loss."], [5, "The same formula, now for all entries at once: gradient descent, as in weekend 1."], [6, "All entries change: the loss falls from " + f4(B0) + " to " + f4(R[1].L) + ". That is one iteration."]]);
     goesOn(S, C.live(S, function (g) {
       var e1 = g(1), e2 = g(2), e4 = g(4), e5 = g(5), e6 = g(6), z, p, v, r;
       if (e6 > 0) {
@@ -5007,12 +5008,13 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== 2.5 the iterations: the loss of each one in the lower part at the right */
   window.SLIDES.push({ title: "Again and again", build: function (S) {
     var Z = K.plot(), N = SD.N, END = R[N].L;
-    C.say(S, [[1, "The loss after each iteration: two dots so far."], [2, "Iteration 2: the nablas, the update, the predictions, the losses, their average."], [3, "Iteration 3: the same steps."], [4, "And again, up to iteration " + N + "."],
-      [5, "The loss falls from " + B0.toFixed(2) + " to " + END.toFixed(2) + ". Where there was a date, " + sYh + " and " + sY + " nearly agree."]]);
+    C.say(S, [[1, "The loss of our first guesses, and the loss after iteration 1."], [2, "Iteration 2: the nablas, the update, the predictions, the losses, their average."], [3, "Iteration 3: the same steps."], [4, "And again, up to iteration " + N + ". This is called training."],
+      [5, "The loss falls from " + B0.toFixed(2) + " to " + END.toFixed(2) + ".<br>The embeddings are now learned from data, not guessed."]]);
     goesOn(S, C.live(S, function (g, b) {
       var r = b > 3 ? K.sweep(3, N, g(4)) : b > 2 ? K.iter(3, g(3)) : K.iter(2, g(2)), n = b > 3 ? r.n : Math.max(1, b), z, u = part(g(5), 0, 0.6), G = Z.G;
+      if (u > 0) r.e.lit = { A: u, B: u };
       z = K.draw(r.s, r.e) + K.update(1) + K.count(n) + fade(part(g(1), 0, 0.4), Z.base) + (g(1) > 0.4 ? Z.draw(g(1) < 1 ? part(g(1), 0.5, 1) : r.upto) : "");
-      return z + rings(K.P, DATES, u, { pad: 0, sw: 4, rx: 7 }) + rings(K.Y, DATES, u, { pad: 0, sw: 4, rx: 7 }) + fade(u, word(G.X(0) + 18, G.Y(B0) - 2, B0.toFixed(2), 28, { col: WHITE }) + word(G.X(N), G.Y(END) - 30, END.toFixed(2), 28, { a: "end", col: WHITE }));
+      return z + fade(u, word(G.X(0) + 18, G.Y(B0) - 2, B0.toFixed(2), 28, { col: WHITE }) + word(G.X(N), G.Y(END) - 30, END.toFixed(2), 28, { a: "end", col: WHITE }));
     }, { dur: { 1: 1100, 2: 5000, 3: 2600, 4: 4500, 5: 700 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true } }));
   } });
 })();
@@ -5078,7 +5080,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   }
 
   window.SLIDES.push({ title: "The missing ratings", build: function (S) {
-    C.say(S, [[1, "After the training: our numbers " + HAT + " and the ratings " + WHY + "."],
+    C.say(S, [[1, "After the training: our predictions " + HAT + " and the ratings " + WHY + "."],
       [2, "Where there was a date, the two nearly agree."],
       [3, "Rosa never met Urs. The number in the same place of " + HAT + " is our prediction."],
       [4, "The same for the other nine question marks."],
@@ -5140,9 +5142,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     S.fact("Rosa and Urs, stars", C.show(stars(R.Yh[ME][HIM]), 1), "4.8");
     S.fact("question marks filled", holes.length + 1, 10);
   } }, { title: "Summary", build: function (S) {
-    var LINES = ["Some ratings are known, many are missing.", "We guess 3 numbers for every person.",
+    var LINES = ["Some ratings are known, many are missing.", "We guess 3 numbers for every person: an embedding.",
       "The cosine similarities are our predictions " + HAT + ".", "The loss is the average squared difference to the ratings we know.",
-      "Nabla tells how to change every number.<br>We repeat the update many times.", "The missing ratings stand in " + HAT + "."];
+      "Nabla tells how to change every number.<br>After many updates the embeddings are learned from data.", "The missing ratings stand in " + HAT + "."];
     var XM = 322, TX = 600, Y0 = 270, DY = 122, F0 = SD.runs[0].F, M0 = C.turn(SD.runs[0].M), P0 = SD.runs[0].Yh; /* XM: the middle of the pictures */
     LINES.forEach(function (s, k) {
       S.add('<div class="mix" style="display:flex; align-items:center; width:' + (1824 - TX) + 'px; height:110px; font:500 38px/1.25 Inter;"><div>' + s + "</div></div>", TX, Y0 + DY * k - 55, { in: k + 1 });
@@ -5183,7 +5185,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       }
       if (g(4) > 0) {
         y = Y0 + 3 * DY; u = g(4);
-        a = tiny(XM - 208, y, P0, "pred", part(u, 0, 0.4)); b = tiny(XM - 28, y, SD.Y, "data", part(u, 0.1, 0.5));
+        a = tiny(XM - 208, y, SD.Y, "data", part(u, 0, 0.4)); b = tiny(XM - 28, y, P0, "pred", part(u, 0.1, 0.5));
         out += a.ink + fade(u, D.line(XM - 65, y, XM - 45, y, C.INK, 5)) + b.ink + go(XM + 113, y, part(u, 0.5, 0.75)) + fade(part(u, 0.75, 1), C.name("lb", XM + 190, y, 60));
       }
       if (g(5) > 0) {

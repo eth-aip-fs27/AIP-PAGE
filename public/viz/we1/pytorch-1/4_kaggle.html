@@ -4350,9 +4350,9 @@ window.PT_FACTS = {
  "pearson y hat steps": "1, -2, 2, -3, 1, 1",
  "pearson y steps": "3, -1, 3, -6, 4, -3",
  "per day": "5",
- "private": "0.05852",
- "public": "0.03845",
- "rank": "449",
+ "private": "0.06073",
+ "public": "0.03746",
+ "rank": "411",
  "secret": "780",
  "shares": "80, 20",
  "sizes": "785, 256, 64, 1",
@@ -5991,7 +5991,7 @@ window.PT_PIECES = [
    - Scene 14, click 4 and scene 15: each row as all test minutes, 137 thin cells, in two parts, 49% and 51% ("leaderboard
      shares").
    - The crowd: the teams as squares 6 px on a pitch of 9 px, 39 a row, square k rank k; scene 10 at (700, 300), scene 15
-     at (1327, 560) under the private panel, scene 16 at (1450, 300). Ours (rank 449): White with the kit's halo.
+     under the private panel, ours on its middle line, scene 16 at (1450, 300). Ours: White with the kit's halo.
    - Scene 16: the link (an a element, target _blank, rel noopener; two lines broken after "AIP-PAGE/") at (680, 747); click
      2: the crowd with five marks, each a leader (Ink on a Paper ground) and its words: 1st (left of row 1), 10th and 100th
      (above), ours and 500th (below).
@@ -6600,6 +6600,7 @@ window.PT_PIECES = [
 
   /* ==== scene 15: public and private; our run */
   var Q15 = { y: 414, pub: Math.round((partBox(0)[0] + partBox(0)[1]) / 2), pri: Math.floor((partBox(1)[0] + partBox(1)[1]) / 2) + APART };
+  C15[0] = Q15.pri - PITCH * ((RANK - 1) % PER) - SQ / 2;   /* ours on the private panel's middle line */
   function capRank(S) {
     return ["That private score would rank " + F(S, "rank") + " of " + F(S, "teams") + ".",
       { at: [C15[0] - 8, sqAt(C15, RANK)[1] + SQ / 2], side: "left", w: 440, in: 4, delay: T.Cascade + T.LightOn + T.PopIn }];
@@ -6651,6 +6652,10 @@ window.PT_PIECES = [
   /* ==== scene 16: your turn */
   /* the five marks: per rank its words (the rank Label, Grey; the score Value, Ink) and its leader; 1st left of its row,
      10th and 100th above, ours and 500th below, the words of a lower level ending left of the leaders of the higher one */
+  function ordinal(n) {
+    var two = n % 100, one = n % 10;
+    return n + (two > 10 && two < 14 ? "th" : one === 1 ? "st" : one === 2 ? "nd" : one === 3 ? "rd" : "th");
+  }
   function markWords(x, cy, w, f) {
     return '<text x="' + x + '" y="' + (cy + 0.362 * T.Value) + '" text-anchor="end" style="fill:' + V("Ink") +
       ";font-family:Inter;font-size:" + T.Label + "px;font-feature-settings:'tnum' 1;letter-spacing:0\">" +
@@ -6696,7 +6701,7 @@ window.PT_PIECES = [
     var by = {}, d0 = T.CrossFade + T.LightOn + T.PopIn, words = [];
     board.forEach(function (e) { by[parseInt(e[0], 10)] = e; });
     [{ r: 1, side: "left" }, { r: 10, side: "top", level: 1 }, { r: 100, side: "top", level: 2 },
-      { r: RANK, side: "bottom", level: 1, w: "ours " + rank + "th", f: pri, from: tipAt(C9, 1)[1] + 21 }, { r: 500, side: "bottom", level: 2 }
+      { r: RANK, side: "bottom", level: 1, w: "ours " + ordinal(rank), f: pri, from: tipAt(C9, 1)[1] + 21 }, { r: 500, side: "bottom", level: 2 }
     ].forEach(function (m, k) {
       if (!m.w) { m.w = by[m.r][0]; m.f = by[m.r][1]; }
       var mk = markOf(m), d = d0 + k * T.Stagger;

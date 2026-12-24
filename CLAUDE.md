@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `53a5381` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `53a5381` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `53a5381` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `3e97fec` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `227699c` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4061317` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1891de1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `1891de1` |
@@ -92,7 +92,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   10 to 16) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
   `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 16 links the notebook in Colab (a new tab).
   The pages load nothing from the network and show no data of the competition: the examples are invented, the scores
-  are those of a run of the notebook of 22 December 2026.
+  are those of the published notebook's run of 24 December 2026.
 - Quantum computing, the AI seminar: `index.html` holds its five pages, from bits to qubit arrays (`1_qubits.html`),
   quantum operators (`2_operators.html`), entanglement (`3_entanglement.html`), the Deutsch-Jozsa algorithm
   (`4_deutsch_jozsa.html`) and Grover's algorithm (`5_grover.html`), one at a time under a bar of their buttons, with
@@ -493,3 +493,5 @@ Visualizations, Coding exercises.
   `copy-materials.sh` section 9; only this folder copied.
 - 2026-12-24: PyTorch 1's visualization recopied, w1-lecture-material `3e97fec`: the caption of the method's ninth click
   breaks its lines in Safari as in Chrome; only this folder copied.
+- 2026-12-24: PyTorch 1's visualization recopied, w1-lecture-material `227699c`: scenes 15 and 16 with the scores of the
+  published notebook, run on Colab on 24 December 2026 (Carlos: "Yes"); only this folder copied.

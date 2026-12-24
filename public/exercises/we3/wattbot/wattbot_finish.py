@@ -61,7 +61,7 @@ def submit_to_kaggle(questions, answers, message="template"):
     """Writes submission.csv and sends it to the competition; prints Kaggle's score."""
     if questions[0].answer is not None:
         print("These are practice questions, so nothing was sent to Kaggle.")
-        print("For an entry: in the cell Answers, questions = load_hidden(); run that cell, then this one.")
+        print("For an entry: in the cell Search, questions = load_hidden(); run Search and Answers, then this cell.")
         return
     table(questions, answers).to_csv("submission.csv", index=False)
     print("submission.csv: %d answers. Sending them to Kaggle and waiting for the score ..." % len(questions))

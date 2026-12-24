@@ -140,7 +140,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
   `wattbot_prepare.py`, `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`, `kaggle.html`), from
-  `setup`, `w3-rag/competition/`: `template/`, `data/` and `kaggle/`, commit `48efbc8`. Weekend 3's page links the
+  `setup`, `w3-rag/competition/`: `template/`, `data/` and `kaggle/`, commit `0a7bc26`. Weekend 3's page links the
   notebook, as Colab opens it; the notebook downloads its five files from here and the papers from arXiv's public copy.
   The hidden questions and their answers stay off the site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
@@ -657,3 +657,5 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-25: the contrastive learning sketch, small repairs after a look at every published slide: a shorter first
   sentence on `softmax_rows.html`, more room for the words on slides 8 and 9 of `4_useless_shop_training.html`;
   `944bca4`.
+- 2026-12-25: weekend 3's competition recopied, setup `0a7bc26`: the notebook's cells reordered, the search and the answers as two cells, shorter lines; only this
+  folder copied.

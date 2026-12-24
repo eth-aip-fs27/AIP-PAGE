@@ -156,12 +156,14 @@ copy "$TMP/sketch/w3-rag/similarity/sketch" "$SKETCH" index.html
 echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/matchmaker-sketch/"
 
 # 10. Weekend 3: the notebook of the competition (WattBot) with its three helper files and two data files, which the
-# notebook downloads from this site: public/exercises/we3/wattbot/. No page of the site links it.
-snapshot "$SETUP" wattbot w3-rag/competition/template w3-rag/competition/data
+# notebook downloads from this site, and the texts of its pages on Kaggle: public/exercises/we3/wattbot/. No page of the
+# site links them.
+snapshot "$SETUP" wattbot w3-rag/competition/template w3-rag/competition/data w3-rag/competition/kaggle
 WATTBOT="$SITE/public/exercises/we3/wattbot"
 rm -rf "$WATTBOT"
 WB_FILES="wattbot_template.ipynb wattbot_prepare.py wattbot_finish.py wattbot_metric.py"
 WB_DATA="papers.csv practice.csv"
 copy "$TMP/wattbot/w3-rag/competition/template" "$WATTBOT" $WB_FILES
 copy "$TMP/wattbot/w3-rag/competition/data" "$WATTBOT" $WB_DATA
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WB_FILES $WB_DATA | wc -w | tr -d ' ') files to public/exercises/we3/wattbot/"
+copy "$TMP/wattbot/w3-rag/competition/kaggle" "$WATTBOT" kaggle.html
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WB_FILES $WB_DATA kaggle.html | wc -w | tr -d ' ') files to public/exercises/we3/wattbot/"

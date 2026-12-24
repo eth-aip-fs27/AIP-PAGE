@@ -111,12 +111,12 @@ PT_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_kaggle.html"
 copy "$TMP/pytorch/pytorch-1" "$DEST/pytorch-1" $PT_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $PT_FILES | wc -w | tr -d ' ') files to public/viz/we1/pytorch-1/"
 
-# 5. Flop poker, the opening of the in-class project: index.html, which holds the problem, the method, the code and
-# the arena one at a time, and the four pages it loads from its own folder, found by the folder's name. Each page is
+# 5. Flop poker, the opening of the in-class project: index.html, which holds the game, the AI, the method, the code and
+# the arena one at a time, and the five pages it loads from its own folder, found by the folder's name. Each page is
 # one file.
 snapshot "$LECTURE" flop flop-poker
 rm -rf "$DEST/flop-poker"
-FP_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_arena.html"
+FP_FILES="index.html 0_game.html 1_problem.html 2_method.html 3_code.html 4_arena.html"
 copy "$TMP/flop/flop-poker" "$DEST/flop-poker" $FP_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $FP_FILES | wc -w | tr -d ' ') files to public/viz/we1/flop-poker/"
 

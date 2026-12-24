@@ -1,59 +1,71 @@
 # %% [markdown]
 # # Flop poker: a bot in PyTorch
 #
-# Two players put 1 chip each into the pot and get 2 cards each; 3 cards lie open, the flop. They take turns:
-# fold, pass (put in what is owed) or raise 1 or 2 chips, at most 10 chips each. A pass ends the betting, except as
-# the first action of the hand; then the better 5-card hand (2 own cards and the flop) wins the pot.
+# Two players get 2 cards each, their hand. 3 cards lie face up on the table, the flop. A player's 5 cards are the hand
+# and the flop.
 #
-# You build the bot: a neural network that gets a decision as 37 numbers (the cards, the chips in the pot, who acts
-# first) and predicts the chips the hand ends with after each action: fold, pass, raise 1, raise 2. The bot plays
-# the action with the largest prediction. In the arena, the bots of all teams play each other.
+# The less likely combination wins, in this order: flush (5 cards of one suit), straight (5 ranks in a row), three of a
+# kind, two pairs, pair. The same combination on both sides: its cards decide, then the other cards, the highest first.
+# No combination on either side: the highest card in hand wins. The arena makes this comparison.
+#
+# Each player puts 1 chip on the table to start. Then they take turns: fold (give up the game and the chips put in),
+# pass (match the other player's chips), raise 1 or raise 2 (match them and add 1 or 2), at most 10 chips each. A pass
+# ends the betting, except as the first action of the game. The winner takes all chips; a tie splits them.
+#
+# You build the bot that plays: a neural network that gets a decision as 37 numbers (the cards, the chips on the table,
+# who acts first) and predicts the chips the game ends with after each action: fold, pass, raise 1, raise 2. The bot
+# plays the action with the highest prediction.
+#
+# In each round of the arena the bots of all teams play each other. Round 1 is played by untrained bots. After a round
+# the arena's page has a data file with games of all rounds so far: run all cells on it and upload `bot.zip`, your bot
+# for the next round.
 #
 # In Colab:
 # 1. File, Save a copy in Drive. Work in your copy: it keeps your changes.
 # 2. Runtime, Run all. The default runtime is enough: no GPU.
-#
-# The last cell checks your bot as the arena does and downloads `bot.zip`: upload it on the arena's page with your
-# team's token.
+# 3. The Data cell asks for the newest data file from the arena's page (`data_round_1.npz`, `data_round_2.npz`, ...).
+# 4. The last cell checks your bot as the arena does and downloads `bot.zip`: upload it on the arena's page with your
+#    team's token.
 #
 # On your laptop, with Claude Code for example: `poker_template.py` is this notebook as a Python script. Put it in
-# one folder with `flop_poker.py`, `poker_prepare.py` and `poker_finish.py` and run `python3 poker_template.py`
-# (Python 3 with numpy, torch and matplotlib).
+# one folder with `flop_poker.py`, `poker_prepare.py`, `poker_finish.py` and the newest data file and run
+# `python3 poker_template.py` (Python 3 with numpy, torch and matplotlib).
 
-# %% [hidden] Preparation: run this cell first (helper files, libraries)
+# %% [hidden] Preparation: run this cell first (helper files)
 import os
 import urllib.request
 HELPERS = "https://eth-aip-fs27.github.io/AIP-PAGE/exercises/we1/poker/"
 for name in ["flop_poker.py", "poker_prepare.py", "poker_finish.py"]:
     if not os.path.exists(name):
         urllib.request.urlretrieve(HELPERS + name, name)
-import torch
-from torch import nn
-from poker_prepare import play_games, show_rows
-from poker_finish import show_results, save_bot
 
 # %% [markdown]
 # ## Data
 #
-# Simulated hands between a data player (the house bot "rule", with a random action one time in five) and the house
-# bots random, always pass, always raise 2 and rule. A row is one decision of the data player.
-# X, 37 numbers: the counts of the ranks (2 to A) and suits of its 2 cards and of the flop, its chips in the pot,
-# the other player's chips in the pot, it acts first (1 or 0).
-# Y, 4 numbers: the chips the hand ends with for the data player (won positive, lost negative) if it folds, passes,
-# raises 1 or raises 2 at this decision; the simulator knows all cards and plays each action out.
+# The cell takes the newest data file of the arena; without one, the file of a rehearsal from the course site. A row is
+# one decision of a bot in a game of a round.
+# - X, 37 numbers: the counts of the ranks (2 to A) and suits of its hand and of the flop, its chips on the table, the
+#   other player's chips on the table, whether it acts first (1 or 0).
+# - Y, 4 numbers: the chips the game ends with for this bot (won positive, lost negative) if it folds, passes, raises 1
+#   or raises 2 at this decision. The arena knows all cards and both bots, and plays each action out.
 
 # %%
-X_train, Y_train, X_valid, Y_valid = play_games(400000)  # 400,000 hands against the house bots
+from poker_prepare import load_data, show_rows
+
+X_train, Y_train = load_data()  # the games of the arena's rounds so far
 show_rows(X_train, Y_train)
 
 # %% [markdown]
 # ## Model, optimizer and loss
 
 # %%
+import torch
+from torch import nn
+
 model = nn.Sequential(
-    nn.Linear(37, 64), nn.ReLU(),
-    nn.Linear(64, 64), nn.ReLU(),
-    nn.Linear(64, 4)
+    nn.Linear(37, 32),
+    nn.ReLU(),
+    nn.Linear(32, 4)
 )
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)  # lr: learning rate
 loss_function = nn.MSELoss()  # mean squared error over the 4 numbers of each row
@@ -64,60 +76,46 @@ loss_function = nn.MSELoss()  # mean squared error over the 4 numbers of each ro
 # Running the Training cell again trains the same network further; to start over, run the Model cell first.
 
 # %%
-for epoch in range(10):
-    shuffled = torch.randperm(len(X_train))  # the row numbers in a random order
-    for rows in shuffled.split(256):  # mini-batches of 256 rows
-        X_batch = X_train[rows]
-        Y_batch = Y_train[rows]
-        output = model(X_batch)  # four numbers per row, like Y
-        loss = loss_function(output, Y_batch)
-        optimizer.zero_grad()  # clear the gradients of the previous mini-batch
+from poker_prepare import shuffle
+
+for epoch in range(5):
+    X_train, Y_train = shuffle(X_train, Y_train)  # the same new random order for both
+    for s in range(0, len(X_train), 256):  # mini-batches of 256 rows
+        X_batch = X_train[s:s + 256]
+        Y_batch = Y_train[s:s + 256]
+        Y_hat = model(X_batch)  # four numbers per row, like Y_batch
+        loss = loss_function(Y_hat, Y_batch)
+        optimizer.zero_grad()  # set the gradients to 0
         loss.backward()        # compute the gradients of the loss
         optimizer.step()       # change the weights against the gradients
-    with torch.no_grad():  # no gradients needed
-        predictions = model(X_valid)
-    valid_loss = loss_function(predictions, Y_valid).item()
-    print("validation loss:", round(valid_loss, 3))
 
 # %% [markdown]
 # ## Results
+#
+# The four house bots, which also play in every round: random (a random action), always pass, always raise 2, and rule
+# (it raises, passes or folds by its chance of winning).
 
 # %%
-show_results(model)  # chips won per 100 hands against each house bot
+from poker_finish import show_results
+
+show_results(model)  # chips won per 100 games against each house bot
 
 # %% [markdown]
 # ## Submission
 
 # %%
+from poker_finish import save_bot
+
 save_bot(model)  # bot/bot.py and bot/model.pt; the arena's check; bot.zip (Colab: downloaded)
 
 # %% [markdown]
 # ## Improving
 #
-# After a change, run the cells again (Colab: Runtime, Run all; the script: `python3 poker_template.py`) and compare
-# the chips won in Results. Ideas:
-# - More hands: `play_games(800000)`; more epochs, `range(20)`; another learning rate `lr`.
-# - A larger network: more units per layer (128), or a third hidden layer.
-# - A second round of data: hands in which your model is the data player (a random action one time in ten), so Y
-#   tells what each action gives when the hand goes on with your model's play. After Results, run these two lines in
-#   a new cell, then the Training, Results and Submission cells again: the same model trains further on these hands.
-#
-# ```python
-# from poker_prepare import play_games_with_model
-# X_train, Y_train, X_valid, Y_valid = play_games_with_model(model, 400000)
-# ```
-#
-# - The arena's logs: after rounds 1 and 2 the arena's page offers `logs_1.npz` and `logs_2.npz`, the round's deals
-#   (both players' cards, the flop, who acts first) and every bot's action in every situation of them. Put the file
-#   next to this notebook (Colab: the Files panel). `play_games_from_logs` plays the data player against every bot of
-#   the round on these deals, each bot with its cards and actions of the round, the data player with new cards. Run
-#   these two lines in a new cell, then the Training, Results and Submission cells again:
-#
-# ```python
-# from poker_prepare import play_games_from_logs
-# X_train, Y_train, X_valid, Y_valid = play_games_from_logs("logs_1.npz")
-# ```
-#
+# - After each round: the new data file from the arena's page, all cells (Colab: Runtime, Run all; the script:
+#   `python3 poker_template.py`), then `bot.zip` to the arena.
+# - A second hidden layer: `nn.Linear(37, 32), nn.ReLU(), nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 4)`.
+# - More numbers per layer: 64 in place of 32.
+# - More epochs: `range(10)`. The Training cell run again trains the same network further.
+# - Another learning rate: `lr=0.0005`.
 # - Claude Code: in the folder of `poker_template.py`, ask Claude Code for a change and run
-#   `python3 poker_template.py`. In the script, new data for the same model go in after the Training cell, with a copy
-#   of the Training cell below them.
+#   `python3 poker_template.py`.

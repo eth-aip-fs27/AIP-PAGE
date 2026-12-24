@@ -28,7 +28,7 @@ from torch import nn  # noqa: E402
 import flop_poker as fp  # noqa: E402
 import poker_prepare as prep  # noqa: E402
 
-RESULT_DEALS = 5000          # deals per house bot in show_results(), each played twice: 10,000 hands
+RESULT_DEALS = 5000          # deals per house bot in show_results(), each played twice: 10,000 games
 RESULT_SEED = 2027
 BOT_DIR = "bot"
 ZIP_NAME = "bot.zip"
@@ -37,7 +37,7 @@ CHECK_SITUATIONS = 2000
 
 
 def show_results(model):
-    """The chips the model's bot wins per 100 hands against each house bot, in a duplicate match of 5,000 deals
+    """The chips the model's bot wins per 100 games against each house bot, in a duplicate match of 5,000 deals
     (each deal played twice, the cards and seats swapped); the bars' whiskers: plus and minus one standard error.
     Also prints them."""
     results = house_match(model, RESULT_DEALS)
@@ -48,7 +48,7 @@ def show_results(model):
     ax.bar(names, chips, yerr=errors, capsize=4, color="#4a77b4")
     ax.axhline(0, color="gray", linewidth=0.8)
     ax.set_xlabel("house bot")
-    ax.set_ylabel("chips won per 100 hands")
+    ax.set_ylabel("chips won per 100 games")
     fig.tight_layout()
     if IN_NOTEBOOK:
         plt.show()
@@ -56,13 +56,13 @@ def show_results(model):
         fig.savefig("results.png", dpi=120)
         plt.close(fig)
         print("The figure: results.png")
-    print("Chips won per 100 hands, %s deals against each house bot (each played twice):" % format(RESULT_DEALS, ","))
+    print("Chips won per 100 games, %s deals against each house bot (each played twice):" % format(RESULT_DEALS, ","))
     for k in names:
         print("  against %-15s %+7.1f  (+- %.1f)" % (k, results[k][0], results[k][1]))
 
 
 def house_match(model, deals):
-    """{house bot: (chips per 100 hands, standard error)} of the model's bot, duplicate matches of `deals` deals."""
+    """{house bot: (chips per 100 games, standard error)} of the model's bot, duplicate matches of `deals` deals."""
     bot = prep.ModelBot(model)
     out = {}
     for j, opponent in enumerate(fp.house_bots(RESULT_SEED)):

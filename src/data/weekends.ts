@@ -106,14 +106,15 @@ const QUANTUM = viz(1, 'quantum-computing');
 const DRW_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb';
 /**
- * Flop poker, the in-class competition: index.html holds the problem, the method, the code and the arena
- * one at a time; `#part-1`, `#part-2`, `#session-1` or `#part-4` opens a piece, `&` and the piece's own address
- * after it a place in the piece.
+ * Flop poker, the in-class competition: index.html holds the game, the AI, the method, the code and the arena
+ * one at a time; `#part-0`, `#part-1`, `#part-2`, `#session-1` or `#part-4` opens a piece, `&` and the piece's own
+ * address after it a place in the piece.
  */
 const FLOP_POKER = viz(1, 'flop-poker');
 /**
  * The notebook of flop poker, opened in Colab from this repository on GitHub. Its first cell
- * downloads its three helper files from this site, public/exercises/we1/poker/.
+ * downloads its three helper files from this site, public/exercises/we1/poker/; without a data file of the arena
+ * the notebook takes the rehearsal's, data_rehearsal.npz, from the same folder.
  */
 const POKER_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/poker/poker_template.ipynb';

@@ -56,7 +56,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `53a5381` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `53a5381` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `227699c` |
-| `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4061317` |
+| `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `a402de8` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1891de1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `1891de1` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `60baca5` |
@@ -103,21 +103,23 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `366b80f`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
-- Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 6),
-  the method (`2_method.html`, scenes 7 to 9), the code (`3_code.html`, the template's code in 12 steps, typed by itself)
-  and the arena (`4_arena.html`, scenes 10 to 13) one at a time under a bar of their buttons, with one Full screen
-  button. A piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`, its own address after `&`. It finds its
-  pieces by the folder's name, so the folder keeps the name `flop-poker`. Scene 13 links the notebook in Colab and
+- Flop poker, the opening of the in-class project: `index.html` holds the game (`0_game.html`, scenes 1 to 4), the AI
+  (`1_problem.html`, scenes 5 to 8), the method (`2_method.html`, scenes 9 and 10), the code (`3_code.html`, the
+  template's code in 12 steps, typed by itself) and the arena (`4_arena.html`, scenes 11 to 15) one at a time under a
+  bar of their buttons, with one Full screen button. A piece opens at `#part-0`, `#part-1`, `#part-2`, `#session-1` or
+  `#part-4`, its own address after `&`. It finds its
+  pieces by the folder's name, so the folder keeps the name `flop-poker`. Scene 15 links the notebook in Colab and
   the script (a new tab). The pages load nothing from the network; the scores are those of a run of the published
   template. The arena, its address and the teams' tokens stay off the site.
 - The in-class project's notebook (flop poker), the script it is built from and its three helper files:
   `public/exercises/we1/poker/` (`poker_template.ipynb`, `poker_template.py`, `flop_poker.py`, `poker_prepare.py`,
-  `poker_finish.py`), from `setup`, `w1-project/template/`, commit `f30a66a`. The agenda links the notebook as Colab
+  `poker_finish.py`), with the data of a rehearsal of the arena (`data_rehearsal.npz`, which the notebook takes while no
+  data file of the arena lies beside it), from `setup`, `w1-project/template/`, commit `e6b8669`. The agenda links the notebook as Colab
   opens it from this repository on GitHub (`POKER_NOTEBOOK` in `src/data/weekends.ts`) and the script as a file of
   this site (`POKER_SCRIPT`); the notebook's first cell, and the script's, download the three helper files from the
   site.
 - The rules sheet of flop poker, one A4 page: `public/exercises/we1/poker/flop_poker_rules.pdf`, from `setup`,
-  `w1-project/rules/rules.pdf`, commit `ea96dbf`, linked beside the notebook (`POKER_RULES`; Carlos, 23 December 2026:
+  `w1-project/rules/rules.pdf`, commit `e6b8669`, linked beside the notebook (`POKER_RULES`; Carlos, 23 December 2026:
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
@@ -497,3 +499,8 @@ Visualizations, Coding exercises.
   published notebook, run on Colab on 24 December 2026 (Carlos: "Yes"); only this folder copied.
 - 2026-12-24: the Matchmaker sketch recopied, setup `a20f66f`: slide 8 ends on why it is called cosine (111 clicks); only
   this folder copied.
+- 2026-12-24: flop poker recopied, w1-lecture-material `a402de8`, with its notebook, script, helper files and rules sheet and
+  the data of the arena's rehearsal, setup `e6b8669` (Carlos, 23 December 2026, its `REQUEST.md` section 6): the rules of
+  the game first, everything animated; three possible outcomes of one action side by side; the arena in rounds, after
+  each one data file for all teams; the network 37, 32, 4; no validation data; 15 scenes and 12 steps, 129 clicks;
+  only these two folders copied.

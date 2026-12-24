@@ -1,20 +1,23 @@
-"""Flop poker, version 2: the engine (PLAN.md, "Version 2"; from simple/simple_poker.py).
+"""Flop poker: the engine (PLAN.md, "Version 3").
 
-Heads-up. Ante 1 chip each. Two hole cards each, the flop (3 cards) face up; no turn, no river.
-Showdown on each player's 5 cards (2 hole + 3 flop); a tie splits the pot.
+Two players, 1 chip each to start. A hand: a player's 2 cards (`hole` in the code). The flop: 3 cards face up on the
+table. A game: one deal with its bets. The pot: the chips of both players on the table.
+The showdown compares each player's 5 cards, the hand and the flop: the less likely of five combinations wins (flush,
+straight, three of a kind, two pairs, pair). The same on both sides, or none on both: the cards of the combination
+decide, then the other cards, the highest first; equal cards split the pot.
 
 Actions (codes): 0 fold, 1 pass, 2 raise 1, 3 raise 2.
-    fold:    give up the hand; legal also when nothing is owed
+    fold:    give up the game; legal also when nothing is owed
     pass:    put in what is owed (0 if nothing is owed)
     raise k: match, then add k; legal only if both players stay at CAP = 10 chips or less
     an illegal answer counts as pass
-A pass ends the betting, except as the first action of the hand. The first player alternates between deals.
+A pass ends the betting, except as the first action of the game. The first player alternates between deals.
 
 Cards 0..51: rank c // 4 in 23456789TJQKA, suit c % 4 in cdhs.
 
 A bot: an object or module with act(hole, flop, mine, theirs, first), on numpy arrays of n situations:
 hole (n, 2) and flop (n, 3) card codes; mine (n,) and theirs (n,) the chips the bot and the other player have in the
-pot; first (n,) 1 where the bot acted first in the hand, else 0. It returns n action codes.
+pot; first (n,) 1 where the bot acted first in the game, else 0. It returns n action codes.
 
 Self-check: nice -n 10 python3 flop_poker.py
 """
@@ -59,7 +62,7 @@ def cards(names):
 
 
 def deal(n, rng):
-    """n deals: hole of seat 0 (n, 2), hole of seat 1 (n, 2), flop (n, 3)."""
+    """n deals: the hand of seat 0 (n, 2), the hand of seat 1 (n, 2), the flop (n, 3)."""
     c = np.argsort(rng.random((n, 52)), axis=1)[:, :7]
     return c[:, 0:2], c[:, 2:4], c[:, 4:7]
 
@@ -67,11 +70,15 @@ def deal(n, rng):
 # The 5-card evaluator, vectorised over rows.
 
 _W = 13 ** np.arange(4, -1, -1)
-HANDS = ["high card", "pair", "two pair", "trips", "straight", "flush", "full house", "quads", "straight flush"]
+HANDS = ["none", "pair", "two pairs", "three of a kind", "straight", "flush"]       # the combinations, by category()
+COUNTS = [1_302_540, 1_098_240, 123_552, 59_280, 10_200, 5_148]     # how many of the 2,598,960 sets of 5 cards are each
 
 
 def eval5(cards5):
-    """Strength of each row of 5 distinct cards (n, 5); a higher value is a better hand, equal values tie."""
+    """Strength of each row of 5 distinct cards (n, 5): the combination, then its cards, then the other cards; the
+    higher value wins, equal values tie. A straight in one suit is a flush, compared card by card; four of a kind and
+    three with a pair are three of a kind: the rank of the three, then the two other cards, the higher first. A
+    straight counts by its highest card, A 2 3 4 5 by the 5."""
     cards5 = np.asarray(cards5, dtype=np.int64)
     r, s = cards5 // 4, cards5 % 4
     cnt = (r[:, :, None] == r[:, None, :]).sum(2)                # each card's rank count
@@ -80,55 +87,42 @@ def eval5(cards5):
     flush = (s == s[:, :1]).all(1)
     distinct = cs[:, 0] == 1
     wheel = distinct & (rs[:, 0] == 12) & (rs[:, 1] == 3)
-    straight = distinct & ((rs[:, 0] - rs[:, 4] == 4) | wheel)
+    straight = distinct & ~flush & ((rs[:, 0] - rs[:, 4] == 4) | wheel)
     top = np.where(wheel, 3, rs[:, 0])
-    cat = np.select([straight & flush, cs[:, 0] == 4, (cs[:, 0] == 3) & (cs[:, 3] == 2), flush, straight,
-                     cs[:, 0] == 3, (cs[:, 0] == 2) & (cs[:, 2] == 2), cs[:, 0] == 2], [8, 7, 6, 5, 4, 3, 2, 1], 0)
+    four = cs[:, 0] == 4                                          # the fourth card is one of the two other cards
+    rs[four, 3:] = np.sort(rs[four, 3:], axis=1)[:, ::-1]
+    cat = np.select([flush, straight, cs[:, 0] >= 3, (cs[:, 0] == 2) & (cs[:, 2] == 2), cs[:, 0] == 2],
+                    [5, 4, 3, 2, 1], 0)
     tb = np.where(straight, top * _W[0], (rs * _W).sum(1))
     return cat * 13 ** 5 + tb
 
 
 def category(score):
-    """0 high card, 1 pair, 2 two pair, 3 trips, 4 straight, 5 flush, 6 full house, 7 quads, 8 straight flush."""
+    """The combination of an eval5 value: 0 none, 1 pair, 2 two pairs, 3 three of a kind, 4 straight, 5 flush."""
     return np.asarray(score) // 13 ** 5
 
 
 def _eval5_ref(c5):
     """Slow reference: a tuple (category, tie-breaks...), compared lexicographically."""
     ranks = sorted((c // 4 for c in c5), reverse=True)
-    flush = len({c % 4 for c in c5}) == 1
-    cnt = {}
-    for x in ranks:
-        cnt[x] = cnt.get(x, 0) + 1
-    groups = sorted(cnt.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
-    counts, gr = [g[1] for g in groups], [g[0] for g in groups]
-    uniq = sorted(set(ranks), reverse=True)
-    top = None
-    if len(uniq) == 5 and uniq[0] - uniq[4] == 4:
-        top = uniq[0]
-    elif uniq == [12, 3, 2, 1, 0]:
-        top = 3
-    if top is not None and flush:
-        return (8, top)
-    if counts[0] == 4:
-        return (7, gr[0], gr[1])
-    if counts[0] == 3 and counts[1] == 2:
-        return (6, gr[0], gr[1])
-    if flush:
+    if len({c % 4 for c in c5}) == 1:
         return (5, *ranks)
-    if top is not None:
-        return (4, top)
-    if counts[0] == 3:
-        return (3, *gr)
-    if counts[0] == 2 and counts[1] == 2:
-        return (2, *gr)
-    if counts[0] == 2:
-        return (1, *gr)
-    return (0, *ranks)
+    if len(set(ranks)) == 5 and ranks[0] - ranks[4] == 4:
+        return (4, ranks[0])
+    if ranks == [12, 3, 2, 1, 0]:
+        return (4, 3)
+    threes = [x for x in ranks if ranks.count(x) >= 3]
+    pairs = sorted({x for x in ranks if ranks.count(x) == 2}, reverse=True)
+    if threes:
+        others = list(ranks)
+        for x in threes[:3]:
+            others.remove(x)
+        return (3, threes[0], *others)
+    return (len(pairs), *pairs, *(x for x in ranks if x not in pairs))
 
 
 def showdown(hole0, hole1, flop):
-    """+1 where seat 0's hand is better, -1 where seat 1's is, 0 for a tie."""
+    """+1 where seat 0's 5 cards win, -1 where seat 1's do, 0 for a tie."""
     return np.sign(eval5(np.hstack([hole0, flop])) - eval5(np.hstack([hole1, flop])))
 
 
@@ -217,9 +211,9 @@ def _equity_ref(hole, flop, rng, samples=200):
 # The 37 inputs of a decision.
 
 def features(hole, flop, mine, theirs, first):
-    """(n, 37) float32: hole rank counts (13, 2 to A), hole suit counts (4, c d h s), flop rank counts (13),
-    flop suit counts (4), my chips in the pot, the other player's chips in the pot (1 to 10, unscaled),
-    I act first (1 or 0)."""
+    """(n, 37) float32: the hand's rank counts (13, 2 to A) and suit counts (4, c d h s), the flop's rank counts (13)
+    and suit counts (4), my chips in the pot, the other player's chips in the pot (1 to 10, unscaled), I act first
+    (1 or 0)."""
     hole = np.atleast_2d(np.asarray(hole, np.int64))
     flop = np.atleast_2d(np.asarray(flop, np.int64))
     n = len(hole)
@@ -303,13 +297,13 @@ class Raise2Bot:
 
 
 def hand_key(hole, flop):
-    """An integer per row that names the hole cards and the flop, each in any order."""
+    """An integer per row that names the hand and the flop, the cards of each in any order."""
     h, f = np.sort(np.asarray(hole, np.int64), 1), np.sort(np.asarray(flop, np.int64), 1)
     return (((h[:, 0] * 52 + h[:, 1]) * 52 + f[:, 0]) * 52 + f[:, 1]) * 52 + f[:, 2]
 
 
 class RuleBot:
-    """The house benchmark. e: the equity against a random hand (200 random hands, computed once per hole and flop).
+    """The house benchmark. e: the equity against a random hand (200 random hands, computed once per hand and flop).
     e >= hi: raise 2 (raise 1 if raise 2 is over the cap); e >= mid and my chips < mid_cap: raise 1;
     otherwise pass if nothing is owed or e >= owed / (pot + owed), else fold."""
     name = "rule"
@@ -371,14 +365,14 @@ def house_bots(seed=0):
     return [RandomBot(seed), PassBot(), Raise2Bot(), RuleBot(seed)]
 
 
-# The betting, vectorised over hands.
+# The betting, vectorised over games.
 
 def play_on(bot0, bot1, hole0, hole1, flop, first, chips, to_act, before, log=None):
-    """Plays hands on from given states to their ends. bot0 holds hole0 in seat 0, bot1 holds hole1 in seat 1;
-    first (n,): the seat that acts first in each hand; chips (n, 2): each seat's chips in the pot; to_act (n,): the
-    seat to act; before (n,): the actions already taken in each hand (0: the next one is the hand's first).
-    Returns seat 0's net chips (n,), the actions taken in each hand (n,), the final pot (n,).
-    log: a list; if given, each decision is appended as (seat, hand indices, mine, theirs, before, action)."""
+    """Plays games on from given states to their ends. bot0 holds hole0 in seat 0, bot1 holds hole1 in seat 1;
+    first (n,): the seat that acts first in each game; chips (n, 2): each seat's chips in the pot; to_act (n,): the
+    seat to act; before (n,): the actions already taken in each game (0: the next one is the game's first).
+    Returns seat 0's net chips (n,), the actions taken in each game (n,), the final pot (n,).
+    log: a list; if given, each decision is appended as (seat, game indices, mine, theirs, before, action)."""
     n = len(flop)
     first = np.asarray(first, np.int64)
     chips = np.array(chips, np.int64)
@@ -416,15 +410,15 @@ def play_on(bot0, bot1, hole0, hole1, flop, first, chips, to_act, before, log=No
 
 
 def play(bot0, bot1, hole0, hole1, flop, first, log=None):
-    """Plays n hands from the deal: bot0 holds hole0 in seat 0, bot1 holds hole1 in seat 1, first (n,) is the seat
-    that acts first. Returns seat 0's net chips (n,), the actions taken in each hand (n,), the final pot (n,)."""
+    """Plays n games from the deal: bot0 holds hole0 in seat 0, bot1 holds hole1 in seat 1, first (n,) is the seat
+    that acts first. Returns seat 0's net chips (n,), the actions taken in each game (n,), the final pot (n,)."""
     n = len(flop)
     return play_on(bot0, bot1, hole0, hole1, flop, first, np.full((n, 2), ANTE), first, np.zeros(n, np.int64), log)
 
 
 def action_values(bot0, bot1, hole0, hole1, flop, first, seat, idx, mine, theirs, before):
-    """The play-outs of m decisions: for decision i (a player in seat[i] of hand idx[i], with mine[i] and theirs[i]
-    chips in the pot, before[i] actions already taken), the net chips that player ends the hand with if it takes
+    """The play-outs of m decisions: for decision i (a player in seat[i] of game idx[i], with mine[i] and theirs[i]
+    chips in the pot, before[i] actions already taken), the net chips that player ends the game with if it takes
     fold, pass, raise 1, raise 2 there and both bots then play on (same cards). (m, 4); an illegal raise as pass."""
     seat = np.broadcast_to(np.asarray(seat, np.int64), np.shape(idx))
     idx, mine, theirs, before = (np.asarray(v, np.int64) for v in (idx, mine, theirs, before))
@@ -456,9 +450,10 @@ def action_values(bot0, bot1, hole0, hole1, flop, first, seat, idx, mine, theirs
 
 
 def play_rows(bot, opponent, hole, other, flop, first, then=None):
-    """Plays n hands, `bot` in seat 0 with `hole`, `opponent` in seat 1 with `other`; first (n,) is the seat that
-    acts first. Returns a dict of bot's decisions, in the order of the hands: "hand", "mine", "theirs", "first",
-    "action" (m,), "Y" (m, 4) (action_values with both bots playing on), and "net" (n,) bot's chips per hand.
+    """Plays n games, `bot` in seat 0 with `hole`, `opponent` in seat 1 with `other`; first (n,) is the seat that
+    acts first. Returns a dict of bot's decisions, in the order of the games: "hand" (the index of the game), "mine",
+    "theirs", "first", "action" (m,), "Y" (m, 4) (action_values with both bots playing on), and "net" (n,) bot's chips
+    per game.
     then: the bot that plays seat 0 on in the play-outs of Y (default: bot itself)."""
     log = []
     net, _, _ = play(bot, opponent, hole, other, flop, first, log)
@@ -473,9 +468,9 @@ def play_rows(bot, opponent, hole, other, flop, first, then=None):
 
 
 def duplicate(bot_a, bot_b, n, seed=0, stats=None):
-    """Bot A against bot B on n deals, each played twice with the cards and seats swapped (2n hands).
-    Returns A's chips per 100 hands and its standard error. stats: a dict to fill with action counts,
-    actions per hand and pots."""
+    """Bot A against bot B on n deals, each played twice with the cards and seats swapped (2n games).
+    Returns A's chips per 100 games and its standard error. stats: a dict to fill with action counts,
+    actions per game and pots."""
     rng = np.random.default_rng(seed)
     h0, h1, flop = deal(n, rng)
     first = np.arange(n) % 2
@@ -483,7 +478,7 @@ def duplicate(bot_a, bot_b, n, seed=0, stats=None):
     log_b = [] if stats is not None else None
     net1, d1, p1 = play(bot_a, bot_b, h0, h1, flop, first, log_a)       # A in seat 0
     net2, d2, p2 = play(bot_b, bot_a, h0, h1, flop, first, log_b)       # B in seat 0
-    pair = net1 - net2                                                  # A's chips over the two hands
+    pair = net1 - net2                                                  # A's chips over the two games
     if stats is not None:
         ca, cb = np.zeros(N_ACT, np.int64), np.zeros(N_ACT, np.int64)
         for seat_a, log in ((0, log_a), (1, log_b)):
@@ -497,7 +492,7 @@ def duplicate(bot_a, bot_b, n, seed=0, stats=None):
 # Self-check.
 
 class _Seq:
-    """A bot for one hand that plays a fixed sequence of actions."""
+    """A bot for one game that plays a fixed sequence of actions."""
 
     def __init__(self, seq):
         self.seq = list(seq)
@@ -506,24 +501,47 @@ class _Seq:
         return np.array([self.seq.pop(0)])
 
 
+# Seat 0's hand, seat 1's hand, the flop, the winner (+1 seat 0, -1 seat 1, 0 a tie).
+_SHOWDOWNS = [
+    ("Kc 2d", "Ah Qs", "Kd Kh Ks", -1),         # three kings each, then A Q against K 2
+    ("7c 7d", "8c 8d", "7h 7s 8h", -1),         # three 7s (four of a kind) against three 8s (with a pair)
+    ("8h 9h", "Ah 2h", "5h 6h 7h", -1),         # two flushes, one of them 5 to 9: the A decides
+    ("3h 4h", "8c 9d", "5h 6h 7h", 1),          # a flush (3 to 7) against a straight
+    ("Ac 2d", "6c 7d", "3c 4d 5h", -1),         # A 2 3 4 5 counts by the 5
+    ("Ac 2d", "As Ah", "3c 4d 5h", 1),          # a straight against a pair
+    ("Kc Kd", "Ac 3d", "8c 8d 3h", 1),          # two pairs each: K 8 against 8 3
+    ("Ac 5d", "Kc Qd", "8c 8d 3h", 1),          # the pair on the table: A against K
+    ("Ac 3d", "Kc Qd", "2c 7d Jh", 1),          # no combination: the higher card in hand
+    ("Ac 3d", "Ah 4s", "2c 7d Jh", -1),         # then the second
+    ("Ac 3d", "Ah 3s", "2c 7d Jh", 0),
+]
+
+
 def self_check(seed=1):
     t0 = time.time()
     rng = np.random.default_rng(seed)
     n = 300_000
     h0, h1, flop = deal(n, rng)
     t = time.time()
-    s0 = eval5(np.hstack([h0, flop]))
-    print("eval5 of %d hands: %.2f s" % (n, time.time() - t))
-    freq = np.bincount(category(s0), minlength=9) / n
-    exact = [.501177, .422569, .047539, .021128, .003925, .001965, .001441, .000240, .000015]
-    for k in range(9):
-        print("%-15s measured %.5f  exact %.5f" % (HANDS[k], freq[k], exact[k]))
-    assert max(abs(freq[k] - exact[k]) for k in range(9)) < 0.003
+    s0, s1 = eval5(np.hstack([h0, flop])), eval5(np.hstack([h1, flop]))
+    print("eval5 of %d sets of 5 cards: %.2f s" % (2 * n, time.time() - t))
+    freq, exact = np.bincount(category(s0), minlength=len(HANDS)) / n, np.array(COUNTS) / comb(52, 5)
+    for k, name in enumerate(HANDS):
+        print("%-15s measured %.5f  exact %.5f" % (name, freq[k], exact[k]))
+    assert sum(COUNTS) == comb(52, 5) and np.abs(freq - exact).max() < 0.003
 
-    # every category and its order against the slow reference, on rows sampled to cover the rare hands
+    # no combination on both sides: the higher card in hand decides, then the second
+    none = (category(s0) == 0) & (category(s1) == 0)
+    in0, in1 = (np.sort(h[none] // 4, axis=1) @ [1, 13] for h in (h0, h1))
+    assert np.array_equal(showdown(h0, h1, flop)[none], np.sign(in0 - in1))
+    print("no combination on both sides, %d deals: the higher card in hand decides, then the second: ok" % none.sum())
+
+    # the combinations and their order against the slow reference, on rows sampled to cover the rare ones (four of a
+    # kind and three with a pair: 3 equal neighbours among the sorted ranks)
     m = 20000
-    rows = np.concatenate([np.flatnonzero(category(s0) == k)[:m // 9] for k in range(9)])
-    rows = np.concatenate([rows, np.arange(m)])
+    ranks = np.sort(np.hstack([h0, flop]) // 4, axis=1)
+    rows = [np.flatnonzero(category(s0) == k)[:m // len(HANDS)] for k in range(len(HANDS))]
+    rows = np.concatenate(rows + [np.flatnonzero((np.diff(ranks) == 0).sum(1) == 3), np.arange(m)])
     a = np.hstack([h0[rows], flop[rows]])
     b = np.hstack([h1[rows], flop[rows]])
     ea, eb = eval5(a), eval5(b)
@@ -532,13 +550,21 @@ def self_check(seed=1):
         ra, rb = _eval5_ref(a[i].tolist()), _eval5_ref(b[i].tolist())
         bad += int(np.sign(ea[i] - eb[i])) != int(ra > rb) - int(ra < rb)
         bad += category(ea[i]) != ra[0]
-    print("pairs of hands that differ from the reference: %d of %d" % (bad, len(rows)))
+    print("showdowns that differ from the reference: %d of %d" % (bad, len(rows)))
     assert bad == 0
+    for hand0, hand1, table, want in _SHOWDOWNS:
+        a, b, c = cards(hand0), cards(hand1), cards(table)
+        ra, rb = _eval5_ref(a + c), _eval5_ref(b + c)
+        assert showdown([a], [b], [c])[0] == want == int(ra > rb) - int(ra < rb), (hand0, hand1, table)
+    print("hand-made showdowns: ok (%d)" % len(_SHOWDOWNS))
 
-    # all 2,598,960 hands: 7,462 distinct values; a sample sorted by eval5 is sorted for the reference too
+    # all 2,598,960 sets of 5 cards: the count of each combination, 7,462 distinct values (counted with the slow
+    # reference); a sample sorted by eval5 is sorted for the reference too
     allc = np.fromiter(chain.from_iterable(combinations(range(52), 5)), np.int8).reshape(-1, 5)
     sc = np.concatenate([eval5(allc[i:i + 500_000]) for i in range(0, len(allc), 500_000)])
-    print("distinct values on all 5-card hands: %d (exact 7462)" % len(np.unique(sc)))
+    assert np.bincount(category(sc)).tolist() == COUNTS
+    print("all sets of 5 cards: %s; distinct values: %d (exact 7462)"
+          % (", ".join("%s %d" % c for c in zip(HANDS, COUNTS)), len(np.unique(sc))))
     assert len(np.unique(sc)) == 7462
     smp = allc[rng.choice(len(allc), 4000, replace=False)].astype(np.int64)
     order = np.argsort(eval5(smp), kind="stable")
@@ -546,12 +572,12 @@ def self_check(seed=1):
     assert all(refs[i] <= refs[i + 1] for i in range(len(refs) - 1))
     vals = eval5(smp[order])
     assert all((vals[i] == vals[i + 1]) == (refs[i] == refs[i + 1]) for i in range(len(refs) - 1))
-    print("4,000 random hands sorted by eval5: the reference's order and ties: ok")
+    print("4,000 random sets sorted by eval5: the reference's order and ties: ok")
 
-    # the table of hand values and the equity against eval5
+    # the table of the values and the equity against eval5
     t = time.time()
     values = hand_values()
-    print("table of the values of all 5-card sets: %.1f s" % (time.time() - t))
+    print("table of the values of all sets of 5 cards: %.1f s" % (time.time() - t))
     pick = rng.choice(len(allc), 200_000, replace=False)
     assert np.array_equal(values[colex_rank(allc[pick])], eval5(allc[pick]))
     g0, g1, gf = deal(3000, rng)
@@ -584,7 +610,7 @@ def self_check(seed=1):
     assert ((states[:, 1] - states[:, 0] >= 0) & (states[:, 1] - states[:, 0] <= 2)).all()
     assert states[:, 1].max() == CAP and [1, 1, 1] in states.tolist() and [1, 1, 0] in states.tolist()
 
-    # the betting: hand-made hands (AA against 23 on 7 8 9: seat 0 wins at the showdown)
+    # the betting: hand-made games (AA against 23 on 7 8 9: seat 0 wins at the showdown)
     H0, H1, F = np.array([[48, 49]]), np.array([[0, 5]]), np.array([[20, 25, 30]])
     cases = [([PASS], [PASS], 1, 2), ([RAISE2], [PASS], 3, 2), ([FOLD], [], -1, 1),
              ([RAISE2, RAISE2, RAISE1], [RAISE2, RAISE2, PASS], 10, 6),
@@ -610,8 +636,8 @@ def self_check(seed=1):
         assert (r["Y"][:, FOLD] == -r["mine"]).all()
         assert (r["Y"][~legal[:, RAISE2], RAISE2] == r["Y"][~legal[:, RAISE2], PASS]).all()
         assert (np.abs(r["Y"]) <= CAP).all()
-    print("play-outs: the value of the action taken equals the hand's result: ok")
-    # every decision's own values, played out from a log of all hands, agree with play_rows in seat 1 as well
+    print("play-outs: the value of the action taken equals the game's result: ok")
+    # every decision's own values, played out from a log of all games, agree with play_rows in seat 1 as well
     log = []
     net0, _, _ = play(house[2], rule, g0[:2000], g1[:2000], gf[:2000], first[:2000], log)
     for s, idx, mine, theirs, before, a in log:

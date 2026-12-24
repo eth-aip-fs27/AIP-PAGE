@@ -4206,21 +4206,63 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return path([a, [a[0] + s * v[0], a[1] + s * v[1]], b], V("Ink"), 3);
   }
 
+  /* a length as a dimension line: from p to q, a bar at each end */
+  function dim(p, q, h) {
+    var L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / L * h, ny = (q[0] - p[0]) / L * h, I = V("Ink");
+    return line(p[0], p[1], q[0], q[1], I, 3) + line(p[0] - nx, p[1] - ny, p[0] + nx, p[1] + ny, I, 3) +
+      line(q[0] - nx, q[1] - ny, q[0] + nx, q[1] + ny, I, 3);
+  }
+
+  /* the middle of a word of w px and this size beyond the tip p of the arrow from o, gap px off it */
+  function beyond(o, p, w, size, gap) {
+    var dx = p[0] - o[0], dy = p[1] - o[1] - 10, L = Math.hypot(dx, dy) || 1, r = gap + (Math.abs(dx) * w / 2 + Math.abs(dy) * 0.4 * size) / L;
+    return [p[0] + r * dx / L, p[1] + r * dy / L];
+  }
+  /* the words of a picture that turns, placed one after the other: { x, y (its middle), s, size, o (word's), op, move }.
+     A word that would print over an earlier one steps up or down past it (move), or fades as far as it is covered */
+  function words(list) {
+    var done = [];
+    return list.map(function (w) {
+      var hw = 0.28 * w.size * w.s.length + 5, hh = 0.4 * w.size, y = w.y, op = w.op == null ? 1 : w.op, o = { a: "middle", halo: true }, k;
+      done.forEach(function (d) {
+        var dx = hw + d.hw - Math.abs(w.x - d.x), dy = hh + d.hh - Math.abs(y - d.y);
+        if (dx <= 0 || dy <= 0) return;
+        if (w.move) y += (y <= d.y ? -1 : 1) * dy * Math.min(1, dx / 24); else op *= 1 - Math.min(1, dx / 24, dy / 12);
+      });
+      if (op > 0.3) done.push({ x: w.x, y: y, hw: hw, hh: hh });
+      for (k in w.o) o[k] = w.o[k];
+      return fade(op, word(w.x, y, w.s, w.size, o));
+    }).join("");
+  }
+  /* how wide open the angle between a and b looks from here: 1 as it is, 0 seen from its edge */
+  function open(q, a, b) {
+    var o = q([0, 0, 0]), p = q(unit(a)), r = q(unit(b)), c = cosine(a, b);
+    var uu = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].reduce(function (t, e) { var z = q(e); return t + Math.pow(z[0] - o[0], 2) + Math.pow(z[1] - o[1], 2); }, 0) / 2;
+    return Math.abs((p[0] - o[0]) * (r[1] - o[1]) - (p[1] - o[1]) * (r[0] - o[0])) / uu / Math.sqrt(1 - c * c);
+  }
+  /* a place r px off the edge from a to b (space), at the share f of it, on the side of the direction out, seen by q */
+  function beside(q, a, b, out, r, f) {
+    var o = q([0, 0, 0]), e = q(unit(out)), p = q(a), z = q(b), dx = z[0] - p[0], dy = z[1] - p[1], L = Math.hypot(dx, dy) || 1;
+    var nx = -dy / L, ny = dx / L, s = r * Math.tanh((nx * (e[0] - o[0]) + ny * (e[1] - o[1])) / 12);
+    return [p[0] + f * dx + s * nx, p[1] + f * dy + s * ny];
+  }
+
   /* ==== the map: camera c = { ox, oy, u } (the origin in stage px, px per unit), window w = [x0, y0, x1, y1] in stage px;
-     o: step, bare (no words), up (the numbers of hiking above its axis, its name below), mid (markup under the numbers) */
+     o: step, grid ([colour, width] of its lines), bare (no words), up (the numbers of hiking above its axis, its name below), mid (markup under the numbers) */
   function at(c, a) { return [c.ox + c.u * a[0], c.oy - c.u * a[1]]; }
   function map(c, w, o) {
     o = o || {};
-    var st = o.step || (c.u > 220 ? 0.5 : 1), dec = st < 1 ? 1 : 0, g = "", n = "", k, p;
+    var st = o.step || (c.u > 220 ? 0.5 : 1), dec = st < 1 ? 1 : 0, g = "", n = "", k, p, L = o.grid || [V("Line"), 2];
+    var x0 = c.ox - w[0] < c.u ? c.ox : w[0]; /* no line before a number of the karaoke axis: it would read as a minus */
     for (k = Math.ceil((w[0] - c.ox) / c.u / st); c.ox + k * st * c.u <= w[2]; k += 1) {
       p = c.ox + k * st * c.u;
-      g += line(p, w[1], p, w[3], V("Line"), 2);
+      g += line(p, w[1], p, w[3], L[0], L[1]);
       if (k && !o.bare && p < w[2] - 8 && p > w[0] + 10) n += (o.mid && k * st === 1 ? rect(p - (dec ? 24 : 12), c.oy - 40, dec ? 48 : 24, 28, V("Paper")) : "") +
-        word(p, c.oy + (o.up ? -26 : 26), show(k * st, dec), 24, { a: "middle", w: 500, col: V("Grey"), halo: true });
+        word(p + (k * st === 1 ? o.one || 0 : 0), c.oy + (o.up ? -26 : 26), show(k * st, dec), 24, { a: "middle", w: 500, col: V("Grey"), halo: true });
     }
     for (k = Math.ceil((c.oy - w[3]) / c.u / st); c.oy - k * st * c.u >= w[1]; k += 1) {
       p = c.oy - k * st * c.u;
-      g += line(w[0], p, w[2], p, V("Line"), 2);
+      g += line(x0, p, w[2], p, L[0], L[1]);
       if (k && !o.bare && p > w[1] + 24 && p < w[3] - 8) n += word(c.ox - 14, p, show(k * st, dec), 24, { a: "end", w: 500, col: V("Grey"), halo: true });
     }
     g += arrow([w[0], c.oy], [w[2] + 16, c.oy], { w: 3, head: 18 }) + arrow([c.ox, w[3]], [c.ox, w[1] - 16], { w: 3, head: 18 });
@@ -4233,13 +4275,80 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   function dotAt(p) { return D.circ(p[0], p[1], 9, V("Ink")); }
 
   /* ==== the map on the floor: a point (hiking, karaoke, chess) on the screen; k = 0: the map from above, k = 1: the
-     map lies on the floor and chess goes straight up (turned by 20 degrees, tilted by 65) */
-  function floor(c, k) {
-    var s = 20 * k * RAD, t = 65 * k * RAD;
+     map lies on the floor and chess goes straight up, seen from the view v (VIEW: turned by 20 degrees, tilted by 65) */
+  var VIEW = { turn: 20, tilt: 65 };
+  function floor(c, k, v) {
+    var s = (v || VIEW).turn * k * RAD, t = (v || VIEW).tilt * k * RAD;
     return function (p) {
       return [c.ox + c.u * (p[0] * Math.cos(s) - p[1] * Math.sin(s)),
         c.oy - c.u * ((p[0] * Math.sin(s) + p[1] * Math.cos(s)) * Math.cos(t) + (p[2] || 0) * Math.sin(t))];
     };
+  }
+  /* the camera for the view v: the point m of the space keeps the place it has in camera c and VIEW, and the points
+     pts stay inside the window w; the scale is c.u, smaller only where they would not fit */
+  function orbit(c, v, m, pts, w) {
+    var o = floor(c, 1)(m), q = floor({ ox: 0, oy: 0, u: 1 }, 1, v), b = q(m), u = c.u;
+    pts.forEach(function (p) {
+      var z = q(p), dx = z[0] - b[0], dy = z[1] - b[1];
+      if (dx > 0) u = Math.min(u, (w[2] - o[0]) / dx); else if (dx < 0) u = Math.min(u, (w[0] - o[0]) / dx);
+      if (dy > 0) u = Math.min(u, (w[3] - o[1]) / dy); else if (dy < 0) u = Math.min(u, (w[1] - o[1]) / dy);
+    });
+    return { ox: o[0] - u * b[0], oy: o[1] - u * b[1], u: u };
+  }
+  /* a surface over the window w to hold and move: a drag to the side turns the view v, up or down tilts it (0: from
+     above, the flat map; 88: almost from the side); a double click or tap brings VIEW back. redraw() draws the picture again. The
+     last element of its slide, so that a drag may start on a label too; o.in: from this click on */
+  function hold(S, w, v, redraw, o) {
+    var it = S.add('<div class="hold" style="width:' + (w[2] - w[0]) + "px; height:" + (w[3] - w[1]) +
+      'px; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none;"></div>', w[0], w[1], { in: (o && o.in) || 1 });
+    var d = it.el.firstChild, last = null, raf = 0, tap = -1e9, moved = 0;
+    function draw() { raf = 0; redraw(); }
+    /* back to VIEW the short way round, in 400 ms */
+    function home() {
+      var a = v.turn, b = v.tilt, turn = ((VIEW.turn - a) % 360 + 540) % 360 - 180, t0 = null;
+      global.requestAnimationFrame(function step(ms) {
+        if (t0 === null) t0 = ms;
+        if (last) return;
+        var t = Math.min(1, (ms - t0) / 400), e = 1 - Math.pow(1 - t, 3);
+        v.turn = t < 1 ? a + turn * e : VIEW.turn; v.tilt = t < 1 ? mix(b, VIEW.tilt, e) : VIEW.tilt;
+        redraw();
+        if (t < 1) global.requestAnimationFrame(step);
+      });
+    }
+    function soon() { if (!raf) raf = global.requestAnimationFrame(draw); }
+    d.addEventListener("pointerdown", function (e) {
+      if (last || e.button > 0) return;
+      e.preventDefault();
+      try { d.setPointerCapture(e.pointerId); } catch (x) { /* a pointer already gone */ }
+      last = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      moved = 0;
+      d.style.cursor = "grabbing";
+      global.addEventListener("pointermove", move);
+      global.addEventListener("pointerup", end);
+      global.addEventListener("pointercancel", end);
+    });
+    /* heard on the whole page: a drag may leave the picture */
+    function move(e) {
+      if (!last || e.pointerId !== last.id) return;
+      if (e.pointerType === "mouse" && !e.buttons) { end(e); return; }
+      var k = 0.3 * d.offsetWidth / d.getBoundingClientRect().width;
+      v.turn += k * (e.clientX - last.x);
+      v.tilt = Math.min(88, Math.max(0, v.tilt - k * (e.clientY - last.y)));
+      moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y);
+      last.x = e.clientX; last.y = e.clientY;
+      soon();
+    }
+    function end(e) {
+      if (!last || e.pointerId !== last.id) return;
+      last = null;
+      d.style.cursor = "grab";
+      global.removeEventListener("pointermove", move);
+      global.removeEventListener("pointerup", end);
+      global.removeEventListener("pointercancel", end);
+      if (e.type !== "pointerup" || moved > 8) { tap = -1e9; return; }
+      if (e.timeStamp - tap < 400) { tap = -1e9; home(); } else tap = e.timeStamp;
+    }
+    return it;
   }
   /* the angle between a and b in space, radius r units, the share k of it, seen by q (floor) */
   function wedge3(q, a, b, r, k) {
@@ -4252,25 +4361,29 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   }
 
   /* ==== a picture that moves: draw(g, b) gives its markup on click b, g(k) the share of click k played (0 before it,
-     1 after it). Next plays the click (o.dur[k] ms, 450 by default); Back, an address, ?static, ?beats show its end. */
+     1 after it). Next plays the click (o.dur[k] ms, 450 by default); Back, an address, ?static, ?beats show its end.
+     The element's redraw() draws the picture again as it stands (a view turned by hold). */
   function live(S, draw, o) {
     o = o || {};
-    var it = S.svg("", { in: 1, cls: o.cls }), svg = it.el.querySelector("svg"), raf = 0, base = S.apply;
+    var it = S.svg("", { in: 1, cls: o.cls }), svg = it.el.querySelector("svg"), raf = 0, base = S.apply, now = [0, 1];
     it.el.dlFit = true;
     Object.keys(o.dur || {}).forEach(function (k) { S.beats = Math.max(S.beats, +k); });
+    it.redraw = function () { put(now[0], now[1]); };
     function put(b, t) {
+      now = [b, t];
       svg.innerHTML = draw(function (k) { return b > k ? 1 : (b === k ? t : 0); }, b);
     }
     S.apply = function (b, animate, once) {
       var go = !!animate && !once && b === this.beat + 1 && !this.root.classList.contains("static");
       global.cancelAnimationFrame(raf);
+      it.sig = it.el.className + '||<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + draw(function (k) { return b >= k ? 1 : 0; }, b) + "</svg>";
       base.call(this, b, animate, once);
       if (!go) { put(b, 1); return; }
       var d = (o.dur && o.dur[b]) || 450, t0 = null;
       put(b, 0);
-      raf = global.requestAnimationFrame(function step(now) {
-        if (t0 === null) t0 = now;
-        var t = Math.min(1, (now - t0) / d);
+      raf = global.requestAnimationFrame(function step(ms) {
+        if (t0 === null) t0 = ms;
+        var t = Math.min(1, (ms - t0) / d);
         put(b, t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
         if (t < 1) raf = global.requestAnimationFrame(step);
       });
@@ -4286,15 +4399,16 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   function fade(op, markup) { return op <= 0 ? "" : '<g style="opacity:' + f2(op) + '">' + markup + "</g>"; }
 
   global.MM = { P: P, two: two, terms: terms, dot: dot, len: len, cosine: cosine, angle: angle, unit: unit, show: show, texNum: texNum,
-    tone: tone, LIKE: LIKE, DISLIKE: DISLIKE, word: word, chip: chip, slot: slot, ring: ring, arrow: arrow, path: path, wedge: wedge,
-    dirOf: dirOf, rightAngle: rightAngle, at: at, map: map, dotAt: dotAt, floor: floor, wedge3: wedge3, live: live, mix: mix,
+    tone: tone, LIKE: LIKE, DISLIKE: DISLIKE, word: word, chip: chip, slot: slot, ring: ring, arrow: arrow, beyond: beyond, beside: beside, words: words, open: open, path: path, wedge: wedge,
+    dirOf: dirOf, rightAngle: rightAngle, at: at, map: map, dim: dim, dotAt: dotAt, VIEW: VIEW, floor: floor, orbit: orbit, hold: hold,
+    wedge3: wedge3, live: live, mix: mix,
     camMix: camMix, winMix: winMix, fade: fade };
 })(window);
 
 </script>
 <script>
 /* slides.js: the 15 slides of the Matchmaker sketch (AIP FS27, weekend 3, Friday 08:00), after Carlos's description of
-   24 December 2026 (REQUEST.md, section 1), on AIP's kit (DL) and draw.js (MM). One new thing per click. */
+   24 December 2026 (REQUEST.md), on AIP's kit (DL) and draw.js (MM). One new thing per click. */
 (function () {
   "use strict";
   var D = window.DL, M = window.MM, T = D.T, V = D.V, m = D.m, line = D.line, rect = D.rect;
@@ -4313,6 +4427,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       'border:3px solid var(--dlInk); font:700 38px/1.25 Inter;">' + html + "</div>", x, y, o);
   }
   function tex(S, src, x, base, size, o) { return D.texAt(S, src, x, base, size, o); }
+  /* a formula that stands on a picture: the picture's lines stop short of it */
+  function label(S, src, x, base, size, o) {
+    var it = tex(S, src, x, base, size, o);
+    it.el.style.textShadow = [1, 2, 3, 4, 5, 6].map(function () { return "0 0 5px " + V("Paper"); }).join(",");
+    return it;
+  }
   /* a number in a formula, blue above zero, red below */
   function tn(v, dec) {
     var s = M.texNum(v, dec);
@@ -4320,6 +4440,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   }
   function par(v, dec) { return v < 0 ? "(" + tn(v, dec) + ")" : tn(v, dec); }
   function norm(s) { return "\\lVert " + s + " \\rVert"; }
+  function over(t, q) { return "\\dfrac{" + t + "}{" + q + "}"; }
+  /* the vector scaled to length 1: its letter with a circle on top (LaTeX's own \\mathring is too small for a room) */
+  function top1(s) { return "\\overset{\\raisebox{-0.2em}{$\\small\\circ$}}{" + s + "}"; }
+  /* its entries, each divided by the length: (x_1 / length, x_2 / length, ...) */
+  function entries(s, list) {
+    return "\\left(" + list.map(function (i) { return i === "." ? "\\ldots" : over(s + "_" + i, norm(s)); }).join(",\\ ") + "\\right)";
+  }
   function heads(xs, y, size) { return xs.map(function (x, k) { return word(x, y, ASKS[k], size || 28, { a: "middle", col: GREY }); }).join(""); }
   function l2(n) { return M.len(two(n)); }
   function cos2(a, b) { return M.cosine(two(a), two(b)); }
@@ -4327,20 +4454,21 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* two people one above the other, a product under each answer, their sum at the right.
      o: a, b (names), x (left of the names), cols, score (middles), y (heads), w, h (chip), n (2 or 3 answers),
-     p (the clicks of the products), sum (its click), gap */
+     p (the clicks of the products), sum (its click), gap; in, out: the clicks on which it comes and goes; under:
+     without the heads and a's row, which stand from the table before */
   function pair(S, o) {
     var A = P[o.a].slice(0, o.n), B = P[o.b].slice(0, o.n), pr = M.terms(A, B), c = { w: o.w, h: o.h }, g = o.gap || 1.72 * o.h;
     var ya = o.y + 0.5 * o.h + 40, yb = ya + g, yl = yb + 0.5 * o.h + 24, yp = yl + 0.5 * o.h + 24;
-    S.svg(heads(o.cols, o.y, o.hs) + word(o.x, ya, o.a, 36) + word(o.x, yb, o.b, 36) + o.cols.map(function (x, k) {
-      return chip(x, ya, A[k], c) + chip(x, yb, B[k], c);
-    }).join(""));
+    function row(y, n, a) { return word(o.x, y, n, 36) + o.cols.map(function (x, k) { return chip(x, y, a[k], c); }).join(""); }
+    if (!o.under) S.svg(heads(o.cols, o.y, o.hs) + row(ya, o.a, A), { in: o.in });
+    S.svg(row(yb, o.b, B), { in: o.in, out: o.out });
     o.cols.forEach(function (x, k) {
       S.svg(word(x, (ya + yb) / 2, "\u00d7", 34, { a: "middle" }) + line(x - o.w / 2, yl, x + o.w / 2, yl, INK, 4) + chip(x, yp, pr[k], c),
-        { in: o.p[k], delay: o.step ? k * o.step : 0 });
+        { in: o.p[k], out: o.out, delay: o.step ? k * o.step : 0 });
     });
     var signs = o.cols.slice(1).map(function (x, k) { return word((x + o.cols[k]) / 2, yp, "+", 36, { a: "middle" }); }).join("");
     var last = o.cols[o.cols.length - 1], sx = (last + o.w / 2 + o.score - o.sw / 2) / 2;
-    S.svg(signs + word(sx, yp, "=", 36, { a: "middle" }) + chip(o.score, yp, M.dot(A, B), { w: o.sw, h: o.h + 22, fs: 0.74 * o.h }), { in: o.sum });
+    S.svg(signs + word(sx, yp, "=", 36, { a: "middle" }) + chip(o.score, yp, M.dot(A, B), { w: o.sw, h: o.h + 22, fs: 0.74 * o.h }), { in: o.sum, out: o.out });
     return { ya: ya, yb: yb, yp: yp, sum: M.dot(A, B) };
   }
 
@@ -4365,6 +4493,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return out;
   }
   function angleAt(c, a, b, r, k, dir, lr) {
+    if (k <= 0) return "";
     var p = at(c, [lr * Math.cos(dir * Math.PI / 180), lr * Math.sin(dir * Math.PI / 180)]);
     return M.wedge(c, M.dirOf(two(a)), M.dirOf(two(b)), r * c.u, k) +
       fade(k, word(p[0], p[1], show(ang2(a, b)) + "\u00b0", 34, { a: "middle", halo: true, w: 900 }));
@@ -4374,7 +4503,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   var SMALL = { ox: 130, oy: 800, u: 44 }, SMALLW = [100, 676, 570, 916];
   function small(S, names) {
     S.svg(M.map(SMALL, SMALLW, { bare: true, step: 1 }) + THREE.map(function (n) { return arrow([SMALL.ox, SMALL.oy], at(SMALL, two(n)), { w: 4 }); }).join(""));
-    var off = { Alice: [10, 2], Bob: [8, -8], Eve: [-36, -26] };
+    var off = { Alice: [10, 2], Bob: [8, -26], Eve: [-36, -26] };
     THREE.forEach(function (n, k) {
       var p = at(SMALL, two(n)), x = p[0] + off[n][0], y = p[1] + off[n][1];
       if (names) S.svg(word(x, y, n, 26, { halo: true }), { out: names });
@@ -4382,8 +4511,40 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     });
   }
 
-  /* Alice's vector close up, slides 9 and 10 */
-  var BIG = { ox: 680, oy: 800, u: 220 }, TIP = at(BIG, two("Alice")), FOOT = [TIP[0], BIG.oy], FX = 1310;
+  /* Alice's vector close up, slides 9 and 10: the map zoomed in, its window with a dashed frame, and the same frame in
+     the small map */
+  var BIG = { ox: 676, oy: 700, u: 200 }, BIGW = [640, 330, 1244, 850], TIP = at(BIG, two("Alice")), FOOT = [TIP[0], BIG.oy], FX = 1310;
+  function frame(w) { return [w[0] - 14, w[1] - 34, w[2] + 30, w[3] + 14]; }
+  function lookOf(r) {
+    return [0, 1, 2, 3].map(function (i) { return i % 2 ? SMALL.oy + (r[i] - BIG.oy) * SMALL.u / BIG.u : SMALL.ox + (r[i] - BIG.ox) * SMALL.u / BIG.u; });
+  }
+  function dashed(r, fill) { return rect(r[0], r[1], r[2] - r[0], r[3] - r[1], fill || "none", { stroke: GREY, sw: 2.5, dash: "7 5" }); }
+  /* the share z of the zoom from the small map (0) to the close-up (1) */
+  function closeUp(z, one) {
+    var c = M.camMix(SMALL, BIG, z), w = M.winMix(lookOf(BIGW), BIGW, z);
+    return dashed(M.winMix(lookOf(frame(BIGW)), frame(BIGW), z), V("Paper")) + M.map(c, w, { bare: true, step: 1 }) + fade(z, M.map(c, w, { step: 1, one: one || 0, grid: [V("UnlitFig"), 2.5] }));
+  }
+  /* the lengths of the two sides, as dimension lines */
+  function sides(k) {
+    return k ? M.dim([FOOT[0] + 30, FOOT[1]], [FOOT[0] + 30, TIP[1]], 10) : M.dim([BIG.ox, BIG.oy + 70], [FOOT[0], BIG.oy + 70], 10);
+  }
+
+  /* the three with length 1, small, in the left column of slide 11 */
+  var UNIT = { ox: 150, oy: 850, u: 210 }, UNITW = [104, 610, 440, 926];
+  function smallUnit(S) {
+    S.svg(M.map(UNIT, UNITW, { bare: true, step: 0.5, mid: circle(UNIT, UNITW) }) +
+      THREE.map(function (n) { return arrow([UNIT.ox, UNIT.oy], at(UNIT, M.unit(two(n))), { w: 5 }); }).join("") +
+      word(UNIT.ox + 222, UNIT.oy - 22, "length 1", 24, { col: GREY, halo: true }));
+    units(S, UNIT, 42, {});
+  }
+  /* the names of the three with length 1 at their tips */
+  function units(S, c, size, o) {
+    var off = { Alice: [14, -6], Bob: [14, -14], Eve: o.eve || [14, 18] };
+    THREE.forEach(function (n, k) {
+      var p = at(c, M.unit(two(n)));
+      label(S, top1(["x", "y", "z"][k]), p[0] + off[n][0], p[1] + off[n][1], size, { in: o.p ? o.p[k] : 1 });
+    });
+  }
 
   /* the three in space, small, in the left column of slide 13 */
   function small3(S) {
@@ -4477,21 +4638,34 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     } },
     /* 5 */
     { title: "A match for Bob", build: function (S) {
-      var o = { a: "Bob", y: 150, w: 96, h: 80, n: 2, sw: 108 }, X2 = 1280, k;
-      function put(b, x, p, sum) { var q = { b: b, x: x, cols: [x + 164, x + 304], score: x + 476, p: p, sum: sum }; for (k in o) q[k] = o[k]; return pair(S, q); }
-      var A = put("Alice", 680, [2, 3], 4), E = put("Eve", X2, [5, 6], 7);
+      var X = T.Margin, o = { a: "Bob", x: X, cols: [X + 164, X + 304], score: X + 476, y: 510, w: 96, h: 80, n: 2, sw: 108 }, k;
+      function put(e) { for (k in o) e[k] = o[k]; return pair(S, e); }
+      var A = put({ b: "Alice", in: 2, out: 6, p: [3, 4], sum: 5 }), E = put({ b: "Eve", in: 6, p: [7, 8], sum: 9, under: true });
+      var a = at(FAR, two("Alice")), b = at(FAR, two("Bob")), e = at(FAR, two("Eve")), c = { w: 76, h: 54 }, sa = [a[0] + 160, a[1] - 8], se = [e[0] - 76, e[1] + 8];
+      /* a match: a curve from Bob to Eve, over Alice; a line from Bob to Alice */
+      var far = [], t, i;
+      for (i = 0; i <= 60; i += 1) {
+        t = i / 60;
+        far.push([0, 1].map(function (j) {
+          return Math.pow(1 - t, 3) * b[j] + 3 * (1 - t) * (1 - t) * t * [930, 90][j] + 3 * (1 - t) * t * t * [1440, 130][j] + t * t * t * e[j];
+        }));
+      }
+      S.svg(M.map(FAR, FARW, { up: true }) + people3(FAR, null, { dots: true }), { cls: "map" });
       tell(S, "Who fits Bob better: Alice or Eve?", { in: 1 });
-      S.svg(M.ring(X2 + 476, E.yp, 132, 126), { in: 8 });
-      box(S, "5 is more than 4: Matchmaker sends Bob to Eve.", 680, 690, RIGHT - 680, { in: 8, out: 9 });
-      box(S, "But Alice fits Bob better: both like hiking and karaoke. Eve dislikes karaoke.", 680, 690, RIGHT - 680, { in: 9, out: 10 });
-      S.svg(M.ring(X2 + 164, E.yb, 114, 98), { in: 10 });
-      box(S, "Why does Eve win? Her numbers are huge.", 680, 690, RIGHT - 680, { in: 10 });
+      S.svg(chip(sa[0], sa[1], A.sum, c), { in: 5 });
+      S.svg(chip(se[0], se[1], E.sum, c), { in: 9 });
+      S.svg(M.path(far, INK, 6) + M.dotAt(b) + M.dotAt(e), { in: 10, out: 11 });
+      S.svg(M.ring(se[0], se[1], c.w + 20, c.h + 20), { in: 10, out: 11 });
+      box(S, "5 is more than 4: Matchmaker sends Bob to Eve.", 712, 800, RIGHT - 712, { in: 10, out: 11 });
+      S.svg(M.path(far, V("Ghost"), 4, { dash: "10 8" }) + M.dotAt(b) + M.dotAt(e) + line(b[0], b[1], a[0], a[1], INK, 6), { in: 11 });
+      box(S, "But Alice fits Bob better: both like hiking and karaoke. Eve dislikes karaoke.", 712, 800, RIGHT - 712, { in: 11, out: 12 });
+      S.svg(M.ring(o.cols[0], E.yb, 114, 98) + line(e[0], e[1], e[0], FAR.oy, INK, 3, "8 6"), { in: 12 });
+      box(S, "Why does Eve win? Her numbers are huge.", 712, 800, RIGHT - 712, { in: 12 });
       S.fact("Bob Alice", A.sum, 4); S.fact("Bob Eve", E.sum, 5);
     } },
     /* 6 */
     { title: "The angle", build: function (S) {
-      tell(S, "Alice, Bob and Eve on the map.", { in: 1, out: 2 });
-      tell(S, "One vector from the origin to each person.", { in: 2, out: 5 });
+      tell(S, "One vector from the origin to each person.", { in: 1, out: 5 });
       tell(S, "Alice and Bob: a small angle.", { in: 5 });
       tell(S, "Bob and Eve: a large angle.", { in: 6, y: 460 });
       live(S, function (g) {
@@ -4549,82 +4723,90 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     { title: "The length of " + m("x"), plain: "The length of x", build: function (S) {
       small(S, 2);
       tell(S, "How long is a vector?", { in: 1, out: 2 });
-      tell(S, "Alice is " + m("x") + ", Bob is " + m("y") + ", Eve is " + m("z") + ".", { in: 2, out: 7 });
-      tell(S, "Pythagoras: the square of the longest side is the sum of the squares of the other two.", { in: 7 });
-      S.svg(rect(116, 740, 140, 74, "none", { stroke: INK, sw: 3, dash: "7 5" }), { in: 3 });
+      tell(S, "Alice is " + m("x") + ", Bob is " + m("y") + ", Eve is " + m("z") + ".", { in: 2, out: 4 });
+      tell(S, m("x_1") + " is Alice's answer to hiking, " + m("x_2") + " her answer to karaoke.", { in: 4, out: 8 });
+      tell(S, "Pythagoras: the square of the longest side is the sum of the squares of the other two.", { in: 8 });
+      S.svg(dashed(lookOf(frame(BIGW))), { in: 3 });
+      live(S, function (g) { return g(3) ? closeUp(g(3)) : ""; }, { cls: "big", dur: { 3: 1100 } });
+      S.svg(line(BIG.ox, BIG.oy, FOOT[0], FOOT[1], INK, 6) + sides(0), { in: 5 });
+      S.svg(line(FOOT[0], FOOT[1], TIP[0], TIP[1] + 4, INK, 6) + M.rightAngle(FOOT, [-1, 0], [0, -1], 28) + sides(1), { in: 6 });
       live(S, function (g) {
-        if (!g(3)) return "";
         var c = M.camMix(SMALL, BIG, g(3));
-        return arrow([c.ox, c.oy], at(c, two("Alice")), { w: M.mix(4, 8, g(3)) });
-      }, { cls: "big", dur: { 3: 900 } });
-      tex(S, "x", TIP[0] + 14, TIP[1] - 8, 60, { in: 3, delay: 700 });
-      tex(S, "\\text{length of } x = " + norm("x"), FX, 240, 50, { in: 4 });
-      S.svg(line(BIG.ox, BIG.oy, FOOT[0], FOOT[1], INK, 5), { in: 5, motion: "drawOn" });
-      tex(S, "x_1", (BIG.ox + FOOT[0]) / 2, BIG.oy + 62, 54, { anchor: "middle", in: 5 });
-      S.svg(line(FOOT[0], FOOT[1], TIP[0], TIP[1] + 4, INK, 5), { in: 6, motion: "drawOn" });
-      S.svg(M.rightAngle(FOOT, [-1, 0], [0, -1], 30), { in: 6 });
-      tex(S, "x_2", TIP[0] + 24, (TIP[1] + FOOT[1]) / 2 + 16, 54, { in: 6 });
-      tex(S, norm("x"), (BIG.ox + TIP[0]) / 2 - 26, (BIG.oy + TIP[1]) / 2 - 30, 54, { anchor: "end", in: 8 });
-      tex(S, norm("x") + "^2 = x_1^2 + x_2^2", FX, 390, 50, { in: 9 });
-      tex(S, norm("x") + " = \\sqrt{x_1^2 + x_2^2}", FX, 530, 50, { in: 10 });
-      tex(S, "\\phantom{" + norm("x") + "} = \\sqrt{" + tn(2) + "^2 + " + tn(1) + "^2} \\approx " + l2("Alice").toFixed(2), FX, 660, 50, { in: 11 });
+        return g(3) ? arrow([c.ox, c.oy], at(c, two("Alice")), { w: M.mix(4, 8, g(3)) }) : "";
+      }, { cls: "vec", dur: { 3: 1100 } });
+      label(S, "x", TIP[0] + 12, TIP[1] - 10, 60, { in: 3, delay: 900 });
+      tex(S, "x = (x_1, x_2) = (" + tn(2) + ", " + tn(1) + ")", FX, 220, 50, { in: 4 });
+      label(S, "x_1 = " + tn(2), (BIG.ox + FOOT[0]) / 2, BIG.oy + 124, 48, { anchor: "middle", in: 5 });
+      label(S, "x_2 = " + tn(1), FOOT[0] + 46, (TIP[1] + FOOT[1]) / 2 + 14, 48, { in: 6 });
+      tex(S, "\\text{length of } x = " + norm("x"), FX, 390, 50, { in: 7 });
+      label(S, norm("x"), (BIG.ox + TIP[0]) / 2 - 26, (BIG.oy + TIP[1]) / 2 - 30, 54, { anchor: "end", in: 9 });
+      tex(S, norm("x") + "^2 = x_1^2 + x_2^2", FX, 500, 50, { in: 10 });
+      tex(S, norm("x") + " = \\sqrt{x_1^2 + x_2^2}", FX, 620, 50, { in: 11 });
+      tex(S, "\\phantom{" + norm("x") + "} = \\sqrt{" + tn(2) + "^2 + " + tn(1) + "^2} \\approx " + l2("Alice").toFixed(2), FX, 730, 50, { in: 12 });
+      S.fact("x", two("Alice").join(" "), "2 1");
       S.fact("length of x", l2("Alice").toFixed(2), "2.24");
     } },
     /* 10 */
     { title: "Divide by the length", two: true, build: function (S) {
-      var l = l2("Alice"), u = M.unit(two("Alice")), mid = (BIG.ox + FOOT[0]) / 2, L = l.toFixed(2);
-      var s = at(BIG, u), soft = V("UnlitFig");
+      var l = l2("Alice"), u = M.unit(two("Alice")), L = l.toFixed(2), O = [BIG.ox, BIG.oy], s = at(BIG, u), soft = V("UnlitFig");
       small(S);
       tell(S, "Alice's triangle, in numbers.", { in: 1, out: 2 });
       tell(S, "Divide all three sides by the length: the direction stays, the length becomes 1.", { in: 2, out: 5 });
-      tell(S, m("x") + " divided by its length has length 1.", { in: 5, out: 6 });
+      tell(S, "We call it " + m(top1("x")) + ", " + m("x") + " with a circle: the same direction, length 1.", { in: 5, out: 6 });
       tell(S, "The same for Bob and Eve.", { in: 6 });
+      live(S, function (g) { return closeUp(1, 20 * g(5)); }, { cls: "big", dur: { 5: 500 } }); /* the 1 of the hiking axis makes room for the circle */
+      S.svg(sides(0) + sides(1), { out: 5 });
       live(S, function (g) {
-        var k = M.mix(1, 1 / l, g(2)), t = at(BIG, [2 * k, k]), f = [t[0], BIG.oy], old = g(2) > 0;
-        return (old ? M.path([[BIG.ox, BIG.oy], FOOT, TIP], soft, 4, { shut: true }) : "") +
-          line(BIG.ox, BIG.oy, f[0], f[1], INK, 5) + line(f[0], f[1], t[0], t[1] + 4, INK, 5) + arrow([BIG.ox, BIG.oy], t, { w: 8 });
-      }, { cls: "big10", dur: { 2: 1000 } });
-      tex(S, tn(2), mid + 60, BIG.oy + 58, 50, { anchor: "middle" });
-      tex(S, tn(1), TIP[0] + 24, (TIP[1] + FOOT[1]) / 2 + 16, 50);
-      tex(S, L, mid - 26, (BIG.oy + TIP[1]) / 2 - 30, 50, { anchor: "end" });
-      tex(S, "1", (BIG.ox + s[0]) / 2 - 14, (BIG.oy + s[1]) / 2 - 16, 50, { anchor: "end", in: 2, delay: 900 });
-      tex(S, tn(u[0], 2), (BIG.ox + s[0]) / 2, BIG.oy + 58, 50, { anchor: "middle", in: 3 });
-      tex(S, tn(u[1], 2), s[0] + 16, (BIG.oy + s[1]) / 2 + 18, 50, { in: 4 });
-      tex(S, "\\dfrac{" + L + "}{" + L + "} = 1", FX, 230, 50, { in: 2, delay: 900 });
-      tex(S, "\\dfrac{" + tn(2) + "}{" + L + "} \\approx " + tn(u[0], 2), FX, 370, 50, { in: 3 });
-      tex(S, "\\dfrac{" + tn(1) + "}{" + L + "} \\approx " + tn(u[1], 2), FX, 510, 50, { in: 4 });
-      ["Alice", "Bob", "Eve"].forEach(function (n, k) {
+        var k = M.mix(1, 1 / l, g(2)), t = at(BIG, [2 * k, k]), f = [t[0], BIG.oy];
+        return fade(g(5), circle(BIG, BIGW)) +
+          (g(2) > 0 ? fade(1 - g(5), M.path([O, FOOT, TIP], soft, 4, { shut: true })) : "") +
+          fade(1 - g(6), line(O[0], O[1], f[0], f[1], INK, 6) + line(f[0], f[1], t[0], t[1] + 4, INK, 6)) + arrow(O, t, { w: 8 }) +
+          fade(g(6), arrow(O, at(BIG, M.unit(two("Bob"))), { w: 8 }) + arrow(O, at(BIG, M.unit(two("Eve"))), { w: 8 }));
+      }, { cls: "tri", dur: { 2: 1000, 5: 500, 6: 500 } });
+      label(S, tn(2), (O[0] + FOOT[0]) / 2, BIG.oy + 122, 50, { anchor: "middle", out: 5 });
+      label(S, tn(1), FOOT[0] + 56, (TIP[1] + FOOT[1]) / 2 + 16, 50, { out: 5 });
+      label(S, L, M.mix(O[0], TIP[0], 0.55) - 30, M.mix(O[1], TIP[1], 0.55) - 32, 50, { anchor: "end", out: 5 });
+      label(S, "1", (O[0] + s[0]) / 2 - 14, (O[1] + s[1]) / 2 - 16, 50, { anchor: "end", in: 2, out: 6, delay: 900 });
+      label(S, tn(u[0], 2), (O[0] + s[0]) / 2, BIG.oy + 56, 48, { anchor: "middle", in: 3, out: 6 });
+      label(S, tn(u[1], 2), s[0] + 32, (O[1] + s[1]) / 2 + 20, 48, { in: 4, out: 6 });
+      units(S, BIG, 54, { p: [5, 6, 6], eve: [16, 56] });
+      tex(S, over(norm("x"), norm("x")) + " = " + over(L, L) + " = 1", FX, 194, 46, { in: 2, delay: 900 });
+      tex(S, over("x_1", norm("x")) + " = " + over(tn(2), L) + " \\approx " + tn(u[0], 2), FX, 318, 46, { in: 3 });
+      tex(S, over("x_2", norm("x")) + " = " + over(tn(1), L) + " \\approx " + tn(u[1], 2), FX, 442, 46, { in: 4 });
+      tex(S, top1("x") + " = " + entries("x", [1, 2]), FX, 586, 46, { in: 5 });
+      THREE.forEach(function (n, k) {
         var v = M.unit(two(n)), q = ["x", "y", "z"][k];
-        tex(S, "\\dfrac{" + q + "}{" + norm(q) + "} \\approx (" + tn(v[0], 2) + ",\\ " + tn(v[1], 2) + ")", FX, 650 + 118 * k, 46, { in: k ? 6 : 5 });
+        tex(S, (k ? top1(q) : "\\phantom{" + top1(q) + "}") + " \\approx (" + tn(v[0], 2) + ", " + tn(v[1], 2) + ")", FX, 704 + 84 * k, 46, { in: k ? 6 : 5 });
         S.fact("unit " + n, show(v[0], 2) + " " + show(v[1], 2), ["0.89 0.45", "0.45 0.89", "0.98 \u22120.22"][k]);
       });
     } },
     /* 11 */
     { title: "Cosine similarity", build: function (S) {
-      var F = 52, y1 = 220, y2 = 385;
-      function over(t, q) { return "\\dfrac{" + t + "}{" + q + "}"; }
-      small(S);
-      tell(S, "Both vectors with length 1, then the inner product.", { in: 1, out: 3 });
+      var F = 52, both = top1("x") + " \\cdot " + top1("y"), cs = "\\text{cosine similarity of } x \\text{ and } y = " + both, len2 = norm("x") + "\\," + norm("y");
+      smallUnit(S);
+      tell(S, "It is simply the inner product of " + m(top1("x")) + " and " + m(top1("y")) + ".", { in: 1, out: 2 });
+      tell(S, "Written out, entry by entry.", { in: 2, out: 3 });
       tell(S, "The two lengths come out as one denominator.", { in: 3, out: 4 });
-      tell(S, "The inner product, divided by both lengths.", { in: 4, out: 7 });
+      tell(S, "The inner product of " + m("x") + " and " + m("y") + ", divided by both lengths.", { in: 4, out: 7 });
       tell(S, "Matchmaker now sends Bob to Alice.", { in: 7 });
-      tex(S, over("x", norm("x")) + " \\cdot " + over("y", norm("y")), 680, y1, F, { in: 1 });
-      tex(S, "= " + over("x_1", norm("x")) + "\\," + over("y_1", norm("y")) + " + " + over("x_2", norm("x")) + "\\," + over("y_2", norm("y")), 934, y1, F, { in: 2 });
-      tex(S, "= " + over("x_1 y_1 + x_2 y_2", norm("x") + "\\," + norm("y")), 934, y2, F, { in: 3 });
-      S.svg(rect(680, 492, RIGHT - 680, 172, V("White"), { stroke: INK, sw: 3 }), { in: 4 });
-      tex(S, "\\text{cosine similarity of } x \\text{ and } y \\;=\\; " + over("x \\cdot y", norm("x") + "\\," + norm("y")), 730, 576, 56, { in: 4 });
+      S.svg(rect(680, 124, RIGHT - 680, 180, V("White"), { stroke: INK, sw: 3 }));
+      tex(S, cs, 726, 222, 54);
+      tex(S, "\\phantom{" + cs + "} = " + over("x \\cdot y", len2), 726, 222, 54, { in: 4 });
+      tex(S, both + " = " + over("x_1", norm("x")) + "\\," + over("y_1", norm("y")) + " + " + over("x_2", norm("x")) + "\\," + over("y_2", norm("y")), 726, 420, F, { in: 2 });
+      tex(S, "\\phantom{" + both + "} = " + over("x_1 y_1 + x_2 y_2", len2), 726, 580, F, { in: 3 });
       [["Bob", "Alice"], ["Bob", "Eve"]].forEach(function (p, k) {
-        var x = 680 + 592 * k, a = two(p[0]), b = two(p[1]), v = cos2(p[0], p[1]), y = 800;
+        var x = 680 + 592 * k, a = two(p[0]), b = two(p[1]), v = cos2(p[0], p[1]), y = 780;
         S.svg(word(x, y, p[0] + ", " + p[1], 34) + chip(x + 492, y, v, { max: 1, dec: 2, w: 112, h: 68 }), { in: 5 + k });
-        tex(S, over(tn(M.dot(a, b)), M.len(a).toFixed(2) + " \\cdot " + M.len(b).toFixed(2)) + " \\approx", x + 192, y + 12, 40, { in: 5 + k });
+        tex(S, over(tn(M.dot(a, b)), M.len(a).toFixed(2) + " \\cdot " + M.len(b).toFixed(2)) + " \\approx", x + 192, y - 7, 40, { in: 5 + k });
         S.fact("cosine " + p.join(" "), M.dot(a, b) + "/(" + M.len(a).toFixed(2) + " " + M.len(b).toFixed(2) + ") " + show(v, 2),
           ["4/(2.24 2.24) 0.80", "5/(2.24 9.22) 0.24"][k]);
       });
-      S.svg(M.ring(680 + 492, 800, 132, 88), { in: 7 });
+      S.svg(M.ring(680 + 492, 780, 132, 88), { in: 7 });
     } },
     /* 12 */
     { title: "A third question", build: function (S) {
-      var cols = [276, 398, 520], ys = [668, 744, 820], c = { w: 102, h: 60 }, B = { ox: 800, oy: 806, u: 98 };
+      var cols = [276, 398, 520], ys = [668, 744, 820], c = { w: 102, h: 60 }, B = { ox: 800, oy: 806, u: 98 }, W = [684, 124, 1808, 950];
+      var v = { turn: M.VIEW.turn, tilt: M.VIEW.tilt }, ends = [[0, -3, 0], [9, -3, 0], [9, 3, 0], [0, 3.35, 0], [9.9, 0, 0], [0, 0, 6.8], P.Alice, P.Bob, P.Eve];
       tell(S, "Matchmaker also asks: do you like chess?", { in: 1, out: 3 });
       tell(S, "The map lies down on the floor, and chess goes straight up.", { in: 3, out: 5 });
       tell(S, "Two vectors still form an angle, and we compare it as before.", { in: 5 });
@@ -4632,46 +4814,98 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         return word(T.Margin, ys[k], n, 34) + chip(cols[0], ys[k], P[n][0], c) + chip(cols[1], ys[k], P[n][1], c);
       }).join(""));
       S.svg(word(cols[2], 606, "chess", 26, { a: "middle", col: GREY }) + THREE.map(function (n, k) { return chip(cols[2], ys[k], P[n][2], c); }).join(""), { in: 2 });
-      live(S, function (g) {
-        var k = g(3), cam = M.camMix(FAR, B, k), q = M.floor(cam, k), up = g(4), o = q([0, 0, 0]), out = floorGrid(q, 9, -3, 3);
-        out += arrow(q([0, 0]), q([9.9, 0]), { w: 3, head: 18 }) + arrow(q([0, -3]), q([0, 3.35]), { w: 3, head: 18 });
-        var h = q([9.9, 0]), r = q([0, 3.35]);
-        out += word(h[0] - 36 * k, h[1] - 30 + 6 * k, "hiking", 28, { a: "end", col: GREY, halo: true }) + word(r[0] + 20 - 32 * k, r[1] - 4 - 24 * k, "karaoke", 28, { col: GREY, halo: true });
-        if (k > 0.05) { var t = q([0, 0, 6.8 * k]); out += arrow(o, t, { w: 3, head: 18 }) + fade(k, word(t[0] + 20, t[1] + 4, "chess", 28, { col: GREY, halo: true })); }
-        out += wedge3(q, "Bob", "Eve", 2.6, g(6), 218, 206) + wedge3(q, "Alice", "Bob", 1.4, g(5), 66, 180);
-        return out + THREE.map(function (n) {
+      /* the name of an axis: at the place first, near its tip e, in the first view and on the flat map; beyond the tip,
+         inside the picture, as the view turns away (off: 0 to 1) */
+      function axis(from, e, s, first, off) {
+        var w = 0.56 * 28 * s.length, p = M.beyond(from, e, w, 28, 12);
+        p = [Math.min(RIGHT - w / 2, Math.max(684 + w / 2, p[0])), Math.min(944, Math.max(124, p[1]))];
+        return { x: M.mix(first[0], p[0], off), y: M.mix(first[1], p[1], off), s: s, size: 28, o: { col: GREY } };
+      }
+      /* a person's name: beside the tip p, right of it while the vector points right, left of it while it points left */
+      function name(o, p, n) {
+        var side = Math.tanh((p[0] - o[0] + 12) / 10);
+        return { x: p[0] + side * (16 + 0.28 * 32 * n.length), y: p[1] - 12, s: n, size: 32, move: true };
+      }
+      var pic = live(S, function (g) {
+        var k = g(3), q = M.floor(M.camMix(FAR, M.orbit(B, v, [4.5, 0, 2.5], ends, W), k), k, v), up = g(4), o = q([0, 0, 0]);
+        var h = q([9.9, 0]), r = q([0, 3.35]), t = q([0, 0, 6.8 * k]), out = floorGrid(q, 9, -3, 3), ax = { w: 3, head: 18 };
+        var off = Math.min(1, (Math.abs(((v.turn - M.VIEW.turn) % 360 + 540) % 360 - 180) + Math.abs(v.tilt - M.VIEW.tilt)) / 25) * k;
+        out += arrow(o, h, ax) + arrow(q([0, -3]), r, ax) + (k > 0.05 ? arrow(o, t, ax) : "");
+        out += M.wedge3(q, P.Bob, P.Eve, 2.6, g(6)) + M.wedge3(q, P.Alice, P.Bob, 1.4, g(5));
+        out += THREE.map(function (n) {
           var a = P[n], f = q([a[0], a[1], 0]), p = q([a[0], a[1], a[2] * up]);
-          return (up > 0 ? line(f[0], f[1], p[0], p[1], GREY, 3, "8 6") + D.circ(f[0], f[1], 5, GREY) : "") + arrow(o, p) + word(p[0] + 16, p[1] - 12, n, 32, { halo: true });
+          return (up > 0 ? line(f[0], f[1], p[0], p[1], GREY, 3, "8 6") + D.circ(f[0], f[1], 5, GREY) : "") + arrow(o, p);
         }).join("");
+        return out + M.words(["Eve", "Bob", "Alice"].map(function (n) { var a = P[n]; return name(o, q([a[0], a[1], a[2] * up]), n); }).concat([
+          degrees(q, "Alice", "Bob", g(5), 0.5, 2.04), degrees(q, "Bob", "Eve", g(6), 0.77, 3.08),
+          axis(o, h, "hiking", [h[0] - 47 - 36 * k, h[1] - 30 + 6 * k], off), axis(q([0, -3]), r, "karaoke", [r[0] + 75 - 32 * k, r[1] - 4 - 24 * k], off),
+          { x: t[0] + 59, y: t[1] + 4, s: "chess", size: 28, op: k, o: { col: GREY } }]));
       }, { cls: "floor", dur: { 3: 1500, 4: 1000, 5: 600, 6: 700 } });
+      M.hold(S, [650, 104, 1824, 964], v, pic.redraw, { in: 3 });
       S.fact("angles in space", show(M.angle(P.Alice, P.Bob)) + " " + show(M.angle(P.Bob, P.Eve)), "27 59");
     } },
     /* 13 */
     { title: "The length in 3 dimensions", two: true, build: function (S) {
-      var c = { ox: 740, oy: 850, u: 246 }, q = M.floor(c, 1), a = P.Alice, O = q([0, 0, 0]), A1 = q([a[0], 0, 0]), A2 = q([a[0], a[1], 0]), Z = q(a), F = 48, X = 1290;
-      function mid(p, r, dx, dy) { return [(p[0] + r[0]) / 2 + dx, (p[1] + r[1]) / 2 + dy]; }
-      function lab(src, p, o) { tex(S, src, p[0], p[1], 52, o); }
+      var c = { ox: 740, oy: 850, u: 246 }, W = [640, 120, 1262, 950], a = P.Alice, l = M.len(a), X = 1290, F = 46;
+      var v = { turn: M.VIEW.turn, tilt: M.VIEW.tilt }, ends = [[0, 0, 0], [2, 0, 0], [0, 1, 0], [2, 1, 0], a], labs = [];
+      var O = A(0, 0, 0), A1 = A(a[0], 0, 0), A2 = A(a[0], a[1], 0), u = M.unit(a);
+      function eye() { return M.floor(M.orbit(c, v, [1, 0.5, 1], ends, W), 1, v); }
+      function size(p, k) { return p.map(function (t) { return t * k; }); }
+      /* a label that keeps its place beside the picture as it turns: place(q) is its middle, its third entry (if any)
+         how much of it shows */
+      function lab(src, place, o) {
+        function put(q) { var p = place(q); return [p[0], p[1] + 11, p.length > 2 ? p[2] : 1]; }
+        var p = put(eye()), it = label(S, src, p[0], p[1], 50, { anchor: "middle", in: o && o.in, delay: o && o.delay });
+        labs.push(function (q) {
+          var z = put(q);
+          it.el.firstChild.style.opacity = z[2];
+          if (z[0] === it.x && z[1] === it.y) return;
+          it.x = z[0]; it.y = z[1];
+          it.el.style.transform = "translate(" + z[0] + "px," + z[1] + "px)";
+        });
+      }
+      function side(p, r, out, d, f) {
+        return function (q) {
+          var a1 = q(p), b1 = q(r);
+          return M.beside(q, p, r, out, d, f == null ? 0.5 : f).concat(Math.min(1, Math.max(0, (Math.hypot(b1[0] - a1[0], b1[1] - a1[1]) - 40) / 50)));
+        };
+      }
       small3(S);
       tell(S, "Alice again: " + m("x_1") + " and " + m("x_2") + " lie on the floor.", { in: 1, out: 2 });
       tell(S, "On the floor, Pythagoras as before.", { in: 2, out: 3 });
       tell(S, m("x_3") + " goes straight up, at a right angle to the floor.", { in: 3, out: 4 });
-      tell(S, "Pythagoras a second time.", { in: 4 });
-      S.svg(floorGrid(q, 2, 0, 1) + M.path([O, A1, A2], INK, 5) + rightAngle3(q, A(a[0], 0, 0), [-1, 0, 0], [0, 1, 0], 0.14));
-      S.svg(arrow(O, Z, { w: 8 }));
-      lab("x", [Z[0] + 16, Z[1] + 4]);
-      lab("x_1", mid(O, A1, 6, 62), { anchor: "middle" });
-      lab("x_2", mid(A1, A2, 34, 0));
-      S.svg(line(O[0], O[1], A2[0], A2[1], INK, 5, "12 8"), { in: 2 });
-      lab("d", mid(O, A2, -4, -18), { anchor: "middle", in: 2 });
-      S.svg(line(A2[0], A2[1], Z[0], Z[1] + 4, INK, 5) + rightAngle3(q, A(a[0], a[1], 0), M.unit([-a[0], -a[1], 0]), [0, 0, 1], 0.14), { in: 3 });
-      lab("x_3", mid(A2, Z, 22, 16), { in: 3 });
-      lab(norm("x"), mid(O, Z, -34, -10), { anchor: "end", in: 4 });
-      tex(S, "d^2 = x_1^2 + x_2^2", X, 230, F, { in: 2 });
-      tex(S, norm("x") + "^2 = d^2 + x_3^2", X, 370, F, { in: 4 });
-      tex(S, "\\phantom{" + norm("x") + "^2} = x_1^2 + x_2^2 + x_3^2", X, 470, F, { in: 5 });
-      tex(S, norm("x") + " = \\sqrt{x_1^2 + x_2^2 + x_3^2}", X, 620, F, { in: 6 });
-      tex(S, "\\phantom{" + norm("x") + "} = \\sqrt{" + tn(a[0]) + "^2 + " + tn(a[1]) + "^2 + " + tn(a[2]) + "^2} = " + M.len(a), X, 750, F, { in: 7 });
-      S.fact("length in space", M.len(a), 3);
+      tell(S, "Pythagoras a second time.", { in: 4, out: 8 });
+      tell(S, m(top1("x")) + ": divide every entry by the length, as before.", { in: 8 });
+      var pic = live(S, function (g) {
+        var q = eye(), k = M.mix(1, 1 / l, g(8)), o = q(O), old = g(8) > 0, soft = V("UnlitFig");
+        /* Alice's figure, scaled by s, in the colour col */
+        function figure(s, col) {
+          var p1 = q(size(A1, s)), p2 = q(size(A2, s)), t = q(size(a, s));
+          return M.path([o, p1, p2], col, 5) + fade(g(2), line(o[0], o[1], p2[0], p2[1], col, 5, "12 8")) + fade(g(3), line(p2[0], p2[1], t[0], t[1], col, 5)) +
+            arrow(o, t, { w: 8, col: col });
+        }
+        labs.forEach(function (f) { f(q); });
+        return floorGrid(q, 2, 0, 1) + (old ? figure(1, soft) : rightAngle3(q, A1, [-1, 0, 0], [0, 1, 0], 0.14) +
+          fade(g(3), rightAngle3(q, A2, M.unit([-a[0], -a[1], 0]), [0, 0, 1], 0.14))) + figure(k, INK);
+      }, { cls: "space", dur: { 2: 350, 3: 350, 8: 1100 } });
+      lab("x", function (q) { return M.beyond(q(O), q(a), 26, 50, 12); });
+      lab("x_1", side(O, A1, [0, -1, 0], 44));
+      lab("x_2", side(A1, A2, [1, 0, 0], 48));
+      lab("d", side(O, A2, [-1, 2, 0], 32), { in: 2 });
+      lab("x_3", side(A2, a, [2, 1, 0], 46), { in: 3 });
+      lab(norm("x"), side(O, a, [-3.2, -3.6, 5], 62, 0.6), { in: 4 });
+      lab(top1("x"), side(O, a, [4, 2, -5], 38, 1 / l), { in: 8, delay: 900 });
+      tex(S, "x = (x_1, x_2, x_3) = (" + a.map(function (t) { return tn(t); }).join(",\\, ") + ")", X, 160, F);
+      tex(S, "d^2 = x_1^2 + x_2^2", X, 255, F, { in: 2 });
+      tex(S, norm("x") + "^2 = d^2 + x_3^2", X, 342, F, { in: 4 });
+      tex(S, "\\phantom{" + norm("x") + "^2} = x_1^2 + x_2^2 + x_3^2", X, 418, F, { in: 5 });
+      tex(S, norm("x") + " = \\sqrt{x_1^2 + x_2^2 + x_3^2}", X, 514, F, { in: 6 });
+      tex(S, "\\phantom{" + norm("x") + "} = \\sqrt{" + a.map(function (t) { return tn(t) + "^2"; }).join(" + ") + "} = " + l, X, 600, F, { in: 7 });
+      tex(S, top1("x") + " = " + entries("x", [1, 2, 3]), X, 718, F, { in: 8 });
+      tex(S, "\\phantom{" + top1("x") + "} = \\left(" + a.map(function (t) { return over(tn(t), l); }).join(",\\ ") + "\\right)", X, 850, F, { in: 9 });
+      M.hold(S, [620, 104, 1274, 964], v, pic.redraw);
+      S.fact("length in space", l, 3);
+      S.fact("unit in space", M.len(u).toFixed(6) + " " + size(u, 3).map(Math.round).join(" "), "1.000000 2 1 2");
     } },
     /* 14 */
     { title: "The match in 3 dimensions", two: true, build: function (S) {
@@ -4696,7 +4930,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     } },
     /* 15 */
     { title: "Any number of questions", two: true, build: function (S) {
-      var X = 1000, F = 52, ys = [230, 390, 560];
+      var X = 1000, F = 50, ys = [190, 320, 460, 610];
       function name(s, y, k) { S.svg(word(680, y - 18, s, 32, { col: GREY }), { in: k }); }
       tell(S, m("n") + " questions: " + m("n") + " numbers per person.", { in: 1 });
       name("two people", ys[0], 1);
@@ -4705,8 +4939,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       tex(S, "x \\cdot y = x_1 y_1 + x_2 y_2 + \\cdots + x_n y_n", X, ys[1], F, { in: 2 });
       name("length", ys[2], 3);
       tex(S, norm("x") + " = \\sqrt{x_1^2 + x_2^2 + \\cdots + x_n^2}", X, ys[2], F, { in: 3 });
-      S.svg(rect(680, 668, RIGHT - 680, 190, V("White"), { stroke: INK, sw: 3 }), { in: 4 });
-      tex(S, "\\text{cosine similarity of } x \\text{ and } y \\;=\\; \\dfrac{x \\cdot y}{" + norm("x") + "\\," + norm("y") + "}", 730, 761, 58, { in: 4 });
+      name("scaled to length 1", ys[3], 4);
+      tex(S, top1("x") + " = " + entries("x", [1, ".", "n"]), X, ys[3], F, { in: 4 });
+      S.svg(rect(680, 730, RIGHT - 680, 180, V("White"), { stroke: INK, sw: 3 }), { in: 5 });
+      tex(S, "\\text{cosine similarity of } x \\text{ and } y = " + top1("x") + " \\cdot " + top1("y") + " = " +
+        over("x \\cdot y", norm("x") + "\\," + norm("y")), 726, 828, 54, { in: 5 });
     } }
   ];
 
@@ -4716,12 +4953,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     function add(a, b) { return a.map(function (t, i) { return t + s * b[i]; }); }
     return M.path([q(add(p, u)), q(add(add(p, u), v)), q(add(p, v))], INK, 3);
   }
-  /* the angle between two people in space, radius r units, the share k of it, its degrees dx px right of the origin
-     and dy px above it */
-  function wedge3(q, a, b, r, k, dx, dy) {
-    var o = q([0, 0, 0]);
-    return k <= 0 ? "" : M.wedge3(q, P[a], P[b], r, k) +
-      fade(k, word(o[0] + dx, o[1] - dy, show(M.angle(P[a], P[b])) + "\u00b0", 32, { a: "middle", halo: true, w: 900 }));
+  /* the degrees of the angle between two people in space, the share k of it shown: on the ray at the share f of the way
+     from a to b, rl units from the origin; faded where the angle is seen from its edge */
+  function degrees(q, a, b, k, f, rl) {
+    var ub = M.unit(P[b]), p = q(M.unit(M.unit(P[a]).map(function (t, i) { return M.mix(t, ub[i], f); })).map(function (t) { return t * rl; }));
+    return { x: p[0], y: p[1], s: show(M.angle(P[a], P[b])) + "\u00b0", size: 32, o: { w: 900 }, op: k * Math.min(1, Math.max(0, (M.open(q, P[a], P[b]) - 0.12) / 0.2)) };
   }
 
   /* each slide: its number, the running head, its title; under the squares the click on screen, for the review */

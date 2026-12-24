@@ -56,7 +56,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `efeb0f3` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `efeb0f3` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `227699c` |
-| `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `a402de8` |
+| `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `6076b1c` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1891de1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `1891de1` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `60baca5` |
@@ -523,3 +523,7 @@ Visualizations, Coding exercises.
   folder copied.
 - 2026-12-24: the module recopied, w1-cx-private `efeb0f3` (G28): the market's page 4, a mini-batch of 20, its loop
   and its run to epoch 40 (scenes 42 to 44); only this folder copied.
+- 2026-12-24: flop poker recopied, w1-lecture-material `6076b1c`, the corrections of the review of every click: what makes each
+  combination and which of two equal ones wins; the arena's four results of a decision played out on the table; the board
+  climbed, the loop from a change to the board, the course site's address on the last slide; 132 clicks; only this
+  folder copied.

@@ -4314,6 +4314,7 @@ window.PT_FACTS = {
  "chips per 100": "random +78.5 (2.5), always pass +15.2 (1.0), always raise 2 +73.7 (2.7), rule -31.8 (1.5)",
  "combination cards": "5",
  "combination examples": "Ah Qh 7h 4h 2h; 5s 6d 7c 8h 9d; 8s 8d 8c Kc 4s; Qs Qd 5h 5c 9s; Jc Jd As 7s 3d",
+ "combination notes": "flush: 5 of one suit; straight: 5 ranks in a row; three of a kind: 3 of one rank; pair: 2 of one rank",
  "combinations": "flush, straight, three of a kind, two pairs, pair",
  "cpu ms": "0.5",
  "draws": "1,000",
@@ -4369,7 +4370,7 @@ window.PT_FACTS = {
  "out rows": [
   "No data_round_<n>.npz here: data_rehearsal.npz from the course site, the games of a rehearsal.",
   "Data: data_rehearsal.npz, round 1",
-  "X: (400000, 37)  Y: (400000, 4)  (a row: one decision; X: its 37 inputs, the cards as ranks/suits; Y: the chips after fold, pass, raise 1, raise 2)",
+  "X: (400000, 37)  Y: (400000, 4)  (a row: one decision; hand and flop: ranks/suits)",
   "row  hand   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2",
   "0    97/ch  KK7/ddh          1           1            1       -1     -1       -2       -3",
   "1    94/cs  AQ4/cch          1           2            1       -1     +2       -3       -4",
@@ -4383,6 +4384,7 @@ window.PT_FACTS = {
  "per draws": "2, 4, 23, 48, 423",
  "practice deals": "2,000",
  "raises": "1, 2",
+ "rank order": "2 to 10, then J, Q, K, A",
  "ranks": "2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A",
  "requests": "128 wide, 10 epochs",
  "rows": "400,000",
@@ -6876,7 +6878,8 @@ window.PT_FACTS = {
      tip stops at the pane's edge (o.at [1148, y]).
    PTT.combos(S, { in, rows, arrow, figures, remark, delay }): the pane "Valid combinations": a part without a click comes
      with the pane; a click given: on the pane's click after it has come, else on its own: rows (the five, one after
-     another), arrow ("least likely" to "most likely"), figures ("of 1,000", one after another), remark ("no combination").
+     another: the name, under it in Grey what makes it, key "combination notes", then its five cards), arrow ("least
+     likely" to "most likely"), figures ("of 1,000", one after another), remark ("no combination").
      c.end: { in, rows, arrow, figures, remark }, the ms of each; c.rows [5], c.arrow, c.head, c.figures [5], c.remark.
    - c.light(at, row, who, delay, t): row ("flush", "straight", "three of a kind", "two pairs", "pair", or "none" the
      remark) lights, the head of who in place of its figure, flown from the seat of table t (no t: it pops in).
@@ -7594,7 +7597,8 @@ window.PT_FACTS = {
   function combos(S, o) {
     o = o || {};
     var c = pane(S, { in: o.in, delay: o.delay, still: o.still, title: "Valid combinations" }), names = items(F(S, "combinations")), sets = F(S, "combination examples").split("; ");
-    var per = items(F(S, "per draws")), at = c.at, L = PANE.left, R = PANE.right;
+    var per = items(F(S, "per draws")), at = c.at, L = PANE.left, R = PANE.right, notes = {};
+    F(S, "combination notes").split("; ").forEach(function (q) { var p = q.split(": "); notes[p[0]] = p[1]; });
     c.names = names;
     c.end = { in: c.end, rows: c.end, arrow: c.end, figures: c.end, remark: c.end };
     if (names.length !== 5 || sets.length !== 5 || per.length !== 5) bad("five combinations, five sets, five figures");
@@ -7602,7 +7606,9 @@ window.PT_FACTS = {
     function wait(b, t) { return b === at ? Math.max(c.end.in, t || 0) : t || 0; }
     c.rows = names.map(function (n, k) {
       var y = rowY(k);
-      return c.put(word(L, y + ROW.h / 2 + 0.362 * T.Label, n, "Ink") + smalls(sets[k].split(" "), STRONG[k], ROW.cards, y), o.rows ? { in: o.rows } : {});
+      var said = notes[n] ? word(L, y + 30, n, "Ink") + D.text(L, y + 64, notes[n], 28, V("Grey"), { anchor: "start", weight: 500, ls: "0" }) :
+        word(L, y + ROW.h / 2 + 0.362 * T.Label, n, "Ink");
+      return c.put(said + smalls(sets[k].split(" "), STRONG[k], ROW.cards, y), o.rows ? { in: o.rows } : {});
     });
     if (o.rows) { S.cascade(c.rows, o.rows, { delay: wait(o.rows) }); c.end.rows = wait(o.rows) + T.Cascade; }
     var ax = 1186, y0 = 190, y1 = 764, h = 18, m = [D.line(ax, y0, ax, y1 - h, V("Ink"), 5), D.poly([[ax, y1], [ax - h / 2, y1 - h], [ax + h / 2, y1 - h]], V("Ink")),
@@ -7788,7 +7794,9 @@ window.PT_FACTS = {
      (600): the wall's top left and height; o.cells (PTR.CELLS); o.cols, o.rows: the keys of its two numbers ("features" or
      "outputs", "rows"); o.side: "left" or "right", where the rows' line stands; o.tex: its symbol, o.inner: px from the
      wall to it; o.values: the numbers of the lit row; o.share: where that row stands (0 to 1); o.seed; o.delay. Returns
-     { wall, k (its row), box, lit, bands, dims, sym, end }. */
+     { wall, k (its row), box, lit, bands, dims, sym, end }.
+   - PTR.wallOf(S, o, values): that wall at rest, o as PTR.into's, values its lit row's: { wall (PTW.wall), k (the lit row), lit,
+     dims [top, side] (markup), sym { tex, x, base, size, anchor } (DL.texAt's) }; scene 9 starts from it. */
 (function (global) {
   "use strict";
   var D = global.DL, T = D.T, V = D.V, PTC = global.PTC, PTT = global.PTT, PTW = global.PTW, DATA = D.ROLES.data;
@@ -7995,32 +8003,37 @@ window.PT_FACTS = {
 
   /* ==== a row shrinks into its row of a wall */
   var CELLS = { cell: 3, gap: 1 };
-  function into(S, at, o) {
-    var r = o.row, c = o.cells || CELLS, n = +F(S, o.cols), w = PTW.size(n, c), h = o.h || 600, d = o.delay || 0, e = d + T.Shrink, k = 0, seed = o.seed || 7, out = {};
-    var X = PTW.wall({ x: o.x, y: o.y, w: w, h: h, role: "data", seed: seed, cell: c.cell, gap: c.gap }), want = o.y + h * (o.share == null ? 0.3 : o.share);
+  /* the wall of o as it stands after PTR.into, values the numbers of its lit row */
+  function wallOf(S, o, values) {
+    var c = o.cells || CELLS, n = +F(S, o.cols), w = PTW.size(n, c), h = o.h || 600, k = 0, left = o.side !== "right", gap = o.inner || 48;
+    var X = PTW.wall({ x: o.x, y: o.y, w: w, h: h, role: "data", seed: o.seed || 7, cell: c.cell, gap: c.gap }), want = o.y + h * (o.share == null ? 0.3 : o.share);
     for (var i = 0; i < X.nrows; i += 1) if (Math.abs(X.wall.cy(i) - want) < Math.abs(X.wall.cy(k) - want)) k = i;
-    var b = [o.x, o.y, w, h], dims = { size: FS, off: 24 }, left = o.side !== "right", mid = o.y + h / 2 + 0.34 * T.Formula, cy = X.wall.cy(k);
-    PTT.fade(S, [r.sym, r.dims, r.heads || []], at, d);
-    S.leave(r.box, at, { name: "shrink", to: [(X.wall.cx(0) + X.wall.cx(n - 1)) / 2, cy], delay: d });
-    r.panels.forEach(function (q, i) { S.leave(q[0] || q, at, { name: "shrink", to: [X.wall.cx(q[0] ? q[1] : i), cy], delay: d }); });
-    out.wall = X;
-    out.k = k;
-    out.box = S.svg(X.frame(o.y, o.y + h), { in: at, delay: d });
-    out.bands = X.bands(8, o.y, o.y + h).map(function (m) { return S.svg(m, { in: at }); });
-    S.cascade(out.bands, at, { delay: e });
     /* the row's numbers as cells (above or below 0 the data's colour, a 0 Unlit), a White frame round them */
-    var x0 = X.wall.left(0) - 2.5, x1 = X.wall.left(n - 1) + c.cell + 2.5;
-    out.lit = S.svg((o.values || r.x || r.values).map(function (v, j) { return D.rect(X.wall.left(j), X.wall.top(k), c.cell, c.cell, V(+v !== 0 ? DATA : "Unlit")); }).join("") +
-      D.rect(x0, X.wall.top(k) - 2.5, x1 - x0, c.cell + 5, "none", { stroke: V("White"), sw: 3 }), { in: at, delay: e - T.Fade });
-    out.dims = [S.svg(PTW.dims(b, "top", F(S, o.cols), dims), { in: at, motion: { name: "drawOn", delay: e } }),
-      S.svg(PTW.dims(b, left ? "left" : "right", F(S, o.rows), dims), { in: at, motion: { name: "drawOn", delay: e } })];
-    var gap = o.inner || 48;
-    out.sym = D.texAt(S, data(o.tex), left ? o.x - gap : o.x + w + gap, mid, T.Formula, { anchor: left ? "end" : "start", in: at, motion: { name: "popIn", delay: e } });
+    var x0 = X.wall.left(0) - 2.5, x1 = X.wall.left(n - 1) + c.cell + 2.5, b = [o.x, o.y, w, h], dims = { size: FS, off: 24 };
+    return { wall: X, k: k,
+      lit: values.map(function (v, j) { return D.rect(X.wall.left(j), X.wall.top(k), c.cell, c.cell, V(+v !== 0 ? DATA : "Unlit")); }).join("") +
+        D.rect(x0, X.wall.top(k) - 2.5, x1 - x0, c.cell + 5, "none", { stroke: V("White"), sw: 3 }),
+      dims: [PTW.dims(b, "top", F(S, o.cols), dims), PTW.dims(b, left ? "left" : "right", F(S, o.rows), dims)],
+      sym: { tex: data(o.tex), x: left ? o.x - gap : o.x + w + gap, base: o.y + h / 2 + 0.34 * T.Formula, size: T.Formula, anchor: left ? "end" : "start" } };
+  }
+  function into(S, at, o) {
+    var r = o.row, d = o.delay || 0, e = d + T.Shrink, out = {}, q = wallOf(S, o, o.values || r.x || r.values), X = q.wall, b = X.box, cy = X.wall.cy(q.k);
+    PTT.fade(S, [r.sym, r.dims, r.heads || []], at, d);
+    S.leave(r.box, at, { name: "shrink", to: [(X.wall.cx(0) + X.wall.cx(X.ncols - 1)) / 2, cy], delay: d });
+    r.panels.forEach(function (p, i) { S.leave(p[0] || p, at, { name: "shrink", to: [X.wall.cx(p[0] ? p[1] : i), cy], delay: d }); });
+    out.wall = X;
+    out.k = q.k;
+    out.box = S.svg(X.frame(b.y, b.y + b.h), { in: at, delay: d });
+    out.bands = X.bands(8, b.y, b.y + b.h).map(function (m) { return S.svg(m, { in: at }); });
+    S.cascade(out.bands, at, { delay: e });
+    out.lit = S.svg(q.lit, { in: at, delay: e - T.Fade });
+    out.dims = q.dims.map(function (m) { return S.svg(m, { in: at, motion: { name: "drawOn", delay: e } }); });
+    out.sym = D.texAt(S, q.sym.tex, q.sym.x, q.sym.base, q.sym.size, { anchor: q.sym.anchor, in: at, motion: { name: "popIn", delay: e } });
     out.end = e + T.Cascade;
     return out;
   }
 
-  global.PTR = { ROW: ROW, row: row, empty: empty, cards: cards, chips: chips, box: box, y: y, YBOX: YBOX, into: into, CELLS: CELLS, HEADS: HEADS };
+  global.PTR = { ROW: ROW, row: row, empty: empty, cards: cards, chips: chips, box: box, y: y, YBOX: YBOX, into: into, wallOf: wallOf, CELLS: CELLS, HEADS: HEADS };
 })(window);
 
 </script>
@@ -8338,11 +8351,10 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_arena.js: the scenes of "The arena" (4_arena.html), scenes 11 to 15, 13 clicks (3, 4, 2, 3, 1), after
-   plan/REWORK.md ("Scenes"): 12 is new; 11, 13, 14 and 15 stand as plan/PLAN.md ("4_arena.html", its scenes 10 to 13) built
-   them, at the places of its tables (the places it leaves open and the places moved: README.md, "The scenes of the arena"),
-   their words brought to games, rounds and the notebook of the site. Every number through PT.F with its key of model.py; the
-   drawings from drawings.js (PTD); the lamp, the empty result panels and the lit panel from the kit.
+/* scenes_arena.js: the scenes of "The arena" (4_arena.html), scenes 11 to 15, 14 clicks (3, 4, 3, 2, 2), after
+   plan/REWORK.md ("Scenes") and plan/blocks/33-corrections.md (33e): the words of games, rounds and the notebook of the
+   site. Every number through PT.F with its key of model.py; the drawings from drawings.js (PTD), the cards, chips and
+   tokens from cards.js (PTC); the lamp from the kit.
    A scene starts from the ink the scene before ends with, built again element by element with the same markup and
    places; the ink it drops leaves on its click 1 (Fade).
    Words: what is said of one object a caption beside it (PT.cap), once the object has landed, until the next click; what is
@@ -8354,12 +8366,16 @@ window.PT_PIECES = [
    - Scene 12, the loop of the rounds: the arena stays, round it come the teams' robots, unlit; a round is played (they hop),
      the data file comes out along the upper curve and goes into the notebook; the notebook runs, its robot lights, goes into
      bot.zip and out of it, along the lower curve, to its place at the arena; the loop once more, faster, every robot lights;
-     then the final: an arrow to the podium inside the loop, the winner on its top step.
-   - Scene 13: the board, eight empty rows; the house bots in its last four rows (rule first, then by the chips
-     of the notebook's bot against them, fewest first), the rule row framed.
-   - Scene 14: the notebook and the terminal; the loop: from the board up to the two, down to bot.zip, to the arena, to
-     the board; the terminal resizes into a window with three requests.
-   - Scene 15: the two links (a elements that open a new tab).
+     then the final: an arrow to the podium inside the loop, your bot climbs it, the others hop.
+   - Scene 13: the board, eight rows, in each a robot and a bar for the chips it wins (right of a line) or loses (left);
+     your bot's bar grows, it climbs from the fourth row to the first, the others make room; the house bots hop and get their
+     names (rule in the second row; the last three by the chips of the notebook's bot against them, fewest first), a
+     bracket joins their rows; the rule row framed, two hands fly out of it: strong cards and "raise 2", weak ones and "fold".
+   - Scene 14: the notebook and the terminal in a frame; the loop in its order: down to bot.zip, to the arena, to the
+     board, up to the frame; the terminal resizes into a window with three requests.
+   - Scene 15, the slide that stays on the projector: the course site's address, the two links (a elements that open a new
+     tab); the podium of scene 5, its steps as high as their chips, your bot on the first; then the lights go out, a mirror
+     ball falls, star glasses drop on your bot's eyes, and it wins the chips of the other two.
    No clock time, no number of rounds on the page (REQUEST.md, sections 2 and 6). */
 (function () {
   "use strict";
@@ -8378,10 +8394,10 @@ window.PT_PIECES = [
   function name(x, base, s, anchor, col) {
     return D.text(x, base, s, T.Label, V(col || "Grey"), { anchor: anchor || "middle", weight: 700, ls: "0" });
   }
-  /* code in Inconsolata 28, Ink, on its baseline (the code page's names) */
+  /* code in Inconsolata, Ink, on its baseline: 28 px (the code page's names; size: another) */
   var CODE = 28;
-  function code(x, base, s, anchor) {
-    return D.text(x, base, s, CODE, V("Ink"), { family: "Incon", weight: 400, anchor: anchor || "middle", ls: "0" });
+  function code(x, base, s, anchor, size) {
+    return D.text(x, base, s, size || CODE, V("Ink"), { family: "Incon", weight: 400, anchor: anchor || "middle", ls: "0" });
   }
 
   /* ==== drawings: { name, cx, top, s } as PTD.drawing takes them */
@@ -8475,7 +8491,7 @@ window.PT_PIECES = [
      that the curves and the podium's arrow leave and enter it between them; the notebook at the left end of the axis; the
      two curves with a file in the middle of each; the podium inside the loop */
   var NOTE12 = centred("notebook", 830, AXIS, 250), PODIUM = at("board", 1090, 345, 230);
-  var RING = { cx: ARENA.cx, cy: AXIS, rx: 266, ry: 198, s: 96, n: 8, yours: 2, winner: 4 };
+  var RING = { cx: ARENA.cx, cy: AXIS, rx: 266, ry: 198, s: 96, n: 8, yours: 2 };
   /* the middle of robot k: k 0 at the right, a little under the middle, then clockwise */
   function ringAt(k) {
     var a = (k + 0.5) * 2 * Math.PI / RING.n;
@@ -8521,14 +8537,18 @@ window.PT_PIECES = [
   function notebook() { return draw(NOTE12) + name(NOTE12.cx, box(NOTE12)[3] + 34, "your notebook", "middle", "Ink"); }
   function yourName() { var p = ringAt(RING.yours); return name(p[0], p[1] + 0.44 * RING.s + 36, "your bot", "middle", "Ink"); }
   function podium() { return draw(PODIUM) + name(PODIUM.cx, box(PODIUM)[3] + 34, "the final", "middle", "Ink"); }
-  /* the winner's place: its feet on the podium's top step */
-  function topStep() { var u = PODIUM.s / 100; return [PODIUM.cx - 0.5 * u, PODIUM.top + 28 * u - 0.44 * RING.s]; }
+  /* a robot with its feet on a step of the podium, whose middle and top are x and y in the units of its square: the right
+     step; the top one, your bot's at the end, its name beside it */
+  function stepAt(x, y) { var u = PODIUM.s / 100; return [PODIUM.cx + (x - 50) * u, PODIUM.top + y * u - 0.44 * RING.s]; }
+  function rightStep() { return stepAt(75.5, 62); }
+  function topStep() { return stepAt(49.5, 28); }
+  function winnerName() { var p = topStep(); return name(p[0] + 0.44 * RING.s + 14, p[1] - 14, "your bot", "start", "Ink"); }
 
   /* scene 12's last click, static */
   function ink12(S) {
     var up = curved(UP), down = curved(DOWN), out = [draw(ARENA), notebook(), up.shaft, up.head, down.shaft, down.head, dataFile(2), zipFile(),
-      yourName(), shaft(OUT12), head(OUT12), podium()].map(function (m) { return S.svg(m); });
-    for (var k = 0; k < RING.n; k += 1) out.push(S.svg(robot(k === RING.winner ? topStep() : ringAt(k), RING.s, true)));
+      winnerName(), shaft(OUT12), head(OUT12), podium()].map(function (m) { return S.svg(m); });
+    for (var k = 0; k < RING.n; k += 1) out.push(S.svg(robot(k === RING.yours ? topStep() : ringAt(k), RING.s, true)));
     return out;
   }
 
@@ -8619,7 +8639,7 @@ window.PT_PIECES = [
     var zip = S.svg(zipFile(), { in: 3, motion: { name: "popIn", delay: e + T.DrawOn / 2 + T.Fade } });
     lit[RING.yours] = fromNotebook(S, 3, e, e + T.DrawOn + T.Fade, 900);
     PTT.vanish(S, bots[RING.yours], 3, e + T.DrawOn + T.Fade + 820, T.LightOn);
-    S.svg(yourName(), { in: 3, motion: { name: "popIn", delay: e + T.DrawOn + T.Fade + 900 } });
+    var mine = S.svg(yourName(), { in: 3, motion: { name: "popIn", delay: e + T.DrawOn + T.Fade + 900 } });
 
     /* click 4: the loop once more, faster; every robot lights */
     var old = lit[RING.yours], again, FAST = 420;
@@ -8631,52 +8651,76 @@ window.PT_PIECES = [
     again = fromNotebook(S, 4, e - JOY, e, 600);
     hop(S, zip, 4, e + 100);
     PTT.vanish(S, old, 4, e + 560, T.LightOn);
-    /* the final: the arrow to the podium, which stands behind the winner's robot */
+    /* the final: the arrow to the podium; your bot climbs it, the others hop */
     d = e + 600 + T.Fade;
     S.svg(shaft(OUT12), { in: 4, motion: { name: "drawOn", delay: d } });
     S.svg(head(OUT12), { in: 4, motion: { name: "popIn", delay: d + T.DrawOn - T.Fade } });
     S.svg(podium(), { in: 4, motion: { name: "popIn", delay: d + T.DrawOn - T.Fade } });
     lit = [];
     for (k = 0, i = 0; k < RING.n; k += 1) {
-      if (k === RING.yours) { lit.push(again); continue; }
-      lit.push(S.svg(robot(k === RING.winner ? topStep() : ringAt(k), RING.s, true), { in: 4 }));
+      if (k === RING.yours) continue;
+      lit.push(S.svg(robot(ringAt(k), RING.s, true), { in: 4 }));
       PTT.vanish(S, bots[k], 4, e + i * T.Stagger, T.Switch);
-      if (k !== RING.winner) PTT.appear(S, lit[k], 4, e + i * T.Stagger, T.Switch);
+      PTT.appear(S, lit[i], 4, e + i * T.Stagger, T.Switch);
       i += 1;
     }
-    /* the winner flies from its place at the arena onto the top step */
-    win(S, lit[RING.winner], 4, e + RING.winner * T.Stagger, d + T.DrawOn + T.Fade);
+    d += T.DrawOn + T.Fade / 2;
+    PTT.vanish(S, mine, 4, d, T.Fade);
+    d = climb(S, again, 4, d);
+    S.svg(winnerName(), { in: 4, motion: { name: "popIn", delay: d } });
+    wave(S, lit, 4, d);
     PT.say(S, [
       { text: "Round 1 is played by untrained bots: their numbers are random.", out: 2 },
       { text: "After each round, every team downloads the same data file from the arena's page: " + X + " and " + Y + " of all rounds so far.", in: 2, out: 3 },
       { text: "Train your bot on the data and upload it: it plays the next round.", in: 3, out: 4 },
       { text: "The last round is the final.<br>It decides.", in: 4 }]);
   } });
-  /* the winner: at its place round the arena from lit on, then in an arc onto the podium from go on */
-  function win(S, it, at, lit, go) {
-    var p = topStep(), r = ringAt(RING.winner), fr = [{ at: 0, by: [r[0] - p[0], r[1] - p[1]] }], tot = go + T.Fly - lit, i, t;
-    for (i = 0; i <= 10; i += 1) {
-      t = i / 10;
-      fr.push({ at: (go - lit + T.Fly * t) / tot, by: [(r[0] - p[0]) * (1 - t), (r[1] - p[1]) * (1 - t) - 4 * 60 * t * (1 - t)] });
+  /* your bot, it, leaves its place at the arena at go and climbs the podium: in an arc onto the right step, then onto the
+     top; returns the end */
+  function climb(S, it, at, go) {
+    var p = topStep(), top = S.svg(robot(p, RING.s, true), { in: at }), fr = [], LONG = 600, REST = 100, SHORT = 380, tot = LONG + REST + SHORT;
+    /* a hop from a to b, dur ms from t0 on: lift px high, grow larger on top of it */
+    function arc(a, b, lift, grow, t0, dur) {
+      for (var i = 0; i <= 10; i += 1) {
+        var t = i / 10, h = 4 * t * (1 - t);
+        fr.push({ at: (t0 + dur * t) / tot, by: [a[0] + (b[0] - a[0]) * t - p[0], a[1] + (b[1] - a[1]) * t - lift * h - p[1]], k: 1 + grow * h });
+      }
     }
-    PTT.appear(S, it, at, lit, T.Switch);
-    PTT.move(S, it, at, { delay: lit, dur: tot, frames: fr });
+    arc(ringAt(RING.yours), rightStep(), 60, 0.2, 0, LONG);
+    arc(rightStep(), p, 48, 0, LONG + REST, SHORT);
+    PTT.vanish(S, it, at, go, 1);
+    PTT.appear(S, top, at, go, 1);
+    PTT.move(S, top, at, { delay: go, dur: tot, frames: fr });
+    return go + tot;
   }
 
-  /* ==== the board (scene 13): a Box of eight rows, each a Ghost name bar and an empty result panel */
-  var BOARD = { x: 900, y: 460, w: 700, h: 440, pad: 16, rowH: 44, gap: 8, barW: 494, pw: 158, head: 444, rows: 8, house: 4 };
-  var BAR_X = BOARD.x + BOARD.pad, PANEL_X1 = BOARD.x + BOARD.w - BOARD.pad;
-  function rowTop(k) { return BOARD.y + BOARD.pad + k * (BOARD.rowH + BOARD.gap); }
-  function boardBox() { return D.rect(BOARD.x, BOARD.y, BOARD.w, BOARD.h, V("Box")); }
-  /* its head, over the result panels, right-aligned with them */
-  function boardHead(per) { return name(PANEL_X1, BOARD.head, "chips won per " + per + " games", "end"); }
-  function boardRow(k) {
-    var y = rowTop(k);
-    return D.rect(BAR_X, y, BOARD.barW, BOARD.rowH, V("Ghost")) + D.ghost(PANEL_X1 - BOARD.pw / 2, y + BOARD.rowH / 2, BOARD.pw, BOARD.rowH);
+  /* ==== the board (scene 13): a Box of eight rows, first to last: in each a name bar with a robot and, from a line at 0, a
+     bar for its chips: to the right the chips it wins, to the left the chips it loses (px; an example, its sum 0, without
+     figures). who: yours, a house bot's place in their order (house), or null, a bot of another team; was: its row
+     before your bot climbs */
+  var BOARD = { x: 872, y: 214, w: 952, pad: 18, rowH: 78, gap: 8, nameW: 392, bot: 76, zero: 1580, thick: 40, head: 196, house: 4 };
+  var ROWS = [{ who: "you", v: 200, was: 3, from: 50 }, { who: 0, v: 160, was: 0 }, { who: null, v: 110, was: 1 }, { who: null, v: 70, was: 2 },
+    { who: null, v: 30, was: 4 }, { who: 1, v: -80, was: 5 }, { who: 2, v: -220, was: 6 }, { who: 3, v: -270, was: 7 }];
+  var PITCH = BOARD.rowH + BOARD.gap, BAR_X = BOARD.x + BOARD.pad, BOARD_X1 = BOARD.x + BOARD.w - BOARD.pad;
+  function rowTop(k) { return BOARD.y + BOARD.pad + k * PITCH; }
+  function rowMid(k) { return rowTop(k) + BOARD.rowH / 2; }
+  /* the Box with the line at 0 */
+  function boardBox() {
+    var h = 2 * BOARD.pad + ROWS.length * PITCH - BOARD.gap;
+    return D.rect(BOARD.x, BOARD.y, BOARD.w, h, V("Box")) + D.line(BOARD.zero, rowTop(0), BOARD.zero, BOARD.y + h - BOARD.pad, V("Ghost"), 3);
   }
-  function houseName(k, s) { return D.label(BAR_X + 16, rowTop(k) + BOARD.rowH / 2, s, T.Label, V("Ink"), "start"); }
-  /* the rule row's frame: White 3 px, 1 px outside the row */
-  function ruleFrame(k) {
+  /* its head, right-aligned with the rows */
+  function boardHead(per) { return name(BOARD_X1, BOARD.head, "chips won per " + per + " games", "end"); }
+  function rowBar(k) {
+    var v = ROWS[k].v;
+    return D.rect(BOARD.zero + Math.min(0, v), rowMid(k) - BOARD.thick / 2, Math.abs(v), BOARD.thick, V(ROWS[k].who === "you" ? "White" : "Ghost"));
+  }
+  function rowCard(k) { return D.rect(BAR_X, rowTop(k), BOARD.nameW, BOARD.rowH, V(ROWS[k].who === "you" ? "White" : "Ghost")); }
+  function botAt(k) { return [BAR_X + 52, rowMid(k)]; }
+  function rowBot(k) { return robot(botAt(k), BOARD.bot, true); }
+  function rowName(k, s) { return D.label(BAR_X + 104, rowMid(k), s, T.Label, V("Ink"), "start"); }
+  /* the frame of row k: White 3 px, 1 px outside it */
+  function rowFrame(k) {
     var g = 2.5;
     return D.rect(BAR_X - g, rowTop(k) - g, BOARD.w - 2 * BOARD.pad + 2 * g, BOARD.rowH + 2 * g, "none", { stroke: V("White"), sw: 3 });
   }
@@ -8694,57 +8738,139 @@ window.PT_PIECES = [
     if (order[0] !== rule) throw new Error("scenes_arena.js: the notebook's bot wins less against " + order[0].name + " than against rule");
     return { bots: bots, order: order, rule: rule };
   }
-  /* scene 13's last click, static */
+  /* Safari keeps a bitmap of an element that waits for its entry, none of a hidden one: what comes in later on click at is
+     hidden until then (as in scenes_data.js) */
+  function late(S, at) {
+    var wait = [];
+    S.items.forEach(function (it) {
+      it.plays.forEach(function (p) {
+        var d = p.at === at && p.role === "in" ? (p.o.delay == null ? it.delay : p.o.delay) : 0;
+        if (d > 0) wait.push([it.el, d]);
+      });
+    });
+    (S.pttMoves = S.pttMoves || []).push({ at: at, delay: 0, play: function () {
+      return { done: false, clean: function () {}, anims: wait.map(function (w) {
+        return w[0].animate([{ visibility: "hidden" }, { visibility: "hidden" }], { duration: w[1] });
+      }) };
+    } });
+  }
+  /* the rows of the house bots, in the house's order */
+  var HOUSE = [0, 1, 2, 3].map(function (i) { return ROWS.map(function (r) { return r.who; }).indexOf(i); }), RULE = HOUSE[0];
+  /* how rule plays, under the sentences, as wide as they are: strong cards, a raise; weak cards, a fold. Two rows: the
+     cards (k their size), an arrow, the token of the action */
+  var PLAY = { x: 96, y: 612, pitch: 168, k: 1.15, gap: 14, arrow: [350, 466], token: 490, rows: [{ cards: ["As", "Ah"], act: 3 }, { cards: ["7c", "2d"], act: 0 }] };
+  function sized(x, y, k, markup) { return '<g transform="translate(' + D.f2(x) + "," + D.f2(y) + ") scale(" + k + ')">' + markup + "</g>"; }
+  function playCard(i, j) { return sized(PLAY.x + j * (PTC.W * PLAY.k + PLAY.gap), PLAY.y + i * PLAY.pitch, PLAY.k, PTC.named(PLAY.rows[i].cards[j], 0, 0)); }
+  function playMid(i) { return PLAY.y + i * PLAY.pitch + PTC.H * PLAY.k / 2; }
+  function playArrow(i) { var p = [[PLAY.arrow[0], playMid(i)], [PLAY.arrow[1], playMid(i)]]; return shaft(p) + head(p); }
+  function playToken(S, i) { return sized(PLAY.token, playMid(i) - PTC.TOKEN_H * PLAY.k / 2, PLAY.k, PTC.token(PTT.actions(S)[PLAY.rows[i].act], 0, 0, true)); }
+  /* scene 13's last click, static: the board and the two hands, one element each, two bitmaps for Safari as they fade */
   function ink13(S) {
-    var h = house(PT.value("chips per 100")), out = [S.svg(boardBox()), S.svg(boardHead(PT.value("per 100")))];
-    for (var k = 0; k < BOARD.rows; k += 1) out.push(S.svg(boardRow(k)));
-    h.order.forEach(function (b, i) { out.push(S.svg(houseName(BOARD.rows - BOARD.house + i, b.name))); });
-    out.push(S.svg(ruleFrame(BOARD.rows - BOARD.house)));
-    return out;
+    var h = house(PT.value("chips per 100")), board = boardBox() + boardHead(PT.value("per 100"));
+    ROWS.forEach(function (r, k) {
+      board += rowCard(k) + rowBar(k) + rowBot(k) + (r.who === null ? "" : rowName(k, r.who === "you" ? "your bot" : h.order[r.who].name));
+    });
+    return [S.svg(board + rowFrame(RULE)), S.svg(PLAY.rows.map(function (r, i) { return playCard(i, 0) + playCard(i, 1) + playArrow(i) + playToken(S, i); }).join(""))];
   }
 
   PT.scene(13, { title: "The board", build: function (S) {
     var per = F(S, "per 100");
     F(S, "chips per 100");
-    var h = house(PT.value("chips per 100")), v = +h.rule.v, size = h.rule.v.replace(/^[+-]/, ""), first = BOARD.rows - BOARD.house;
+    F(S, "ranks");   /* the faces of the two hands of click 3 */
+    var h = house(PT.value("chips per 100")), v = +h.rule.v, size = h.rule.v.replace(/^[+-]/, "");
     if (!v) throw new Error("scenes_arena.js: the notebook's bot against rule: " + h.rule.v);
-    PT.say(S, []);
     ink12(S).forEach(function (it) { S.leave(it, 1, FADE); });
-    /* click 1: the board's Box and head (popIn); its rows (cascade) */
-    S.svg(boardBox(), { motion: "popIn" });
-    S.svg(boardHead(per), { motion: "popIn" });
-    var rows = [];
-    for (var k = 0; k < BOARD.rows; k += 1) rows.push(S.svg(boardRow(k)));
-    S.cascade(rows, 1, { delay: T.PopIn });
-    /* the board's caption over its head, the chips won */
+    /* click 1: the board's Box and head (popIn); the rows one after another, your bot in the fourth; its bar grows, it
+       rises over the three above it, and each of them makes room as your bar passes its own */
+    S.svg(boardBox(), { motion: { name: "popIn", delay: T.Fade / 2 } });
+    S.svg(boardHead(per), { motion: { name: "popIn", delay: T.Fade / 2 } });
+    var IN = 350, STEP = 60, POP = 240, GO = 1150, CLIMB = 1250, ROOM = 320, robots = [], END = GO + CLIMB;
+    function smooth(t) { return t * t * (3 - 2 * t); }
+    /* an element of row k comes with its row, grows from 0.8 about the row's middle, and takes its place: z(t), the rows
+       it stands lower (above 0) or higher (below 0) at the ms t; bar: the share of its length at the ms t */
+    function enter(it, k, times, z, bar) {
+      var r = ROWS[k], d = IN + STEP * r.was, tot = times[times.length - 1] - d, y = rowMid(k);
+      PTT.appear(S, it, 1, d, T.Switch);
+      PTT.move(S, it, 1, { delay: d, dur: tot, pivot: [bar ? BOARD.zero : BOARD.x + BOARD.w / 2, y], frames: [{ at: 0, by: [0, z(d) * PITCH], k: 0.8, ease: D.RAW.Ease }].concat(times.map(function (t) {
+        return { at: (t - d) / tot, by: [0, z(t) * PITCH], kx: bar ? bar(t) : 1, ky: 1 };
+      })) });
+      return it;
+    }
+    function list(a, b, n) { var out = []; for (var i = 0; i <= n; i += 1) out.push(a + (b - a) * i / n); return out; }
+    function add(k) {
+      var r = ROWS[k], d = IN + STEP * r.was, times = [d + POP], z = function () { return 0; }, bar = null;
+      if (r.who === "you") {
+        z = function (t) { return r.was * (1 - smooth(Math.min(1, Math.max(0, (t - GO) / CLIMB)))); };
+        bar = function (t) { return (r.from + (r.v - r.from) * (1 - z(t) / r.was)) / r.v; };
+        times = times.concat(list(GO, END, 14));
+      } else if (r.was !== k) {
+        /* passed when your bot is half a row above its middle: the share t of the climb with smooth(t) = that of the way */
+        var way = (ROWS[0].was - r.was - 0.5) / ROWS[0].was, t0 = 0, m;
+        while (smooth(t0) < way) t0 += 0.001;
+        m = GO + CLIMB * t0 - ROOM / 2;
+        z = function (t) { return (r.was - k) * (1 - smooth(Math.min(1, Math.max(0, (t - m) / ROOM)))); };
+        times = times.concat(list(m, m + ROOM, 8));
+      }
+      enter(S.svg(rowCard(k)), k, times, z);
+      enter(S.svg(rowBar(k)), k, times, z, bar || function () { return 1; });
+      robots[k] = enter(S.svg(rowBot(k)), k, times, z);
+      if (r.who === "you") enter(S.svg(rowName(k, "your bot")), k, times, z);
+    }
+    for (var k = ROWS.length - 1; k >= 0; k -= 1) add(k);
     PT.cap(S, "The board ranks the bots by the chips they win per " + per + " games, on average over all the bots they meet.",
-      { at: [PANEL_X1 - 160, BOARD.head - 34], side: "above", delay: T.PopIn + T.Cascade, out: 2 });
-    /* click 2: the house bots' names (popIn, stagger); the rule row's frame (popIn) */
-    h.order.forEach(function (b, i) {
-      S.svg(houseName(first + i, b.name), { in: 2, motion: { name: "popIn", delay: i * T.Stagger } });
+      { at: [BOARD.x - 8, rowMid(3) + PITCH / 2], side: "left", w: 480, delay: GO - T.Fade, out: 2 });
+    /* click 2: the house bots hop, their names come (popIn, stagger); a bracket joins their rows with the caption */
+    var x = BOARD.x - 28, ys = HOUSE.map(rowMid), br = S.svg(D.pline([[BOARD.x - 6, ys[0]], [x, ys[0]], [x, ys[3]], [BOARD.x - 6, ys[3]]], V("Ink"), 4, { join: "miter", cap: "butt" }) +
+      [ys[1], ys[2]].map(function (y) { return D.line(x, y, BOARD.x - 6, y, V("Ink"), 4); }).join(""), { in: 2, motion: "drawOn" });
+    HOUSE.forEach(function (k, i) {
+      var d = T.Fade + 2 * i * T.Stagger;
+      hop(S, robots[k], 2, d);
+      S.svg(rowName(k, h.order[i].name), { in: 2, motion: { name: "popIn", delay: d } });
     });
-    S.svg(ruleFrame(first), { in: 2, motion: { name: "popIn", delay: BOARD.house * T.Stagger + T.PopIn } });
-    PT.cap(S, cap(spell(h.bots.length)) + " house bots play too; the strongest, " + h.rule.name + ", raises with strong cards and folds weak ones.<br> The notebook's bot " +
-      (v > 0 ? "wins " : "loses ") + size + " chips per " + per + " games against it.",
-      { at: [BOARD.x - 6, rowTop(first) + BOARD.rowH / 2], side: "left", w: 560, in: 2, delay: BOARD.house * T.Stagger + 2 * T.PopIn });
+    PT.cap(S, cap(spell(h.bots.length)) + " simple bots of ours, the house bots, play too.",
+      { at: [x - 8, rowMid(3) + PITCH / 2], side: "left", w: 440, in: 2, delay: T.DrawOn, out: 3 });
+    /* click 3: the frame round rule's row; its strong cards fly out of the row, then "raise 2" lights; its weak cards, "fold" */
+    S.leave(br, 3, FADE);
+    S.svg(rowFrame(RULE), { in: 3, motion: "popIn" });
+    hop(S, robots[RULE], 3, 0);
+    /* a card's way from rule's robot to its place, in a curve under the sentences, growing from 0.3 */
+    function deal(it, i, j, d) {
+      var z = [PLAY.x + j * (PTC.W * PLAY.k + PLAY.gap) + PTC.W * PLAY.k / 2, playMid(i)], a = botAt(RULE), m = [700, 720];
+      function third(p) { return [p[0] + 2 * (m[0] - p[0]) / 3, p[1] + 2 * (m[1] - p[1]) / 3]; }
+      PTT.move(S, it, 3, { delay: d, dur: 600, ease: D.RAW.Ease, frames: along([a, third(a), third(z), z], z, 0, 1, 0.3, 1) });
+    }
+    PLAY.rows.forEach(function (r, i) {
+      var d = T.PopIn + i * 900;
+      [0, 1].forEach(function (j) {
+        var it = S.svg(playCard(i, j), { in: 3 });
+        PTT.appear(S, it, 3, d + j * T.Stagger, T.LightOn);
+        deal(it, i, j, d + j * T.Stagger);
+      });
+      S.svg(playArrow(i), { in: 3, motion: { name: "popIn", delay: d + 520 } });
+      S.svg(playToken(S, i), { in: 3, motion: { name: "popIn", delay: d + 640 } });
+    });
+    PT.say(S, [{ text: "The strongest, " + h.rule.name + ", raises with strong cards and folds weak ones.", in: 3 },
+      { text: "The notebook's bot " + (v > 0 ? "wins " : "loses ") + size + " chips per " + per + " games against it.", in: 3 }]);
+    late(S, 1);
   } });
 
-  /* ==== scene 14: the two drawings, the loop, the window */
+  /* ==== scene 14: the two tools in a frame, the loop under it, the window */
   var NOTE14 = at("notebook", 900, 300, 180), TERM14 = at("terminal", 1440, 300, 180), TOOL_BASE = 514;
-  var LOOP_Y = 560, ROW_Y = 800, GAP = 10;
-  var FILE14 = centred("file", NOTE14.cx, ROW_Y, 100), ARENA14 = centred("arena", 1170, ROW_Y, 100), BOARD14 = centred("board", TERM14.cx, ROW_Y, 100);
-  /* the loop's three arrows: from the board up to y 560, under the two drawings and down into bot.zip; bot.zip to the
-     arena; the arena to the board. Its two corners stand under the names of the drawings: a line (stubs) joins each */
+  var TOOLS = { x: 770, y: 262, w: 800, h: 284 }, ROW_Y = 772, NAME_Y = 882, GAP = 10;
+  var FILE14 = centred("file", NOTE14.cx, ROW_Y, 150), ARENA14 = centred("arena", 1170, ROW_Y, 210), BOARD14 = centred("board", TERM14.cx, ROW_Y, 170);
+  function toolsFrame() { return D.rect(TOOLS.x, TOOLS.y, TOOLS.w, TOOLS.h, "none", { stroke: V("Ink"), sw: 3, extra: ' rx="8"' }); }
+  /* the loop in its order: the frame down to bot.zip, bot.zip to the arena, the arena to the board, the board up to the frame */
   function loopArrows() {
-    var f = box(FILE14), a = box(ARENA14), b = box(BOARD14);
-    return [[[BOARD14.cx, b[1] - GAP], [BOARD14.cx, LOOP_Y], [FILE14.cx, LOOP_Y], [FILE14.cx, f[1] - GAP]],
-      [[f[2] + GAP, ROW_Y], [a[0] - GAP, ROW_Y]], [[a[2] + GAP, ROW_Y], [b[0] - GAP, ROW_Y]]];
+    var f = box(FILE14), a = box(ARENA14), b = box(BOARD14), y = TOOLS.y + TOOLS.h + 2;
+    return [[[FILE14.cx, y], [FILE14.cx, f[1] - GAP]], [[f[2] + GAP, ROW_Y], [a[0] - GAP, ROW_Y]], [[a[2] + GAP, ROW_Y], [b[0] - GAP, ROW_Y]],
+      [[BOARD14.cx, b[1] - GAP], [BOARD14.cx, y + 4]]];
   }
-  function stubs() {
-    return [NOTE14.cx, TERM14.cx].map(function (x) { return D.line(x, LOOP_Y + 2.5, x, TOOL_BASE + 16, V("Ink"), 5); }).join("");
+  function loopThings() {
+    return [draw(FILE14) + code(FILE14.cx, NAME_Y, "bot.zip"), draw(ARENA14) + name(ARENA14.cx, NAME_Y, "the arena"), draw(BOARD14) + name(BOARD14.cx, NAME_Y, "the board")];
   }
-  /* the window: a box 900 x 300 with the terminal's frame (its Ink edge, White ring, Grey frame), its screen Editor */
-  var WIN = { x: 800, y: 560, w: 900, h: 300, frame: 12, r: 14 };
+  /* the window: a box 900 x 320 with the terminal's frame (its Ink edge, White ring, Grey frame), its screen Editor; its
+     name under it, as the drawings' */
+  var WIN = { x: 800, y: 345, w: 900, h: 320, frame: 12, r: 14, base: 722 };
   function windowMk() {
     var w = WIN, f = w.frame, rx = ' rx="' + w.r + '"';
     return D.rect(w.x, w.y, w.w, w.h, V("Ink"), { stroke: V("Ink"), sw: 12.2, extra: rx }) +
@@ -8758,19 +8884,20 @@ window.PT_PIECES = [
     var k = (fx1 - fx0) / WIN.w, c = [(fx0 + fx1) / 2, (fy0 + fy1) / 2], w = [WIN.x + WIN.w / 2, WIN.y + WIN.h / 2];
     return { name: "resize", k: k, pivot: [(c[0] - k * w[0]) / (1 - k), (c[1] - k * w[1]) / (1 - k)] };
   }
-  /* a request: the drawn prompt (a chevron, Ink 4 px) and the words in code */
-  var REQ_X = WIN.x + 30, REQ_CY = [630, 710, 790];
+  /* a request: the drawn prompt (a chevron, Ink 4 px) and the words in code, at the size of the code page (Code) */
+  var REQ_X = WIN.x + 30, REQ_CY = [-92, 0, 92].map(function (d) { return WIN.y + WIN.h / 2 + d; });
   function request(cy, s) {
-    return D.pline([[REQ_X, cy - 9], [REQ_X + 10, cy], [REQ_X, cy + 9]], V("Ink"), 4) + code(REQ_X + 26, cy + 0.36 * CODE, s, "start");
+    return D.pline([[REQ_X, cy - 10], [REQ_X + 11, cy], [REQ_X, cy + 10]], V("Ink"), 4) + code(REQ_X + 26, cy + 0.36 * T.Code, s, "start", T.Code);
   }
   /* the three requests (requests: the wider hidden layer and the longer training, factors of the template's) */
   function requestLines() {
     var r = items(PT.value("requests"));
     return ["add a second hidden layer, still with nn.Sequential", "make the hidden layer " + r[0], "train for " + r[1]];
   }
-  /* scene 14's last click, static: the window, "Claude Code" over its middle, the requests */
+  function windowName() { return name(WIN.x + WIN.w / 2, WIN.base, "Claude Code"); }
+  /* scene 14's last click, static: the window, its name, the requests */
   function ink14(S) {
-    return [S.svg(windowMk()), S.svg(name(WIN.x + WIN.w / 2, TOOL_BASE, "Claude Code"))].concat(requestLines().map(function (s, i) {
+    return [S.svg(windowMk()), S.svg(windowName())].concat(requestLines().map(function (s, i) {
       return S.svg(request(REQ_CY[i], s));
     }));
   }
@@ -8780,49 +8907,171 @@ window.PT_PIECES = [
     F(S, "requests");
     if (once !== 1) throw new Error("scenes_arena.js: uploads per minute " + once + "; the sentence says once");
     ink13(S).forEach(function (it) { S.leave(it, 1, FADE); });
-    /* click 1: the notebook with "Colab", the terminal and "Claude Code" (popIn) */
-    var note = S.svg(draw(NOTE14) + name(NOTE14.cx, TOOL_BASE, "Colab"), { motion: "popIn" });
-    var term = S.svg(draw(TERM14), { motion: { name: "popIn", delay: T.Stagger } });
-    var tool = S.svg(name(TERM14.cx, TOOL_BASE, "Claude Code"), { motion: { name: "popIn", delay: T.Stagger } });
-    /* click 2: the loop's lines (drawOn); their heads, bot.zip, the arena and the board (popIn, stagger) */
-    var loop = [], arrows = loopArrows();
-    arrows.forEach(function (p) { loop.push(S.svg(shaft(p), { in: 2, motion: "drawOn" })); });
-    loop.push(S.svg(stubs(), { in: 2, motion: { name: "crossFade", delay: T.DrawOn } }));
-    arrows.forEach(function (p, i) { loop.push(S.svg(head(p), { in: 2, motion: { name: "popIn", delay: T.DrawOn + i * T.Stagger } })); });
-    [fileNamed(FILE14, "bot.zip"), draw(ARENA14), draw(BOARD14)].forEach(function (m, i) {
-      loop.push(S.svg(m, { in: 2, motion: { name: "popIn", delay: T.DrawOn + i * T.Stagger } }));
+    /* click 1: the notebook with "Colab", the terminal with "Claude Code" in their frame (popIn); then the loop in its order:
+       each arrow grows out of the thing it leaves, the next thing pops in at its tip; the last arrow leads back up */
+    var loop = [S.svg(toolsFrame(), { motion: { name: "popIn", delay: T.Fade / 2 } })], arrows = loopArrows(), things = loopThings();
+    var note = S.svg(draw(NOTE14) + name(NOTE14.cx, TOOL_BASE, "Colab"), { motion: { name: "popIn", delay: T.Fade / 2 } });
+    var term = S.svg(draw(TERM14), { motion: { name: "popIn", delay: T.Fade / 2 + T.Stagger } });
+    var tool = S.svg(name(TERM14.cx, TOOL_BASE, "Claude Code"), { motion: { name: "popIn", delay: T.Fade / 2 + T.Stagger } });
+    var GROW = 260, BEAT = 480, START = T.Fade / 2 + T.Stagger + T.PopIn;
+    arrows.forEach(function (p, i) {
+      var d = START + i * BEAT, across = p[0][1] === p[1][1], line = S.svg(shaft(p));
+      PTT.appear(S, line, 1, d, 1);
+      PTT.move(S, line, 1, { delay: d, dur: GROW, ease: D.RAW.Ease, pivot: p[0], frames: [across ? { at: 0, kx: 0.01, ky: 1 } : { at: 0, kx: 1, ky: 0.01 }, { at: 1 }] });
+      loop.push(line, S.svg(head(p), { motion: { name: "popIn", delay: d + GROW - T.LightOn } }));
+      if (things[i]) loop.push(S.svg(things[i], { motion: { name: "popIn", delay: d + GROW - T.LightOn } }));
     });
     PT.cap(S, "After each change: run it to the end, then upload the new bot.zip, at most once a minute.",
-      { at: [box(FILE14)[0] - 6, ROW_Y], side: "left", in: 2, delay: T.DrawOn + T.PopIn, out: 3 });
-    /* click 3: the loop and the notebook fade; the terminal resizes into the window, its name glides over the window's
-       middle; the three requests (popIn, stagger) */
-    loop.concat([note]).forEach(function (it) { S.leave(it, 3, "crossFade"); });
-    S.swap(term, S.svg(windowMk(), { in: 3 }), 3, resizeFrom());
-    S.glide(tool, 3, { by: [WIN.x + WIN.w / 2 - TERM14.cx, 0] });
-    requestLines().forEach(function (s, i) {
-      S.svg(request(REQ_CY[i], s), { in: 3, motion: { name: "popIn", delay: T.Resize + i * T.Stagger } });
-    });
+      { at: [box(FILE14)[0] - 6, ROW_Y], side: "left", delay: START + GROW + T.PopIn, out: 2 });
+    /* click 2: the loop, the frame and the notebook fade; the terminal resizes into the window, its name glides down before
+       the window's lower edge, in the time of the resize; the three requests, one after another, as if typed (cascade) */
+    loop.concat([note]).forEach(function (it) { S.leave(it, 2, FADE); });
+    S.swap(term, S.svg(windowMk(), { in: 2 }), 2, resizeFrom());
+    var under = S.svg(windowName(), { in: 2 });
+    PTT.vanish(S, tool, 2, 0, 1);
+    PTT.appear(S, under, 2, 0, 1);
+    PTT.move(S, under, 2, { dur: T.Resize, ease: D.RAW.Ease, frames: [{ at: 0, by: [TERM14.cx - WIN.x - WIN.w / 2, TOOL_BASE - WIN.base] }, { at: 1 }] });
+    S.cascade(requestLines().map(function (s, i) { return S.svg(request(REQ_CY[i], s), { in: 2 }); }), 2, { delay: T.Resize });
     PT.cap(S, "For example, ask Claude Code for a larger network or a longer training.",
-      { at: [WIN.x - 13, REQ_CY[1]], side: "left", in: 3, delay: T.Resize + 2 * T.Stagger + T.PopIn });
-    PT.say(S, [{ text: "Improve your bot in Colab, or with Claude Code on the script poker_template.py.", out: 3 }]);
+      { at: [WIN.x - 13, REQ_CY[1]], side: "left", w: 512, in: 2, delay: T.Resize });
+    PT.say(S, [{ text: "Improve your bot in Colab, or with Claude Code on the script poker_template.py.", out: 2 }]);
   } });
 
-  /* ==== scene 15: the links */
-  var LINKS = [{ word: "the notebook, in Colab", base: 300 }, { word: "the script, for Python 3 with torch and matplotlib", base: 500 }], LINK_X = 700, LINK_DY = 16;
+  /* ==== scene 15: the address and the links; the podium: three steps, as high as their chips (scene 5's), your bot on the
+     first; then the lights go out, and it wins the chips of all under the mirror ball of scene 4, in star glasses. The
+     slide stays on the projector while the teams work: all of it stands at rest */
+  var SITE = { x: 700, base: 196, size: 72 }, LINKS = [{ word: "the notebook, in Colab", base: 282 }, { word: "the script, for Python 3 with torch and matplotlib", base: 338 }];
+  var FLOOR = { x: 700, y: 392, w: 1124, h: 552 }, BASE = 912, BALL = { x: 1668, y: 562, r: 88 };
+  var STEPS = [{ x: 1170, w: 180, n: 5, plate: 52, bot: 212 }, { x: 1010, w: 160, n: 3, plate: 20, bot: 112 }, { x: 1350, w: 160, n: 2, plate: 20, bot: 112 }];
+  var CHIP = { k: 1.3, pitch: 40, low: 12, aside: 25 }, EDGE = 6;
+  function linkMk(href, s, style) {
+    return '<a href="' + href + '" target="_blank" rel="noopener" style="color:' + V("Ink") + "; " + style + '">' + s + "</a>";
+  }
+  function stepH(q) { return q.plate + CHIP.low + CHIP.pitch * q.n; }
+  /* a step: an Ink edge, a White ring, a Grey front with a White plate on top */
+  function stepMk(q) {
+    var h = stepH(q), y = BASE - h;
+    function part(m, col, rx, hh) { return D.rect(q.x - m, y - m, q.w + 2 * m, hh + 2 * m, V(col), { extra: ' rx="' + rx + '"' }); }
+    return part(EDGE, "Ink", 11, h) + part(3.2, "White", 8, h) + part(0, "Grey", 4, h) + part(0, "White", 4, q.plate);
+  }
+  /* the middle of the robot on step q; the middle of chip j from below, dx aside of the step's middle */
+  function onStep(q) { return [q.x + q.w / 2, BASE - stepH(q) - EDGE - 0.44 * q.bot]; }
+  function chipAt(q, j, dx) { return [q.x + q.w / 2 + (dx || 0), BASE - 26 - CHIP.pitch * j]; }
+  function chipMk(p) { return sized(p[0], p[1], CHIP.k, PTC.chip(-PTC.CHIP_D / 2, 0)); }
+  /* the first step's plate with its name, over the step's own: it rides on top while the step grows */
+  function namePlate() {
+    var q = STEPS[0], y = BASE - stepH(q);
+    return D.rect(q.x, y, q.w, q.plate, V("White"), { extra: ' rx="4"' }) + name(q.x + q.w / 2, y + 37, "your bot", "middle", "Ink");
+  }
+  /* on the robot of s px centred on p: star glasses over its eyes, as the people's of scene 4 (drawings.py); a laugh in place
+     of its mouth */
+  function path(d, fill, col, w) { return '<path d="' + d + '" style="fill:' + fill + ";stroke:" + V(col) + ";stroke-width:" + w + ';stroke-linejoin:round;stroke-linecap:round"/>'; }
+  function onBot(p, s, markup) { var a = centred("bot", p[0], p[1], s); return sized(a.cx - s / 2, a.top, s / 100, markup); }
+  function glasses(p, s) {
+    var y = 49, xs = [37.4, 62.6];
+    function star(x) {
+      var out = [], i, r, t;
+      for (i = 0; i < 10; i += 1) { r = i % 2 ? 7 : 14; t = (-90 + 36 * i) * Math.PI / 180; out.push(D.f2(x + r * Math.cos(t)) + "," + D.f2(y + r * Math.sin(t))); }
+      return "M" + out.join(" L") + " Z";
+    }
+    return onBot(p, s, xs.map(function (x) { return path(star(x), V("White"), "White", 7); }).join("") + path("M44,47.4 L56,47.4", "none", "Ink", 3) +
+      xs.map(function (x) { return path(star(x), V("Ink"), "Ink", 2.4); }).join("") + xs.map(function (x) { return path("M" + (x - 3.8) + ",50.8 L" + (x + 1.4) + ",45.2", "none", "White", 2.6); }).join(""));
+  }
+  function laugh(p, s) {
+    return onBot(p, s, D.rect(37, 61, 26, 9.6, V("Ghost")) + path("M39.5,64 L60.5,64 C60.5,70.4 56,73.4 50,73.4 C44,73.4 39.5,70.4 39.5,64 Z", V("Ink"), "Ink", 1.6) + D.rect(42.5, 64.4, 15, 2.8, V("White")));
+  }
+  /* the floor's lights (scene 4's): the beams of the ball (their angle, their length) and the spots [x, y, r] */
+  var SPOTS = [[729, 916, 16], [733, 621, 20], [734, 701, 20], [741, 801, 24], [756, 466, 16], [787, 913, 16], [791, 709, 16], [830, 812, 28], [834, 581, 24],
+    [841, 420, 24], [917, 675, 16], [918, 511, 16], [945, 417, 16], [953, 876, 28], [971, 786, 20], [1018, 521, 24], [1074, 417, 16], [1077, 588, 28],
+    [1240, 419, 16], [1339, 415, 20], [1400, 628, 20], [1408, 517, 20], [1459, 419, 20], [1482, 567, 28], [1514, 494, 16], [1548, 858, 16], [1550, 725, 24],
+    [1568, 432, 16], [1660, 820, 16], [1664, 924, 16], [1671, 732, 20], [1739, 836, 28], [1764, 750, 16], [1780, 451, 28], [1784, 885, 20], [1790, 642, 16]];
+  function lights() {
+    var b = BALL, col = ["Lilac", "Plum", "White", "Plum"];
+    return '<g class="beams">' + [[101, 520], [133, 700], [163, 1120]].map(function (q) {
+      var p = [q[0] - 6, q[0] + 6].map(function (a) { a *= Math.PI / 180; return [b.x + q[1] * Math.cos(a), b.y + q[1] * Math.sin(a)]; });
+      return D.poly([[b.x, b.y], p[0], p[1]], V("PlumHalo"));
+    }).join("") + '</g><g class="spots">' + SPOTS.map(function (q, i) {
+      return '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + D.f2(0.66 * q[2]) + '" style="fill:' + V(col[i % 4]) + '"/>';
+    }).join("") + "</g>";
+  }
+  /* a drawing in stage coordinates cut at the edges of a box, whose size is Safari's bitmap (S.svg takes the ink's);
+     the group of class cls inside element it as PTT.move takes an element, the pivot in the group's own units; show(at): its
+     opacity at this share of the motion (none: as drawn). Both as in scenes_betting.js, scene 4 */
+  function cut(S, x, y, w, h, r, markup, o) {
+    return S.add('<div style="width:' + w + "px; height:" + h + "px; overflow:hidden; border-radius:" + r + 'px"><svg width="' + w + '" height="' + h + '" viewBox="' + x + " " + y + " " + w + " " + h + '" style="display:block">' + markup + "</svg></div>", x, y, o);
+  }
+  function inner(it, cls, show) {
+    var g = it.el.querySelector("." + cls);
+    return { places: [{ at: 0, x: 0, y: 0, s: 1 }], el: !show ? g : { animate: function (frames, o) {
+      return g.animate(frames.map(function (f) { f.opacity = show(f.offset); return f; }), o);
+    } } };
+  }
+  /* the easings of a hop (up, down) and of a sway */
+  var RISE = "cubic-bezier(0.2,0.7,0.4,1)", FALL = "cubic-bezier(0.6,0,0.85,0.4)", SWAY = "cubic-bezier(0.45,0,0.55,1)";
+
   PT.scene(15, { title: "Your turn", build: function (S) {
     F(S, "links");
-    var links = items(PT.value("links"));
-    if (links.length !== LINKS.length) throw new Error("scenes_arena.js: the links " + links.length);
+    var links = items(PT.value("links")), site = /^https:\/\/([^\/]+\/AIP-PAGE)\//.exec(links[1] || "");
+    if (links.length !== LINKS.length || !site) throw new Error("scenes_arena.js: the links " + PT.value("links"));
     ink14(S).forEach(function (it) { S.leave(it, 1, FADE); });
-    /* click 1: each word and its link (popIn): an a element that opens a new tab, its text in two lines broken after
-       "AIP-PAGE/" */
+    /* click 1: the course site's address, the two links under it (popIn): a elements that open a new tab */
+    S.add('<div class="t mono" style="font-size:' + SITE.size + "px; line-height:1; font-weight:700; white-space:nowrap; color:" + V("Ink") + '">' + linkMk("https://" + site[1] + "/", site[1], "text-decoration:none") + "</div>",
+      SITE.x, SITE.base - 0.8 * SITE.size, { motion: "popIn" });
     LINKS.forEach(function (l, i) {
-      var link = links[i], cut = link.indexOf("AIP-PAGE/") + "AIP-PAGE/".length, m = { name: "popIn", delay: i * T.Stagger };
-      if (cut < "AIP-PAGE/".length) throw new Error("scenes_arena.js: no AIP-PAGE/ in " + link);
-      S.svg(name(LINK_X, l.base, l.word, "start"), { motion: m });
-      S.add('<div class="t mono" style="font-size:' + T.Code + "px; line-height:1.35; color:" + V("Ink") + '"><a href="' + link +
-        '" target="_blank" rel="noopener" style="color:' + V("Ink") + '; text-decoration:none">' + link.slice(0, cut) + "<br>" +
-        link.slice(cut) + "</a></div>", LINK_X, l.base + LINK_DY, { motion: m });
+      S.add('<div class="t" style="font-size:' + T.Statement + "px; line-height:1; font-weight:500; white-space:nowrap; color:" + V("Ink") + '">' +
+        linkMk(links[i], l.word, "text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px") + "</div>", SITE.x, l.base - 0.86 * T.Statement,
+        { motion: { name: "popIn", delay: (i + 1) * T.Stagger } });
+    });
+    /* the floor of click 2, under all that stands on it */
+    var g = FLOOR, floor = cut(S, g.x, g.y, g.w, g.h, 14, D.rect(g.x, g.y, g.w, g.h, V("Box")) + lights(), { in: 2 });
+    /* the steps grow as their chips come in, the robot on each rises with it */
+    var IN = 2 * T.Fade, PER = 170, bots = [], chips = [], gains = [], END = 0;
+    [1, 2, 0].forEach(function (i) {
+      var q = STEPS[i], full = stepH(q) + 2 * EDGE, less = CHIP.pitch * q.n, dur = PER * q.n, d = IN + T.Fade, step = S.svg(stepMk(q)), bot = S.svg(robot(onStep(q), q.bot, true));
+      var ride = [{ at: 0, by: [0, less] }, { at: 1 }];
+      [step, bot].forEach(function (it) { PTT.appear(S, it, 1, IN, T.Fade); });
+      PTT.move(S, step, 1, { delay: d, dur: dur, foot: true, frames: [{ at: 0, kx: 1, ky: 1 - less / full }, { at: 1 }] });
+      PTT.move(S, bot, 1, { delay: d, dur: dur, frames: ride });
+      if (!i) {
+        var plate = S.svg(namePlate());
+        PTT.appear(S, plate, 1, IN, T.Fade);
+        PTT.move(S, plate, 1, { delay: d, dur: dur, frames: ride });
+      }
+      chips[i] = [];
+      for (var j = 0; j < q.n; j += 1) chips[i].push(S.svg(chipMk(chipAt(q, j)), { motion: { name: "popIn", delay: d + PER * (j + 0.3) } }));
+      bots[i] = bot;
+      END = Math.max(END, d + dur);
+    });
+    /* click 2: the lights go out; the ball falls, the lights go on, the star glasses drop on your bot's eyes */
+    var ON = 900, LAND = ON + 420, u = BALL.r / 26.5, wide = Math.round(45 * u), it, BEAT = 400;
+    PTT.appear(S, floor, 2, 0, 1);
+    PTT.move(S, inner(floor, "beams", function (t) { return Math.min(1, t / 0.08); }), 2, { delay: ON, dur: 2000, pivot: [BALL.x, BALL.y], frames: [{ at: 0, r: 10 }, { at: 0.08, r: 10, ease: SWAY }, { at: 0.5, r: -4, ease: SWAY }, { at: 1 }] });
+    PTT.move(S, inner(floor, "spots", function (t) { return Math.min(1, t / 0.08); }), 2, { delay: ON, dur: 2000, pivot: [0, 0], ease: "cubic-bezier(0.3,0.3,0.5,1)", frames: [{ at: 0, by: [-90, 0] }, { at: 0.08, by: [-83, 0] }, { at: 1 }] });
+    it = cut(S, BALL.x - wide, g.y, 2 * wide, Math.round(BALL.y + 34 * u) - g.y, 0, '<g class="ball">' + PTD.drawing("disco", BALL.x, BALL.y - 66.5 * u, 100 * u) + "</g>", { in: 2 });
+    PTT.appear(S, it, 2, 100, 1);
+    PTT.move(S, inner(it, "ball"), 2, { delay: 100, dur: 900, pivot: [0, 0], frames: [{ at: 0, by: [0, -300], ease: FALL }, { at: 0.55, ease: RISE }, { at: 0.75, by: [0, -24], ease: FALL }, { at: 0.92 }, { at: 1 }] });
+    var top = STEPS[0], p = onStep(top), glad = S.svg(laugh(p, top.bot), { in: 2 }), specs = S.svg(glasses(p, top.bot), { in: 2 }), feet = [p[0], p[1] + 0.44 * top.bot];
+    PTT.appear(S, glad, 2, LAND - T.Fade / 2, T.LightOn);
+    PTT.appear(S, specs, 2, ON, T.Fade);
+    PTT.move(S, specs, 2, { delay: ON, dur: LAND - ON, frames: [{ at: 0, by: [0, -70], r: -14, ease: FALL }, { at: 0.75, by: [0, 0], r: 0, ease: RISE }, { at: 0.88, by: [0, -7], ease: FALL }, { at: 1 }] });
+    /* the chips of the other two hop over to your bot's step: its own glide aside, theirs land beside them */
+    chips[0].forEach(function (c) { S.glide(c, 2, { by: [-CHIP.aside, 0] }); });
+    chips[1].concat(chips[2]).forEach(function (c, n) {
+      var q = n < STEPS[1].n ? STEPS[1] : STEPS[2], j = n < STEPS[1].n ? STEPS[1].n - 1 - n : STEPS[2].n - 1 - (n - STEPS[1].n), d = ON + 120 + 150 * n;
+      c = chips[n < STEPS[1].n ? 1 : 2][j];
+      PTT.vanish(S, c, 2, d, 1);
+      it = S.svg(chipMk(chipAt(top, n, CHIP.aside)), { in: 2 });
+      PTT.appear(S, it, 2, d, 1);
+      PTT.fly(S, it, 2, { from: chipAt(q, j), delay: d, dur: 520, lift: q === STEPS[1] ? 120 : 50, bounce: 8 });
+    });
+    /* all three dance: your bot rocks on the beat, its glasses and its laugh with it, the others hop */
+    [bots[0], glad, specs].forEach(function (z) {
+      PTT.move(S, z, 2, { delay: LAND, dur: 4 * BEAT, pivot: feet, frames: [0, 1, 2, 3, 4].map(function (b) { return { at: b / 4, r: b % 4 ? (b % 2 ? 6 : -6) : 0, ease: SWAY }; }) });
+    });
+    [1, 2].forEach(function (i) {
+      PTT.move(S, bots[i], 2, { delay: LAND + (i - 1) * BEAT / 2, dur: 3 * BEAT, frames: [0, 1, 2, 3].reduce(function (f, b) {
+        return f.concat([{ at: b / 3, ease: RISE }], b < 3 ? [{ at: (b + 0.5) / 3, by: [0, -18], ease: FALL }] : []);
+      }, []) });
     });
     PT.say(S, [
       { text: "Now: open the notebook in Colab or download the script, both from the course site, and run it with the newest data file from the arena's page." },

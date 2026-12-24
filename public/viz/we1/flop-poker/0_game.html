@@ -4314,6 +4314,7 @@ window.PT_FACTS = {
  "chips per 100": "random +78.5 (2.5), always pass +15.2 (1.0), always raise 2 +73.7 (2.7), rule -31.8 (1.5)",
  "combination cards": "5",
  "combination examples": "Ah Qh 7h 4h 2h; 5s 6d 7c 8h 9d; 8s 8d 8c Kc 4s; Qs Qd 5h 5c 9s; Jc Jd As 7s 3d",
+ "combination notes": "flush: 5 of one suit; straight: 5 ranks in a row; three of a kind: 3 of one rank; pair: 2 of one rank",
  "combinations": "flush, straight, three of a kind, two pairs, pair",
  "cpu ms": "0.5",
  "draws": "1,000",
@@ -4369,7 +4370,7 @@ window.PT_FACTS = {
  "out rows": [
   "No data_round_<n>.npz here: data_rehearsal.npz from the course site, the games of a rehearsal.",
   "Data: data_rehearsal.npz, round 1",
-  "X: (400000, 37)  Y: (400000, 4)  (a row: one decision; X: its 37 inputs, the cards as ranks/suits; Y: the chips after fold, pass, raise 1, raise 2)",
+  "X: (400000, 37)  Y: (400000, 4)  (a row: one decision; hand and flop: ranks/suits)",
   "row  hand   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2",
   "0    97/ch  KK7/ddh          1           1            1       -1     -1       -2       -3",
   "1    94/cs  AQ4/cch          1           2            1       -1     +2       -3       -4",
@@ -4383,6 +4384,7 @@ window.PT_FACTS = {
  "per draws": "2, 4, 23, 48, 423",
  "practice deals": "2,000",
  "raises": "1, 2",
+ "rank order": "2 to 10, then J, Q, K, A",
  "ranks": "2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A",
  "requests": "128 wide, 10 epochs",
  "rows": "400,000",
@@ -6876,7 +6878,8 @@ window.PT_FACTS = {
      tip stops at the pane's edge (o.at [1148, y]).
    PTT.combos(S, { in, rows, arrow, figures, remark, delay }): the pane "Valid combinations": a part without a click comes
      with the pane; a click given: on the pane's click after it has come, else on its own: rows (the five, one after
-     another), arrow ("least likely" to "most likely"), figures ("of 1,000", one after another), remark ("no combination").
+     another: the name, under it in Grey what makes it, key "combination notes", then its five cards), arrow ("least
+     likely" to "most likely"), figures ("of 1,000", one after another), remark ("no combination").
      c.end: { in, rows, arrow, figures, remark }, the ms of each; c.rows [5], c.arrow, c.head, c.figures [5], c.remark.
    - c.light(at, row, who, delay, t): row ("flush", "straight", "three of a kind", "two pairs", "pair", or "none" the
      remark) lights, the head of who in place of its figure, flown from the seat of table t (no t: it pops in).
@@ -7594,7 +7597,8 @@ window.PT_FACTS = {
   function combos(S, o) {
     o = o || {};
     var c = pane(S, { in: o.in, delay: o.delay, still: o.still, title: "Valid combinations" }), names = items(F(S, "combinations")), sets = F(S, "combination examples").split("; ");
-    var per = items(F(S, "per draws")), at = c.at, L = PANE.left, R = PANE.right;
+    var per = items(F(S, "per draws")), at = c.at, L = PANE.left, R = PANE.right, notes = {};
+    F(S, "combination notes").split("; ").forEach(function (q) { var p = q.split(": "); notes[p[0]] = p[1]; });
     c.names = names;
     c.end = { in: c.end, rows: c.end, arrow: c.end, figures: c.end, remark: c.end };
     if (names.length !== 5 || sets.length !== 5 || per.length !== 5) bad("five combinations, five sets, five figures");
@@ -7602,7 +7606,9 @@ window.PT_FACTS = {
     function wait(b, t) { return b === at ? Math.max(c.end.in, t || 0) : t || 0; }
     c.rows = names.map(function (n, k) {
       var y = rowY(k);
-      return c.put(word(L, y + ROW.h / 2 + 0.362 * T.Label, n, "Ink") + smalls(sets[k].split(" "), STRONG[k], ROW.cards, y), o.rows ? { in: o.rows } : {});
+      var said = notes[n] ? word(L, y + 30, n, "Ink") + D.text(L, y + 64, notes[n], 28, V("Grey"), { anchor: "start", weight: 500, ls: "0" }) :
+        word(L, y + ROW.h / 2 + 0.362 * T.Label, n, "Ink");
+      return c.put(said + smalls(sets[k].split(" "), STRONG[k], ROW.cards, y), o.rows ? { in: o.rows } : {});
     });
     if (o.rows) { S.cascade(c.rows, o.rows, { delay: wait(o.rows) }); c.end.rows = wait(o.rows) + T.Cascade; }
     var ax = 1186, y0 = 190, y1 = 764, h = 18, m = [D.line(ax, y0, ax, y1 - h, V("Ink"), 5), D.poly([[ax, y1], [ax - h / 2, y1 - h], [ax + h / 2, y1 - h]], V("Ink")),
@@ -7788,7 +7794,9 @@ window.PT_FACTS = {
      (600): the wall's top left and height; o.cells (PTR.CELLS); o.cols, o.rows: the keys of its two numbers ("features" or
      "outputs", "rows"); o.side: "left" or "right", where the rows' line stands; o.tex: its symbol, o.inner: px from the
      wall to it; o.values: the numbers of the lit row; o.share: where that row stands (0 to 1); o.seed; o.delay. Returns
-     { wall, k (its row), box, lit, bands, dims, sym, end }. */
+     { wall, k (its row), box, lit, bands, dims, sym, end }.
+   - PTR.wallOf(S, o, values): that wall at rest, o as PTR.into's, values its lit row's: { wall (PTW.wall), k (the lit row), lit,
+     dims [top, side] (markup), sym { tex, x, base, size, anchor } (DL.texAt's) }; scene 9 starts from it. */
 (function (global) {
   "use strict";
   var D = global.DL, T = D.T, V = D.V, PTC = global.PTC, PTT = global.PTT, PTW = global.PTW, DATA = D.ROLES.data;
@@ -7995,32 +8003,37 @@ window.PT_FACTS = {
 
   /* ==== a row shrinks into its row of a wall */
   var CELLS = { cell: 3, gap: 1 };
-  function into(S, at, o) {
-    var r = o.row, c = o.cells || CELLS, n = +F(S, o.cols), w = PTW.size(n, c), h = o.h || 600, d = o.delay || 0, e = d + T.Shrink, k = 0, seed = o.seed || 7, out = {};
-    var X = PTW.wall({ x: o.x, y: o.y, w: w, h: h, role: "data", seed: seed, cell: c.cell, gap: c.gap }), want = o.y + h * (o.share == null ? 0.3 : o.share);
+  /* the wall of o as it stands after PTR.into, values the numbers of its lit row */
+  function wallOf(S, o, values) {
+    var c = o.cells || CELLS, n = +F(S, o.cols), w = PTW.size(n, c), h = o.h || 600, k = 0, left = o.side !== "right", gap = o.inner || 48;
+    var X = PTW.wall({ x: o.x, y: o.y, w: w, h: h, role: "data", seed: o.seed || 7, cell: c.cell, gap: c.gap }), want = o.y + h * (o.share == null ? 0.3 : o.share);
     for (var i = 0; i < X.nrows; i += 1) if (Math.abs(X.wall.cy(i) - want) < Math.abs(X.wall.cy(k) - want)) k = i;
-    var b = [o.x, o.y, w, h], dims = { size: FS, off: 24 }, left = o.side !== "right", mid = o.y + h / 2 + 0.34 * T.Formula, cy = X.wall.cy(k);
-    PTT.fade(S, [r.sym, r.dims, r.heads || []], at, d);
-    S.leave(r.box, at, { name: "shrink", to: [(X.wall.cx(0) + X.wall.cx(n - 1)) / 2, cy], delay: d });
-    r.panels.forEach(function (q, i) { S.leave(q[0] || q, at, { name: "shrink", to: [X.wall.cx(q[0] ? q[1] : i), cy], delay: d }); });
-    out.wall = X;
-    out.k = k;
-    out.box = S.svg(X.frame(o.y, o.y + h), { in: at, delay: d });
-    out.bands = X.bands(8, o.y, o.y + h).map(function (m) { return S.svg(m, { in: at }); });
-    S.cascade(out.bands, at, { delay: e });
     /* the row's numbers as cells (above or below 0 the data's colour, a 0 Unlit), a White frame round them */
-    var x0 = X.wall.left(0) - 2.5, x1 = X.wall.left(n - 1) + c.cell + 2.5;
-    out.lit = S.svg((o.values || r.x || r.values).map(function (v, j) { return D.rect(X.wall.left(j), X.wall.top(k), c.cell, c.cell, V(+v !== 0 ? DATA : "Unlit")); }).join("") +
-      D.rect(x0, X.wall.top(k) - 2.5, x1 - x0, c.cell + 5, "none", { stroke: V("White"), sw: 3 }), { in: at, delay: e - T.Fade });
-    out.dims = [S.svg(PTW.dims(b, "top", F(S, o.cols), dims), { in: at, motion: { name: "drawOn", delay: e } }),
-      S.svg(PTW.dims(b, left ? "left" : "right", F(S, o.rows), dims), { in: at, motion: { name: "drawOn", delay: e } })];
-    var gap = o.inner || 48;
-    out.sym = D.texAt(S, data(o.tex), left ? o.x - gap : o.x + w + gap, mid, T.Formula, { anchor: left ? "end" : "start", in: at, motion: { name: "popIn", delay: e } });
+    var x0 = X.wall.left(0) - 2.5, x1 = X.wall.left(n - 1) + c.cell + 2.5, b = [o.x, o.y, w, h], dims = { size: FS, off: 24 };
+    return { wall: X, k: k,
+      lit: values.map(function (v, j) { return D.rect(X.wall.left(j), X.wall.top(k), c.cell, c.cell, V(+v !== 0 ? DATA : "Unlit")); }).join("") +
+        D.rect(x0, X.wall.top(k) - 2.5, x1 - x0, c.cell + 5, "none", { stroke: V("White"), sw: 3 }),
+      dims: [PTW.dims(b, "top", F(S, o.cols), dims), PTW.dims(b, left ? "left" : "right", F(S, o.rows), dims)],
+      sym: { tex: data(o.tex), x: left ? o.x - gap : o.x + w + gap, base: o.y + h / 2 + 0.34 * T.Formula, size: T.Formula, anchor: left ? "end" : "start" } };
+  }
+  function into(S, at, o) {
+    var r = o.row, d = o.delay || 0, e = d + T.Shrink, out = {}, q = wallOf(S, o, o.values || r.x || r.values), X = q.wall, b = X.box, cy = X.wall.cy(q.k);
+    PTT.fade(S, [r.sym, r.dims, r.heads || []], at, d);
+    S.leave(r.box, at, { name: "shrink", to: [(X.wall.cx(0) + X.wall.cx(X.ncols - 1)) / 2, cy], delay: d });
+    r.panels.forEach(function (p, i) { S.leave(p[0] || p, at, { name: "shrink", to: [X.wall.cx(p[0] ? p[1] : i), cy], delay: d }); });
+    out.wall = X;
+    out.k = q.k;
+    out.box = S.svg(X.frame(b.y, b.y + b.h), { in: at, delay: d });
+    out.bands = X.bands(8, b.y, b.y + b.h).map(function (m) { return S.svg(m, { in: at }); });
+    S.cascade(out.bands, at, { delay: e });
+    out.lit = S.svg(q.lit, { in: at, delay: e - T.Fade });
+    out.dims = q.dims.map(function (m) { return S.svg(m, { in: at, motion: { name: "drawOn", delay: e } }); });
+    out.sym = D.texAt(S, q.sym.tex, q.sym.x, q.sym.base, q.sym.size, { anchor: q.sym.anchor, in: at, motion: { name: "popIn", delay: e } });
     out.end = e + T.Cascade;
     return out;
   }
 
-  global.PTR = { ROW: ROW, row: row, empty: empty, cards: cards, chips: chips, box: box, y: y, YBOX: YBOX, into: into, CELLS: CELLS, HEADS: HEADS };
+  global.PTR = { ROW: ROW, row: row, empty: empty, cards: cards, chips: chips, box: box, y: y, YBOX: YBOX, into: into, wallOf: wallOf, CELLS: CELLS, HEADS: HEADS };
 })(window);
 
 </script>
@@ -8342,11 +8355,11 @@ window.PT_PIECES = [
    (Carlos's words: REQUEST.md, section 6; plan/REWORK.md, "Scenes"; plan/blocks/27-game.md). Scene 1 ends with the state
    "dealt" of table.js (PTT.state), scene 2 starts from it and ends with the state "pair". The table, the pane and their
    motions are table.js's; the motions here are what it has not: a card turned alone (turn), the other's cards covered
-   (cover), a look (look), a hop (hop), a row of the pane that lays its cards out and shows what makes them the combination
-   (lay), the arrow that visits the rows (visit). They end at the declared places; Back and an address show them at once. */
+   (cover), a look (look), a hop (hop), the bracket under the flop (bracket), a row of the pane that lays its cards out and
+   shows what makes them the combination (lay), cards that dim (dims), the arrow that visits the rows (visit). They end at the declared places; Back and an address show them at once. */
 (function () {
   "use strict";
-  var D = DL, T = D.T, EASE = D.RAW.Ease, UP = "cubic-bezier(0.2,0.7,0.4,1)", DOWN = "cubic-bezier(0.6,0,0.85,0.4)";
+  var D = DL, T = D.T, V = D.V, EASE = D.RAW.Ease, UP = "cubic-bezier(0.2,0.7,0.4,1)", DOWN = "cubic-bezier(0.6,0,0.85,0.4)";
 
   /* ==== motions */
   /* make() starts animations on click at and returns them: one motion of the click, as those of table.js */
@@ -8400,21 +8413,28 @@ window.PT_PIECES = [
     });
     return delay + dur;
   }
-  /* the other draws their two cards to a fan and hops before it, their eyes on you, then back to the seat */
+  /* the other hops behind their two cards, which draw together to a fan and rise before the face, up to the eyes; these look
+     at you over them; then all goes back */
   function cover(S, t, at, delay) {
-    var p = t.other.person, s = t.view.s, dur = 1900, x = 192 * s, y = 34 * s, K = 1.4;
-    S.root.appendChild(p.el);   /* before the cards */
+    var s = t.view.s, dur = 1900, x = 192 * s, y = -31 * s, K = 1.4;
     t.other.cards.forEach(function (it, i) {
-      var w = i ? -1 : 1, by = [26 * s * w, 4 * s], r = -8 * w;
-      PTT.move(S, it, at, { delay: delay, dur: dur, foot: true, frames: [{ at: 0, ease: EASE }, { at: 0.18, by: by, r: r },
-        { at: 0.78, by: by, r: r, ease: EASE }, { at: 1 }] });
+      var w = i ? -1 : 1, low = [34 * s * w, 74 * s], high = [34 * s * w, 17 * s], r = -8 * w;
+      PTT.move(S, it, at, { delay: delay, dur: dur, foot: true, frames: [{ at: 0, ease: EASE }, { at: 0.2, by: low, r: r },
+        { at: 0.29, by: low, r: r, ease: EASE }, { at: 0.43, by: high, r: r }, { at: 0.78, by: high, r: r, ease: EASE }, { at: 1 }] });
     });
-    PTT.move(S, p, at, { delay: delay, dur: dur, foot: true, frames: [{ at: 0, ease: UP },
-      { at: 0.11, by: [0.5 * x, -34 * s], r: 7, k: 1.15, ease: DOWN }, { at: 0.22, by: [x, y], kx: 1.06 * K, ky: 0.92 * K, ease: UP },
-      { at: 0.28, by: [x, y], k: K }, { at: 0.74, by: [x, y], k: K, ease: UP }, { at: 0.86, by: [0.5 * x, -30 * s], r: -7, k: 1.15, ease: DOWN },
+    PTT.move(S, t.other.person, at, { delay: delay, dur: dur, foot: true, frames: [{ at: 0, ease: UP },
+      { at: 0.11, by: [0.5 * x, -46 * s], r: 7, k: 1.15, ease: DOWN }, { at: 0.22, by: [x, y], kx: 1.06 * K, ky: 0.92 * K, ease: UP },
+      { at: 0.28, by: [x, y], k: K }, { at: 0.76, by: [x, y], k: K, ease: UP }, { at: 0.87, by: [0.5 * x, -46 * s], r: -7, k: 1.15, ease: DOWN },
       { at: 0.96, kx: 1.06, ky: 0.92, ease: UP }, { at: 1 }] });
-    look(S, t, at, "other", delay + 0.22 * dur, [[[-2.2, 4], 0.5 * dur]]);
+    look(S, t, at, "other", delay + 0.4 * dur, [[[-2, 3.4], 0.34 * dur]]);
     return delay + dur;
+  }
+
+  /* a bracket under the box b with a stem at its middle for a caption's pointer: one line, drawn from its left end */
+  function bracket(S, b, at, delay) {
+    var x0 = b[0], x1 = b[0] + b[2], m = (x0 + x1) / 2, y = b[1] + b[3] + 18;
+    return S.svg(D.pline([[x0, y - 12], [x0, y], [m, y], [m, y + 34], [m, y], [x1, y], [x1, y - 12]], V("Ink"), 3,
+      { join: "miter", cap: "butt" }), { in: at, motion: { name: "drawOn", delay: delay } });
   }
 
   /* ==== the pane "Valid combinations" (table.js, PTT.combos) */
@@ -8441,9 +8461,17 @@ window.PT_PIECES = [
       }, []);
     };
   }
+  /* element e, drawn dimmed, dims at ms d: until then a card is White with an Ink edge, its rank and suit in their colour */
+  function dims(e, d) {
+    var card = e.closest(".pc-small"), box = e.tagName === "rect", now = getComputedStyle(e);
+    var was = box ? { stroke: D.C.Ink } : { fill: D.C[PTC.colour(card.getAttribute("data-card").charAt(1))] };
+    var is = box ? { stroke: now.stroke } : { fill: now.fill };
+    if (box && card) { was.fill = D.C.White; is.fill = now.fill; }
+    return e.animate([was, is], { duration: T.Fade, delay: d, fill: "backwards" });
+  }
   var SHOWS = [beat, climb, together([0, 1, 2]), together([0, 1], [2, 3]), together([0, 1])];
-  /* element it of the pane (its words, its small cards) comes on click at, from delay on: the words from the left, the cards
-     out of one heap, left to right, each group of from a heap of its own; then show(cards, ms) */
+  /* element it (its words, a line, an outline .hand, its small cards) comes on click at, from delay on: the words from the
+     left, the cards out of one heap, left to right, each group of from a heap of its own; then show(cards, ms) */
   function lay(S, it, at, delay, groups, show) {
     var D0 = T.PopIn;
     enter(S, it, at, delay);
@@ -8453,7 +8481,7 @@ window.PT_PIECES = [
         out.push(e.animate([{ opacity: 0, transform: "translate(" + from + "px,0px)", easing: EASE }, { opacity: 1, offset: 0.4 },
           { opacity: 1, transform: "translate(0px,0px)" }], { duration: D0, delay: d, fill: "backwards" }));
       }
-      each(it.el.querySelectorAll("line"), function (e) { come(e, 0, delay); });
+      each(it.el.querySelectorAll("line, .hand"), function (e) { come(e, 0, delay); });
       each(it.el.querySelectorAll(":scope > svg > text"), function (e) { come(e, -24, delay); });
       groups.forEach(function (many, q) {
         for (var i = 0; i < many; i += 1, n += 1) come(g[n], -58 * i, delay + T.Stagger + 3 * q * T.Stagger);
@@ -8509,8 +8537,9 @@ window.PT_PIECES = [
     [0, 1, 2].forEach(function (i) { d = t.deal(4, [["flop", i]], i * STEP, { up: true }); });
     look(S, t, 4, "other", d - T.Flip, [[[3.4, 3.6], 950]]);
     look(S, t, 4, "you", d - T.Flip, [[[3.4, -3.2], 950]]);
+    bracket(S, t.box("flop"), 4, d - T.Flip);
     PT.cap(S, "The flop: " + PT.F(S, "flop cards") + " cards for both of you, face up.",
-      { in: 4, delay: d, to: t.box("flop"), side: "below", along: 0.88, p: 74, w: 368 });
+      { in: 4, delay: d, at: [1365, 660], side: "right", gap: 87, p: 16, w: 372 });
   } });
 
   PT.scene(2, { title: "Who wins?", build: function (S) {
@@ -8525,21 +8554,33 @@ window.PT_PIECES = [
     /* 2: the outlines go, then the table glides aside for the pane, its rows one after another */
     d = Math.max(t.unring(2, "you", 0), t.unring(2, "other", 0));
     d = t.toView(2, "SMALL", d);
-    c = PTT.combos(S, { in: 2, delay: d - T.SlideIn, rows: 2, arrow: 3, figures: 3, remark: 4 });
+    c = PTT.combos(S, { in: 2, delay: d - T.SlideIn, rows: 2, arrow: 3, figures: 3, remark: 5 });
     c.rows.forEach(function (it, k) { lay(S, it, 2, d + k * ROW, [5], SHOWS[k]); });
     /* 3: the ranking */
     d = visit(S, c, 3, T.Fade);
     PT.cap(S, "How many of " + PT.F(S, "draws") + " random sets of " + five + " cards have it.",
       { in: 3, out: 4, delay: d, to: c.box("figures"), side: "below", gap: 30, w: 434 });
-    /* 4: nobody has one: two hands, the higher card hops */
-    lay(S, c.remark, 4, 2 * T.Fade, [2, 2], function (g, e) { return [rise(g[0], e, 14, T.DropIn)]; });
+    /* 4: both have the same: two pairs of equal cards, each in its outline; the higher one hops, the lower one dims */
+    [["Ks", "Kh"], ["Jc", "Jd"]].forEach(function (pair, k) {
+      var it = S.svg('<g><g transform="translate(110,' + (578 + 156 * k) + ') scale(1.5)">' +
+        D.rect(-8, -8, 126, 92, "none", { stroke: V(k ? "Ghost" : "Ink"), sw: 2.5, extra: ' rx="12" class="hand"' }) +
+        PTC.small(pair[0], 0, 0, !!k) + PTC.small(pair[1], 58, 0, !!k) + "</g></g>", { in: 4 });
+      S.leave(it, 5, "crossFade");
+      lay(S, it, 4, 2 * T.Fade, [2], function (g, e) {
+        e += 3 * T.Fade;
+        if (!k) return [rise(it.el.querySelector("svg > g"), e, 16, T.DropIn)];
+        return Array.prototype.map.call(it.el.querySelectorAll("rect, text, path"), function (x) { return dims(x, e); });
+      });
+    });
+    /* 5: nobody has one: two hands, the higher card hops */
+    lay(S, c.remark, 5, 2 * T.Fade, [2, 2], function (g, e) { return [rise(g[0], e, 14, T.DropIn)]; });
     PT.cap(S, PT.nb("Nobody has a valid combination?") + " " + PT.nb("Then the highest card in hand wins."),
-      { in: 4, out: 5, delay: 1200, at: [1148, 830], side: "left", w: 612 });
-    /* 5: the system */
-    d = t.system(5, "you", 0);
-    d = t.scan(5, "you", d);
-    d = t.rise(5, d);
-    c.light(5, "pair", "you", d - T.PopIn, t);
+      { in: 5, out: 6, delay: 1200, at: [1148, 830], side: "left", w: 612 });
+    /* 6: the system */
+    d = t.system(6, "you", 0);
+    d = t.scan(6, "you", d);
+    d = t.rise(6, d);
+    c.light(6, "pair", "you", d - T.PopIn, t);
     /* last: a sentence that fades gives a bitmap of its own to every part built after it that it touches (Safari) */
     PT.say(S, [
       { text: "The player with the most unlikely valid combination wins.", out: 3 },
@@ -8547,7 +8588,9 @@ window.PT_PIECES = [
         PT.nb("their own " + PT.F(S, "hole cards") + " and the flop's " + PT.F(S, "flop cards") + "."), out: 2, delay: T.Fade },
       { text: "There are five valid combinations.", in: 2, out: 3 },
       { text: "They are ranked from the least likely to the most likely: " + PT.nb("the least likely wins."), in: 3, out: 4 },
-      { text: "You do not need to know the combinations: a system checks the cards for you.", in: 5 }
+      { text: "Both have the same combination?", in: 4, out: 5, delay: 2 * T.Fade },
+      { text: PT.nb("Then the higher cards win:") + " " + PT.nb(PT.F(S, "rank order") + "."), in: 4, out: 5, delay: 5.5 * T.Fade },
+      { text: "You do not need to know the combinations: a system checks the cards for you.", in: 6 }
     ]);
   } });
 })();
@@ -8561,20 +8604,21 @@ window.PT_PIECES = [
    4.2. So scene 3 ends in what the state "bets" shows, in BIG, and scene 4 starts from it.
    SCENE 3. 1: the pane "Your bet" (sure): three piles, 1, 3 and 5 chips, from "not sure" to "very sure", your face on each.
    2: a chip from each player. 3: the marker "first" swings to your seat; its dashed place at the other's: another game.
-   4 to 6: the pane "Your options" (options), a row a click: fold, you walk off, the dashed seat and your chip stay; pass, you
-   half get up and sit down again; raise, you push 1 chip, then 2. 7: raise 2 lights, 2 chips. 8: the light goes to the
-   other's seat, the pane's people turn into the other: fold lights; your face swells, their cards shake, they sweat, a dashed
-   person walks off. 9: pass: your 3 chips hop, 2 dashed ones match them. 10: raise 2: these two and 2 more. 11: the light
-   goes from seat to seat five times, quicker each time, and stops at yours; an arrow each way. 12: the pane "The limit"
-   (limit): two rows of ten places fill in turn. 13: you pass: 2 chips; the chips of the two rows hop two by two.
+   4 to 6: the pane "Your options" (options), a row a click: fold, you walk off, the dashed seat stays, your chip goes to the
+   other, who stays; pass, you half get up and sit down again, the two chips on the table hop; raise, you push 1 chip, then 2.
+   7: raise 2 lights, 2 chips. 8: the light goes to the other's seat, the pane's people turn over, you into the other and the
+   other into you: fold lights; your face swells, their cards shake, they sweat. 9: pass: your 3 chips hop, 2 dashed ones
+   match them. 10: raise 2: these two and 2 more. 11: the light goes from seat to seat five times, quicker each time, and
+   stops at yours; an arrow each way; the pane is yours again, beside fold the 3 chips you have put in by then. 12: the pane
+   "The limit" (limit): two rows of ten places fill in turn. 13: you pass: 2 chips; the chips of the two rows hop two by two.
    A dashed thing could happen; it goes on the next click.
    SCENE 4. 1: your cards swell, the other's turn over. 2: the pane "Valid combinations"; the lens passes over your 5 cards,
    the pair rises, its row lights; then over theirs, the remark lights. 3: your seat lights, your face and head happy, theirs
-   sad. 4: the party (party), titles of songs by ABBA: the lights go out, you grow, the ten chips fly to you, a mirror ball
-   comes down; then its lights, star glasses, a queen of hearts who dances, "Money, money, money!", "Mamma mia!". Its lights
-   take the item colours Lilac and Plum, which have no role on this page.
-   Moved off table.js's places: nothing on the table; in 3.8 the dashed person stands left of the other's seat, in 3.11 the
-   arrows left of the deck. */
+   sad; their 5 chips hop. 4: the party (party), titles of songs by ABBA: the lights go out, you grow, the ten chips fly to
+   you, a mirror ball comes down; then its lights, star glasses, a queen of hearts who dances, "Money, money, money!", "Mamma
+   mia!". Its lights take the item colours Lilac and Plum, which have no role on this page.
+   Moved off table.js's places: nothing on the table. In 3.11 the arrows stand left of the deck; in 4.2 and 4.3 the pair is
+   RISE up and no line joins it. */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, f2 = D.f2, PANE = PTT.PANE, U = PTT.U;
@@ -8589,11 +8633,6 @@ window.PT_PIECES = [
   function arrow(x0, y0, x1, y1) {
     var L = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / L, b = (y1 - y0) / L, x = x1 - 18 * a, y = y1 - 18 * b;
     return D.line(x0, y0, x, y, V("Ink"), 5) + D.poly([[x1, y1], [x - 9 * b, y + 9 * a], [x + 9 * b, y - 9 * a]], V("Ink"));
-  }
-  /* the outline of a person, dashed, in a square of 92 whose top left is the origin (an empty seat of table.js) */
-  function outline(sw) {
-    return '<path d="M46,8 a24,24 0 1 1 -0.01,0 Z M6,90 C6,70 20,62 46,62 C72,62 86,70 86,90 Z" style="fill:none;stroke:' + V("Ghost") + ";stroke-width:" + f2(sw || 3) +
-      ";stroke-linejoin:round;stroke-dasharray:" + T.GhostOn + " " + T.GhostOff + '"/>';
   }
 
   /* ==== motions. tour: element it goes through the keys [{ t (ms), m: the stage point of its middle, k, r, ease }] on click b;
@@ -8640,16 +8679,29 @@ window.PT_PIECES = [
     return p;
   }
 
-  /* ==== 3.4 to 3.11: the pane's options. A row: its token (raise: two), the chips, the person whose turn it is */
-  var ROW = { fold: 300, pass: 520, raise: 750 }, CHIP = 1386, CK = 2, SEAT = 1590, FAR = 1752, S0 = 140, LEAN = 8, LEFT = [1462, 336];
-  var FACE = { fold: "-sad", pass: "", raise: "-confident" };
+  /* ==== 3.4 to 3.11: the pane's options. A row: its token (raise: two), the chips (CK, pitch CP), the person whose turn it
+     is. In the row fold the chips lie under the one who stays (STAYS: x the middle, y and s the head, cy the chips) */
+  var ROW = { fold: 300, pass: 520, raise: 750 }, CHIP = 1386, CK = 1.8, CP = 52, SEAT = 1590, FAR = 1752, S0 = 140, LEAN = 8;
+  var FACE = { fold: "-sad", pass: "", raise: "-confident" }, STAYS = { x: 1440, y: 222, s: 92, cy: 346 };
   function person(row, who) {
     var cy = ROW[row], cx = row === "fold" ? FAR : SEAT, m = PTD.drawing(who + FACE[row], cx, cy - S0 / 2, S0);
     return row === "fold" ? '<g transform="rotate(' + LEAN + " " + cx + " " + cy + ')">' + m + "</g>" : m;
   }
-  function options(S, b, delay) {
-    var p = PTT.pane(S, { in: b, title: "Your options", delay: delay }), q = { pane: p, end: p.end, items: [], tokens: {}, people: {} };
-    var words = PTT.actions(S), spot = { fold: ROW.fold, pass: ROW.pass, "raise 1": ROW.raise - 35, "raise 2": ROW.raise + 35 };
+  /* an empty seat (table.js), its middle on cy */
+  function empty(cy) {
+    return at(SEAT - S0 / 2, cy - S0 / 2, S0 / 92, '<path d="M46,8 a24,24 0 1 1 -0.01,0 Z M6,90 C6,70 20,62 46,62 C72,62 86,70 86,90 Z" style="fill:none;stroke:' + V("Ghost") +
+      ";stroke-width:2;stroke-linejoin:round;stroke-dasharray:" + T.GhostOn + " " + T.GhostOff + '"/>');
+  }
+  /* the row fold on who's turn: the one who stays; under that head the n chips that who has put in */
+  function stays(who) { return PTD.drawing((who === "you" ? "other" : "you") + "-happy", STAYS.x, STAYS.y, STAYS.s); }
+  function lost(n) {
+    for (var i = 0, m = ""; i < n; i += 1) m += chip(STAYS.x + (i - (n - 1) / 2) * CP - 13 * CK, STAYS.cy, CK);
+    return m;
+  }
+  /* the pane, with fold; n: the chips you have put in */
+  function options(S, b, delay, n) {
+    var p = PTT.pane(S, { in: b, title: "Your options", delay: delay }), q = { pane: p, items: [], tokens: {}, people: {} };
+    var spot = { fold: ROW.fold, pass: ROW.pass, "raise 1": ROW.raise - 35, "raise 2": ROW.raise + 35 };
     q.put = function (markup, o) { var it = p.put(markup, o); q.items.push(it); return it; };
     function token(w, lit, o) { return q.put(PTC.token(w, PANE.left, spot[w] - PTC.TOKEN_H / 2, lit), o); }
     q.token = function (w, o) { q.tokens[w] = token(w, false, o); };
@@ -8669,29 +8721,37 @@ window.PT_PIECES = [
       q.tokens[w] = nu;
       q.lit = null;
     };
-    /* the options are who's: the title and the three people turn over */
-    q.of = function (who, b, d) {
-      var old = p.title;
-      p.title = q.put(D.text(PANE.left, PANE.base, who === "you" ? "Your options" : "Their options", T.Gloss, V("Ink"), { anchor: "start", weight: 900 }), { in: b });
-      PTT.swap(S, old, p.title, b, { name: "flip", delay: d });
-      ["fold", "pass", "raise"].forEach(function (row, i) {
-        var nu = q.put(person(row, who), { in: b });
-        PTT.swap(S, q.people[row], nu, b, { name: "flip", delay: d + (i + 1) * T.Stagger });
-        q.people[row] = nu;
-      });
+    /* the options are who's, who has put in n chips: the title, the people and the chips beside fold turn over */
+    q.of = function (who, b, d, n) {
+      function over(of, key, markup, i) {
+        var nu = q.put(markup, { in: b });
+        PTT.swap(S, of[key], nu, b, { name: "flip", delay: d + i * T.Stagger });
+        of[key] = nu;
+      }
+      over(p, "title", D.text(PANE.left, PANE.base, who === "you" ? "Your options" : "Their options", T.Gloss, V("Ink"), { anchor: "start", weight: 900 }), 0);
+      over(q, "stays", stays(who), 1);
+      over(q, "lost", lost(n), 1);
+      ["fold", "pass", "raise"].forEach(function (row, i) { over(q.people, row, person(row, who), i + 1); });
       return d + 3 * T.Stagger + T.Flip;
     };
-    /* fold, with the pane: you get up from the seat and walk off; its outline and your chip stay */
+    /* fold, with the pane: you sit there with your chips, get up and walk off; the seat's outline stays, the chips go to the
+       other. What comes with the pane to the seat (turned by r) and then goes its own way, through keys, to its place: */
+    function comes(markup, y, r, keys) {
+      var it = p.hold(S.svg(markup, { in: b }), false), far = 1936 - PANE.x;
+      q.items.push(it);
+      PTT.appear(S, it, b, delay);
+      tour(S, it, b, [{ t: 0, m: [SEAT + far, y], r: r }, { t: delay, m: [SEAT + far, y], r: r, ease: EASE }, { t: p.end, m: [SEAT, y], r: r }].concat(keys));
+      return it;
+    }
+    var y = ROW.fold, before = y + 66, e = p.end + T.Fade, g = T.GlideAside, w = FAR - SEAT;   /* before: the chips, under your chin */
     q.token("fold");
-    q.chip = q.put(chip(LEFT[0], LEFT[1], CK));
-    var it = q.people.fold = p.hold(S.svg(person("fold", "you"), { in: b }), false), y = ROW.fold, far = 1936 - PANE.x, e = p.end + T.Fade, g = T.GlideAside, w = FAR - SEAT;
-    q.items.push(it);
-    PTT.appear(S, it, b, delay);
-    tour(S, it, b, [{ t: 0, m: [SEAT + far, y], r: -LEAN }, { t: delay, m: [SEAT + far, y], r: -LEAN, ease: EASE }, { t: p.end, m: [SEAT, y], r: -LEAN }, { t: e, m: [SEAT, y], r: -LEAN, ease: UP },
+    q.people.fold = comes(person("fold", "you"), y, -LEAN, [{ t: e, m: [SEAT, y], r: -LEAN, ease: UP },
       { t: e + 0.3 * g, m: [SEAT + 0.3 * w, y - 30], r: 4, ease: DOWN }, { t: e + 0.55 * g, m: [SEAT + 0.55 * w, y], r: -2, ease: UP }, { t: e + 0.8 * g, m: [SEAT + 0.82 * w, y - 22], r: 4, ease: DOWN },
       { t: e + g }]);
-    q.seat = q.put(at(SEAT - S0 / 2, y - S0 / 2, S0 / 92, outline(2)), { in: b, delay: e + 0.2 * g });
-    q.end = hop(S, q.chip, b, e + g, 26);
+    q.put(empty(y), { in: b, delay: e + 0.2 * g });
+    q.stays = q.put(stays("you"), { in: b, motion: { name: "popIn", delay: e + 0.5 * g } });
+    q.lost = comes(lost(n), before, 0, [{ t: e + g, m: [SEAT, before], ease: EASE }, { t: e + g + T.GlidePath }]);
+    hop(S, q.stays, b, e + g + T.GlidePath - 100, 12);
     return q;
   }
 
@@ -8733,13 +8793,13 @@ window.PT_PIECES = [
     var ante = +PT.F(S, "ante"), cap = PT.F(S, "chips cap"), raises = PT.F(S, "raises").split(", ");
     if (steps.length !== 2 || mine.who !== "you" || !mine.add || !theirs.add || ante !== 1) throw new Error("scenes_betting.js: scene 3 tells of 1 chip each and two raises, yours first");
     PT.say(S, [
-      { text: "Now, based on this information, you must bet, depending on how much you believe you will win.", out: 2 },
+      { text: "Now, based on this information," + br + "you must bet, depending on" + br + "how much you believe you will win.", out: 2 },
       { text: "To start, each of you puts" + br + ante + " chip on the table.", in: 2, out: 3 },
       { text: "One of you is the starting player.", in: 3, out: 4 },
       { text: "This changes from game to game.", in: 3, out: 4 },
-      { text: "Fold: you walk away from the game and lose the chips you put in.", in: 4, out: 5 },
+      { text: "Fold: you walk away from the game" + br + "and lose the chips you put in.", in: 4, out: 5 },
       { text: "Pass: you decide" + br + "to stay in the game.", in: 5, out: 6 },
-      { text: "Now it costs nothing:" + br + "the chips match.", in: 5, out: 6 },
+      { text: "Now it costs nothing:" + br + "the chips match.", in: 5, out: 6, delay: 1400 },
       { text: "Raise: you feel confident" + br + "and add " + raises.join(" or ") + " chips.", in: 6, out: 7 },
       { text: "The more confident," + br + "the more chips.", in: 6, out: 7 },
       { text: "You feel confident: you raise " + mine.add + ".", in: 7, out: 8 },
@@ -8789,20 +8849,21 @@ window.PT_PIECES = [
     /* 4 to 6: your options, a row a click, beside the table */
     t.leave(4, [x.next], 0);
     t.toView(4, "SMALL", 0);
-    o = options(S, 4, T.Fade);
-    /* pass: you half get up, as if to walk off too, and sit down again */
+    o = options(S, 4, T.Fade, ante);
+    /* pass: you half get up, as if to walk off too, and sit down again; the two chips on the table match: both hop */
     o.token("pass", { in: 5, motion: "popIn" });
-    x.seat = o.put(at(SEAT - S0 / 2, ROW.pass - S0 / 2, S0 / 92, outline(2)), { in: 5 });
+    x.seat = o.put(empty(ROW.pass), { in: 5 });
     PTT.appear(S, x.seat, 5, 500, T.Fade);
     PTT.vanish(S, x.seat, 5, 1300, T.Fade);
     o.people.pass = o.put(person("pass", "you"), { in: 5, motion: { name: "popIn", delay: T.Stagger } });
     PTT.move(S, o.people.pass, 5, { delay: 450, dur: 1150, foot: true, frames: [{ at: 0, ease: UP }, { at: 0.24, by: [44, -34], r: 9, ease: IO }, { at: 0.4, by: [44, -34], r: 5, ease: IO }, { at: 0.56, by: [44, -34], r: 9, ease: DOWN },
       { at: 0.8, ease: UP }, { at: 0.88, kx: 1.05, ky: 0.93 }, { at: 1 }] });
+    t.you.chips.concat(t.other.chips).forEach(function (it) { hop(S, it, 5, 1600, 12); });
     o.token("raise 1", { in: 6, motion: "popIn" });
     o.token("raise 2", { in: 6, motion: { name: "popIn", delay: T.Stagger } });
     o.people.raise = o.put(person("raise", "you"), { in: 6, motion: { name: "popIn", delay: T.Stagger } });
     [[ROW.raise - 35, 0, 400], [ROW.raise + 35, 0, 1000], [ROW.raise + 35, 1, 1150]].forEach(function (q) {
-      var it = o.put(chip(CHIP + 58 * q[1], q[0], CK), { in: 6 });
+      var it = o.put(chip(CHIP + CP * q[1], q[0], CK), { in: 6 });
       PTT.appear(S, it, 6, q[2], 80);
       PTT.fly(S, it, 6, { from: [SEAT - 34, ROW.raise + 52], delay: q[2], k: 0.7, bounce: 8, lift: 10 });
     });
@@ -8815,21 +8876,17 @@ window.PT_PIECES = [
     t.pay(7, "you", mine.to - mine.from, d);
 
     /* 8: the turn goes to the other player: the same options, theirs. They could fold: your confidence, then their own cards,
-       make them sweat; the dashed person is the one who would leave */
+       make them sweat */
     t.light(8, "other", 0);
     o.dark(8, 0);
-    d = o.of("other", 8, 0);
+    d = o.of("other", 8, 0, theirs.from);
     o.light("fold", 8, d);
     swell(S, t.you.person, 8, d + T.Fade, 1.25);
     t.other.cards.forEach(function (it) { S.play(it, 8, { name: "wiggle", delay: d + 3 * T.Fade }); });
     e = t.face(8, "other", "worried", d + 5 * T.Fade);
     PTT.move(S, t.other.person, 8, { delay: e, dur: T.Flip, frames: [0, -3, 3, -3, 3, -2, 0].map(function (v, i) { return { at: i / 6, by: [v, 0] }; }) });
-    x.gone = t.put('<g transform="rotate(-8 46 46)">' + outline() + "</g>", { in: 8, u: [-134, 0] });
-    PTT.appear(S, x.gone, 8, e, T.Fade);
-    PTT.fly(S, x.gone, 8, { from: t.head("other"), delay: e, lift: 26, turn: 8 });
 
     /* 9: or pass: your three chips hop, then two dashed ones in their row match them */
-    t.leave(9, [x.gone], 0);
     t.face(9, "other", "neutral", 0);
     o.light("pass", 9, 0);
     t.you.chips.forEach(function (it, k) { d = hop(S, it, 9, T.Fade + 2 * k * T.Stagger, 12); });
@@ -8860,7 +8917,7 @@ window.PT_PIECES = [
       x.up = S.svg(arrow(654, 534, 654, 330), { in: 11, motion: { name: "drawOn", delay: land[0] + rest[0] } });
       d = q;
     })();
-    o.of("you", 11, d - T.Fade);
+    o.of("you", 11, d - T.Fade, mine.to);
 
     /* 12: at most 10 chips each */
     PTT.fade(S, o.items.concat([x.up, x.down]), 12, 0);
@@ -8997,6 +9054,8 @@ window.PT_PIECES = [
     S.svg(bubble(LOSE.x - 114, 658, 228, 74, LOSE.x, [LOSE.x, 762]) + word(LOSE.x, 706, "Mamma mia!", "Ink", "middle"), { in: b, motion: { name: "popIn", delay: dance + 3 * BEAT } });
   }
 
+  /* the pair's two cards rise so far, no line joins them (t.rise's would run behind your chips); 5 px under these */
+  var RISE = 10;
   PT.scene(4, { title: "The reveal", build: function (S) {
     var e = PTT.example(S), n = e.theirs, h = PT.F(S, "example hands").split(", "), c, pair;
     var t = PTT.table(S, { view: "BIG", you: "you", other: "other", deck: true, cards: "dealt", chips: { you: n, other: n }, first: "you" });
@@ -9029,20 +9088,21 @@ window.PT_PIECES = [
         var m = mid(q[0], q[1]);
         return { t: q[2], m: t.px(m[0] + 11.5, m[1] + 11), r: -6, ease: IO };
       }), [{ t: 3900 }]));
-      t.rise(2, up);
       pair.forEach(function (q) {
         var m = mid(q.g, q.i), small = t.px(m[0], m[1]);
+        t.shift(q.it, 2, [0, -RISE], { delay: up });
         tour(S, q.it, 2, [{ t: 0, m: PTT.px("BIG", m[0], m[1]), k: PTT.VIEW.BIG.s, ease: EASE }, { t: T.GlideAside, m: small }, { t: up, m: small, ease: EASE }, { t: up + T.GlidePath }]);
       });
       c.light(2, "pair", "you", up + T.Fade, t);
       c.light(2, "none", "other", 3600, t);
     })();
 
-    /* 3: you win */
+    /* 3: you win; their chips hop one after another */
     t.light(3, "you", 0);
     t.face(3, "you", "happy", 0);
     t.face(3, "other", "sad", T.Fade);
     PTT.move(S, t.you.person, 3, { delay: T.Fade, dur: 1000, foot: true, frames: [{ at: 0, ease: UP }, { at: 0.2, by: [0, -34], ease: DOWN }, { at: 0.4, kx: 1.06, ky: 0.92, ease: UP }, { at: 0.6, by: [0, -34], ease: DOWN }, { at: 0.82, kx: 1.06, ky: 0.92 }, { at: 1 }] });
+    t.other.chips.forEach(function (it, k) { hop(S, it, 3, 700 + k * T.Stagger, 12); });
     [["pair", "you", "happy"], ["none", "other", "sad"]].forEach(function (q) {
       var y = c.box(q[0])[1], l = c.lights[c.index(q[0])], nu = c.put(PTD.drawing(q[1] + "-" + q[2], PANE.right - 28, y + 10, 56), { in: 3 });
       PTT.swap(S, l.head, nu, 3, { name: "crossFade", dur: T.Fade });

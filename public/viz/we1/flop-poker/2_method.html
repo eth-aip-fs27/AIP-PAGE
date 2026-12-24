@@ -4314,6 +4314,7 @@ window.PT_FACTS = {
  "chips per 100": "random +78.5 (2.5), always pass +15.2 (1.0), always raise 2 +73.7 (2.7), rule -31.8 (1.5)",
  "combination cards": "5",
  "combination examples": "Ah Qh 7h 4h 2h; 5s 6d 7c 8h 9d; 8s 8d 8c Kc 4s; Qs Qd 5h 5c 9s; Jc Jd As 7s 3d",
+ "combination notes": "flush: 5 of one suit; straight: 5 ranks in a row; three of a kind: 3 of one rank; pair: 2 of one rank",
  "combinations": "flush, straight, three of a kind, two pairs, pair",
  "cpu ms": "0.5",
  "draws": "1,000",
@@ -4369,7 +4370,7 @@ window.PT_FACTS = {
  "out rows": [
   "No data_round_<n>.npz here: data_rehearsal.npz from the course site, the games of a rehearsal.",
   "Data: data_rehearsal.npz, round 1",
-  "X: (400000, 37)  Y: (400000, 4)  (a row: one decision; X: its 37 inputs, the cards as ranks/suits; Y: the chips after fold, pass, raise 1, raise 2)",
+  "X: (400000, 37)  Y: (400000, 4)  (a row: one decision; hand and flop: ranks/suits)",
   "row  hand   flop      my chips other chips  I act first     fold   pass  raise 1  raise 2",
   "0    97/ch  KK7/ddh          1           1            1       -1     -1       -2       -3",
   "1    94/cs  AQ4/cch          1           2            1       -1     +2       -3       -4",
@@ -4383,6 +4384,7 @@ window.PT_FACTS = {
  "per draws": "2, 4, 23, 48, 423",
  "practice deals": "2,000",
  "raises": "1, 2",
+ "rank order": "2 to 10, then J, Q, K, A",
  "ranks": "2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A",
  "requests": "128 wide, 10 epochs",
  "rows": "400,000",
@@ -6876,7 +6878,8 @@ window.PT_FACTS = {
      tip stops at the pane's edge (o.at [1148, y]).
    PTT.combos(S, { in, rows, arrow, figures, remark, delay }): the pane "Valid combinations": a part without a click comes
      with the pane; a click given: on the pane's click after it has come, else on its own: rows (the five, one after
-     another), arrow ("least likely" to "most likely"), figures ("of 1,000", one after another), remark ("no combination").
+     another: the name, under it in Grey what makes it, key "combination notes", then its five cards), arrow ("least
+     likely" to "most likely"), figures ("of 1,000", one after another), remark ("no combination").
      c.end: { in, rows, arrow, figures, remark }, the ms of each; c.rows [5], c.arrow, c.head, c.figures [5], c.remark.
    - c.light(at, row, who, delay, t): row ("flush", "straight", "three of a kind", "two pairs", "pair", or "none" the
      remark) lights, the head of who in place of its figure, flown from the seat of table t (no t: it pops in).
@@ -7594,7 +7597,8 @@ window.PT_FACTS = {
   function combos(S, o) {
     o = o || {};
     var c = pane(S, { in: o.in, delay: o.delay, still: o.still, title: "Valid combinations" }), names = items(F(S, "combinations")), sets = F(S, "combination examples").split("; ");
-    var per = items(F(S, "per draws")), at = c.at, L = PANE.left, R = PANE.right;
+    var per = items(F(S, "per draws")), at = c.at, L = PANE.left, R = PANE.right, notes = {};
+    F(S, "combination notes").split("; ").forEach(function (q) { var p = q.split(": "); notes[p[0]] = p[1]; });
     c.names = names;
     c.end = { in: c.end, rows: c.end, arrow: c.end, figures: c.end, remark: c.end };
     if (names.length !== 5 || sets.length !== 5 || per.length !== 5) bad("five combinations, five sets, five figures");
@@ -7602,7 +7606,9 @@ window.PT_FACTS = {
     function wait(b, t) { return b === at ? Math.max(c.end.in, t || 0) : t || 0; }
     c.rows = names.map(function (n, k) {
       var y = rowY(k);
-      return c.put(word(L, y + ROW.h / 2 + 0.362 * T.Label, n, "Ink") + smalls(sets[k].split(" "), STRONG[k], ROW.cards, y), o.rows ? { in: o.rows } : {});
+      var said = notes[n] ? word(L, y + 30, n, "Ink") + D.text(L, y + 64, notes[n], 28, V("Grey"), { anchor: "start", weight: 500, ls: "0" }) :
+        word(L, y + ROW.h / 2 + 0.362 * T.Label, n, "Ink");
+      return c.put(said + smalls(sets[k].split(" "), STRONG[k], ROW.cards, y), o.rows ? { in: o.rows } : {});
     });
     if (o.rows) { S.cascade(c.rows, o.rows, { delay: wait(o.rows) }); c.end.rows = wait(o.rows) + T.Cascade; }
     var ax = 1186, y0 = 190, y1 = 764, h = 18, m = [D.line(ax, y0, ax, y1 - h, V("Ink"), 5), D.poly([[ax, y1], [ax - h / 2, y1 - h], [ax + h / 2, y1 - h]], V("Ink")),
@@ -7788,7 +7794,9 @@ window.PT_FACTS = {
      (600): the wall's top left and height; o.cells (PTR.CELLS); o.cols, o.rows: the keys of its two numbers ("features" or
      "outputs", "rows"); o.side: "left" or "right", where the rows' line stands; o.tex: its symbol, o.inner: px from the
      wall to it; o.values: the numbers of the lit row; o.share: where that row stands (0 to 1); o.seed; o.delay. Returns
-     { wall, k (its row), box, lit, bands, dims, sym, end }. */
+     { wall, k (its row), box, lit, bands, dims, sym, end }.
+   - PTR.wallOf(S, o, values): that wall at rest, o as PTR.into's, values its lit row's: { wall (PTW.wall), k (the lit row), lit,
+     dims [top, side] (markup), sym { tex, x, base, size, anchor } (DL.texAt's) }; scene 9 starts from it. */
 (function (global) {
   "use strict";
   var D = global.DL, T = D.T, V = D.V, PTC = global.PTC, PTT = global.PTT, PTW = global.PTW, DATA = D.ROLES.data;
@@ -7995,32 +8003,37 @@ window.PT_FACTS = {
 
   /* ==== a row shrinks into its row of a wall */
   var CELLS = { cell: 3, gap: 1 };
-  function into(S, at, o) {
-    var r = o.row, c = o.cells || CELLS, n = +F(S, o.cols), w = PTW.size(n, c), h = o.h || 600, d = o.delay || 0, e = d + T.Shrink, k = 0, seed = o.seed || 7, out = {};
-    var X = PTW.wall({ x: o.x, y: o.y, w: w, h: h, role: "data", seed: seed, cell: c.cell, gap: c.gap }), want = o.y + h * (o.share == null ? 0.3 : o.share);
+  /* the wall of o as it stands after PTR.into, values the numbers of its lit row */
+  function wallOf(S, o, values) {
+    var c = o.cells || CELLS, n = +F(S, o.cols), w = PTW.size(n, c), h = o.h || 600, k = 0, left = o.side !== "right", gap = o.inner || 48;
+    var X = PTW.wall({ x: o.x, y: o.y, w: w, h: h, role: "data", seed: o.seed || 7, cell: c.cell, gap: c.gap }), want = o.y + h * (o.share == null ? 0.3 : o.share);
     for (var i = 0; i < X.nrows; i += 1) if (Math.abs(X.wall.cy(i) - want) < Math.abs(X.wall.cy(k) - want)) k = i;
-    var b = [o.x, o.y, w, h], dims = { size: FS, off: 24 }, left = o.side !== "right", mid = o.y + h / 2 + 0.34 * T.Formula, cy = X.wall.cy(k);
-    PTT.fade(S, [r.sym, r.dims, r.heads || []], at, d);
-    S.leave(r.box, at, { name: "shrink", to: [(X.wall.cx(0) + X.wall.cx(n - 1)) / 2, cy], delay: d });
-    r.panels.forEach(function (q, i) { S.leave(q[0] || q, at, { name: "shrink", to: [X.wall.cx(q[0] ? q[1] : i), cy], delay: d }); });
-    out.wall = X;
-    out.k = k;
-    out.box = S.svg(X.frame(o.y, o.y + h), { in: at, delay: d });
-    out.bands = X.bands(8, o.y, o.y + h).map(function (m) { return S.svg(m, { in: at }); });
-    S.cascade(out.bands, at, { delay: e });
     /* the row's numbers as cells (above or below 0 the data's colour, a 0 Unlit), a White frame round them */
-    var x0 = X.wall.left(0) - 2.5, x1 = X.wall.left(n - 1) + c.cell + 2.5;
-    out.lit = S.svg((o.values || r.x || r.values).map(function (v, j) { return D.rect(X.wall.left(j), X.wall.top(k), c.cell, c.cell, V(+v !== 0 ? DATA : "Unlit")); }).join("") +
-      D.rect(x0, X.wall.top(k) - 2.5, x1 - x0, c.cell + 5, "none", { stroke: V("White"), sw: 3 }), { in: at, delay: e - T.Fade });
-    out.dims = [S.svg(PTW.dims(b, "top", F(S, o.cols), dims), { in: at, motion: { name: "drawOn", delay: e } }),
-      S.svg(PTW.dims(b, left ? "left" : "right", F(S, o.rows), dims), { in: at, motion: { name: "drawOn", delay: e } })];
-    var gap = o.inner || 48;
-    out.sym = D.texAt(S, data(o.tex), left ? o.x - gap : o.x + w + gap, mid, T.Formula, { anchor: left ? "end" : "start", in: at, motion: { name: "popIn", delay: e } });
+    var x0 = X.wall.left(0) - 2.5, x1 = X.wall.left(n - 1) + c.cell + 2.5, b = [o.x, o.y, w, h], dims = { size: FS, off: 24 };
+    return { wall: X, k: k,
+      lit: values.map(function (v, j) { return D.rect(X.wall.left(j), X.wall.top(k), c.cell, c.cell, V(+v !== 0 ? DATA : "Unlit")); }).join("") +
+        D.rect(x0, X.wall.top(k) - 2.5, x1 - x0, c.cell + 5, "none", { stroke: V("White"), sw: 3 }),
+      dims: [PTW.dims(b, "top", F(S, o.cols), dims), PTW.dims(b, left ? "left" : "right", F(S, o.rows), dims)],
+      sym: { tex: data(o.tex), x: left ? o.x - gap : o.x + w + gap, base: o.y + h / 2 + 0.34 * T.Formula, size: T.Formula, anchor: left ? "end" : "start" } };
+  }
+  function into(S, at, o) {
+    var r = o.row, d = o.delay || 0, e = d + T.Shrink, out = {}, q = wallOf(S, o, o.values || r.x || r.values), X = q.wall, b = X.box, cy = X.wall.cy(q.k);
+    PTT.fade(S, [r.sym, r.dims, r.heads || []], at, d);
+    S.leave(r.box, at, { name: "shrink", to: [(X.wall.cx(0) + X.wall.cx(X.ncols - 1)) / 2, cy], delay: d });
+    r.panels.forEach(function (p, i) { S.leave(p[0] || p, at, { name: "shrink", to: [X.wall.cx(p[0] ? p[1] : i), cy], delay: d }); });
+    out.wall = X;
+    out.k = q.k;
+    out.box = S.svg(X.frame(b.y, b.y + b.h), { in: at, delay: d });
+    out.bands = X.bands(8, b.y, b.y + b.h).map(function (m) { return S.svg(m, { in: at }); });
+    S.cascade(out.bands, at, { delay: e });
+    out.lit = S.svg(q.lit, { in: at, delay: e - T.Fade });
+    out.dims = q.dims.map(function (m) { return S.svg(m, { in: at, motion: { name: "drawOn", delay: e } }); });
+    out.sym = D.texAt(S, q.sym.tex, q.sym.x, q.sym.base, q.sym.size, { anchor: q.sym.anchor, in: at, motion: { name: "popIn", delay: e } });
     out.end = e + T.Cascade;
     return out;
   }
 
-  global.PTR = { ROW: ROW, row: row, empty: empty, cards: cards, chips: chips, box: box, y: y, YBOX: YBOX, into: into, CELLS: CELLS, HEADS: HEADS };
+  global.PTR = { ROW: ROW, row: row, empty: empty, cards: cards, chips: chips, box: box, y: y, YBOX: YBOX, into: into, wallOf: wallOf, CELLS: CELLS, HEADS: HEADS };
 })(window);
 
 </script>
@@ -8345,7 +8358,10 @@ window.PT_PIECES = [
    Rose), ReLU applied by the kit's eclipse. Every number through PT.F with its key of model.py: features (clicks 1 and
    2, the dimension line over X_train), sizes (the labels, the sentences of the layers and of H), outputs (layer 2, the
    formula of l bar), train rows (the dimension line left of X_train), parameters (click 12).
-   - Click 1: X_train, its Box at once and its cells in 8 bands (cascade); its dimension lines (drawOn); its name.
+   - Click 1 (fromData): scene 8's last picture (row.js, PTR.wallOf), on screen as the page opens; all but X_train fades.
+     X_train goes to its band, in 1 s: its cells grow from 3 px to 6, and it folds: its first rows and its last ones
+     become the band's, the rows between slide under the first. Its dimension lines go with it, and its name, round the
+     wall's lower corner. As it lands, its break mark (drawOn) and the caption come.
    - Clicks 2 and 3: per layer W_k and b_k (emerge from their bottoms, stagger), the label "W_k: r x c" (popIn), the
      place of its product (H, Y hat: Unlit cells in a Box; crossFade).
    - Click 4: row 5 of X_train and a column of W_1 with its cell of b_1 framed White, the first column from 12 on whose
@@ -8371,8 +8387,8 @@ window.PT_PIECES = [
      change (S.movie), as on the code page; the arrows of the gradients fade (Fade), those of the data are Ink again.
    The break mark across the band is drawn per column, over its cells (net.js, n.markOf): a column that an eclipse
    covers takes its piece along. The order of the elements on the stage: the walls; the arrows; what shows on one click
-   alone (the veil, the lights); the captions; the sentences and the formula strip. WebKit draws every element that a
-   moving one before it touches in a layer of its own. */
+   alone (the veil, the lights); the captions; the sentences and the formula strip; what click 1 moves. WebKit draws every
+   element that a moving one before it touches in a layer of its own. */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, F = PT.F, m = D.m, nb = PT.nb, R = D.ROLES;
@@ -8396,6 +8412,85 @@ window.PT_PIECES = [
     return it;
   }
 
+  /* ==== click 1: scene 8's last picture, and the way of X_train into its band */
+  /* the two walls and the caption where scene 8 leaves them (scenes_data.js) */
+  var X8 = { x: 900, y: 262, cols: "features", rows: "train rows", side: "left", tex: "X_{\\mathrm{train}}" };
+  var Y8 = { x: 1110, y: 262, cols: "outputs", rows: "train rows", side: "right", tex: "Y_{\\mathrm{train}}", seed: 8, inner: 80 };
+  var CAP8 = ["The four results of each decision.", { at: [1348, 562], side: "right" }];
+  /* the way: it starts after START ms, soft, takes WAY ms and ends at LANDS; at DONE less than 0.1 px of it is left, and what
+     stands at rest takes the place of what moved */
+  var START = 100, WAY = 1000, LANDS = START + WAY, DONE = LANDS - 10, SOFT = "cubic-bezier(0.45,0,0.2,1)";
+  /* ink that is there on the way alone, from (x, y) on: an element about as large as its ink (and so its layer in WebKit), its corner
+     2 px off the ink: a layer that the ink fills has no transparency in Chrome, and the last row of its pixels comes out black */
+  function small(S, markup, x, y) {
+    x = Math.round(x) - 2;
+    y = Math.round(y) - 2;
+    return S.add('<svg width="1" height="1" viewBox="' + x + " " + y + ' 1 1">' + markup + "</svg>", x, y);
+  }
+  /* it goes the way: its point p to q, kx and ky times as large; it fades there from out on, in dur ms */
+  function ride(S, it, p, q, kx, ky, out, dur) {
+    var by = [q[0] - p[0], q[1] - p[1]], all = WAY + T.Fade;
+    PTT.vanish(S, it, 1, out, dur);
+    PTT.move(S, it, 1, { delay: START, dur: all, pivot: p,
+      frames: [{ at: 0, ease: SOFT }, { at: WAY / all, by: by, kx: kx, ky: ky }, { at: 1, by: by, kx: kx, ky: ky }] });
+  }
+  /* a dimension line (PTW.dims) in its parts: its ends a and b, its line, its bars, the ground under its figure, its figure at at */
+  function partsOf(markup) {
+    var q = /data-dims="\S+ (\S+) (\S+) (\S+) (\S+) .*?>(<line.*?>)(<g.*?<\/g>)(<g.*?<\/g>)<g class="dn">(<rect.*?>)(<text x="(.*?)" y="(.*?)".*?<\/text>)/.exec(markup);
+    return { a: [+q[1], +q[2]], b: [+q[3], +q[4]], line: q[5], bars: [q[6], q[7]], ground: q[8], fig: q[9], at: [+q[10], +q[11]] };
+  }
+  /* rest: what stands at the end of the way, the band, its name and its dimension lines, whose markup is dims */
+  function fromData(S, n, rest, dims) {
+    var tall = PTR.wallOf(S, X8, PT.value("example x").split(", ")), y = PTR.wallOf(S, Y8, PT.value("example y").split(", "));
+    var A = tall.wall, B = n.X, a = A.box, b = n.P.X, cut = n.P.band.at, k = B.pitch / A.pitch, LAP = 6, STRIPS = 11, i;
+    function sym(q) { return D.texAt(S, q.tex, q.x, q.base, q.size, { anchor: q.anchor }); }
+
+    /* what goes where it stands */
+    var cap = D.caption(S, CAP8[0], CAP8[1]);
+    cap.plays = [];   // it stands there already
+    PTT.fade(S, [small(S, y.wall.markup() + y.lit + y.dims.join(""), y.wall.box.x, y.wall.box.y), sym(y.sym), cap], 1);
+
+    /* the wall in pieces, the last rows first: rows r0 to r1 - 1 on their Box, which goes lap px under the piece above */
+    var top = B.rowsIn(b.y, cut)[1], low = A.nrows - B.nrows + top;   // the band's rows over its break mark; the wall's first row under it
+    function edge(r) { return r ? A.wall.top(r) - A.gap / 2 : a.y; }
+    function piece(r0, r1, lap) {
+      return small(S, A.frame(edge(r0) - lap, r1 < A.nrows ? edge(r1) : a.y + a.h) + A.cells(r0, r1), a.x, edge(r0) - lap);
+    }
+    ride(S, piece(low, A.nrows, LAP), [A.wall.cx(0), A.wall.cy(low)], [B.wall.cx(0), B.wall.cy(top)], k, k, LANDS, T.Fade);
+    for (i = STRIPS - 1; i >= 0; i -= 1) {   // the rows between: their lower edge to the break mark, 2 px inside the first rows
+      var r0 = top + Math.round((low - top) * i / STRIPS), r1 = top + Math.round((low - top) * (i + 1) / STRIPS);
+      var p = [a.x + a.w / 2, edge(r1)], q = [b.x + b.w / 2, cut], s = k * (1 - 4 / b.w);
+      ride(S, piece(r0, r1, LAP), p, q, s, s, LANDS);
+      if (tall.k >= r0 && tall.k < r1) ride(S, small(S, tall.lit, a.x, A.wall.top(tall.k)), p, q, s, s, 0, T.Fade);   // the lit row
+    }
+    ride(S, piece(0, top, 0), [A.wall.cx(0), A.wall.cy(0)], [B.wall.cx(0), B.wall.cy(0)], k, k, LANDS, T.Fade);
+
+    /* its dimension lines: a line takes its new length and keeps its width; the figure of the left one goes from on its line to
+       beside it, and as it is off, the gap in the line closes */
+    tall.dims.forEach(function (old, j) {
+      var o = partsOf(old), w = partsOf(dims[j]), h = j === 0;
+      function go(markup, from, to, kx, ky, out, dur) { ride(S, small(S, markup, from[0], from[1]), from, to, kx || 1, ky || 1, out || DONE, dur); }
+      function mid(l) { return [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]; }
+      go(o.line, o.a, w.a, h && (w.b[0] - w.a[0]) / (o.b[0] - o.a[0]), !h && (w.b[1] - w.a[1]) / (o.b[1] - o.a[1]));
+      go(o.ground, mid(o), mid(w), 1, 1, h ? DONE : START + 0.36 * WAY, h ? 0 : T.Fade);
+      go(o.bars[0], o.a, w.a);
+      go(o.bars[1], o.b, w.b);
+      go(o.fig, o.at, w.at);
+    });
+
+    /* its name: from the left of the wall round its lower corner, at least 10 px from it and from the line, to its place; there
+       a formula in HTML lies 1 px lower than the same one in SVG */
+    var z = n.P.names.X, name = tall.sym, it = sym(name), from = [name.x - PTN.texW(name.tex, name.size) / 2, name.base], arc = [];
+    for (i = 0; i <= 20; i += 1) {
+      var t = i / 20, u = 1 - t, c = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      arc.push({ at: t, k: u + t * z.size / name.size, by: [c[0] * from[0] + c[1] * 660 + c[2] * 640 + c[3] * z.x - from[0],
+        c[0] * from[1] + c[1] * 800 + c[2] * 980 + c[3] * (z.base - 1) - from[1]] });
+    }
+    PTT.move(S, it, 1, { delay: START, dur: WAY, ease: SOFT, pivot: from, frames: arc });
+    PTT.vanish(S, it, 1, DONE);
+    rest.forEach(function (q) { PTT.appear(S, q, 1, DONE - 1); });
+  }
+
   PT.scene(9, { title: "The method", build: function (S) {
     var sz = PT.Ftex(S, "sizes").split(", "), feat = F(S, "features"), outs = F(S, "outputs"), o4 = PT.Ftex(S, "outputs");
     var n = PTN.net(PTN.METHOD), P = n.P, L = P.L, LIFT = PTN.METHOD.lift, k;
@@ -8403,8 +8498,8 @@ window.PT_PIECES = [
     /* ==== the scheme: X_train (click 1), layer k (click k + 1), Y_train (8), l's Box (9), l bar's panel (10), the names as
        their columns come */
     var show = {
-      X: { in: 1, rows: 8, rowsDelay: T.Fade }, Y: { in: 8, motion: "dropIn" }, l: { in: 9, motion: { name: "crossFade", dur: T.Fade } },
-      lbar: { in: 10, motion: "popIn" }, nameLbar: { in: 10, motion: "popIn" }, nameX: { in: 1, motion: "popIn" },
+      Y: { in: 8, motion: "dropIn" }, l: { in: 9, motion: { name: "crossFade", dur: T.Fade } },
+      lbar: { in: 10, motion: "popIn" }, nameLbar: { in: 10, motion: "popIn" },
       nameH1: { in: 6, delay: T.GlideAside, motion: "popIn" }, nameOut: { in: 7, motion: "popIn" }, nameY: { in: 8, motion: "popIn" },
       nameL: { in: 9, motion: "popIn" }, out: { in: L + 1, motion: "crossFade" }
     };
@@ -8424,17 +8519,17 @@ window.PT_PIECES = [
     var xb = [P.X.x, P.X.y, P.X.w, P.X.h], h1 = n.H[0], hb = P.H[0], fade = { name: "crossFade", dur: T.Fade };
 
     /* ==== clicks 1 to 3: X_train with its dimension lines; the layers; H's place, its Box and its Unlit cells */
-    draw(["X", "W1", "b1", "label1", "W2", "b2", "out", "label2", "nameX"]);
+    var parts = draw(["X", "W1", "b1", "label1", "W2", "b2", "out", "label2", "nameX"]);
     var hBox = S.svg('<g class="ptn ptn-keep" data-part="H1">' + h1.frame() + "</g>", { in: 2, motion: "crossFade" });
     var hDark = S.svg(h1.dots(0, h1.nrows, true), { in: 2, motion: "crossFade" });
-    S.svg(PTW.dims(xb, "top", feat, { size: 38 }), { motion: "drawOn" });
-    S.svg(PTW.dims(xb, "left", F(S, "train rows"), { size: 38 }), { motion: "drawOn" });
+    var dims = [PTW.dims(xb, "top", feat, { size: 38 }), PTW.dims(xb, "left", F(S, "train rows"), { size: 38 })];
+    var rest = [parts.X, parts.nameX, S.svg(dims.join(""))];
 
     /* ==== click 4, the times: the row and the column light, their tiles take off pair after pair and fly into the cell where
        they meet, the veil goes, then the product's bands in H's place */
     var TILES = 8, GO = 300, WALK = 40, LAND = GO + (TILES - 1) * WALK + T.GlidePath, FILL = LAND + 120;
     var prod = bands(n.product(1, NB), 4, FILL);
-    mark("X", 1);
+    S.svg(n.markOf("X"), { motion: { name: "drawOn", delay: LANDS } });
     var hMark = mark("H1", 2);
     mark("out", 3);
 
@@ -8532,7 +8627,7 @@ window.PT_PIECES = [
     function overBand(key, text, at, p, w) {
       PT.cap(S, text, { at: [P[key].x + P[key].w / 2, P[key].y - 6], side: "above", p: p, w: w, in: at, out: at + 1 });
     }
-    PT.cap(S, m(XT) + ": one row per decision, " + nb(feat + " numbers each."), { at: [P.X.x + P.X.w / 2, 592], side: "above", w: 500, out: 2 });
+    PT.cap(S, m(XT) + ": one row per decision, " + nb(feat + " numbers each."), { at: [P.X.x + P.X.w / 2, 592], side: "above", w: 500, delay: LANDS, out: 2 });
     overLabel(1, "Layer 1: " + m(W(1)) + " and " + m(b(1)) + ", " + feat + " in and " + sz[1] + " out,<br>guessed at random at first.", 64, 620);
     overLabel(2, "Layer 2: " + m(W(2)) + " and " + m(b(2)) + ",<br>" + sz[1] + " in and " + outs + " out,<br>one per action.", 60, 360);
     PT.cap(S, "Each entry: a row of " + m(XT) + " times a column of " + m(W(1)) + ", plus " + m(b(1)) + ".",
@@ -8561,6 +8656,7 @@ window.PT_PIECES = [
     PT.formula(S, loss("l") + " = (" + YT + " - " + YH + ")^2", { in: 9 });
     PT.formula(S, LB + " = (" + loss("l_{1,1}") + " + \\dots + " + loss("l_{m," + o4 + "}") + ") / " + o4 + "m", { in: 10 });
     PT.formula(S, par("W") + " \\leftarrow " + par("W") + " - \\alpha \\nabla " + par("W"), { in: 13 });
+    fromData(S, n, rest, dims);
   } });
 })();
 

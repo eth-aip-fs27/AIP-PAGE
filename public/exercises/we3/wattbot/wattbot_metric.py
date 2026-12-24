@@ -19,8 +19,15 @@ SIZES = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mil": 1e6, "mln": 1e6, "million":
 HEDGES = ("about|approximately|approx|around|roughly|almost|nearly|over|more than|less than|under|at least|at most|up to|"
           "between|from|in|an|a|the")
 CHANGE = "larger more higher greater longer faster lower less fewer smaller increase decrease reduction improvement"
-OTHER_NAMES = {"multiplier": "x time fold as much many " + CHANGE, "percent": "pct per cent " + CHANGE, "hour": "hr h",
-               "usd": "dollar us", "ton": "tonne t", "liter": "litre l", "year": "yr"}
+OTHER_NAMES = {
+    "multiplier": "x time fold as much many " + CHANGE, "percent": "pct per cent " + CHANGE, "percentage": "pp percent",
+    "ms": "millisecond", "s": "second sec", "second": "sec s", "minute": "min", "hour": "hr h", "year": "yr", "usd": "dollar us",
+    "hz": "hertz time-per-second", "w": "watt", "watt": "w", "kw": "kilowatt", "mw": "megawatt milliwatt", "gw": "gigawatt",
+    "wh": "watt-hour", "kwh": "kilowatt-hour", "mwh": "megawatt-hour milliwatt-hour", "gwh": "gigawatt-hour",
+    "twh": "terawatt-hour", "j": "joule", "kj": "kilojoule", "mj": "megajoule millijoule", "µj": "microjoule uj",
+    "pj": "picojoule", "g": "gram of", "kg": "kilogram of", "ton": "tonne t metric of co2", "l": "liter litre",
+    "liter": "litre l", "gl": "gigaliter gigalitre", "mb": "megabyte", "gb": "gigabyte", "dba": "db decibel",
+    "cf": "cubic-feet-per-second"}  # cf: cfs without its s
 # After a number, these words make it another quantity: "43 MWh" is not 43 kWh. Words of one or two letters do so as well.
 OTHER_QUANTITY = re.compile(
     r"\w{1,2}|[kmgtpnuµμ]?(?:wh|hz|bps|flops?|ib)|(?:kilo|mega|giga|tera|peta|milli|micro|nano)\w+|watts?|joules?|btu|"
@@ -75,12 +82,15 @@ def right_answer(truth, given, unit=""):
         ends = [number(v) for v in wanted]
         if x is not None and len(ends) == 2 and None not in ends:  # any number between the two ends
             return min(ends) - _slack(min(ends)) <= x <= max(ends) + _slack(max(ends))
+    readings = [values]
     if values is None:
-        values = _two_ends(given, unit) or re.split(r"\s*(?:,(?!\d{3}\b)|;|&|\band\b)\s*", given)
-        if number(wanted[0]) is not None:
-            values = [_without_label(v) for v in values]
-    return len(values) == len(wanted) <= 6 and any(
-        all(_same(a, b, unit) for a, b in zip(wanted, order)) for order in itertools.permutations(values))
+        readings = [_two_ends(given, unit) or re.split(r"\s*(?:,(?!\d{3}\b)|;|&|\band\b)\s*", given)]
+        if number(wanted[0]) is not None:  # with labels, or in a sentence: "7% of all birds eat 61% of the seeds"
+            parts = re.findall(r"(?<!\S)\d\S*\s*[^\d\s]\D*|\d\S*$", given)
+            readings = [[_without_label(v) for v in readings[0]],
+                        [_without_label(re.sub(r"[,;]?\s+(?:and\b.*)?$", "", v)) for v in parts]]
+    return any(len(values) == len(wanted) <= 6 and any(
+        all(_same(a, b, unit) for a, b in zip(wanted, order)) for order in itertools.permutations(values)) for values in readings)
 
 
 def source_f1(truth, given):
@@ -110,8 +120,8 @@ def number(text, unit=""):
     if truth_value:
         return float(truth_value.group(1) in ("true", "yes"))
     t = _bare(text, unit)
-    more = re.fullmatch(r"([\d.]+(?: ?(?:%s))?)((?: [a-z][a-z-]*){1,3})" % "|".join(SIZES), t)
-    if more and not any(OTHER_QUANTITY.fullmatch(w) or w in SIZES for w in more.group(2).split()):
+    more = re.fullmatch(r"([\d.]+(?: ?(?:%s))?)((?: [a-z][a-z0-9-]*){1,3})" % "|".join(SIZES), t)
+    if more and not any(OTHER_QUANTITY.fullmatch(w) or w in SIZES for w in re.split(r"[ -]", more.group(2)) if w):
         return _value(more.group(1))  # "1,438 mountain huts" (unit huts), "25,000 GPU hours" (unit hours)
     return _value(t)
 
@@ -129,22 +139,23 @@ def _bare(text, unit):
     """The text without its unit, a remark in brackets at the end, words such as "about", and commas in numbers."""
     t = _simple(text)
     t = re.sub(r"(?<=\S)\s*\([^()]*\)$", "", t).rstrip(". ")
-    t = re.sub(r"[%$€~≈<>≤≥]", " ", t)
+    t = re.sub(r"[$€~≈<>≤≥]", " ", t).replace("%", " " if is_blank(unit) else " percent ")
     t = re.sub(r"\b(%s)\b" % "|".join(DIGITS), lambda m: DIGITS[m.group()], t)
     t = re.sub(r"^\s*(?:(?:%s)\b\s*)+" % HEDGES, "", t)
-    words = [w for w in re.split(r"[\s/-]+", _simple(unit)) if re.search(r"[a-z]", w) and w not in BLANK]
+    words = [w for w in re.split(r"[\s-]+", _simple(unit).replace("/", " per ")) if re.search(r"[a-z]", w) and w not in BLANK]
     words += [a + b for a, b in zip(words, words[1:])]  # "gco2" for "g co2"
     for word in words:
         one = word[:-1] if word.endswith("s") and len(word) > 2 else word
         for name in [one] + OTHER_NAMES.get(one, "").split():
-            t = re.sub(r"(?<![a-z%s])%s(?:s|es)?(?![a-z0-9])" % ("0-9.," if name[0].isdigit() else "", re.escape(name)), " ", t)
+            name = re.escape(name).replace("\\-", "s?[ -]")  # "kilowatt hours", "times per second"
+            t = re.sub(r"(?<![a-z%s])%s(?:s|es)?(?![a-z0-9])" % ("0-9.," if name[0].isdigit() else "", name), " ", t)
     t = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", t.replace("/", " "))
     t = re.sub(r"[\s+-]+$", "", " ".join(t.split()))
     return t.replace(" ", "") if re.fullmatch(r"\d{1,3}(?: \d{3})+", t) else t  # "1 200"
 
 
 def _simple(text):
-    t = str(text).strip().lower().replace("×", "x").replace("−", "-").replace("_", " ").replace("∼", "~")
+    t = str(text).strip().lower().replace("×", "x").replace("−", "-").replace("_", " ").replace("∼", "~").replace("μ", "µ")
     t = re.sub(r"[·⋅∙]", " ", t)
     return re.sub(r"co[2₂](?:eq|e)?(?![a-z0-9])", "co2", t)
 
@@ -161,7 +172,7 @@ def _two_ends(text, unit):
 def _without_label(text):
     """"700 km" for "Oslo: 700 km" or "700 km for Oslo"."""
     t = re.sub(r"^[^:]{1,40}:\s*(?=\S)", "", text)
-    return re.sub(r"(?<=\S)\s+(?:for|in|on|at|with|by)\s.*$", "", t)
+    return re.sub(r"(?<=\S)\s+(?:(?:for|in|on|at|with|by)\s.*|(?:of|to)\s\D*)$", "", t)
 
 
 def _slack(x):
@@ -178,10 +189,10 @@ def _same(truth, given, unit=""):
 
 
 def _same_words(truth, given):
-    """The same words, or at most 3 words more: "Senator Edward J. Markey", "net zero commitments". After a name with a
-    digit nothing may follow: "GPT-4 Turbo" is not "GPT-4". A year may follow a name without one."""
+    """The same words, in singular or plural, or at most 3 words more: "Senator Edward J. Markey", "net zero commitments".
+    After a name with a digit nothing may follow: "GPT-4 Turbo" is not "GPT-4". A year may follow a name without one."""
     a, b = _words(truth), _words(re.sub(r"(?<=\S)\s*\([^()]*\)\s*$", "", given))
-    if a.replace(" ", "") == b.replace(" ", ""):
+    if a.replace(" ", "") in (b.replace(" ", ""), _words(given).replace(" ", "")):
         return True
     before, found, after = (" %s " % b).partition(" %s " % a)
     more = (before + " " + after).split()
@@ -196,8 +207,9 @@ def _same_words(truth, given):
 
 
 def _words(text):
-    t = re.sub(r"[^\w\s]", " ", str(text).lower())
-    return re.sub(r"^(the|a|an) ", "", " ".join(t.split()))
+    t = " ".join(re.sub(r"[^\w\s]", " ", str(text).lower()).split())
+    t = re.sub(r"\b([a-z]{2,}[a-hj-rtv-z]|[cgt]pu)s\b", r"\1", t)  # plural
+    return re.sub(r"^(the|a|an) ", "", t)
 
 
 def _collection(text):

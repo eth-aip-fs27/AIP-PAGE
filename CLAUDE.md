@@ -191,9 +191,9 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 
 | Row | Chips, left to right |
 |---|---|
-| Friday 08:00, Contrastive learning and cosine similarity | Matchmaker |
+| Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating |
 | Friday 09:00, CX Contrastive learning | |
-| Friday 10:00, Contrastive learning | Speed dating, The useless shop |
+| Friday 10:00, Contrastive learning | The useless shop |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Contrastive learning | |
 | Friday 12:00, HNSW | Lonely Socks AG |
@@ -649,3 +649,5 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-24: 24 December 2026, about 23:40: at every step of a walk the sock looked for sends out a wave and the
   nearest neighbour resonates; the ticks stand on the street; the six candidates come from a beam search; the network of
   socks can be held and moved (setup `57523ab`)
+- 2026-12-24: weekend 3's chip "Speed dating" moved from Friday 10:00 to Friday 08:00, right of "Matchmaker" (Carlos: "Yes,
+  move it").

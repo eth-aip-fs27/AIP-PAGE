@@ -285,7 +285,10 @@ export const weekends: Weekend[] = [
         title: 'Contrastive learning and cosine similarity',
         type: 'lecture',
         who: 'Carlos',
-        links: [{ label: 'Matchmaker', url: MATCHMAKER }],
+        links: [
+          { label: 'Matchmaker', url: MATCHMAKER },
+          { label: 'Speed dating', url: SPEED_DATING },
+        ],
       },
       { time: '09:00', title: 'Contrastive learning', type: 'exercise' },
       {
@@ -293,10 +296,7 @@ export const weekends: Weekend[] = [
         title: 'Contrastive learning',
         type: 'lecture',
         who: 'Carlos',
-        links: [
-          { label: 'Speed dating', url: SPEED_DATING },
-          { label: 'The useless shop', url: USELESS_SHOP },
-        ],
+        links: [{ label: 'The useless shop', url: USELESS_SHOP }],
       },
       { time: '10:30', title: 'Coffee break', type: 'break' },
       { time: '11:00', title: 'Contrastive learning', type: 'exercise' },

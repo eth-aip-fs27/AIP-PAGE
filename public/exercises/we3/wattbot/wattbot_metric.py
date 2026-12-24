@@ -4,7 +4,7 @@ Kaggle calls score(solution, submission, row_id_column_name); the notebook's sco
 What counts as the same value starts from the metric of WattBot 2026 by Chris Endemann, University of
 Wisconsin-Madison (Score.py, MIT licence, https://github.com/carpentries-incubator/ML_with_AWS_SageMaker);
 this one also reads the right value in other spellings: "about 4%", "$30M", "seven times", "1,000x",
-"3 minutes for CPU and 5 minutes for GPU".
+"700 km for Oslo and 900 km for Rome".
 """
 import itertools
 import math
@@ -60,7 +60,9 @@ def score(solution: pd.DataFrame, submission: pd.DataFrame, row_id_column_name: 
 
 
 def right_answer(truth, given, unit=""):
-    """Whether the given answer counts as right."""
+    """Whether the given answer counts as right. Two right answers stand side by side: "New York | Big Apple"."""
+    if " | " in str(truth):
+        return any(right_answer(one, given, unit) for one in str(truth).split(" | "))
     if is_blank(truth) or is_blank(given):
         return is_blank(truth) and is_blank(given)
     truth, given = str(truth).strip(), str(given).strip()
@@ -110,7 +112,7 @@ def number(text, unit=""):
     t = _bare(text, unit)
     more = re.fullmatch(r"([\d.]+(?: ?(?:%s))?)((?: [a-z][a-z-]*){1,3})" % "|".join(SIZES), t)
     if more and not any(OTHER_QUANTITY.fullmatch(w) or w in SIZES for w in more.group(2).split()):
-        return _value(more.group(1))  # "792 edge results" (unit results), "25,000 GPU hours" (unit hours)
+        return _value(more.group(1))  # "1,438 mountain huts" (unit huts), "25,000 GPU hours" (unit hours)
     return _value(t)
 
 
@@ -157,7 +159,7 @@ def _two_ends(text, unit):
 
 
 def _without_label(text):
-    """"100 g" for "Azure: 100 g" or "100 g for Azure"."""
+    """"700 km" for "Oslo: 700 km" or "700 km for Oslo"."""
     t = re.sub(r"^[^:]{1,40}:\s*(?=\S)", "", text)
     return re.sub(r"(?<=\S)\s+(?:for|in|on|at|with|by)\s.*$", "", t)
 

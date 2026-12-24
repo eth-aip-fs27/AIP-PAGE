@@ -123,7 +123,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `cf0132e`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
+  `e115ca6`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
@@ -613,3 +613,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   Matchmaker, the two stories on contrastive learning and WattBot's notebook, which no page linked before.
 - 2026-12-24: sketch on contrastive learning, from setup `22dc936`: a tenth of the memory in Safari and on the iPhone;
   no change to see.
+- 2026-12-24: weekend 3's Matchmaker sketch recopied, setup `e115ca6`: a scale from 1 to -1 turned by hand (slide 9), the
+  ranking for Bob (slide 13), `len(x)` against the length (slide 10), a face and a colour each for Alice, Bob and Eve; 17
+  slides, 133 clicks; only this file copied.

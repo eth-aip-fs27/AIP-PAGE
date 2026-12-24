@@ -4123,10 +4123,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2, line = D.line, rect = D.rect, RAD = Math.PI / 180;
 
-  /* ==== the people: their answers to hiking, karaoke and, for the three of slides 12 to 14, chess */
+  /* ==== the people: their answers to hiking, karaoke and, for the three of slides 14 to 16, chess */
   var P = { Alice: [2, 1, 2], Bob: [1, 2, 2], Carol: [-3, 3], Dan: [-2, -2], Eve: [9, -2, 6], Frank: [3, -3],
     Grace: [0, -4], Heidi: [-1, -1] };
-  var IVAN = [3, 6]; /* a ninth person, on slide 6 only: Bob's answers times three */
+  var IVAN = [3, 6]; /* a ninth person, on slides 6 and 9 only: Bob's answers times three */
   function two(n) { return P[n].slice(0, 2); }
   function terms(a, b) { return a.map(function (v, k) { return v * b[k]; }); }
   function dot(a, b) { return terms(a, b).reduce(function (s, v) { return s + v; }, 0); }
@@ -4165,6 +4165,52 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       (o.col || V("Ink")) + ";font-family:Inter;font-weight:" + (o.w || 700) + ";font-size:" + f2(size) + "px;font-feature-settings:'tnum' 1" +
       (o.halo ? ";paint-order:stroke;stroke-linejoin:round;stroke-width:9px;stroke:" + V("Paper") : "") +
       (o.op == null ? "" : ";opacity:" + f2(o.op)) + '">' + s + "</text>";
+  }
+  /* ==== the three main people: one face and one colour each, the same on every slide, for the name, the point, the
+     vector and the letter in a formula. The colours differ from each other and from the blue and the red of the numbers
+     for every eye (all pairs, protan and deutan: at least 8 in OKLab, 24 December 2026) */
+  var COL = { Alice: oklch(0.55, 0.115, 165), Bob: oklch(0.45, 0.2, 325), Eve: oklch(0.62, 0.125, 85) };
+  var NAMEW = { Alice: 2.473, Bob: 1.905, Eve: 1.803 }; /* the width of the name in Inter Bold, in em */
+  function colOf(n) { return COL[n] || V("Ink"); }
+  /* a face on a square of 100, its middle at the origin: hair in the person's colour, the rest white */
+  var FACES = (function () {
+    var I = V("Ink"), W = V("White");
+    function st(fill, w) { return ' style="fill:' + fill + ";stroke:" + (w ? I : "none") + ";stroke-width:" + (w || 0) + ';stroke-linejoin:round;stroke-linecap:round"/>'; }
+    function p(d, fill, w) { return '<path d="' + d + '"' + st(fill, w); }
+    function o(x, y, rx, ry, fill, w) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"' + st(fill, w); }
+    function eyes(y, dx, r) { return o(-dx, y, r, r, I) + o(dx, y, r, r, I); }
+    function smile(y, w, d) { return p("M" + -w + "," + y + " Q0," + (y + d) + " " + w + "," + y, "none", 4); }
+    return {
+      Alice: function (c) {
+        return p("M-36,40 C-46,6 -44,-46 0,-46 C44,-46 46,6 36,40 C28,46 18,44 14,36 L-14,36 C-18,44 -28,46 -36,40 Z", c, 4) + o(0, 4, 25, 28, W, 4) +
+          p("M-28,2 A28,31 0 0 1 28,2 L25,2 C20,-10 8,-14 -4,-15 C-10,-10 -18,-6 -25,2 Z", c) + p("M-25,2 C-18,-6 -10,-10 -4,-15 C8,-14 20,-10 25,2", "none", 4) + eyes(6, 9.5, 3.6) + smile(17, 9, 8);
+      },
+      Bob: function (c) {
+        return o(-28, 6, 6, 6, W, 4) + o(28, 6, 6, 6, W, 4) + o(0, 6, 28, 31, W, 4) +
+          p("M-29,0 C-38,-46 -8,-44 2,-42 C30,-46 38,-20 29,0 C26,-10 20,-16 10,-17 C-4,-13 -16,-14 -22,-15 C-26,-10 -27,-6 -29,0 Z", c, 4) +
+          o(-11.5, 5, 9, 9, W, 3.6) + o(11.5, 5, 9, 9, W, 3.6) + p("M-2.5,4 Q0,2 2.5,4", "none", 3.6) + eyes(5.5, 11.5, 3.4) + smile(22, 8, 7);
+      },
+      Eve: function (c) {
+        return o(0, -37, 13, 13, c, 4) + p("M-32,10 C-36,-32 -16,-34 0,-34 C16,-34 36,-32 32,10 C32,16 -32,16 -32,10 Z", c, 4) + o(0, 8, 25, 28, W, 4) +
+          p("M-28,5 A28,31 0 0 1 28,5 L25,4 C16,-3 6,-8 0,-22 C-6,-8 -16,-3 -25,4 Z", c) + p("M-25,4 C-16,-3 -6,-8 0,-22 C6,-8 16,-3 25,4", "none", 4) +
+          o(-27, 23, 4, 4, W, 3) + o(27, 23, 4, 4, W, 3) + eyes(8, 9.5, 3.6) + smile(20, 9, 8);
+      }
+    };
+  })();
+  /* the face of n, d px high, its middle at (cx, cy); nothing for a person without a face; halo: lines stop short of it */
+  function face(n, cx, cy, d, halo) {
+    if (!COL[n]) return "";
+    return (halo ? D.circ(cx, cy, 0.52 * d, V("Paper")) : "") + '<g transform="translate(' + f2(cx) + "," + f2(cy) + ") scale(" + (d / 100).toFixed(3) + ')">' + FACES[n](COL[n]) + "</g>";
+  }
+  /* a person's label: the face, then the name in the person's colour; its left edge (o.a "end": its right edge, "middle")
+     at x, its capitals centred on cy; the name alone for a person without a face. whoW: its width; SLOT: the face's part, in em */
+  var SLOT = 1.46;
+  function whoW(n, size) { return COL[n] ? (SLOT + NAMEW[n]) * size : 0.56 * size * n.length; }
+  function who(x, cy, n, size, o) {
+    o = o || {};
+    if (!COL[n]) return word(x, cy, n, size, { a: o.a, halo: o.halo });
+    var x0 = x - (o.a === "end" ? 1 : o.a === "middle" ? 0.5 : 0) * whoW(n, size);
+    return face(n, x0 + 0.667 * size, cy, 1.45 * size, o.halo) + word(x0 + SLOT * size, cy, n, size, { col: COL[n], halo: o.halo });
   }
   /* o: w, h, max (the size of the strongest colour: 9 for answers and products, 1 for cosines), dec, fs, s (other words) */
   function chip(cx, cy, v, o) {
@@ -4220,20 +4266,21 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     var dx = p[0] - o[0], dy = p[1] - o[1] - 10, L = Math.hypot(dx, dy) || 1, r = gap + (Math.abs(dx) * w / 2 + Math.abs(dy) * 0.4 * size) / L;
     return [p[0] + r * dx / L, p[1] + r * dy / L];
   }
-  /* the words of a picture that turns, placed one after the other: { x, y (its middle), s, size, o (word's), op, move }.
+  /* the words of a picture that turns, placed one after the other: { x, y (its middle), s, size, o (word's), op, move,
+     who: true for a person's label }.
      A word that would print over an earlier one steps up or down past it (move), or fades as far as it is covered */
   function words(list) {
     var done = [];
     return list.map(function (w) {
-      var hw = 0.28 * w.size * w.s.length + 5, hh = 0.4 * w.size, y = w.y, op = w.op == null ? 1 : w.op, o = { a: "middle", halo: true }, k;
+      var hw = (w.who ? whoW(w.s, w.size) / 2 : 0.28 * w.size * w.s.length) + 5, hh = (w.who ? 0.72 : 0.4) * w.size, y = w.y, op = w.op == null ? 1 : w.op, o = { a: "middle", halo: true }, k;
       done.forEach(function (d) {
         var dx = hw + d.hw - Math.abs(w.x - d.x), dy = hh + d.hh - Math.abs(y - d.y);
         if (dx <= 0 || dy <= 0) return;
-        if (w.move) y += (y <= d.y ? -1 : 1) * dy * Math.min(1, dx / 24); else op *= 1 - Math.min(1, dx / 24, dy / 12);
+        if (w.move) y += (y <= d.y ? -1 : 1) * dy * Math.min(1, dx / 24); else op *= 1 - Math.min(1, dx / 16, dy / 8);
       });
       if (op > 0.3) done.push({ x: w.x, y: y, hw: hw, hh: hh });
       for (k in w.o) o[k] = w.o[k];
-      return fade(op, word(w.x, y, w.s, w.size, o));
+      return fade(op, (w.who ? who : word)(w.x, y, w.s, w.size, o));
     }).join("");
   }
   /* how wide open the angle between a and b looks from here: 1 as it is, 0 seen from its edge */
@@ -4250,7 +4297,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   }
 
   /* ==== the map: camera c = { ox, oy, u } (the origin in stage px, px per unit), window w = [x0, y0, x1, y1] in stage px;
-     o: step, grid ([colour, width] of its lines), bare (no words), up (the numbers of hiking above its axis, its name below), mid (markup under the numbers) */
+     o: step, grid ([colour, width] of its lines), bare (no words; "names": the axes' names, no numbers), up (the numbers of hiking above its axis, its name below), mid (markup under the numbers) */
   function at(c, a) { return [c.ox + c.u * a[0], c.oy - c.u * a[1]]; }
   function map(c, w, o) {
     o = o || {};
@@ -4268,13 +4315,13 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       if (k && !o.bare && p > w[1] + 24 && p < w[3] - 8) n += word(c.ox - 14, p, show(k * st, dec), 24, { a: "end", w: 500, col: V("Grey"), halo: true });
     }
     g += arrow([w[0], c.oy], [w[2] + 16, c.oy], { w: 3, head: 18 }) + arrow([c.ox, w[3]], [c.ox, w[1] - 16], { w: 3, head: 18 });
-    if (!o.bare) {
+    if (o.bare !== true && (!o.bare || o.bare === "names")) {
       n += word(w[2] + 14, c.oy + (o.up ? 32 : -28), "hiking", 28, { a: "end", col: V("Grey"), halo: true }) +
         word(c.ox + 20, w[1] - 6, "karaoke", 28, { col: V("Grey"), halo: true });
     }
     return g + (o.mid || "") + n;
   }
-  function dotAt(p) { return D.circ(p[0], p[1], 9, V("Ink")); }
+  function dotAt(p, n) { return D.circ(p[0], p[1], 9, colOf(n)); }
 
   /* ==== the map on the floor: a point (hiking, karaoke, chess) on the screen; k = 0: the map from above, k = 1: the
      map lies on the floor and chess goes straight up, seen from the view v (VIEW: turned by 20 degrees, tilted by 65) */
@@ -4297,48 +4344,33 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     });
     return { ox: o[0] - u * b[0], oy: o[1] - u * b[1], u: u };
   }
-  /* a surface over the window w to hold and move: a drag to the side turns the view v, up or down tilts it (0: from
-     above, the flat map; 88: almost from the side); a double click or tap brings VIEW back. redraw() draws the picture again. The
-     last element of its slide, so that a drag may start on a label too; o.in: from this click on */
-  function hold(S, w, v, redraw, o) {
+  /* a surface over the window w for the mouse or a finger. on.down(p), on.move(p, s): the pointer's place and its step in
+     stage px; on.up(e, way): the event that ends it, the px gone in all. The last element of its slide, so that a drag
+     may start on a label too; heard on the whole page: a drag may leave the picture. o.in: from this click on */
+  function surface(S, w, on, o) {
     var it = S.add('<div class="hold" style="width:' + (w[2] - w[0]) + "px; height:" + (w[3] - w[1]) +
       'px; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none;"></div>', w[0], w[1], { in: (o && o.in) || 1 });
-    var d = it.el.firstChild, last = null, raf = 0, tap = -1e9, moved = 0;
-    function draw() { raf = 0; redraw(); }
-    /* back to VIEW the short way round, in 400 ms */
-    function home() {
-      var a = v.turn, b = v.tilt, turn = ((VIEW.turn - a) % 360 + 540) % 360 - 180, t0 = null;
-      global.requestAnimationFrame(function step(ms) {
-        if (t0 === null) t0 = ms;
-        if (last) return;
-        var t = Math.min(1, (ms - t0) / 400), e = 1 - Math.pow(1 - t, 3);
-        v.turn = t < 1 ? a + turn * e : VIEW.turn; v.tilt = t < 1 ? mix(b, VIEW.tilt, e) : VIEW.tilt;
-        redraw();
-        if (t < 1) global.requestAnimationFrame(step);
-      });
-    }
-    function soon() { if (!raf) raf = global.requestAnimationFrame(draw); }
+    var d = it.el.firstChild, last = null, way = 0;
+    function place(e) { var r = d.getBoundingClientRect(), k = d.offsetWidth / r.width; return [w[0] + k * (e.clientX - r.left), w[1] + k * (e.clientY - r.top)]; }
     d.addEventListener("pointerdown", function (e) {
       if (last || e.button > 0) return;
       e.preventDefault();
       try { d.setPointerCapture(e.pointerId); } catch (x) { /* a pointer already gone */ }
-      last = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      moved = 0;
+      last = { id: e.pointerId, p: place(e) };
+      way = 0;
       d.style.cursor = "grabbing";
       global.addEventListener("pointermove", move);
       global.addEventListener("pointerup", end);
       global.addEventListener("pointercancel", end);
+      if (on.down) on.down(last.p);
     });
-    /* heard on the whole page: a drag may leave the picture */
     function move(e) {
       if (!last || e.pointerId !== last.id) return;
       if (e.pointerType === "mouse" && !e.buttons) { end(e); return; }
-      var k = 0.3 * d.offsetWidth / d.getBoundingClientRect().width;
-      v.turn += k * (e.clientX - last.x);
-      v.tilt = Math.min(88, Math.max(0, v.tilt - k * (e.clientY - last.y)));
-      moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y);
-      last.x = e.clientX; last.y = e.clientY;
-      soon();
+      var p = place(e), s = [p[0] - last.p[0], p[1] - last.p[1]];
+      way += Math.abs(s[0]) + Math.abs(s[1]);
+      last.p = p;
+      on.move(p, s);
     }
     function end(e) {
       if (!last || e.pointerId !== last.id) return;
@@ -4347,11 +4379,47 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       global.removeEventListener("pointermove", move);
       global.removeEventListener("pointerup", end);
       global.removeEventListener("pointercancel", end);
-      if (e.type !== "pointerup" || moved > 8) { tap = -1e9; return; }
-      if (e.timeStamp - tap < 400) { tap = -1e9; home(); } else tap = e.timeStamp;
+      if (on.up) on.up(e, way);
+    }
+    it.held = function () { return !!last; };
+    return it;
+  }
+  /* f, at most once per frame */
+  function soon(f) {
+    var raf = 0;
+    return function () { if (!raf) raf = global.requestAnimationFrame(function () { raf = 0; f(); }); };
+  }
+  /* a surface that turns a picture in space: a drag to the side turns the view v, up or down tilts it (0: from above,
+     the flat map; 88: almost from the side); a double click or tap brings VIEW back. redraw() draws the picture again */
+  function hold(S, w, v, redraw, o) {
+    var tap = -1e9, draw = soon(redraw), it = surface(S, w, {
+      move: function (p, s) {
+        v.turn += 0.3 * s[0];
+        v.tilt = Math.min(88, Math.max(0, v.tilt - 0.3 * s[1]));
+        draw();
+      },
+      up: function (e, way) {
+        if (e.type !== "pointerup" || way > 12) { tap = -1e9; return; }
+        if (e.timeStamp - tap < 400) { tap = -1e9; home(); } else tap = e.timeStamp;
+      }
+    }, o);
+    /* back to VIEW the short way round, in 400 ms */
+    function home() {
+      var a = v.turn, b = v.tilt, turn = turnTo(a, VIEW.turn), t0 = null;
+      global.requestAnimationFrame(function step(ms) {
+        if (t0 === null) t0 = ms;
+        if (it.held()) return;
+        var t = Math.min(1, (ms - t0) / 400), e = 1 - Math.pow(1 - t, 3);
+        v.turn = t < 1 ? a + turn * e : VIEW.turn; v.tilt = t < 1 ? mix(b, VIEW.tilt, e) : VIEW.tilt;
+        redraw();
+        if (t < 1) global.requestAnimationFrame(step);
+      });
     }
     return it;
   }
+  /* the short way from the direction a to the direction b, in degrees, -180 to 180 (half a turn: clockwise) */
+  function turnTo(a, b) { return ((b - a) % 360 + 540) % 360 - 180; }
+
   /* the angle between a and b in space, radius r units, the share k of it, seen by q (floor) */
   function wedge3(q, a, b, r, k) {
     var ua = unit(a), ub = unit(b), th = Math.acos(dot(ua, ub)), pts = [], n = 40;
@@ -4408,23 +4476,37 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   global.MM = { P: P, IVAN: IVAN, two: two, terms: terms, dot: dot, len: len, dist: dist, cosine: cosine, angle: angle, unit: unit, show: show, texNum: texNum,
     tone: tone, LIKE: LIKE, DISLIKE: DISLIKE, word: word, chip: chip, slot: slot, ring: ring, arrow: arrow, beyond: beyond, beside: beside, words: words, open: open, path: path, wedge: wedge,
-    dirOf: dirOf, rightAngle: rightAngle, at: at, map: map, dim: dim, dotAt: dotAt, VIEW: VIEW, floor: floor, orbit: orbit, hold: hold,
+    dirOf: dirOf, rightAngle: rightAngle, at: at, map: map, dim: dim, dotAt: dotAt, VIEW: VIEW, floor: floor, orbit: orbit, hold: hold, surface: surface, soon: soon, turnTo: turnTo,
+    COL: COL, colOf: colOf, face: face, who: who, whoW: whoW, SLOT: SLOT,
     wedge3: wedge3, live: live, mix: mix, part: part,
     camMix: camMix, winMix: winMix, fade: fade };
 })(window);
 
 </script>
 <script>
-/* slides.js: the 15 slides of the Matchmaker sketch (AIP FS27, weekend 3, Friday 08:00), after Carlos's description of
+/* slides.js: the 17 slides of the Matchmaker sketch (AIP FS27, weekend 3, Friday 08:00), after Carlos's description of
    24 December 2026 (REQUEST.md), on AIP's kit (DL) and draw.js (MM). One new thing per click. */
 (function () {
   "use strict";
-  var D = window.DL, M = window.MM, T = D.T, V = D.V, m = D.m, line = D.line, rect = D.rect;
-  var P = M.P, two = M.two, word = M.word, chip = M.chip, show = M.show, arrow = M.arrow, at = M.at, live = M.live, fade = M.fade;
+  var D = window.DL, M = window.MM, T = D.T, V = D.V, line = D.line, rect = D.rect;
+  var P = M.P, two = M.two, word = M.word, who = M.who, colOf = M.colOf, chip = M.chip, show = M.show, arrow = M.arrow, at = M.at, live = M.live, fade = M.fade;
   var INK = V("Ink"), GREY = V("Grey"), NAMES = Object.keys(P), THREE = ["Alice", "Bob", "Eve"], ASKS = ["hiking", "karaoke", "chess"];
   var RIGHT = 1920 - T.Margin;
 
   /* ==== the parts every slide uses */
+  /* the letters x, y, z of a formula, with their index and square, in the colours of Alice, Bob and Eve */
+  var OF = { x: "Alice", y: "Bob", z: "Eve" };
+  function ink(src) {
+    return src.replace(/\\textcolor\{[^}]*\}|\\text\{[^}]*\}|\\[a-zA-Z]+|([xyz])((?:_\w)?(?:\^\d)?)/g, function (s, v, rest) {
+      return v ? "\\textcolor{" + M.COL[OF[v]] + "}{" + v + rest + "}" : s;
+    });
+  }
+  function m(src) { return D.m(ink(src)); }
+  /* a name in a sentence, and two names in a row of results, in their colours */
+  function nm(n) { return '<b style="color:' + colOf(n) + '">' + n + "</b>"; }
+  function couple(x, cy, p, size) {
+    return word(x, cy, p.map(function (n) { return '<tspan style="fill:' + colOf(n) + '">' + n + "</tspan>"; }).join(", "), size);
+  }
   /* a sentence in the left column; o: in, out, y */
   function tell(S, html, o) {
     return S.add('<div class="mix" style="width:500px; font:500 32px/1.28 Inter;">' + html + "</div>", T.Margin, o.y || S.y0, { in: o.in, out: o.out });
@@ -4434,7 +4516,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return S.add('<div class="mix" style="box-sizing:border-box; width:' + w + "px; padding:22px 30px 24px; background:var(--dlWhite); " +
       'border:3px solid var(--dlInk); font:700 38px/1.25 Inter;">' + html + "</div>", x, y, o);
   }
-  function tex(S, src, x, base, size, o) { return D.texAt(S, src, x, base, size, o); }
+  function tex(S, src, x, base, size, o) { return D.texAt(S, ink(src), x, base, size, o); }
   /* a formula that stands on a picture: the picture's lines stop short of it */
   function label(S, src, x, base, size, o) {
     var it = tex(S, src, x, base, size, o);
@@ -4450,7 +4532,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   function norm(s) { return "\\lVert " + s + " \\rVert"; }
   function over(t, q) { return "\\dfrac{" + t + "}{" + q + "}"; }
   /* the vector scaled to length 1: its letter with a circle on top (LaTeX's own \\mathring is too small for a room) */
-  function top1(s) { return "\\overset{\\raisebox{-0.2em}{$\\small\\circ$}}{" + s + "}"; }
+  function top1(s) { return "\\textcolor{" + M.COL[OF[s]] + "}{\\overset{\\raisebox{-0.2em}{$\\small\\circ$}}{" + s + "}}"; }
   /* its entries, each divided by the length: (x_1 / length, x_2 / length, ...) */
   function entries(s, list) {
     return "\\left(" + list.map(function (i) { return i === "." ? "\\ldots" : over(s + "_" + i, norm(s)); }).join(",\\ ") + "\\right)";
@@ -4462,12 +4544,12 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* two people one above the other, a product under each answer, their sum at the right.
      o: a, b (names), x (left of the names), cols, score (middles), y (heads), w, h (chip), n (2 or 3 answers),
-     p (the clicks of the products), sum (its click), gap; in, out: the clicks on which it comes and goes; under:
+     p (the clicks of the products), sum (its click), gap, fs (the names' size, 36); in, out: the clicks on which it comes and goes; under:
      without the heads and a's row, which stand from the table before */
   function pair(S, o) {
-    var A = P[o.a].slice(0, o.n), B = P[o.b].slice(0, o.n), pr = M.terms(A, B), c = { w: o.w, h: o.h }, g = o.gap || 1.72 * o.h;
+    var A = P[o.a].slice(0, o.n), B = P[o.b].slice(0, o.n), pr = M.terms(A, B), c = { w: o.w, h: o.h }, g = o.gap || 1.72 * o.h, fs = o.fs || 36;
     var ya = o.y + 0.5 * o.h + 40, yb = ya + g, yl = yb + 0.5 * o.h + 24, yp = yl + 0.5 * o.h + 24;
-    function row(y, n, a) { return word(o.x, y, n, 36) + o.cols.map(function (x, k) { return chip(x, y, a[k], c); }).join(""); }
+    function row(y, n, a) { return who(o.x + (M.COL[n] ? 0 : M.SLOT * fs), y, n, fs) + o.cols.map(function (x, k) { return chip(x, y, a[k], c); }).join(""); }
     if (!o.under) S.svg(heads(o.cols, o.y, o.hs) + row(ya, o.a, A), { in: o.in });
     S.svg(row(yb, o.b, B), { in: o.in, out: o.out });
     o.cols.forEach(function (x, k) {
@@ -4489,18 +4571,19 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
   function people3(c, f, o) {
     return THREE.map(function (n, k) {
       var a = two(n), s = f ? f(n, k) : 1, p = at(c, [a[0] * s, a[1] * s]), op = o && o.op ? o.op(k) : 1, by = o && o.by && o.by[n] || [0, 0];
-      var out = (o && o.dots ? M.dotAt(p) : fade(op, arrow([c.ox, c.oy], p))) +
-        word(p[0] + 18 + by[0], p[1] + (n === "Eve" ? 20 : -10) + by[1], n, 32, { halo: true });
+      var out = (o && o.dots ? M.dotAt(p, n) : fade(op, arrow([c.ox, c.oy], p, { col: colOf(n) }))) +
+        who(p[0] + 16 + by[0], p[1] + (n === "Eve" ? 22 : -12) + by[1], n, 32, { halo: true });
       return o && o.seen && o.seen(n) < 1 ? fade(o.seen(n), out) : out;
     }).join("");
   }
-  /* the half of the circle of radius 1 right of the karaoke axis, as far as the window w shows it */
-  function circle(c, w) {
+  var LOW = [-37, 14]; /* Eve's label on the far map: under her point, inside the page */
+  /* the circle of radius 1, as far as the window w shows it: its half right of the karaoke axis, or all of it */
+  function circle(c, w, all) {
     var out = "", run = [], i, p;
     function cut() { if (run.length > 1) out += M.path(run, INK, 3, { dash: "10 8" }); run = []; }
     for (i = 0; i <= 180; i += 1) {
       p = at(c, [Math.cos(i * Math.PI / 90), Math.sin(i * Math.PI / 90)]);
-      if (p[0] >= c.ox - 1 && p[0] <= w[2] && p[1] >= w[1] && p[1] <= w[3]) run.push(p); else cut();
+      if ((all || p[0] >= c.ox - 1) && p[0] <= w[2] && p[1] >= w[1] && p[1] <= w[3]) run.push(p); else cut();
     }
     cut();
     return out;
@@ -4512,19 +4595,21 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       fade(k, word(p[0], p[1], show(ang2(a, b)) + "\u00b0", 34, { a: "middle", halo: true, w: 900 }));
   }
 
-  /* the small map of slides 9 to 11, in the left column */
+  /* the small map of slides 10 to 12, in the left column */
   var SMALL = { ox: 130, oy: 800, u: 44 }, SMALLW = [100, 676, 570, 916];
   function small(S, names) {
-    S.svg(M.map(SMALL, SMALLW, { bare: true, step: 1 }) + THREE.map(function (n) { return arrow([SMALL.ox, SMALL.oy], at(SMALL, two(n)), { w: 4 }); }).join(""));
-    var off = { Alice: [10, 2], Bob: [8, -26], Eve: [-36, -26] };
+    var by = { Alice: [290, 752], Bob: [166, 680], Eve: [494, 850] }; /* the faces; right of each its name, then its letter */
+    S.svg(M.map(SMALL, SMALLW, { bare: true, step: 1 }) + THREE.map(function (n) {
+      return arrow([SMALL.ox, SMALL.oy], at(SMALL, two(n)), { w: 4, col: colOf(n) }) + M.face(n, by[n][0], by[n][1], 40, true);
+    }).join(""));
     THREE.forEach(function (n, k) {
-      var p = at(SMALL, two(n)), x = p[0] + off[n][0], y = p[1] + off[n][1];
-      if (names) S.svg(word(x, y, n, 26, { halo: true }), { out: names });
-      tex(S, ["x", "y", "z"][k], x, y + 10, 42, { in: names || 1 });
+      var x = by[n][0] + 25, y = by[n][1];
+      if (names) S.svg(word(x, y, n, 26, { col: colOf(n), halo: true }), { out: names });
+      tex(S, ["x", "y", "z"][k], x, y + 11, 42, { in: names || 1 });
     });
   }
 
-  /* Alice's vector close up, slides 9 and 10: the map zoomed in, its window with a dashed frame, and the same frame in
+  /* Alice's vector close up, slides 10 and 11: the map zoomed in, its window with a dashed frame, and the same frame in
      the small map */
   var BIG = { ox: 676, oy: 700, u: 200 }, BIGW = [640, 330, 1244, 850], TIP = at(BIG, two("Alice")), FOOT = [TIP[0], BIG.oy], FX = 1310;
   function frame(w) { return [w[0] - 14, w[1] - 34, w[2] + 30, w[3] + 14]; }
@@ -4542,32 +4627,33 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     return k ? M.dim([FOOT[0] + 30, FOOT[1]], [FOOT[0] + 30, TIP[1]], 10) : M.dim([BIG.ox, BIG.oy + 70], [FOOT[0], BIG.oy + 70], 10);
   }
 
-  /* the three with length 1, small, in the left column of slide 11 */
+  /* the three with length 1, small, in the left column of slide 12 */
   var UNIT = { ox: 150, oy: 850, u: 210 }, UNITW = [104, 610, 440, 926];
   function smallUnit(S) {
     S.svg(M.map(UNIT, UNITW, { bare: true, step: 0.5, mid: circle(UNIT, UNITW) }) +
-      THREE.map(function (n) { return arrow([UNIT.ox, UNIT.oy], at(UNIT, M.unit(two(n))), { w: 5 }); }).join("") +
+      THREE.map(function (n) { return arrow([UNIT.ox, UNIT.oy], at(UNIT, M.unit(two(n))), { w: 5, col: colOf(n) }); }).join("") +
       word(UNIT.ox + 222, UNIT.oy - 22, "length 1", 24, { col: GREY, halo: true }));
     units(S, UNIT, 42, {});
   }
-  /* the names of the three with length 1 at their tips */
+  /* the names of the three with length 1 at their tips, each with its face */
   function units(S, c, size, o) {
     var off = { Alice: [14, -6], Bob: [14, -14], Eve: o.eve || [14, 18] };
     THREE.forEach(function (n, k) {
-      var p = at(c, M.unit(two(n)));
-      label(S, top1(["x", "y", "z"][k]), p[0] + off[n][0], p[1] + off[n][1], size, { in: o.p ? o.p[k] : 1 });
+      var p = at(c, M.unit(two(n))), x = p[0] + off[n][0], y = p[1] + off[n][1];
+      label(S, top1(["x", "y", "z"][k]), x, y, size, { in: o.p ? o.p[k] : 1 });
+      S.svg(M.face(n, x + 1.2 * size, y - 0.3 * size, 0.95 * size, true), { in: o.p ? o.p[k] : 1 });
     });
   }
 
-  /* the three in space, small, in the left column of slide 13 */
+  /* the three in space, small, in the left column of slide 15 */
   function small3(S) {
-    var q = M.floor({ ox: 150, oy: 880, u: 38 }, 1), o = q([0, 0, 0]), ax = { w: 2.5, head: 14 }, at3 = { Alice: [10, 6], Bob: [6, -10], Eve: [-34, -8] };
+    var q = M.floor({ ox: 150, oy: 880, u: 38 }, 1), o = q([0, 0, 0]), ax = { w: 2.5, head: 14 }, at3 = { Alice: [10, 2], Bob: [6, -10], Eve: [-34, -8] }, f3 = { Alice: [57, -16], Bob: [48, -22], Eve: [-58, -20] };
     S.svg(floorGrid(q, 9, -3, 3) + arrow(q([0, -3]), q([0, 3.3]), ax) + arrow(o, q([9.7, 0]), ax) + arrow(o, q([0, 0, 6.6]), ax) +
-      THREE.map(function (n) { return arrow(o, q(P[n]), { w: 4 }); }).join(""));
+      THREE.map(function (n) { var p = q(P[n]); return arrow(o, p, { w: 4, col: colOf(n) }) + M.face(n, p[0] + f3[n][0], p[1] + f3[n][1], 38, true); }).join(""));
     THREE.forEach(function (n, k) { var p = q(P[n]); tex(S, ["x", "y", "z"][k], p[0] + at3[n][0], p[1] + at3[n][1], 42); });
   }
 
-  /* the map on the floor, slides 12 and 13 */
+  /* the map on the floor, slides 14 and 15 */
   function floorGrid(q, x1, y0, y1) {
     var g = "", k;
     for (k = 0; k <= x1; k += 1) g += M.path([q([k, y0]), q([k, y1])], V("Line"), 2);
@@ -4582,7 +4668,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       var x = 690, y = 130, w = 660, cx = x + w - 106, q = [y + 230, y + 390], c = { w: 124, h: 84 };
       tell(S, "People say what they like. Matchmaker finds them someone with similar taste to hang out with.", { in: 1 });
       S.svg(rect(x, y, w, 520, V("White"), { stroke: INK, sw: 3, extra: ' rx="26"' }) + line(x, y + 112, x + w, y + 112, INK, 3) +
-        word(x + 44, y + 57, "Matchmaker", 46, { w: 900 }) + word(x + w - 44, y + 57, "Alice", 34, { a: "end", col: GREY }));
+        word(x + 44, y + 57, "Matchmaker", 46, { w: 900 }) + who(x + w - 44, y + 57, "Alice", 34, { a: "end" }));
       S.svg(word(x + 44, q[0], "Do you like hiking?", 40), { in: 2 });
       S.svg(M.slot(cx, q[0], c), { in: 2, out: 3 });
       S.svg(chip(cx, q[0], P.Alice[0], c), { in: 3, motion: "popIn" });
@@ -4593,17 +4679,17 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     } },
     /* 2 */
     { title: "Eight people", build: function (S) {
-      var cols = [860, 976], y0 = 204, dy = 86, c = { ox: 1282, oy: 440, u: 56 }, w = [1080, 232, 1800, 700];
-      var lab = { Alice: [16, 0], Bob: [14, -14], Carol: [16, 0], Dan: [0, 34, "middle"], Eve: [0, -34, "middle"], Frank: [16, 0],
+      var cols = [880, 996], y0 = 204, dy = 86, c = { ox: 1282, oy: 440, u: 56 }, w = [1080, 232, 1800, 700];
+      var lab = { Alice: [14, 0], Bob: [12, -16], Carol: [16, 0], Dan: [0, 34, "middle"], Eve: [22, -38, "end"], Frank: [16, 0],
         Grace: [16, 0], Heidi: [-16, 0, "end"] };
       tell(S, "Eight people have answered.", { in: 1, out: 3 });
       tell(S, "Blue: likes it. Red: dislikes it. The bigger the number, the stronger the colour.", { in: 2, out: 3, y: 450 });
       tell(S, "Two answers, two axes: every person is a point.", { in: 3 });
       S.svg(heads(cols, y0 - 66));
-      function row(n, k) { return word(680, y0 + k * dy, n, 36) + chip(cols[0], y0 + k * dy, P[n][0]) + chip(cols[1], y0 + k * dy, P[n][1]); }
+      function row(n, k) { return who(M.COL[n] ? 646 : 646 + M.SLOT * 36, y0 + k * dy, n, 36) + chip(cols[0], y0 + k * dy, P[n][0]) + chip(cols[1], y0 + k * dy, P[n][1]); }
       function point(n) {
         var p = at(c, two(n)), o = lab[n];
-        return M.dotAt(p) + word(p[0] + o[0], p[1] + o[1], n, 28, { a: o[2] || "start", halo: true });
+        return M.dotAt(p, n) + who(p[0] + o[0], p[1] + o[1], n, 28, { a: o[2] || "start", halo: true });
       }
       NAMES.forEach(function (n, k) { S.svg(row(n, k), { in: k ? 2 : 1, delay: k * 60 }); });
       S.svg(M.map(c, w), { in: 3 });
@@ -4620,7 +4706,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       tell(S, "Do the two people agree?", { in: 2, y: 470 });
       S.svg(word(X.op, y0 - 76, "hiking", 28, { a: "middle", col: GREY }) + L.map(function (p, k) {
         var y = y0 + k * dy;
-        return word(X.a, y, p[0], 36, { a: "end" }) + chip(X.c1, y, P[p[0]][0]) + chip(X.c2, y, P[p[1]][0]) + word(X.b, y, p[1], 36);
+        return who(X.a, y, p[0], 36, { a: "end" }) + chip(X.c1, y, P[p[0]][0]) + chip(X.c2, y, P[p[1]][0]) + who(X.b, y, p[1], 36);
       }).join(""));
       L.forEach(function (p, k) {
         var y = y0 + k * dy, v = P[p[0]][0] * P[p[1]][0], col = v > 0 ? M.LIKE : v < 0 ? M.DISLIKE : GREY;
@@ -4651,10 +4737,10 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
     } },
     /* 5 */
     { title: "A match for Bob", build: function (S) {
-      var X = T.Margin, o = { a: "Bob", x: X, cols: [X + 164, X + 304], score: X + 476, y: 510, w: 96, h: 80, n: 2, sw: 108 }, k;
+      var X = T.Margin, o = { a: "Bob", x: X, cols: [X + 204, X + 334], score: X + 486, y: 510, w: 88, h: 80, n: 2, sw: 108 }, k;
       function put(e) { for (k in o) e[k] = o[k]; return pair(S, e); }
       var A = put({ b: "Alice", in: 2, out: 6, p: [3, 4], sum: 5 }), E = put({ b: "Eve", in: 6, p: [7, 8], sum: 9, under: true });
-      var a = at(FAR, two("Alice")), b = at(FAR, two("Bob")), e = at(FAR, two("Eve")), c = { w: 76, h: 54 }, sa = [a[0] + 160, a[1] - 8], se = [e[0] - 76, e[1] + 8];
+      var a = at(FAR, two("Alice")), b = at(FAR, two("Bob")), e = at(FAR, two("Eve")), c = { w: 76, h: 54 }, sa = [a[0] + 198, a[1] - 12], se = [e[0] - 82, e[1] + 36];
       /* a match: a curve from Bob to Eve, over Alice; a line from Bob to Alice */
       var far = [], t, i;
       for (i = 0; i <= 60; i += 1) {
@@ -4663,23 +4749,23 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           return Math.pow(1 - t, 3) * b[j] + 3 * (1 - t) * (1 - t) * t * [930, 90][j] + 3 * (1 - t) * t * t * [1440, 130][j] + t * t * t * e[j];
         }));
       }
-      S.svg(M.map(FAR, FARW, { up: true }) + people3(FAR, null, { dots: true }), { cls: "map" });
+      S.svg(M.map(FAR, FARW, { up: true }) + people3(FAR, null, { dots: true, by: { Eve: LOW } }), { cls: "map" });
       tell(S, "Who fits Bob better: Alice or Eve?", { in: 1 });
       S.svg(chip(sa[0], sa[1], A.sum, c), { in: 5 });
       S.svg(chip(se[0], se[1], E.sum, c), { in: 9 });
-      S.svg(M.path(far, INK, 6) + M.dotAt(b) + M.dotAt(e), { in: 10, out: 11 });
+      S.svg(M.path(far, INK, 6) + M.dotAt(b, "Bob") + M.dotAt(e, "Eve"), { in: 10, out: 11 });
       S.svg(M.ring(se[0], se[1], c.w + 20, c.h + 20), { in: 10, out: 11 });
       box(S, "5 is more than 4: Matchmaker sends Bob to Eve.", 712, 800, RIGHT - 712, { in: 10, out: 11 });
-      S.svg(M.path(far, V("Ghost"), 4, { dash: "10 8" }) + M.dotAt(b) + M.dotAt(e) + line(b[0], b[1], a[0], a[1], INK, 6), { in: 11 });
+      S.svg(M.path(far, V("Ghost"), 4, { dash: "10 8" }) + M.dotAt(e, "Eve") + line(b[0], b[1], a[0], a[1], INK, 6) + M.dotAt(a, "Alice") + M.dotAt(b, "Bob"), { in: 11 });
       box(S, "But Alice fits Bob better: both like hiking and karaoke. Eve dislikes karaoke.", 712, 800, RIGHT - 712, { in: 11, out: 12 });
-      S.svg(M.ring(o.cols[0], E.yb, 114, 98) + line(e[0], e[1], e[0], FAR.oy, INK, 3, "8 6"), { in: 12 });
+      S.svg(M.ring(o.cols[0], E.yb, 106, 98) + line(e[0], e[1], e[0], FAR.oy, INK, 3, "8 6"), { in: 12 });
       box(S, "Why does Eve win? Her numbers are huge.", 712, 800, RIGHT - 712, { in: 12 });
       S.fact("Bob Alice", A.sum, 4); S.fact("Bob Eve", E.sum, 5);
     } },
     /* 6 */
     { title: "The angle", build: function (S) {
       /* clicks 1 to 4: why not the distance; from 5 on: the vectors and their angles */
-      var A = two("Alice"), B = two("Bob"), E = two("Eve"), I = M.IVAN, t = M.part, X = 1214, cols = [X + 190, X + 330];
+      var A = two("Alice"), B = two("Bob"), E = two("Eve"), I = M.IVAN, t = M.part, X = 1214, cols = [X + 197, X + 337];
       tell(S, "Why not simply take the distance?", { in: 1, out: 5 });
       tell(S, "One vector from the origin to each person.", { in: 5, out: 9 });
       tell(S, "Alice and Bob: a small angle.", { in: 9 });
@@ -4703,15 +4789,15 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
           fade(1 - t(g(3), 0, 0.25), far(c, E, t(g(2), 0.45, 1), 0.72, [20, -34]));
         return out + THREE.map(function (n, k) {
           var a = two(n), s = g(6 + k), p = at(c, [a[0] * s, a[1] * s]);
-          return s > 0.02 ? arrow([c.ox, c.oy], p) : "";
+          return s > 0.02 ? arrow([c.ox, c.oy], p, { col: colOf(n) }) : "";
         }).join("") + people3(c, null, { dots: true, seen: function (n) { return n === "Eve" ? eve : 1; },
-          by: { Alice: [-6 * aside, 40 * aside], Bob: [8 * z, 8 * z - 10 * aside] } }) +
+          by: { Alice: [-6 * aside, 52 * aside], Bob: [8 * z, 8 * z - 10 * aside], Eve: LOW } }) +
           fade(stay * t(g(3), 0.65, 0.85), M.dotAt(i) + word(i[0] + 18, i[1] - 10, "Ivan", 32, { halo: true }));
       }, { cls: "map", dur: { 2: 1400, 3: 1600, 4: 700, 5: 1100, 6: 600, 7: 600, 8: 600, 9: 600, 10: 700 } });
       box(S, "For these three it works: Alice is closer than Eve.", 712, 800, RIGHT - 712, { in: 2, out: 3, delay: 1200 });
       D.caption(S, "Ivan signs up: like Bob, he likes karaoke twice as much as hiking.", { at: [1184, 176], side: "right", w: 600, in: 3, out: 4, delay: 1100 });
       S.svg(heads(cols, 336) + [["Bob", B], ["Ivan", I]].map(function (r, k) {
-        return word(X, 412 + 104 * k, r[0], 36) + r[1].map(function (v, j) { return chip(cols[j], 412 + 104 * k, v, { w: 96, h: 80 }); }).join("");
+        return who(M.COL[r[0]] ? X : X + M.SLOT * 36, 412 + 104 * k, r[0], 36) + r[1].map(function (v, j) { return chip(cols[j], 412 + 104 * k, v, { w: 96, h: 80 }); }).join("");
       }).join(""), { in: 3, out: 5, delay: 1100 });
       box(S, "With Ivan it fails: same taste as Bob, only bigger numbers, but Alice is closer.", 712, 800, RIGHT - 712, { in: 4, out: 5, delay: 600 });
       box(S, "New idea: ignore the lengths, compare the angles.", 712, 800, RIGHT - 712, { in: 11, out: 12 });
@@ -4728,7 +4814,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         var z = g(6), c = M.camMix(FAR, NEAR, z), w = M.winMix(FARW, NEARW, z), p = at(c, [0.6, -1.22]), q = at(c, [0.1, 1.08]);
         return M.map(c, w, { up: true, mid: fade(g(2), circle(c, w)) }) + fade(g(2) * (1 - z), word(p[0], p[1], "length 1", 30, { halo: true })) +
           fade(z, word(q[0], q[1], "length 1", 30, { halo: true })) +
-          people3(c, function (n, k) { return M.mix(1, 1 / l2(n), g(3 + k)); });
+          people3(c, function (n, k) { return M.mix(1, 1 / l2(n), g(3 + k)); }, { by: { Eve: [LOW[0] * (1 - g(5)), LOW[1] * (1 - g(5))] } });
       }, { cls: "map", dur: { 2: 500, 3: 900, 4: 900, 5: 1300, 6: 1100 } });
     } },
     /* 8 */
@@ -4743,7 +4829,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       S.svg(word(1600, 214, "inner product", 26, { a: "middle", col: GREY }) + word(1766, 214, "angle", 26, { a: "middle", col: GREY }), { in: 2 });
       ps.forEach(function (p, k) {
         var v = cos2(p[0], p[1]);
-        S.svg(word(X, ys[k], p[0] + ", " + p[1], 34) + chip(1600, ys[k], v, { max: 1, dec: 2, w: 124, h: 68 }), { in: 2 + 2 * k });
+        S.svg(couple(X, ys[k], p, 34) + chip(1600, ys[k], v, { max: 1, dec: 2, w: 124, h: 68 }), { in: 2 + 2 * k });
         S.svg(word(1766, ys[k], show(ang2(p[0], p[1])) + "\u00b0", 40, { a: "middle", w: 900 }), { in: 3 + 2 * k });
         S.fact("cosine " + p.join(" "), show(v, 2), ["0.80", "0.24"][k]);
       });
@@ -4760,21 +4846,86 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       });
     } },
     /* 9 */
+    { title: "From 1 to \u22121", build: function (S) {
+      var c = { ox: 1010, oy: 510, u: 300 }, w = [664, 140, 1400, 880], o = [c.ox, c.oy], bx = 1560, RAD = Math.PI / 180, b0 = M.dirOf(two("Bob"));
+      /* the second vector: its direction to[b] on click b, on click 5 where it stands (stay); hand: turned by hand; cur: on screen */
+      var to = [0, b0 - 45, b0, b0 - 90, b0 - 180], cur = to[1], from = cur, stay = to[4], hand = null;
+      var LIST = ["Ivan", "Alice", "Eve", "Frank", "Dan"], lab = { Ivan: [30, -6], Alice: [28, -10], Eve: [28, 10], Frank: [26, 22], Dan: [-24, 26, "end"] }, strip = "", k;
+      function vec(n) { return n === "Ivan" ? M.IVAN : two(n); }
+      function sim(n) { return M.cosine(two("Bob"), vec(n)); }
+      function tip(deg, r) { return at(c, [r * Math.cos(deg * RAD), r * Math.sin(deg * RAD)]); }
+      function yOf(v) { return c.oy - c.u * v; }
+      tell(S, "Which numbers can come out? " + nm("Bob") + " stays, a second vector turns.", { in: 1, out: 5 });
+      tell(S, "Where the people stand, seen from Bob.", { in: 5 });
+      [[1, "same direction", "same taste"], [0, "right angle", "unrelated taste"], [-1, "opposite direction", "opposite taste"]].forEach(function (r, i) {
+        var y = 606 + 104 * i;
+        S.svg(chip(142, y, r[0], { max: 1, w: 92, h: 64 }) + word(208, y - 19, r[1], 32) + word(208, y + 21, r[2], 28, { col: GREY, w: 500 }), { in: 2 + i });
+      });
+      /* the scale, as high as the circle: 1 at the top, -1 at the bottom */
+      for (k = 0; k < 60; k += 1) strip += rect(bx - 20, yOf(1) + 10 * k, 40, k < 59 ? 10.6 : 10, M.tone(1 - (k + 0.5) / 30, 1).fill);
+      S.svg(word(bx, 112, "cosine similarity", 26, { a: "middle", col: GREY }) + word(bx, 144, "with Bob", 26, { a: "middle", col: GREY }) + strip +
+        rect(bx - 20, yOf(1), 40, 2 * c.u, "none", { stroke: INK, sw: 3 }) + [1, 0, -1].map(function (v) {
+          return line(bx - 64, yOf(v), bx - 20, yOf(v), INK, 3) + word(bx - 74, yOf(v), show(v), 34, { a: "end", w: 900 });
+        }).join(""));
+      var pic = live(S, function (g, b) {
+        var end = b < 5 ? to[Math.max(1, b)] : stay;
+        cur = hand !== null ? hand : b < 2 || g(b) >= 1 ? end : from + M.turnTo(from, end) * g(b);
+        var d = M.turnTo(b0, cur), a = Math.abs(d), v = Math.round(100 * Math.cos(d * RAD)) / 100, t = tip(cur, 1), out;
+        /* the degrees stand clear of the wedge, in a narrow angle farther out */
+        var mid = (b0 + d / 2) * RAD, clear = 98 + M.mix(29, 40, M.part(a, 80, 100)) * Math.abs(Math.cos(mid)) + 14 * Math.abs(Math.sin(mid));
+        var q = tip(b0 + d / 2, Math.min(230, Math.max(clear, 42 / Math.sin(Math.max(1, a / 2) * RAD))) / c.u);
+        out = M.map(c, w, { bare: "names", step: 0.5 }) + circle(c, w, true);
+        if (Math.abs(a - 90) < 0.05) out += M.rightAngle(o, [Math.cos(b0 * RAD), -Math.sin(b0 * RAD)], [Math.cos(cur * RAD), -Math.sin(cur * RAD)], 40);
+        else if (a > 0.5) out += M.wedge(c, b0, b0 + d, 84, 1);
+        out += arrow(o, tip(b0, 1), { w: 11, col: colOf("Bob") }) + who(1136, 186, "Bob", 32, { a: "end", halo: true });
+        out += fade(g(5), LIST.map(function (n) {
+          var z = at(c, M.unit(vec(n))), l = lab[n], y = yOf(sim(n));
+          return M.dotAt(z, n) + who(z[0] + l[0], z[1] + l[1], n, 32, { a: l[2], halo: true }) + line(bx + 20, y, bx + 66, y, INK, 3) +
+            who(bx + 74, y, n, 26) + word(RIGHT, y, show(sim(n), 2), 26, { a: "end" });
+        }).join(""));
+        return out + arrow(o, t, { w: 5 }) + D.circ(t[0], t[1], 19, "none", { stroke: INK, sw: 4 }) +
+          fade((a - 16) / 8 > 1 ? 1 : (a - 16) / 8, word(q[0], q[1], show(a) + "\u00b0", 34, { a: "middle", halo: true, w: 900 })) +
+          chip(bx, yOf(Math.cos(d * RAD)), v, { max: 1, dec: 2, w: 116, h: 64 });
+      }, { cls: "circle", dur: { 2: 900, 3: 1500, 4: 1500, 5: 400 } });
+      /* the vector follows the pointer around the circle and stops at 1, 0 and -1, on click 5 at the people too */
+      var redraw = M.soon(pic.redraw);
+      function turn(p) {
+        var x = p[0] - c.ox, y = c.oy - p[1], stops = [0, 90, -90, 180], d;
+        if (Math.hypot(x, y) < 14) return;
+        d = M.turnTo(b0, Math.atan2(y, x) / RAD);
+        if (S.beat >= 5) stops = stops.concat(LIST.map(function (n) { return M.turnTo(b0, M.dirOf(vec(n))); }));
+        stops.forEach(function (s) { if (Math.abs(M.turnTo(d, s)) < 2.5) d = s; });
+        hand = b0 + d;
+        redraw();
+      }
+      M.surface(S, [650, 124, 1436, 896], { down: turn, move: turn });
+      var base = S.apply;
+      S.apply = function (b, animate, once) {
+        from = cur;
+        stay = animate && !once && b === this.beat + 1 ? cur : to[4];
+        hand = null;
+        base.call(this, b, animate, once);
+      };
+      S.fact("similarity with Bob: " + LIST.join(" "), LIST.map(function (n) { return show(sim(n), 2); }).join(" "), "1.00 0.80 0.24 \u22120.32 \u22120.95");
+    } },
+    /* 10 */
     { title: "The length of " + m("x"), plain: "The length of x", build: function (S) {
       small(S, 2);
       tell(S, "How long is a vector?", { in: 1, out: 2 });
-      tell(S, "Alice is " + m("x") + ", Bob is " + m("y") + ", Eve is " + m("z") + ".", { in: 2, out: 4 });
+      tell(S, nm("Alice") + " is " + m("x") + ", " + nm("Bob") + " is " + m("y") + ", " + nm("Eve") + " is " + m("z") + ".", { in: 2, out: 4 });
       tell(S, m("x_1") + " is Alice's answer to hiking, " + m("x_2") + " her answer to karaoke.", { in: 4, out: 8 });
-      tell(S, "Pythagoras: the square of the longest side is the sum of the squares of the other two.", { in: 8 });
+      tell(S, "Pythagoras: the square of the longest side is the sum of the squares of the other two.", { in: 8, out: 13 });
+      tell(S, 'Careful in Python: <span class="code-w">len(x)</span> counts the entries, it is not the length.', { in: 13 });
       S.svg(dashed(lookOf(frame(BIGW))), { in: 3 });
       live(S, function (g) { return g(3) ? closeUp(g(3)) : ""; }, { cls: "big", dur: { 3: 1100 } });
       S.svg(line(BIG.ox, BIG.oy, FOOT[0], FOOT[1], INK, 6) + sides(0), { in: 5 });
       S.svg(line(FOOT[0], FOOT[1], TIP[0], TIP[1] + 4, INK, 6) + M.rightAngle(FOOT, [-1, 0], [0, -1], 28) + sides(1), { in: 6 });
       live(S, function (g) {
         var c = M.camMix(SMALL, BIG, g(3));
-        return g(3) ? arrow([c.ox, c.oy], at(c, two("Alice")), { w: M.mix(4, 8, g(3)) }) : "";
+        return g(3) ? arrow([c.ox, c.oy], at(c, two("Alice")), { w: M.mix(4, 8, g(3)), col: colOf("Alice") }) : "";
       }, { cls: "vec", dur: { 3: 1100 } });
       label(S, "x", TIP[0] + 12, TIP[1] - 10, 60, { in: 3, delay: 900 });
+      S.svg(M.face("Alice", TIP[0] + 80, TIP[1] - 28, 54, true), { in: 3, delay: 900 });
       tex(S, "x = (x_1, x_2) = (" + tn(2) + ", " + tn(1) + ")", FX, 220, 50, { in: 4 });
       label(S, "x_1 = " + tn(2), (BIG.ox + FOOT[0]) / 2, BIG.oy + 124, 48, { anchor: "middle", in: 5 });
       label(S, "x_2 = " + tn(1), FOOT[0] + 46, (TIP[1] + FOOT[1]) / 2 + 14, 48, { in: 6 });
@@ -4783,10 +4934,18 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       tex(S, norm("x") + "^2 = x_1^2 + x_2^2", FX, 500, 50, { in: 10 });
       tex(S, norm("x") + " = \\sqrt{x_1^2 + x_2^2}", FX, 620, 50, { in: 11 });
       tex(S, "\\phantom{" + norm("x") + "} = \\sqrt{" + tn(2) + "^2 + " + tn(1) + "^2} \\approx " + l2("Alice").toFixed(2), FX, 730, 50, { in: 12 });
+      /* a line of Python on the ground of code, right of it on white what it gives */
+      function py(x, code, out) {
+        var em = 0.45 * T.Code, w = em * code.length + 40, v = out ? em * out.length + 36 : 0;
+        return rect(x, 884, w, 78, V("Editor")) + D.mono(code, x + 20, 923, T.Code, INK, "start") +
+          (out ? rect(x + w, 884, v, 78, V("White")) + D.mono(out, x + w + v / 2, 923, T.Code, INK, "middle", 700) : "") + rect(x, 884, w + v, 78, "none", { stroke: INK, sw: 3 });
+      }
+      S.svg(py(626, "x = [" + two("Alice").join(", ") + "]") + py(947, "len(x)", String(two("Alice").length)) +
+        py(1258, "math.sqrt(x[0]**2 + x[1]**2)", l2("Alice").toFixed(2)), { in: 13 });
       S.fact("x", two("Alice").join(" "), "2 1");
       S.fact("length of x", l2("Alice").toFixed(2), "2.24");
     } },
-    /* 10 */
+    /* 11 */
     { title: "Divide by the length", two: true, build: function (S) {
       var l = l2("Alice"), u = M.unit(two("Alice")), L = l.toFixed(2), O = [BIG.ox, BIG.oy], s = at(BIG, u), soft = V("UnlitFig");
       small(S);
@@ -4800,8 +4959,8 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         var k = M.mix(1, 1 / l, g(2)), t = at(BIG, [2 * k, k]), f = [t[0], BIG.oy];
         return fade(g(5), circle(BIG, BIGW)) +
           (g(2) > 0 ? fade(1 - g(5), M.path([O, FOOT, TIP], soft, 4, { shut: true })) : "") +
-          fade(1 - g(6), line(O[0], O[1], f[0], f[1], INK, 6) + line(f[0], f[1], t[0], t[1] + 4, INK, 6)) + arrow(O, t, { w: 8 }) +
-          fade(g(6), arrow(O, at(BIG, M.unit(two("Bob"))), { w: 8 }) + arrow(O, at(BIG, M.unit(two("Eve"))), { w: 8 }));
+          fade(1 - g(6), line(O[0], O[1], f[0], f[1], INK, 6) + line(f[0], f[1], t[0], t[1] + 4, INK, 6)) + arrow(O, t, { w: 8, col: colOf("Alice") }) +
+          fade(g(6), ["Bob", "Eve"].map(function (n) { return arrow(O, at(BIG, M.unit(two(n))), { w: 8, col: colOf(n) }); }).join(""));
       }, { cls: "tri", dur: { 2: 1000, 5: 500, 6: 500 } });
       label(S, tn(2), (O[0] + FOOT[0]) / 2, BIG.oy + 122, 50, { anchor: "middle", out: 5 });
       label(S, tn(1), FOOT[0] + 56, (TIP[1] + FOOT[1]) / 2 + 16, 50, { out: 5 });
@@ -4820,7 +4979,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         S.fact("unit " + n, show(v[0], 2) + " " + show(v[1], 2), ["0.89 0.45", "0.45 0.89", "0.98 \u22120.22"][k]);
       });
     } },
-    /* 11 */
+    /* 12 */
     { title: "Cosine similarity", build: function (S) {
       var F = 52, both = top1("x") + " \\cdot " + top1("y"), cs = "\\text{cosine similarity of } x \\text{ and } y = " + both, len2 = norm("x") + "\\," + norm("y");
       smallUnit(S);
@@ -4836,22 +4995,61 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       tex(S, "\\phantom{" + both + "} = " + over("x_1 y_1 + x_2 y_2", len2), 726, 580, F, { in: 3 });
       [["Bob", "Alice"], ["Bob", "Eve"]].forEach(function (p, k) {
         var x = 680 + 592 * k, a = two(p[0]), b = two(p[1]), v = cos2(p[0], p[1]), y = 780;
-        S.svg(word(x, y, p[0] + ", " + p[1], 34) + chip(x + 492, y, v, { max: 1, dec: 2, w: 112, h: 68 }), { in: 5 + k });
+        S.svg(couple(x, y, p, 34) + chip(x + 492, y, v, { max: 1, dec: 2, w: 112, h: 68 }), { in: 5 + k });
         tex(S, over(tn(M.dot(a, b)), M.len(a).toFixed(2) + " \\cdot " + M.len(b).toFixed(2)) + " \\approx", x + 192, y - 7, 40, { in: 5 + k });
         S.fact("cosine " + p.join(" "), M.dot(a, b) + "/(" + M.len(a).toFixed(2) + " " + M.len(b).toFixed(2) + ") " + show(v, 2),
           ["4/(2.24 2.24) 0.80", "5/(2.24 9.22) 0.24"][k]);
       });
       S.svg(M.ring(680 + 492, 780, 132, 88), { in: 7 });
     } },
-    /* 12 */
+    /* 13 */
+    { title: "The ranking for Bob", two: true, build: function (S) {
+      var R = NAMES.filter(function (n) { return n !== "Bob"; }), Y = 270, DY = 75, c = { w: 92, h: 58 }, X = { no: 676, who: 706, a: [990, 1098], dot: 1276, cos: 1470 };
+      var dots = R.map(function (n) { return M.dot(two("Bob"), two(n)); }), coss = R.map(function (n) { return cos2("Bob", n); });
+      /* the people from the largest number of v to the smallest, equal ones as in the table; the place of each */
+      function order(v) { return R.map(function (_, k) { return k; }).sort(function (i, j) { return Math.abs(v[i] - v[j]) < 1e-9 ? i - j : v[j] - v[i]; }); }
+      function places(v) { var l = order(v); return R.map(function (_, k) { return l.indexOf(k); }); }
+      var p1 = places(dots), p2 = places(coss);
+      function row(n, y) { return who(X.who + (M.COL[n] ? 0 : M.SLOT * 36), y, n, 36) + chip(X.a[0], y, P[n][0], c) + chip(X.a[1], y, P[n][1], c); }
+      function head(x, a, b) { return word(x, 142, a, 26, { a: "middle", col: GREY }) + word(x, 174, b, 26, { a: "middle", col: GREY }); }
+      /* a bracket right of the rows from y0 to y1 with its word */
+      function mark(y0, y1, s) { return M.path([[1562, y0], [1578, y0], [1578, y1], [1562, y1]], INK, 4) + word(1596, (y0 + y1) / 2, s, 32); }
+      tell(S, "The eight people are back. Who fits Bob, and in which order?", { in: 1, out: 2 });
+      tell(S, "First the inner product.", { in: 2, out: 3 });
+      tell(S, "Sorted: Eve first, Alice second.", { in: 3, out: 4 });
+      tell(S, "Now cosine similarity.", { in: 4, out: 5 });
+      tell(S, "Sorted again: Alice first, Eve only third.", { in: 5 });
+      S.svg(heads(X.a, 108, 26) + row("Bob", 162) + line(700, 214, 1546, 214, INK, 3));
+      S.svg(head(X.dot, "inner", "product"), { in: 2 });
+      S.svg(head(X.cos, "cosine", "similarity"), { in: 4 });
+      S.svg(R.map(function (_, k) { return word(X.no, Y + k * DY, k + 1, 28, { a: "middle", col: GREY }); }).join(""), { in: 3, delay: 1000 });
+      live(S, function (g) {
+        var top = g(5) > 0 ? p2 : p1; /* a row on its way up passes over the others */
+        return R.map(function (_, k) { return k; }).sort(function (i, j) { return top[j] - top[i]; }).map(function (k) {
+          var y = Y + DY * M.mix(M.mix(k, p1[k], g(3)), p2[k], g(5)), s = 0.09 * k;
+          return rect(696, y - 34, 850, 68, V("Paper")) + row(R[k], y) +
+            fade(M.part(g(2), s, s + 0.4) * M.mix(1, 0.35, g(5)), chip(X.dot, y, dots[k], { w: 100, h: 58 })) +
+            fade(M.part(g(4), s, s + 0.4), chip(X.cos, y, coss[k], { max: 1, dec: 2, w: 118, h: 58 }));
+        }).join("");
+      }, { cls: "list", dur: { 2: 1000, 3: 1500, 4: 1000, 5: 1500 } });
+      S.svg(M.ring(X.dot, Y, 120, 76), { in: 3, out: 5, delay: 1400 });
+      S.svg(M.ring(X.cos, Y, 138, 76), { in: 5, delay: 1400 });
+      S.svg(mark(134, 190, "the question") + mark(Y - 30, Y + 6 * DY + 30, "the texts"), { in: 6 });
+      box(S, "A search returns the same kind of list: Bob is the question, the people are the texts.", 700, 800, RIGHT - 700, { in: 6 });
+      S.fact("by inner product", order(dots).map(function (k) { return R[k] + " " + show(dots[k]); }).join(", "),
+        "Eve 5, Alice 4, Carol 3, Frank \u22123, Heidi \u22123, Dan \u22126, Grace \u22128");
+      S.fact("by cosine similarity", order(coss).map(function (k) { return R[k] + " " + show(coss[k], 2); }).join(", "),
+        "Alice 0.80, Carol 0.32, Eve 0.24, Frank \u22120.32, Grace \u22120.89, Dan \u22120.95, Heidi \u22120.95");
+    } },
+    /* 14 */
     { title: "A third question", build: function (S) {
-      var cols = [276, 398, 520], ys = [668, 744, 820], c = { w: 102, h: 60 }, B = { ox: 800, oy: 806, u: 98 }, W = [684, 124, 1808, 950];
+      var cols = [298, 416, 534], ys = [668, 744, 820], c = { w: 96, h: 60 }, B = { ox: 800, oy: 806, u: 98 }, W = [684, 124, 1760, 950];
       var v = { turn: M.VIEW.turn, tilt: M.VIEW.tilt }, ends = [[0, -3, 0], [9, -3, 0], [9, 3, 0], [0, 3.35, 0], [9.9, 0, 0], [0, 0, 6.8], P.Alice, P.Bob, P.Eve];
       tell(S, "Matchmaker also asks: do you like chess?", { in: 1, out: 3 });
       tell(S, "The map lies down on the floor, and chess goes straight up.", { in: 3, out: 5 });
       tell(S, "Two vectors still form an angle, and we compare it as before.", { in: 5 });
       S.svg(heads(cols.slice(0, 2), 606, 26) + THREE.map(function (n, k) {
-        return word(T.Margin, ys[k], n, 34) + chip(cols[0], ys[k], P[n][0], c) + chip(cols[1], ys[k], P[n][1], c);
+        return who(T.Margin, ys[k], n, 34) + chip(cols[0], ys[k], P[n][0], c) + chip(cols[1], ys[k], P[n][1], c);
       }).join(""));
       S.svg(word(cols[2], 606, "chess", 26, { a: "middle", col: GREY }) + THREE.map(function (n, k) { return chip(cols[2], ys[k], P[n][2], c); }).join(""), { in: 2 });
       /* the name of an axis: at the place first, near its tip e, in the first view and on the flat map; beyond the tip,
@@ -4864,7 +5062,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       /* a person's name: beside the tip p, right of it while the vector points right, left of it while it points left */
       function name(o, p, n) {
         var side = Math.tanh((p[0] - o[0] + 12) / 10);
-        return { x: p[0] + side * (16 + 0.28 * 32 * n.length), y: p[1] - 12, s: n, size: 32, move: true };
+        return { x: Math.min(p[0] + side * (16 + M.whoW(n, 32) / 2), RIGHT - M.whoW(n, 32) / 2), y: p[1] - 12, s: n, size: 32, who: true, move: true };
       }
       var pic = live(S, function (g) {
         var k = g(3), q = M.floor(M.camMix(FAR, M.orbit(B, v, [4.5, 0, 2.5], ends, W), k), k, v), up = g(4), o = q([0, 0, 0]);
@@ -4874,7 +5072,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         out += M.wedge3(q, P.Bob, P.Eve, 2.6, g(6)) + M.wedge3(q, P.Alice, P.Bob, 1.4, g(5));
         out += THREE.map(function (n) {
           var a = P[n], f = q([a[0], a[1], 0]), p = q([a[0], a[1], a[2] * up]);
-          return (up > 0 ? line(f[0], f[1], p[0], p[1], GREY, 3, "8 6") + D.circ(f[0], f[1], 5, GREY) : "") + arrow(o, p);
+          return (up > 0 ? line(f[0], f[1], p[0], p[1], GREY, 3, "8 6") + D.circ(f[0], f[1], 5, GREY) : "") + arrow(o, p, { col: colOf(n) });
         }).join("");
         return out + M.words(["Eve", "Bob", "Alice"].map(function (n) { var a = P[n]; return name(o, q([a[0], a[1], a[2] * up]), n); }).concat([
           degrees(q, "Alice", "Bob", g(5), 0.5, 2.04), degrees(q, "Bob", "Eve", g(6), 0.77, 3.08),
@@ -4884,7 +5082,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       M.hold(S, [650, 104, 1824, 964], v, pic.redraw, { in: 3 });
       S.fact("angles in space", show(M.angle(P.Alice, P.Bob)) + " " + show(M.angle(P.Bob, P.Eve)), "27 59");
     } },
-    /* 13 */
+    /* 15 */
     { title: "The length in 3 dimensions", two: true, build: function (S) {
       var c = { ox: 740, oy: 850, u: 246 }, W = [640, 120, 1262, 950], a = P.Alice, l = M.len(a), X = 1290, F = 46;
       var v = { turn: M.VIEW.turn, tilt: M.VIEW.tilt }, ends = [[0, 0, 0], [2, 0, 0], [0, 1, 0], [2, 1, 0], a], labs = [];
@@ -4911,7 +5109,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         };
       }
       small3(S);
-      tell(S, "Alice again: " + m("x_1") + " and " + m("x_2") + " lie on the floor.", { in: 1, out: 2 });
+      tell(S, nm("Alice") + " again: " + m("x_1") + " and " + m("x_2") + " lie on the floor.", { in: 1, out: 2 });
       tell(S, "On the floor, Pythagoras as before.", { in: 2, out: 3 });
       tell(S, m("x_3") + " goes straight up, at a right angle to the floor.", { in: 3, out: 4 });
       tell(S, "Pythagoras a second time.", { in: 4, out: 8 });
@@ -4922,7 +5120,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
         function figure(s, col) {
           var p1 = q(size(A1, s)), p2 = q(size(A2, s)), t = q(size(a, s));
           return M.path([o, p1, p2], col, 5) + fade(g(2), line(o[0], o[1], p2[0], p2[1], col, 5, "12 8")) + fade(g(3), line(p2[0], p2[1], t[0], t[1], col, 5)) +
-            arrow(o, t, { w: 8, col: col });
+            arrow(o, t, { w: 8, col: col === INK ? colOf("Alice") : col });
         }
         labs.forEach(function (f) { f(q); });
         return floorGrid(q, 2, 0, 1) + (old ? figure(1, soft) : rightAngle3(q, A1, [-1, 0, 0], [0, 1, 0], 0.14) +
@@ -4947,11 +5145,11 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       S.fact("length in space", l, 3);
       S.fact("unit in space", M.len(u).toFixed(6) + " " + size(u, 3).map(Math.round).join(" "), "1.000000 2 1 2");
     } },
-    /* 14 */
+    /* 16 */
     { title: "The match in 3 dimensions", two: true, build: function (S) {
-      var o = { a: "Bob", y: 140, w: 76, h: 68, n: 3, sw: 92, step: 200, hs: 26 }, k;
+      var o = { a: "Bob", y: 140, w: 74, h: 68, n: 3, sw: 92, step: 200, hs: 25, fs: 32 }, k;
       function put(b, x, at0) {
-        var q = { b: b, x: x, cols: [x + 150, x + 262, x + 374], score: x + 506, p: [at0, at0, at0], sum: at0 };
+        var q = { b: b, x: x, cols: [x + 180, x + 286, x + 392], score: x + 506, p: [at0, at0, at0], sum: at0 };
         for (k in o) q[k] = o[k];
         return pair(S, q);
       }
@@ -4961,14 +5159,14 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       tell(S, "The inner product picks Eve, cosine similarity picks Alice.", { in: 6 });
       ["Alice", "Eve"].forEach(function (n, j) {
         var x = 680 + 592 * j, v = M.cosine(P.Bob, P[n]), s = M.dot(P.Bob, P[n]);
-        S.svg(word(x, 620, "lengths", 28, { col: GREY }) + word(x + 150, 620, "Bob " + M.len(P.Bob) + ", " + n + " " + M.len(P[n]), 34), { in: 4 + j });
+        S.svg(word(x, 620, "lengths", 28, { col: GREY }) + word(x + 150, 620, ["Bob", n].map(function (q) { return '<tspan style="fill:' + colOf(q) + '">' + q + "</tspan> " + M.len(P[q]); }).join(", "), 34), { in: 4 + j });
         tex(S, "\\dfrac{" + tn(s) + "}{" + M.len(P.Bob) + " \\cdot " + M.len(P[n]) + "} \\approx", x + 150, y + 14, 52, { in: 4 + j });
         S.svg(chip(x + 420, y, v, { max: 1, dec: 2, w: 130, h: 76 }), { in: 4 + j });
         S.fact("three answers, Bob " + n, s + "/(" + M.len(P.Bob) + " " + M.len(P[n]) + ") " + show(v, 2), ["8/(3 3) 0.89", "17/(3 11) 0.52"][j]);
       });
       S.svg(M.ring(680 + 420, y, 152, 98), { in: 6 });
     } },
-    /* 15 */
+    /* 17 */
     { title: "Any number of questions", two: true, build: function (S) {
       var X = 1000, F = 50, ys = [190, 320, 460, 610];
       function name(s, y, k) { S.svg(word(680, y - 18, s, 32, { col: GREY }), { in: k }); }
@@ -5007,7 +5205,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
       S.y0 = s.two ? 420 : 360;
       S.add('<div class="title mix" style="width:520px; white-space:normal;">' + s.title + "</div>", T.Margin, 252);
       s.build(S);
-      var c = S.add(D.txt("", T.RunHead, "med grey tn"), 760, 998), base = S.apply;
+      var c = S.add(D.txt("", T.RunHead, "med grey tn"), 832, 998), base = S.apply;
       S.apply = function (b, animate, once) {
         c.el.firstChild.textContent = "click " + Math.max(1, b) + " of " + this.beats;
         base.call(this, b, animate, once);

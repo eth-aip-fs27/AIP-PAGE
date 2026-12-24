@@ -177,3 +177,11 @@ rm -rf "$CLS"
 CLS_FILES="index.html 1_speed_dating.html 2_speed_dating_training.html 3_useless_shop.html softmax.html 4_useless_shop_training.html"
 copy "$TMP/cls/w3-rag/contrastive-learning/sketch" "$CLS" $CLS_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $CLS_FILES | wc -w | tr -d ' ') files to public/viz/we3/contrastive-learning-sketch/"
+
+# 12. Weekend 3: the sketch on HNSW (Lonely Socks AG), a start page and one file per scene, for Carlos's review (24 December 2026).
+HNSW="$SITE/public/viz/we3/hnsw-sketch"
+snapshot "$SETUP" hnsw w3-rag/hnsw/sketch
+rm -rf "$HNSW"
+HNSW_FILES="index.html 1_lonely_socks.html 2_the_search.html"
+copy "$TMP/hnsw/w3-rag/hnsw/sketch" "$HNSW" $HNSW_FILES
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $HNSW_FILES | wc -w | tr -d ' ') files to public/viz/we3/hnsw-sketch/"

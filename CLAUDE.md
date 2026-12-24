@@ -130,6 +130,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`), from `setup`,
   `w3-rag/contrastive-learning/sketch/`, commit `62c97da`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
+- Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
+  soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
+  `2_the_search.html`), from `setup`, `w3-rag/hnsw/sketch/`, commit `755fb95`. Linked on weekend 3's page; its files
+  load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -190,7 +194,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 | Friday 10:00, Contrastive learning | Speed dating, The useless shop |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Contrastive learning | |
-| Friday 12:00, HNSW | |
+| Friday 12:00, HNSW | Lonely Socks AG, The search |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX HNSW | |
 | Friday 15:00, AI seminar | |
@@ -624,3 +628,5 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-24: Contrastive learning sketch, scene 4 made again after Carlos's review: the encoder is a neural network, a
   transformer; the nablas belong to its six matrices, not to the embeddings; scene 3 uses the network trained there,
   with a new question of the customer (setup `62c97da`).
+- 2026-12-24: Weekend 3, the sketch on HNSW (Lonely Socks AG): scenes 1 and 2, chips at Friday 12:00, from setup
+  `755fb95`.

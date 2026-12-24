@@ -81,7 +81,7 @@ export const downloadZip = (file: string): string =>
 const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
 /** Parts 1 to 3 of the visualization; coding exercise sessions 1 to 3 as detours. */
 const LINEAR_ALGEBRA = linearAlgebra('06_recaps/06_recaps_1_linear_algebra.html');
-/** Parts 4 to 6 (the activation, the layer, the neural network); sessions 4 to 6 as detours. */
+/** Parts 4 to 7 (the activation, the layer, the neural network, eight functions); sessions 4 to 6 as detours. */
 const NEURAL_NETWORKS = linearAlgebra('06_recaps/06_recaps_2_neural_networks.html');
 /** The market of Ur: pages 1 to 4; coding exercise sessions 1 to 3 as detours from pages 1 to 3. */
 const MARKET = linearAlgebra('06_recaps/06_recaps_3_market.html');
@@ -159,7 +159,7 @@ export const weekends: Weekend[] = [
         title: 'Recap: linear algebra and neural networks',
         type: 'lecture',
         who: 'Carlos',
-        // The recaps of the module: parts 1 to 3 and parts 4 to 6; the coding exercise sessions as detours.
+        // The recaps of the module: parts 1 to 3 and parts 4 to 7; the coding exercise sessions as detours.
         links: [
           { label: 'Linear algebra', url: LINEAR_ALGEBRA },
           { label: 'Neural networks', url: NEURAL_NETWORKS },
@@ -242,7 +242,7 @@ export const weekends: Weekend[] = [
     ],
     resources: [
       { group: 'Recaps', label: 'Linear algebra: parts 1 to 3', url: LINEAR_ALGEBRA },
-      { group: 'Recaps', label: 'Neural networks: parts 4 to 6', url: NEURAL_NETWORKS },
+      { group: 'Recaps', label: 'Neural networks: parts 4 to 7', url: NEURAL_NETWORKS },
       { group: 'Recaps', label: 'The market: pages 1 to 4', url: MARKET },
       { group: 'Visualizations', label: 'Babylonian square root', url: BABYLONIAN },
       { group: 'Visualizations', label: 'Babylonian square root, alternative version', url: BABYLONIAN_ALT },

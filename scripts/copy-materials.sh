@@ -71,6 +71,7 @@ LA_PAGES="06_recaps/06_recaps_1_linear_algebra.html
 01_products/01_products_4_step.html
 01_products/01_products_5_layer.html
 01_products/01_products_6_network.html
+01_products/01_products_7_functions.html
 02_live_coding/02_live_coding_products.html
 02_live_coding/02_live_coding_market.html
 03_exercises/03_exercises_1_inner.html

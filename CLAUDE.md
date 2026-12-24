@@ -51,11 +51,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `3e401e9` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html` | `w1-cx-private`, `01_products/` | `3e401e9` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `3e401e9` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `3e401e9` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `3e401e9` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `8a0718e` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_functions.html` | `w1-cx-private`, `01_products/` | `8a0718e` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `8a0718e` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `8a0718e` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8a0718e` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `227699c` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `6076b1c` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1891de1` |
@@ -64,7 +64,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
-  `06_recaps_2_neural_networks.html`: parts 4 to 6; `06_recaps_3_market.html`: the market's pages 1 to 4;
+  `06_recaps_2_neural_networks.html`: parts 4 to 7; `06_recaps_3_market.html`: the market's pages 1 to 4;
   `03_exercises/03_exercises.html`: exercises 1 to 6. Coding exercise session N is a detour from part N (page N):
   the button on that part's last frame opens it; Next on its last slide opens the part after, Back on its first
   frame the part's last frame (w1-cx-private G19, 21 December 2026). A piece opens at `#part-2`, `#session-2`,
@@ -170,11 +170,12 @@ the same rule, a conditional format on text that starts with "AI seminar".
 | Saturday 10:30, Project work (Project) | |
 
 Placement of the chips is the coordinator's call (Carlos, 18 December 2026: "put this into the website, wherever you
-consider pertinent"). Part 7 (any curve) and exercise 7 are archived (w1-cx-private R16, 24 December 2026). Carlos,
-19 December 2026: one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the visualizations, and
-a coding exercise session is a detour from its part. Linear algebra: parts 1 to 3; Neural networks: parts 4 to 6;
-Market: the market's pages 1 to 4. No chip and no Materials entry for a session. Each chip is also in the weekend's
-Materials list: Recaps, Visualizations, Coding exercises.
+consider pertinent"). The old part 7 (any curve) and exercise 7 are archived (w1-cx-private R16, 24 December 2026);
+part 7 anew, eight functions, follows part 6 (w1-cx-private U4, 24 December 2026). Carlos, 19 December 2026: one chip
+per recap. Carlos, 20 December 2026: the recaps' main track holds the visualizations, and a coding exercise session
+is a detour from its part. Linear algebra: parts 1 to 3; Neural networks: parts 4 to 7; Market: the market's pages 1
+to 4. No chip and no Materials entry for a session. Each chip is also in the weekend's Materials list: Recaps,
+Visualizations, Coding exercises.
 
 ## Weekend 3's agenda
 
@@ -616,3 +617,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-24: weekend 3's Matchmaker sketch recopied, setup `e115ca6`: a scale from 1 to -1 turned by hand (slide 9), the
   ranking for Bob (slide 13), `len(x)` against the length (slide 10), a face and a colour each for Alice, Bob and Eve; 17
   slides, 133 clicks; only this file copied.
+- 2026-12-24: the module recopied, w1-cx-private `8a0718e` (U4): part 7 anew, `01_products_7_functions.html`, scenes 50
+  to 59 (eight functions, each with a network of 4 to 32 lamps), in recap 2 after part 6; page 6's last click opens it;
+  the recap's label "Neural networks: parts 4 to 7"; `copy-materials.sh` copies 23 files to this folder; only this
+  folder copied.

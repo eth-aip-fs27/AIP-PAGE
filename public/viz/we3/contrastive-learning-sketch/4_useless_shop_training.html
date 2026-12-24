@@ -4483,8 +4483,9 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
 <script>
 /* loop.js: the picture of a training loop (window.LOOP), for any two matrices A and B of numbers that are learned. Carlos's drawing
    (notes/page-2.jpg), with the ladies' matrix left as he dictated: A left, B above the product P, right of P the ratings Y, the losses l,
-   an arrow to their mean or sum L; the nablas of A and B at the top right; the lower part free for formulas and plots. The way forward is the
-   middle row from left to right, the way back the top row from right to left. Loaded before the slides that use it.
+   an arrow to their mean or sum L; the nabla of A stands on top of A, the one of B right of B, each with a short arrow to its matrix (Carlos,
+   24 December 2026: "on top of the X female so that it's clear the connection"); the lower part free for formulas and plots. The way forward is
+   the middle row from left to right, the way back the arrow along the top, from L to both nablas. Loaded before the slides that use it.
 
    var K = LOOP.dating();                    the speed dating (CL.SD); LOOP.shop(): the useless shop (CL.RAG); LOOP.make(o): any other (see make)
    K.A K.B K.P K.Y K.l K.dA K.dB             their grids, as CL.mat gives them: cx(j), cy(i), mx, my (the middle), x, y, w, h, ring(i, j), row(i), col(j)
@@ -4604,29 +4605,30 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the picture. o: rows (the names of A's rows), cols (of B's columns), inner (numbers per vector: 3), ids (the names of the
      matrices for CL.name: { A, B, P, Y, l, L }; the nablas: "d" before them), nums(n): all numbers after n iterations, { A, B, P, Y, l, L,
      dA, dB } (B, dB as they stand in the picture: a column per person; l a matrix, dA and dB the nablas at these numbers), N the iterations,
-     alpha. Looks: ch (36) the cells' height, cw: { A, P, Y, l, L } their widths, nameW the room of the row names, gapX (80) the largest
-     space between two matrices, kind ("value" or "prob") and decY (1) for P and Y, lossCols (as Y; 1: a column), maxl, maxL, maxd the numbers of
+     alpha. Looks: ch (34) the cells' height, cw: { A, P, Y, l, L } their widths, nameW the room of the row names,
+     kind ("value" or "prob") and decY (1) for P and Y, lossCols (as Y; 1: a column), maxl, maxL, maxd the numbers of
      the strongest colour, decL (4); ty, topL the plot's figures and its top;
-     side (38) how far left of their matrices the turned names of B and dB stand */
+     side (46) how far from their matrices the turned names of B (left) and dB (right) stand */
   function make(o) {
-    var K = {}, ch = o.ch || 36, gap = 4, R = o.rows.length, N = o.cols.length, I = o.inner || 3, X0 = 96, X1 = 1824, ids = o.ids, NM = 46;
+    var K = {}, ch = o.ch || 34, gap = 4, R = o.rows.length, N = o.cols.length, I = o.inner || 3, X0 = 96, X1 = 1824, ids = o.ids, NM = 46;
     var cw = { A: 77, P: 77, Y: 62, l: 62, L: 112 }, k;
     for (k in o.cw || {}) cw[k] = o.cw[k];
     function H(n) { return n * (ch + gap) - gap; }
     function W(n, c) { return n * (c + gap) - gap; }
     var lc = o.lossCols || N, wA = W(I, cw.A), wB = W(N, cw.P), wY = W(N, cw.Y), wl = W(lc, cw.l), ax = X0 + (o.nameW || 78) + 16;
-    var gx = Math.min(o.gapX || 80, (X1 - ax - wA - wB - wY - wl - 72 - cw.L) / 3), top = 274, dy = 244, mid = Math.max(top + H(I), dy + H(R)) + 50, side = o.side || 38;
+    /* across: A and B stand further apart (g1: B's name between them) than P, Y and l (gx). Down: dA (dy), a short arrow (LINK between the two frames), A (mid); B over P */
+    var g1 = 106, gx = Math.min(80, (X1 - ax - wA - wB - wY - wl - 64 - cw.L - g1) / 2), LINK = 34, dy = 262, mid = dy + H(R) + 8 + LINK + 8, top = Math.min(mid - 60 - H(I), 290), side = o.side || 46;
     function g(role, x, y, rows, cols, w, kind, max, dec) { return grid({ role: role, x: x, y: y, rows: rows, cols: cols, cw: w, ch: ch, gap: gap, kind: kind, max: max, dec: dec, blank: role === "loss" }); }
-    K.o = o; K.gapX = gx; K.NM = NM;
+    K.o = o; K.NM = NM;
     K.A = g("par", ax, mid, R, I, cw.A, "value", 1);
-    K.P = g("pred", ax + wA + gx, mid, R, N, cw.P, o.kind || "value", 1, 2);
+    K.P = g("pred", ax + wA + g1, mid, R, N, cw.P, o.kind || "value", 1, 2);
     K.Y = g("data", K.P.x + wB + gx, mid, R, N, cw.Y, o.kind || "value", 1, o.decY == null ? 1 : o.decY);
     K.l = g("loss", K.Y.x + wY + gx, mid, R, lc, cw.l, "loss", o.maxl || 2.5, 2);
     K.B = g("par", K.P.x, top, I, N, cw.P, "value", 1);
-    K.dA = g("none", X1 - 9 - wA, dy, R, I, cw.A, "value", o.maxd || 0.4, 2);
-    K.dB = g("none", K.P.x + wB + 70 + side, top, I, N, cw.P, "value", o.maxd || 0.4, 2);
+    K.dA = g("none", ax, dy, R, I, cw.A, "value", o.maxd || 0.4, 2);
+    K.dB = g("none", K.P.x + wB + 8 + LINK + 8, top, I, N, cw.P, "value", o.maxd || 0.4, 2);
     K.L = { cx: Math.min(X1, K.l.x + wl + 160 + cw.L) - cw.L / 2, cy: K.l.my, w: cw.L, h: 50 };
-    K.nameY = mid + H(R) + 45; /* the middles of the names under the matrices */
+    K.nameY = mid + H(R) + 43; /* the middles of the names under the matrices */
     K.y0 = K.nameY + 41;
     K.lane = 222;
     K.last = o.N;
@@ -4637,16 +4639,17 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
     K.colNames = function () { return o.cols.map(function (t, j) { return C.word(K.B.cx(j), K.B.y - 26, t, 26, { a: "middle" }); }).join(""); };
     /* the places of the matrices' names: [id, x, middle y, turned] */
     K.ids = { A: [ids.A, K.A.mx, K.nameY], B: [ids.B, K.B.x - side, K.B.my, -90], P: [ids.P, K.P.mx, K.nameY], Y: [ids.Y, K.Y.mx, K.nameY], l: [ids.l, K.l.mx, K.nameY],
-      L: [ids.L, K.L.cx, K.nameY], dA: ["d" + ids.A, K.dA.x - 68, K.dA.my], dB: ["d" + ids.B, K.dB.x - side, K.dB.my, -90] };
+      L: [ids.L, K.L.cx, K.nameY], dA: ["d" + ids.A, K.dA.x + 42, K.dA.y - 38], dB: ["d" + ids.B, K.dB.x + wB + side, K.dB.my, -90] };
     K.id = function (p) { var q = K.ids[p]; return C.name(q[0], q[1], q[2], NM, { rot: q[3] }); };
-    /* the arrows: l to L; L to both nablas; the nablas to A (along the top) and to B */
-    var jy = (K.dA.y + K.dA.h + mid) / 2;
+    /* the arrows: l to L; L to both nablas (along the top, then down); each nabla to its matrix */
     K.arrows = { sum: [[[K.l.x + wl + 15, K.L.cy], [K.L.cx - cw.L / 2 - 7, K.L.cy]]],
-      up: [[[K.L.cx, K.L.cy - 32], [K.L.cx, K.dA.y + K.dA.h + 12]], [[K.L.cx, K.L.cy - 32], [K.L.cx, jy], [K.dB.mx, jy], [K.dB.mx, K.dB.y + K.dB.h + 12]]],
-      back: [[[K.dA.mx, K.dA.y - 10], [K.dA.mx, K.lane], [K.A.mx, K.lane], [K.A.mx, K.A.y - 12]], [[K.dB.x - side - 28, K.dB.my], [K.B.x + K.B.w + 12, K.dB.my]]] };
-    K.arrow = function (id, share, hot) {
-      return K.arrows[id].map(function (p) { return trail(p, share, { col: id === "sum" ? INK : GHOST, w: id === "sum" ? 5 : 4 }); }).join("") +
-        (hot > 0 ? fade(hot, K.arrows[id].map(function (p) { return trail(p, share, { col: INK, w: 7, head: 24 }); }).join("")) : "");
+      up: [K.dA, K.dB].map(function (G) { return [[K.L.cx, K.L.cy - 32], [K.L.cx, K.lane], [G.mx, K.lane], [G.mx, G.y - 12]]; }),
+      back: [[[K.dA.mx, K.dA.y + K.dA.h + 12], [K.A.mx, K.A.y - 12]], [[K.dB.x - 12, K.dB.my], [K.B.x + K.B.w + 12, K.B.my]]] };
+    function far(p) { return p.reduce(function (s, q, i) { return i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0; }, 0); }
+    K.arrow = function (id, share, hot) { /* arrows that share a stretch run along it together: the same speed for all */
+      var P = K.arrows[id], most = Math.max.apply(null, P.map(far));
+      function all(q) { return P.map(function (p) { return trail(p, Math.min(1, share * most / far(p)), q); }).join(""); }
+      return all({ col: id === "sum" ? INK : GHOST, w: id === "sum" ? 5 : 4 }) + (hot > 0 ? fade(hot, all({ col: INK, w: 7, head: 24 })) : "");
     };
     K.draw = function (s, e) {
       e = e || {};
@@ -4721,13 +4724,13 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
   /* ==== the two trainings of weekend 3 */
   function dating() {
     var S = C.SD;
-    return make({ rows: S.ladies, cols: S.men, ids: { A: "Xf", B: "Xm", P: "Yh", Y: "Y", l: "l", L: "lb" }, N: S.N, alpha: S.alpha, side: 46,
+    return make({ rows: S.ladies, cols: S.men, ids: { A: "Xf", B: "Xm", P: "Yh", Y: "Y", l: "l", L: "lb" }, N: S.N, alpha: S.alpha, cw: { Y: 60, l: 60 },
       nums: function (n) { var r = S.runs[n]; return { A: r.F, B: C.turn(r.M), P: r.Yh, Y: S.Y, l: r.l, L: r.L, dA: r.dF, dB: C.turn(r.dM) }; } });
   }
   function shop() {
     var S = C.RAG, E = S.Q0.map(function (_, i) { return S.D0.map(function (_, j) { return i === j ? 1 : 0; }); });
     return make({ rows: ["Q1", "Q2", "Q3", "Q4", "Q5"], cols: ["D1", "D2", "D3", "D4", "D5"], ids: { A: "XQ", B: "XD", P: "Yh", Y: "Y", l: "l", L: "L" }, N: S.N, alpha: S.alpha, kind: "prob", decY: 0, lossCols: 1,
-      ch: 32, nameW: 40, side: 46, maxl: 3.2, maxL: 9.5, decL: 2, maxd: 4, topL: 10, ty: [0, 5, 10], dyL: 0,
+      ch: 30, nameW: 40, maxl: 3.2, maxL: 9.5, decL: 2, maxd: 4, topL: 10, ty: [0, 5, 10], dyL: 0,
       nums: function (n) { var r = S.runs[n]; return { A: r.Q, B: C.turn(r.D), P: r.P, Y: E, l: r.l.map(function (v) { return [v]; }), L: r.L, dA: r.dQ, dB: C.turn(r.dD) }; } });
   }
 
@@ -5539,7 +5542,7 @@ window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 19
       [4, "The loss after each iteration. Iterations 2 and 3: the same steps."],
       [5, "And again, up to iteration " + N + "."],
       [6, "The diagonal is close to 1: every question finds its product. The embeddings are good."],
-      [7, "The vectors come out of the encoder.<br>In truth the update changes the encoder's numbers, and with them the vectors."],
+      [7, "The vectors come out of the encoder: in truth, the update changes its numbers."],
       [8, "A trained encoder can read new questions too: the sports bag fits this one best."]]);
     goesOn(S, C.live(S, training, { dur: { 1: 3000, 2: 3000, 3: 5000, 4: 6400, 5: 4500, 6: 600, 7: 4200, 8: 5600 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 7: true, 8: true } }));
     /* how l and L come from Y-hat (4.5), until the plot takes the place */

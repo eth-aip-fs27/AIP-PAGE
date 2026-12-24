@@ -1,38 +1,17 @@
-"""After training: the plot of the results and the Kaggle submission.
+"""After training: the Kaggle submission.
 
-The DRW notebook calls show_results() and submit_to_kaggle(). Participants do not need to
-read this file.
+The DRW notebook calls submit_to_kaggle(). Participants do not need to read this file.
 """
 import json
 import re
 import urllib.request
 
-import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.ticker import MaxNLocator
 import pandas as pd
 
 import drw_prepare as prep
 
 COMPETITION_ID = 96164
 FINAL_PRIVATE = "1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494 (1,091 teams)"
-
-
-def show_results(predictions, labels):
-    """The validation minutes sorted by prediction and cut into 20 groups of equal size, from the lowest
-    predictions to the highest; the mean move of each group. Prints the validation Pearson."""
-    p = predictions.detach().double().cpu().numpy()
-    y = labels.detach().double().cpu().numpy()
-    groups = np.array_split(np.argsort(p), 20)
-    fig, ax = plt.subplots(figsize=(8, 4))
-    ax.plot(range(1, 21), [y[g].mean() for g in groups], marker="o")
-    ax.axhline(y.mean(), color="gray", linewidth=0.8)
-    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-    ax.set_xlabel("group of validation minutes, from the lowest prediction to the highest")
-    ax.set_ylabel("mean move of the group")
-    fig.tight_layout()
-    plt.show()
-    print("Validation Pearson: %.4f" % prep.pearson(predictions, labels))
 
 
 def submit_to_kaggle(predictions, message="MLP from the template"):

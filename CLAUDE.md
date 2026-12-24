@@ -55,7 +55,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `53a5381` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`, `03_exercises_7_curve.html` | `w1-cx-private`, `03_exercises/` | `53a5381` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `53a5381` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `05fb4c1` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `eeb275d` |
 | `flop-poker/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4061317` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `1891de1` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `1891de1` |
@@ -88,11 +88,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   pieces by the folder's name, so the folder keeps the name `babylonian-square-root-alt`. The live coding loads Python
   from cdn.jsdelivr.net; offline, Run shows the build's recorded run.
 - PyTorch 1: `index.html` holds the problem (`1_problem.html`, scenes 1 to 8), the method (`2_method.html`, scene
-  9), the code (`3_code.html`, the notebook's code in 13 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
-  10 to 14) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
-  `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 14 links the notebook in Colab (a new tab).
+  9), the code (`3_code.html`, the notebook's code in 12 steps, typed by itself) and Kaggle (`4_kaggle.html`, scenes
+  10 to 16) one at a time under a bar of their buttons, with one Full screen button. A piece opens at `#part-1`,
+  `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 16 links the notebook in Colab (a new tab).
   The pages load nothing from the network and show no data of the competition: the examples are invented, the scores
-  are those of a run of the published notebook.
+  are those of a run of the notebook of 22 December 2026.
 - Quantum computing, the AI seminar: `index.html` holds its five pages, from bits to qubit arrays (`1_qubits.html`),
   quantum operators (`2_operators.html`), entanglement (`3_entanglement.html`), the Deutsch-Jozsa algorithm
   (`4_deutsch_jozsa.html`) and Grover's algorithm (`5_grover.html`), one at a time under a bar of their buttons, with
@@ -100,7 +100,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   folder's name, so the folder keeps the name `quantum-computing`. The pages load nothing from the network.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
-  `a21823c`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
+  `366b80f`. The agenda links the notebook as Colab opens it from this repository on GitHub (`DRW_NOTEBOOK` in
   `src/data/weekends.ts`); its first cell downloads the two helper files from the site. The data of the competition
   stays on Kaggle and Colab: its rules limit it to taking part in the competition.
 - Flop poker, the opening of the in-class project: `index.html` holds the problem (`1_problem.html`, scenes 1 to 6),
@@ -479,3 +479,9 @@ Visualizations, Coding exercises.
 - 2026-12-23: the module recopied, w1-cx-private `53a5381` (G27): the market's page 3 ends on the race (full batch
   and SGD run to epoch 40 on the plot; after one epoch SGD 0.07, full batch 673; full batch needs 32 epochs); only
   this folder copied.
+- 2026-12-24: PyTorch 1's visualization recopied, w1-lecture-material `eeb275d`, and its notebook with its helper
+  files, setup `366b80f` (Carlos, 23 December 2026, its `REQUEST.md` section 7): the three data sets in colours of
+  their own, the test set's moves sealed in Kaggle's envelope; the way of the data as arrows; an icon per cell; the
+  imports, `shuffle` and slices in the code; the vectors of the prediction and the loss close up; the submission as
+  a spreadsheet; the Pearson correlation on Kaggle's side; 16 scenes and 12 steps, 137 clicks; only these two
+  folders copied.

@@ -1,7 +1,7 @@
 """Before the model: the Kaggle sign-in, the competition's data, and the data as tensors.
 
-The DRW notebook calls load_data(), load_test_data() and pearson(); drw_finish.py calls
-kaggle_cli() and reads TEST_IDS. Participants do not need to read this file.
+The DRW notebook calls load_data(), shuffle(), pearson() and load_test_data(); drw_finish.py
+calls kaggle_cli() and reads TEST_IDS. Participants do not need to read this file.
 """
 import os
 import subprocess
@@ -57,6 +57,12 @@ def _load_train(device):
     return _standardize(X, device, fit=True), torch.from_numpy(y).to(device)
 
 
+def shuffle(X, y):
+    """The rows of X and the numbers of y in one new random order: every row keeps its label."""
+    order = torch.randperm(len(X), device=X.device)
+    return X[order], y[order]
+
+
 def load_test_data(device=DEVICE):
     """The test minutes' features as one tensor on DEVICE, standardized with the training
     minutes' means and standard deviations. Kaggle keeps their labels."""
@@ -72,8 +78,10 @@ def load_test_data(device=DEVICE):
 
 def pearson(a, b):
     """The competition's score: the Pearson correlation between two tensors of the same length."""
-    a = a.double() - a.double().mean()
-    b = b.double() - b.double().mean()
+    a = a.detach().double()
+    b = b.detach().double()
+    a = a - a.mean()
+    b = b - b.mean()
     return float((a * b).sum() / (a.norm() * b.norm()))
 
 

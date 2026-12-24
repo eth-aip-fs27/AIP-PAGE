@@ -4135,7 +4135,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
-     opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 14);
+     opens it (PyTorch 1, 22 December 2026: the notebook's link of the last scene);
    - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
      own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
@@ -4238,7 +4238,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* the links: a tab of the shell asks for its address; any other link of the page (an end button, the last slide's
      button) leads on as Next does. A click with a modifier key, and a link that opens a new tab (target _blank: the
-     notebook's link, PyTorch 1 scene 14), the browser opens as it does */
+     notebook's link, PyTorch 1's last scene), the browser opens as it does */
   doc.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a || a.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -4304,7 +4304,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </script>
 <script id="pt-facts">
 window.PT_FACTS = {
- "axes": "price 99, 100, 101, 102; groups 1, 20; correlation -1, 0, 1",
+ "axes": "price 99, 100, 101, 102; correlation -1, 0, 1",
  "batch": "4,096",
  "batches": "103",
  "epochs": "4",
@@ -4313,12 +4313,14 @@ window.PT_FACTS = {
  "example price": "100.5, 101",
  "example relu": "-2, 0, 2",
  "example row": "12.5, 8.1, 6.4, 3.9, 10.3",
- "example shuffled": "318224, 9071, 402615, 77310, 250981, 141002",
- "example submission": "(1, 0.12), (2, -0.05)",
+ "example s": "0, 4,096, 8,192",
+ "example squares": "0.04, 0.01, 0.25, 0.01, 0.04",
+ "example submission": "(1, 0.12), (2, -0.18), (3, 0.22), (4, -0.28)",
  "example walk": "99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101",
  "example y": "-0.31",
+ "example y batch": "0.3, -0.1, -0.2, 0.2, 0.4",
+ "example y hat": "0.1, -0.2, 0.3, 0.1, 0.2",
  "features": "785",
- "groups": "20",
  "last batch": "2,916",
  "layer parameters": "201,216, 16,448, 65",
  "leaderboard": "1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494",
@@ -4326,32 +4328,27 @@ window.PT_FACTS = {
  "link": "https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb",
  "lr": "0.001",
  "minutes": "525,886",
- "out data": [
-  "Downloading the competition's data (6.8 GB) into /content/drw ...",
-  "X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"
- ],
- "out results": [
-  "Validation Pearson: 0.0088"
- ],
- "out submission": [
-  "submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ...",
-  "Submission Ref:  60290338",
-  "Status:          COMPLETE",
-  "Public Score:    0.03845",
-  "Private Score:   0.05852",
-  "Description:     MLP, MSE, 4 epochs",
-  "Submission Date: 2026-12-22 18:40:50.207000",
-  "On the final private leaderboard, this score ranks 449 of 1,091 (late submissions do not enter it).",
-  "Final private leaderboard: 1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494 (1,091 teams)"
- ],
- "out training": [
-  "validation Pearson: 0.0444",
-  "validation Pearson: 0.0266",
-  "validation Pearson: 0.0179",
-  "validation Pearson: 0.0088"
- ],
  "parameters": "217,729",
- "pearson": "0.0444, 0.0266, 0.0179, 0.0088",
+ "pearson against": "-1.5, 0.5, -1.5, 3, -2, 1.5",
+ "pearson against products": "-4.5, -0.5, -4.5, -18, -8, -4.5",
+ "pearson best": "1.5, -0.5, 1.5, -3, 2, -1.5",
+ "pearson best products": "4.5, 0.5, 4.5, 18, 8, 4.5",
+ "pearson best sums": "4.5, 5, 9.5, 27.5, 35.5, 40",
+ "pearson largest": "40",
+ "pearson no link": "2, 1, -3, 1, 1, -2",
+ "pearson no link products": "6, -1, -9, -6, 4, 6",
+ "pearson products": "3, 2, 6, 18, 4, -3",
+ "pearson score": "0.75",
+ "pearson scores": "1, 0, -1",
+ "pearson step": "0.1",
+ "pearson sum": "30",
+ "pearson sums": "3, 5, 11, 29, 33, 30",
+ "pearson y": "0.31, -0.09, 0.31, -0.59, 0.41, -0.29",
+ "pearson y average": "0.01",
+ "pearson y hat": "0.12, -0.18, 0.22, -0.28, 0.12, 0.12",
+ "pearson y hat average": "0.02",
+ "pearson y hat steps": "1, -2, 2, -3, 1, 1",
+ "pearson y steps": "3, -1, 3, -6, 4, -3",
  "per day": "5",
  "private": "0.05852",
  "public": "0.03845",
@@ -4627,7 +4624,7 @@ window.PT_FACTS = {
 
 </script>
 <script id="pt-drawings">
-/* drawings.js: the eleven drawings of PyTorch 1 (plan/VISUAL.md, "Drawings"), window.PTD. source/drawings.py
+/* drawings.js: the fifteen drawings of PyTorch 1 (plan/VISUAL.md, "Drawings"), window.PTD. source/drawings.py
    writes this file from source/drawings/*.svg and style/tokens/tokens.json, as the kit's items/build_items.py
    writes its part of aip-kit.js: per drawing its item colour (an icon: none), the extent of its sticker [x0, y0,
    x1, y1] in units of its square of 100 and its markup, each colour var(--dl<Name>).
@@ -4786,17 +4783,6 @@ window.PT_FACTS = {
       '<path d="M50,7 L76,36 L60,36 L60,64 L76,64 L50,93 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M45,42 L45,58" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
-    file: { box: [22.9, 8.9, 77.1, 87.1], body: [
-      '<path d="M32,15 L59,15 L71,27 L71,81 L29,81 L29,18 Q29,15 32,15 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,15 L59,15 L71,27 L71,81 L29,81 L29,18 Q29,15 32,15 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,15 L59,15 L71,27 L71,81 L29,81 L29,18 Q29,15 32,15 Z" style="fill:var(--dlGhost)"/>',
-      '<path d="M59,15 L59,27 L71,27 Z" style="fill:var(--dlGrey);stroke:var(--dlGrey);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,40 L65,40" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,50 L65,50" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,60 L65,60" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,70 L65,70" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M44,35 L44,75" style="fill:none;stroke:var(--dlGrey);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>'
-    ].join("") },
     chip: { box: [0.4, 0.4, 99.6, 99.6], body: [
       '<path d="M32,26 L68,26 C71.31,26 74,28.69 74,32 L74,68 C74,71.31 71.31,74 68,74 L32,74 C28.69,74 26,71.31 26,68 L26,32 C26,28.69 28.69,26 32,26 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M37,26 L37,10" style="fill:none;stroke:var(--dlInk);stroke-width:19.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -4827,6 +4813,148 @@ window.PT_FACTS = {
       '<path d="M32,26 L68,26 C71.31,26 74,28.69 74,32 L74,68 C74,71.31 71.31,74 68,74 L32,74 C28.69,74 26,71.31 26,68 L26,32 C26,28.69 28.69,26 32,26 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M42,39 L58,39 C59.66,39 61,40.34 61,42 L61,58 C61,59.66 59.66,61 58,61 L42,61 C40.34,61 39,59.66 39,58 L39,42 C39,40.34 40.34,39 42,39 Z" style="fill:var(--dlGhost)"/>',
       '<circle cx="43.5" cy="43.5" r="2.4" style="fill:var(--dlWhite)"/>'
+    ].join("") },
+    table: { box: [8.9, 1.9, 91.1, 97.1], body: [
+      '<path d="M15,80 C15,86.08 30.67,91 50,91 C69.33,91 85,86.08 85,80 L85,63 L15,63 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,63 C85,69.08 69.33,74 50,74 C30.67,74 15,69.08 15,63 C15,56.92 30.67,52 50,52 C69.33,52 85,56.92 85,63 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,58 C15,64.08 30.67,69 50,69 C69.33,69 85,64.08 85,58 L85,41 L15,41 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,41 C85,47.08 69.33,52 50,52 C30.67,52 15,47.08 15,41 C15,34.92 30.67,30 50,30 C69.33,30 85,34.92 85,41 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,36 C15,42.08 30.67,47 50,47 C69.33,47 85,42.08 85,36 L85,19 L15,19 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,19 C85,25.08 69.33,30 50,30 C30.67,30 15,25.08 15,19 C15,12.92 30.67,8 50,8 C69.33,8 85,12.92 85,19 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,80 C15,86.08 30.67,91 50,91 C69.33,91 85,86.08 85,80 L85,63 L15,63 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,63 C85,69.08 69.33,74 50,74 C30.67,74 15,69.08 15,63 C15,56.92 30.67,52 50,52 C69.33,52 85,56.92 85,63 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,58 C15,64.08 30.67,69 50,69 C69.33,69 85,64.08 85,58 L85,41 L15,41 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,41 C85,47.08 69.33,52 50,52 C30.67,52 15,47.08 15,41 C15,34.92 30.67,30 50,30 C69.33,30 85,34.92 85,41 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,36 C15,42.08 30.67,47 50,47 C69.33,47 85,42.08 85,36 L85,19 L15,19 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,19 C85,25.08 69.33,30 50,30 C30.67,30 15,25.08 15,19 C15,12.92 30.67,8 50,8 C69.33,8 85,12.92 85,19 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,80 C15,86.08 30.67,91 50,91 C69.33,91 85,86.08 85,80 L85,63 L15,63 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M65,89.9 C77,87.9 85,84.6 85,80 L85,63 L65,70.4 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M85,63 C85,69.08 69.33,74 50,74 C30.67,74 15,69.08 15,63 C15,56.92 30.67,52 50,52 C69.33,52 85,56.92 85,63 Z" style="fill:var(--dlGrey);stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M24,76 L24,82" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,58 C15,64.08 30.67,69 50,69 C69.33,69 85,64.08 85,58 L85,41 L15,41 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M65,67.9 C77,65.9 85,62.6 85,58 L85,41 L65,48.4 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M85,41 C85,47.08 69.33,52 50,52 C30.67,52 15,47.08 15,41 C15,34.92 30.67,30 50,30 C69.33,30 85,34.92 85,41 Z" style="fill:var(--dlGrey);stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M24,54 L24,60" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,36 C15,42.08 30.67,47 50,47 C69.33,47 85,42.08 85,36 L85,19 L15,19 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M65,45.9 C77,43.9 85,40.6 85,36 L85,19 L65,26.4 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M85,19 C85,25.08 69.33,30 50,30 C30.67,30 15,25.08 15,19 C15,12.92 30.67,8 50,8 C69.33,8 85,12.92 85,19 Z" style="fill:var(--dlWhite);stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M24,32 L24,38" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M71,19 C71,22.04 61.6,24.5 50,24.5 C38.4,24.5 29,22.04 29,19 C29,15.96 38.4,13.5 50,13.5 C61.6,13.5 71,15.96 71,19 Z" style="fill:var(--dlGhost)"/>'
+    ].join("") },
+    network: { box: [0.9, 3.9, 99.1, 96.1], body: [
+      '<path d="M17,20 L50,20" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,80" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,20" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,80" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,20" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,80" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,20 L83,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,50 L83,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,80 L83,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,20 C27,25.52 22.52,30 17,30 C11.48,30 7,25.52 7,20 C7,14.48 11.48,10 17,10 C22.52,10 27,14.48 27,20 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,50 C27,55.52 22.52,60 17,60 C11.48,60 7,55.52 7,50 C7,44.48 11.48,40 17,40 C22.52,40 27,44.48 27,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,80 C27,85.52 22.52,90 17,90 C11.48,90 7,85.52 7,80 C7,74.48 11.48,70 17,70 C22.52,70 27,74.48 27,80 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,20 C60,25.52 55.52,30 50,30 C44.48,30 40,25.52 40,20 C40,14.48 44.48,10 50,10 C55.52,10 60,14.48 60,20 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,50 C60,55.52 55.52,60 50,60 C44.48,60 40,55.52 40,50 C40,44.48 44.48,40 50,40 C55.52,40 60,44.48 60,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,80 C60,85.52 55.52,90 50,90 C44.48,90 40,85.52 40,80 C40,74.48 44.48,70 50,70 C55.52,70 60,74.48 60,80 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M93,50 C93,55.52 88.52,60 83,60 C77.48,60 73,55.52 73,50 C73,44.48 77.48,40 83,40 C88.52,40 93,44.48 93,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,20" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,80" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,20" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,80" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,20" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,80" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,20 L83,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,50 L83,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,80 L83,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,20 C27,25.52 22.52,30 17,30 C11.48,30 7,25.52 7,20 C7,14.48 11.48,10 17,10 C22.52,10 27,14.48 27,20 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,50 C27,55.52 22.52,60 17,60 C11.48,60 7,55.52 7,50 C7,44.48 11.48,40 17,40 C22.52,40 27,44.48 27,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,80 C27,85.52 22.52,90 17,90 C11.48,90 7,85.52 7,80 C7,74.48 11.48,70 17,70 C22.52,70 27,74.48 27,80 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,20 C60,25.52 55.52,30 50,30 C44.48,30 40,25.52 40,20 C40,14.48 44.48,10 50,10 C55.52,10 60,14.48 60,20 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,50 C60,55.52 55.52,60 50,60 C44.48,60 40,55.52 40,50 C40,44.48 44.48,40 50,40 C55.52,40 60,44.48 60,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,80 C60,85.52 55.52,90 50,90 C44.48,90 40,85.52 40,80 C40,74.48 44.48,70 50,70 C55.52,70 60,74.48 60,80 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M93,50 C93,55.52 88.52,60 83,60 C77.48,60 73,55.52 73,50 C73,44.48 77.48,40 83,40 C88.52,40 93,44.48 93,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,20" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,80" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,20" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,80" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,20" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,80" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,20 L83,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,50 L83,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,80 L83,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,20 C27,25.52 22.52,30 17,30 C11.48,30 7,25.52 7,20 C7,14.48 11.48,10 17,10 C22.52,10 27,14.48 27,20 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,50 C27,55.52 22.52,60 17,60 C11.48,60 7,55.52 7,50 C7,44.48 11.48,40 17,40 C22.52,40 27,44.48 27,50 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,80 C27,85.52 22.52,90 17,90 C11.48,90 7,85.52 7,80 C7,74.48 11.48,70 17,70 C22.52,70 27,74.48 27,80 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,20 C60,25.52 55.52,30 50,30 C44.48,30 40,25.52 40,20 C40,14.48 44.48,10 50,10 C55.52,10 60,14.48 60,20 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,50 C60,55.52 55.52,60 50,60 C44.48,60 40,55.52 40,50 C40,44.48 44.48,40 50,40 C55.52,40 60,44.48 60,50 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,80 C60,85.52 55.52,90 50,90 C44.48,90 40,85.52 40,80 C40,74.48 44.48,70 50,70 C55.52,70 60,74.48 60,80 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M93,50 C93,55.52 88.52,60 83,60 C77.48,60 73,55.52 73,50 C73,44.48 77.48,40 83,40 C88.52,40 93,44.48 93,50 Z" style="fill:var(--dlWhite);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    dumbbell: { box: [0.65, 5.1, 99.35, 94.9], body: [
+      '<path d="M8.34,70.14 L86.36,21.38 L91.66,29.86 L13.64,78.62 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M6.75,58.16 L16.08,52.33 L33.04,79.47 L23.71,85.3 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M66.96,20.53 L76.29,14.7 L93.25,41.84 L83.92,47.67 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M10.25,43 L22.12,35.58 L50.74,81.38 L38.87,88.79 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M49.26,18.62 L61.13,11.21 L89.75,57 L77.88,64.42 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M8.34,70.14 L86.36,21.38 L91.66,29.86 L13.64,78.62 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M6.75,58.16 L16.08,52.33 L33.04,79.47 L23.71,85.3 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M66.96,20.53 L76.29,14.7 L93.25,41.84 L83.92,47.67 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M10.25,43 L22.12,35.58 L50.74,81.38 L38.87,88.79 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M49.26,18.62 L61.13,11.21 L89.75,57 L77.88,64.42 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M8.34,70.14 L86.36,21.38 L91.66,29.86 L13.64,78.62 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M6.75,58.16 L16.08,52.33 L33.04,79.47 L23.71,85.3 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M66.96,20.53 L76.29,14.7 L93.25,41.84 L83.92,47.67 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M10.25,43 L22.12,35.58 L50.74,81.38 L38.87,88.79 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M49.26,18.62 L61.13,11.21 L89.75,57 L77.88,64.42 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M16.82,45.97 L26.89,62.08" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M55.83,21.59 L65.9,37.71" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M39.61,54.13 L58.27,42.47" style="fill:none;stroke:var(--dlWhite);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    lens: { box: [2.9, 1.9, 98.6, 99.6], body: [
+      '<path d="M73,40 C73,57.67 58.67,72 41,72 C23.33,72 9,57.67 9,40 C9,22.33 23.33,8 41,8 C58.67,8 73,22.33 73,40 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M65,65 L86,87" style="fill:none;stroke:var(--dlInk);stroke-width:25.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M73,40 C73,57.67 58.67,72 41,72 C23.33,72 9,57.67 9,40 C9,22.33 23.33,8 41,8 C58.67,8 73,22.33 73,40 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M65,65 L86,87" style="fill:none;stroke:var(--dlWhite);stroke-width:20;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M65,65 L86,87" style="fill:none;stroke:var(--dlGrey);stroke-width:13;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M66.5,63.5 L85,82.5" style="fill:none;stroke:var(--dlWhite);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M73,40 C73,57.67 58.67,72 41,72 C23.33,72 9,57.67 9,40 C9,22.33 23.33,8 41,8 C58.67,8 73,22.33 73,40 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M64.5,40 C64.5,52.98 53.98,63.5 41,63.5 C28.02,63.5 17.5,52.98 17.5,40 C17.5,27.02 28.02,16.5 41,16.5 C53.98,16.5 64.5,27.02 64.5,40 Z" style="fill:var(--dlWhite);stroke:var(--dlGrey);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M29.5,41 L38,49.5 L53.5,30" style="fill:none;stroke:var(--dlInk);stroke-width:6.4;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    submit: { box: [2.9, 1.9, 98.1, 99.1], body: [
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,81 C69,82.66 67.66,84 66,84 L12,84 C10.34,84 9,82.66 9,81 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:none;stroke:var(--dlInk);stroke-width:14.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,81 C69,82.66 67.66,84 66,84 L12,84 C10.34,84 9,82.66 9,81 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:none;stroke:var(--dlWhite);stroke-width:9;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,81 C69,82.66 67.66,84 66,84 L12,84 C10.34,84 9,82.66 9,81 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,20 C69,21.66 67.66,23 66,23 L12,23 C10.34,23 9,21.66 9,20 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M33,23 L67,23 C68.1,23 69,23.9 69,25 L69,82 C69,83.1 68.1,84 67,84 L33,84 C31.9,84 31,83.1 31,82 L31,25 C31,23.9 31.9,23 33,23 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M9,23 L69,23" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,30.62 L26,30.62" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,30.62 L62,30.62" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M9,38.25 L69,38.25" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,45.88 L26,45.88" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,45.88 L62,45.88" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M9,53.5 L69,53.5" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,61.12 L26,61.12" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,61.12 L62,61.12" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M9,68.75 L69,68.75" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,76.38 L26,76.38" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,76.38 L62,76.38" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M31,23 L31,84" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,15.5 L33,15.5" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") }
   };
   function f2(v) { return (Math.round(v * 100) / 100).toString(); }
@@ -4854,9 +4982,11 @@ window.PT_FACTS = {
      as fit with a pad of 2 px or more, the rest of each length split between its two pads. o.cut: a y in px where the
      wall is cut later (S.glide of the part under it): the rows are set so that the cut falls in the middle of the gap
      between two rows. o.role: the colours of its cells by role (style/README.md, Rules, Colours by role; ROLES below,
-     through DL.Wall's shades): "data" (X and y: Ghost and Sky cells, each column its own share of Sky, 0.45 on
-     average), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the predictions: Mint, every
-     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient: Ghost and UnlitFig, o.share
+     through DL.Wall's shades): "data" (X_train, y_train and their mini-batches: Ghost and Sky cells, each column its own
+     share of Sky, 0.45 on average), "valid" (X_valid, y_valid: Ghost and Olive, the same way), "test" (X_test, y_test:
+     Ghost and Lilac, the same way), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the
+     predictions of the training and validation minutes: Mint, every cell), "predtest" (y hat_test: Lime, every cell),
+     "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient: Ghost and UnlitFig, o.share
      UnlitFig, 0.3), "zero" (a gradient at 0: Unlit, every cell), "blank" (no cells: the Box alone); o.seed (1).
      Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.wall: the DL.Wall that holds the places
@@ -4896,16 +5026,39 @@ window.PT_FACTS = {
      cells, at its place in the stack; dy: the px from there down to its place in w. PTW.zig(x0, at, xa, xb): the
      break mark at height at over the columns from xa to xb alone, in the phase of the mark that starts at x0
      (PTW.band's). PTW.cells(pts, fill): cells of 4 px at the points given (their top left), one path.
-   - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. */
+   - PTW.sheet(o): the submission as a spreadsheet of two columns, ID and prediction, under a title bar with the file's
+     name (the code page's last step and Kaggle's scenes draw the same one). o.x, o.y: its top left; o.rows: [[ID,
+     prediction], ...] as the page shows them (the caller declares the numbers; a "-" before a digit becomes the minus
+     sign), then a row of "..." (o.dots false: none); o.name ("submission.csv"); o.w: the columns' widths ([132, 252]);
+     o.rh: the height of a row (58); o.role: the cells of the column prediction (predtest). Returns q: q.box; q.rowsBox
+     (the rows without title bar and head); q.back: the paper, the title bar and the heads; q.grid: the lines; q.name:
+     the name; q.id(i), q.val(i): the figure of row i; q.face(i): the ground of row i's prediction (the role's colour);
+     q.dots; q.cell(i, c): { x, y, w, h, cx, cy, base } of row i, column c (0 ID, 1 prediction); q.markup(): all.
+     PTW.figure(cx, base, s, o): a figure or "..." in KaTeX_Main centred on cx (o.size 40, o.fill "Ink", o.anchor).
+   - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. PTW.COLOR: per role the
+     colour of its objects (its name + "Word": of its names and symbols): train Sky, valid Olive, test Lilac, net Amber,
+     pred Mint, predtest Lime, loss Rose (Carlos, 23 December 2026: a colour of its own for X_valid, X_test and
+     y hat_test; valid and predtest are never in one picture: plan/PLAN.md, "The rework of 23 December 2026"). */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2;
   var CELL = 4, GAP = 2, PITCH = CELL + GAP, PAD = 2;
-  /* the shades of the cells by role, the dim one first, and the share of the bright one; one shade: every cell in it */
+  /* the colour of each role: the kit's four (DL.ROLES), and one of its own for the validation minutes, the test minutes
+     and the predictions of the test minutes */
+  var COLOR = { data: D.ROLES.data, train: D.ROLES.data, valid: "Olive", test: "Lilac", net: D.ROLES.parameters,
+    pred: D.ROLES.predictions, predtest: "Lime", loss: D.ROLES.losses };
+  /* the caption check of ?audit takes the Word colours of the roles in DL.ROLES: these three added to the kit's four */
+  D.ROLES = Object.freeze({ data: D.ROLES.data, parameters: D.ROLES.parameters, predictions: D.ROLES.predictions,
+    losses: D.ROLES.losses, valid: COLOR.valid, test: COLOR.test, predtest: COLOR.predtest });
+  /* the shades of the cells by role, the dim one first, and the share of the bright one; one shade: every cell in it;
+     columns: each column its own share */
   var ROLES = {
-    data: { shades: ["Ghost", D.ROLES.data], share: 0.45 },
+    data: { shades: ["Ghost", COLOR.data], share: 0.45, columns: true },
+    valid: { shades: ["Ghost", COLOR.valid], share: 0.45, columns: true },
+    test: { shades: ["Ghost", COLOR.test], share: 0.45, columns: true },
     net: { shades: ["Ghost", D.ROLES.parameters], share: 0.8 },
     pred: { shades: [D.ROLES.predictions], share: 1 },
+    predtest: { shades: [COLOR.predtest], share: 1 },
     loss: { shades: ["Unlit", D.ROLES.losses], share: 0.5 },
     back: { shades: ["Ghost", "UnlitFig"], share: 0.3 },
     zero: { shades: ["Unlit"], share: 1 },
@@ -4952,7 +5105,7 @@ window.PT_FACTS = {
       shades: role.shades });
     /* the counts: 1 the dim shade, 2 the bright one (one shade: 1); data: each column its own share of the bright one */
     var col = [], counts = [], j, k;
-    for (j = 0; j < m; j += 1) col.push(o.role === "data" || o.role == null ? share * (0.45 + 1.1 * r()) : share);
+    for (j = 0; j < m; j += 1) col.push(role.columns ? share * (0.45 + 1.1 * r()) : share);
     for (k = 0; k < n; k += 1) {
       var row = [];
       for (j = 0; j < m; j += 1) row.push(role.shades.length > 1 ? (r() < col[j] ? 2 : 1) : role.shades.length);
@@ -5139,8 +5292,48 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
+  /* ==== a figure, and the submission as a spreadsheet */
+  function figure(cx, base, s, o) {
+    o = o || {};
+    var t = String(s).replace(/(^|[\s(,])-(?=\d)/g, "$1\u2212");
+    return '<text x="' + f2(cx) + '" y="' + f2(base) + '" text-anchor="' + (o.anchor || "middle") + '" style="fill:' + V(o.fill || "Ink") +
+      ";font-family:KaTeX_Main;font-weight:400;font-size:" + f2(o.size || 40) + 'px">' + t + "</text>";
+  }
+  function sheet(o) {
+    o = o || {};
+    var rows = o.rows || [], dots = o.dots !== false, cw = o.w || [132, 252], rh = o.rh || 58, bar = 60, head = 50;
+    var W = cw[0] + cw[1], n = rows.length + (dots ? 1 : 0), H = bar + head + n * rh, x = o.x, y = o.y, top = y + bar + head;
+    var role = COLOR[o.role || "predtest"], q = { box: { x: x, y: y, w: W, h: H }, rowsBox: { x: x, y: top, w: W, h: n * rh } };
+    q.cell = function (i, c) {
+      var cx0 = x + (c ? cw[0] : 0), yy = top + i * rh;
+      return { x: cx0, y: yy, w: cw[c], h: rh, cx: cx0 + cw[c] / 2, cy: yy + rh / 2, base: yy + rh / 2 + 13.5 };
+    };
+    var words = function (cx, base, s, size, weight, fill) {
+      return D.text(cx, base, s, size, V(fill || "Ink"), { family: "Incon", weight: weight, anchor: "middle", ls: "0" });
+    };
+    q.back = D.rect(x, y, W, H, V("White")) + D.rect(x, y, W, bar, V("Ghost")) + D.rect(x, y + bar, W, head, V("Line"));
+    q.name = words(x + W / 2, y + bar / 2 + 11, o.name || "submission.csv", 34, 700);
+    q.heads = words(x + cw[0] / 2, y + bar + head / 2 + 10, "ID", 30, 700) + words(x + cw[0] + cw[1] / 2, y + bar + head / 2 + 10, "prediction", 30, 700);
+    var g = "", i;
+    for (i = 0; i <= n; i += 1) g += D.line(x, top + i * rh, x + W, top + i * rh, V(i === n ? "Ink" : "Grey"), i === n ? 3 : 2);
+    q.grid = g + D.line(x + cw[0], y + bar, x + cw[0], y + H, V("Grey"), 2) + D.line(x, y + bar, x + W, y + bar, V("Ink"), 3) +
+      '<rect x="' + f2(x) + '" y="' + f2(y) + '" width="' + f2(W) + '" height="' + f2(H) + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:3px"/>';
+    q.face = function (k) { var c = q.cell(k, 1); return D.rect(c.x, c.y, c.w, c.h, V(role)); };
+    q.id = function (k) { var c = q.cell(k, 0); return figure(c.cx, c.base, rows[k][0]); };
+    q.val = function (k) { var c = q.cell(k, 1); return figure(c.cx, c.base, rows[k][1]); };
+    q.dots = dots ? [0, 1].map(function (c) { var e = q.cell(rows.length, c); return figure(e.cx, e.base - 8, "..."); }).join("") : "";
+    q.markup = function () {
+      var s = q.back + q.heads, k;
+      for (k = 0; k < rows.length; k += 1) s += q.face(k);
+      s += q.grid + q.name;
+      for (k = 0; k < rows.length; k += 1) s += q.id(k) + q.val(k);
+      return s + q.dots;
+    };
+    return q;
+  }
+
   global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, after: after, pick: pick, zig: zig,
-    cells: cellPath, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
+    cells: cellPath, figure: figure, sheet: sheet, ROLES: ROLES, COLOR: COLOR, CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 
 </script>
@@ -5152,9 +5345,9 @@ window.PT_FACTS = {
    drawn o.vec px (8); the rows as a band with the break mark; walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (s = 0.45) and the code page's pictures (s = 0.3) use
    it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the options of the method (scene 9: the columns far enough apart for their names, l bar's
-     panel right of l with its trunk over it) and of the code picture (PLAN.md's places, the arrows and the third
-     label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from PTN.METHOD, but panelRole):
+   - PTN.METHOD, PTN.CODE: the options of the method (scene 9: 80 px between two things, room for an arrow of 64 px; l
+     bar's panel right of l, its middle at the height of these arrows, its trunk over it) and of the code picture
+     (PLAN.md's places, the arrows and the third label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from PTN.METHOD, but panelRole):
      s (px a feature), sizes ([785, 256, 64, 1]), vec (8), x (X's left), top and h (the rows band), at
      (the break mark's y; null: the band's middle), gap1 (X to H_1), gap (between columns), bGap (b's bottom to the
      band, 8), wGap (W's bottom to b, 6), l (the column l: true or false), panel ([x, y] of the panel's Box; null:
@@ -5196,15 +5389,28 @@ window.PT_FACTS = {
      SVG markup.
    - PTN.stagger(list, base, drop, pad): the baselines of names under columns, [{ cx, w }] from left to right: base,
      or base + drop (40) where a name would come within pad px (8) of the one before on its line.
-   - PTN.union(boxes): the box that holds the boxes [x, y, w, h] or { x, y, w, h }. */
+   - PTN.union(boxes): the box that holds the boxes [x, y, w, h] or { x, y, w, h }.
+   - PTN.flow(n, y): the way of the data (scene 9, click 14), n from PTN.net with its l and its panel: six arrows at
+     height y, from X to H_1, H_2, y hat, y, l and l bar's panel, each from WAY.clear (8) px right of one thing to 8 px
+     left of the next: [{ x0, x1, y, markup(col), light() }], markup the line with its head (5 px, 18 px; Ink), light()
+     the cells of the thing it reaches, White (its lamps, its cells; the panel's face).
+   - PTN.SETS: the three sets side by side as scene 8 leaves them (scenes_problem.js, clicks 5 and 6; scene 9 opens from
+     them): X the box of scene 8's X (clicks 1 to 4) and cut, drop, vx (its cut, the way of its lower part, y's left
+     edge); k the scale of the three sets, x their left edges { train, test }; tf(set): the transform of an SVG group
+     that brings a wall drawn at X to its set; box(set, b): the box b of that picture in its set; wall(role) and
+     vec(role): the walls "data", "valid" (the same cells: the same seeds) and "test" (HT px high: 538,150 rows) at X;
+     parts { train, valid, test }: the boxes at rest, { X, y }; names [{ key, tex, role, x, base }] (FS px), test's y on
+     click 5 and at the envelope (yAt); wide: the widths of formulas of FS px; slot: y_test's empty place; env { cx, top,
+     s }: the envelope (DL.drawing); kaggle [cx, cy]: the word under it; task(), sealed(): the sentence under the title and
+     the envelope's caption, [text, its options]. */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2, P = global.PTW, PITCH = P.CELL + P.GAP;
   var LABEL = 44, NAME = 48, BNAME = 40, LBAR = 52, HEAD = 18, HALF = 9, LINE = 5;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 };
-  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 740, top: 616, h: 160, at: 715, gap1: 32, gap: 88, bGap: 8,
-    wGap: 6, l: true, panel: [1681, 649], panelRole: "losses", panelDrop: 78, labelUp: [18, 28, 26],
-    labelAnchor: ["middle", "start", "start"], labelIn: 6, bLabel: { dx: 8, dy: 24 }, nameBase: 834, trunk: 1734,
+  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 692, top: 616, h: 160, at: 715, gap1: 80, gap: 80, bGap: 8,
+    wGap: 6, l: true, panel: [1693, 616], panelRole: "losses", panelDrop: 78, labelUp: [18, 28, 26],
+    labelAnchor: ["middle", "start", "start"], labelIn: 6, bLabel: { dx: 8, dy: 24 }, nameBase: 834, trunk: 1746,
     arrowY: [336, 488, 574], tip: 2, markFrom: 8, markTo: 8, seed: 31, share: 0.5 };
   var CODE = { s: 0.3, sizes: [785, 256, 64, 1], vec: 8, x: 1168, top: 690, h: 120, at: null, gap1: 32, gap: 40, bGap: 8,
     wGap: 6, l: false, panel: [1692, 852], panelDrop: 42, labelUp: [18, 18, 15], labelAnchor: ["middle", "start", "start"],
@@ -5388,7 +5594,79 @@ window.PT_FACTS = {
     return out;
   }
 
-  global.PTN = { METHOD: METHOD, CODE: CODE, places: places, net: net, stagger: stagger, union: union, HEAD: HEAD, LINE: LINE };
+  /* ==== the way of the data (scene 9, click 14) */
+  var WAY = { clear: 8, mark: 17 };   // px from a thing to an arrow's end; no light within that many px of the break mark
+  /* the cells (dots: the lamps) at the places at(r, j) of a column of the band, White; the rows on the break mark stay */
+  function lit(rows, cols, at, mark, dots) {
+    var d = "", r, j, p, R = 1.9, q = P.CELL;
+    for (r = 0; r < rows; r += 1) {
+      for (j = 0; j < cols; j += 1) {
+        p = at(r, j);
+        if (mark != null && Math.abs(p[1] - mark) < WAY.mark - 6) continue;
+        d += dots ? "M" + f2(p[0] - R) + " " + f2(p[1]) + "a" + R + " " + R + " 0 1 0 " + 2 * R + " 0a" + R + " " + R + " 0 1 0 -" + 2 * R + " 0z" :
+          "M" + f2(p[0] - q / 2) + " " + f2(p[1] - q / 2) + "h" + q + "v" + q + "h-" + q + "z";
+      }
+    }
+    return '<path d="' + d + '" style="fill:' + V("White") + '"/>';
+  }
+  function flow(n, y) {
+    var R = n.P, L = R.L, at = R.band.at;
+    function wall(w) { return function () { return lit(w.nrows, w.ncols, function (r, j) { return [w.wall.cx(j), w.wall.cy(r)]; }, at); }; }
+    function band(h, dots) { return function () { return lit(h.nrows, h.ncols, function (r, j) { return [h.cx(j), h.cy(r)]; }, at, dots); }; }
+    var stops = [[R.X, wall(n.X)]].concat(n.H.map(function (h, k) { return [h.box, band(h, k < L - 1)]; }), [[R.y, wall(n.y)], [R.l, wall(n.l)],
+      [R.panel, function () { var q = R.result; return D.rect(q.x, q.y, q.w, q.h, V("White")); }]]);
+    return stops.map(function (s, k) {
+      if (!k) return { light: s[1] };
+      var b = stops[k - 1][0], x0 = b.x + b.w + WAY.clear, x1 = s[0].x - WAY.clear;
+      return { x0: x0, x1: x1, y: y, light: s[1], markup: function (col) {
+        var c = V(col || "Ink");
+        return D.pline([[x0, y], [x1 - HEAD + 1, y]], c, LINE, { cap: "butt" }) + D.poly([[x1, y], [x1 - HEAD, y - HALF], [x1 - HEAD, y + HALF]], c);
+      } };
+    });
+  }
+
+  /* ==== the three sets side by side, scene 8's last picture */
+  var SETS = (function () {
+    var X = [886, 262, 353, 600], CUT = 742, DROP = 40, VX = 1279, HT = 614, k = 5 / 6, x = { train: 732, test: 1291 }, FS = 52, LINES = 72;
+    var seeds = { data: [7, 30], valid: [7, 30], test: [61, 371] };   // [X, y]; of y a column with many bright cells
+    function box(set, b) { return [x[set] + k * (b[0] - X[0]), X[1] + k * (b[1] - X[1]), k * b[2], k * b[3]]; }
+    function spec(role, vec) {
+      return { x: vec ? VX : X[0], y: X[1], w: X[2], h: role === "test" ? HT : X[3], role: role, seed: seeds[role][vec ? 1 : 0],
+        cut: role === "test" ? null : CUT };
+    }
+    /* the baselines of two names, one over the other, the pair centred on cy */
+    function lines(cy) { return [-0.5, 0.5].map(function (t) { return cy + t * LINES + 0.34 * FS; }); }
+    var S = { X: X, cut: CUT, drop: DROP, vx: VX, HT: HT, k: k, x: x, FS: FS, lines: lines, box: box,
+      tf: function (set) { return "translate(" + x[set] + " " + X[1] + ") scale(" + k + ") translate(" + (-X[0]) + " " + (-X[1]) + ")"; },
+      wall: function (role) { return P.wall(spec(role)); },
+      vec: function (role) { return P.vector(spec(role, true)); } };
+    function part(set, y0, h) { return { X: box(set, [X[0], y0, X[2], h]), y: box(set, [VX, y0, 8, h]) }; }
+    S.parts = { train: part("train", X[1], CUT - X[1]), valid: part("train", CUT + DROP, X[1] + X[3] - CUT), test: part("test", X[1], HT) };
+    var nx = function (q) { return Math.round(q.y[0] + q.y[2]) + 24; };
+    S.names = [];
+    [["train", "data", "train"], ["valid", "valid", "valid"], ["test", "test", "train"]].forEach(function (q) {
+      var b = S.parts[q[0]], c = S.parts[q[2]].X, at = lines(c[1] + c[3] / 2);   // X_test's beside X_train's
+      ["X", "y"].forEach(function (c, i) {
+        S.names.push({ key: c + " " + q[0], tex: c + "_{\\mathrm{" + q[0] + "}}", role: q[1], x: nx(b), base: at[i] });
+      });
+    });
+    var t = S.parts.test;
+    S.env = { cx: 1737, top: 527, s: 210 };
+    S.slot = [t.y[0] + t.y[2] / 2 - 7, t.y[1], 14, t.y[3]];
+    /* widths of formulas of FS px, as numbers (KaTeX's own): read from the page, a width is wrong until the face is there */
+    S.wide = { "X": 47.2, "X,": 70.3, "X train": 122.6, "y test": 86.9 };
+    S.yAt = { x: Math.round(S.env.cx - S.wide["y test"] / 2), base: 599 };   // the name y_test over the envelope
+    S.kaggle = [S.env.cx, 764];
+    /* the words of scene 8's last click: the sentence under the title; the envelope's caption, [text, options] */
+    function test(c) { return D.m(D.tc(P.COLOR.test, c + "_{\\mathrm{test}}")); }
+    S.task = function () { return "Our task:<br>predict " + test("y") + " from " + test("X") + "."; };
+    S.sealed = function () {
+      return ["Kaggle put " + test("y") + ' into an envelope <span class="nb">and sealed it.</span>', { at: [S.env.cx, S.kaggle[1] + 21], side: "below", w: 500 }];
+    };
+    return S;
+  })();
+
+  global.PTN = { METHOD: METHOD, CODE: CODE, SETS: SETS, places: places, net: net, flow: flow, stagger: stagger, union: union, HEAD: HEAD, LINE: LINE };
 })(window);
 
 </script>
@@ -5435,7 +5713,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    10,
-   14
+   16
   ],
   "js": "scenes_kaggle.js"
  }
@@ -5444,7 +5722,7 @@ window.PT_PIECES = [
    window.PT. build.py inlines it after the kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py,
    window.PT_PIECES from pieces.py), audit.js and the drawing files, and before the piece's scene file; the scene file
    fills the registry (PT.scene), then the page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (14).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (16).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("420,708", "-0.31"), or the whole value of a list fact whose
@@ -5469,8 +5747,8 @@ window.PT_PIECES = [
    - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 14).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 14" (first and total from the pieces); Next on its
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 16).
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 16" (first and total from the pieces); Next on its
      last click opens the next piece at its first frame (an engine piece <file>#<first scene>.1, a session
      <file>#session-N&first), Back on its first click the piece before at its last frame (<file>#end,
      <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece of the holder
@@ -5691,42 +5969,56 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_kaggle.js: the scenes of "Kaggle" (4_kaggle.html), scenes 10 to 14 of plan/PLAN.md, "4_kaggle.html", 14 clicks
-   (2, 3, 3, 4, 2); places from plan/VISUAL.md, "Kaggle". Every number through PT.F with its key of model.py; the walls
-   from walls.js (PTW), the file drawing from drawings.js (PTD), the envelope from the kit (DL.drawing, S.unseal); the
-   sentences beside their objects are captions (PT.cap). Colours by role: X_test Sky, the predictions Mint, their names
-   in the roles' Word colours; the scores White panels; the crowd Unlit, ours White.
-   - The crowd: the teams as squares 6 px on a pitch of 9 px, 39 a row, square k rank k (rows of Unlit); scene 10 at
-     (700, 300) with "1,091 teams" over it; scenes 13 and 14 at (1450, 300). Ours (rank 449) lit: White with the kit's
-     halo (RHalo, 7 px), the Ink pointer under it on a Paper ground (it reads on the squares).
-   - Scene 11: X_test alone at (740, 190), 353 x 614 (0.45 px a feature, 600 px for 525,886 rows, scene 8's scale), its
-     dimension lines 785 (above) and 538,150 (left, turned), its name over the line 785; the sealed envelope (150 px)
-     right of it, its body centred on y 517; click 2: submission.csv under X_test, the file drawing and its first lines
-     (Inconsolata, Code 34: the head "ID, prediction", three invented rows); click 3: a small copy of the file flies
-     into the envelope (it ends behind the envelope's body).
-   - Scene 12: X_test and the envelope stay; the predictions 32 px right of X_test, y hat under them; the result panel
-     "Pearson" (empty) at (1572, 480); click 2: the number line -1 to 1 (x 1372 to 1772, y 690) with a word over each
-     tick; click 3: the part of the line from -0.15 to 0.15 lit.
-   - Scene 13: X_test in its two parts, public over private in the proportion of "leaderboard shares" (49, 51: the cut at
-     y 491), the lower part 40 px down; right of each part its result panel, empty, its name over it (click 1 public,
-     click 2 private, the private part framed); click 3: the envelope opens, a card with the score rises into each
-     panel; click 4: the crowd, ours lit, the pointer, a leader from it to its caption under the crowd.
-   - Scene 14: the link (an a element, target _blank, rel noopener; two lines broken after "AIP-PAGE/") at (680, 747);
-     click 2: the crowd as in scene 13 with five marks, each a leader (Ink on a Paper ground) and its words: 1st (left of
-     row 1), 10th and 100th (above), ours and 500th (below).
+/* scenes_kaggle.js: the scenes of "Kaggle" (4_kaggle.html), scenes 10 to 16 of plan/PLAN.md, "4_kaggle.html", 24 clicks
+   (2, 2, 3, 7, 4, 4, 2). Every number through PT.F with its key of model.py; the example of scenes 12 to 14 computed by
+   pearson.py; the spreadsheet from walls.js (PTW.sheet), the envelope from the kit (DL.drawing, S.unseal); the sentences
+   beside their objects are captions (PT.cap). Colours by role: y_test Lilac, y hat_test Lime, their symbols LilacWord and
+   LimeWord; the scores White panels; the crowd Unlit, ours White.
+   - Kaggle's side (scenes 11 to 15): a frame, Grey 3 px, the word "Kaggle" in its top line; x 900 to 1824 in scene 11, x
+     680 to 1824 from scene 12 on, y 100 to 958. Its left piece (the left line, two arms, the word) glides 220 px to the
+     left over the right one, on a Paper ground, so that the two read as one line.
+   - The two vectors (scenes 12 to 15): two rows, one under the other, y hat_test over y_test, minute under minute, as the
+     module draws an inner product; per row a Box of 840 x 62 px from x 836 (y 136 and 218), its name left of it. Six
+     minutes a row, a pitch of 140 px, each a chip of 124 x 46 px with its figure; scene 12: four and "...".
+   - The plot under them (scenes 13 and 14): a Box of 840 x 216 px from y 302, a faint line per step of 0.1, the average
+     line White at y 390; per minute two bars of 44 px, y hat_test's left, y_test's right, 20 px a step, up or down from
+     the line. Under it the products, their signs written, y 556.
+   - The score: a White panel at (1676, 700), "?" from scene 12 to scene 13, click 5. Left of it, on the same height, the
+     formula: one KaTeX line whose parts are the whole line with the other parts transparent, so that the sum 30 (click 4)
+     and 30 / 40 (click 5) stand where the formula of click 7 has them.
+   - Scene 14: a number line from -1 (x 824) to 1 (x 1676) at y 796; the panel slides over it to the score of the
+     predictions at hand, whose bars, figures and products change from the ones before.
+   - Scene 14, click 4 and scene 15: each row as all test minutes, 137 thin cells, in two parts, 49% and 51% ("leaderboard
+     shares").
+   - The crowd: the teams as squares 6 px on a pitch of 9 px, 39 a row, square k rank k; scene 10 at (700, 300), scene 15
+     at (1327, 560) under the private panel, scene 16 at (1450, 300). Ours (rank 449): White with the kit's halo.
+   - Scene 16: the link (an a element, target _blank, rel noopener; two lines broken after "AIP-PAGE/") at (680, 747); click
+     2: the crowd with five marks, each a leader (Ink on a Paper ground) and its words: 1st (left of row 1), 10th and 100th
+     (above), ours and 500th (below).
    - From scene to scene: what stays is drawn in the same elements at the same place (the engine shows it at once); what
-     goes is drawn again and fades on the new scene's first click (gone, goneCap). */
+     goes is drawn again and fades on the new scene's first click (gone, goneTex, goneCap). */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, F = PT.F;
-  var DATA = D.ROLES.data, PRED = D.ROLES.predictions;
+  var LIME = PTW.COLOR.predtest, LILAC = PTW.COLOR.test;
+  var YHAT = "\\hat y_{\\mathrm{test}}", Y = "y_{\\mathrm{test}}";
   function num(key) { return +String(PT.value(key)).replace(/,/g, ""); }
-  function svgs(S, list) { return list.map(function (m) { return S.svg(m); }); }
-  function down(markup, dy) { return '<g transform="translate(0,' + dy + ')">' + markup + "</g>"; }
+  function list(key) { return PT.value(key).split(", "); }
+  function nums(key) { return list(key).map(Number); }
+  function svgs(S, rows, o) { return rows.map(function (m) { return S.svg(m, o); }); }
   function word(x, cy, s, anchor) { return D.label(x, cy, s, T.Label, V("Grey"), anchor || "middle"); }
-  /* the ink of the scene before that goes: drawn again, it fades on this scene's first click; goneCap: a caption
-     [text, options] of it (DL.caption: PT counts no sentence that is on its way out) */
-  function gone(S, markup) { S.leave(S.svg(markup), 1, "crossFade"); }
+  function sym(role, tex) { return D.m(D.tc(role, tex)); }
+  /* a layer of the picture (S.svg) placed dx, dy off its drawing */
+  function put(S, markup, dx, dy, o) {
+    var p = {}, k;
+    for (k in o || {}) p[k] = o[k];
+    p.cls = "layer";
+    return S.add('<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + markup + "</svg>", dx, dy, p);
+  }
+  /* the ink of the scene before that goes: drawn again, it fades on this scene's first click; goneTex: a formula;
+     goneCap: a caption [text, options] of it (DL.caption: PT counts no sentence that is on its way out) */
+  function gone(S, markup, dx, dy) { S.leave(put(S, markup, dx || 0, dy || 0), 1, "crossFade"); }
+  function goneTex(S, it) { it.plays = []; S.leave(it, 1, "crossFade"); }
   function goneCap(S, c) {
     var o = {}, k, it;
     for (k in c[1]) if (!/^(in|out|delay|after)$/.test(k)) o[k] = c[1][k];
@@ -5734,10 +6026,96 @@ window.PT_PIECES = [
     it.plays = [];
     S.leave(it, 1, "crossFade");
   }
+  function cap(S, c) { return PT.cap(S, c[0], c[1]); }
+  /* an element that takes the place of another at once, in the same ink (its own motion then changes it: play) */
+  var AT_ONCE = { name: "resize", k: 1 };
+
+  /* a motion of this page's own on click at, forward alone, as the kit's (Stage.apply): fn(P). P.layer(html, x, y): a
+     layer over the picture at (x, y), hidden but while P.show runs on it, removed as the last animation ends or the
+     stage finishes the click; P.over(box, markup): the same for marks, box [x, y, w, h] in stage px; both under the
+     element under (a node of the stage), if one is named. P.show(layer,
+     frames, from, ms, easing): the layer shows from ms from for ms, by the transforms of frames; P.run(el, frames,
+     from, ms): an element of the picture by frames, the first one held until it starts */
+  function play(S, at, fn) {
+    var apply = S.apply;
+    S.apply = function (b, animate, once) {
+      var go = !!animate && !once && b === at && this.beat === at - 1 && !this.root.classList.contains("static");
+      var root = this.root, tops = [], j = { anims: [], left: 0, done: false };
+      apply.call(this, b, animate, once);
+      if (!go) return;
+      j.clean = function () { tops.forEach(function (d) { d.remove(); }); };
+      this.jobs.push(j);
+      function layer(html, x, y, under) {
+        var d = document.createElement("div");
+        d.className = "e mo";
+        d.style.opacity = 0;
+        d.innerHTML = '<div style="position:absolute; left:' + x + "px; top:" + y + 'px">' + html + "</div>";
+        root.insertBefore(d, under || null);
+        tops.push(d);
+        return d;
+      }
+      fn({
+        layer: layer,
+        over: function (box, markup, under) {
+          return layer('<svg style="display:block" width="' + box[2] + '" height="' + box[3] + '" viewBox="' + box.join(" ") + '">' + markup + "</svg>", box[0], box[1], under);
+        },
+        show: function (el, frames, from, ms, easing) {
+          track(el.animate(frames.map(function (f) { if (f.opacity == null) f.opacity = 1; return f; }),
+            { duration: ms, delay: from, fill: "none", easing: easing || D.RAW.Ease }));
+        },
+        run: function (el, frames, from, ms) { track(el.animate(frames, { duration: ms, delay: from, fill: "backwards", easing: D.RAW.Ease })); }
+      });
+      function track(a) {
+        j.anims.push(a);
+        j.left += 1;
+        a.onfinish = function () { j.left -= 1; if (!j.left && !j.done) { j.done = true; j.clean(); } };
+      }
+    };
+  }
+
+  /* the middle, in stage px, of what shows of an element of words: its glyphs and paths that are not transparent (the
+     kit's S.inkLocal counts the transparent root signs of a formula in parts too) */
+  function middle(S, it) {
+    var sr = S.root.getBoundingClientRect(), k = sr.width / 1920, r = null;
+    Array.prototype.forEach.call(it.el.querySelectorAll(".katex-html *"), function (e) {
+      var path = e.tagName === "path", c, q;
+      if (!path && (e instanceof SVGElement || e.children.length || !e.textContent.replace(/[\s\u200b]/g, ""))) return;
+      c = /rgba\(.*,\s*([\d.]+)\)/.exec(path ? window.getComputedStyle(e).fill : window.getComputedStyle(e).color);
+      q = (path ? e.closest(".hide-tail, svg") || e : e).getBoundingClientRect();
+      if ((c && +c[1] === 0) || !q.width || !q.height) return;
+      r = r ? [Math.min(r[0], q.left), Math.min(r[1], q.top), Math.max(r[2], q.right), Math.max(r[3], q.bottom)] : [q.left, q.top, q.right, q.bottom];
+    });
+    return r ? [((r[0] + r[2]) / 2 - sr.left) / k, ((r[1] + r[3]) / 2 - sr.top) / k] : [0, 0];
+  }
+  /* the frames of a mark that goes off its place along a curve, by the point by, to the point to (offsets in px), and
+     fades as it lands (the easing brings it there after about 0.7 of its time) */
+  function curve(by, to) {
+    var out = [];
+    for (var i = 0; i <= 10; i += 1) {
+      var t = i / 10, u = 1 - t;
+      out.push({ offset: t, transform: "translate(" + D.f2(2 * t * u * by[0] + t * t * to[0]) + "px, " + D.f2(2 * t * u * by[1] + t * t * to[1]) + "px)" });
+    }
+    out.splice(10, 0, { offset: 0.97 });
+    out[11].opacity = 0;
+    return out;
+  }
+  /* a mark of the picture (markup in its box [x, y, w, h]) goes straight to the point to, at k of its size, and fades as
+     it lands: from ms after the click, for ms (Q: play's); under: the element it passes under */
+  function send(Q, markup, box, to, k, from, ms, under) {
+    var c = [box[0] + box[2] / 2, box[1] + box[3] / 2];
+    Q.show(Q.over(box, markup, under), [{ offset: 0, transform: "translate(0px, 0px) scale(1)" }, { offset: 0.97 },
+      { offset: 1, opacity: 0, transform: "translate(" + D.f2(to[0] - k * c[0]) + "px, " + D.f2(to[1] - k * c[1]) + "px) scale(" + k + ")" }], from, ms);
+  }
+  /* an element entering on click at waits, from ms after the click, then fades in for ms (0: it is there at once) */
+  function late(S, it, at, from, ms) {
+    S.motion(it, at, AT_ONCE, { role: "in" });
+    play(S, at, function (Q) { Q.run(it.el, [{ opacity: 0 }, { opacity: 1 }], ms ? from : from - 1, ms || 1); });
+    return it;
+  }
 
   /* ==== the crowd */
   var TEAMS = num("teams"), RANK = num("rank"), PER = 39, SQ = 6, PITCH = 9, ROWS = Math.ceil(TEAMS / PER);
-  var C6 = [700, 300], C9 = [1450, 300], CW = PITCH * (PER - 1) + SQ, CH = PITCH * (ROWS - 1) + SQ;
+  var C6 = [700, 300], C15 = [1327, 560], C9 = [1450, 300], CW = PITCH * (PER - 1) + SQ, CH = PITCH * (ROWS - 1) + SQ;
   function sqAt(c, r) { var i = r - 1; return [c[0] + PITCH * (i % PER), c[1] + PITCH * Math.floor(i / PER)]; }
   function row(c, k) {
     var d = "", n = Math.min(PER, TEAMS - PER * k);
@@ -5748,14 +6126,15 @@ window.PT_PIECES = [
   function crowd(c) { return rowsOf(c).join(""); }
   function teams(S, c) { return word(c[0], c[1] - 30, F(S, "teams") + " teams", "start"); }
   /* ours lit: a lamp White with its halo */
-  function ours() {
-    var p = sqAt(C9, RANK), h = T.Halo;
+  function ours(c) {
+    var p = sqAt(c, RANK), h = T.Halo;
     return D.rect(p[0] - h, p[1] - h, SQ + 2 * h, SQ + 2 * h, V("RHalo")) + D.rect(p[0], p[1], SQ, SQ, V("White"));
   }
-  /* the pointer under ours: 24 x 21, its tip 4 px under the halo; its Paper ground 3 px round it */
-  var PTR = (function () { var p = sqAt(C9, RANK); return { x: p[0] + SQ / 2, y: p[1] + SQ + T.Halo + 4, h: 21 }; })();
-  function pointer() {
-    var x = PTR.x, y = PTR.y, pts = [[x, y], [x + 12, y + PTR.h], [x - 12, y + PTR.h]].map(function (q) { return q.join(","); }).join(" ");
+  /* the pointer at ours: 24 x 21, its tip 4 px off the halo, under it (side 1) or over it (side -1); its Paper ground 3
+     px round it (it reads on the squares) */
+  function tipAt(c, side) { var p = sqAt(c, RANK); return [p[0] + SQ / 2, p[1] + SQ / 2 + side * (SQ / 2 + T.Halo + 4)]; }
+  function pointer(c, side) {
+    var t = tipAt(c, side), pts = [t, [t[0] + 12, t[1] + side * 21], [t[0] - 12, t[1] + side * 21]].map(function (q) { return q.join(","); }).join(" ");
     return '<polygon points="' + pts + '" style="fill:' + V("Paper") + ";stroke:" + V("Paper") + ';stroke-width:6;stroke-linejoin:round"/>' +
       '<polygon points="' + pts + '" style="fill:' + V("Ink") + '"/>';
   }
@@ -5765,109 +6144,205 @@ window.PT_PIECES = [
     return D.pline(pts, V("Paper"), 7, o) + D.pline(pts, V("Ink"), 3, o);
   }
 
-  /* ==== X_test, its two parts, its dimension lines and its name; the envelope */
-  var SHARES = PT.value("leaderboard shares").split(", ").map(Number);
-  var XT = 740, YT = 190, XH = Math.round(num("features") * 0.45), HT = Math.round(600 * num("test") / num("minutes"));
-  var CUT = YT + Math.round(HT * SHARES[0] / 100), GAP = 40;
-  var XTW = PTW.wall({ x: XT, y: YT, w: XH, h: HT, role: "data", seed: 61, cut: CUT });
-  /* the wall in the elements that stand from scene to scene: per part its ground and its cells in four bands; d: the
-     delay of its entry (the grounds fade in, the bands cascade); no d: it stands. Returns { up, lo }, the elements of
-     each part */
-  function xtest(S, d) {
-    var o = d == null ? {} : { delay: d }, up = [S.svg(XTW.frame(YT, CUT + 1), o)], lo = [S.svg(XTW.frame(CUT, YT + HT), o)];
-    var ub = svgs(S, XTW.bands(4, YT, CUT)), lb = svgs(S, XTW.bands(4, CUT, YT + HT));
-    if (d != null) S.cascade(ub.concat(lb), 1, { delay: d + T.Fade });
-    return { up: up.concat(ub), lo: lo.concat(lb) };
-  }
-  function upper() { return XTW.frame(YT, CUT + 1) + XTW.bands(1, YT, CUT)[0]; }
-  function lower() { return XTW.frame(CUT, YT + HT) + XTW.bands(1, CUT, YT + HT)[0]; }
-  function dims(S) {
-    var b = [XT, YT, XH, HT];
-    return D.dims(b, "top", F(S, "features"), { size: 38, off: 24 }) + PTW.dims(b, "left", F(S, "test"), { size: 38, off: 30 });
-  }
-  /* the name: over the dimension line 785 (baseline NAME.over); scene 13, without the line: right over the wall */
-  var NAME = { over: 124, wall: YT - 18 };
-  function name(S, base, motion) { return D.texAt(S, "X_{\\mathrm{test}}", XT, base, 52, { col: DATA + "Word", motion: motion }); }
-  /* the envelope: its body (the lower 0.54 of the drawing) centred on y 517; its box while sealed */
-  var ENV = { cx: XT + XH + 143, s: 150, top: 517 - 0.72 * 150 };
-  var EBOX = [ENV.cx - 0.411 * ENV.s, ENV.top + 0.449 * ENV.s, 0.822 * ENV.s, 0.542 * ENV.s];
-  function envelope(which) { return D.drawing(which || "envelope", ENV.cx, ENV.top, ENV.s); }
+  /* ==== Kaggle's side: the frame in two pieces, the left one drawn at scene 11's place */
+  var K = { x0: 901.5, x1: 1822.5, y0: 101.5, y1: 956.5, join: 1400, arm: 740, wide: -220 };
+  function karm(l) { return [[K.x0 + l, K.y0], [K.x0, K.y0], [K.x0, K.y1], [K.x0 + l, K.y1]]; }
+  var KLEFT = D.pline(karm(K.arm - 4), V("Paper"), 7, { cap: "butt", join: "miter" }) + D.pline(karm(K.arm), V("Grey"), 3, { cap: "butt", join: "miter" }) +
+    D.rect(K.x0 + 22, K.y0 - 18, 134, 36, V("Paper")) + word(K.x0 + 34, K.y0, "Kaggle", "start");
+  var KRIGHT = D.pline([[K.join, K.y0], [K.x1, K.y0], [K.x1, K.y1], [K.join, K.y1]], V("Grey"), 3, { cap: "butt", join: "miter" });
+  /* the frame as it stands from scene 12's first click on */
+  function kaggle(S) { S.svg(KRIGHT); put(S, KLEFT, K.wide, 0); }
 
-  /* ==== submission.csv under X_test: the file drawing (100 px) and its first lines right of it (the head, Grey, and the
-     rows of "example submission" and "...", Ink), the two centred together under X_test */
-  var FILE = (function () {
+  /* ==== the spreadsheet submission.csv (drawn at scene 11's place) and the envelope with its name */
+  var ROWS4 = (function () {
     var rows = [], rx = /\((\d+), (-?[\d.]+)\)/g, m;
-    while ((m = rx.exec(PT.value("example submission")))) rows.push(m[1] + ", " + m[2]);
-    var lines = ["ID, prediction"].concat(rows, "..."), s = 100, w = PTD.width("file", s), gap = 24, pitch = 36, top = YT + HT + 24;
-    var tw = 0.5 * T.Code * Math.max.apply(null, lines.map(function (l) { return l.length; }));
-    var x0 = XT + (XH - w - gap - tw) / 2, h = pitch * (lines.length - 1) + 0.7 * T.Code;
-    return { lines: lines, s: s, cx: x0 + w / 2, cy: top + h / 2, x: x0 + w + gap, x1: x0 + w + gap + tw, y0: top + 0.35 * T.Code, pitch: pitch };
+    while ((m = rx.exec(PT.value("example submission")))) rows.push([m[1], m[2]]);
+    return rows;
   })();
-  /* the drawing's middle: 0.48 of its square */
-  function sheet(cx, cy, s) { return PTD.drawing("file", cx, cy - 0.48 * s, s); }
-  function file(S) {
-    F(S, "example submission");
-    return sheet(FILE.cx, FILE.cy, FILE.s) + FILE.lines.map(function (l, i) {
-      return D.mono(l, FILE.x, FILE.y0 + FILE.pitch * i, T.Code, V(i ? "Ink" : "Grey"), "start");
+  var SH = PTW.sheet({ x: 160, y: 372, rows: ROWS4 }), SHEET = SH.markup(), SEND = 790;
+  var ENV = { cx: 1560, s: 280, top: 640 - 0.72 * 280 };
+  function ebox(dx) { return [ENV.cx + dx - 0.411 * ENV.s, ENV.top + 0.449 * ENV.s, 0.822 * ENV.s, 0.542 * ENV.s]; }
+  function envelope(which, dx) { return D.drawing(which, ENV.cx + (dx || 0), ENV.top, ENV.s); }
+  var NAME = { size: 48, x: 712, over: [1520, 536] };   // over: y_test's name over the envelope (its left end, baseline)
+
+  /* ==== the two rows: a, y hat_test, over b, y_test */
+  var R = { x: 836, w: 840, h: 62, pitch: 140, cw: 124, ch: 46, a: { cy: 167, role: LIME }, b: { cy: 249, role: LILAC } };
+  function cx(k) { return R.x + R.pitch * (k + 0.5); }
+  function rowBox(r) { return D.rect(R.x, R[r].cy - R.h / 2, R.w, R.h, V("Box")); }
+  function chip(r, k, s) {
+    var cy = R[r].cy;
+    return D.rect(cx(k) - R.cw / 2, cy - R.ch / 2, R.cw, R.ch, V(R[r].role)) + PTW.figure(cx(k), cy + 13, s);
+  }
+  function chips(r, v) { return v.map(function (s, k) { return chip(r, k, s); }); }
+  /* "...": one chip over the places of minutes 5 and 6 */
+  function dots(r) {
+    var cy = R[r].cy, x0 = cx(4) - R.cw / 2;
+    return D.rect(x0, cy - R.ch / 2, R.pitch + R.cw, R.ch, V(R[r].role)) + PTW.figure(x0 + (R.pitch + R.cw) / 2, cy + 5, "...");
+  }
+  function nameA(S, o) { o = o || {}; o.col = LIME + "Word"; return D.texAt(S, YHAT, NAME.x, R.a.cy + 11, NAME.size, o); }
+  function nameB(S, x, base) { return D.texAt(S, Y, x, base, NAME.size, { col: LILAC + "Word" }); }
+  var NB = [NAME.x, R.b.cy + 11];
+
+  /* ==== the rows as all test minutes: 137 thin cells, cut after the public share; part 0 the left one, 1 the right one */
+  var SHARES = list("leaderboard shares").map(Number), CELLS = 137, CUT = Math.round(CELLS * SHARES[0] / 100), APART = 44;
+  function cellX(j) { return R.x + 9 + 6 * j; }
+  function partBox(p) { return p ? [cellX(CUT) - 8, R.x + R.w] : [R.x, cellX(CUT) - 2 + 8]; }
+  function stripBox(r, p) { var b = partBox(p); return D.rect(b[0], R[r].cy - R.h / 2, b[1] - b[0], R.h, V("Box")); }
+  function stripCells(r, p) {
+    var rnd = PTW.rand(r === "a" ? 71 : 72), by = {}, j, f;
+    for (j = 0; j < CELLS; j += 1) {
+      f = r === "a" || rnd() < PTW.ROLES.test.share ? R[r].role : "Ghost";
+      if ((j < CUT) === !p) by[f] = (by[f] || "") + "M" + cellX(j) + " " + (R[r].cy - R.ch / 2) + "h4v" + R.ch + "h-4z";
+    }
+    return Object.keys(by).map(function (q) { return '<path d="' + by[q] + '" style="fill:' + V(q) + '"/>'; }).join("");
+  }
+  /* both rows on stage S, o as S.svg's: their boxes, then their cells (a box never covers the cells of the other part);
+     returns the elements of the right part */
+  function strips(S, o) {
+    var right = [];
+    [stripBox, stripCells].forEach(function (draw) {
+      ["a", "b"].forEach(function (r) { S.svg(draw(r, 0), o); right.push(S.svg(draw(r, 1), o)); });
+    });
+    return right;
+  }
+
+  /* ==== the plot: per minute the two distances from the average line */
+  var P = { y: 302, h: 216, u: 20, avg: 390, bw: 44, dx: 30, up: 4, down: 6 };
+  function plot() {
+    var s = D.rect(R.x, P.y, R.w, P.h, V("Box")), i;
+    for (i = -P.down; i <= P.up; i += 1) if (i) s += D.line(R.x + 8, P.avg - P.u * i, R.x + R.w - 8, P.avg - P.u * i, V("Unlit"), 1.5);
+    return s;
+  }
+  function avgLine() { return D.line(R.x + 8, P.avg, R.x + R.w - 8, P.avg, V("White"), 3); }
+  function side(r) { return r === "a" ? -P.dx : P.dx; }
+  function bar(r, k, v) { var x = cx(k) + side(r); return D.line(x, P.avg, x, P.avg - P.u * v, V(R[r].role), P.bw); }
+  function bars(r, v) { return v.map(function (q, k) { return bar(r, k, q); }).join(""); }
+  /* the two bars of minute k as marks that leave the plot, an edge of Box round each; their box */
+  function pairBox(k, va, vb) {
+    var y0 = P.avg - P.u * Math.max(0, va, vb) - 4, y1 = P.avg - P.u * Math.min(0, va, vb) + 4;
+    return [cx(k) - 60, y0, 120, y1 - y0];
+  }
+  function pair(k, va, vb) {
+    return [["a", va], ["b", vb]].map(function (q) {
+      return D.rect(cx(k) + side(q[0]) - P.bw / 2, P.avg - P.u * Math.max(0, q[1]), P.bw, P.u * Math.abs(q[1]), V(R[q[0]].role), { stroke: V("Box"), sw: 4 });
     }).join("");
   }
-
-  /* ==== the predictions right of X_test, y hat (as the method draws it, 48 px) under them */
-  var PRW = PTW.vector({ x: XT + XH + 32, y: YT, h: HT, role: "pred", seed: 62 });
-  function yhat(S, motion) {
-    return D.texAt(S, "\\hat y", XT + XH + 36, YT + HT + 58, 48, { anchor: "middle", col: PRED + "Word", motion: motion });
+  /* the best predictions, dashed round our bars: White on a ground of Box */
+  function dashed(v) {
+    return v.map(function (q, k) {
+      var x = cx(k) + side("a"), w = P.bw / 2 + 5, y = P.avg - P.u * q, pts = [[x - w, P.avg], [x - w, y], [x + w, y], [x + w, P.avg]];
+      return D.pline(pts, V("Box"), 7, { cap: "butt", join: "miter" }) + D.pline(pts, V("White"), 3, { cap: "butt", join: "miter", dash: "8 5" });
+    });
+  }
+  /* on click at the bars of y hat_test (element it) grow or shrink from the values old to the values nu */
+  function morph(S, it, at, old, nu, delay) {
+    play(S, at, function (Q) {
+      Array.prototype.forEach.call(it.el.querySelectorAll("line"), function (l, k) {
+        var about = function (s) { return "translate(0px, " + P.avg + "px) scale(1, " + s + ") translate(0px, " + -P.avg + "px)"; };
+        l.style.transformOrigin = "0px 0px";
+        Q.run(l, [{ transform: about(old[k] / nu[k]) }, { transform: about(1) }], delay, T.GlideAside);
+      });
+    });
   }
 
-  /* ==== a result panel: its White face 200 x 82 centred on (cx, cy), the halo (RHalo), its Box; card: the face with a
+  /* ==== the products under the plot, their signs written */
+  var PROD = { cy: 556, size: 42 };
+  function product(k, s) { return PTW.figure(cx(k), PROD.cy + 14, (s.charAt(0) === "-" ? "" : "+") + s, { size: PROD.size }); }
+  function products(key) { return list(key).map(function (s, k) { return product(k, s); }); }
+  function productWord() { return word(R.x - 14, PROD.cy, "product", "end"); }
+
+  /* ==== a score's panel: its White face 200 x 82 centred on (x, y), the halo (RHalo), its Box; its title over it; its
      figure (Value) */
-  var PW = 200, PH = 82, BOXH = PH + 2 * (T.Halo + T.BoxPad);
-  function face(cx, cy) { return D.rect(cx - PW / 2, cy - PH / 2, PW, PH, V("White")); }
-  function panel(cx, cy, title) {
+  var PW = 200, PH = 82, BOXH = PH + 2 * (T.Halo + T.BoxPad), BOXW = PW + 2 * (T.Halo + T.BoxPad);
+  function panel(x, y) {
     var h = T.Halo, p = T.BoxPad;
-    return D.rect(cx - PW / 2 - h - p, cy - PH / 2 - h - p, PW + 2 * (h + p), BOXH, V("Box")) +
-      D.rect(cx - PW / 2 - h, cy - PH / 2 - h, PW + 2 * h, PH + 2 * h, V("RHalo")) + face(cx, cy) + word(cx, cy - BOXH / 2 - 24, title);
+    return D.rect(x - BOXW / 2, y - BOXH / 2, BOXW, BOXH, V("Box")) + D.rect(x - PW / 2 - h, y - PH / 2 - h, PW + 2 * h, PH + 2 * h, V("RHalo")) +
+      D.rect(x - PW / 2, y - PH / 2, PW, PH, V("White"));
   }
-  function card(cx, cy, fig) { return face(cx, cy) + D.fig(cx, cy, fig, T.Value, V("Ink")); }
+  function title(x, y, s) { return word(x, y - BOXH / 2 - 24, s); }
+  function face(x, y, s) { return D.fig(x, y, PT.minus(s), T.Value, V("Ink")); }
+  var SC = { x: 1676, y: 700 };
+  function pbox(x, y) { return [x - BOXW / 2, y - BOXH / 2, BOXW, BOXH]; }
 
-  /* ==== scene 12: the panel Pearson and the number line */
-  var PX = 1572, PY = 480, NL = { x0: 1372, x1: 1772, y: 690, near: 0.15 };
-  function on(v) { return (NL.x0 + NL.x1) / 2 + (NL.x1 - NL.x0) / 2 * v; }
-  function line() {
-    return D.line(NL.x0, NL.y, NL.x1, NL.y, V("Ink"), 3) + [-1, 0, 1].map(function (v) {
-      return D.line(on(v), NL.y - 10, on(v), NL.y + 10, V("Ink"), 3);
-    }).join("");
+  /* ==== the formula left of the panel, one line, its right end at EQ.x, its baseline at EQ.base (its middle on the
+     panel's): r = numerator / denominator = 30 / 40 =. eqSrc(show, other): its TeX, the parts of show drawn ("r", "sum",
+     "a", "b", "line", "ra", "rb", "is", "30", "share", "40", "="), the others transparent; what stands left of 30 / 40
+     only when show names a part of it; 30 / 40 at the heights of the long fraction (HIGH, LOW: the struts of its
+     numerator and its denominator, KaTeX 0.16.11); other: other figures in their places, { 30: "3" } */
+  var EQ = { size: 44, x: SC.x - BOXW / 2 - 14, base: SC.y + 0.25 * 44 };
+  var EQL = 1436;   // 8 px left of 30 / 40: the tips of its captions
+  var HIGH = "\\rule[-0.2997em]{0em}{1.1309em}", LOW = "\\rule[-0.4872em]{0em}{1.84em}";
+  function eqSrc(show, other) {
+    var on = {}, left;
+    show.split(" ").forEach(function (p) { on[p] = 1; });
+    left = ["r", "sum", "a", "b", "line", "ra", "rb", "is"].some(function (p) { return on[p]; });
+    function c(col, t) { return "\\textcolor{" + col + "}{" + t + "}"; }
+    function part(p, t, col) { return c(on[p] ? col || D.C.Ink : "transparent", t); }
+    var A = "(\\hat y_i - \\bar{\\hat y})", B = "(y_i - \\bar y)", lime = D.C[LIME + "Word"], lilac = D.C[LILAC + "Word"];
+    var over = part("sum", "\\textstyle\\sum_i ") + part("a", A, lime) + part("b", B, lilac);
+    var n30 = other && other[30] || list("pearson sum")[0], n40 = other && other[40] ? "\\mathclap{" + other[40] + "}" : list("pearson largest")[0];
+    /* a root: its sign and its sum in Ink, the distance in its colour; both roots of one height */
+    function root(p, t, col) { return part(p, "\\sqrt{\\vphantom{{(\\bar{\\hat y})}^2}\\textstyle\\sum_i {" + part(p, t, col) + "}^2}"); }
+    return (left ? part("r", "r =") + part("line", "\\dfrac{" + over + "}{" + root("ra", A, lime) + "\\," + root("rb", B, lilac) + "}") + part("is", "=") : "") +
+      part("share", "\\dfrac{" + HIGH + part("30", n30) + "}{" + LOW + part("40", n40) + "}") + part("=", "=");
   }
-  function ticks(S) {
+  /* the y of a line whose baseline stands at EQ.base: DL.texAt counts from the top of an ordinary line (0.912 em), a
+     taller one holds its baseline lower, at the height of its struts */
+  function eqY(src) {
+    var up = 0.912;
+    D.m(src).replace(/class="strut" style="height:([\d.]+)em;(?:vertical-align:(-?[\d.]+)em;)?"/g, function (all, h, v) { up = Math.max(up, +h + +(v || 0)); });
+    return EQ.base - (up - 0.912) * EQ.size;
+  }
+  function eq(S, show, o) {
+    var src = eqSrc(show);
+    o = o || {};
+    o.anchor = "end";
+    return D.texAt(S, src, EQ.x, eqY(src), EQ.size, o);
+  }
+
+  /* the TeX src as a line of the formula, shown from from after the click for ms (Q: play's) */
+  function figureAt(Q, src, from, ms) {
+    Q.show(Q.layer('<div class="tex" style="position:absolute; right:0; top:' + D.f2(-0.912 * EQ.size) + "px; font-size:" + EQ.size + 'px">' + D.m(src) + "</div>", EQ.x, eqY(src)),
+      [{}, {}], from, ms, "linear");
+  }
+
+  /* ==== the number line of scene 14 */
+  var NL = { x: 1250, u: 426, y: 796 };
+  function on(v) { return NL.x + NL.u * v; }
+  function numberLine(S) {
     var lists = F(S, "axes").split("; "), t = lists[lists.length - 1].replace(/^[a-z ]+/i, "").split(", ");
-    return t.map(function (v, i) { return D.fig(on(i - 1), NL.y + 44, v, T.Value, V("Grey"), { weight: 700 }); }).join("") +
-      word(on(-1), NL.y - 48, "opposite") + word(on(0), NL.y - 48, "no link") + word(on(1), NL.y - 48, "exact");
-  }
-  /* the part of the line near 0, lit as a score panel: White 20 px high, its halo 4 px, its Box 5 px (White on Paper alone
-     does not read); it lies under the line */
-  function nearZero() {
-    var x = on(-NL.near), w = on(NL.near) - x;
-    return [[9, "Box"], [4, "RHalo"], [0, "White"]].map(function (r) {
-      return D.rect(x - r[0], NL.y - 10 - r[0], w + 2 * r[0], 20 + 2 * r[0], V(r[1]));
+    return D.line(on(-1), NL.y, on(1), NL.y, V("Ink"), 3) + t.map(function (v, i) {
+      return D.line(on(i - 1), NL.y - 11, on(i - 1), NL.y + 11, V("Ink"), 3) + D.fig(on(i - 1), NL.y + 46, v, T.Value, V("Grey"), { weight: 700 });
     }).join("");
   }
+  function under(v, s) { return word(on(v), NL.y + 92, s); }
+  function peak(x) { return D.poly([[x, NL.y - 5], [x - 13, NL.y - 28], [x + 13, NL.y - 28]], V("Ink")); }
+  /* a score's flag: its panel right of a pole that stands on the line at the score */
+  function flagX(v) { return on(v) + BOXW / 2 - 1.5; }
+  function pole(v) { return D.line(on(v), SC.y + BOXH / 2 - 1, on(v), NL.y, V("Ink"), 3) + D.circ(on(v), NL.y, 6, V("Ink")); }
 
-  /* ==== scene 13: the middles of the two parts and of their panels; the private part's frame: a White line 3 px, 2 px
-     inside the part's edge */
-  var LO = { y: CUT + GAP, h: YT + HT - CUT }, PUB = (YT + CUT) / 2, PRI = LO.y + LO.h / 2;
-  function frame() { return '<g class="lt">' + D.rect(XT + 3.5, LO.y + 3.5, XH - 7, LO.h - 7, "none", { stroke: V("White"), sw: 3 }) + "</g>"; }
-
-  /* ==== the captions that stand on a scene's last click, [text, options]: PT.cap draws them there, goneCap fades them
-     in the next scene */
+  /* ==== the captions that stand on a scene's last click, [text, options]: PT.cap draws them there, goneCap fades them in
+     the next scene */
   function capCrowd(S) {
     return ["DRW's competition drew " + F(S, "teams") + " teams; it has ended, and Kaggle still scores late submissions.",
       { to: [C6[0], C6[1], CW, CH], side: "below", in: 2 }];
   }
-  function capFile() {
-    return ["A submission: one prediction per test minute, in <code>submission.csv</code>.",
-      { at: [FILE.x1 + 6, FILE.cy], side: "right", gap: 40, w: 560, p: 90, in: 2 }];
+  function capSealed(dx) {
+    return ["Kaggle keeps the true moves, " + sym(LILAC, Y) + ", sealed.", { to: ebox(dx || 0), side: "below", w: 400, p: 200, delay: T.Fade + T.DropIn }];
   }
   function capSend(S) {
-    return ["The notebook's last cell sends it; Kaggle takes at most " + F(S, "per day") + " a day.", { to: EBOX, side: "right", in: 3, delay: T.Fly }];
+    return ["The notebook's last cell sends it; Kaggle takes at most " + F(S, "per day") + " a day.",
+      { to: [160 + SEND, 372, SH.box.w, SH.box.h], side: "above", w: 560, in: 2, delay: T.GlideAside }];
+  }
+  function capScore() {
+    return ["The score says how well the two move together: the Pearson correlation.", { to: pbox(SC.x, SC.y), side: "below", w: 660, p: 540, in: 3, delay: 1900 }];
+  }
+  function capMean() {
+    return ["A bar over a letter: its average.", { at: [1344, 792], side: "below", w: 540, p: 270, in: 7, delay: 2400 }];
+  }
+  function best(S) { return F(S, "leaderboard").split(", ")[0].split(" ")[1]; }
+  function capNoise(S) {
+    return ["Market moves are mostly noise, so even the best score stays near 0.", { at: [flagX(+best(S)), SC.y - BOXH / 2 - 46], side: "above", w: 620, p: 310, in: 4, delay: 2200 }];
   }
 
   /* ==== scene 10 */
@@ -5875,97 +6350,305 @@ window.PT_PIECES = [
     PT.say(S, [{ text: "Kaggle: a website where companies post data and teams compete to predict it." }]);
     S.cascade(svgs(S, rowsOf(C6)), 1);
     S.svg(teams(S, C6), { motion: "popIn" });
-    PT.cap.apply(PT, [S].concat(capCrowd(S)));
+    cap(S, capCrowd(S));
   } });
 
-  /* ==== scene 11: the test minutes and the sealed envelope; the submission */
-  PT.scene(11, { title: "A submission", build: function (S) {
+  /* ==== scene 11: the spreadsheet left, Kaggle's side right; the spreadsheet goes over */
+  PT.scene(11, { title: "Your submission", build: function (S) {
     PT.say(S, []);
     gone(S, crowd(C6) + teams(S, C6));
     goneCap(S, capCrowd(S));
-    var B = T.CrossFade, C = B + T.Fade, E = C + T.Cascade / 2;
-    xtest(S, B);
-    S.svg(dims(S), { motion: { name: "drawOn", delay: C } });
-    name(S, NAME.over, { name: "popIn", ink: true, delay: C });
-    PT.cap(S, "The test minutes: " + F(S, "test") + " rows.", { at: [XT + XH + 6, 300], side: "right", w: 540, delay: C + T.PopIn, out: 2 });
-    /* click 2: submission.csv; click 3: its copy flies into the envelope (it lies under the envelope) */
-    S.svg(file(S), { in: 2, motion: "popIn" });
-    S.svg(sheet(ENV.cx, EBOX[1] + EBOX[3] / 2, 56), { in: 3, motion: { name: "fly", from: [FILE.cx, FILE.cy], k: FILE.s / 56 } });
-    S.svg(envelope(), { motion: { name: "dropIn", delay: E } });
-    PT.cap(S, "Kaggle keeps the moves of these minutes sealed.", { to: EBOX, side: "right", w: 470, delay: E + T.DropIn, out: 2 });
-    PT.cap.apply(PT, [S].concat(capFile()));
-    PT.cap.apply(PT, [S].concat(capSend(S)));
+    F(S, "example submission");
+    var B = T.CrossFade;
+    S.svg(KRIGHT, { delay: B });
+    S.svg(KLEFT, { delay: B });
+    var sheet = S.svg(SHEET, { motion: { name: "popIn", delay: T.Fade } });
+    PT.cap(S, "The spreadsheet <code>submission.csv</code>: one prediction per test minute.",
+      { to: [160, 372, SH.box.w, SH.box.h], side: "below", w: 540, p: 256, delay: T.Fade + T.PopIn, out: 2 });
+    S.svg(envelope("envelope"), { motion: { name: "dropIn", delay: B + T.Fade } });
+    var nm = nameB(S, NAME.over[0], NAME.over[1]);
+    S.motion(nm, 1, { name: "popIn", ink: true, delay: B + T.Fade }, { role: "in" });
+    var c = capSealed();
+    c[1].delay = B + T.Fade + T.DropIn;
+    cap(S, c);
+    /* click 2 */
+    S.glide(sheet, 2, { by: [SEND, 0] });
+    cap(S, capSend(S));
   } });
 
-  /* ==== scene 12: the score */
-  function capNear() {
-    return ["Market moves are mostly noise, so even the best scores stay near 0.", { at: [on(0), NL.y + 74], side: "below", w: 600, in: 3 }];
-  }
-  PT.scene(12, { title: "The score", build: function (S) {
+  /* ==== scene 12: the frame grows; the column becomes y hat_test; the envelope opens; the two are compared */
+  PT.scene(12, { title: "On Kaggle's side", build: function (S) {
     PT.say(S, []);
-    gone(S, file(S));
-    goneCap(S, capFile());
+    F(S, "example submission");
+    F(S, "pearson y");
+    var G = T.GlideAside, STEP = 130, y4 = list("pearson y").slice(0, ROWS4.length), n4 = ROWS4.length;
+    goneCap(S, capSealed());
     goneCap(S, capSend(S));
-    xtest(S);
-    S.svg(dims(S));
-    name(S, NAME.over);
-    S.svg(envelope());
-    /* the predictions, their name, the empty panel */
-    S.svg(PRW.frame(), { delay: T.Fade });
-    S.cascade(svgs(S, PRW.bands(8)), 1, { delay: 2 * T.Fade });
-    yhat(S, { name: "popIn", ink: true, delay: 2 * T.Fade });
-    S.svg(panel(PX, PY, "Pearson"), { motion: { name: "popIn", delay: 2 * T.Fade + T.Cascade / 2 } });
-    PT.cap(S, "The score: the Pearson correlation of the predictions " + D.m(D.tc(PRED, "\\hat y")) + " with the sealed moves.",
-      { at: [PX, PY - BOXH / 2 - 41], side: "above", delay: 2 * T.Fade + T.Cascade / 2 + T.PopIn, out: 2 });
-    /* click 3's lit part lies under the line of click 2 */
-    S.svg('<g class="lt">' + nearZero() + "</g>", { in: 3 });
-    S.svg(line(), { in: 2, motion: "drawOn" });
-    S.svg(ticks(S), { in: 2, motion: { name: "popIn", delay: T.DrawOn } });
-    var c = PT.cap(S, "1: the predictions rise and fall exactly with the moves; 0: no link.",
-      { at: [on(0), NL.y + 74], side: "below", w: 600, in: 2, delay: T.DrawOn + T.PopIn }), n = capNear();
-    n[1].after = c;
-    PT.cap(S, n[0], n[1]);
+    S.svg(KRIGHT);
+    var left = S.svg(KLEFT), sheet = put(S, SHEET, SEND, 0), sealed = S.svg(envelope("envelope")), nm = nameB(S, NAME.over[0], NAME.over[1]);
+    S.glide([left, sheet, sealed, nm], 1, { by: [K.wide, 0], open: true });
+    /* the predictions fly out of their cells into a row */
+    S.svg(rowBox("a"), { delay: G - T.Fade });
+    var out4 = ROWS4.map(function (r, i) { return chip("a", i, r[1]); }).concat(dots("a")).map(function (m) { return S.svg(m, { motion: AT_ONCE }); });
+    play(S, 1, function (Q) {
+      out4.forEach(function (it, i) {
+        var c = SH.cell(i, 1), k = i < n4 ? 1 : 0.5, x = i < n4 ? cx(i) : (cx(4) + cx(5)) / 2;
+        Q.run(it.el, [{ transform: "translate(" + (c.cx + SEND + K.wide - k * x) + "px, " + (c.cy - k * R.a.cy) + "px) scale(" + k + ")" },
+          { transform: "translate(0px, 0px) scale(1)" }], G + i * STEP, T.Fly);
+        Q.run(it.el, [{ opacity: 0 }, { opacity: 1 }], G + i * STEP, 0.15 * T.Fly);
+      });
+    });
+    nameA(S, { motion: { name: "popIn", ink: true, delay: G + T.Fly + n4 * STEP - T.Fade } });
+    PT.cap(S, "Kaggle turns the spreadsheet into a vector, " + sym(LIME, YHAT) + ".",
+      { to: [R.x, R.a.cy - R.h / 2, R.w, R.h], side: "below", along: 0.4, w: 800, p: 336, delay: G + T.Fly + n4 * STEP, out: 2 });
+    /* click 2: the envelope opens, the moves rise into their row, the name goes to its head */
+    S.svg(rowBox("b"), { in: 2, delay: T.CrossFade });
+    var open = S.svg(envelope("envelope_open", K.wide)), rise = [];
+    y4.forEach(function (s, i) { rise.push(S.svg(chip("b", i, s))); });
+    rise.push(S.svg(dots("b")));
+    S.unseal(sealed, open, 2, { env: { cx: ENV.cx + K.wide, top: ENV.top, s: ENV.s }, prices: rise });
+    /* the name's way, in stage px: between the rows and the spreadsheet */
+    S.glide(nm, 2, { delay: T.Fade, path: [[1206, 416], [1176, 385], [1141, 362], [1103, 347], [1060, 340], [810, 327], [769, 317], [737, 290], NB].map(function (q) {
+      return [q[0] - NAME.over[0] - K.wide, q[1] - NAME.over[1]];
+    }) });
+    PT.cap(S, "Then it opens the envelope and puts the moves, " + sym(LILAC, Y) + ", under the predictions.",
+      { to: ebox(K.wide), side: "below", w: 500, p: 200, in: 2, delay: T.Unseal, out: 3 });
+    /* click 3: minute by minute, White rings round the two; the score's panel */
+    var N = 5, each = 260;
+    play(S, 3, function (Q) {
+      var z = [R.x - 8, 120, R.w + 16, 170], fr = [], i;
+      for (i = 0; i < N - 1; i += 1) fr.push({ offset: i / (N - 1), transform: "translate(" + i * R.pitch + "px, 0px)", easing: "steps(1, end)" });
+      fr.push({ offset: 1, transform: "translate(" + (N - 2) * R.pitch + "px, 0px)" });
+      Q.show(Q.over(z, rings(0)), fr, 0, each * (N - 1), "linear");
+      Q.show(Q.over(z, rings(4, true)), [{}, {}], each * (N - 1), each, "linear");
+    });
+    S.svg(panel(SC.x, SC.y), { in: 3, motion: { name: "popIn", delay: each * N } });
+    S.svg(title(SC.x, SC.y, "score"), { in: 3, motion: { name: "popIn", delay: each * N } });
+    S.svg(face(SC.x, SC.y, "?"), { in: 3, motion: { name: "popIn", delay: each * N + T.PopIn / 2 } });
+    cap(S, capScore());
   } });
-
-  /* ==== scene 13: public and private; our run */
-  function capRank(S) {
-    return ["That private score would rank " + F(S, "rank") + " of " + F(S, "teams") + "; late submissions enter no leaderboard.",
-      { at: [PTR.x, C9[1] + CH + 26], side: "below", w: 430, in: 4, delay: T.Cascade + T.LightOn + T.PopIn }];
+  /* White rings 4 px, 2 px off the chips of minute k in both rows (wide: off the chip "...") */
+  function rings(k, wide) {
+    return ["a", "b"].map(function (r) { return ring(cx(k) - R.cw / 2, R[r].cy - R.ch / 2, wide ? R.pitch + R.cw : R.cw, R.ch); }).join("");
   }
-  /* the leader from the pointer down across the crowd to the caption's tip */
-  function stem() { return leader([[PTR.x, PTR.y + PTR.h], [PTR.x, C9[1] + CH + 20]]); }
-  PT.scene(13, { title: "Public and private", build: function (S) {
-    var pub = F(S, "public"), pri = F(S, "private"), shares = F(S, "leaderboard shares").split(", ");
-    PT.say(S, []);
-    gone(S, dims(S) + PRW.markup() + panel(PX, PY, "Pearson") + nearZero() + line() + ticks(S));
-    S.leave(yhat(S), 1, "crossFade");
-    goneCap(S, capNear());
-    /* the test minutes split: the upper part stays, the lower part glides down */
-    S.glide(xtest(S).lo, 1, { by: [0, GAP], open: true });
-    S.glide(name(S, NAME.over), 1, { by: [0, NAME.wall - NAME.over], open: true });
-    S.svg(panel(ENV.cx, PUB, "public"), { motion: { name: "popIn", delay: T.GlideAside } });
-    PT.cap(S, "While the competition ran, its leaderboard showed a public score, on " + shares[0] + "% of the test minutes.",
-      { at: [XT - 6, 405], side: "left", w: 608, delay: T.GlideAside + T.PopIn, out: 2 });
-    /* click 2: the private part */
-    S.svg(frame(), { in: 2 });
-    S.svg(panel(ENV.cx, PRI, "private"), { in: 2, motion: "popIn" });
-    PT.cap(S, "The private score, on the other " + shares[1] + "%, stayed hidden until the end and made the final ranking.",
-      { at: [XT - 6, 690], side: "left", w: 608, in: 2, delay: T.PopIn, out: 3 });
-    /* click 3: the envelope opens, a card with the score rises into each panel */
-    var sealed = S.svg(envelope()), open = S.svg(envelope("envelope_open"));
-    S.unseal(sealed, open, 3, { env: ENV, prices: [S.svg(card(ENV.cx, PUB, pub)), S.svg(card(ENV.cx, PRI, pri))] });
-    PT.cap(S, "The two scores of our run differ: they come from different minutes.",
-      { at: [EBOX[0] + EBOX[2] + 6, 500], side: "right", gap: 87, p: 75, in: 3, delay: T.Unseal, out: 4 });
-    /* click 4: the crowd, ours lit, the pointer and its leader to the caption */
-    S.cascade(svgs(S, rowsOf(C9)), 4);
-    S.svg(teams(S, C9), { in: 4, motion: "popIn" });
-    S.svg(stem(), { in: 4, motion: { name: "crossFade", delay: T.Cascade + T.LightOn } });
-    S.svg(ours(), { in: 4, motion: { name: "crossFade", dur: T.LightOn, delay: T.Cascade } });
-    S.svg(pointer(), { in: 4, motion: { name: "popIn", delay: T.Cascade + T.LightOn } });
-    PT.cap.apply(PT, [S].concat(capRank(S)));
+  function ring(x, y, w, h) { return D.rect(x - 4, y - 4, w + 8, h + 8, "none", { stroke: V("White"), sw: 4 }); }
+
+  /* ==== scene 13: what the Pearson correlation measures and how it is computed */
+  PT.scene(13, { title: "The Pearson correlation", build: function (S) {
+    var ya = list("pearson y hat"), yb = list("pearson y"), a = list("pearson y hat steps"), b = list("pearson y steps"), sums = list("pearson sums"), bestSums = list("pearson best sums");
+    ["pearson y hat", "pearson y", "pearson y hat steps", "pearson y steps", "pearson products", "pearson sums", "pearson sum", "pearson best sums", "pearson largest", "pearson score"]
+      .forEach(function (key) { F(S, key); });
+    var STEP = 150, D0 = T.CrossFade + T.Fade;
+    PT.say(S, [{ text: "Six test minutes, an example.", out: 2 },
+      { text: "Are the predictions above their average when the moves are above theirs?", in: 2, out: 3, delay: T.CrossFade },
+      { text: "Is " + F(S, "pearson sum") + " much?", in: 5, out: 6 },
+      { text: "The same as a formula: the sum of the products, divided by the largest sum possible.", in: 7 }]);
+    kaggle(S);
+    gone(S, SHEET, SEND + K.wide, 0);
+    gone(S, envelope("envelope_open", K.wide));
+    goneCap(S, capScore());
+    S.svg(panel(SC.x, SC.y));
+    S.svg(title(SC.x, SC.y, "score"));
+    var unknown = S.svg(face(SC.x, SC.y, "?"));
+    /* the rows: "..." becomes minutes 5 and 6; on click 1 y_test's figures, on click 2 y hat_test's turn into their
+       distances from the average */
+    nameA(S);
+    nameB(S, NB[0], NB[1]);
+    S.svg(rowBox("a"));
+    S.svg(rowBox("b"));
+    chips("a", ya).forEach(function (m, i) { S.swap(S.svg(m), S.svg(chip("a", i, a[i])), 2, { name: "flip", delay: i * STEP }); });
+    chips("b", yb).forEach(function (m, i) { S.swap(S.svg(m), S.svg(chip("b", i, b[i])), 1, { name: "flip", delay: D0 + i * STEP }); });
+    gone(S, dots("a"));
+    gone(S, dots("b"));
+    /* the plot: click 1 y_test's bars, click 2 y hat_test's */
+    S.svg(plot(), { delay: T.CrossFade });
+    b.forEach(function (v, i) { S.svg(bar("b", i, +v), { motion: { name: "drawOn", delay: D0 + i * STEP } }); });
+    a.forEach(function (v, i) { S.svg(bar("a", i, +v), { in: 2, motion: { name: "drawOn", delay: i * STEP } }); });
+    S.svg(avgLine(), { delay: T.CrossFade });
+    S.svg(word(R.x - 14, P.avg, "average", "end"), { delay: T.CrossFade });
+    var plotBox = [R.x, P.y, R.w, P.h];
+    function under3(r) { return (cx(3) + side(r) - R.x) / R.w; }
+    PT.cap(S, "Each bar and its figure show how far the move lies from the average move, " + F(S, "pearson y average") + ", in steps of " + F(S, "pearson step") + ".",
+      { to: plotBox, side: "below", along: under3("b"), w: 780, p: 603, delay: D0 + 6 * STEP + T.DrawOn / 2, out: 2 });
+    PT.cap(S, "The same for the predictions, from their own average, " + F(S, "pearson y hat average") + ".", { to: plotBox, side: "below", along: under3("a"), w: 560, p: 400, in: 2, delay: T.CrossFade, out: 3 });
+    /* click 3: minute by minute, rings round the two figures and the two bars; the two bars go down into the product */
+    var hold = [1050, 950, 850, 760, 720, 720], start = [], t = 300, ON = 520;
+    hold.forEach(function (d) { start.push(t); t += d; });
+    play(S, 3, function (Q) {
+      var g = Q.over([R.x - 8, 120, R.w + 16, 410], rings(0) + ring(cx(0) - 60, P.y + 8, 120, P.h - 16)), fr = [], ALL = t - start[0];
+      start.forEach(function (s, i) {
+        var at0 = "translate(" + i * R.pitch + "px, 0px)";
+        fr.push({ offset: (s - start[0]) / ALL, transform: at0, easing: "linear" });
+        fr.push({ offset: (s - start[0] + hold[i] - (i < 5 ? 160 : 0)) / ALL, transform: at0, easing: D.RAW.Ease });
+        send(Q, pair(i, +a[i], +b[i]), pairBox(i, +a[i], +b[i]), [cx(i), PROD.cy], 0.6, s + 160, 520);
+      });
+      Q.show(g, fr, start[0], ALL, "linear");
+    });
+    S.svg(productWord(), { in: 3, delay: start[0] });
+    products("pearson products").forEach(function (m, i) { S.svg(m, { in: 3, motion: { name: "popIn", delay: start[i] + ON } }); });
+    PT.cap(S, "Bars on the same side give a positive product, on opposite sides a negative one.",
+      { at: [cx(1), PROD.cy + 28], side: "below", w: 413, p: 342, in: 3, delay: start[1] + ON + T.Fade, out: 4 });
+    PT.cap(S, "Tall bars count much, short ones little.", { at: [cx(3), PROD.cy + 28], side: "below", w: 390, p: 183, in: 3, delay: start[3] + ON + T.Fade, out: 4 });
+    /* click 4: the products go to their sum, which counts; it stands where the numerator will be */
+    var W = D.movieTimes(6), land = [], u = T.CrossFade + 500, sum = eq(S, "30", { in: 4 });
+    W.forEach(function (d) { land.push(u); u += d; });
+    play(S, 4, function (Q) {
+      var m = middle(S, sum);
+      products("pearson products").forEach(function (mk, i) {
+        /* minutes 1 to 4 under the row, then from the left; minute 5 from above, minute 6 from the right */
+        var to = i < 4 ? [m[0] - 68 - cx(i), m[1] - PROD.cy] : [m[0] + (i - 4) * 36 - cx(i), m[1] - 44 - PROD.cy];
+        Q.show(Q.over([cx(i) - 60, PROD.cy - 40, 120, 80], mk), curve(i < 4 ? [0, to[1] + 20] : [to[0] / 2, to[1] / 2], to), land[i] - 500, 500);
+        if (i < 5) figureAt(Q, eqSrc("30", { 30: sums[i] }), land[i], W[i]);
+      });
+    });
+    late(S, sum, 4, land[5], 0);
+    PT.cap(S, "Added up: " + F(S, "pearson sum") + ", an inner product, as in the market.", { at: [EQL, EQ.base - 42], side: "left", w: 510, p: 55, in: 4, delay: land[5] + T.Fade, out: 5 });
+    /* click 5: the largest sum possible: the dashed bars come minute by minute, their products count up under the line */
+    var B5 = T.CrossFade, E5 = 240, most = eq(S, "40", { in: 5 });
+    dashed(nums("pearson best")).forEach(function (m, i) { S.svg(m, { in: 5, motion: { name: "crossFade", dur: T.Fade, delay: B5 + i * E5 } }); });
+    eq(S, "share", { in: 5, delay: T.Fade });
+    play(S, 5, function (Q) { bestSums.forEach(function (s, i) { if (i < 5) figureAt(Q, eqSrc("40", { 40: s }), B5 + i * E5 + 100, E5); }); });
+    late(S, most, 5, B5 + 5 * E5 + 100, 0);
+    eq(S, "=", { in: 5, delay: B5 + 6 * E5 });
+    PT.cap(S, "Predictions as large as ours reach " + F(S, "pearson largest") + " at most: the dashed ones, which follow the moves exactly, at half their size.",
+      { at: [EQL, EQ.base + 38], side: "left", w: 680, p: 75, in: 5, delay: B5 + 6 * E5 + T.Fade, out: 6 });
+    /* click 6: the score */
+    S.swap(unknown, S.svg(face(SC.x, SC.y, F(S, "pearson score"))), 6, "flip");
+    PT.cap(S, "The score is the share of the largest sum that our predictions reach, so 1 is the best.", { to: pbox(SC.x, SC.y), side: "below", w: 760, p: 640, in: 6, delay: T.Flip, out: 7 });
+    /* click 7: the formula: the two figures of minute 2 go into the numerator, the two distances of minute i; then each row
+       as a whole goes under the line, into its root */
+    var line7 = eq(S, "r sum line is", { in: 7, motion: { name: "crossFade", delay: T.Fade } });
+    var F7 = [500, 700, 1450, 1650], ms7 = 600;
+    ["a", "b", "ra", "rb"].forEach(function (q, i) {
+      var r = i % 2 ? "b" : "a", v = i % 2 ? b : a, whole = i > 1, it = late(S, eq(S, q, { in: 7 }), 7, F7[i] + 0.75 * ms7, T.Fade);
+      play(S, 7, function (Q) {
+        var y = R[r].cy - R.h / 2, x1 = cx(1) - R.cw / 2 - 8, w1 = R.cw + 16;
+        if (whole) send(Q, rowBox(r) + chips(r, v).join(""), [R.x, y, R.w, R.h], middle(S, it), 0.33, F7[i], ms7, line7.el);
+        else send(Q, D.rect(x1, y, w1, R.h, V("Box")) + chip(r, 1, v[1]), [x1, y, w1, R.h], middle(S, it), 0.9, F7[i], ms7, line7.el);
+      });
+    });
+    cap(S, capMean());
   } });
 
-  /* ==== scene 14: your turn */
+  /* ==== scene 14: reading a score */
+  PT.scene(14, { title: "Reading a score", build: function (S) {
+    var ours6 = list("pearson y hat steps"), b = list("pearson y steps"), KEYS = ["pearson best", "pearson no link", "pearson against"], sets = KEYS.map(list);
+    ["pearson y hat steps", "pearson y steps", "pearson products", "pearson sum", "pearson largest", "pearson score", "pearson scores"].concat(KEYS, KEYS.map(function (q) { return q + " products"; }))
+      .forEach(function (key) { F(S, key); });
+    var scores = list("pearson scores"), top = best(S), M0 = T.Fade;
+    PT.say(S, [{ text: "The competition has " + F(S, "test") + " test minutes instead of six.", in: 4 }]);
+    kaggle(S);
+    goneTex(S, eq(S, "r sum a b line ra rb is 30 share 40 ="));
+    goneCap(S, capMean());
+    nameA(S);
+    nameB(S, NB[0], NB[1]);
+    S.svg(rowBox("a"));
+    S.svg(rowBox("b"));
+    var rowB = svgs(S, chips("b", b)), rowA = [ours6].concat(sets).map(function (v) { return svgs(S, chips("a", v)); });
+    var prods = ["pearson products"].concat(KEYS.map(function (q) { return q + " products"; })).map(function (key) { return svgs(S, products(key)); });
+    var bx = S.svg(plot()), barsB = b.map(function (v, i) { return S.svg(bar("b", i, +v)); });
+    /* y hat_test's bars, their figures and the products: set 1 on click 1 (from ours into the dashed bars, which go),
+       set 2 on click 2, set 3 on click 3 */
+    var barsA = sets.map(function (v) { return S.svg(bars("a", v.map(Number))); });
+    [0, 1, 2].forEach(function (i) {
+      var from = (i ? sets[i - 1] : ours6).map(Number), d = i ? 0 : M0;
+      if (i) S.swap(barsA[i - 1], barsA[i], i + 1, AT_ONCE);
+      else S.motion(barsA[0], 1, AT_ONCE, { role: "in" });
+      morph(S, barsA[i], i + 1, from, sets[i].map(Number), d);
+      rowA[i].forEach(function (it, q) { S.swap(it, rowA[i + 1][q], i + 1, { name: "flip", delay: d + 200 }); });
+      prods[i].forEach(function (it, q) { S.swap(it, prods[i + 1][q], i + 1, { name: "flip", delay: d + 400 }); });
+    });
+    dashed(nums("pearson best")).forEach(function (m) { S.leave(S.svg(m), 1, { name: "crossFade", delay: M0 + T.GlideAside }); });
+    var line0 = S.svg(avgLine()), lab = S.svg(word(R.x - 14, P.avg, "average", "end")), pw = S.svg(productWord());
+    /* the number line; the panel over it, its pointer, its figure */
+    var L0 = M0 + T.GlideAside, SL = T.GlideAside + T.CrossFade;
+    S.svg(numberLine(S), { motion: { name: "drawOn", delay: L0 } });
+    ["exact", "no link", "opposite"].forEach(function (s, i) { S.svg(under(1 - i, s), { in: i + 1, delay: i ? SL + T.GlideAside : L0 + T.DrawOn }); });
+    var pan = S.svg(panel(SC.x, SC.y)), ttl = S.svg(title(SC.x, SC.y, "score")), tip = S.svg(peak(SC.x), { motion: { name: "popIn", delay: L0 + T.DrawOn } });
+    var figs = scores.map(function (s, i) { return put(S, face(SC.x, SC.y, s), i > 1 ? -NL.u : 0, 0, { in: i + 1 }); });
+    S.swap(S.svg(face(SC.x, SC.y, PT.value("pearson score"))), figs[0], 1, { name: "flip", delay: L0 });
+    [1, 2].forEach(function (i) {
+      S.swap(figs[i - 1], figs[i], i + 1, { name: "crossFade", delay: T.GlideAside, dur: T.Fade });
+      S.glide([pan, ttl, tip, figs[i]], i + 1, { by: [-NL.u, 0], delay: SL, enters: true });
+    });
+    PT.cap(S, "Predictions that follow the moves exactly score 1, at any size.", { to: pbox(SC.x, SC.y), side: "left", w: 580, p: 60, delay: L0 + T.DrawOn, out: 2 });
+    PT.cap(S, "No link to the moves: the products cancel out, the score is 0.", { to: pbox(on(0), SC.y), side: "right", w: 395, p: 90, in: 2, delay: SL + T.GlideAside, out: 3 });
+    PT.cap(S, "Predictions exactly against the moves score &#8722;1.", { to: pbox(on(-1), SC.y), side: "right", w: 480, p: 60, in: 3, delay: SL + T.GlideAside, out: 4 });
+    /* click 4: the competition: the six minutes shrink to six thin cells, all the others come in beside them; then the
+       best team's score near 0 (our run's two scores open in scene 15) */
+    prods[3].concat([bx, barsA[2], line0, lab, pw, tip, ttl], barsB).forEach(function (it) { S.leave(it, 4, "crossFade"); });
+    rowA[3].concat(rowB).forEach(function (it) { S.leave(it, 4, AT_ONCE); });
+    strips(S, { in: 4, motion: AT_ONCE });
+    play(S, 4, function (Q) {
+      var x0 = R.x + (R.pitch - R.cw) / 2, w0 = R.w - (R.pitch - R.cw), k = (cellX(6) - 2 - x0) / w0, z = [R.x, R.a.cy - R.h / 2, R.w, R.b.cy - R.a.cy + R.h];
+      var six = ["a", "b"].map(function (r) {
+        return D.rect(x0, R[r].cy - R.ch / 2, w0, R.ch, V("Box")) + b.map(function (v, i) { return D.rect(cx(i) - R.cw / 2, R[r].cy - R.ch / 2, R.cw, R.ch, V(R[r].role)); }).join("");
+      }).join("");
+      Q.show(Q.over(z, six), [{}, {}], 0, T.Fade, "linear");
+      Q.show(Q.over(z, chips("a", KEYS.map(list)[2]).concat(chips("b", b)).join("")), [{}, { opacity: 0 }], 0, T.Fade, "linear");
+      Q.show(Q.over(z, six), [{ transform: "translate(0px, 0px) scale(1, 1)" }, { transform: "translate(" + D.f2(x0 * (1 - k)) + "px, 0px) scale(" + k + ", 1)" }], T.Fade, T.GlideAside);
+    });
+    var at = -2 * NL.u, go = T.Fade + T.GlideAside;
+    /* -1 goes, then the best team's score comes, "best team" over it; then the panel slides */
+    var f4 = put(S, face(SC.x, SC.y, top), at, 0, { in: 4, motion: { name: "crossFade", delay: go - T.Fade, dur: T.Fade } });
+    var t4 = put(S, title(SC.x, SC.y, "best team"), at, 0, { in: 4, delay: go - T.Fade });
+    S.leave(figs[2], 4, { name: "crossFade", delay: T.CrossFade, dur: T.Fade });
+    S.glide([pan, f4, t4], 4, { by: [flagX(+top) - SC.x - at, 0], delay: go, enters: true });
+    S.svg(pole(+top), { in: 4, motion: { name: "drawOn", delay: go + T.GlideAside } });
+    cap(S, capNoise(S));
+  } });
+
+  /* ==== scene 15: public and private; our run */
+  var Q15 = { y: 414, pub: Math.round((partBox(0)[0] + partBox(0)[1]) / 2), pri: Math.floor((partBox(1)[0] + partBox(1)[1]) / 2) + APART };
+  function capRank(S) {
+    return ["That private score would rank " + F(S, "rank") + " of " + F(S, "teams") + ".",
+      { at: [C15[0] - 8, sqAt(C15, RANK)[1] + SQ / 2], side: "left", w: 440, in: 4, delay: T.Cascade + T.LightOn + T.PopIn }];
+  }
+  function stem15() { return leader([[Q15.pri, Q15.y + BOXH / 2 + 4], [Q15.pri, tipAt(C15, -1)[1] - 21]]); }
+  function teams15(S) { return word(C15[0] + CW / 2, C15[1] + CH + 32, F(S, "teams") + " teams"); }
+  PT.scene(15, { title: "Public and private", build: function (S) {
+    var pub = F(S, "public"), pri = F(S, "private"), shares = F(S, "leaderboard shares").split(", "), G = T.GlideAside, RUN = 700;
+    var top = best(S), xb = flagX(+top);
+    PT.say(S, [{ text: "The two scores of our run differ: they come from different minutes.", in: 3, out: 4, delay: 2 * RUN + 2 * T.Flip },
+      { text: "Late submissions enter no leaderboard.", in: 4, delay: T.Cascade + T.LightOn + T.PopIn + T.Fade }]);
+    kaggle(S);
+    gone(S, numberLine(S) + under(1, "exact") + under(0, "no link") + under(-1, "opposite") + pole(+top) + panel(xb, SC.y) + title(xb, SC.y, "best team") + face(xb, SC.y, top));
+    goneCap(S, capNoise(S));
+    /* both vectors part: the right 51% glide away */
+    nameA(S);
+    nameB(S, NB[0], NB[1]);
+    S.glide(strips(S), 1, { by: [APART, 0], open: true });
+    function shield(x, s, at, d) {
+      [panel(x, Q15.y), title(x, Q15.y, s)].forEach(function (m) { S.svg(m, { in: at, motion: { name: "popIn", delay: d } }); });
+      return S.svg(face(x, Q15.y, "?"), { in: at, motion: { name: "popIn", delay: d } });
+    }
+    var q0 = shield(Q15.pub, "public", 1, G);
+    PT.cap(S, "While the competition ran, its leaderboard showed a public score, on " + shares[0] + "% of the test minutes.",
+      { to: pbox(Q15.pub, Q15.y), side: "below", w: 620, p: 310, delay: G + T.PopIn, out: 2 });
+    var q1 = shield(Q15.pri, "private", 2, 0);
+    PT.cap(S, "The private score, on the other " + shares[1] + "%, stayed hidden until the end and made the final ranking.",
+      { to: pbox(Q15.pri, Q15.y), side: "below", w: 620, p: 320, in: 2, delay: T.CrossFade, out: 3 });
+    /* click 3: the two vectors are compared, first over the public part, then over the private one */
+    play(S, 3, function (Q) {
+      [[partBox(0)[0], partBox(0)[1], 0], [partBox(1)[0] + APART, partBox(1)[1] + APART, RUN + T.Flip]].forEach(function (p) {
+        var d = Q.over([p[0] - 8, 120, 48, 170], ["a", "b"].map(function (r) {
+          return D.rect(p[0] + 4, R[r].cy - R.ch / 2 - 4, 16, R.ch + 8, "none", { stroke: V("White"), sw: 4 });
+        }).join(""));
+        Q.show(d, [{ transform: "translate(0px, 0px)" }, { transform: "translate(" + (p[1] - p[0] - 24) + "px, 0px)" }], p[2], RUN, "linear");
+      });
+    });
+    S.swap(q0, S.svg(face(Q15.pub, Q15.y, pub)), 3, { name: "flip", delay: RUN });
+    S.swap(q1, S.svg(face(Q15.pri, Q15.y, pri)), 3, { name: "flip", delay: 2 * RUN + T.Flip });
+    /* click 4: the crowd under the private score, a leader from the score to ours */
+    S.cascade(svgs(S, rowsOf(C15)), 4);
+    S.svg(teams15(S), { in: 4, motion: "popIn" });
+    S.svg(stem15(), { in: 4, motion: { name: "crossFade", delay: T.Cascade + T.LightOn } });
+    S.svg(ours(C15), { in: 4, motion: { name: "crossFade", dur: T.LightOn, delay: T.Cascade } });
+    S.svg(pointer(C15, -1), { in: 4, motion: { name: "popIn", delay: T.Cascade + T.LightOn } });
+    cap(S, capRank(S));
+  } });
+
+  /* ==== scene 16: your turn */
   /* the five marks: per rank its words (the rank Label, Grey; the score Value, Ink) and its leader; 1st left of its row,
      10th and 100th above, ours and 500th below, the words of a lower level ending left of the leaders of the higher one */
   function markWords(x, cy, w, f) {
@@ -5975,27 +6658,31 @@ window.PT_PIECES = [
       '<tspan style="font-weight:900;font-size:' + T.Value + "px;letter-spacing:-0.01em;fill:" + V("Ink") + '">' + f + "</tspan></text>";
   }
   function markOf(m) {
-    var p = sqAt(C9, m.r), cx = p[0] + SQ / 2, cy;
+    var p = sqAt(C9, m.r), x = p[0] + SQ / 2, cy;
     if (m.side === "left") {
       cy = p[1] + SQ / 2;
       return { words: markWords(p[0] - 40, cy, m.w, m.f), leader: leader([[p[0] - 32, cy], [p[0] - 2, cy]]) };
     }
     if (m.side === "top") {
       cy = C9[1] - 50 - 55 * (m.level - 1);
-      return { words: markWords(cx + 10, cy, m.w, m.f), leader: leader([[cx, cy + 21], [cx, p[1] - 2]]) };
+      return { words: markWords(x + 10, cy, m.w, m.f), leader: leader([[x, cy + 21], [x, p[1] - 2]]) };
     }
     cy = C9[1] + CH + 50 + 55 * (m.level - 1);
-    return { words: markWords(cx + 10, cy, m.w, m.f), leader: leader([[cx, m.from || p[1] + SQ + 2], [cx, cy - 21]]) };
+    return { words: markWords(x + 10, cy, m.w, m.f), leader: leader([[x, m.from || p[1] + SQ + 2], [x, cy - 21]]) };
   }
   var LINK = { x: 680, y: 747 };
-  PT.scene(14, { title: "Your turn", build: function (S) {
+  PT.scene(16, { title: "Your turn", build: function (S) {
     var board = F(S, "leaderboard").split(", ").map(function (e) { return e.split(" "); });
     var rank = F(S, "rank"), pri = F(S, "private");
     PT.say(S, [{ text: "Then improve it with Claude Code; the " + board[0][0] + " team reached " + board[0][1] + ".", in: 2 }]);
-    /* scene 13's last click fades: click 1 shows the link alone */
-    gone(S, upper() + down(lower(), GAP) + frame() + envelope("envelope_open") + panel(ENV.cx, PUB, "public") + panel(ENV.cx, PRI, "private") +
-      card(ENV.cx, PUB, F(S, "public")) + card(ENV.cx, PRI, pri) + crowd(C9) + teams(S, C9) + stem() + ours() + pointer());
-    S.leave(name(S, NAME.wall), 1, "crossFade");
+    /* scene 15's last click fades: click 1 shows the link alone */
+    gone(S, KRIGHT);
+    gone(S, KLEFT, K.wide, 0);
+    gone(S, stripBox("a", 0) + stripBox("b", 0) + stripCells("a", 0) + stripCells("b", 0) + panel(Q15.pub, Q15.y) + title(Q15.pub, Q15.y, "public") + face(Q15.pub, Q15.y, F(S, "public")) +
+      panel(Q15.pri, Q15.y) + title(Q15.pri, Q15.y, "private") + face(Q15.pri, Q15.y, pri) + crowd(C15) + teams15(S) + stem15() + ours(C15) + pointer(C15, -1));
+    gone(S, stripBox("a", 1) + stripBox("b", 1) + stripCells("a", 1) + stripCells("b", 1), APART, 0);
+    goneTex(S, nameA(S));
+    goneTex(S, nameB(S, NB[0], NB[1]));
     goneCap(S, capRank(S));
     /* the link: an a element, its text Inconsolata (Code), Ink, broken after "AIP-PAGE/" */
     var link = F(S, "link"), cut = link.indexOf("AIP-PAGE/") + "AIP-PAGE/".length;
@@ -6003,21 +6690,21 @@ window.PT_PIECES = [
       '" target="_blank" rel="noopener" style="color:' + V("Ink") + '; text-decoration:none">' + link.slice(0, cut) + "<br>" +
       link.slice(cut) + "</a></div>", LINK.x, LINK.y, { delay: T.CrossFade });
     PT.cap(S, "Open the notebook, save a copy, follow its setup, Run all.", { at: [LINK.x + 80, LINK.y - 6], side: "above", p: 80, delay: T.CrossFade + T.Fade });
-    /* click 2: the crowd as in scene 13, ours lit, the pointer; the five marks, one after another */
+    /* click 2: the crowd, ours lit, the pointer; the five marks, one after another */
     S.svg(crowd(C9), { in: 2, motion: "crossFade" });
     S.svg(word(C9[0] - 24, C9[1] + CH / 2, F(S, "teams") + " teams", "end"), { in: 2, motion: "crossFade" });
     var by = {}, d0 = T.CrossFade + T.LightOn + T.PopIn, words = [];
     board.forEach(function (e) { by[parseInt(e[0], 10)] = e; });
     [{ r: 1, side: "left" }, { r: 10, side: "top", level: 1 }, { r: 100, side: "top", level: 2 },
-      { r: RANK, side: "bottom", level: 1, w: "ours " + rank + "th", f: pri, from: PTR.y + PTR.h }, { r: 500, side: "bottom", level: 2 }
+      { r: RANK, side: "bottom", level: 1, w: "ours " + rank + "th", f: pri, from: tipAt(C9, 1)[1] + 21 }, { r: 500, side: "bottom", level: 2 }
     ].forEach(function (m, k) {
       if (!m.w) { m.w = by[m.r][0]; m.f = by[m.r][1]; }
       var mk = markOf(m), d = d0 + k * T.Stagger;
       S.svg(mk.leader, { in: 2, motion: { name: "drawOn", delay: d } });
       words.push([mk.words, d]);
     });
-    S.svg(ours(), { in: 2, motion: { name: "crossFade", dur: T.LightOn, delay: T.CrossFade } });
-    S.svg(pointer(), { in: 2, motion: { name: "popIn", delay: T.CrossFade + T.LightOn } });
+    S.svg(ours(C9), { in: 2, motion: { name: "crossFade", dur: T.LightOn, delay: T.CrossFade } });
+    S.svg(pointer(C9, 1), { in: 2, motion: { name: "popIn", delay: T.CrossFade + T.LightOn } });
     words.forEach(function (w) { S.svg(w[0], { in: 2, motion: { name: "popIn", delay: w[1] } }); });
   } });
 })();

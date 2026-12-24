@@ -4135,7 +4135,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
      through AIPR.engine (its keys and buttons caught before the engine sees them), the shell through AIPR.leave
      (lc-app.js); a link of the page (the end buttons, the last slide's button) leaves as Next does, a tab of the
      shell asks the recap to open its address ("open"), a link with target _blank opens in a new tab as the browser
-     opens it (PyTorch 1, 22 December 2026: the notebook's link of scene 14);
+     opens it (PyTorch 1, 22 December 2026: the notebook's link of the last scene);
    - takes the keys that reach the recap's own document ("key": a keydown on this document), a new address of its
      own ("hash": location.replace, no entry in the history) and "show" (the hold ends);
    - leaves full screen to the recap: the engine's and the shell's Full screen buttons are not drawn (the recap's frame
@@ -4238,7 +4238,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 
   /* the links: a tab of the shell asks for its address; any other link of the page (an end button, the last slide's
      button) leads on as Next does. A click with a modifier key, and a link that opens a new tab (target _blank: the
-     notebook's link, PyTorch 1 scene 14), the browser opens as it does */
+     notebook's link, PyTorch 1's last scene), the browser opens as it does */
   doc.addEventListener("click", function (e) {
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a || a.target === "_blank" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -4304,7 +4304,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 </script>
 <script id="pt-facts">
 window.PT_FACTS = {
- "axes": "price 99, 100, 101, 102; groups 1, 20; correlation -1, 0, 1",
+ "axes": "price 99, 100, 101, 102; correlation -1, 0, 1",
  "batch": "4,096",
  "batches": "103",
  "epochs": "4",
@@ -4313,12 +4313,14 @@ window.PT_FACTS = {
  "example price": "100.5, 101",
  "example relu": "-2, 0, 2",
  "example row": "12.5, 8.1, 6.4, 3.9, 10.3",
- "example shuffled": "318224, 9071, 402615, 77310, 250981, 141002",
- "example submission": "(1, 0.12), (2, -0.05)",
+ "example s": "0, 4,096, 8,192",
+ "example squares": "0.04, 0.01, 0.25, 0.01, 0.04",
+ "example submission": "(1, 0.12), (2, -0.18), (3, 0.22), (4, -0.28)",
  "example walk": "99.68, 99.66, 99.64, 99.58, 99.79, 99.99, 100.06, 99.95, 99.72, 99.48, 99.5, 99.45, 99.35, 99.41, 99.63, 99.71, 99.9, 99.84, 99.94, 99.72, 99.62, 99.83, 99.9, 99.92, 100.15, 100.3, 100.5, 100.19, 100.35, 100.56, 100.68, 100.92, 100.74, 100.91, 100.95, 101.16, 101.25, 101.35, 101.17, 101.14, 101",
  "example y": "-0.31",
+ "example y batch": "0.3, -0.1, -0.2, 0.2, 0.4",
+ "example y hat": "0.1, -0.2, 0.3, 0.1, 0.2",
  "features": "785",
- "groups": "20",
  "last batch": "2,916",
  "layer parameters": "201,216, 16,448, 65",
  "leaderboard": "1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494",
@@ -4326,32 +4328,27 @@ window.PT_FACTS = {
  "link": "https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we1/drw/drw_template.ipynb",
  "lr": "0.001",
  "minutes": "525,886",
- "out data": [
-  "Downloading the competition's data (6.8 GB) into /content/drw ...",
-  "X_train: torch.Size([420708, 785]) X_valid: torch.Size([105178, 785])"
- ],
- "out results": [
-  "Validation Pearson: 0.0088"
- ],
- "out submission": [
-  "submission.csv: 538150 rows. Submitting to Kaggle and waiting for its score ...",
-  "Submission Ref:  60290338",
-  "Status:          COMPLETE",
-  "Public Score:    0.03845",
-  "Private Score:   0.05852",
-  "Description:     MLP, MSE, 4 epochs",
-  "Submission Date: 2026-12-22 18:40:50.207000",
-  "On the final private leaderboard, this score ranks 449 of 1,091 (late submissions do not enter it).",
-  "Final private leaderboard: 1st 0.13959, 10th 0.10706, 100th 0.08705, 500th 0.05494 (1,091 teams)"
- ],
- "out training": [
-  "validation Pearson: 0.0444",
-  "validation Pearson: 0.0266",
-  "validation Pearson: 0.0179",
-  "validation Pearson: 0.0088"
- ],
  "parameters": "217,729",
- "pearson": "0.0444, 0.0266, 0.0179, 0.0088",
+ "pearson against": "-1.5, 0.5, -1.5, 3, -2, 1.5",
+ "pearson against products": "-4.5, -0.5, -4.5, -18, -8, -4.5",
+ "pearson best": "1.5, -0.5, 1.5, -3, 2, -1.5",
+ "pearson best products": "4.5, 0.5, 4.5, 18, 8, 4.5",
+ "pearson best sums": "4.5, 5, 9.5, 27.5, 35.5, 40",
+ "pearson largest": "40",
+ "pearson no link": "2, 1, -3, 1, 1, -2",
+ "pearson no link products": "6, -1, -9, -6, 4, 6",
+ "pearson products": "3, 2, 6, 18, 4, -3",
+ "pearson score": "0.75",
+ "pearson scores": "1, 0, -1",
+ "pearson step": "0.1",
+ "pearson sum": "30",
+ "pearson sums": "3, 5, 11, 29, 33, 30",
+ "pearson y": "0.31, -0.09, 0.31, -0.59, 0.41, -0.29",
+ "pearson y average": "0.01",
+ "pearson y hat": "0.12, -0.18, 0.22, -0.28, 0.12, 0.12",
+ "pearson y hat average": "0.02",
+ "pearson y hat steps": "1, -2, 2, -3, 1, 1",
+ "pearson y steps": "3, -1, 3, -6, 4, -3",
  "per day": "5",
  "private": "0.05852",
  "public": "0.03845",
@@ -4627,7 +4624,7 @@ window.PT_FACTS = {
 
 </script>
 <script id="pt-drawings">
-/* drawings.js: the eleven drawings of PyTorch 1 (plan/VISUAL.md, "Drawings"), window.PTD. source/drawings.py
+/* drawings.js: the fifteen drawings of PyTorch 1 (plan/VISUAL.md, "Drawings"), window.PTD. source/drawings.py
    writes this file from source/drawings/*.svg and style/tokens/tokens.json, as the kit's items/build_items.py
    writes its part of aip-kit.js: per drawing its item colour (an icon: none), the extent of its sticker [x0, y0,
    x1, y1] in units of its square of 100 and its markup, each colour var(--dl<Name>).
@@ -4786,17 +4783,6 @@ window.PT_FACTS = {
       '<path d="M50,7 L76,36 L60,36 L60,64 L76,64 L50,93 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M45,42 L45,58" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") },
-    file: { box: [22.9, 8.9, 77.1, 87.1], body: [
-      '<path d="M32,15 L59,15 L71,27 L71,81 L29,81 L29,18 Q29,15 32,15 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,15 L59,15 L71,27 L71,81 L29,81 L29,18 Q29,15 32,15 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M32,15 L59,15 L71,27 L71,81 L29,81 L29,18 Q29,15 32,15 Z" style="fill:var(--dlGhost)"/>',
-      '<path d="M59,15 L59,27 L71,27 Z" style="fill:var(--dlGrey);stroke:var(--dlGrey);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,40 L65,40" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,50 L65,50" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,60 L65,60" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M35,70 L65,70" style="fill:none;stroke:var(--dlWhite);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round"/>',
-      '<path d="M44,35 L44,75" style="fill:none;stroke:var(--dlGrey);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>'
-    ].join("") },
     chip: { box: [0.4, 0.4, 99.6, 99.6], body: [
       '<path d="M32,26 L68,26 C71.31,26 74,28.69 74,32 L74,68 C74,71.31 71.31,74 68,74 L32,74 C28.69,74 26,71.31 26,68 L26,32 C26,28.69 28.69,26 32,26 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
       '<path d="M37,26 L37,10" style="fill:none;stroke:var(--dlInk);stroke-width:19.2;stroke-linejoin:round;stroke-linecap:round"/>',
@@ -4827,6 +4813,148 @@ window.PT_FACTS = {
       '<path d="M32,26 L68,26 C71.31,26 74,28.69 74,32 L74,68 C74,71.31 71.31,74 68,74 L32,74 C28.69,74 26,71.31 26,68 L26,32 C26,28.69 28.69,26 32,26 Z" style="fill:var(--dlGrey)"/>',
       '<path d="M42,39 L58,39 C59.66,39 61,40.34 61,42 L61,58 C61,59.66 59.66,61 58,61 L42,61 C40.34,61 39,59.66 39,58 L39,42 C39,40.34 40.34,39 42,39 Z" style="fill:var(--dlGhost)"/>',
       '<circle cx="43.5" cy="43.5" r="2.4" style="fill:var(--dlWhite)"/>'
+    ].join("") },
+    table: { box: [8.9, 1.9, 91.1, 97.1], body: [
+      '<path d="M15,80 C15,86.08 30.67,91 50,91 C69.33,91 85,86.08 85,80 L85,63 L15,63 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,63 C85,69.08 69.33,74 50,74 C30.67,74 15,69.08 15,63 C15,56.92 30.67,52 50,52 C69.33,52 85,56.92 85,63 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,58 C15,64.08 30.67,69 50,69 C69.33,69 85,64.08 85,58 L85,41 L15,41 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,41 C85,47.08 69.33,52 50,52 C30.67,52 15,47.08 15,41 C15,34.92 30.67,30 50,30 C69.33,30 85,34.92 85,41 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,36 C15,42.08 30.67,47 50,47 C69.33,47 85,42.08 85,36 L85,19 L15,19 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,19 C85,25.08 69.33,30 50,30 C30.67,30 15,25.08 15,19 C15,12.92 30.67,8 50,8 C69.33,8 85,12.92 85,19 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,80 C15,86.08 30.67,91 50,91 C69.33,91 85,86.08 85,80 L85,63 L15,63 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,63 C85,69.08 69.33,74 50,74 C30.67,74 15,69.08 15,63 C15,56.92 30.67,52 50,52 C69.33,52 85,56.92 85,63 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,58 C15,64.08 30.67,69 50,69 C69.33,69 85,64.08 85,58 L85,41 L15,41 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,41 C85,47.08 69.33,52 50,52 C30.67,52 15,47.08 15,41 C15,34.92 30.67,30 50,30 C69.33,30 85,34.92 85,41 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,36 C15,42.08 30.67,47 50,47 C69.33,47 85,42.08 85,36 L85,19 L15,19 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M85,19 C85,25.08 69.33,30 50,30 C30.67,30 15,25.08 15,19 C15,12.92 30.67,8 50,8 C69.33,8 85,12.92 85,19 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,80 C15,86.08 30.67,91 50,91 C69.33,91 85,86.08 85,80 L85,63 L15,63 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M65,89.9 C77,87.9 85,84.6 85,80 L85,63 L65,70.4 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M85,63 C85,69.08 69.33,74 50,74 C30.67,74 15,69.08 15,63 C15,56.92 30.67,52 50,52 C69.33,52 85,56.92 85,63 Z" style="fill:var(--dlGrey);stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M24,76 L24,82" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,58 C15,64.08 30.67,69 50,69 C69.33,69 85,64.08 85,58 L85,41 L15,41 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M65,67.9 C77,65.9 85,62.6 85,58 L85,41 L65,48.4 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M85,41 C85,47.08 69.33,52 50,52 C30.67,52 15,47.08 15,41 C15,34.92 30.67,30 50,30 C69.33,30 85,34.92 85,41 Z" style="fill:var(--dlGrey);stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M24,54 L24,60" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,36 C15,42.08 30.67,47 50,47 C69.33,47 85,42.08 85,36 L85,19 L15,19 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M65,45.9 C77,43.9 85,40.6 85,36 L85,19 L65,26.4 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M85,19 C85,25.08 69.33,30 50,30 C30.67,30 15,25.08 15,19 C15,12.92 30.67,8 50,8 C69.33,8 85,12.92 85,19 Z" style="fill:var(--dlWhite);stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M24,32 L24,38" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M71,19 C71,22.04 61.6,24.5 50,24.5 C38.4,24.5 29,22.04 29,19 C29,15.96 38.4,13.5 50,13.5 C61.6,13.5 71,15.96 71,19 Z" style="fill:var(--dlGhost)"/>'
+    ].join("") },
+    network: { box: [0.9, 3.9, 99.1, 96.1], body: [
+      '<path d="M17,20 L50,20" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,80" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,20" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,80" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,20" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,80" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,20 L83,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,50 L83,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,80 L83,50" style="fill:none;stroke:var(--dlInk);stroke-width:15.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,20 C27,25.52 22.52,30 17,30 C11.48,30 7,25.52 7,20 C7,14.48 11.48,10 17,10 C22.52,10 27,14.48 27,20 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,50 C27,55.52 22.52,60 17,60 C11.48,60 7,55.52 7,50 C7,44.48 11.48,40 17,40 C22.52,40 27,44.48 27,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,80 C27,85.52 22.52,90 17,90 C11.48,90 7,85.52 7,80 C7,74.48 11.48,70 17,70 C22.52,70 27,74.48 27,80 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,20 C60,25.52 55.52,30 50,30 C44.48,30 40,25.52 40,20 C40,14.48 44.48,10 50,10 C55.52,10 60,14.48 60,20 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,50 C60,55.52 55.52,60 50,60 C44.48,60 40,55.52 40,50 C40,44.48 44.48,40 50,40 C55.52,40 60,44.48 60,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,80 C60,85.52 55.52,90 50,90 C44.48,90 40,85.52 40,80 C40,74.48 44.48,70 50,70 C55.52,70 60,74.48 60,80 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M93,50 C93,55.52 88.52,60 83,60 C77.48,60 73,55.52 73,50 C73,44.48 77.48,40 83,40 C88.52,40 93,44.48 93,50 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,20" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,80" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,20" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,80" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,20" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,80" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,20 L83,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,50 L83,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,80 L83,50" style="fill:none;stroke:var(--dlWhite);stroke-width:10.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,20 C27,25.52 22.52,30 17,30 C11.48,30 7,25.52 7,20 C7,14.48 11.48,10 17,10 C22.52,10 27,14.48 27,20 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,50 C27,55.52 22.52,60 17,60 C11.48,60 7,55.52 7,50 C7,44.48 11.48,40 17,40 C22.52,40 27,44.48 27,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,80 C27,85.52 22.52,90 17,90 C11.48,90 7,85.52 7,80 C7,74.48 11.48,70 17,70 C22.52,70 27,74.48 27,80 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,20 C60,25.52 55.52,30 50,30 C44.48,30 40,25.52 40,20 C40,14.48 44.48,10 50,10 C55.52,10 60,14.48 60,20 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,50 C60,55.52 55.52,60 50,60 C44.48,60 40,55.52 40,50 C40,44.48 44.48,40 50,40 C55.52,40 60,44.48 60,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,80 C60,85.52 55.52,90 50,90 C44.48,90 40,85.52 40,80 C40,74.48 44.48,70 50,70 C55.52,70 60,74.48 60,80 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M93,50 C93,55.52 88.52,60 83,60 C77.48,60 73,55.52 73,50 C73,44.48 77.48,40 83,40 C88.52,40 93,44.48 93,50 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,20" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,20 L50,80" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,20" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,50 L50,80" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,20" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M17,80 L50,80" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,20 L83,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,50 L83,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M50,80 L83,50" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,20 C27,25.52 22.52,30 17,30 C11.48,30 7,25.52 7,20 C7,14.48 11.48,10 17,10 C22.52,10 27,14.48 27,20 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,50 C27,55.52 22.52,60 17,60 C11.48,60 7,55.52 7,50 C7,44.48 11.48,40 17,40 C22.52,40 27,44.48 27,50 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M27,80 C27,85.52 22.52,90 17,90 C11.48,90 7,85.52 7,80 C7,74.48 11.48,70 17,70 C22.52,70 27,74.48 27,80 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,20 C60,25.52 55.52,30 50,30 C44.48,30 40,25.52 40,20 C40,14.48 44.48,10 50,10 C55.52,10 60,14.48 60,20 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,50 C60,55.52 55.52,60 50,60 C44.48,60 40,55.52 40,50 C40,44.48 44.48,40 50,40 C55.52,40 60,44.48 60,50 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M60,80 C60,85.52 55.52,90 50,90 C44.48,90 40,85.52 40,80 C40,74.48 44.48,70 50,70 C55.52,70 60,74.48 60,80 Z" style="fill:var(--dlGhost);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M93,50 C93,55.52 88.52,60 83,60 C77.48,60 73,55.52 73,50 C73,44.48 77.48,40 83,40 C88.52,40 93,44.48 93,50 Z" style="fill:var(--dlWhite);stroke:var(--dlInk);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    dumbbell: { box: [0.65, 5.1, 99.35, 94.9], body: [
+      '<path d="M8.34,70.14 L86.36,21.38 L91.66,29.86 L13.64,78.62 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M6.75,58.16 L16.08,52.33 L33.04,79.47 L23.71,85.3 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M66.96,20.53 L76.29,14.7 L93.25,41.84 L83.92,47.67 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M10.25,43 L22.12,35.58 L50.74,81.38 L38.87,88.79 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M49.26,18.62 L61.13,11.21 L89.75,57 L77.88,64.42 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M8.34,70.14 L86.36,21.38 L91.66,29.86 L13.64,78.62 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M6.75,58.16 L16.08,52.33 L33.04,79.47 L23.71,85.3 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M66.96,20.53 L76.29,14.7 L93.25,41.84 L83.92,47.67 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M10.25,43 L22.12,35.58 L50.74,81.38 L38.87,88.79 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M49.26,18.62 L61.13,11.21 L89.75,57 L77.88,64.42 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M8.34,70.14 L86.36,21.38 L91.66,29.86 L13.64,78.62 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M6.75,58.16 L16.08,52.33 L33.04,79.47 L23.71,85.3 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M66.96,20.53 L76.29,14.7 L93.25,41.84 L83.92,47.67 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M10.25,43 L22.12,35.58 L50.74,81.38 L38.87,88.79 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M49.26,18.62 L61.13,11.21 L89.75,57 L77.88,64.42 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M16.82,45.97 L26.89,62.08" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M55.83,21.59 L65.9,37.71" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M39.61,54.13 L58.27,42.47" style="fill:none;stroke:var(--dlWhite);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    lens: { box: [2.9, 1.9, 98.6, 99.6], body: [
+      '<path d="M73,40 C73,57.67 58.67,72 41,72 C23.33,72 9,57.67 9,40 C9,22.33 23.33,8 41,8 C58.67,8 73,22.33 73,40 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M65,65 L86,87" style="fill:none;stroke:var(--dlInk);stroke-width:25.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M73,40 C73,57.67 58.67,72 41,72 C23.33,72 9,57.67 9,40 C9,22.33 23.33,8 41,8 C58.67,8 73,22.33 73,40 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M65,65 L86,87" style="fill:none;stroke:var(--dlWhite);stroke-width:20;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M65,65 L86,87" style="fill:none;stroke:var(--dlGrey);stroke-width:13;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M66.5,63.5 L85,82.5" style="fill:none;stroke:var(--dlWhite);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M73,40 C73,57.67 58.67,72 41,72 C23.33,72 9,57.67 9,40 C9,22.33 23.33,8 41,8 C58.67,8 73,22.33 73,40 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M64.5,40 C64.5,52.98 53.98,63.5 41,63.5 C28.02,63.5 17.5,52.98 17.5,40 C17.5,27.02 28.02,16.5 41,16.5 C53.98,16.5 64.5,27.02 64.5,40 Z" style="fill:var(--dlWhite);stroke:var(--dlGrey);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M29.5,41 L38,49.5 L53.5,30" style="fill:none;stroke:var(--dlInk);stroke-width:6.4;stroke-linejoin:round;stroke-linecap:round"/>'
+    ].join("") },
+    submit: { box: [2.9, 1.9, 98.1, 99.1], body: [
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,81 C69,82.66 67.66,84 66,84 L12,84 C10.34,84 9,82.66 9,81 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:12.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:none;stroke:var(--dlInk);stroke-width:14.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,81 C69,82.66 67.66,84 66,84 L12,84 C10.34,84 9,82.66 9,81 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:none;stroke:var(--dlWhite);stroke-width:9;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,81 C69,82.66 67.66,84 66,84 L12,84 C10.34,84 9,82.66 9,81 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlWhite)"/>',
+      '<path d="M12,8 L66,8 C67.66,8 69,9.34 69,11 L69,20 C69,21.66 67.66,23 66,23 L12,23 C10.34,23 9,21.66 9,20 L9,11 C9,9.34 10.34,8 12,8 Z" style="fill:var(--dlGrey)"/>',
+      '<path d="M33,23 L67,23 C68.1,23 69,23.9 69,25 L69,82 C69,83.1 68.1,84 67,84 L33,84 C31.9,84 31,83.1 31,82 L31,25 C31,23.9 31.9,23 33,23 Z" style="fill:var(--dlGhost)"/>',
+      '<path d="M9,23 L69,23" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,30.62 L26,30.62" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,30.62 L62,30.62" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M9,38.25 L69,38.25" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,45.88 L26,45.88" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,45.88 L62,45.88" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M9,53.5 L69,53.5" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,61.12 L26,61.12" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,61.12 L62,61.12" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M9,68.75 L69,68.75" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M14,76.38 L26,76.38" style="fill:none;stroke:var(--dlGrey);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M37,76.38 L62,76.38" style="fill:none;stroke:var(--dlWhite);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M31,23 L31,84" style="fill:none;stroke:var(--dlInk);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M15,15.5 L33,15.5" style="fill:none;stroke:var(--dlWhite);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:7;stroke-linejoin:round;stroke-linecap:round"/>',
+      '<path d="M70,41 L91,65 L78.5,65 L78.5,92 L61.5,92 L61.5,65 L49,65 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>'
     ].join("") }
   };
   function f2(v) { return (Math.round(v * 100) / 100).toString(); }
@@ -4854,9 +4982,11 @@ window.PT_FACTS = {
      as fit with a pad of 2 px or more, the rest of each length split between its two pads. o.cut: a y in px where the
      wall is cut later (S.glide of the part under it): the rows are set so that the cut falls in the middle of the gap
      between two rows. o.role: the colours of its cells by role (style/README.md, Rules, Colours by role; ROLES below,
-     through DL.Wall's shades): "data" (X and y: Ghost and Sky cells, each column its own share of Sky, 0.45 on
-     average), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the predictions: Mint, every
-     cell), "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient: Ghost and UnlitFig, o.share
+     through DL.Wall's shades): "data" (X_train, y_train and their mini-batches: Ghost and Sky cells, each column its own
+     share of Sky, 0.45 on average), "valid" (X_valid, y_valid: Ghost and Olive, the same way), "test" (X_test, y_test:
+     Ghost and Lilac, the same way), "net" (the parameters W and b: Ghost and Amber, o.share Amber, 0.8), "pred" (the
+     predictions of the training and validation minutes: Mint, every cell), "predtest" (y hat_test: Lime, every cell),
+     "loss" (the losses: Unlit and Rose, o.share Rose, 0.5), "back" (a gradient: Ghost and UnlitFig, o.share
      UnlitFig, 0.3), "zero" (a gradient at 0: Unlit, every cell), "blank" (no cells: the Box alone); o.seed (1).
      Returns w:
        w.box {x, y, w, h}; w.ncols, w.nrows; w.padX, w.padTop, w.padBottom; w.wall: the DL.Wall that holds the places
@@ -4896,16 +5026,39 @@ window.PT_FACTS = {
      cells, at its place in the stack; dy: the px from there down to its place in w. PTW.zig(x0, at, xa, xb): the
      break mark at height at over the columns from xa to xb alone, in the phase of the mark that starts at x0
      (PTW.band's). PTW.cells(pts, fill): cells of 4 px at the points given (their top left), one path.
-   - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. */
+   - PTW.sheet(o): the submission as a spreadsheet of two columns, ID and prediction, under a title bar with the file's
+     name (the code page's last step and Kaggle's scenes draw the same one). o.x, o.y: its top left; o.rows: [[ID,
+     prediction], ...] as the page shows them (the caller declares the numbers; a "-" before a digit becomes the minus
+     sign), then a row of "..." (o.dots false: none); o.name ("submission.csv"); o.w: the columns' widths ([132, 252]);
+     o.rh: the height of a row (58); o.role: the cells of the column prediction (predtest). Returns q: q.box; q.rowsBox
+     (the rows without title bar and head); q.back: the paper, the title bar and the heads; q.grid: the lines; q.name:
+     the name; q.id(i), q.val(i): the figure of row i; q.face(i): the ground of row i's prediction (the role's colour);
+     q.dots; q.cell(i, c): { x, y, w, h, cx, cy, base } of row i, column c (0 ID, 1 prediction); q.markup(): all.
+     PTW.figure(cx, base, s, o): a figure or "..." in KaTeX_Main centred on cx (o.size 40, o.fill "Ink", o.anchor).
+   - PTW.rand(seed): the generator, numbers in [0, 1). PTW.ROLES: the roles, { shades, share }. PTW.COLOR: per role the
+     colour of its objects (its name + "Word": of its names and symbols): train Sky, valid Olive, test Lilac, net Amber,
+     pred Mint, predtest Lime, loss Rose (Carlos, 23 December 2026: a colour of its own for X_valid, X_test and
+     y hat_test; valid and predtest are never in one picture: plan/PLAN.md, "The rework of 23 December 2026"). */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2;
   var CELL = 4, GAP = 2, PITCH = CELL + GAP, PAD = 2;
-  /* the shades of the cells by role, the dim one first, and the share of the bright one; one shade: every cell in it */
+  /* the colour of each role: the kit's four (DL.ROLES), and one of its own for the validation minutes, the test minutes
+     and the predictions of the test minutes */
+  var COLOR = { data: D.ROLES.data, train: D.ROLES.data, valid: "Olive", test: "Lilac", net: D.ROLES.parameters,
+    pred: D.ROLES.predictions, predtest: "Lime", loss: D.ROLES.losses };
+  /* the caption check of ?audit takes the Word colours of the roles in DL.ROLES: these three added to the kit's four */
+  D.ROLES = Object.freeze({ data: D.ROLES.data, parameters: D.ROLES.parameters, predictions: D.ROLES.predictions,
+    losses: D.ROLES.losses, valid: COLOR.valid, test: COLOR.test, predtest: COLOR.predtest });
+  /* the shades of the cells by role, the dim one first, and the share of the bright one; one shade: every cell in it;
+     columns: each column its own share */
   var ROLES = {
-    data: { shades: ["Ghost", D.ROLES.data], share: 0.45 },
+    data: { shades: ["Ghost", COLOR.data], share: 0.45, columns: true },
+    valid: { shades: ["Ghost", COLOR.valid], share: 0.45, columns: true },
+    test: { shades: ["Ghost", COLOR.test], share: 0.45, columns: true },
     net: { shades: ["Ghost", D.ROLES.parameters], share: 0.8 },
     pred: { shades: [D.ROLES.predictions], share: 1 },
+    predtest: { shades: [COLOR.predtest], share: 1 },
     loss: { shades: ["Unlit", D.ROLES.losses], share: 0.5 },
     back: { shades: ["Ghost", "UnlitFig"], share: 0.3 },
     zero: { shades: ["Unlit"], share: 1 },
@@ -4952,7 +5105,7 @@ window.PT_FACTS = {
       shades: role.shades });
     /* the counts: 1 the dim shade, 2 the bright one (one shade: 1); data: each column its own share of the bright one */
     var col = [], counts = [], j, k;
-    for (j = 0; j < m; j += 1) col.push(o.role === "data" || o.role == null ? share * (0.45 + 1.1 * r()) : share);
+    for (j = 0; j < m; j += 1) col.push(role.columns ? share * (0.45 + 1.1 * r()) : share);
     for (k = 0; k < n; k += 1) {
       var row = [];
       for (j = 0; j < m; j += 1) row.push(role.shades.length > 1 ? (r() < col[j] ? 2 : 1) : role.shades.length);
@@ -5139,8 +5292,48 @@ window.PT_FACTS = {
       '<g class="dn">' + D.rect(fx - gw / 2, fy - gh / 2, gw, gh, V("Paper")) + fig + "</g></g>";
   }
 
+  /* ==== a figure, and the submission as a spreadsheet */
+  function figure(cx, base, s, o) {
+    o = o || {};
+    var t = String(s).replace(/(^|[\s(,])-(?=\d)/g, "$1\u2212");
+    return '<text x="' + f2(cx) + '" y="' + f2(base) + '" text-anchor="' + (o.anchor || "middle") + '" style="fill:' + V(o.fill || "Ink") +
+      ";font-family:KaTeX_Main;font-weight:400;font-size:" + f2(o.size || 40) + 'px">' + t + "</text>";
+  }
+  function sheet(o) {
+    o = o || {};
+    var rows = o.rows || [], dots = o.dots !== false, cw = o.w || [132, 252], rh = o.rh || 58, bar = 60, head = 50;
+    var W = cw[0] + cw[1], n = rows.length + (dots ? 1 : 0), H = bar + head + n * rh, x = o.x, y = o.y, top = y + bar + head;
+    var role = COLOR[o.role || "predtest"], q = { box: { x: x, y: y, w: W, h: H }, rowsBox: { x: x, y: top, w: W, h: n * rh } };
+    q.cell = function (i, c) {
+      var cx0 = x + (c ? cw[0] : 0), yy = top + i * rh;
+      return { x: cx0, y: yy, w: cw[c], h: rh, cx: cx0 + cw[c] / 2, cy: yy + rh / 2, base: yy + rh / 2 + 13.5 };
+    };
+    var words = function (cx, base, s, size, weight, fill) {
+      return D.text(cx, base, s, size, V(fill || "Ink"), { family: "Incon", weight: weight, anchor: "middle", ls: "0" });
+    };
+    q.back = D.rect(x, y, W, H, V("White")) + D.rect(x, y, W, bar, V("Ghost")) + D.rect(x, y + bar, W, head, V("Line"));
+    q.name = words(x + W / 2, y + bar / 2 + 11, o.name || "submission.csv", 34, 700);
+    q.heads = words(x + cw[0] / 2, y + bar + head / 2 + 10, "ID", 30, 700) + words(x + cw[0] + cw[1] / 2, y + bar + head / 2 + 10, "prediction", 30, 700);
+    var g = "", i;
+    for (i = 0; i <= n; i += 1) g += D.line(x, top + i * rh, x + W, top + i * rh, V(i === n ? "Ink" : "Grey"), i === n ? 3 : 2);
+    q.grid = g + D.line(x + cw[0], y + bar, x + cw[0], y + H, V("Grey"), 2) + D.line(x, y + bar, x + W, y + bar, V("Ink"), 3) +
+      '<rect x="' + f2(x) + '" y="' + f2(y) + '" width="' + f2(W) + '" height="' + f2(H) + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:3px"/>';
+    q.face = function (k) { var c = q.cell(k, 1); return D.rect(c.x, c.y, c.w, c.h, V(role)); };
+    q.id = function (k) { var c = q.cell(k, 0); return figure(c.cx, c.base, rows[k][0]); };
+    q.val = function (k) { var c = q.cell(k, 1); return figure(c.cx, c.base, rows[k][1]); };
+    q.dots = dots ? [0, 1].map(function (c) { var e = q.cell(rows.length, c); return figure(e.cx, e.base - 8, "..."); }).join("") : "";
+    q.markup = function () {
+      var s = q.back + q.heads, k;
+      for (k = 0; k < rows.length; k += 1) s += q.face(k);
+      s += q.grid + q.name;
+      for (k = 0; k < rows.length; k += 1) s += q.id(k) + q.val(k);
+      return s + q.dots;
+    };
+    return q;
+  }
+
   global.PTW = { wall: wall, vector: vector, band: band, fold: fold, lamps: lamps, dims: dims, rand: rand, after: after, pick: pick, zig: zig,
-    cells: cellPath, ROLES: ROLES, CELL: CELL, GAP: GAP, PAD: PAD };
+    cells: cellPath, figure: figure, sheet: sheet, ROLES: ROLES, COLOR: COLOR, CELL: CELL, GAP: GAP, PAD: PAD };
 })(window);
 
 </script>
@@ -5152,9 +5345,9 @@ window.PT_FACTS = {
    drawn o.vec px (8); the rows as a band with the break mark; walls from walls.js (PTW), no figures. build.py inlines
    this file after walls.js and before pt.js; scenes_method.js (s = 0.45) and the code page's pictures (s = 0.3) use
    it, and do not change it.
-   - PTN.METHOD, PTN.CODE: the options of the method (scene 9: the columns far enough apart for their names, l bar's
-     panel right of l with its trunk over it) and of the code picture (PLAN.md's places, the arrows and the third
-     label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from PTN.METHOD, but panelRole):
+   - PTN.METHOD, PTN.CODE: the options of the method (scene 9: 80 px between two things, room for an arrow of 64 px; l
+     bar's panel right of l, its middle at the height of these arrows, its trunk over it) and of the code picture
+     (PLAN.md's places, the arrows and the third label moved to clear the labels). Options (PTN.places, PTN.net; missing keys from PTN.METHOD, but panelRole):
      s (px a feature), sizes ([785, 256, 64, 1]), vec (8), x (X's left), top and h (the rows band), at
      (the break mark's y; null: the band's middle), gap1 (X to H_1), gap (between columns), bGap (b's bottom to the
      band, 8), wGap (W's bottom to b, 6), l (the column l: true or false), panel ([x, y] of the panel's Box; null:
@@ -5196,15 +5389,28 @@ window.PT_FACTS = {
      SVG markup.
    - PTN.stagger(list, base, drop, pad): the baselines of names under columns, [{ cx, w }] from left to right: base,
      or base + drop (40) where a name would come within pad px (8) of the one before on its line.
-   - PTN.union(boxes): the box that holds the boxes [x, y, w, h] or { x, y, w, h }. */
+   - PTN.union(boxes): the box that holds the boxes [x, y, w, h] or { x, y, w, h }.
+   - PTN.flow(n, y): the way of the data (scene 9, click 14), n from PTN.net with its l and its panel: six arrows at
+     height y, from X to H_1, H_2, y hat, y, l and l bar's panel, each from WAY.clear (8) px right of one thing to 8 px
+     left of the next: [{ x0, x1, y, markup(col), light() }], markup the line with its head (5 px, 18 px; Ink), light()
+     the cells of the thing it reaches, White (its lamps, its cells; the panel's face).
+   - PTN.SETS: the three sets side by side as scene 8 leaves them (scenes_problem.js, clicks 5 and 6; scene 9 opens from
+     them): X the box of scene 8's X (clicks 1 to 4) and cut, drop, vx (its cut, the way of its lower part, y's left
+     edge); k the scale of the three sets, x their left edges { train, test }; tf(set): the transform of an SVG group
+     that brings a wall drawn at X to its set; box(set, b): the box b of that picture in its set; wall(role) and
+     vec(role): the walls "data", "valid" (the same cells: the same seeds) and "test" (HT px high: 538,150 rows) at X;
+     parts { train, valid, test }: the boxes at rest, { X, y }; names [{ key, tex, role, x, base }] (FS px), test's y on
+     click 5 and at the envelope (yAt); wide: the widths of formulas of FS px; slot: y_test's empty place; env { cx, top,
+     s }: the envelope (DL.drawing); kaggle [cx, cy]: the word under it; task(), sealed(): the sentence under the title and
+     the envelope's caption, [text, its options]. */
 (function (global) {
   "use strict";
   var D = global.DL, V = D.V, f2 = D.f2, P = global.PTW, PITCH = P.CELL + P.GAP;
   var LABEL = 44, NAME = 48, BNAME = 40, LBAR = 52, HEAD = 18, HALF = 9, LINE = 5;
   var BOX = { w: 106, h: 94 }, RES = { w: 72, h: 60, halo: 7 };
-  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 740, top: 616, h: 160, at: 715, gap1: 32, gap: 88, bGap: 8,
-    wGap: 6, l: true, panel: [1681, 649], panelRole: "losses", panelDrop: 78, labelUp: [18, 28, 26],
-    labelAnchor: ["middle", "start", "start"], labelIn: 6, bLabel: { dx: 8, dy: 24 }, nameBase: 834, trunk: 1734,
+  var METHOD = { s: 0.45, sizes: [785, 256, 64, 1], vec: 8, x: 692, top: 616, h: 160, at: 715, gap1: 80, gap: 80, bGap: 8,
+    wGap: 6, l: true, panel: [1693, 616], panelRole: "losses", panelDrop: 78, labelUp: [18, 28, 26],
+    labelAnchor: ["middle", "start", "start"], labelIn: 6, bLabel: { dx: 8, dy: 24 }, nameBase: 834, trunk: 1746,
     arrowY: [336, 488, 574], tip: 2, markFrom: 8, markTo: 8, seed: 31, share: 0.5 };
   var CODE = { s: 0.3, sizes: [785, 256, 64, 1], vec: 8, x: 1168, top: 690, h: 120, at: null, gap1: 32, gap: 40, bGap: 8,
     wGap: 6, l: false, panel: [1692, 852], panelDrop: 42, labelUp: [18, 18, 15], labelAnchor: ["middle", "start", "start"],
@@ -5388,7 +5594,79 @@ window.PT_FACTS = {
     return out;
   }
 
-  global.PTN = { METHOD: METHOD, CODE: CODE, places: places, net: net, stagger: stagger, union: union, HEAD: HEAD, LINE: LINE };
+  /* ==== the way of the data (scene 9, click 14) */
+  var WAY = { clear: 8, mark: 17 };   // px from a thing to an arrow's end; no light within that many px of the break mark
+  /* the cells (dots: the lamps) at the places at(r, j) of a column of the band, White; the rows on the break mark stay */
+  function lit(rows, cols, at, mark, dots) {
+    var d = "", r, j, p, R = 1.9, q = P.CELL;
+    for (r = 0; r < rows; r += 1) {
+      for (j = 0; j < cols; j += 1) {
+        p = at(r, j);
+        if (mark != null && Math.abs(p[1] - mark) < WAY.mark - 6) continue;
+        d += dots ? "M" + f2(p[0] - R) + " " + f2(p[1]) + "a" + R + " " + R + " 0 1 0 " + 2 * R + " 0a" + R + " " + R + " 0 1 0 -" + 2 * R + " 0z" :
+          "M" + f2(p[0] - q / 2) + " " + f2(p[1] - q / 2) + "h" + q + "v" + q + "h-" + q + "z";
+      }
+    }
+    return '<path d="' + d + '" style="fill:' + V("White") + '"/>';
+  }
+  function flow(n, y) {
+    var R = n.P, L = R.L, at = R.band.at;
+    function wall(w) { return function () { return lit(w.nrows, w.ncols, function (r, j) { return [w.wall.cx(j), w.wall.cy(r)]; }, at); }; }
+    function band(h, dots) { return function () { return lit(h.nrows, h.ncols, function (r, j) { return [h.cx(j), h.cy(r)]; }, at, dots); }; }
+    var stops = [[R.X, wall(n.X)]].concat(n.H.map(function (h, k) { return [h.box, band(h, k < L - 1)]; }), [[R.y, wall(n.y)], [R.l, wall(n.l)],
+      [R.panel, function () { var q = R.result; return D.rect(q.x, q.y, q.w, q.h, V("White")); }]]);
+    return stops.map(function (s, k) {
+      if (!k) return { light: s[1] };
+      var b = stops[k - 1][0], x0 = b.x + b.w + WAY.clear, x1 = s[0].x - WAY.clear;
+      return { x0: x0, x1: x1, y: y, light: s[1], markup: function (col) {
+        var c = V(col || "Ink");
+        return D.pline([[x0, y], [x1 - HEAD + 1, y]], c, LINE, { cap: "butt" }) + D.poly([[x1, y], [x1 - HEAD, y - HALF], [x1 - HEAD, y + HALF]], c);
+      } };
+    });
+  }
+
+  /* ==== the three sets side by side, scene 8's last picture */
+  var SETS = (function () {
+    var X = [886, 262, 353, 600], CUT = 742, DROP = 40, VX = 1279, HT = 614, k = 5 / 6, x = { train: 732, test: 1291 }, FS = 52, LINES = 72;
+    var seeds = { data: [7, 30], valid: [7, 30], test: [61, 371] };   // [X, y]; of y a column with many bright cells
+    function box(set, b) { return [x[set] + k * (b[0] - X[0]), X[1] + k * (b[1] - X[1]), k * b[2], k * b[3]]; }
+    function spec(role, vec) {
+      return { x: vec ? VX : X[0], y: X[1], w: X[2], h: role === "test" ? HT : X[3], role: role, seed: seeds[role][vec ? 1 : 0],
+        cut: role === "test" ? null : CUT };
+    }
+    /* the baselines of two names, one over the other, the pair centred on cy */
+    function lines(cy) { return [-0.5, 0.5].map(function (t) { return cy + t * LINES + 0.34 * FS; }); }
+    var S = { X: X, cut: CUT, drop: DROP, vx: VX, HT: HT, k: k, x: x, FS: FS, lines: lines, box: box,
+      tf: function (set) { return "translate(" + x[set] + " " + X[1] + ") scale(" + k + ") translate(" + (-X[0]) + " " + (-X[1]) + ")"; },
+      wall: function (role) { return P.wall(spec(role)); },
+      vec: function (role) { return P.vector(spec(role, true)); } };
+    function part(set, y0, h) { return { X: box(set, [X[0], y0, X[2], h]), y: box(set, [VX, y0, 8, h]) }; }
+    S.parts = { train: part("train", X[1], CUT - X[1]), valid: part("train", CUT + DROP, X[1] + X[3] - CUT), test: part("test", X[1], HT) };
+    var nx = function (q) { return Math.round(q.y[0] + q.y[2]) + 24; };
+    S.names = [];
+    [["train", "data", "train"], ["valid", "valid", "valid"], ["test", "test", "train"]].forEach(function (q) {
+      var b = S.parts[q[0]], c = S.parts[q[2]].X, at = lines(c[1] + c[3] / 2);   // X_test's beside X_train's
+      ["X", "y"].forEach(function (c, i) {
+        S.names.push({ key: c + " " + q[0], tex: c + "_{\\mathrm{" + q[0] + "}}", role: q[1], x: nx(b), base: at[i] });
+      });
+    });
+    var t = S.parts.test;
+    S.env = { cx: 1737, top: 527, s: 210 };
+    S.slot = [t.y[0] + t.y[2] / 2 - 7, t.y[1], 14, t.y[3]];
+    /* widths of formulas of FS px, as numbers (KaTeX's own): read from the page, a width is wrong until the face is there */
+    S.wide = { "X": 47.2, "X,": 70.3, "X train": 122.6, "y test": 86.9 };
+    S.yAt = { x: Math.round(S.env.cx - S.wide["y test"] / 2), base: 599 };   // the name y_test over the envelope
+    S.kaggle = [S.env.cx, 764];
+    /* the words of scene 8's last click: the sentence under the title; the envelope's caption, [text, options] */
+    function test(c) { return D.m(D.tc(P.COLOR.test, c + "_{\\mathrm{test}}")); }
+    S.task = function () { return "Our task:<br>predict " + test("y") + " from " + test("X") + "."; };
+    S.sealed = function () {
+      return ["Kaggle put " + test("y") + ' into an envelope <span class="nb">and sealed it.</span>', { at: [S.env.cx, S.kaggle[1] + 21], side: "below", w: 500 }];
+    };
+    return S;
+  })();
+
+  global.PTN = { METHOD: METHOD, CODE: CODE, SETS: SETS, places: places, net: net, flow: flow, stagger: stagger, union: union, HEAD: HEAD, LINE: LINE };
 })(window);
 
 </script>
@@ -5435,7 +5713,7 @@ window.PT_PIECES = [
   "kind": "engine",
   "scenes": [
    10,
-   14
+   16
   ],
   "js": "scenes_kaggle.js"
  }
@@ -5444,7 +5722,7 @@ window.PT_PIECES = [
    window.PT. build.py inlines it after the kit, piece.js, the facts and the pieces (window.PT_FACTS from model.py,
    window.PT_PIECES from pieces.py), audit.js and the drawing files, and before the piece's scene file; the scene file
    fills the registry (PT.scene), then the page calls PT.page(<its file>).
-   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (14).
+   - PT.PIECES: the pieces (pieces.py), in the room's order; PT.TOTAL: the scenes of the count (16).
    - PT.F(S, key, shown): a number the scene shows, declared to ?audit (S.fact) with the value of model.py's facts()
      under key (an unknown key: an error); returns the figure as text, a "-" before a digit as the minus sign U+2212
      (&#8722;). shown: the text as the page shows it ("420,708", "-0.31"), or the whole value of a list fact whose
@@ -5469,8 +5747,8 @@ window.PT_PIECES = [
    - PT.formula(S, tex, o): the formula strip, KaTeX at Formula size (60 px), its left edge x 680, its baseline y 916;
      it appears on click o.in (1); a formula already in the strip gives way to it by a cross-fade (S.swap, crossFade);
      tex null: the formula in the strip leaves (crossFade). Calls in the order of their clicks.
-   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 14).
-   - PT.page(file): the piece's scenes on DL.run: the foot "n of 14" (first and total from the pieces); Next on its
+   - PT.scene(n, spec): spec { title, build(S) } is scene n (1 to 16).
+   - PT.page(file): the piece's scenes on DL.run: the foot "n of 16" (first and total from the pieces); Next on its
      last click opens the next piece at its first frame (an engine piece <file>#<first scene>.1, a session
      <file>#session-N&first), Back on its first click the piece before at its last frame (<file>#end,
      <file>#session-N&end); #end and #first open this page's last and first click. ?recap: a piece of the holder
@@ -5691,14 +5969,15 @@ window.PT_PIECES = [
 
 </script>
 <script id="pt-scenes">
-/* scenes_method.js: the scene of "The method" (2_method.html), scene 9 of plan/PLAN.md, "2_method.html", 15 clicks;
+/* scenes_method.js: the scene of "The method" (2_method.html), scene 9 of plan/PLAN.md, "2_method.html", 16 clicks;
    the scheme from net.js at s = 0.45 (PTN.METHOD). The cells by role (walls.js): X_train and y_train data, W and b net,
    y hat pred, l loss; the products before ReLU UnlitFig, the lamps White and Unlit. Every number through PT.F with its
-   key of model.py: features, train, sizes, example relu (the ramp's ticks). The words: a caption beside its object
-   (PT.cap); a sentence about the whole scene (PT.say) on clicks 3 to 5, 13 and 14. The formula strip: PT.formula's face,
+   key of model.py: features, train, valid, test, sizes, example relu (the ramp's ticks). The words: a caption beside its
+   object (PT.cap); a sentence about the whole scene (PT.say) on clicks 3 to 5 and 13 to 15. The formula strip: PT.formula's face,
    size and baseline (y 916), its left edge x 534 (FORM): it ends left of the lamps of clicks 7 and 8.
-   - Click 1: X_train as scene 8 leaves it (the same wall: 353 x 480 at (886, 262), seed 7, cut at y 742), its two
-     dimension lines, its name.
+   - Click 1: scene 8's last picture (PTN.SETS), on screen as the page opens; all but X_train fades (leaving). X_train
+     glides from its place there to (886, 262) and grows from 5/6 to its full size, 353 x 480 (GlideAside), its two
+     dimension lines (dimsGlide) with it; its name goes round the wall's corner to its place under it (glidePath).
    - Click 2: the fold (PTW.fold): X_train into the band of the scheme, at P.X (GlideAside), its dimension lines
      (S.dimsGlide) and its name with it; then the break mark (drawOn), then its caption.
    - Clicks 3 to 5: per layer W_k and b_k (emerge from their bottoms), the label "W_k: r x c" and b_k's name (popIn), the
@@ -5714,11 +5993,15 @@ window.PT_PIECES = [
      light under them, hold, and glide up. The cells come and go within the click, so they are not among S.eclipse's
      argument (which ?audit wants on screen the click before): they leave here at the time it gives them.
    - Clicks 10 to 13: y hat's cells and l's by bands, y_train (dropIn), l bar's panel (popIn) right of l.
-   - Click 14: the arrows of the gradients from l bar back to W_3, then W_2, then W_1 (drawOn, one after the other), nabla
+   - Click 14: the way of the data (PTN.flow): X_train lights, then six arrows, Ink, one after the other, from thing to
+     thing at y 663: each draws on from its left end (cascade), the thing it reaches lights (flash), the next one starts
+     after that; 4 s in all. The arrows stay.
+   - Click 15: the arrows of the gradients from l bar back to W_3, then W_2, then W_1 (drawOn, one after the other), nabla
      beside their trunk; as each lands, its head (popIn), and every cell of W_k and b_k is White for a moment (S.movie,
      its first state; the kit's pulse swells to 1.6 times the size: W_1 would cover its label, b_1, H_1 and X_train).
-   - Click 15: each W and b after a step: 12% of its cells changed (n.changed; crossFade), White for a moment as they
-     change (S.movie); the arrows and nabla fade (Fade). */
+     The arrows of the data turn Ghost, so that the two directions stay apart.
+   - Click 16: each W and b after a step: 12% of its cells changed (n.changed; crossFade), White for a moment as they
+     change (S.movie); the arrows of the gradients and nabla fade (Fade), those of the data turn Ink again. */
 (function () {
   "use strict";
   var D = window.DL, T = D.T, V = D.V, F = PT.F, m = D.m, R = D.ROLES;
@@ -5733,13 +6016,48 @@ window.PT_PIECES = [
   var XW = XT + "\\," + par("W_1") + " + " + par("b_1");
   function relu(s) { return "\\mathrm{ReLU}(" + s + ")"; }
 
+  /* a light on click at, from d ms: it comes, stands for a moment and goes; it is on no click at rest */
+  function flash(S, markup, at, d) {
+    var it = S.svg(markup, { in: at });
+    S.leave(it, at, { name: "crossFade", delay: d + T.LightOn + T.LightStep, dur: T.Fade });
+    S.motion(it, at, { name: "crossFade", delay: d, dur: T.LightOn }, { role: "in" });
+    return it;
+  }
+
+  /* what goes from scene 8's last picture (PTN.SETS, net.js) on click 1: X_valid and X_test, the vectors, their dimension
+     lines and names, y_test's empty place, the envelope with its word and its caption, the sentence under the title (at
+     the height of this scene's first one). All of it is on screen in the first moment of click 1 alone */
+  var A = PTN.SETS;
+  function leaving(S) {
+    var o = { name: "crossFade", dur: T.Fade }, top = A.X[1], bot = A.X[1] + A.X[3], C = PTW.COLOR, q = A.parts;
+    function go(it) { S.leave(it, 1, o); }
+    function low(w) { var r = w.rowsIn(A.cut, bot); return w.frame(A.cut - 1, bot) + w.cells(r[0], r[1]); }
+    function high(w) { return w.frame(top, A.cut) + w.cells(0, w.rowsIn(top, A.cut)[1]); }
+    var dims = { size: 38, off: 30 };
+    go(S.svg('<g transform="' + A.tf("train") + '">' + high(A.vec("data")) + '<g transform="translate(0 ' + A.drop + ')">' + low(A.wall("valid")) + low(A.vec("valid")) + "</g></g>" +
+      '<g transform="' + A.tf("test") + '">' + A.wall("test").markup() + "</g>" + PTW.dims(q.valid.X, "left", F(S, "valid"), dims) +
+      PTW.dims(q.test.X, "left", F(S, "test"), dims) + D.dims(q.test.X, "top", F(S, "features"), { size: 38, off: 34 }) +
+      D.drawing("envelope", A.env.cx, A.env.top, A.env.s) + D.label(A.kaggle[0], A.kaggle[1], "Kaggle", T.Label, V("Grey"), "middle")));
+    var g = T.GhostLine, sl = A.slot;
+    go(S.svg(D.rect(sl[0] + g / 2, sl[1] + g / 2, sl[2] - g, sl[3] - g, "none", { stroke: V("Ghost"), sw: g, dash: T.GhostOn + " " + T.GhostOff })));
+    A.names.slice(1).forEach(function (w) {
+      var at = w.key === "y test";
+      go(D.texAt(S, w.tex, at ? A.yAt.x : w.x, at ? A.yAt.base : w.base, A.FS, { col: C[w.role] + "Word" }));
+    });
+    var shut = A.sealed(), c = PT.cap(S, shut[0], shut[1]);
+    c.plays = [];   // it stands there already: no popIn
+    go(c);
+    go(S.add('<div class="stmt say on" style="position:relative; width:' + PT.W + 'px; margin:0"><span>' + A.task() + "</span></div>", PT.X, S.ptLines[0].it.y));
+  }
+
   PT.scene(9, { title: "The method", build: function (S) {
     var n = PTN.net(PTN.METHOD), P = n.P, L = P.L, LIFT = P.X.h + 16, k;
     var sz = PT.Ftex(S, "sizes").split(", "), feat = F(S, "features"), rows = F(S, "train");
     PT.say(S, [
       { text: "The \"?\" becomes a neural<br>network with three layers.", in: 3, out: 6 },
       { text: "Training makes " + m(LB) + " small.", in: 13, out: 14, delay: 2 * T.PopIn + T.Fade },
-      { text: "We compute now the gradients.", in: 14, out: 15 }]);
+      { text: "The way of the data:<br>from " + m(XT) + " to " + m(LB) + ".", in: 14, out: 15, delay: T.CrossFade },
+      { text: "We compute now the gradients.", in: 15, out: 16, delay: T.CrossFade }]);   // each once the one before is gone
     var strip = null, before = [];   // the formula on screen; the picture before click 6, dimmed while the inner product plays
     function formula(tex, at, delay) {
       var it = D.texAt(S, tex, FORM.x, FORM.base, T.Formula, { in: at, motion: strip ? undefined : { name: "crossFade", dur: T.Fade } });
@@ -5753,7 +6071,7 @@ window.PT_PIECES = [
     formula(YH + " = H_2\\," + par("W_3") + " + " + par("b_3"), 10);
     formula(loss("l") + " = (" + YT + " - " + YH + ")^2", 12);
     formula(LB + " = (" + loss("l_1") + " + \\dots + " + loss("l_m") + ") / m", 13);
-    formula(par("W") + " \\leftarrow " + par("W") + " - \\alpha \\nabla W", 15);
+    formula(par("W") + " \\leftarrow " + par("W") + " - \\alpha \\nabla W", 16);
     function keep(it) { before.push(it); return it; }
     function mid(b) { return b.x + b.w / 2; }
     /* a caption for one click (at), w px wide, its o as PT.cap's; it leaves in Fade: the next click's ink comes there */
@@ -5761,7 +6079,7 @@ window.PT_PIECES = [
       var q = { in: at, delay: delay || 0, w: w }, j, it;
       for (j in o) q[j] = o[j];
       it = PT.cap(S, text, q);
-      if (at < 15) S.leave(it, at + 1, { name: "crossFade", dur: T.Fade });
+      if (at < 16) S.leave(it, at + 1, { name: "crossFade", dur: T.Fade });
     }
     /* the break mark across one column (its box b) */
     function mark(b) { return PTW.band({ x: b.x, y: b.y, w: b.w, h: b.h, role: "blank", at: P.band.at }).mark; }
@@ -5772,27 +6090,57 @@ window.PT_PIECES = [
       });
     }
 
-    /* ==== clicks 1 and 2: X_train, whole, then folded into its band */
-    var tall = PTW.wall(TALL), tb = [TALL.x, TALL.y, TALL.w, TALL.cut - TALL.y], xb = [P.X.x, P.X.y, P.X.w, P.X.h];
+    /* ==== clicks 1 and 2: scene 8's last picture; X_train alone stays, comes to its place and its full size; then it
+       folds into its band */
+    var tall = PTW.wall(TALL), tb = [TALL.x, TALL.y, TALL.w, TALL.cut - TALL.y], xb = [P.X.x, P.X.y, P.X.w, P.X.h], sb = A.parts.train.X;
     var fold = PTW.fold(tall, n.X, { y1: TALL.cut, at: P.band.at }), dx = P.X.x - TALL.x, dy = P.X.y + P.X.h - TALL.cut;
+    /* element it at once on screen as the page opens, at its place of scene 8 (the engine's S.kept) */
+    function stands(it) {
+      var key = it.sig + "|" + D.placeTf(S.placeAt(it, 0));
+      S.kept = S.kept || {};
+      S.kept[key] = (S.kept[key] || 0) + 1;
+      return it;
+    }
+    leaving(S);
     function pieces(list) {
-      return list.map(function (q) { var it = S.svg(q.markup); S.glide(it, 2, { by: q.by }); return it; });
+      return list.map(function (q) {
+        var it = S.svg('<g transform="' + A.tf("train") + '">' + q.markup + "</g>");
+        S.glide(it, 1, { s: 1 / A.k, about: [sb[0], sb[1]], by: [TALL.x - sb[0], TALL.y - sb[1]], open: true });
+        S.glide(it, 2, { by: q.by });
+        return stands(it);
+      });
     }
     pieces(fold.low).forEach(keep);
     pieces(fold.mid).forEach(function (it) { S.leave(it, 3, "crossFade"); });
     pieces(fold.up).forEach(keep);
-    /* its dimension lines, each in an element whose corner is the start of the new line: S.dimsGlide scales the line
-       about that corner, and the line keeps between its two bars only when it starts there */
-    [["top", feat, D.dims, 34, [xb[0], xb[1] - 34]], ["left", rows, PTW.dims, 30, [xb[0] - 30, xb[1]]]].forEach(function (q) {
-      var two = [tb, xb].map(function (b) {
-        return S.add('<svg width="1" height="1" viewBox="0 0 1 1">' + q[2]([b[0] - q[4][0], b[1] - q[4][1], b[2], b[3]], q[0], q[1],
-          { size: 38, off: q[3] }) + "</svg>", q[4][0], q[4][1]);
-      });
-      S.dimsGlide(two[0], keep(two[1]), 2);
+    /* its dimension lines, each in an element whose corner is the start of its line: the element glides (a layer of its own
+       in WebKit while it moves: the kit's dimsGlide alone moves the parts of the drawing, and WebKit paints the whole stage
+       anew at every frame), the line in it takes its new length */
+    [["top", feat, D.dims, 34, [0, -34]], ["left", rows, PTW.dims, 30, [-30, 0]]].forEach(function (q) {
+      function at(b) { return [b[0] + q[4][0], b[1] + q[4][1]]; }
+      function line(b) {
+        return '<svg width="1" height="1" viewBox="0 0 1 1">' + q[2]([-q[4][0], -q[4][1], b[2], b[3]], q[0], q[1], { size: 38, off: q[3] }) + "</svg>";
+      }
+      var a = at(sb), b = at(tb), c = at(xb), small = document.createElement("div"), one = S.add(line(tb), a[0], a[1]), two = S.add(line(xb), b[0], b[1]);
+      small.innerHTML = line(sb);
+      S.motion(one, 1, { name: "dimsGlide", from: { el: small } }, { role: "new" });
+      S.glide(one, 1, { by: [b[0] - a[0], b[1] - a[1]], open: true });
+      S.dimsGlide(one, keep(two), 2);
+      S.glide(two, 2, { by: [c[0] - b[0], c[1] - b[1]], enters: true });
     });
-    var nx = P.names.X, name = keep(n.tex(S, XT, { cx: nx.cx - dx, base: nx.base - dy, size: nx.size }, { motion: "popIn" }));
+    /* its name, from the right of y_train to its place under the wall: along a curve round the wall's corner, right of
+       the wall and then under it, as the wall grows (at 13 px from it or more) */
+    var nx = P.names.X, n8 = A.names[0], name = keep(D.texAt(S, n8.tex, n8.x, n8.base, A.FS, { col: R.data + "Word" }));
+    function round(c, to) {
+      var pts = [], k, t;
+      for (k = 1; k <= 9; k += 1) { t = k / 9; pts.push([0, 1].map(function (i) { return 2 * t * (1 - t) * c[i] + t * t * to[i]; })); }
+      return pts;
+    }
+    S.glide(name, 1, { s: nx.size / A.FS, about: [n8.x, n8.base], open: true,
+      path: round([1250 - n8.x, 840 - n8.base], [nx.cx - dx - A.wide["X train"] * nx.size / A.FS / 2 - n8.x, nx.base - dy - n8.base]) });
+    stands(name);
     S.glide(name, 2, { by: [dx, dy] });
-    cap(m(XT) + ": the training minutes, one row each.", { at: [796, (TALL.y + TALL.cut) / 2], side: "left" }, 414, 1);   // its tip as in scene 8
+    cap(m(XT) + ": the training minutes, one row each.", { at: [796, (TALL.y + TALL.cut) / 2], side: "left" }, 414, 1, T.GlideAside);
     keep(S.svg(mark(P.X), { in: 2, motion: { name: "drawOn", delay: T.GlideAside } }));
     cap("The zigzag marks rows left out: all " + rows + " would not fit on the screen.",
       { at: [P.X.x + P.X.w + 12, P.band.at], side: "right" }, 470, 2, T.GlideAside + T.DrawOn);
@@ -5881,15 +6229,29 @@ window.PT_PIECES = [
     n.tex(S, loss("l"), P.names.l, { in: 12, motion: "popIn" });
     under(P.names.l, m(loss("l")) + ": the loss of each minute.", 444, 12);
     S.svg(n.panel(), { in: 13, motion: "popIn" });
+    /* click 14's play: the thing k of the way of the data (PTN.flow) answers LEAD + STEP (k - 1) + DRAW ms after the click */
+    var way = PTN.flow(n, P.panel.y + P.panel.h / 2), LEAD = 350, STEP = 620, DRAW = 320;
+    function answer(k) { return flash(S, way[k].light(), 14, k ? LEAD + STEP * (k - 1) + DRAW - 40 : 0); }
+    answer(6);   // l bar's face: under its symbol
     n.tex(S, "\\bar l", P.lbar, { in: 13, motion: "popIn" });
     cap(m(LB) + ": the mean squared error.", { at: [mid(P.panel), P.panel.y + P.panel.h + 6], side: "below",
       gap: P.names.l.base + 36 - P.panel.y - P.panel.h - 6 }, 456, 13, T.PopIn);
 
-    /* ==== click 14: the arrows, W_3's first; as each lands, its head, and every cell of W_k and b_k flashes White */
+    /* ==== click 14: the way of the data, once: X_train lights; then arrow after arrow draws on, and the thing it reaches
+       lights; the next one starts after it. The arrows: Ink, Ghost while those of the gradients stand, Ink again */
+    way.forEach(function (w, k) {
+      if (k < 6) answer(k);
+      if (!k) return;
+      var ink = S.svg(w.markup(), { in: 14, delay: LEAD + STEP * (k - 1), motion: { name: "cascade", dur: DRAW } }), pale = S.svg(w.markup("Ghost"));
+      S.swap(ink, pale, 15, { name: "crossFade", dur: T.Fade });
+      S.swap(pale, S.svg(w.markup()), 16, { name: "crossFade", dur: T.Fade });
+    });
+
+    /* ==== click 15: the arrows of the gradients, W_3's first; as each lands, its head, and every cell of W_k and b_k flashes White */
     var tx = P.arrows[0].pts[0][0] + 18, tag = { x: tx, base: 433, size: T.Formula };   // nabla right of the trunk
-    var arrows = [n.tex(S, "\\nabla", tag, { in: 14, motion: "popIn", delay: T.DrawOn })];
+    var arrows = [n.tex(S, "\\nabla", tag, { in: 15, motion: "popIn", delay: T.DrawOn })];
     cap(m("\\nabla") + ": for each number of the network, how much changing it moves " + m(LB) + ".",
-      { at: [tx + 25, tag.base - 47], side: "above", gap: 90 }, 414, 14, T.DrawOn);
+      { at: [tx + 25, tag.base - 54], side: "above", gap: 84 }, 414, 15, T.DrawOn);
     function whites(w) {
       var d = "", r, j;
       for (r = 0; r < w.nrows; r += 1) for (j = 0; j < w.ncols; j += 1) d += "M" + D.f2(w.wall.left(j)) + " " + D.f2(w.wall.top(r)) + "h4v4h-4z";
@@ -5897,21 +6259,21 @@ window.PT_PIECES = [
     }
     P.arrows.forEach(function (a, q) {
       var ar = n.arrow(q), land = (q + 1) * T.DrawOn;
-      arrows.push(S.svg(ar.line, { in: 14, motion: { name: "drawOn", delay: q * T.DrawOn } }));
-      arrows.push(S.svg(ar.head, { in: 14, motion: { name: "popIn", delay: land } }));
-      arrows.push(S.movie(14, [whites(n.W[a.k - 1]) + whites(n.b[a.k - 1]), ""], { delay: land }));
+      arrows.push(S.svg(ar.line, { in: 15, motion: { name: "drawOn", delay: q * T.DrawOn } }));
+      arrows.push(S.svg(ar.head, { in: 15, motion: { name: "popIn", delay: land } }));
+      arrows.push(S.movie(15, [whites(n.W[a.k - 1]) + whites(n.b[a.k - 1]), ""], { delay: land }));
     });
 
-    /* ==== click 15: each W and b after a step; the cells that changed are White for a moment, as on the code page */
+    /* ==== click 16: each W and b after a step; the cells that changed are White for a moment, as on the code page */
     for (k = 1; k <= L; k += 1) {
       var w1 = n.changed("W", k, { seed: 70 + k }), b1 = n.changed("b", k, { seed: 80 + k });
-      S.swap(W[k - 1], S.svg(w1.markup()), 15, "crossFade");
-      S.swap(B[k - 1], S.svg(b1.markup()), 15, "crossFade");
-      S.movie(15, [w1.flash("White") + b1.flash("White"), ""]);
+      S.swap(W[k - 1], S.svg(w1.markup()), 16, "crossFade");
+      S.swap(B[k - 1], S.svg(b1.markup()), 16, "crossFade");
+      S.movie(16, [w1.flash("White") + b1.flash("White"), ""]);
     }
-    arrows.forEach(function (it) { S.leave(it, 15, { name: "crossFade", dur: T.Fade }); });
-    cap("Each number takes a small step against its gradient, as the prices did in the market.", by1, 440, 15);
-    cap("Then the same again, step after step.", { at: [FORM.x + 462, FORM.base - 20], side: "right", p: 25 }, 612, 15, T.PopIn);
+    arrows.forEach(function (it) { S.leave(it, 16, { name: "crossFade", dur: T.Fade }); });
+    cap("Each number takes a small step against its gradient, as the prices did in the market.", by1, 440, 16);
+    cap("Then the same again, step after step.", { at: [FORM.x + 462, FORM.base - 20], side: "right", p: 25 }, 612, 16, T.PopIn);
   } });
 })();
 

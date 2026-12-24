@@ -131,10 +131,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `w3-rag/contrastive-learning/sketch/`, commit `62c97da`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
-  soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`), from `setup`,
-  `w3-rag/hnsw/sketch/`, commit `fa4b142`. One page with all parts and one chip (Carlos, 24 December 2026: "merge all
-  the chips into one and all the visualizations into one"). It loads nothing from other hosts and asks search engines to
-  leave it out.
+  soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
+  `2_the_search.html`, `2_the_search_in_python.html`, `3_building_the_map.html`, `3_building_the_map_in_python.html`),
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `9bd1297`. One page with all parts and one chip (Carlos, 24 December 2026:
+  "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
+  the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -643,3 +644,5 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-24: the sketch on HNSW (Lonely Socks AG) on one page, as Carlos asked: eight parts and an optional one with
   the Python, a button for every part, full screen from part to part; one chip and one entry in the materials; setup
   `fa4b142`.
+- 2026-12-24: HNSW: the five old addresses lead to the same slide of the new page (Carlos: "correct and verify chips in
+  the webpage"), setup `9bd1297`

@@ -5815,10 +5815,13 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
      dropIn, drawOn, gapSquare (a line mo.len long from mo.p turns down about mo.p, then the child g.gs opens from it:
      DL.lossTurn), crossFade (a changed part's old markup fades out, and so does each part no longer drawn whose key
      begins with mo.swap), flip (the old markup turns to its edge, the new from it), nudge, resize (from the box of the
-     part mo.from, as it was before this paint, about the new part's top right corner), roulette (over the places
+     part mo.from, as it was before this paint, about the new part's top right corner), glide (along mo.path; G30:
+     mo.k from k of its size), roulette (over the places
      mo.boxes, stopping at mo.stop), movie (the children g.mv, one after the other, D.movieTimes, or mo.times for the
      first states (G16); the last stays), burst (G10: the part hops up by SHAPE.hop and back; with mo.from it comes out
      of that point at 0.3 of its size, a nabla out of its entry), innerFly (R6: below; the market's pictures since R9).
+     G30: a part whose markup is in g.only shows only for a while: with mo.only while it glides, with mo.until (ms
+     from the paint) from its motion's start to then; at rest it is hidden.
      Without animate (?fast, ?audit, a reload) every part stands at its end at once. A part drawn as before is kept. The kept parts are appended again in the order of parts; a part that
      leaves by a motion stands right under the part that replaces it (its new markup, or the part whose mo.swap begins
      its key), so that the parts drawn over it (the tube over its lights, a box over its panel) do not cover it while
@@ -6040,7 +6043,8 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       fr.push({ offset: 1, transform: "translate(0px, 0px)" });
       anim(g, fr, { duration: T.Roulette, delay: d });
     } else if (mo.m === "glide") {
-      glide(mo.sel ? g.querySelector(mo.sel) || g : g, mo.path, mo.dur || T.GlidePath, d);
+      c = mo.sel ? g.querySelector(mo.sel) || g : g;
+      glide(c, mo.path, mo.dur || T.GlidePath, d, mo.k);
     } else if (mo.m === "fly") {
       fly(g, mo.from, d);
     } else if (mo.m === "emerge") {
@@ -6068,13 +6072,27 @@ window.LCD = {"mode":"presenter","pyodide":{"url":"https://cdn.jsdelivr.net/pyod
       });
       if (n) anim(gs[n - 1], [{ opacity: 0 }, { opacity: 0 }], { duration: at, delay: 0, fill: "none" });
     }
+    /* G30: a part shown for a while, its markup in g.only (hidden at rest): with mo.only while it glides, with
+       mo.until from its motion's start to mo.until (ms from the paint), then fading out (the market's session 3, step
+       6: the row out of the wall and back) */
+    if (mo.only || mo.until != null) {
+      var o1 = mo.until != null ? mo.until : d + (mo.dur || T.GlidePath), fo = mo.until != null ? T.Fade : 0, on = Math.max(1, o1 - d);
+      each(g.querySelectorAll(".only"), function (o) {
+        anim(o, [{ offset: 0, opacity: 1 }, { offset: on / (on + fo), opacity: 1 }, { offset: 1, opacity: fo ? 0 : 1 }],
+          { duration: on + fo, delay: d, fill: "none" });
+      });
+    }
   }
   /* the market's section C (G8). glide: the element along the offsets path ([dx, dy] from its place, the last [0, 0]),
-     at the kit's ease over the whole path, so that a point that rides a curve as it shifts stays on it */
-  function glide(el, path, dur, d) {
+     at the kit's ease over the whole path, so that a point that rides a curve as it shifts stays on it. G30: with k,
+     the element starts at k of its size (about the stage's origin: each offset taken with that scale) and grows to its
+     size along the path (the market's session 3: the loop to half its size, a chip of the lit row into x_k) */
+  function glide(el, path, dur, d, k) {
     var n = path.length - 1;
-    anim(el, path.map(function (q, k) { return { offset: n ? k / n : 1, transform: "translate(" + q[0] + "px, " + q[1] + "px)" }; }),
-      { duration: dur, delay: d, easing: D.RAW.Ease });
+    anim(el, path.map(function (q, i) {
+      var t = n ? i / n : 1;
+      return { offset: t, transform: "translate(" + q[0] + "px, " + q[1] + "px)" + (k == null ? "" : " scale(" + (k + (1 - k) * t) + ")") };
+    }), { duration: dur, delay: d, easing: D.RAW.Ease });
   }
   /* fly: from the offset from ([dx, dy] from its place) on an arc lifted min(SHAPE.lift, a quarter of the way), fading
      in over its first 12 percent (the kit's RUN.fly) */

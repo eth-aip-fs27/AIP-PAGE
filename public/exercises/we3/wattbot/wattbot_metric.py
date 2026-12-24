@@ -172,7 +172,7 @@ def _two_ends(text, unit):
 def _without_label(text):
     """"700 km" for "Oslo: 700 km" or "700 km for Oslo"."""
     t = re.sub(r"^[^:]{1,40}:\s*(?=\S)", "", text)
-    return re.sub(r"(?<=\S)\s+(?:(?:for|in|on|at|with|by)\s.*|(?:of|to)\s\D*)$", "", t)
+    return re.sub(r"(?<=\S)\s+(?:(?:for|in|on|at|with|by|over|than|vs|versus)\s.*|(?:of|to)\s\D*)$", "", t)
 
 
 def _slack(x):

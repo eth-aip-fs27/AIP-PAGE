@@ -127,7 +127,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
   2026: "Lets do wattbot"), with its three helper files and two data files: `public/exercises/we3/wattbot/`
   (`wattbot_template.ipynb`, `wattbot_prepare.py`, `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`),
-  from `setup`, `w3-rag/competition/template/` and `data/`, commit `2eb9543`. No page of the site links it; the notebook
+  from `setup`, `w3-rag/competition/template/` and `data/`, commit `d18d92d`. No page of the site links it; the notebook
   downloads the other five files from here and the papers from arXiv's public copy. The hidden questions and their
   answers stay off the site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
@@ -538,3 +538,5 @@ Visualizations, Coding exercises.
   folder copied.
 - 2026-12-24: the module recopied, w1-cx-private `c67ecda` (G29): the market's page 4 ends on scene 45, Three ways,
   with no Next into part 7; the market's recap ends after page 4; only this folder copied.
+- 2026-12-24: the notebook of weekend 3's competition recopied, setup `d18d92d`: the scoring reads more forms of a label in a list; only this
+  folder copied.

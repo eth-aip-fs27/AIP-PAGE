@@ -122,7 +122,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `59b3241`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
+  `cf0132e`. No page of the site links it; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24 December
   2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's pages on
   Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`, `wattbot_prepare.py`,
@@ -552,3 +552,5 @@ Materials list: Recaps, Visualizations, Coding exercises.
 - 2026-12-24: the module recopied, w1-cx-private `31971dd` (R17): each products page opens on its separator, "Part N",
   with the road; part 1 opens with the purchase's cost worked out before x_1 and u; the remarks of pages 1 to 3 still;
   only this folder copied.
+- 2026-12-24: weekend 3's Matchmaker sketch recopied, setup `cf0132e`: slide 6 opens with four clicks on why the distance
+  between two people is not enough; 121 clicks; only this file copied.

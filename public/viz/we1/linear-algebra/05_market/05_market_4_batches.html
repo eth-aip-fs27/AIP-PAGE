@@ -7557,7 +7557,8 @@ window.AIP_MARKET = {
    Page 3, "SGD": scenes 35 and 36, large scale and the loop of gradient descent (G25, 23 December 2026), scenes 37 to
    40 SGD's steps in the loop (G26, 23 December 2026), scene 41 the race to epoch 40, full batch's run and SGD's, each
    a movie (G27, 23 December 2026); page 4, "Mini-batches": scenes 42 to 44, a mini-batch of 20 from one shuffle an
-   epoch, its loop and its run to epoch 40 (G28, 24 December 2026), scene 45 G12's G.8, the steps of an epoch.
+   epoch, its loop and its run to epoch 40 (G28, 24 December 2026), scene 45 the three ways, 1, 20 or all 200
+   purchases per step (G29, 24 December 2026); page 4 ends the market.
    Every scene by the minimal rule (briefs/MINIMAL.md): a title, one or two sentences and one picture; one click adds
    one thing, each with its motion (the kit's DL.MOTIONS by their names).
    Drawn with the kit (style/page/aip-kit.js, aip-engine.js) from the model (model/market.js, window.AIP_MARKET);
@@ -7573,7 +7574,7 @@ window.AIP_MARKET = {
   "use strict";
   var D = global.DL, T = D.T, V = D.V, m = D.m, MK = global.AIP_MARKET, DA = MK.data, RUN = MK.runs.run30;
   var KICK = "Weekend 1", SUFFIX = "AI Project, weekend 1";
-  var LIVE = "../02_live_coding/02_live_coding_market.html#session-", CURVE7 = "../01_products/01_products_7_curve.html";
+  var LIVE = "../02_live_coding/02_live_coding_market.html#session-";
   var GOODS = DA.goods, NG = GOODS.length, X = DA.purchase.x, Y = DA.purchase.y, ST = DA.story;
   var NAMES = GOODS.map(function (g) { return g.name; });
 
@@ -8003,7 +8004,7 @@ window.AIP_MARKET = {
     return pieces.map(function (p, i) { return show.indexOf(i) >= 0 ? p : "\\phantom{" + p + "}"; }).join(" ");
   }
   /* the button of a page's last click, left of the foot's Full screen (DL.FOOT): to the coding exercise session n
-     (pages 1 to 3), outlined, a detour off the pages (G19); to part 7 (page 4), solid */
+     (pages 1 to 3), outlined, a detour off the pages (G19); page 4 has none (G29: it ends the market) */
   function button(S, href, words, inB, motion, outlined) {
     S.add('<div style="position:absolute; right:0; top:0;"><a class="btn' + (outlined ? "" : " solid") + '" href="' + href + '" ' +
       'style="position:relative; white-space:nowrap; text-decoration:none;">' + words + "</a></div>",
@@ -10096,8 +10097,8 @@ window.AIP_MARKET = {
      36); SGD's steps in the loop (G26, scenes 37 to 40: session 3's steps 6 and 7, model/market.py's runs: sgdG); the
      race to epoch 40 in the loops, full batch (lbarF) and SGD (sgdG.race), each run a movie (G27, scene 41). Page 4
      (G28): a batch's 20 rows out of the wall into X_B (scene 42), the batch's loop (43), its run beside page 3's plot
-     (44, model/market.py's runs: batchG); G12's table (45). Places and reasons: 05_market/CLAUDE.md, "Page 3" and
-     "Page 4". */
+     (44, model/market.py's runs: batchG); the three ways beside the plot, G12's table above it (45, G29). Places and
+     reasons: 05_market/CLAUDE.md, "Page 3" and "Page 4". */
   var WR = MK.runs.wall, WX = WR.X, WY = WR.y, NW = WX.length, NJ = WX[0].length;
   var GD = DA.G, SG = MK.runs.sgdG, LBF = MK.runs.lbarF;
   var K6 = SG.step6.k, KS = SG.k, THS = SG.thetas;
@@ -10144,8 +10145,10 @@ window.AIP_MARKET = {
   function wallFacts(S) { F(S, "M", NW); F(S, "N", NJ); }
 
   /* G.8's table: a Box of result panels 170 x 92 (figures 52 px, page 1's; "mini-batch" and "full batch" above two
-     columns 196 px apart stand 50 px apart), the methods above its columns, the counts left of its rows */
-  var TB4 = new D.Geo({ w: 170, h: 92, halo: 7, gap: 12, pad: 12, fs: 52, rw: 170 }), TBX = 1140, TBY = 340;
+     columns 196 px apart stand 50 px apart), the methods above its columns, the counts left of its rows. Scene 45
+     (G29): above page 4's plot, the Box 1058 to 1658 x 240 to 488, the longest count's words from x 760 (the plot's
+     left edge), the methods' words from y 202; under the plot the picture ends */
+  var TB4 = new D.Geo({ w: 170, h: 92, halo: 7, gap: 12, pad: 12, fs: 52, rw: 170 }), TBX = 1058, TBY = 240;
   function tableMk(rows) {
     var out = D.rect(TBX, TBY, TB4.boxW(3), TB4.boxH(2), V("Box")), w = TB4.w, h = TB4.h, hl = TB4.halo;
     ["SGD", "mini-batch", "full batch"].forEach(function (s, j) {
@@ -11420,12 +11423,29 @@ window.AIP_MARKET = {
     return bars + figsMk(g, "Ink", last) + D.label(MB.count[0], MB.count[1], r.t + " steps", T.Label, V("Grey"), "middle") +
       mbCurveMk(r.t, last);
   }
-  /* scene 44's end (scene 45 opens on it): the loop with theta hat's faces, the run's last state, the plot, its curves
-     and words */
+  /* scene 44's end, scene 45's first click (G29): the loop with theta hat's faces and the run's last state (the batch
+     lit, the prices, "400 steps", the mini-batch's curve) leave (Fade); the plot's axes and symbol, full batch's and
+     SGD's curves with their names, the first step and the words stay as scene 44 leaves them (the same markup, shown
+     at once); the mini-batch's curve, an element of its own over the leaving state, shows at once (NOW) */
   function mbEnd(S) {
-    var all = mbLoop(S, {}).all;
-    return all.concat([S.svg(mbStateMk(MBR.length - 1, true)), S.svg(mbAxisMk()), mbPlSym(S), S.svg(mbOthersMk()), S.svg(mbSegMk()),
-      S.svg(mbWordsMk(Number(BG.lbar40[1].toFixed(1))))]);
+    var out = mbLoop(S, {}).all;
+    S.svg(mbAxisMk());
+    mbPlSym(S);
+    S.svg(mbOthersMk());
+    S.svg(mbSegMk());
+    out.push(S.svg(mbStateMk(MBR.length - 1, true)));
+    S.svg(mbCurveMk(MBR[MBR.length - 1].t, true), { motion: NOW });
+    S.svg(mbWordsMk(Number(BG.lbar40[1].toFixed(1))));
+    out.forEach(function (it) { S.leave(it, 1, { name: "crossFade", dur: T.Fade }); });
+  }
+  /* scene 45 (G29): the figures of epoch 1 that scene 44 leaves out. Full batch's (673, UnlitFig) 21 px right of its
+     point and 4 px above it, over its curve, as page 3's (fbWordsMk); SGD's (0.07) as the plot's figure of that
+     height, Grey, right-aligned 16 px left of the plot's Box, as DL.Graph draws the figures of its axes: inside the
+     Box the mini-batch's curve closes SGD's point in (05_market/CLAUDE.md, Decisions (G29)) */
+  function twFigsMk(lf, ls) {
+    var p = [PL4.X(1), PL4.Y(lg(LBF[1]))], y = PL4.Y(lg(SG.lbarSteps[NW + 1]));
+    return D.text(p[0] + 21, p[1] - 4 + 0.362 * T.Value, String(lf), T.Value, V("UnlitFig"), { weight: 700, anchor: "start", ls: "0" }) +
+      D.fig(PL4.figX(), y, String(ls), T.Value, V("Grey"), { weight: 700, anchor: "end" });
   }
 
   var P4 = [
@@ -11480,8 +11500,11 @@ window.AIP_MARKET = {
       var nw = figW(MB1.nabS[wide], T.Value) + 6;
       capt(S, "The batch's mean loss gives the nablas.", { to: [MB.nr - nw, WB.y, nw, SL.bh], side: "left",
         along: (LO.cy(13) - WB.y) / SL.bh, in: 5, out: 7 });
-      /* the arrows of clicks 1 and 2 first, under theta hat's Box and y_B's column, which they pass */
-      mbArrow(S, "yh", { in: 1 });
+      /* the arrows of clicks 1 and 2 first, under theta hat's Box and y_B's column, which they pass. The arrow to y
+         hat_B leaves on click 4 before the nablas come out (on X_B's middle row it ran between the nablas of rows 8
+         and 9) and is drawn on again on click 7 once they have gone (G29) */
+      var ya = mbArrow(S, "yh", { in: 1 });
+      mbArrow(S, "yh", { in: 7, delay: T.Fade });
       mbArrow(S, "l", { in: 2 });
       /* scene 42's end; y hat_B's and l_k's columns (clicks 1 and 2) under their cells */
       mbWall(S);
@@ -11517,10 +11540,11 @@ window.AIP_MARKET = {
       var face = S.svg(mbLbFaceMk(false), IN(3, D3d + T.Fly - T.CrossFade));
       mbSym(S, "lb", IN(3, D3d + T.Fly - T.CrossFade));
       var lbf = S.svg(loFigMk(MB.lb.cx, MB.lb.cy, MB1.lbar), { in: 3, delay: D3d, motion: { name: "fly", from: lf[3], k: KFE4, ink: true } });
-      /* click 4: the strip's line goes (2140.6 stands in l bar_B's panel; the line ended 4 px off the nabla of row 19);
-         the back arrow to theta hat (drawOn), the tags nabla and eps = 0.001; the nablas out of theta hat's entries
-         (burst), nabla over them */
+      /* click 4: the strip's line goes (2140.6 stands in l bar_B's panel; the line ended 4 px off the nabla of row 19),
+         the arrow to y hat_B with it; the back arrow to theta hat (drawOn), the tags nabla and eps = 0.001; the nablas
+         out of theta hat's entries (burst), nabla over them */
       lf.forEach(function (it) { S.leave(it, 4, FADE); });
+      ya.all.forEach(function (it) { S.leave(it, 4, FADE); });
       mbArrow(S, "back", { in: 4 });
       slSyms(S, "tag", IN(4, T.DrawOn));
       var eps = mbEps(S, IN(4, T.DrawOn));
@@ -11533,7 +11557,8 @@ window.AIP_MARKET = {
         S.swap(it, S.svg(slEntMk(j, MB1.afterS[j], true), { in: 6 }), 6, { name: "flip", delay: T.CrossFade });
       });
       /* click 7: y hat_B's and l_k's cells, l bar_B's figure, the nablas, the tag eps and the line go, l bar_B's face
-         empties; the copies glide back into the wall and y (GlideAside, 70 ms apart) as batch 2's rows light */
+         empties; the copies glide back into the wall and y (GlideAside, 70 ms apart) as batch 2's rows light; the arrow
+         to y hat_B draws on after the fades (declared with the arrows above) */
       yh.concat(ls, nabs, [lbf, nsym, eps, uf, lit1]).forEach(function (it) { S.leave(it, 7, FADE); });
       S.swap(face, S.svg(mbLbFaceMk(true), { in: 7 }), 7, FADE);
       mbBack(S, cp, 7);
@@ -11586,14 +11611,28 @@ window.AIP_MARKET = {
       S.svg(mbWordsMk(b1), { in: 2, delay: movieEnd(mv.length), motion: "crossFade" });
     } },
 
-    /* ==== scene 45: G12's G.8, the steps of an epoch per method (until G29 replaces it); scene 44's end goes as it
-       opens */
-    { title: "Steps per epoch", build: function (S) {
+    /* ==== scene 45 (G29, 24 December 2026; round 2's PLAN.md, decision 18): the three ways. Scene 44's end; the loop
+       leaves, the plot stays where and as scene 44 leaves it, full batch's and SGD's figures of epoch 1 and G12's
+       table (old 38) come; the two sentences under the title (about the whole scene). No button: page 4 ends the
+       market, Next off on its last click (NEXT) */
+    { title: "Three ways", build: function (S) {
       var per = batchFacts(S), steps = F(S, "steps per epoch", per.map(function (n) { return NW / n; }));
-      say(S, this, [{ text: "PyTorch trains in mini-batches.", in: 2 }]);
-      mbEnd(S).forEach(function (it) { S.leave(it, 1, { name: "crossFade", dur: T.Fade }); });
+      var lf = F(S, "lbarF 1", Number(LBF[1].toFixed(1))), ls = F(S, "sgd 1 rounded", r2(SG.lbar[1]));
+      F(S, "batch 1", Number(BG.lbar40[1].toFixed(1)));
+      F(S, "batch lbar steps", BG.lbarSteps.map(function (v) { return Number(v.toPrecision(4)); }));
+      F(S, "batch 40", BG.lbar40.slice(1).map(sig3));
+      F(S, "lbarF 40", LBF.slice(1, RACE.epochs + 1).map(sig3));
+      F(S, "sgd 40", SG.lbar40.slice(1).map(sig3));
+      F(S, "sgd lbar steps", SG.lbarSteps.map(function (v) { return Number(v.toPrecision(3)); }));
+      F(S, "race0", RW0);
+      say(S, this, [
+        { text: "One loop, three ways: " + per[0] + ", " + per[1] + " or all " + per[2] + " purchases per step.", in: 2 },
+        { text: "PyTorch trains in mini-batches.", in: 3 }
+      ]);
+      mbEnd(S);
+      /* click 1, after the loop's fade: the two figures of epoch 1 and the table above the plot (crossFade) */
+      S.svg(twFigsMk(lf, ls), { delay: T.Fade, motion: "crossFade" });
       S.svg(tableMk([per, steps]), { delay: T.Fade, motion: "crossFade" });
-      button(S, CURVE7, "Part 7, any curve", 3, "crossFade");
     } }
   ];
 
@@ -11778,14 +11817,14 @@ window.AIP_MARKET = {
 
   /* ==== the pages: PAGES[n - 1] (1: A; 2: D; 3 and 4: G); FIRST: each page's first scene in the market's TOTAL (45
      since G28: 1, 19, 35, 42), from the pages' lengths; NEXT: where a page's last click leads (GD-PLAN.md, "Next
-     buttons") */
+     buttons"); page 4 ends the market: no entry, the engine turns Next off on its last click (G29) */
   var PAGES = [{ file: "05_market_1_method.html", title: "The market", scenes: P1 },
     { file: "05_market_2_purchases.html", title: "Many purchases", scenes: P2 },
     { file: "05_market_3_sgd.html", title: "SGD", scenes: P3 },
     { file: "05_market_4_batches.html", title: "Mini-batches", scenes: P4 }];
   var FIRST = [], TOTAL = 0;
   PAGES.forEach(function (p) { FIRST.push(TOTAL + 1); TOTAL += p.scenes.length; });
-  var NEXT = [PAGES[1].file, PAGES[2].file, PAGES[3].file, CURVE7];
+  var NEXT = [PAGES[1].file, PAGES[2].file, PAGES[3].file];
   PAGES.forEach(function (p, n) { p.scenes.forEach(function (sc, i) { sc.num = FIRST[n] + i; }); });
   var ALL = [];
   PAGES.forEach(function (p) { ALL = ALL.concat(p.scenes); });

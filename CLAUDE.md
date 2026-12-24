@@ -128,7 +128,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `22dc936`. Linked on weekend 3's page; its files load nothing from other
+  `w3-rag/contrastive-learning/sketch/`, commit `62c97da`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
@@ -621,3 +621,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   to 59 (eight functions, each with a network of 4 to 32 lamps), in recap 2 after part 6; page 6's last click opens it;
   the recap's label "Neural networks: parts 4 to 7"; `copy-materials.sh` copies 23 files to this folder; only this
   folder copied.
+- 2026-12-24: Contrastive learning sketch, scene 4 made again after Carlos's review: the encoder is a neural network, a
+  transformer; the nablas belong to its six matrices, not to the embeddings; scene 3 uses the network trained there,
+  with a new question of the customer (setup `62c97da`).

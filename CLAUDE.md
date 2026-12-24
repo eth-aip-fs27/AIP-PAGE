@@ -132,8 +132,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
-  `2_the_search.html`), from `setup`, `w3-rag/hnsw/sketch/`, commit `755fb95`. Linked on weekend 3's page; its files
-  load nothing from other hosts and ask search engines to leave them out.
+  `2_the_search.html`, `3_building_the_map.html`), from `setup`, `w3-rag/hnsw/sketch/`, commit `5851dc3`. Linked on
+  weekend 3's page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -194,7 +194,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 | Friday 10:00, Contrastive learning | Speed dating, The useless shop |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Contrastive learning | |
-| Friday 12:00, HNSW | Lonely Socks AG, The search |
+| Friday 12:00, HNSW | Lonely Socks AG, The search, Building the map |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX HNSW | |
 | Friday 15:00, AI seminar | |
@@ -630,3 +630,5 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   with a new question of the customer (setup `62c97da`).
 - 2026-12-24: Weekend 3, the sketch on HNSW (Lonely Socks AG): scenes 1 and 2, chips at Friday 12:00, from setup
   `755fb95`.
+- 2026-12-24: Weekend 3, the sketch on HNSW (Lonely Socks AG): scene 3, building the map, with its chip, from setup
+  `5851dc3`.

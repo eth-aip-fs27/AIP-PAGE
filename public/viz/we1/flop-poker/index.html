@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AIP Flop poker">
@@ -243,6 +243,7 @@ body { font-family: "Inter", sans-serif; color: var(--dlInk); -webkit-font-smoot
 .rc-box iframe.rc-off { visibility: hidden; }
 .rc-box iframe.rc-wait { pointer-events: none; }
 </style>
+<style id="text-size">html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }</style>
 </head>
 <body>
 <nav class="rc-bar" id="rc-bar" aria-label="Flop poker"></nav>
@@ -545,9 +546,12 @@ window.RECAP = {"map":{"flop-poker/0_game.html":{"id":"part-0","kind":"engine","
     send({ t: "key", key: e.key, code: e.code, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
   });
 
-  /* ==== the layout: the bar and the frame one block, 1920 x 1144 px at the scale u */
+  /* ==== the layout: the bar and the frame one block, 1920 x 1144 px at the scale u. W and H: the window at zoom 1. A
+     phone's browser that zooms (out to something wider than the screen, or in under two fingers) changes innerWidth and
+     innerHeight by the same factor and leaves the root's clientWidth as it is */
   function layout() {
-    var W = window.innerWidth, H = window.innerHeight, u = Math.min(W / 1920, H / 1144);
+    var W = doc.documentElement.clientWidth || window.innerWidth, H = window.innerHeight * (W / window.innerWidth || 1);
+    var u = Math.min(W / 1920, H / 1144);
     var w = Math.round(1920 * u), h = Math.round(1080 * u), bh = Math.round(64 * u);
     var left = Math.round((W - w) / 2), top = Math.max(0, Math.round((H - bh - h) / 2));
     bar.style.left = left + "px";

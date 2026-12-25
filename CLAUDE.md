@@ -138,9 +138,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `457f8e9`. The spreadsheet has no row for
-  agentic RAG yet: the chip stands beside HNSW's, whose story the page continues. It loads nothing from other hosts and
-  asks search engines to leave it out. A new version: that folder's `source/check/publish.sh`.
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `457f8e9`. Its chip stands in the row Friday
+  12:00, Agentic RAG; the page continues HNSW's story. It loads nothing from other hosts and asks search engines to
+  leave it out. A new version: that folder's `source/check/publish.sh`.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
   `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
@@ -181,7 +181,7 @@ the same rule, a conditional format on text that starts with "AI seminar".
 | Friday 15:00, AI seminar: quantum computing | Visualization |
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar: quantum computing | Visualization |
-| Saturday 08:00, Flop poker (Project, TAs) | Visualization |
+| Saturday 08:00, Flop poker (Project, Carlos) | Visualization |
 | Saturday 09:00, CX Flop poker | Notebook, Script, Rules |
 | Saturday 10:00, Coffee break | |
 | Saturday 10:30, Project work (Project) | |
@@ -196,25 +196,26 @@ Visualizations, Coding exercises.
 
 ## Weekend 3's agenda
 
-The master spreadsheet's rows, read on 24 December 2026. Carlos, that day: "I'm looking for the chips and the weekend
-schedule there." Every page or notebook of weekend 3 that can be opened gets a chip in its row and an entry in the
-Materials list, sketches too. The spreadsheet's agenda still changes: read it again before editing these rows.
+The master spreadsheet's rows, read on 25 December 2026, after Carlos's change of that evening: "I updated the master
+spreadsheet. This is the new truth". Carlos, 24 December 2026: "I'm looking for the chips and the weekend schedule
+there." Every page or notebook of weekend 3 that can be opened gets a chip in its row and an entry in the Materials
+list, sketches too. The spreadsheet's agenda still changes: read it again before editing these rows.
 
 | Row | Chips, left to right |
 |---|---|
-| Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating |
+| Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating, The useless shop |
 | Friday 09:00, CX Contrastive learning | |
-| Friday 10:00, Contrastive learning | The useless shop |
+| Friday 10:00, HNSW | Lonely Socks AG |
 | Friday 10:30, Coffee break | |
-| Friday 11:00, CX Contrastive learning | |
-| Friday 12:00, HNSW | Lonely Socks AG, The lost parcels |
+| Friday 11:00, CX HNSW | |
+| Friday 12:00, Agentic RAG | The lost parcels |
 | Friday 13:00, Lunch break | |
-| Friday 14:00, CX HNSW | |
+| Friday 14:00, CX Agentic RAG | |
 | Friday 15:00, AI seminar | |
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar | |
-| Saturday 08:00, In-class competition: WattBot (Project) | Visualization, Notebook |
-| Saturday 09:00, In-class competition: WattBot (Project) | Notebook |
+| Saturday 08:00, WattBot (Project) | Visualization, Notebook |
+| Saturday 09:00, CX WattBot | Notebook |
 | Saturday 10:00, Coffee break | |
 | Saturday 10:30, Project work (Project, TAs) | |
 
@@ -689,3 +690,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-25: Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review: six parts, 19 slides, 87
   clicks, one chip at Friday 12:00 and one entry in the materials; `copy-materials.sh` section 14; only this folder
   copied; setup `457f8e9`.
+- 2026-12-25: weekend 3's agenda as in the master spreadsheet after Carlos's change of that evening ("This is the new
+  truth"): HNSW at Friday 10:00 with its exercise at 11:00, agentic RAG at 12:00 with its exercise at 14:00, WattBot and
+  CX WattBot on Saturday; the chip "The useless shop" at Friday 08:00, the only lecture left on contrastive learning;
+  weekend 1's Flop poker given by Carlos, as the spreadsheet says since 23 December.

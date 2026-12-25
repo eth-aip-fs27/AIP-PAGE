@@ -231,7 +231,7 @@ export const weekends: Weekend[] = [
         time: '08:00',
         title: 'Flop poker',
         type: 'project',
-        who: 'TAs',
+        who: 'Carlos',
         links: [{ label: 'Visualization', url: FLOP_POKER }],
       },
       {
@@ -283,7 +283,7 @@ export const weekends: Weekend[] = [
     dates: '19-20 February 2027',
     startISO: '2027-02-19',
     summary: '',
-    // The master spreadsheet's rows of 24 December 2026 (CLAUDE.md, "Weekend 3's agenda").
+    // The master spreadsheet's rows of 25 December 2026 (CLAUDE.md, "Weekend 3's agenda").
     friday: [
       {
         time: '08:00',
@@ -293,30 +293,28 @@ export const weekends: Weekend[] = [
         links: [
           { label: 'Matchmaker', url: MATCHMAKER },
           { label: 'Speed dating', url: SPEED_DATING },
+          { label: 'The useless shop', url: USELESS_SHOP },
         ],
       },
       { time: '09:00', title: 'Contrastive learning', type: 'exercise' },
       {
         time: '10:00',
-        title: 'Contrastive learning',
-        type: 'lecture',
-        who: 'Carlos',
-        links: [{ label: 'The useless shop', url: USELESS_SHOP }],
-      },
-      { time: '10:30', title: 'Coffee break', type: 'break' },
-      { time: '11:00', title: 'Contrastive learning', type: 'exercise' },
-      {
-        time: '12:00',
         title: 'HNSW',
         type: 'lecture',
         who: 'Carlos',
-        links: [
-          { label: 'Lonely Socks AG', url: HNSW },
-          { label: 'The lost parcels', url: LOST_PARCELS },
-        ],
+        links: [{ label: 'Lonely Socks AG', url: HNSW }],
+      },
+      { time: '10:30', title: 'Coffee break', type: 'break' },
+      { time: '11:00', title: 'HNSW', type: 'exercise' },
+      {
+        time: '12:00',
+        title: 'Agentic RAG',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [{ label: 'The lost parcels', url: LOST_PARCELS }],
       },
       { time: '13:00', title: 'Lunch break', type: 'break' },
-      { time: '14:00', title: 'HNSW', type: 'exercise' },
+      { time: '14:00', title: 'Agentic RAG', type: 'exercise' },
       { time: '15:00', title: 'AI seminar', type: 'lecture' },
       { time: '15:30', title: 'Coffee break', type: 'break' },
       { time: '16:00', title: 'AI seminar', type: 'lecture' },
@@ -324,7 +322,7 @@ export const weekends: Weekend[] = [
     saturday: [
       {
         time: '08:00',
-        title: 'In-class competition: WattBot',
+        title: 'WattBot',
         type: 'project',
         links: [
           { label: 'Visualization', url: WATTBOT },
@@ -333,8 +331,8 @@ export const weekends: Weekend[] = [
       },
       {
         time: '09:00',
-        title: 'In-class competition: WattBot',
-        type: 'project',
+        title: 'WattBot',
+        type: 'exercise',
         links: [{ label: 'Notebook', url: WATTBOT_NOTEBOOK, keepWithGames: true }],
       },
       { time: '10:00', title: 'Coffee break', type: 'break' },

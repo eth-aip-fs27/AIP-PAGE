@@ -8,7 +8,7 @@ import parcels_prepare as prep
 
 PROGRAMS = {1: "One search", 2: "Search again", 3: "With the list of notes read", 4: "With the list of candidates"}
 LIMIT = 20      # searches of program 2, which can go round in circles
-done = {}       # {task: True or False}, as its check said last
+done = {}       # {task: True or False}, True once its check has said so
 _found = None   # how many of the 108 the participant's own program found
 
 
@@ -39,13 +39,18 @@ def say(town):
 def check(task, answers):
     """Compares the results, not the code: tasks 1 to 4 with {customer: town}, task 5 with the number of right answers."""
     prep._open()
-    done[task] = _check_number(answers) if task == 5 else _check_towns(task, answers)
+    right = _check_number(answers) if task == 5 else _check_towns(task, answers)
+    done[task] = right or done.get(task, False)     # a task that was right stays so: section 9 plays with the programs
 
 
 def _check_towns(task, answers):
     customers = prep._cabinet["customers"]
-    if not isinstance(answers, dict) or set(answers) != set(customers):
+    if not isinstance(answers, dict) or list(answers) == customers[:len(answers)] and len(answers) < len(customers):
         print("Not yet. The program has not reached every customer: run the cell above again.")
+        return False
+    if set(answers) != set(customers):      # section 9: a customer of the participant's own, or only one of them
+        print(f"This check needs the {len(customers)} customers of the cabinet.")
+        print("Run the cell of section 1, then the cell above, then this one.")
         return False
     for customer in customers:
         town, _ = run(task, customer)
@@ -60,9 +65,11 @@ def _check_towns(task, answers):
             print(f"Not yet. The towns are right, but your program needs {more} searches, and {enough} are enough.")
             print("Does a name become a candidate only if it is on neither list?")
             return False
-    found = [customer for customer in customers if answers[customer] and answers[customer] == prep.solutions[customer]]
-    print(f"✅ Task {task} is right. Socks found: {len(found)} of {sum(1 for c in customers if prep.solutions[c])}"
-          f" ({', '.join(found)}).")
+    known = [customer for customer in customers if prep.solutions.get(customer)]     # nobody knows where Jack's sock is
+    found = [customer for customer in known if answers[customer] == prep.solutions[customer]]
+    print(f"✅ Task {task} is right. Socks found: {len(found)} of {len(known)}.")
+    if len(customers) < 20:
+        print(", ".join(found))
     return True
 
 

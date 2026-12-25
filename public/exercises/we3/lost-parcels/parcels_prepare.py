@@ -11,6 +11,7 @@ import logging
 import math
 import os
 import re
+import textwrap
 import warnings
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parcels.json")
@@ -113,7 +114,7 @@ def search(text):
     note = find(text)
     _log.append(note)
     if len(_log) > ENDLESS:
-        raise RuntimeError(f"{ENDLESS} searches for one customer: the program goes round in circles. "
+        raise RuntimeError(f"{ENDLESS} searches for one customer: the program goes round in circles.\n"
                            "Does every note that it reads go on the list?")
     return note
 
@@ -258,10 +259,11 @@ def read_names(text):
 
 
 def show_questions(note):
-    """What the model gets to read, and what it replies."""
+    """What the model gets to read, and what it replies. Colab does not break long lines."""
     text = note + ": " + _open()["notes"][note]
     for kind, examples in EXAMPLES.items():
-        print(prompt(kind, text))
+        for line in prompt(kind, text).split("\n"):
+            print(textwrap.fill(line, 80))
         print(f"(before it: {len(examples)} notes with the right reply, as examples)")
         print("REPLY:", ", ".join(reply(kind, note).split("\n")), "\n")
 

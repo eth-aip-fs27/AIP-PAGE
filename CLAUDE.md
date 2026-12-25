@@ -136,6 +136,12 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   from `setup`, `w3-rag/hnsw/sketch/`, commit `57523ab`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
+- Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
+  explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
+  `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
+  `setup`, `w3-rag/competition/page/`, commit `04a1c3d`. `index.html` holds the four pieces one at a time under a bar; a
+  piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`. The pages load nothing from other hosts and ask search
+  engines to leave them out. A new version: that folder's `publish.sh`.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
@@ -202,7 +208,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 | Friday 15:00, AI seminar | |
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar | |
-| Saturday 08:00, In-class competition: WattBot (Project) | Notebook |
+| Saturday 08:00, In-class competition: WattBot (Project) | Visualization, Notebook |
 | Saturday 09:00, In-class competition: WattBot (Project) | Notebook |
 | Saturday 10:00, Coffee break | |
 | Saturday 10:30, Project work (Project, TAs) | |
@@ -663,4 +669,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   panels, inside their regions; page 7's Back after a pick of x shows the click before with its lamps; the kit's fee row
   out; every check of round 5 once; only this folder copied.
 - 2026-12-25: weekend 3's competition recopied, setup `fd41e7f`: the question of the visualization is among the first 50 practice questions; only this
+  folder copied.
+- 2026-12-25: weekend 3's WattBot pages recopied, setup `04a1c3d`: first publication: the problem, the method, the code, Kaggle, 152 clicks under one bar; only this
   folder copied.

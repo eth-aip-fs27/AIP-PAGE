@@ -185,3 +185,12 @@ rm -rf "$HNSW"
 HNSW_FILES="index.html 1_lonely_socks.html 2_the_search.html 2_the_search_in_python.html 3_building_the_map.html 3_building_the_map_in_python.html"
 copy "$TMP/hnsw/w3-rag/hnsw/sketch" "$HNSW" $HNSW_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $HNSW_FILES | wc -w | tr -d ' ') files to public/viz/we3/hnsw-sketch/"
+
+# 13. Weekend 3: WattBot, the opening of the in-class competition: index.html, which holds the problem, the method, the code
+# and Kaggle one at a time, and the four pages it opens. A new version: w3-rag/competition/page/publish.sh in setup.
+WBV="$SITE/public/viz/we3/wattbot"
+snapshot "$SETUP" wbv w3-rag/competition/page
+rm -rf "$WBV"
+WBV_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_kaggle.html"
+copy "$TMP/wbv/w3-rag/competition/page" "$WBV" $WBV_FILES
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WBV_FILES | wc -w | tr -d ' ') files to public/viz/we3/wattbot/"

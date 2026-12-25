@@ -135,6 +135,8 @@ const SPEED_DATING = viz(3, 'contrastive-learning-sketch', '1_speed_dating.html'
 const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html');
 /** Weekend 3, the sketch on HNSW: one page with all its parts. */
 const HNSW = viz(3, 'hnsw-sketch');
+/** The opening of weekend 3's in-class competition (WattBot): the problem, the method, the code, Kaggle, on one page. */
+const WATTBOT = viz(3, 'wattbot');
 /**
  * The notebook of weekend 3's in-class competition (WattBot), opened in Colab from this repository on GitHub. Its
  * first cell downloads its helper and data files from this site, public/exercises/we3/wattbot/.
@@ -318,7 +320,10 @@ export const weekends: Weekend[] = [
         time: '08:00',
         title: 'In-class competition: WattBot',
         type: 'project',
-        links: [{ label: 'Notebook', url: WATTBOT_NOTEBOOK }],
+        links: [
+          { label: 'Visualization', url: WATTBOT },
+          { label: 'Notebook', url: WATTBOT_NOTEBOOK },
+        ],
       },
       {
         time: '09:00',
@@ -335,6 +340,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: the useless shop', url: USELESS_SHOP },
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
+      { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },
       { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK },
     ],
   },

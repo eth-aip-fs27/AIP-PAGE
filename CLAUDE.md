@@ -136,6 +136,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   from `setup`, `w3-rag/hnsw/sketch/`, commit `5a31cb7`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
+- Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
+  sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `457f8e9`. The spreadsheet has no row for
+  agentic RAG yet: the chip stands beside HNSW's, whose story the page continues. It loads nothing from other hosts and
+  asks search engines to leave it out. A new version: that folder's `source/check/publish.sh`.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
   `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
@@ -202,7 +207,7 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 | Friday 10:00, Contrastive learning | The useless shop |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Contrastive learning | |
-| Friday 12:00, HNSW | Lonely Socks AG |
+| Friday 12:00, HNSW | Lonely Socks AG, The lost parcels |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX HNSW | |
 | Friday 15:00, AI seminar | |
@@ -681,3 +686,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
   separators that name the operation; the old part 'Which links?' is archived.
 - 2026-12-25: Weekend 3, the HNSW sketch: every sock has a picture and its word as its name (Ghost, Cup, Moon) instead
   of its length (Carlos, 25 December 2026: "Things"), setup `5a31cb7`.
+- 2026-12-25: Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review: six parts, 19 slides, 87
+  clicks, one chip at Friday 12:00 and one entry in the materials; `copy-materials.sh` section 14; only this folder
+  copied; setup `457f8e9`.

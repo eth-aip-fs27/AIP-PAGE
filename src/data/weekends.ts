@@ -135,6 +135,8 @@ const SPEED_DATING = viz(3, 'contrastive-learning-sketch', '1_speed_dating.html'
 const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html');
 /** Weekend 3, the sketch on HNSW: one page with all its parts. */
 const HNSW = viz(3, 'hnsw-sketch');
+/** Weekend 3, the sketch on agentic RAG: one page with all its parts. */
+const LOST_PARCELS = viz(3, 'agentic-rag-sketch');
 /** The opening of weekend 3's in-class competition (WattBot): the problem, the method, the code, Kaggle, on one page. */
 const WATTBOT = viz(3, 'wattbot');
 /**
@@ -308,7 +310,10 @@ export const weekends: Weekend[] = [
         title: 'HNSW',
         type: 'lecture',
         who: 'Carlos',
-        links: [{ label: 'Lonely Socks AG', url: HNSW }],
+        links: [
+          { label: 'Lonely Socks AG', url: HNSW },
+          { label: 'The lost parcels', url: LOST_PARCELS },
+        ],
       },
       { time: '13:00', title: 'Lunch break', type: 'break' },
       { time: '14:00', title: 'HNSW', type: 'exercise' },
@@ -341,6 +346,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: the useless shop', url: USELESS_SHOP },
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
+      { group: 'Visualizations', label: 'Agentic RAG: the lost parcels', url: LOST_PARCELS },
       { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },
       { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK, keepWithGames: true },
     ],

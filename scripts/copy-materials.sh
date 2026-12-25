@@ -194,3 +194,9 @@ rm -rf "$WBV"
 WBV_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_kaggle.html"
 copy "$TMP/wbv/w3-rag/competition/page" "$WBV" $WBV_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WBV_FILES | wc -w | tr -d ' ') files to public/viz/we3/wattbot/"
+
+# 14. Weekend 3: the sketch on agentic RAG (The lost parcels), one page, for Carlos's review (25 December 2026).
+LOST="$SITE/public/viz/we3/agentic-rag-sketch"
+snapshot "$SETUP" lost w3-rag/agentic-rag/sketch
+copy "$TMP/lost/w3-rag/agentic-rag/sketch" "$LOST" index.html
+echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/agentic-rag-sketch/"

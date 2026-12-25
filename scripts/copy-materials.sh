@@ -200,3 +200,11 @@ LOST="$SITE/public/viz/we3/agentic-rag-sketch"
 snapshot "$SETUP" lost w3-rag/agentic-rag/sketch
 copy "$TMP/lost/w3-rag/agentic-rag/sketch" "$LOST" index.html
 echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/agentic-rag-sketch/"
+
+# 15. Weekend 3: the exercise on agentic RAG, a notebook with its two helper files and the notes, which its first cell
+# downloads from this site. A new version: w3-rag/agentic-rag/notebook/dev/publish.sh in setup.
+LPN="$SITE/public/exercises/we3/lost-parcels"
+snapshot "$SETUP" lpn w3-rag/agentic-rag/notebook
+LPN_FILES="lost_parcels.ipynb parcels_prepare.py parcels_finish.py parcels.json"
+copy "$TMP/lpn/w3-rag/agentic-rag/notebook" "$LPN" $LPN_FILES
+echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $LPN_FILES | wc -w | tr -d ' ') files to public/exercises/we3/lost-parcels/"

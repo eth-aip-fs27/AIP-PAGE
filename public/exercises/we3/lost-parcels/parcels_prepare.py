@@ -7,6 +7,7 @@ import collections
 import difflib
 import html
 import json
+import logging
 import math
 import os
 import re
@@ -19,7 +20,7 @@ _file = None        # parcels.json: the cabinets, and the replies of the languag
 _cabinet = None     # the open cabinet: "notes", "customers", "index"
 _model = None       # (tokenizer, network), once the language model is on the GPU
 _replies = {}       # the replies so far in this session, {(kind, title, text): reply}
-_log = []           # the notes that the searches brought since the last show()
+_log = []           # the notes that the searches for the present customer brought
 paths = {}          # {customer: the notes that the searches for this customer brought}, for the checks
 solutions = {}      # {customer: the right town, or None if nobody can know it}
 ways = {}           # {customer: how many notes lie on the way to the town}
@@ -58,6 +59,8 @@ def _open():
 
 
 # The search: keywords (BM25), and only the best note
+
+ENDLESS = 300       # searches for one customer: more than any program of the notebook needs
 
 SMALL_WORDS = set("""a an the of in on at to for from by with and or is are was were be been has have had it its he she his
     her him you them they their who which what where whose now not no nobody one two this that as so up out into we our us
@@ -104,9 +107,14 @@ def find(text):
 
 
 def search(text):
-    """As find(), and show() draws the note."""
+    """As find(), and show() draws the note. A question begins a new customer."""
+    if isinstance(text, str) and text.startswith("In which town"):
+        _log.clear()
     note = find(text)
     _log.append(note)
+    if len(_log) > ENDLESS:
+        raise RuntimeError(f"{ENDLESS} searches for one customer: the program goes round in circles. "
+                           "Does every note that it reads go on the list?")
     return note
 
 
@@ -163,8 +171,14 @@ def load_model(name):
         print("No GPU here, so the model's replies come from a file: it has read these notes before.")
         print("To let it read now: Runtime, Change runtime type, T4 GPU, then run the notebook again.")
         return
+    print("Downloading the model, 3 GB ...")
     warnings.filterwarnings("ignore", message=".*HF_TOKEN.*")
+    logging.getLogger("huggingface_hub.utils._http").setLevel(logging.ERROR)     # its advice to sign in
+    from huggingface_hub.utils import disable_progress_bars
     from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers.utils.logging import disable_progress_bar
+    disable_progress_bars()
+    disable_progress_bar()
     tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
     network = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16, device_map="cuda").eval()
     _model = (tokenizer, network)

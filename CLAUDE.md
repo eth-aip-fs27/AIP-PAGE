@@ -141,6 +141,11 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `457f8e9`. Its chip stands in the row Friday
   12:00, Agentic RAG; the page continues HNSW's story. It loads nothing from other hosts and asks search engines to
   leave it out. A new version: that folder's `source/check/publish.sh`.
+- Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five gaps,
+  its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
+  (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
+  `w3-rag/agentic-rag/notebook/`, commit `3d6d958`. Weekend 3's page links the notebook, as Colab opens it, in the row Friday
+  14:00; its first cell downloads the other three files from here. A new version: that folder's `dev/publish.sh`.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
   `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
@@ -210,7 +215,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 | Friday 11:00, CX HNSW | |
 | Friday 12:00, Agentic RAG | The lost parcels |
 | Friday 13:00, Lunch break | |
-| Friday 14:00, CX Agentic RAG | |
+| Friday 14:00, CX Agentic RAG | Notebook |
 | Friday 15:00, AI seminar | |
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar | |
@@ -694,3 +699,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   truth"): HNSW at Friday 10:00 with its exercise at 11:00, agentic RAG at 12:00 with its exercise at 14:00, WattBot and
   CX WattBot on Saturday; the chip "The useless shop" at Friday 08:00, the only lecture left on contrastive learning;
   weekend 1's Flop poker given by Carlos, as the spreadsheet says since 23 December.
+- 2026-12-25: weekend 3, the notebook of CX Agentic RAG, "The lost parcels" (Carlos: "Build it"), setup `3d6d958`: five
+  tasks, from one search to the search with two lists; chip "Notebook" at Friday 14:00, an entry in the materials;
+  `copy-materials.sh` section 15; only this folder copied.

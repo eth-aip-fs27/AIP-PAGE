@@ -137,6 +137,12 @@ const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html'
 const HNSW = viz(3, 'hnsw-sketch');
 /** Weekend 3, the sketch on agentic RAG: one page with all its parts. */
 const LOST_PARCELS = viz(3, 'agentic-rag-sketch');
+/**
+ * Weekend 3, the exercise on agentic RAG, opened in Colab from this repository on GitHub. Its first cell downloads its
+ * helper files and the notes from this site, public/exercises/we3/lost-parcels/.
+ */
+const LOST_PARCELS_NOTEBOOK =
+  'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we3/lost-parcels/lost_parcels.ipynb';
 /** The opening of weekend 3's in-class competition (WattBot): the problem, the method, the code, Kaggle, on one page. */
 const WATTBOT = viz(3, 'wattbot');
 /**
@@ -314,7 +320,12 @@ export const weekends: Weekend[] = [
         links: [{ label: 'The lost parcels', url: LOST_PARCELS }],
       },
       { time: '13:00', title: 'Lunch break', type: 'break' },
-      { time: '14:00', title: 'Agentic RAG', type: 'exercise' },
+      {
+        time: '14:00',
+        title: 'Agentic RAG',
+        type: 'exercise',
+        links: [{ label: 'Notebook', url: LOST_PARCELS_NOTEBOOK }],
+      },
       { time: '15:00', title: 'AI seminar', type: 'lecture' },
       { time: '15:30', title: 'Coffee break', type: 'break' },
       { time: '16:00', title: 'AI seminar', type: 'lecture' },
@@ -346,6 +357,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels', url: LOST_PARCELS },
       { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },
+      { group: 'Coding exercises', label: 'Agentic RAG: the notebook, in Colab', url: LOST_PARCELS_NOTEBOOK },
       { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK, keepWithGames: true },
     ],
   },

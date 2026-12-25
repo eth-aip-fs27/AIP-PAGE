@@ -141,7 +141,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `3d6d958`. Its chip stands in the row Friday
   12:00, Agentic RAG; the page continues HNSW's story. It loads nothing from other hosts and asks search engines to
   leave it out. A new version: that folder's `source/check/publish.sh`.
-- Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five gaps,
+- Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
   (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
   `w3-rag/agentic-rag/notebook/`, commit `bcf3776`. Weekend 3's page links the notebook, as Colab opens it, in the row Friday

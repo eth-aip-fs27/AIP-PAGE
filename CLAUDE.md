@@ -139,7 +139,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
   `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
-  `setup`, `w3-rag/competition/page/`, commit `04a1c3d`. `index.html` holds the four pieces one at a time under a bar; a
+  `setup`, `w3-rag/competition/page/`, commit `6d13407`. `index.html` holds the four pieces one at a time under a bar; a
   piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`. The pages load nothing from other hosts and ask search
   engines to leave them out. A new version: that folder's `publish.sh`.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
@@ -671,4 +671,6 @@ Materials list, sketches too. The spreadsheet's agenda still changes: read it ag
 - 2026-12-25: weekend 3's competition recopied, setup `fd41e7f`: the question of the visualization is among the first 50 practice questions; only this
   folder copied.
 - 2026-12-25: weekend 3's WattBot pages recopied, setup `04a1c3d`: first publication: the problem, the method, the code, Kaggle, 152 clicks under one bar; only this
+  folder copied.
+- 2026-12-25: weekend 3's WattBot pages recopied, setup `6d13407`: the pages were cut off on phones and iPads; repaired, checked at eight sizes; only this
   folder copied.

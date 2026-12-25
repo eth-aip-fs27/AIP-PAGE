@@ -182,7 +182,7 @@ echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $CLS_FILES | wc -w | tr -d ' 
 HNSW="$SITE/public/viz/we3/hnsw-sketch"
 snapshot "$SETUP" hnsw w3-rag/hnsw/sketch
 rm -rf "$HNSW"
-HNSW_FILES="index.html 1_lonely_socks.html 2_the_search.html 2_the_search_in_python.html 3_building_the_map.html 3_building_the_map_in_python.html"
+HNSW_FILES="index.html 1_lonely_socks.html 2_the_search.html 3_building_the_map.html 2_the_search_in_python.html 3_building_the_map_in_python.html"
 copy "$TMP/hnsw/w3-rag/hnsw/sketch" "$HNSW" $HNSW_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $HNSW_FILES | wc -w | tr -d ' ') files to public/viz/we3/hnsw-sketch/"
 

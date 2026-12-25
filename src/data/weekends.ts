@@ -140,6 +140,7 @@ const WATTBOT = viz(3, 'wattbot');
 /**
  * The notebook of weekend 3's in-class competition (WattBot), opened in Colab from this repository on GitHub. Its
  * first cell downloads its helper and data files from this site, public/exercises/we3/wattbot/.
+ * Its links carry keepWithGames: the visualization's last scene names the notebook, and the page would leave them off.
  */
 const WATTBOT_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we3/wattbot/wattbot_template.ipynb';
@@ -322,14 +323,14 @@ export const weekends: Weekend[] = [
         type: 'project',
         links: [
           { label: 'Visualization', url: WATTBOT },
-          { label: 'Notebook', url: WATTBOT_NOTEBOOK },
+          { label: 'Notebook', url: WATTBOT_NOTEBOOK, keepWithGames: true },
         ],
       },
       {
         time: '09:00',
         title: 'In-class competition: WattBot',
         type: 'project',
-        links: [{ label: 'Notebook', url: WATTBOT_NOTEBOOK }],
+        links: [{ label: 'Notebook', url: WATTBOT_NOTEBOOK, keepWithGames: true }],
       },
       { time: '10:00', title: 'Coffee break', type: 'break' },
       { time: '10:30', title: 'Project work', type: 'project', who: 'TAs' },
@@ -341,7 +342,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },
-      { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK },
+      { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK, keepWithGames: true },
     ],
   },
   {

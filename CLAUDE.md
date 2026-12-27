@@ -57,7 +57,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `b8b4176` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `b8b4176` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `84d01a2` |
-| `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `85ce5ef` |
+| `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `f01972a` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `85ce5ef` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `85ce5ef` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `85ce5ef` |
@@ -709,3 +709,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-27: PyTorch 1's visualization recopied, w1-lecture-material `84d01a2` (Carlos, 27 December 2026: "It is taking ages
   to load the viz in my iphone"): light pages, 246 KB sent before the first slide in place of 772; on a slow connection
   "Loading" with a percent, and a piece whose connection broke is asked for again; no slide changed; only this folder copied.
+- 2026-12-28 (Carlos, 27 December: "It is taking ages to load the viz in my iphone", "Yes, proceed." for every module):
+  weekend 1's flop poker recopied, w1-lecture-material `f01972a`: light pages, no slide changed; 254 KB sent before the
+  first slide in place of 811, on a slow connection (400 kbit/s) after 6.2 s in place of 17.6 s; "Loading" with a
+  percent, and a piece whose connection broke is asked for again; only these pages copied.

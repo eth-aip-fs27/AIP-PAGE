@@ -2811,7 +2811,7 @@ placeTf: placeTf, innerFly: innerFly, innerStop: innerStop, innerFast: innerFast
 })(window);
 
 </script>
-<script>AIPpart(64)</script>
+<script>AIPpart(63)</script>
 <script id="aip-engine">
 (function (global) {
 "use strict";
@@ -3354,7 +3354,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fromHash);
 })(window);
 
 </script>
-<script>AIPpart(67)</script>
+<script>AIPpart(66)</script>
 <script id="aip-recap-piece">
 (function (global) {
 "use strict";
@@ -7673,7 +7673,7 @@ loss: "l_i = (y_i - \\hat y_i)^2",
 mean2: "\\bar l = (l_1 + l_2) \\,/\\, 2",
 ledger: "X\\colon m \\text{ purchases, } n \\text{ goods};\\ \\ y = (y_1, \\dots, y_m)",
 mean: ["\\bar l", "= (l_1 + \\cdots + l_m) \\,/\\, m"],
-step: "\\hat\\theta \\leftarrow \\hat\\theta - \\alpha \\nabla,\\ \\ \\nabla = (\\nabla_1, \\dots, \\nabla_n),\\ \\ \\alpha = " + ALPHA2
+step: "\\hat\\theta \\leftarrow \\hat\\theta - \\alpha \\nabla,\\ \\ \\alpha = " + ALPHA2
 };
 function lbarOf(th) {
 var t = 0;
@@ -7683,19 +7683,52 @@ return t / NM;
 var YHL = LG.map(function (row) { return D.inner(GUESS, row); });
 var LL = YHL.map(function (v, k) { return (LGY[k] - v) * (LGY[k] - v); }), LB0 = lbarOf(GUESS);
 function heatOf(buys) {
-return new D.Heat({ buys: buys, x: 744, y: 96, x0: HWIN[0][0], x1: HWIN[0][1], kx: 75.2, y0: HWIN[1][0], y1: HWIN[1][1],
+return new D.Heat({ buys: buys, x: 712, y: 96, x0: HWIN[0][0], x1: HWIN[0][1], kx: 70, y0: HWIN[1][0], y1: HWIN[1][1],
 ky: 35, pad: 20 });
 }
 var HM2 = heatOf([BUY1, BUY2]);
 var ENV2 = { cx: 1620, top: 210, s: 120 }, STK2 = 56, AXS = 48, RING2 = 22;
 var BUYS = [{ b: BUY1, cy: 152 }, { b: BUY2, cy: 282 }];
+var TKH = DA.windows.ticks.heat, AXS2 = 32, AXFX = HM2.box.x - 16, AXBY = HM2.box.y + HM2.box.h + 16 + 0.5 * T.Value;
+function axesMk() {
+var gr = V("Grey"), out = "";
+TKH[0].forEach(function (v) { out += D.fig(HM2.X(v), AXBY, D.num(v), T.Value, gr, { weight: 700 }); });
+TKH[1].forEach(function (v) { out += D.fig(AXFX, HM2.Y(v), D.num(v), T.Value, gr, { weight: 700, anchor: "end" }); });
+return out;
+}
+function axisWords(q) { return GOODS[PR[q]].name + ", in " + ST.currency; }
+var AXNB = { x: HM2.X(0), cy: AXBY + 0.5 * T.Value + 12 + AXS2 / 2 };
+var AXNF = { x: AXFX - 0.64 * T.Value - 10 - AXS2 / 2, w: 7.33 * T.Label };
+AXNF.cy = HM2.box.y + AXNF.w / 2;
+function crossMk(t1, t2) {
+var x = HM2.X(t1), y = HM2.Y(t2), a = 9, d = "M" + D.f2(x - a) + "," + D.f2(y - a) + " L" + D.f2(x + a) + "," + D.f2(y + a) +
+" M" + D.f2(x - a) + "," + D.f2(y + a) + " L" + D.f2(x + a) + "," + D.f2(y - a);
+return '<path d="' + d + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:9;stroke-linecap:round"/>' +
+'<path d="' + d + '" style="fill:none;stroke:' + V("White") + ';stroke-width:5;stroke-linecap:round"/>';
+}
+function onMap(mk) {
+return mk.replace('style="', 'style="paint-order:stroke;stroke:' + V("Ink") + ';stroke-width:8px;stroke-linejoin:round;');
+}
+var REM = { x: HM2.box.x + HM2.box.w + 28, cy: HM2.Y(SEAL2[1]), pitch: 40 };
+function remarkMk() {
+var x = HM2.X(SEAL2[0]) + 20, r = HM2.box.x + HM2.box.w;
+return D.line(x, REM.cy, r, REM.cy, V("White"), 3) + D.line(r, REM.cy, REM.x - 10, REM.cy, V("Ink"), 3) +
+["X: the lowest loss,", "where we want to go."].map(function (w, i) {
+return D.label(REM.x, REM.cy + (i - 0.5) * REM.pitch, w, T.Label, V("Ink"));
+}).join("");
+}
 var HMK = {
 map: HM2.map(),
-axisF: D.mark(PR[1], HM2.box.x - 16 - AXS / 2, HM2.Y((HWIN[1][0] + HWIN[1][1]) / 2) - AXS / 2, AXS),
-axisB: D.mark(PR[0], HM2.X((HWIN[0][0] + HWIN[0][1]) / 2), HM2.box.y + HM2.box.h + 12, AXS),
+axes: axesMk(),
+axisB: D.mark(PR[0], AXNB.x + AXS2 / 2, AXNB.cy - AXS2 / 2, AXS2) + D.label(AXNB.x + AXS2 + 10, AXNB.cy, axisWords(0), T.Label, V("Grey")),
+axisF: '<g transform="rotate(-90 ' + D.f2(AXNF.x) + " " + D.f2(AXNF.cy) + ')">' +
+D.label(AXNF.x, AXNF.cy, axisWords(1), T.Label, V("Grey"), "middle") + "</g>" +
+D.mark(PR[1], AXNF.x, AXNF.cy + AXNF.w / 2 + 8, AXS2),
+goal: crossMk(SEAL2[0], SEAL2[1]),
+remark: remarkMk(),
 point: HM2.dot(TG0[0], TG0[1]),
 ring: HM2.dot(SEAL2[0], SEAL2[1], { ring: true, r: RING2 }),
-ringL: D.label(HM2.X(SEAL2[0]) - RING2 - 14, HM2.Y(SEAL2[1]), "(" + SEAL2.join(", ") + ")", T.Value, V("White"), "end"),
+ringL: onMap(D.label(HM2.X(SEAL2[0]) - RING2 - 14, HM2.Y(SEAL2[1]), "(" + SEAL2.join(", ") + ")", T.Value, V("White"), "end")),
 sealed: D.drawing("envelope", ENV2.cx, ENV2.top, ENV2.s), open: D.drawing("envelope_open", ENV2.cx, ENV2.top, ENV2.s)
 };
 var BUYX = 1492;
@@ -7718,6 +7751,8 @@ return [x0 + (b[q] - 1) * (STK2 + 8) / 2, BUYS[k].cy];
 function pouchFig(k) { return [1738 - (PB[0] + PB[2]) / 2 + 0.47 * 100, BUYS[k].cy - 59 + 0.70 * 100]; }
 function toyFacts(S, n) {
 F(S, "x2", CC.x); F(S, "y2", CC.y); F(S, "second", DD.second.x); F(S, "second y", DD.second.y);
+if (n < 2) return;
+F(S, "heat ticks", TKH);
 if (n < 3) return;
 F(S, "toy X", QX); F(S, "toy y", QY);
 if (n === 8) {
@@ -7742,7 +7777,7 @@ F(S, "toy round 1", [NAMES[PR[PK1]], "b " + QLB, "hop " + fmt(HOP1), "y hat " + 
 }
 function toyMap(S, o) {
 o = o || {};
-var el = [S.svg(HMK.map, o.map), S.svg(HMK.axisF, o.map), S.svg(HMK.axisB, o.map)];
+var el = [HMK.map, HMK.axes, HMK.axisF, HMK.axisB, HMK.goal].map(function (mk) { return S.svg(mk, o.map); });
 [0, 1].forEach(function (k) { el = el.concat(buy(S, k)); });
 return el;
 }
@@ -7796,7 +7831,7 @@ return { box: S.svg(colBox(TYHX, TTB, TTH, TCW), o.box),
 heads: S.svg(TTY.map(function (c, q) { return D.mark(PR[q], TTHX, c - AXS / 2, AXS); }).join(""), o.heads),
 faces: [0, 1].map(function (q) { return S.svg((q === o.lit ? litFace : goodFace)(q, TCYH, TTY[q], TG.rw), opt(o.ents, q)); }),
 figs: vals.map(function (v, q) { return S.svg(tFig(TCYH, TTY[q], v), opt(o.ents, q)); }),
-sym: lgSym(S, "\\hat\\theta", TTHX - AXS / 2 - 16, TTB + TTH / 2 + 0.34 * SYM2, "end", o.sym) };
+sym: lgSym(S, "\\hat\\theta", TTHX - AXS / 2 - 16, TTY[1] + 0.34 * SYM2, "end", o.sym) };
 }
 function tColPart(S, x, src, vals, o) {
 o = o || {};
@@ -7818,7 +7853,7 @@ var src = [s + " =", String(v)];
 return { eq: D.texAt(S, parts(src, [0]), TLAB.x, base, TLAB.size, { anchor: "start", in: oe.in, delay: oe.delay, motion: oe.motion }),
 fig: D.texAt(S, parts(src, [1]), TLAB.x, base, TLAB.size, { anchor: "start", in: of.in, delay: of.delay, motion: of.motion }) };
 }
-function ptLabMk(t, v) { return D.label(HM2.X(t[0]) + 19, HM2.Y(t[1]), String(v), T.Value, V("White"), "start"); }
+function ptLabMk(t, v) { return onMap(D.label(HM2.X(t[0]) + 38, HM2.Y(t[1]), String(v), T.Value, V("White"), "start")); }
 function els(part) {
 var out = [];
 Object.keys(part).forEach(function (k) {
@@ -7866,8 +7901,9 @@ lit = st[1];
 sw.reverse().forEach(function (w) { S.swap(w[0], w[1], w[2], { name: "crossFade", dur: T.Switch, delay: w[3] }); });
 return all;
 }
-function toyState(r, last) {
-var t = TOY.thetas[r], pk = last ? null : TOY.picks[r - 1], mk = HM2.path(TOY.thetas.slice(0, r + 1)) + HM2.dot(t[0], t[1]);
+function toyPoint(p) { var t = TOY.thetas[p]; return HM2.path(TOY.thetas.slice(0, p + 1)) + HM2.dot(t[0], t[1]) + ptLabMk(t, TOY.lbar[p]); }
+function toyState(r, last, moved) {
+var t = TOY.thetas[r], pk = last ? null : TOY.picks[r - 1], mk = toyPoint(moved ? r : r - 1);
 t.forEach(function (v, q) { mk += (q === pk ? litFace : goodFace)(q, TCYH, TTY[q], TG.rw) + tFig(TCYH, TTY[q], v); });
 if (pk != null) mk += tRingMk(pk);
 TOY.yhats[r].forEach(function (v, k) { mk += tFig(TCYH, TCY[k], v) + tFig(TCL, TCY[k], TOY.ls[r][k]) + tSquareMk(v, k); });
@@ -7878,8 +7914,8 @@ var n = TOY.thetas.length - 1, out = tWalk(S, 9, []).concat(toyMap(S), els(txPar
 var th = tthPart(S, TOY.thetas[n]);
 out = out.concat([th.box, th.heads, th.sym], th.faces, th.figs, els(tyhPart(S, TOY.yhats[n])), els(tlPart(S, TOY.ls[n])));
 out = out.concat(TOY.yhats[n].map(function (v, k) { return tSquare(S, v, k); }), els(tlbPart(S, TOY.lbar[n])));
-out.push(S.svg(HMK.ring), S.svg(HMK.ringL));
-out.push(S.svg(HM2.path(TOY.thetas) + HM2.dot(TOY.thetas[n][0], TOY.thetas[n][1])));
+out.push(S.svg(HMK.ring), S.svg(HMK.ringL), S.svg(HMK.goal));
+out.push(S.svg(toyPoint(n)));
 out.push(D.texAt(S, "\\varepsilon = " + EPS2, TTG.x, TTG.base, TTG.size, { anchor: "start" }));
 return out;
 }
@@ -7892,7 +7928,7 @@ var YHX = LXB + LXW + 36, YX = YHX + CW + 28, LX = YX + CW + 52, SQX = LX + CW +
 var CYH = YHX + CW / 2, CYY = YX + CW / 2, CL = LX + CW / 2, THX = YHX - 30, SYM2 = 56, KSQ = 4, DL6 = 300;
 var LBW = 136, LBB = { w: LBW + 2 * LGE.halo + 2 * LGE.pad, h: LGE.boxH(1), y: LXT + LXH + 16 };
 LBB.x = CL - LBB.w / 2;
-var LBY = LBB.y + LBB.h / 2, LBBY = [40, LXT + LXH / 2 - LBB.h / 2 - LBB.y];
+var LBY = LBB.y + LBB.h / 2;
 function cellMk(j, cx, cy, w, v) {
 if (v === 0) return D.panel("zero", j, cx, cy, w, LGE.h, 0, { fs: LGE.fs });
 var h = LGE.h, hl = LGE.halo, c = GOODS[j].colour;
@@ -8029,19 +8065,6 @@ return { box: S.svg(colBox(x, LXT, LXH), o.box), sym: lgSym(S, src, cx, HB + 0.2
 faces: vals.map(function (v, k) { return S.svg(lrfMk(cx, LCY[k], LGE.rw), oneOf(o.ents, k)); }),
 figs: vals.map(function (v, k) { return S.svg(lfigMk(cx, LCY[k], v), oneOf(o.ents, k)); }) };
 }
-function yHead(S, x, o, left) {
-o = o || {};
-var cx = x + CW / 2, my = LXT + LXH / 2;
-return left ? { pouch: S.svg(D.drawing("pouch", x - 30, my - 29.5, 50), o.pouch),
-sym: lgSym(S, "y", x - 68, my + 0.22 * SYM2, "end", o.sym) } :
-{ pouch: S.svg(D.drawing("pouch", cx - 18, HB - 29.5, 50), o.pouch), sym: lgSym(S, "y", cx + 8, HB + 0.22 * SYM2, "start", o.sym) };
-}
-function yParts(S, x, o) {
-o = o || {};
-var cx = x + CW / 2, box = S.svg(colBox(x, LXT, LXH), o.box), hd = yHead(S, x, o, o.left);
-return { box: box, pouch: hd.pouch, sym: hd.sym,
-pans: LGY.map(function (v, k) { return S.svg(resCellMk(cx, LCY[k], LGE.rw, v), oneOf(o.pans, k)); }) };
-}
 function lbParts(S, v, o) {
 o = o || {};
 return { box: S.svg(D.rect(LBB.x, LBB.y, LBB.w, LBB.h, V("Box")), o.box),
@@ -8064,7 +8087,7 @@ function lrForm(S, src, o) { return D.texAt(S, src, FX, FBASE, FRS, o); }
 var LRG = { w: LGE.rw + 2 * LGE.halo + 3, h: LGE.h + 2 * LGE.halo + 3 }, LTG = { x: YHX + CW + 12, size: 45 };
 var LLAB = { base: LBB.y + LBB.h + 0.72 * T.Value + 8, gap: 12 };
 var KLB = 0.7275 * LGE.fs / (0.6444 * T.Value), KLF = T.Value / FRS, KTF = LTG.size / FRS;
-var KPF = 0.7275 * LGE.fs / (0.6444 * FRS), KFE = 1 / KPF;
+var KFE = 0.6444 * FRS / (0.7275 * LGE.fs);
 function lRingMk(j) { return D.rect(CYH - LRG.w / 2, LTY[j] - LRG.h / 2, LRG.w, LRG.h, "none", { stroke: V("White"), sw: 3 }); }
 function lRingBoxes() { return GOODS.map(function (g, j) { return [CYH - LRG.w / 2, LTY[j] - LRG.h / 2, LRG.w, LRG.h]; }); }
 function lrLabel(S, s, v, oe, of) {
@@ -8268,55 +8291,66 @@ return [NAMES[q.pick], "b " + q.b, "hop " + fmt(q.hop), "y hat " + fmt(q.yhat), 
 function lrFacts(S) {
 F(S, "epsD", EPSD); F(S, "alpha2", ALPHA2); F(S, "ledger rounds", lrText()); F(S, "ledger plot", LRW); F(S, "ledger ticks", LRT);
 }
-function hcFacts(S) {
+function hopFacts(S) {
 F(S, "epsD", EPSD);
 F(S, "hops", H5.hops.map(function (h, j) { return NAMES[j] + ": y hat " + fmt(h.yhat) + "; l " + fmt(h.l) + "; a " + h.a; }).join(" | "));
+F(S, "hops nablas", H5.hops.map(function (h) { return h.nabla; }));
 }
-var HCW = 104, HCP = 84, HTX = 788, HCX1 = [], HCX2 = [], HV = [];
-GOODS.forEach(function (g, c) {
-HCX1.push(1220 + 120 * c);
-HCX2.push(944 + 176 * c);
-HV.push(GUESS.map(function (t, j) { return j === c ? t + EPSD : t; }));
+var FHG = new D.Geo({ w: 120, h: 98, halo: 5, gap: 10, pad: 8, fs: 48 }), FHB = 160, FHS = 142;
+var FHX = 746, FHW = FHG.boxW(1), FHH = FHG.boxH(NG), FHC = FHX + FHW / 2, FHK = 714;
+var FHY = GOODS.map(function (g, j) { return FHG.cy(FHB, j); });
+function fhCell(cx, j, w, halo, face) {
+var h = FHG.h, hl = FHG.halo, cy = FHY[j];
+return D.rect(cx - w / 2 - hl, cy - h / 2 - hl, w + 2 * hl, h + 2 * hl, V(halo)) + D.rect(cx - w / 2, cy - h / 2, w, h, V(face));
+}
+function fhBase() {
+return colBox(FHX, FHB, FHH, FHW) + GOODS.map(function (g, j) { return D.mark(j, FHK, FHY[j] - 24, 48); }).join("");
+}
+function fhFace(j, lit) { var c = GOODS[j].colour; return fhCell(FHC, j, FHG.w, c + "Halo", lit ? "White" : c); }
+function fhFig(j, v) { return D.fig(FHC, FHY[j], D.num(v), FHG.fs, V("Ink")); }
+function fhSym(S, src, cx, o) { return lgSym(S, src, cx, FHS, "middle", o); }
+var FHL = { y: 768, w: FHW - 2 * (LGE.halo + LGE.pad), h: LGE.boxH(1) };
+FHL.cy = FHL.y + FHL.h / 2;
+function fhLbar(S, o) {
+return [S.svg(colBox(FHX, FHL.y, FHL.h, FHW) + lrfMk(FHC, FHL.cy, FHL.w), o), S.svg(lfigMk(FHC, FHL.cy, LB0), o),
+lgSym(S, "\\bar l", FHX - 12, FHL.cy + 0.34 * SYM2, "end", o)];
+}
+var FHP = { x: 908, w: 308, h: 108, x2: 26, kx: 80, ky: 3, leg: 46 };
+var FHPL = GOODS.map(function (g, j) {
+var t0 = GUESS[j] - FHP.x2 / FHP.kx, last = j === NG - 1;
+return new D.Graph({ x: FHP.x, y: FHY[j] - FHP.h / 2, x0: t0, x1: t0 + FHP.w / FHP.kx, kx: FHP.kx, y0: LB0 - (FHP.h - FHP.leg) / FHP.ky,
+y1: LB0 + FHP.leg / FHP.ky, ky: FHP.ky, pad: 0, marksX: [], marksY: [], ticksX: last ? [GUESS[j], GUESS[j] + EPSD] : [], ticksY: [],
+size: T.Value });
 });
-function hcTop(S, c, o) {
-o = o || {};
-var x = HCX1[c], cx = x + HCW / 2;
-return { box: S.svg(colBox(x, LTB, LTH, HCW), o.box),
-faces: HV[c].map(function (v, j) { return S.svg(lgfMk(j, cx, LTY[j], HCP, j === c && !o.unlit), oneOf(o.ents, j)); }),
-figs: HV[c].map(function (v, j) { return S.svg(lfigMk(cx, LTY[j], o.unlit ? GUESS[j] : v), oneOf(o.ents, j)); }) };
+function fhHop(j) {
+var g = FHPL[j], a = H5.hops[j].a, t0 = GUESS[j], pts = [], lg = g.legs([t0, LB0], [t0 + EPSD, a], { w: 5 });
+for (var q = 0; q <= 20; q += 1) pts.push([t0 + q * EPSD / 20, lrLbar(GUESS, j, t0 + q * EPSD / 20)]);
+var tri = pts.concat([[t0 + EPSD, LB0]]).map(function (p) { return D.f2(g.X(p[0])) + "," + D.f2(g.Y(p[1])); }).join(" ");
+return [g.curve(pts) + g.dot(t0, LB0, { r: 7 }), g.dot(t0 + EPSD, a, { r: 7 }), lg.across, lg.down,
+'<polygon points="' + tri + '" style="fill:' + V("Grey") + '"/>'];
 }
-function hcLow(S, c, o) {
-o = o || {};
-var cx = HCX1[c] + HCW / 2;
-return { box: S.svg(colBox(HCX1[c], LXT, LXH, HCW), o.box),
-faces: LGY.map(function (v, k) { return S.svg(lrfMk(cx, LCY[k], HCP), oneOf(o.faces, k)); }) };
+function fhB(S, j, col, o) {
+var g = FHPL[j], x = (g.X(GUESS[j]) + g.X(GUESS[j] + EPSD)) / 2;
+return D.texAt(S, "b = " + LB0, x, g.Y(LB0) - 12, T.Value, { anchor: "middle", col: col, in: o.in, delay: o.delay, motion: o.motion });
 }
-function hcSpec(c, k, res) {
-var x = HCX1[c], cx = x + HCW / 2, sp = rowSpec("fast", { cells: xCells(k), figs: LG[k], faces: XFACES, box: rowBox(k) },
-{ cells: entCells(cx, HCP), figs: HV[c], box: [x + LGE.pad, LTB + LGE.pad, HCW - 2 * LGE.pad, LTH - 2 * LGE.pad] }, [cx, LCY[k]], res);
-sp.meet = [cx, LCY[k]];
-return sp;
+function fhA(S, j, col, o) {
+var g = FHPL[j], a = H5.hops[j].a, base = Math.min(g.Y(a) + 0.33 * T.Value, FHY[j] + FHP.h / 2 - 12);
+return D.texAt(S, "a = " + a, g.X(GUESS[j] + EPSD) + 16, base, T.Value, { anchor: "start", col: col, in: o.in, delay: o.delay, motion: o.motion });
 }
-function hcL(S, c, k, o) { return S.svg(lfigMk(HCX2[c] + HCW / 2, LCY[k], H5.hops[c].l[k]), o || {}); }
-function hcSq(S, c, k, o) { return lSide(H5.hops[c].yhat[k], k) ? ySquare(S, HCX2[c] + HCW + 8, H5.hops[c].yhat[k], k, o) : null; }
-function hcA(S, c, o) {
-var cx = HCX2[c] + HCW / 2;
-return { face: S.svg(lrfMk(cx, HB, LBW), o || {}), fig: S.svg(lfigMk(cx, HB, H5.hops[c].a), o || {}) };
+function fhDim(mk) {
+return [["Grey", "Unlit"], ["White", "Ghost"], ["UnlitFig", "Ghost"]].reduce(function (t, c) { return t.split(V(c[0])).join(V(c[1])); }, mk);
 }
-function hcEnd(S) {
-var th = thParts(S, YHX, GUESS, null), e = { th: th, y: yParts(S, HTX, { left: true }), top: [], low: [], l: [], sq: [], a: [] };
-S.glide([th.box, th.sym].concat(th.heads, th.faces, th.figs), 1, { by: [HTX - YHX, 0] });
-GOODS.forEach(function (g, c) {
-var top = hcTop(S, c), low = hcLow(S, c);
-S.glide(els(top).concat(els(low)), 1, { by: [HCX2[c] - HCX1[c], 0] });
-e.top.push(top);
-e.low.push(low);
-e.l.push(LGY.map(function (v, k) { return hcL(S, c, k); }));
-e.sq.push(LGY.map(function (v, k) { return hcSq(S, c, k); }));
-e.a.push(hcA(S, c));
-});
-return e;
+var FHN = { x: 1240, size: 52 };
+function fhNabla(S, j, show, o) {
+return D.texAt(S, parts(["\\nabla =", String(H5.hops[j].nabla)], show), FHN.x, FHY[j] + 0.33 * FHN.size, FHN.size,
+{ anchor: "start", in: o.in, delay: o.delay, motion: o.motion });
 }
+var FHV = { x: 1232, rw: 156, fs: T.Value }, KNV = 0.6444 * FHN.size / (0.7275 * FHV.fs);
+FHV.w = FHG.boxW(1, FHV.rw);
+FHV.cx = FHV.x + FHV.w / 2;
+var FHT = { y: 1442, yh: 1548, l: 1694, yw: 70, h: LXH, lb: FHB + LXH + 16 };
+FHT.lcy = FHT.lb + LGE.boxH(1) / 2;
+FHT.gcy = FHT.lb + LGE.boxH(1) + 26;
 var P2 = [
 { title: "Two purchases", build: function (S) {
 toyFacts(S, 1);
@@ -8334,17 +8368,21 @@ toyFacts(S, 2);
 say(S, this, [
 { text: "Wanted: the unit prices of " + GOODS[PR[0]].name + " and " + GOODS[PR[1]].name + ".", in: 1 }
 ]);
-capt(S, "Each point of the map: a price list, " + GOODS[PR[0]].name + " across, " + GOODS[PR[1]].name + " up.", { to: HM2.box,
-side: "below", along: 0.8, in: 3 });
 [0, 1].forEach(function (k) { buy(S, k); });
 S.svg(HMK.map, { in: 2, motion: "crossFade" });
-S.svg(HMK.axisF, { in: 2, delay: T.CrossFade, motion: "popIn" });
-S.svg(HMK.axisB, { in: 2, delay: T.CrossFade + T.Stagger, motion: "popIn" });
+S.svg(HMK.axes, { in: 2, motion: "crossFade" });
+S.svg(HMK.axisF, { in: 2, delay: T.Stagger, motion: "popIn" });
+S.svg(HMK.axisB, { in: 2, delay: 2 * T.Stagger, motion: "popIn" });
+S.svg(HMK.goal, { in: 2, delay: T.CrossFade, motion: "popIn" });
+S.svg(HMK.remark, { in: 2, delay: T.CrossFade + T.PopIn, motion: "crossFade" });
+capt(S, "Each point of the map: a price list, " + GOODS[PR[0]].name + " across, " + GOODS[PR[1]].name + " up.",
+{ at: [HM2.box.x + HM2.box.w + 6, HM2.box.y + HM2.box.h - 30], side: "right", w: 560, in: 3 });
 } },
 { title: "X and y", build: function (S) {
 toyFacts(S, 3);
 say(S, this, [{ text: "The purchases as the rows of " + m("X") + "; what they paid as " + m("y") + ".", in: 4 }]);
 toyMap(S);
+S.leave(S.svg(HMK.remark), 1, { name: "crossFade", dur: T.Fade });
 var DN = T.CrossFade;
 txPart(S, { box: { motion: "crossFade" }, heads: { motion: "popIn" }, sym: { motion: "crossFade" },
 cells: function (k, q) { return { in: 1 + k, delay: (k ? 0 : DN) + q * T.Stagger, motion: { name: "fly", from: stkC(k, q) } }; } });
@@ -8353,14 +8391,10 @@ pans: function (k) { return { in: 3, delay: DN + k * T.Fly / 2, motion: { name: 
 } },
 { title: "A guess", build: function (S) {
 toyFacts(S, 4);
-say(S, this, [
-{ text: "Let's begin with a guess.", in: 1 },
-{ text: "A price list: one point on the map.", in: 4 }
-]);
+say(S, this, [{ text: "Let's begin with a guess.", in: 1 }]);
 toyMap(S); txPart(S); tyPart(S);
 tthPart(S, TG0, { box: { in: 2, motion: "crossFade" }, heads: { in: 2, motion: "popIn" }, sym: { in: 2, motion: "popIn" },
 ents: function (q) { return { in: 2, delay: T.PopIn / 2 + q * T.Stagger, motion: "popIn" }; } });
-S.svg(HMK.point, { in: 3, motion: { name: "fly", from: [TCYH, (TTY[0] + TTY[1]) / 2] } });
 } },
 { title: "Two predictions", build: function (S) {
 toyFacts(S, 5);
@@ -8370,7 +8404,6 @@ toyMap(S);
 var x = txPart(S);
 tyPart(S);
 var th = tthPart(S, TG0);
-S.svg(HMK.point);
 var yh = tyhPart(S, null, { box: { motion: "crossFade" }, sym: { motion: "crossFade" },
 faces: function (k) { return { in: 1 + k, motion: "crossFade" }; } });
 [0, 1].forEach(function (k) {
@@ -8397,7 +8430,6 @@ var FADE = { name: "crossFade", dur: T.Fade };
 toyMap(S); txPart(S);
 var y = tyPart(S);
 tthPart(S, TG0);
-S.svg(HMK.point);
 var yh = tyhPart(S, QYH);
 var DQ = T.Fly + T.Stagger + T.CrossFade;
 tlPart(S, null, { box: { motion: "crossFade" }, sym: { motion: "crossFade" },
@@ -8420,6 +8452,7 @@ formula(S, parts(LBW2, [1]), { in: 5, motion: { name: "fly", from: lf[0], k: KIF
 formula(S, parts(LBW2, [3]), { in: 5, delay: T.Stagger, motion: { name: "fly", from: lf[1], k: KIF, ink: true } });
 var mr = formula(S, parts(LBW2, [5]), { in: 5, delay: T.Fly + T.Stagger, motion: "crossFade" });
 var lbf = S.svg(tFig(TCL, TLBY, QLB), { in: 5, delay: DQ, motion: { name: "fly", from: mr, k: KFI, ink: true } });
+S.svg(HMK.point, { in: 6, motion: { name: "fly", from: [TCYH, (TTY[0] + TTY[1]) / 2] } });
 S.svg(ptLabMk(TG0, QLB), { in: 6, motion: { name: "fly", from: lbf } });
 } },
 { title: "The Babylonian method", build: function (S) {
@@ -8432,10 +8465,9 @@ var FADE = { name: "crossFade", dur: T.Fade }, RS2 = (T.InnerFast + 80) * 2;
 tWalk(S, 3, [[2, 4], [3, 5], [4, 6], [5, 7], [6, 8]], { motion: "dropIn" });
 toyMap(S); txPart(S); tyPart(S);
 var th = tthPart(S, TG0);
-var DS = T.Fly + T.CrossFade, DP = DS + T.Fly;
-S.svg(HM2.path([TG0, QTH1]), { in: 6, delay: DP, motion: "drawOn" });
-var point = S.svg(HMK.point);
-S.leave(S.svg(ptLabMk(TG0, QLB)), 3, FADE);
+var DS = T.Fly + T.CrossFade, DP = DS + T.Fly, DL6 = DP + RS2 + T.Resize + T.CrossFade;
+S.svg(HM2.path([TG0, QTH1]), { in: 6, delay: DL6, motion: "drawOn" });
+var point = S.svg(HMK.point), lab0 = S.svg(ptLabMk(TG0, QLB));
 var yh = tyhPart(S, QYH), l = tlPart(S, QL);
 var DQ4 = RS2, DQ6 = DP + RS2;
 [0, 1].forEach(function (k) { tSquare(S, QYH[k], k, { in: 4, delay: DQ4, motion: { name: "crossFade", dur: T.Resize } }, "UnlitFig"); });
@@ -8453,7 +8485,6 @@ var tag1 = D.texAt(S, parts(ET, [1]), TTG.x, TTG.base, TTG.size, { anchor: "star
 S.motion(tag0, 3, "nudge", { role: "tag" });
 var fHop = S.svg(tFig(TCYH, TTY[PK1], HOP1[PK1]));
 S.swap(th.figs[PK1], fHop, 3, { name: "nudge", tag: tag1 });
-S.glide(point, 3, { by: [0, HM2.Y(HOP1[1]) - HM2.Y(TG0[1])], delay: T.Nudge });
 var yh4 = tYhFast(S, yh.figs, HOP1, YHH, 4, 0);
 var l4 = [0, 1].map(function (k) {
 var nu = S.svg(tFig(TCL, TCY[k], LH[k]), { in: 4 });
@@ -8465,6 +8496,10 @@ S.swap(lb.fig, lb4, 4, { name: "crossFade", delay: DQ4 + T.Resize });
 var DA4 = DQ4 + T.Resize + T.CrossFade;
 var lbA = tLabel(S, "a", AH, TLAB.a, { in: 4, delay: DA4, motion: "crossFade" },
 { in: 4, delay: DA4, motion: { name: "fly", from: lb4, k: KIL, ink: true } });
+var DH4 = DA4 + T.Fly;
+S.leave(lab0, 4, { name: "crossFade", dur: T.Fade, delay: DH4 });
+S.glide(point, 4, { by: [0, HM2.Y(HOP1[1]) - HM2.Y(TG0[1])], delay: DH4 });
+var lab4 = S.svg(ptLabMk(HOP1, AH), { in: 4, delay: DH4, motion: { name: "fly", from: lb4 } });
 var KL = TLAB.size / T.Formula, nb = formula(S, parts(NBW, [7]), { in: 5, delay: T.Fly + 2 * T.Stagger });
 [formula(S, parts(NBW, [0, 2, 4]), { in: 5 }),
 formula(S, parts(NBW, [1]), { in: 5, motion: { name: "fly", from: lbA.fig, k: KL, ink: true } }),
@@ -8480,10 +8515,13 @@ var flip = { name: "flip", delay: DS + T.Fly - T.Flip };
 S.swap(th.faces[PK1], S.svg(litFace(PK1, TCYH, TTY[PK1], TG.rw), { in: 6 }), 6, flip);
 S.leave(fHop, 6, { name: "crossFade", dur: T.Flip / 2, delay: flip.delay });
 S.svg(tFig(TCYH, TTY[PK1], QTH1[PK1]), { in: 6, delay: DS, motion: { name: "fly", from: up1, k: KFI, ink: true } });
-S.glide(point, 6, { by: [0, HM2.Y(QTH1[1]) - HM2.Y(HOP1[1])], delay: DP });
 tYhFast(S, yh4, TH1X, QYH1, 6, DP);
 l4.forEach(function (it, k) { S.swap(it, S.svg(tFig(TCL, TCY[k], TOY.ls[1][k]), { in: 6 }), 6, { name: "crossFade", delay: DQ6 }); });
-S.swap(lb4, S.svg(tFig(TCL, TLBY, TOY.lbar[1]), { in: 6 }), 6, { name: "crossFade", delay: DQ6 + T.Resize });
+var lb6 = S.svg(tFig(TCL, TLBY, TOY.lbar[1]), { in: 6 });
+S.swap(lb4, lb6, 6, { name: "crossFade", delay: DQ6 + T.Resize });
+S.leave(lab4, 6, { name: "crossFade", dur: T.Fade, delay: DL6 });
+S.glide(point, 6, { by: [0, HM2.Y(QTH1[1]) - HM2.Y(HOP1[1])], delay: DL6 });
+S.svg(ptLabMk(QTH1, TOY.lbar[1]), { in: 6, delay: DL6, motion: { name: "fly", from: lb6 } });
 } },
 { title: "Round by round", build: function (S) {
 toyFacts(S, 8);
@@ -8493,7 +8531,7 @@ before(S, UPW.join(" "));
 tWalk(S, 8, [[2, 9]]);
 toyMap(S); txPart(S); tyPart(S);
 var th = tthPart(S, QTH1, { lit: PK1 }), ring = S.svg(tRingMk(PK1)), path = S.svg(HM2.path([TG0, QTH1]));
-var point = S.svg(HM2.dot(QTH1[0], QTH1[1]), { motion: NOW });
+var point = S.svg(HM2.dot(QTH1[0], QTH1[1]), { motion: NOW }), plab = S.svg(ptLabMk(QTH1, TOY.lbar[1]), { motion: NOW });
 var yh = tyhPart(S, QYH1), l = tlPart(S, TOY.ls[1]);
 [0, 1].forEach(function (k) { S.leave(tSquare(S, QYH[k], k, {}, "UnlitFig"), 1, FADE); });
 var sq = [0, 1].map(function (k) { return tSquare(S, QYH1[k], k); }), lb = tlbPart(S, TOY.lbar[1]);
@@ -8503,11 +8541,15 @@ S.leave(q.eq, 1, FADE); S.leave(q.fig, 1, FADE);
 var tag = D.texAt(S, "\\varepsilon = " + EPS2, TTG.x, TTG.base, TTG.size, { anchor: "start", motion: "crossFade" }), tb = S.inkLocal(tag);
 capt(S, "For a long run, a tiny hop: " + m("\\varepsilon = " + EPS2) + ".", { at: [TTG.x + tb[0] + tb[2] / 2, TTG.base + tb[1] - 6],
 side: "above", w: 414, in: 1 });
-[ring, path, point, lb.fig].concat(th.faces, th.figs, yh.figs, l.figs, sq).forEach(function (it) { S.leave(it, 2, OUT); });
+[ring, path, point, plab, lb.fig].concat(th.faces, th.figs, yh.figs, l.figs, sq).forEach(function (it) { S.leave(it, 2, OUT); });
 S.svg(HMK.ring, { in: 3, motion: "popIn" });
 S.svg(HMK.ringL, { in: 3, delay: T.PopIn, motion: "crossFade" });
-var frames = [];
-for (var r = 2; r <= n; r += 1) frames.push(toyState(r, r === n));
+S.svg(HMK.goal, { in: 3, motion: "popIn" });
+var frames = [], SLOW = 16;
+for (var r = 2; r <= n; r += 1) {
+frames.push(toyState(r, false, false));
+if (r <= SLOW || r === n) frames.push(toyState(r, r === n, true));
+}
 S.movie(2, frames);
 } },
 { title: "The ledger", build: function (S) {
@@ -8614,133 +8656,107 @@ lrRound(S, 2, lrOne(2), st);
 outFirst(S);
 } },
 { title: "One hop per entry", build: function (S) {
-ledgerFacts(S, 8); lrFacts(S); hcFacts(S);
-say(S, this, [
-{ text: "So far one entry a round; now all five at once.", in: 1 },
-{ text: "Five hops side by side: one " + m("a") + " per entry.", in: 4 }
-]);
-var FADE = { name: "crossFade", dur: T.Fade }, q3 = L3.rounds[2], TB = [HTX - YHX, 0];
-S.leave(lrForm(S, lrUpd(2).join(" ")), 1, { name: "crossFade", dur: T.Fade });
-[lrPlot(S), lrUp(S), S.svg(lRingMk(q3.pick))].concat(cdWalk(S, 8, []), lrMarks(S, 2, null, true))
+ledgerFacts(S, 8); lrFacts(S); hopFacts(S);
+say(S, this, [{ text: "So far one entry a round; now all five at once.", in: 1 }]);
+capt(S, "Five hops side by side, one per entry: in each hop, only that entry changes.",
+{ at: [FHP.x + FHP.w + 6, FHY[2]], side: "right", w: 500, p: 75, in: 2, delay: T.Emerge });
+capt(S, "Each triangle gives one number: its " + m("\\nabla") + ".", { at: [FHN.x + 136, FHY[NG - 1] + 32], side: "below", w: 420, p: 210, in: 3,
+delay: T.Emerge });
+var FADE = { name: "crossFade", dur: T.Fade }, q3 = L3.rounds[2], st = lrState(S, 3, q3.pick);
+[lrForm(S, lrUpd(2).join(" ")), S.svg(HMK.sealed), lrPlot(S), lrUp(S), S.svg(lRingMk(q3.pick))].concat(cdWalk(S, 8, []),
+lrMarks(S, 2, null, true), els(xPart(S)), els(yPart(S)), els(st.th), els(st.yh), els(st.l), st.sq, els(st.lb))
 .forEach(function (it) { S.leave(it, 1, FADE); });
-var env = S.svg(HMK.sealed), x = xPart(S), y = yPart(S), st = lrState(S, 3, q3.pick), th = st.th;
+var D1 = T.Fade + T.Emerge;
+S.svg(fhBase() + GUESS.map(function (v, j) { return fhFace(j) + fhFig(j, v); }).join(""),
+{ delay: T.Fade, motion: { name: "emerge", from: [CYH, LTB + LTH / 2] } });
+fhSym(S, "\\hat\\theta", FHC, { delay: D1 - T.CrossFade, motion: "crossFade" });
+fhLbar(S, { delay: D1, motion: "crossFade" });
+var DC = T.Emerge, DA2 = DC + T.DrawOn, DL2 = DA2 + T.Fly;
 GOODS.forEach(function (g, j) {
-if (L3.thetas[3][j] === GUESS[j] && j !== q3.pick) return;
-var nf = S.svg(lgfMk(j, CYH, LTY[j], LGE.rw, false), { in: 1 }), ng = S.svg(lfigMk(CYH, LTY[j], GUESS[j]), { in: 1 });
-S.swap(th.faces[j], nf, 1, { name: "flip", delay: T.Fade });
-S.swap(th.figs[j], ng, 1, { name: "flip", delay: T.Fade });
-th.faces[j] = nf;
-th.figs[j] = ng;
+var P = FHPL[j], hop = fhHop(j), b = [P.X(GUESS[j]), P.Y(LB0)];
+S.svg(P.plot(), { in: 2, motion: { name: "emerge", from: [FHC, FHY[j]] } });
+S.svg(hop[4], { in: 2, delay: DL2 + T.DrawOn, motion: { name: "crossFade", dur: T.DrawOn } });
+S.svg(hop[0], { in: 2, delay: DC, motion: "drawOn" });
+fhB(S, j, "White", { in: 2, delay: DC, motion: "crossFade" });
+S.svg(hop[1], { in: 2, delay: DA2, motion: { name: "fly", from: b } });
+S.svg(hop[2], { in: 2, delay: DL2, motion: "drawOn" });
+fhA(S, j, "White", { in: 2, delay: DL2, motion: "crossFade" });
+S.svg(hop[3], { in: 2, delay: DL2 + T.DrawOn, motion: "drawOn" });
 });
-var D1 = T.Fade + T.Flip, yh = lrFigs(S, YHX, st.yh.figs, L3.yhats[3], YHL, 1, D1), l = lrFigs(S, LX, st.l.figs, L3.ls[3], LL, 1, D1);
-var sq = lrSquares(S, st.sq, L3.yhats[3], YHL, 1, D1, false).sq, lb = S.svg(lfigMk(CL, LBY, LB0), { in: 1 });
-S.swap(st.lb.fig, lb, 1, { name: "crossFade", delay: D1 + T.Resize });
-S.glide([th.box, th.sym].concat(th.heads, th.faces, th.figs), 2, { by: TB, delay: T.Fade });
-[env, st.yh.box, st.yh.sym, st.l.box, st.l.sym].concat(st.yh.faces, yh, st.l.faces, l, sq, els(y))
-.forEach(function (it) { S.leave(it, 2, FADE); });
-var DH = T.Fade + T.GlideAside + 4 * 2 * T.Stagger + T.PopIn;
-var tops = GOODS.map(function (g, c) {
-var d = T.Fade + T.GlideAside + c * 2 * T.Stagger, cx = HCX1[c] + HCW / 2;
-var pop = { in: 2, delay: d, motion: { name: "popIn", pivot: [cx, LTB + LTH / 2] } };
-var t = hcTop(S, c, { unlit: true, box: pop, ents: pop });
-var nf = S.svg(lgfMk(c, cx, LTY[c], HCP, true), { in: 2 }), ng = S.svg(lfigMk(cx, LTY[c], HV[c][c]), { in: 2 });
-S.swap(t.faces[c], nf, 2, { name: "crossFade", delay: DH });
-lrTick(S, t.figs[c], ng, 2, DH);
-t.faces[c] = nf;
-t.figs[c] = ng;
-return t;
+S.svg(FHPL[NG - 1].axes(), { in: 2, delay: DC, motion: "crossFade" });
+GOODS.forEach(function (g, j) {
+var P = FHPL[j], c = [P.X(GUESS[j] + 0.6 * EPSD), (P.Y(LB0) + P.Y(H5.hops[j].a)) / 2];
+fhNabla(S, j, [0, 1], { in: 3, delay: j * T.Stagger, motion: { name: "emerge", from: c } });
 });
-var lows = GOODS.map(function (g, c) {
-return hcLow(S, c, { box: { in: 3, motion: "crossFade" }, faces: { in: 3, motion: "crossFade" } });
-});
-var yhs = GOODS.map(function (g, c) {
-return LGY.map(function (v, k) {
-var nu = S.svg(lfigMk(HCX1[c] + HCW / 2, LCY[k], H5.hops[c].yhat[k]), { in: 3 });
-innerAt(S, hcSpec(c, k, nu), 3, T.CrossFade + k * (T.InnerFast + 80));
-return nu;
-});
-});
-els(x).forEach(function (it) { S.leave(it, 4, FADE); });
-yhs.forEach(function (r) { r.forEach(function (it) { S.leave(it, 4, FADE); }); });
-GOODS.forEach(function (g, c) {
-S.glide(els(tops[c]).concat(els(lows[c])), 4, { by: [HCX2[c] - HCX1[c], 0], delay: T.Fade });
-});
-yParts(S, HTX, { left: true, box: { in: 4, delay: T.Fade, motion: "crossFade" }, pouch: { in: 4, delay: T.Fade, motion: "crossFade" },
-sym: { in: 4, delay: T.Fade, motion: "crossFade" }, pans: { in: 4, delay: T.Fade, motion: "crossFade" } });
-var DL4 = T.Fade + T.GlideAside, DA4 = DL4 + (NM - 1) * DL6 / 2 + T.GapSquare;
-GOODS.forEach(function (g, c) {
-LGY.forEach(function (v, k) {
-var s = lSide(H5.hops[c].yhat[k], k), dk = DL4 + k * DL6 / 2, x0 = HCX2[c] + HCW + 8;
-hcSq(S, c, k, { in: 4, delay: dk, motion: { name: "gapSquare", p: [x0, LCY[k] - s / 2], len: s, dir: 1, down: true, w: 3 } });
-hcL(S, c, k, { in: 4, delay: dk + T.GapSquare / 2, motion: "crossFade" });
-});
-hcA(S, c, { in: 4, delay: DA4 + c * T.Stagger, motion: { name: "emerge", from: [HCX2[c] + HCW / 2, LXT] } });
-});
-outFirst(S);
 } },
 { title: "All at once", build: function (S) {
-ledgerFacts(S, 8); hcFacts(S);
-var h0 = H5.hops[0], aft = H5.after, FADE = { name: "crossFade", dur: T.Fade };
+ledgerFacts(S, 8); hopFacts(S);
+var aft = H5.after, FADE = { name: "crossFade", dur: T.Fade };
 F(S, "alpha2", ALPHA2);
-F(S, "hops nablas", H5.hops.map(function (h) { return h.nabla; }));
-F(S, "hops worked", "(" + h0.a + " - " + LB0 + ") / " + EPSD + " = " + h0.nabla + "; " + GUESS[0] + " - " + ALPHA2 + " . (" +
-h0.nabla + ") = " + h0.new);
 var th1 = F(S, "theta after one", aft.theta);
 F(S, "yhat after one", aft.yhat); F(S, "l after one", aft.l); F(S, "lbar1", aft.lbar);
-say(S, this, [{ text: "All entries step at once: gradient descent.", in: 6 }]);
-var e = hcEnd(S), lb = lbParts(S, LB0);
-e.low.forEach(function (p, c) { els(p).concat(e.l[c], e.sq[c]).forEach(function (it) { if (it) S.leave(it, 1, FADE); }); });
-var NB = ["\\nabla_1 = (", String(h0.a), "-", String(LB0), ") \\,/\\, " + EPSD + " =", String(h0.nabla)];
-var D1 = T.Fade, nbv = lrForm(S, parts(NB, [5]), { delay: D1 + T.Fly + T.Stagger, motion: "crossFade" });
-[lrForm(S, parts(NB, [0, 2, 4]), { delay: D1, motion: "crossFade" }),
-lrForm(S, parts(NB, [1]), { delay: D1, motion: { name: "fly", from: e.a[0].fig, k: KPF, ink: true } }),
-lrForm(S, parts(NB, [3]), { delay: D1 + T.Stagger, motion: { name: "fly", from: lb.fig, k: KPF, ink: true } }), nbv
-].forEach(function (it) { S.leave(it, 2, FADE); });
-function panels(k, vals, face, at, d0, from) {
-return vals.map(function (v, c) {
-var cx = HCX2[c] + HCW / 2, d = c ? d0 + T.Fly + (c - 1) * T.Stagger : d0;
-return { face: S.svg(face(c, cx), { in: at, delay: c ? d : d0 + T.Fly - T.CrossFade, motion: c ? "popIn" : "crossFade" }),
-fig: S.svg(lfigMk(cx, LCY[k], v), { in: at, delay: d, motion: c ? "popIn" : { name: "fly", from: from, k: KFE, ink: true } }) };
+say(S, this, [
+{ text: "The numbers go into one vector " + m("\\nabla") + ": how much each entry changes the loss.", in: 1 },
+{ text: "All entries step at once: gradient descent.", in: 4 }
+]);
+var DK = T.CrossFade / 2 + (NM - 1) * T.Stagger + T.PopIn, DB = 3 * DK;
+capt(S, "The same formula as one round, now for all entries at once.", { at: [FX + 570, FBASE - 17], side: "right", w: 543, p: 70, in: 2 });
+capt(S, "From the new " + m("\\hat\\theta") + ": " + m("\\hat y") + ", " + m("l") + " and " + m("\\bar l") + ".",
+{ at: [FHT.l + CW / 2, FHT.gcy + 26], side: "below", w: 300, in: 3, delay: DB + T.Emerge });
+S.svg(fhBase(), { motion: NOW });
+var face = GUESS.map(function (v, j) { return S.svg(fhFace(j), { motion: NOW }); });
+var lit = GUESS.map(function (v, j) { return S.svg(fhFace(j, true), { in: 2 }); });
+var plain = GUESS.map(function (v, j) { return S.svg(fhFace(j), { in: 3 }); });
+var old = GUESS.map(function (v, j) { return S.svg(fhFig(j, v), { motion: NOW }); });
+fhSym(S, "\\hat\\theta", FHC);
+var lb0 = fhLbar(S)[1];
+S.svg(FHPL[NG - 1].axes());
+S.svg(colBox(FHV.x, FHB, FHH, FHV.w) + GOODS.map(function (g, j) { return fhCell(FHV.cx, j, FHV.rw, "RHalo", "White"); }).join(""),
+{ delay: T.Fade, motion: "crossFade" });
+fhSym(S, "\\nabla", FHV.cx, { delay: T.Fade, motion: "crossFade" });
+GOODS.forEach(function (g, j) {
+S.svg(FHPL[j].plot());
+var hop = fhHop(j), d = T.Fade + T.CrossFade / 2 + j * T.Stagger;
+[4, 0, 1, 2, 3].map(function (q) { return S.svg(hop[q]); }).concat([fhB(S, j, "White", {}), fhA(S, j, "White", {})])
+.forEach(function (it) { S.leave(it, 1, "crossFade"); });
+S.svg(fhDim(hop[4] + hop.slice(0, 4).join("")), { motion: "crossFade" });
+fhB(S, j, "Ghost", { motion: "crossFade" });
+fhA(S, j, "Ghost", { motion: "crossFade" });
+S.leave(fhNabla(S, j, [0], { motion: NOW }), 1, FADE);
+var num = fhNabla(S, j, [1], { motion: NOW });
+S.leave(num, 1, { name: "crossFade", dur: 1, delay: d });
+S.svg(D.fig(FHV.cx, FHY[j], D.num(H5.hops[j].nabla), FHV.fs, V("Ink")), { delay: d, motion: { name: "fly", from: num, k: KNV, ink: true } });
 });
+lrForm(S, FORM2.step, { in: 2, motion: "crossFade" });
+th1.forEach(function (v, j) {
+S.swap(face[j], lit[j], 2, { name: "crossFade", dur: T.Fade, delay: T.CrossFade });
+S.leave(old[j], 2, { name: "crossFade", dur: T.Fade, delay: T.CrossFade });
+S.svg(fhFig(j, v), { in: 2, delay: T.CrossFade + T.Fade, motion: { name: "emerge", from: [FX + 14, FBASE - 20] } });
+S.swap(lit[j], plain[j], 3, "crossFade");
+});
+function col(x, w, vals, d) {
+var cx = x + LGE.boxW(1, w) / 2;
+S.svg(colBox(x, FHB, FHT.h, LGE.boxW(1, w)), { in: 3, delay: d, motion: "crossFade" });
+vals.forEach(function (v, k) {
+S.svg(resCellMk(cx, LGE.cy(FHB, k), w, v), { in: 3, delay: d + T.CrossFade / 2 + k * T.Stagger, motion: "popIn" });
+});
+return cx;
 }
-var nbP = panels(0, H5.hops.map(function (h) { return h.nabla; }), function (c, cx) { return lrfMk(cx, LCY[0], LBW); }, 1,
-D1 + T.Fly + T.Stagger + T.CrossFade, nbv);
-var UP = ["\\hat\\theta_1 \\leftarrow " + GUESS[0] + " - " + ALPHA2 + " \\cdot (", String(h0.nabla), ") =", String(h0.new)];
-var up1 = lrForm(S, parts(UP, [3]), { in: 2, delay: T.Fade + T.Fly, motion: "crossFade" });
-[lrForm(S, parts(UP, [0, 2]), { in: 2, delay: T.Fade, motion: "crossFade" }),
-lrForm(S, parts(UP, [1]), { in: 2, delay: T.Fade, motion: { name: "fly", from: nbP[0].fig, k: KPF, ink: true } }), up1
-].forEach(function (it) { S.leave(it, 3, FADE); });
-var prP = panels(1, th1, function (c, cx) { return lgfMk(c, cx, LCY[1], LBW, false); }, 2, T.Fade + T.Fly + T.CrossFade, up1);
-var newF = th1.map(function (v, j) {
-var d = j * T.Stagger, f = S.svg(lfigMk(CYH, LTY[j], v), { in: 3, delay: d, motion: { name: "fly", from: prP[j].fig, ink: true } });
-S.leave(prP[j].fig, 3, { name: "crossFade", dur: 1, delay: d });
-S.leave(prP[j].face, 3, { name: "crossFade", dur: T.Fade, delay: d });
-S.leave(e.th.figs[j], 3, { name: "crossFade", dur: T.Fade, delay: d + T.Fly - T.Fade });
-return f;
-});
-S.glide(newF, 1, { by: [HTX - YHX, 0] });
-var DC = 4 * T.Stagger + T.Fly, gone3 = { name: "crossFade", dur: T.Fade, delay: DC };
-e.top.forEach(function (p, c) {
-els(p).concat([e.a[c].face, e.a[c].fig, nbP[c].face, nbP[c].fig]).forEach(function (it) { S.leave(it, 3, gone3); });
-});
-S.glide([e.th.box, e.th.sym].concat(e.th.heads, e.th.faces, newF), 4, { by: [YHX - HTX, 0] });
-var D4 = T.GlideAside, IN4 = { in: 4, delay: D4, motion: "crossFade" };
-S.glide([e.y.box].concat(e.y.pans), 4, { by: [YX - HTX, 0] });
-[e.y.pouch, e.y.sym].forEach(function (it) { S.leave(it, 4, FADE); });
-yHead(S, YX, { pouch: IN4, sym: IN4 });
-var x = xPart(S, { box: IN4, sym: IN4, heads: function () { return IN4; } });
-S.cascade(x.rows, 4, { delay: D4, motion: "crossFade" });
-S.svg(HMK.sealed, { in: 4, delay: D4, motion: "popIn" });
-colParts(S, YHX, "\\hat y", aft.yhat, { box: IN4, sym: IN4, ents: IN4 });
-var l = colParts(S, LX, "l", aft.l, { box: IN4, sym: IN4, ents: IN4 });
-var sq = aft.yhat.map(function (v, k) { return ySquare(S, SQX, v, k, IN4); });
-var lb1 = S.svg(lfigMk(CL, LBY, aft.lbar), { in: 4 });
-S.swap(lb.fig, lb1, 4, { name: "crossFade", delay: D4 + T.CrossFade });
-els(l).concat(sq).forEach(function (it) { S.leave(it, 5, FADE); });
-S.glide([lb.box, lb.sym, lb.face, lb1], 5, { by: LBBY, delay: T.Fade });
-formula(S, FORM2.step, { in: 5, delay: T.Fade + T.GlideAside, motion: "crossFade" });
-session(S, 2, 6, "popIn");
-outFirst(S);
+var IN0 = { in: 3, motion: "crossFade" };
+var cy = col(FHT.y, FHT.yw, LGY, 0);
+S.svg(D.drawing("pouch", cy - 18, FHS - 41.8, 50), IN0);
+lgSym(S, "y", cy + 8, FHS, "start", IN0);
+fhSym(S, "\\hat y", col(FHT.yh, LGE.rw, aft.yhat, DK), { in: 3, delay: DK, motion: "crossFade" });
+var cl = col(FHT.l, LGE.rw, aft.l, 2 * DK), out = { in: 3, delay: DB, motion: { name: "emerge", from: [cl, FHB + FHT.h] } };
+fhSym(S, "l", cl, { in: 3, delay: 2 * DK, motion: "crossFade" });
+S.svg(colBox(FHT.l, FHT.lb, LGE.boxH(1)) + lrfMk(cl, FHT.lcy, LGE.rw), out);
+var lb1 = S.svg(lfigMk(cl, FHT.lcy, aft.lbar), out), IN4 = { in: 3, delay: DB + T.Emerge / 2, motion: "crossFade" };
+lgSym(S, "\\bar l", FHT.l - 12, FHT.lcy + 0.34 * SYM2, "end", IN4);
+S.svg(D.label(FHT.l + CW, FHT.gcy, "(the guess: " + LB0 + ")", T.Label, V("Grey"), "end"), IN4);
+S.leave(lb0, 3, { name: "crossFade", dur: T.Fade, delay: DB + T.Emerge + T.Fly - T.Fade });
+S.svg(lrfMk(FHC, FHL.cy, FHL.w) + lfigMk(FHC, FHL.cy, aft.lbar), { in: 3, delay: DB + T.Emerge,
+motion: { name: "fly", from: lb1, k: LGE.rw / FHL.w } });
+session(S, 2, 4, "popIn");
 } }
 ];
 var WR = MK.runs.wall, WX = WR.X, WY = WR.y, NW = WX.length, NJ = WX[0].length;

@@ -52,7 +52,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `8611da4` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_functions.html` | `w1-cx-private`, `01_products/` | `f669bf9` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_functions.html` | `w1-cx-private`, `01_products/` | `eb25359` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `f669bf9` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `f669bf9` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
@@ -746,3 +746,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   weekend 1's PyTorch 1 recopied, w1-lecture-material `d1d89ca`: light pages, no slide changed; KaTeX after the page's
   own scripts: the first slide needs 173 KB in place of 246 (772 before 27 December); at 400 kbit/s and 400 ms it stands
   after 4.5 s in place of 6.0 s (16.8 s); only these pages copied.
+- 2026-12-28 (Carlos, 28 December, on the sketch of linear algebra's round 6: "YEs, integrate both sketches into the
+  current visualizations"): `01_products` recopied, w1-cx-private `eb25359`: parts 1 to 3 open with Anna, Marco and
+  their carts (slides 2, 10 and 18); a coin, a cart and a cast-iron weight as signs on all seven pages; 61 slides in
+  place of 59; KaTeX after the first slide: 151 to 156 KB before it in place of 217 to 220.

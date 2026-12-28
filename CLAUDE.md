@@ -51,10 +51,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `206e13d` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `206e13d` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `206e13d` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `206e13d` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `adc0f9f` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `adc0f9f` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `adc0f9f` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `adc0f9f` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `986d837` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
@@ -790,7 +790,12 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-28 (Carlos, 27 December: "Archive part 5"): the linear algebra module renumbered, w1-cx-private `206e13d`:
   the layer archived, the neural network part 5 with session 5 and exercise 5, the functions part 6; the chips "Exercises
   1 to 5" and "Neural networks: parts 4 to 6"; the letters b and c beside the stack of part 4; the coin in the sessions
-  and the exercises, whose first slide no longer waits for the formula library (155 KB, 3.6 s at 400 kbit/s). The old
+  and the exercises (no formula library in them; 153 to 157 KB, as before). The old
   addresses `#part-7`, `#session-6`, `#exercise-6` open the first piece of their recap. The pages `01_products_5_layer.html`,
   `01_products_6_network.html`, `01_products_7_functions.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`
   are gone.
+- 2026-12-28 (Carlos, 27 December: "simply present the entire neural network. Don't explain it part by part because it's
+  getting too complicated."): part 5 anew, w1-cx-private `adc0f9f`: the carrier's new rule, the diagram with a third
+  question, the whole network with its three layers, the three purchases at once. The module has 52 scenes: part 5 is
+  scenes 38 to 42, part 6 scenes 43 to 52; the addresses `#part-1` to `#part-6` stay. Session 5 and exercise 5 with the
+  pages' words.

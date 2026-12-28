@@ -146,7 +146,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   leave it out. A new version: that folder's `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with six parts and an optional
-  one, from `setup`, `graph-search/sketch/`, commit `78331c1`. No page of the site links it, because its place in the agenda is
+  one, from `setup`, `graph-search/sketch/`, commit `7b9695c`. No page of the site links it, because its place in the agenda is
   open. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
@@ -856,3 +856,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   46 slides, 282 clicks, from random-first search to beam search, reached by its address only.
 - 2026-12-28: Weekend 1, the market, w1-cx-private commit `3c1453e`: on page 2 the guess of the two purchases starts at 4
   and 2 francs, before at 2 and 2, where the bagel's price was right from the start; the run takes 130 rounds.
+- 2026-12-29: the sketch of the page on search on a map, setup commit `7b9695c`, after Carlos's review: the spread is a pack of dogs
+  that divides, a paw print as soon as a dog arrives, a red dotted arrow from the grill to every pack that smells; 285 clicks.

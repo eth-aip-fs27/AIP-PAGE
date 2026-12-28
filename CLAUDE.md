@@ -734,6 +734,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   slide changed; before the first slide 217 KB in place of 755, on a slow connection (400 kbit/s) after 5.4 s in place
   of 16.4 s; only these pages copied.
 - 2026-12-28 (Carlos, 28 December, on the sketch of the market's page 2: "YEs, integrate both sketches into the current
-  visualizations"): the market's page 2 recopied, w1-cx-private `8611da4`, 70 clicks in place of 75: axes with units
-  and a cross at the lowest loss on the map, the dot moves only after its loss is computed (slides 24 to 26), one theta
-  hat with five triangles growing out of its entries (slide 33), the step of all entries (slide 34); the recap opens the same page.
+  visualizations"): the market's page 2 recopied, w1-cx-private `8611da4`, 70 clicks in place of 75: axes with units and
+  a cross at the lowest loss on the map, the dot moves only after its loss is computed (slides 24 to 26), one theta hat
+  with five triangles growing out of its entries (slide 33), the step of all entries (slide 34); the recap opens the
+  same page.

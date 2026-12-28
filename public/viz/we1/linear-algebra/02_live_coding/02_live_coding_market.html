@@ -9701,8 +9701,15 @@ return 0;
 }
 function frame() { return S.F[S.f]; }
 function step() { var fr = frame(); return fr && fr.t === "step" ? S.ses.steps[fr.i] : null; }
+function leave() {
+var was = step();
+if (ed && ed.busy()) { ed.stop(); if (was && !was.given && !EX) sv(was).typed = ed.value(); }
+if (ed) ed.stop();
+LC.endPlay($("lc-stage"));
+}
 function openSession(n, f) {
 var ses = SES.filter(function (s) { return s.n === n; })[0] || SES[0];
+leave();
 S.ses = ses;
 S.F = frames(ses);
 if (f === null || f === undefined) f = saved.at[ses.n] || 0;
@@ -9710,11 +9717,8 @@ tabs();
 show(Math.max(0, Math.min(f, S.F.length - 1)));
 }
 function show(f) {
-var was = step();
 capClear();
-if (ed && ed.busy()) { ed.stop(); if (was && !was.given && !EX) sv(was).typed = ed.value(); }
-if (ed) ed.stop();
-LC.endPlay($("lc-stage"));
+leave();
 S.f = f;
 S.beat = -1;
 S.queued = false;
@@ -10519,6 +10523,7 @@ openSession(SES[0].n, at());
 return;
 }
 var n = m ? +m[1] : (saved.cur || 1), ses = SES.filter(function (s) { return s.n === n; })[0] || SES[0];
+leave();
 S.ses = ses;
 S.F = frames(ses);
 openSession(ses.n, at());

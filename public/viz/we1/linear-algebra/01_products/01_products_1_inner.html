@@ -3071,9 +3071,21 @@ r = r ? [Math.min(r[0], q2.left), Math.min(r[1], q2.top), Math.max(r[2], q2.righ
 }
 return r;
 }
+function halfStroke(S, it, b) {
+var w = 0;
+if (isLayer(it)) {
+Array.prototype.forEach.call(it.el.querySelectorAll(INK), function (e) {
+var cs = getComputedStyle(e), m = e.getCTM && e.getCTM();
+if (m && cs.stroke !== "none") {
+w = Math.max(w, parseFloat(cs.strokeWidth) / 2 * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)));
+}
+});
+}
+return w * S.placeAt(it, b).s;
+}
 function inkOf(S, it, b) {
-var r = inkRect(S, it, b);
-return r ? [r[0] - 8, r[1] - 8, r[2] + 8, r[3] + 8].map(Math.round).join(" ") : "0 0 0 0";
+var r = inkRect(S, it, b), m = Math.max(8, halfStroke(S, it, b) + 2);
+return r ? [r[0] - m, r[1] - m, r[2] + m, r[3] + m].map(Math.round).join(" ") : "0 0 0 0";
 }
 var INK = "path, rect, circle, ellipse, line, polyline, polygon, text, image, use", NEAR = 10;
 var WORDS = [D.C.Ink].concat(Object.keys(D.ROLES).map(function (r) { return D.C[D.ROLES[r] + "Word"]; }));
@@ -4004,10 +4016,10 @@ var LEAD = ["We calculate what one purchase costs.", "We calculate what several 
 "We calculate the cost and the weight of several purchases, in one product.",
 "We calculate the fee a carrier charges to take a purchase home.",
 "We calculate the fee under a new rule, with lamps made from lamps.",
-"We calculate networks of lamps that follow eight curves."];
+"We calculate networks of lamps that follow curves of everyday life."];
 function separator(n) {
 return { title: "Part " + n, road: true, build: function (S) {
-say(S, this, [{ text: LEAD[n - 1], in: 1 }]);
+say(S, this, [{ text: LEAD[n - 1], in: 1 }], n === 6 ? { w: 540 } : null);
 D.road(S, PARTS, n);
 } };
 }

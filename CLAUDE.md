@@ -51,10 +51,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `8611da4` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_functions.html` | `w1-cx-private`, `01_products/` | `d761759` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `f669bf9` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `f669bf9` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `206e13d` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `206e13d` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `206e13d` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `206e13d` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `986d837` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
@@ -64,8 +64,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
-  `06_recaps_2_neural_networks.html`: parts 4 to 7; `06_recaps_3_market.html`: the market's pages 1 to 4;
-  `03_exercises/03_exercises.html`: exercises 1 to 6. Coding exercise session N is a detour from part N (page N):
+  `06_recaps_2_neural_networks.html`: parts 4 to 6; `06_recaps_3_market.html`: the market's pages 1 to 4;
+  `03_exercises/03_exercises.html`: exercises 1 to 5. Coding exercise session N is a detour from part N (page N):
   the button on that part's last frame opens it; Next on its last slide opens the part after, Back on its first
   frame the part's last frame (w1-cx-private G19, 21 December 2026). A piece opens at `#part-2`, `#session-2`,
   `#page-3` or `#exercise-4`; after `&`, the piece's own address (`#part-2&10.3`, `#session-2&step=4`); `&end` its
@@ -176,7 +176,7 @@ the same rule, a conditional format on text that starts with "AI seminar".
 | Row | Chips, left to right |
 |---|---|
 | Friday 08:00, Recap: linear algebra and neural networks | Linear algebra, Neural networks |
-| Friday 09:00, CX Recap: linear algebra and neural networks | Exercises 1 to 6 |
+| Friday 09:00, CX Recap: linear algebra and neural networks | Exercises 1 to 5 |
 | Friday 10:00, Stochastic gradient descent | Babylonian square root, Babylonian square root, alternative version, Market |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Stochastic gradient descent | |
@@ -193,11 +193,11 @@ the same rule, a conditional format on text that starts with "AI seminar".
 
 Placement of the chips is the coordinator's call (Carlos, 18 December 2026: "put this into the website, wherever you
 consider pertinent"). The old part 7 (any curve) and exercise 7 are archived (w1-cx-private R16, 24 December 2026);
-part 7 anew, eight functions, follows part 6 (w1-cx-private U4, 24 December 2026). Carlos, 19 December 2026: one chip
-per recap. Carlos, 20 December 2026: the recaps' main track holds the visualizations, and a coding exercise session
-is a detour from its part. Linear algebra: parts 1 to 3; Neural networks: parts 4 to 7; Market: the market's pages 1
-to 4. No chip and no Materials entry for a session. Each chip is also in the weekend's Materials list: Recaps,
-Visualizations, Coding exercises.
+round 6 (28 December 2026) archived part 5, the layer: the neural network is part 5, the eight functions are part 6.
+Carlos, 19 December 2026: one chip per recap. Carlos, 20 December 2026: the recaps' main track holds the
+visualizations, and a coding exercise session is a detour from its part. Linear algebra: parts 1 to 3; Neural
+networks: parts 4 to 6; Market: the market's pages 1 to 4. No chip and no Materials entry for a session. Each chip is
+also in the weekend's Materials list: Recaps, Visualizations, Coding exercises.
 
 ## Weekend 3's agenda
 
@@ -787,3 +787,10 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   weekend 3's WattBot pages recopied, setup `bb725cb`: light pages, no slide changed; KaTeX after the page's own
   scripts: the first slide needs 190 KB in place of 263 (808 before 28 December); at 400 kbit/s and 400 ms it stands
   after 4.9 s in place of 6.3 s (17.5 s); only these pages copied.
+- 2026-12-28 (Carlos, 27 December: "Archive part 5"): the linear algebra module renumbered, w1-cx-private `206e13d`:
+  the layer archived, the neural network part 5 with session 5 and exercise 5, the functions part 6; the chips "Exercises
+  1 to 5" and "Neural networks: parts 4 to 6"; the letters b and c beside the stack of part 4; the coin in the sessions
+  and the exercises, whose first slide no longer waits for the formula library (155 KB, 3.6 s at 400 kbit/s). The old
+  addresses `#part-7`, `#session-6`, `#exercise-6` open the first piece of their recap. The pages `01_products_5_layer.html`,
+  `01_products_6_network.html`, `01_products_7_functions.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html`
+  are gone.

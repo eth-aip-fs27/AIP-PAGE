@@ -144,6 +144,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `416cf2e`. Its chip stands in the row Friday
   12:00, Agentic RAG; the page continues HNSW's story. It loads nothing from other hosts and asks search engines to
   leave it out. A new version: that folder's `source/check/publish.sh`.
+- The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
+  to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with six parts and an optional
+  one, from `setup`, `graph-search/sketch/`, commit `78331c1`. No page of the site links it, because its place in the agenda is
+  open. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
   (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
@@ -848,3 +852,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   address of the training leads to its slides; the click counter no longer runs into "14 of 16".
 - 2026-12-28: Weekend 3, the sketch on HNSW, setup commit `6963fbc`: on a turned map the names of the sock kinds keep
   clear of the socks.
+- 2026-12-28: the sketch of the page on search on a map (Where is the sausage?), setup commit `78331c1`: `public/viz/we3/sausage-sketch/`,
+  46 slides, 282 clicks, from random-first search to beam search, reached by its address only.

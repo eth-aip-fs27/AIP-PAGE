@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="robots" content="noindex">
+<title>Where is the sausage? Search on a map (sketch)</title>
+<style>
+html, body { margin: 0; height: 100%; background: #fff; color: #222; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+body { display: flex; flex-direction: column; }
+svg { flex: 1; min-height: 0; width: 100%; display: block; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; border-top: 2px solid #222; }
+button, select { font: inherit; font-size: 16px; padding: 6px 13px; border: 2px solid #222; background: #fff; color: #222; border-radius: 6px; }
+select { max-width: 30vw; }
+#parts { display: flex; gap: 6px; }
+#parts .on { background: #ffe98a; }
+#next { background: #222; color: #fff; }
+#pos { flex: 1; text-align: center; font-size: 15px; }
+@media (max-width: 950px), (max-height: 480px) { #pos, #full { display: none; } #bar { flex-wrap: nowrap; padding: 4px 8px; } button, select { font-size: 14px; padding: 4px 9px; } #jump { flex: 1; min-width: 0; max-width: none; } }
+@media (max-width: 600px) { #parts { display: none; } button, select { font-size: 16px; padding: 8px 14px; } }
+</style>
+</head>
+<body>
+<svg id="st" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+<div id="bar"><div id="parts"></div><select id="jump" aria-label="Slide"></select><span id="pos"></span><button id="full">Full screen</button><button id="back">Back</button><button id="next">Next</button></div>
+<script>
+const D = {"fig":{"TREE":"<rect x=\"-5\" y=\"-26\" width=\"10\" height=\"28\" fill=\"#8a6242\"/><circle cx=\"0\" cy=\"-46\" r=\"24\" fill=\"#6fb36f\"/><circle cx=\"-13\" cy=\"-36\" r=\"15\" fill=\"#6fb36f\"/><circle cx=\"14\" cy=\"-37\" r=\"15\" fill=\"#6fb36f\"/>","LAMP":"<rect x=\"-3\" y=\"-70\" width=\"6\" height=\"72\" fill=\"#555\"/><path d=\"M-13 -70 L13 -70 L9 -84 L-9 -84 Z\" fill=\"#ffe08a\" stroke=\"#555\" stroke-width=\"3\"/><rect x=\"-10\" y=\"-2\" width=\"20\" height=\"5\" rx=\"2\" fill=\"#555\"/>","HYDRANT":"<rect x=\"-12\" y=\"-34\" width=\"24\" height=\"35\" rx=\"4\" fill=\"#d9534f\"/><path d=\"M-14 -34 Q0 -54 14 -34 Z\" fill=\"#d9534f\"/><circle cx=\"0\" cy=\"-20\" r=\"6\" fill=\"#f3b5b3\"/><rect x=\"-19\" y=\"-24\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#b53d39\"/><rect x=\"11\" y=\"-24\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#b53d39\"/><rect x=\"-16\" y=\"-3\" width=\"32\" height=\"6\" rx=\"2\" fill=\"#b53d39\"/>","FOUNTAIN":"<path d=\"M-28 -16 L28 -16 L22 2 L-22 2 Z\" fill=\"#b9bfc6\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"28\" ry=\"7\" fill=\"#8ecbe8\"/><rect x=\"-4\" y=\"-44\" width=\"8\" height=\"28\" fill=\"#b9bfc6\"/><path d=\"M0 -46 Q-16 -52 -17 -20 M0 -46 Q16 -52 17 -20\" fill=\"none\" stroke=\"#5fb3de\" stroke-width=\"4\" stroke-linecap=\"round\"/>","BENCH":"<rect x=\"-30\" y=\"-34\" width=\"60\" height=\"8\" rx=\"3\" fill=\"#b07a47\"/><rect x=\"-30\" y=\"-20\" width=\"60\" height=\"7\" rx=\"3\" fill=\"#b07a47\"/><path d=\"M-22 -34 L-22 2 M22 -34 L22 2\" stroke=\"#555\" stroke-width=\"5\"/>","BIN":"<path d=\"M-15 -36 L15 -36 L11 2 L-11 2 Z\" fill=\"#4d7f63\"/><rect x=\"-18\" y=\"-42\" width=\"36\" height=\"7\" rx=\"3\" fill=\"#3a634c\"/><path d=\"M-6 -30 L-4 -4 M6 -30 L4 -4\" stroke=\"#3a634c\" stroke-width=\"3\"/>","KIOSK":"<rect x=\"-26\" y=\"-38\" width=\"52\" height=\"40\" fill=\"#f2e6cf\" stroke=\"#9a7b4f\" stroke-width=\"2\"/><path d=\"M-32 -38 L32 -38 L26 -54 L-26 -54 Z\" fill=\"#c0563b\"/><path d=\"M-16 -54 L-19 -38 M0 -54 L0 -38 M16 -54 L19 -38\" stroke=\"#fff\" stroke-width=\"7\"/><rect x=\"-18\" y=\"-30\" width=\"36\" height=\"14\" fill=\"#8aa7b8\"/>","BUS":"<rect x=\"-3\" y=\"-62\" width=\"6\" height=\"64\" fill=\"#777\"/><rect x=\"-17\" y=\"-84\" width=\"34\" height=\"26\" rx=\"4\" fill=\"#2f6f9f\"/><text x=\"0\" y=\"-65\" font-size=\"19\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">H<\/text>","GRILL":"<path d=\"M-16 -26 L-24 2 M16 -26 L24 2 M0 -26 L0 2\" stroke=\"#444\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M-32 -50 L32 -50 Q28 -20 0 -20 Q-28 -20 -32 -50 Z\" fill=\"#333\"/><rect x=\"-36\" y=\"-54\" width=\"72\" height=\"5\" rx=\"2\" fill=\"#777\"/><g transform=\"translate(0.0,-64.0) scale(1.0)\" ><g transform=\"translate(0.0,0.0) scale(0.95)\" ><path d=\"M-22 3 Q0 13 22 3\" fill=\"none\" stroke=\"#a8432a\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M-14 1 l5 7 M-2 4 l5 7 M10 2 l5 6\" stroke=\"#6f2413\" stroke-width=\"2.500\" stroke-linecap=\"round\"/><\/g><\/g>","SMOKE":"<path d=\"M-16 -84 q-9 -12 0 -24 q9 -12 0 -24 M2 -84 q-9 -12 0 -24 q9 -12 0 -24 M20 -84 q-9 -12 0 -24 q9 -12 0 -24\" fill=\"none\" stroke=\"#c9a08c\" stroke-width=\"5\" stroke-linecap=\"round\"/>","CHURCH":"<rect x=\"-28\" y=\"-30\" width=\"44\" height=\"32\" fill=\"#efe9dc\" stroke=\"#94897a\" stroke-width=\"2\"/><rect x=\"8\" y=\"-52\" width=\"18\" height=\"54\" fill=\"#efe9dc\" stroke=\"#94897a\" stroke-width=\"2\"/><path d=\"M4 -52 L17 -84 L30 -52 Z\" fill=\"#7d8b99\"/><path d=\"M-32 -30 L-10 -46 L8 -34 L8 -30 Z\" fill=\"#a4623f\"/>","SLIDE":"<path d=\"M-24 2 L-24 -44 M-10 2 L-10 -44 M-24 -12 L-10 -12 M-24 -26 L-10 -26\" stroke=\"#777\" stroke-width=\"4\"/><path d=\"M-12 -44 Q4 -40 12 -16 Q17 0 30 0\" fill=\"none\" stroke=\"#e0a100\" stroke-width=\"9\" stroke-linecap=\"round\"/>","PAW":"<g fill=\"#7a4a21\" stroke=\"#fff\" stroke-width=\"5\" stroke-linejoin=\"round\" paint-order=\"stroke\"><path d=\"M0 -3 Q12 -3 17 9 Q20 20 9 20 Q4 20 0 17 Q-4 20 -9 20 Q-20 20 -17 9 Q-12 -3 0 -3 Z\"/><ellipse cx=\"-18\" cy=\"-4\" rx=\"5.500\" ry=\"8\" transform=\"rotate(-28 -18 -4)\"/><ellipse cx=\"-6.500\" cy=\"-14\" rx=\"5.500\" ry=\"8.500\" transform=\"rotate(-9 -6.500 -14)\"/><ellipse cx=\"6.500\" cy=\"-14\" rx=\"5.500\" ry=\"8.500\" transform=\"rotate(9 6.500 -14)\"/><ellipse cx=\"18\" cy=\"-4\" rx=\"5.500\" ry=\"8\" transform=\"rotate(28 18 -4)\"/><\/g>","SAUSAGE":"<g transform=\"translate(0.0,0.0) scale(1.0)\" ><path d=\"M-22 3 Q0 13 22 3\" fill=\"none\" stroke=\"#a8432a\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M-14 1 l5 7 M-2 4 l5 7 M10 2 l5 6\" stroke=\"#6f2413\" stroke-width=\"2.500\" stroke-linecap=\"round\"/><\/g>","SITTER":"<path d=\"M-7 -30 L-8 -3 M7 -30 L8 -3\" stroke=\"#3d4a5c\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M-13 0 L-4 0 M4 0 L13 0\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\"/><rect x=\"-15\" y=\"-66\" width=\"30\" height=\"40\" rx=\"9\" fill=\"#6f7f8f\"/><path d=\"M-15 -60 L-20 -34\" stroke=\"#6f7f8f\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M14 -60 L34 -74\" stroke=\"#6f7f8f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"-20\" cy=\"-31\" r=\"5\" fill=\"#f1c9a5\"/><circle cx=\"37\" cy=\"-76\" r=\"6\" fill=\"#f1c9a5\"/><circle cx=\"0\" cy=\"-84\" r=\"16\" fill=\"#f1c9a5\"/><path d=\"M-16.500 -84 Q-18 -103 0 -103 Q18 -103 16.500 -84 Q8 -95 -4 -94 Q-13 -93 -16.500 -84 Z\" fill=\"#4a3222\"/><circle cx=\"-5\" cy=\"-82\" r=\"1.900\" fill=\"#222\"/><circle cx=\"6\" cy=\"-82\" r=\"1.900\" fill=\"#222\"/><path d=\"M-4 -75 Q0.500 -71 6 -75\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.600\" stroke-linecap=\"round\"/>","OFFICER":"<path d=\"M-7 -30 L-8 -3 M7 -30 L8 -3\" stroke=\"#22304d\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M-13 0 L-4 0 M4 0 L13 0\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\"/><rect x=\"-15\" y=\"-66\" width=\"30\" height=\"40\" rx=\"9\" fill=\"#35538c\"/><path d=\"M-15 -60 L-20 -34\" stroke=\"#35538c\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M14 -60 L34 -74\" stroke=\"#35538c\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"-20\" cy=\"-31\" r=\"5\" fill=\"#c98d62\"/><circle cx=\"37\" cy=\"-76\" r=\"6\" fill=\"#c98d62\"/><circle cx=\"0\" cy=\"-84\" r=\"16\" fill=\"#c98d62\"/><path d=\"M-16.500 -84 Q-18 -103 0 -103 Q18 -103 16.500 -84 Q8 -95 -4 -94 Q-13 -93 -16.500 -84 Z\" fill=\"#22190f\"/><circle cx=\"-5\" cy=\"-82\" r=\"1.900\" fill=\"#222\"/><circle cx=\"6\" cy=\"-82\" r=\"1.900\" fill=\"#222\"/><path d=\"M-4 -75 Q0.500 -71 6 -75\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.600\" stroke-linecap=\"round\"/><path d=\"M-18 -92 Q-20 -112 0 -112 Q20 -112 18 -92 Z\" fill=\"#22304d\"/><path d=\"M-8 -93 L25 -93 L20 -87 L-5 -87 Z\" fill=\"#111\"/><circle cx=\"1\" cy=\"-101\" r=\"3.500\" fill=\"#ffd43b\"/>","BRIDGE":"<path d=\"M-46 4 Q0 -34 46 4\" fill=\"none\" stroke=\"#9a7b4f\" stroke-width=\"13\"/><path d=\"M-46 -14 Q0 -52 46 -14\" fill=\"none\" stroke=\"#7d5f37\" stroke-width=\"5\"/><path d=\"M-44 4 L-44 -14 M-22 -10 L-22 -28 M0 -16 L0 -33 M22 -10 L22 -28 M44 4 L44 -14\" stroke=\"#7d5f37\" stroke-width=\"5\"/>","DOG0":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#d9a066\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#d9a066\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#d9a066\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#9c6a37\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#d9a066\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#d9a066\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#d9a066\"/><g transform=\"rotate(0)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#d9a066\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#d9a066\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#9c6a37\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","HOWL0":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#d9a066\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#d9a066\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#d9a066\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#9c6a37\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#d9a066\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#d9a066\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#d9a066\"/><g transform=\"rotate(-20 6 -56)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#d9a066\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#d9a066\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#9c6a37\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","DOG1":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#e9e4da\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#e9e4da\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#e9e4da\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#7a6a5a\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#e9e4da\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#e9e4da\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#e9e4da\"/><g transform=\"rotate(0)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#e9e4da\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#e9e4da\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#7a6a5a\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","HOWL1":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#e9e4da\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#e9e4da\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#e9e4da\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#7a6a5a\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#e9e4da\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#e9e4da\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#e9e4da\"/><g transform=\"rotate(-20 6 -56)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#e9e4da\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#e9e4da\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#7a6a5a\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","DOG2":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#4b4b4f\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#4b4b4f\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#4b4b4f\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#2a2a2d\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#4b4b4f\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#4b4b4f\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#4b4b4f\"/><g transform=\"rotate(0)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#4b4b4f\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#4b4b4f\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#2a2a2d\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","HOWL2":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#4b4b4f\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#4b4b4f\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#4b4b4f\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#2a2a2d\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#4b4b4f\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#4b4b4f\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#4b4b4f\"/><g transform=\"rotate(-20 6 -56)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#4b4b4f\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#4b4b4f\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#2a2a2d\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","DOG3":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#b5653a\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#b5653a\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#b5653a\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#7d3f1f\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#b5653a\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#b5653a\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#b5653a\"/><g transform=\"rotate(0)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#b5653a\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#b5653a\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#7d3f1f\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>","HOWL3":"<path d=\"M-20 -12 C-40 -14 -45 -34 -35 -45\" fill=\"none\" stroke=\"#b5653a\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"-4\" cy=\"-31\" rx=\"18\" ry=\"29\" transform=\"rotate(14 -4 -31)\" fill=\"#b5653a\"/><ellipse cx=\"-12\" cy=\"-11\" rx=\"18\" ry=\"11\" fill=\"#b5653a\"/><path d=\"M-22 -14 Q-10 -26 2 -12\" fill=\"none\" stroke=\"#7d3f1f\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.600\"/><ellipse cx=\"1\" cy=\"-4\" rx=\"11\" ry=\"5\" fill=\"#b5653a\"/><rect x=\"6\" y=\"-42\" width=\"11\" height=\"40\" rx=\"5.500\" fill=\"#b5653a\"/><ellipse cx=\"15\" cy=\"-4\" rx=\"9\" ry=\"5\" fill=\"#b5653a\"/><g transform=\"rotate(-20 6 -56)\"><circle cx=\"10\" cy=\"-68\" r=\"18\" fill=\"#b5653a\"/><ellipse cx=\"27\" cy=\"-62\" rx=\"14\" ry=\"9.500\" fill=\"#b5653a\"/><ellipse cx=\"40\" cy=\"-66\" rx=\"5.500\" ry=\"4.500\" fill=\"#222\"/><path d=\"M26 -55 q6 4 11 -1\" fill=\"none\" stroke=\"#222\" stroke-width=\"1.800\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"-74\" r=\"2.900\" fill=\"#222\"/><path d=\"M0 -84 Q-16 -78 -13 -54 Q-8 -45 -2 -53 Q6 -66 6 -80 Z\" fill=\"#7d3f1f\"/><\/g><path d=\"M-5 -52 Q6 -44 19 -50\" fill=\"none\" stroke=\"#1c66c9\" stroke-width=\"6\" stroke-linecap=\"round\"/>"},"streets":{"Start":{"Tree":200,"Lamp post":190},"Tree":{"Start":200,"Hydrant":180,"Fountain":220},"Lamp post":{"Start":190,"Bench":290,"Bin":210},"Hydrant":{"Tree":180},"Fountain":{"Tree":220,"Kiosk":230,"Bench":210},"Bench":{"Lamp post":290,"Fountain":210,"Bus stop":220},"Bin":{"Lamp post":210,"Bus stop":230},"Kiosk":{"Fountain":230,"Grill":220},"Bus stop":{"Bench":220,"Bin":230,"Grill":270},"Grill":{"Kiosk":220,"Bus stop":270}},"code":{"1":["streets = {","    \"Start\":     {\"Tree\": 200, \"Lamp post\": 190},","    \"Tree\":      {\"Start\": 200, \"Hydrant\": 180, \"Fountain\": 220},","    \"Lamp post\": {\"Start\": 190, \"Bench\": 290, \"Bin\": 210},","    \"Hydrant\":   {\"Tree\": 180},","    \"Fountain\":  {\"Tree\": 220, \"Kiosk\": 230, \"Bench\": 210},","    \"Bench\":     {\"Lamp post\": 290, \"Fountain\": 210, \"Bus stop\": 220},","    \"Bin\":       {\"Lamp post\": 210, \"Bus stop\": 230},","    \"Kiosk\":     {\"Fountain\": 230, \"Grill\": 220},","    \"Bus stop\":  {\"Bench\": 220, \"Bin\": 230, \"Grill\": 270},","    \"Grill\":     {\"Kiosk\": 220, \"Bus stop\": 270},","}"],"e1":["streets = {","    \"Start\":     {\"Tree\": 200, \"Lamp post\": 190},","    \"Tree\":      {\"Start\": 200, \"Hydrant\": 180, \"Fountain\": 220},","    \"Lamp post\": {\"Start\": 190, \"Bench\": 290, \"Bin\": 210},","    \"Hydrant\":   {\"Tree\": 180},","    \"Fountain\":  {\"Tree\": 220, \"Kiosk\": 230, \"Bench\": 210},","    \"Bench\":     {\"Lamp post\": 290, \"Fountain\": 210, \"Bus stop\": 220},","    \"Bin\":       {\"Lamp post\": 210, \"Bus stop\": 230},","    \"Kiosk\":     {\"Fountain\": 230, \"Grill\": 220},","    \"Bus stop\":  {\"Bench\": 220, \"Bin\": 230, \"Grill\": 270},","    \"Grill\":     {\"Kiosk\": 220, \"Bus stop\": 270},","}","","# 1","print(streets[\"Bench\"])","","# 2","print(streets[\"Bench\"][\"Bus stop\"])","","# 3","for place in streets[\"Bench\"]:","    print(place, streets[\"Bench\"][place])"],"2":["import random","","def random_first(streets, start, target):","    here = start","    while here != target:","        neighbours = list(streets[here])","        here = random.choice(neighbours)","        print(\"The dog goes to:\", here)","    print(\"Found the sausage!\")","","random_first(streets, \"Start\", \"Grill\")"],"3":["import random","","def unmarked_first(streets, start, target):","    here = start","    marked = [start]","    while here != target:","        unmarked = []","        for place in streets[here]:","            if place not in marked:","                unmarked.append(place)","        if unmarked == []:","            print(\"Stuck at:\", here)","            return","        here = random.choice(unmarked)","        marked.append(here)","        print(\"The dog goes to:\", here)","    print(\"Found the sausage!\")","","unmarked_first(streets, \"Start\", \"Grill\")"],"4":["import random","","def spread_first(streets, start, target):","    marked = []","    spread = [start]","    while spread != []:","        here = random.choice(spread)","        spread.remove(here)","        marked.append(here)","        print(\"Paw print at:\", here)","        if here == target:","            print(\"Found the sausage!\")","            return","        for place in streets[here]:","            if place not in marked and place not in spread:","                spread.append(place)","","spread_first(streets, \"Start\", \"Grill\")"],"5":["def shortest_first(streets, start, target):","    marked = []","    spread = [start]","    from_start = {start: 0}","    while spread != []:","        here = spread[0]","        for place in spread:","            if from_start[place] < from_start[here]:","                here = place","        spread.remove(here)","        marked.append(here)","        print(\"Paw print at:\", here, from_start[here])","        if here == target:","            print(\"Found the sausage!\")","            return","        for place in streets[here]:","            if place not in marked:","                leash = from_start[here] + streets[here][place]","                if place not in spread:","                    spread.append(place)","                    from_start[place] = leash","                elif leash < from_start[place]:","                    from_start[place] = leash","","shortest_first(streets, \"Start\", \"Grill\")"],"6":["to_target = {\"Start\": 640, \"Tree\": 490, \"Lamp post\": 500, \"Hydrant\": 590, \"Fountain\": 310,","             \"Bench\": 220, \"Bin\": 410, \"Kiosk\": 210, \"Bus stop\": 260, \"Grill\": 0}","","def closest_first(streets, to_target, start, target, k):","    marked = []","    spread = [start]","    while spread != []:","        here = spread[0]","        for place in spread:","            if to_target[place] < to_target[here]:","                here = place","        spread.remove(here)","        marked.append(here)","        print(\"Paw print at:\", here, to_target[here])","        if here == target:","            print(\"Found the sausage!\")","            return","        for place in streets[here]:","            if place not in marked and place not in spread:","                spread.append(place)","        while len(spread) > k:","            farthest = spread[0]","            for place in spread:","                if to_target[place] > to_target[farthest]:","                    farthest = place","            spread.remove(farthest)","            print(\"Goes home from:\", farthest)","","closest_first(streets, to_target, \"Start\", \"Grill\", 3)"]},"gaps":{"1":[14,17,20,21],"2":[5,6],"3":[7,8,9,14],"4":[6,7,8,13,14,15],"5":[6,7,8,17,21,22],"6":[8,9,10,21,22,23,24,25]},"out":{"1":["{'Lamp post': 290, 'Fountain': 210, 'Bus stop': 220}","220","Lamp post 290","Fountain 210","Bus stop 220"],"2":["The dog goes to: Lamp post","The dog goes to: Bench","The dog goes to: Bus stop","The dog goes to: Grill","Found the sausage!"],"3":["The dog goes to: Tree","The dog goes to: Fountain","The dog goes to: Kiosk","The dog goes to: Grill","Found the sausage!"],"4":["Paw print at: Start","Paw print at: Lamp post","Paw print at: Tree","Paw print at: Fountain","Paw print at: Kiosk","Paw print at: Bin","Paw print at: Bench","Paw print at: Hydrant","Paw print at: Grill","Found the sausage!"],"5":["Paw print at: Start 0","Paw print at: Lamp post 190","Paw print at: Tree 200","Paw print at: Hydrant 380","Paw print at: Bin 400","Paw print at: Fountain 420","Paw print at: Bench 480","Paw print at: Bus stop 630","Paw print at: Kiosk 650","Paw print at: Grill 870","Found the sausage!"],"6":["Paw print at: Start 640","Paw print at: Tree 490","Paw print at: Fountain 310","Goes home from: Hydrant","Paw print at: Kiosk 210","Paw print at: Grill 0","Found the sausage!"]},"hist":{"bins":[242,333,185,106,51,41,17,12,6,2,0,1,3,0,0,1],"mean":22,"max":152},"stuck":47,"order5":["Start","Lamp post","Tree","Hydrant","Bin","Fountain","Bench","Bus stop","Kiosk","Grill"],"order6":["Start","Tree","Fountain","Kiosk","Grill"],"bfs":{"Start":1,"Tree":2,"Lamp post":3,"Hydrant":4,"Fountain":5,"Bench":6,"Bin":7,"Kiosk":8,"Bus stop":9,"Grill":10},"dfs":{"Start":1,"Lamp post":2,"Bin":3,"Bus stop":4,"Grill":5},"city":{"n":50,"s":[24,24],"t":[45,8],"states":["0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000212000000000000000000000000000000000000000000000002112000000000000000000000000000000000000000000000011120000000000000000000000000000000000000000000000111200000000000000000000000000000000000000000000002120000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000222120000000000000000000000000000000000000000000021111120000000000000000000000000000000000000000002111111120000000000000000000000000000000000000000211111111120000000000000000000000000000000000000021111111111120000000000000000000000000000000000000021211111112000000000000000000000000000000000000000021111111112000000000000000000000000000000000000002111111111112000000000000000000000000000000000000211111111111200000000000000000000000000000000000000211111111112000000000000000000000000000000000000000011111111200000000000000000000000000000000000000000211111120000000000000000000000000000000000000000000211122000000000000000000000000000000000000000000000212000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000220000000000000000000000000000000000000000002112021112000000000000000000000000000000000000020211112111112000000000000000000000000000000000002121111111111112000000000000000000000000000000000211111111111111112000000000000000000000000000000021111111111111111122000000000000000000000000000000211111111111111111112000000000000000000000000000021111111111111111111120000000000000000000000000002111111111111111111111120000000000000000000000000211111111111111111111111120000000000000000000000021111111111111111111111111120000000000000000000002111111111111111111111111111122000000000000000000211111111111111111111111111111112000000000000000021111111111111111111111111111111112000000000000002111111111111111111111111111111111112000000000000021111111111111111111111111111111111112000000000002111111111111111111111111111111111111120000000000211111111111111111111111111111111111111120000000000211111111111111111111111111111111111111120000000000221111111111111111111111111111111111112000000000002111111111111111111111111111111111111200000000000002111111111111111111111111111111111111200000000000211111111111111111111111111111111111110000000000002111111111111111111111111111111111111120000000000002111111111111111111111111111111111112000000000000021111111111111111111111111111111111120000000000000021111111111111111111111111111111112000000000000000211111111111111111111111111111111200000000000000000211111111111111111111111111111120000000000000000002111111111111111111111111111112000000000000000000002211111111111111111111111111200000000000000000000000211111111111111111111111120000000000000000000000000211111111111111111111112000000000000000000000000000211111111111111111111200000000000000000000000000000211111111111111111120000000000000000000000000000002111111111111111112000000000000000000000000000000002111111111111112200000000000000000000000000000000000211111111111200000000000000000000000000000000000002111111111220000000000000000000000000000000000000002111111112000000000000000000000000000000000000000002021111200000000000000000000000000000000000000000000021120000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000211111111111111111111111111120000000000000000000001111111111111111111111111111120000000000000000002211111111111111111111111111111120000000000000000211111111111111111111111111111111200000000000000021111111111111111111111111111111121200000000000000211111111111111111111111111111111111200000000000021111111111111111111111111111111111111200000000002111111111111111111111111111111111111111200000000211111111111111111111111111111111111111112000000021111111111111111111111111111111111111111112200002111111111111111111111111111111111111111111111200211111111111111111111111111111111111111111111111201111111111111111111111111111111111111111111111111211111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111112211111111111111111111111111111111111111111111111202111111111111111111111111111111111111111111111112021111111111111111111111111111111111111111111111200021111111111111111111111111111111111111111111120000021111111111111111111111111111111111111111112000000021111111111111111111111111111111111111111200000000021111111111111111111111111111111111111120000000000021111111111111111111111111111111111112000000000000021111111111111111111111111111111111200000000000000011111111111111111111111111111111120000000000000000211111111111111111111111111111122000000000000000000211111111111111111111111111111200000000000000000000211111111111111111111111111120000000000000000000000211111111111111111111111112000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000011100000000000000000000000000000000000000000000000111000000000000000000000000000000000000000000001111110000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000021100000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],"wait":[9,32,98],"rounds":2153,"most":125,"beam":43}};
+// The crude sketch of the graph search page: every slide, click, sentence and number; no motion. build.py puts the data D before it (figures, streets, exercise code, numbers).
+// Every picture is a string, so check.js draws all clicks without a browser.
+const INK = '#222222', MUTE = '#6b6b6b', BLUE = '#1c66c9', RED = '#d4380d', GREEN = '#2b8a3e', HOT = '#e8590c', BAD = '#a3195b', LIT = '#ffe98a', MONO = 'Menlo, Consolas, monospace';
+const NAMES = ['Random-first search', 'Unmarked-first search', 'Spread-first search', 'Shortest-first search', 'Closest-first search'];
+const PARTS = ['The problem', ...NAMES, 'Optional'];
+const must = (c, m) => { if (!c) throw new Error(m); };
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const the = p => p === 'Start' ? 'the start' : 'the ' + p[0].toLowerCase() + p.slice(1);
+const The = p => { const t = the(p); return 'T' + t.slice(1); };
+
+function T(x, y, s, o = {}) {
+  const halo = o.halo ? ` stroke="${o.halo === true ? '#fff' : o.halo}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"` : '';
+  return `<text x="${x}" y="${y}" font-size="${o.s || 22}" text-anchor="${o.a || 'start'}" fill="${o.c || INK}" font-weight="${o.b ? 700 : 400}"${o.m ? ` font-family="${MONO}"` : ''}${o.strike ? ' text-decoration="line-through"' : ''} xml:space="preserve"${halo}>${esc(s)}</text>`;
+}
+const B = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r == null ? 8 : o.r}" fill="${o.f || '#fff'}" stroke="${o.c || INK}" stroke-width="${o.w == null ? 2 : o.w}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const at = (x, y, body, s = 1, op = 1) => `<g transform="translate(${x},${y}) scale(${s})"${op < 1 ? ` opacity="${op}"` : ''}>${body}</g>`;
+const line = (a, b, c, w, o = {}) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o.d ? ` stroke-dasharray="${o.d}"` : ''}${o.arrow ? ` marker-end="url(#m${c.slice(1)})"` : ''}/>`;
+function wrap(s, max) { const L = ['']; String(s).replace(/(\d) m\b/g, '$1\u00a0m').split(' ').forEach(q => { const t = (L[L.length - 1] + ' ' + q).trim(); if (t.length > max && L[L.length - 1]) L.push(q); else L[L.length - 1] = t; }); return L; }
+function para(x, y, s, max, o = {}) { const f = o.s || 22; return wrap(s, max).map((l, i) => T(x, y + i * f * 1.28, l, o)).join(''); }
+function pill(x, y, t, c, o = {}) { const f = o.s || 23, w = t.length * f * .54 + 24; return B(x - w / 2, y - f * .8, w, f * 1.6, { f: o.full ? c : '#fff', c: o.full ? '#fff' : c, w: 3, r: f * .8 }) + T(x, y + f * .36, t, { s: f, b: 1, a: 'middle', c: o.full ? '#fff' : c }); }
+function tag(x, y, t, c) { const w = t.length * 27 * .56 + 20; return B(x - w / 2, y - 20, w, 40, { f: c, c: '#fff', w: 3, r: 13 }) + T(x, y + 9.5, t, { s: 27, b: 1, a: 'middle', c: '#fff' }); }
+function chip(x, y, w, t, go) { return `<g data-go="${go}" style="cursor:pointer">${B(x, y, w, 46, { d: '8 6', w: 2.5, r: 23 })}${T(x + w / 2, y + 30, t, { s: 20, b: 1, a: 'middle' })}</g>`; }
+const DIE = B(-24, -24, 48, 48, { r: 9, w: 3 }) + [[-11, -11], [0, 0], [11, 11]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.500" fill="${INK}"/>`).join('');
+
+// ---------------------------------------------------------------- the maps
+const FIG = D.fig, ICON = { Tree: 'TREE', 'Lamp post': 'LAMP', Hydrant: 'HYDRANT', Fountain: 'FOUNTAIN', Bench: 'BENCH', Bin: 'BIN', Kiosk: 'KIOSK', 'Bus stop': 'BUS', Grill: 'GRILL', Church: 'CHURCH', Slide: 'SLIDE', Bridge: 'BRIDGE' };
+const COAT = { Start: 0, Tree: 1, 'Lamp post': 2, Hydrant: 0, Fountain: 1, Bench: 2, Bin: 3, Kiosk: 3, 'Bus stop': 0, Grill: 2, Church: 1, Slide: 3, Bridge: 0 };
+function mapOf(P, ways, more = {}) {
+  const streets = {}; Object.keys(P).forEach(p => { streets[p] = {}; });
+  ways.forEach(([a, b, w]) => { must(w >= Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]), a + ' ' + b); streets[a][b] = w; streets[b][a] = w; });
+  const nose = {}; Object.keys(P).forEach(p => { nose[p] = Math.round(Math.hypot(P[p][0] - P.Grill[0], P[p][1] - P.Grill[1]) / 10) * 10; });
+  return Object.assign({ P, ways, streets, nose, dog: {}, paw: {}, tag: {}, think: {}, two: {}, under: '' }, more);
+}
+const MAIN = mapOf(
+  { Start: [80, 500], Tree: [205, 350], 'Lamp post': [260, 560], Hydrant: [110, 205], Fountain: [385, 235], Bench: [500, 410], Bin: [440, 620], Kiosk: [575, 120], 'Bus stop': [660, 560], Grill: [690, 300] },
+  [['Start', 'Tree', 200, .5, 0, 6], ['Start', 'Lamp post', 190, .55, 0, 0], ['Tree', 'Hydrant', 180, .55, 0, 0], ['Tree', 'Fountain', 220, .62, 6, 18], ['Lamp post', 'Bench', 290, .45, -14, -14], ['Lamp post', 'Bin', 210, .5, 0, 0],
+    ['Fountain', 'Kiosk', 230, .62, 0, 0], ['Fountain', 'Bench', 210, .55, 0, 0], ['Kiosk', 'Grill', 220, .4, 0, 0], ['Bench', 'Bus stop', 220, .62, 0, 0], ['Bin', 'Bus stop', 230, .35, 0, 0], ['Bus stop', 'Grill', 270, .42, 0, 0]],
+  { tag: { Start: [98, -12], Tree: [117, 40], 'Lamp post': [96, -21], Hydrant: [142, -40], Fountain: [145, 11], Bench: [140, -34], Bin: [146, 40], Kiosk: [118, -14], 'Bus stop': [66, -66], Grill: [26, 76] },
+    think: { Start: [0, -150], Tree: [58, -98], 'Lamp post': [58, -116], Hydrant: [130, -101], Fountain: [27, -131], Bench: [42, -118], Bin: [-54, -86], Kiosk: [123, -74], 'Bus stop': [24, -118], Grill: [-4, -122] },
+    paw: { Start: [34, 54], Grill: [-56, 2] }, two: { Bench: [-66, 24], 'Bus stop': [-92, 40], Grill: [-74, 26] } });
+Object.keys(D.streets).forEach(p => must(JSON.stringify(Object.entries(D.streets[p]).sort()) === JSON.stringify(Object.entries(MAIN.streets[p]).sort()), 'the exercise has another map: ' + p));
+const water = (x, w) => `<path d="M${x},22 C${x - 26},180 ${x + 26},300 ${x},440 C${x - 20},560 ${x + 14},620 ${x},698 L${x + w},698 C${x + w + 14},620 ${x + w - 20},560 ${x + w},440 C${x + w + 26},300 ${x + w - 26},180 ${x + w},22 Z" fill="#a9d3ea"/>`;
+const SQUARE = mapOf({ Start: [120, 560], Kiosk: [120, 180], Church: [500, 180], Slide: [500, 560], Fountain: [310, 370], Grill: [700, 180] },
+  [['Start', 'Kiosk', 380], ['Kiosk', 'Church', 380], ['Church', 'Slide', 380], ['Start', 'Slide', 380], ['Fountain', 'Start', 270], ['Fountain', 'Kiosk', 270], ['Fountain', 'Church', 270, .64], ['Fountain', 'Slide', 270], ['Church', 'Grill', 200]]);
+const BRIDGE = mapOf({ Start: [130, 520], Kiosk: [130, 260], Grill: [290, 120], Bridge: [390, 480], Bench: [560, 320], Tree: [690, 470], Slide: [560, 620] },
+  [['Start', 'Kiosk', 260], ['Kiosk', 'Grill', 220, .3], ['Start', 'Bridge', 270], ['Bridge', 'Bench', 240], ['Bench', 'Tree', 200], ['Tree', 'Slide', 200, .3], ['Slide', 'Bridge', 230]], { under: water(340, 100) });
+const RIVER = mapOf({ Start: [110, 340], Bench: [390, 150], Tree: [390, 335], Slide: [390, 520], Church: [130, 600], Bridge: [530, 620], Grill: [670, 330] },
+  [['Start', 'Bench', 340], ['Start', 'Tree', 290], ['Start', 'Slide', 350], ['Start', 'Church', 270], ['Church', 'Bridge', 410, .66], ['Bridge', 'Grill', 330]], { under: water(480, 100), think: { Church: [150, -70], Tree: [60, -98], Bench: [60, -98], Slide: [60, -98] } });
+
+const off = (m, k, p, d) => { const q = m[k][p] || d; return [m.P[p][0] + q[0], m.P[p][1] + q[1]]; };
+const dogAt = (m, p) => off(m, 'dog', p, p === 'Start' ? [38, 14] : [44, 12]);
+function bubble(m, p, n, op) {
+  const c = off(m, 'think', p, [50, -110]), d = dogAt(m, p), t = [d[0] + 12, d[1] - 74], s = Math.max(.42, Math.min(1, 1.18 - n / 780)), w = 98 + 50 * s, h = 42 + 14 * s;
+  const dots = [1, 2, 3].map(k => `<circle cx="${t[0] + (c[0] - t[0]) * k / 4}" cy="${t[1] + (c[1] + h / 2 - t[1]) * k / 4}" r="${2.5 + 2 * k}" fill="#fff" stroke="#999" stroke-width="2"/>`).join('');
+  return `<g opacity="${op || 1}">${dots}${B(c[0] - w / 2, c[1] - h / 2, w, h, { c: '#999', r: h / 2.2 })}${at(c[0] - w / 2 + 12 + 25 * s, c[1], FIG.SAUSAGE, .85 * s)}${T(c[0] + w / 2 - 12, c[1] + 8, n + ' m', { s: 24, b: 1, a: 'end', c: RED })}</g>`;
+}
+// o: shown (places), streets (pairs), run, way, marked, dogs, coat (one dog: its coat), cand, pick, no, tags, noses, gone, two, visits, die, found, stuck, order, lit
+function drawMap(m, o = {}) {
+  const P = m.P, out = [m.under], shown = o.shown || Object.keys(P), pair = (l, a, b) => (l || []).some(q => (q[0] === a && q[1] === b) || (q[0] === b && q[1] === a));
+  const see = (a, b) => o.streets ? pair(o.streets, a, b) : shown.includes(a) && shown.includes(b);
+  m.ways.forEach(([a, b]) => { if (see(a, b)) out.push(line(P[a], P[b], pair(o.lit, a, b) ? LIT : '#d8d3c6', 24)); });
+  (o.way || []).forEach(w => { for (let i = 1; i < w.at.length; i++) out.push(line(P[w.at[i - 1]], P[w.at[i]], w.c, 8)); });
+  (o.leash || []).forEach(l => {                    // from the hand of the dog sitter along the streets to the collar
+    const e = l.at[l.at.length - 1], q = l.to || dogAt(m, e), k = [-6, -2, 2, 6][Object.keys(P).indexOf(e) % 4], pts = [[P.Start[0] + 9, P.Start[1] - 64]].concat(l.at.slice(1, -1).map(p => [P[p][0] + k, P[p][1] - 12 + k]), l.at.length > 1 ? [[q[0] + 2, q[1] - 39]] : [[q[0] + 2, q[1] - 39]]);
+    out.push(`<path d="M${pts.map(z => z.join(' ')).join(' L')}" fill="none" stroke="${l.c || BLUE}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`);
+  });
+  (o.run || []).forEach(([a, b]) => { const L = Math.hypot(P[b][0] - P[a][0], P[b][1] - P[a][1]), u = [(P[b][0] - P[a][0]) / L, (P[b][1] - P[a][1]) / L]; out.push(line([P[a][0] + u[0] * 34, P[a][1] + u[1] * 34], [P[b][0] - u[0] * 46, P[b][1] - u[1] * 46], HOT, 7, { arrow: 1 })); });
+  m.ways.forEach(([a, b, w, t = .5, dx = 0, dy = 0]) => { if (see(a, b)) out.push(T(P[a][0] + (P[b][0] - P[a][0]) * t + dx, P[a][1] + (P[b][1] - P[a][1]) * t + 8 + dy, w, { s: 24, b: 1, a: 'middle', c: pair(o.run, a, b) || pair(o.lit, a, b) ? HOT : '#5c5c5c', halo: true })); });
+  shown.forEach(p => {
+    const [x, y] = P[p];
+    if (p === 'Start') out.push(at(x - 28, y + 12, FIG.SITTER), T(x - 24, y + 42, 'Start', { s: 23, a: 'middle', halo: true }));
+    else out.push(at(x, y + 10, FIG[ICON[p]] + (p === 'Grill' && o.noses ? FIG.SMOKE : '')), T(x, y + 40, p, { s: 23, a: 'middle', halo: true }));
+  });
+  (o.marked || []).forEach(p => { const q = off(m, 'paw', p, p === 'Start' ? [34, 54] : [-40, -2]); if ((o.no || []).includes(p)) out.push(`<circle cx="${q[0]}" cy="${q[1]}" r="33" fill="#ffd9e8" stroke="${BAD}" stroke-width="4"/>`); out.push(at(q[0], q[1], FIG.PAW, (o.no || []).includes(p) ? 1.1 : 1)); });
+  const dogs = o.dogs || [], ringed = (p, c, d) => { const q = dogs.includes(p) && !o.one ? dogAt(m, p) : [P[p][0], P[p][1] + 8]; out.push(`<circle cx="${q[0]}" cy="${q[1] - 32}" r="47" fill="none" stroke="${c}" stroke-width="5"${d ? ' stroke-dasharray="9 7"' : ''}/>`); };
+  dogs.forEach(p => { const q = dogAt(m, p), c = o.one ? 0 : COAT[p]; if (o.stuck === p) out.push(at(q[0], q[1], FIG['HOWL' + c], .8)); else out.push(at(q[0], q[1], FIG[(o.noses ? 'HOWL' : 'DOG') + c], .8)); });
+  if (o.two) { const q = off(m, 'two', o.two.p, [-66, 24]); out.push(at(q[0], q[1], FIG.DOG1, .8, o.two.stays === 'old' ? .4 : 1), tag(q[0] - 6, q[1] + 26, o.two.n + ' m', o.two.stays === 'old' ? '#9db9de' : BLUE)); if (o.two.stays === 'old') out.push(pill(q[0] - 100, q[1] - 26, 'goes home', MUTE, { s: 20 })); }
+  (o.gone || []).forEach(p => { const q = dogAt(m, p); out.push(at(q[0], q[1], FIG['DOG' + COAT[p]], .8, .4)); if (o.noses && o.noses[p] != null) out.push(bubble(m, p, o.noses[p], .55)); out.push(pill(q[0] + 110, q[1] - 5, 'goes home', MUTE)); });
+  (o.cand || []).filter(p => p !== o.pick).forEach(p => ringed(p, HOT, 1));
+  if (o.pick) ringed(o.pick, GREEN);
+  if (o.tags) dogs.forEach(p => { if (o.tags[p] != null && !(o.found && p === 'Grill')) { const q = off(m, 'tag', p, [112, -34]), old = o.two && o.two.p === p && o.two.stays === 'new'; out.push(tag(q[0], q[1], (old ? o.two.old : o.tags[p]) + ' m', old ? '#9db9de' : BLUE)); } });
+  if (o.noses) dogs.forEach(p => { if (o.noses[p] != null && !(o.turn === p && !(o.spread || []).includes(p))) out.push(bubble(m, p, o.noses[p])); });
+  Object.entries(o.visits || {}).forEach(([p, n]) => { const x = P[p][0] - (p === 'Start' ? 62 : 48), y = P[p][1] - (p === 'Start' ? 92 : 34); out.push(`<circle cx="${x < 24 ? 24 : x}" cy="${y}" r="21" fill="${n > 2 ? BAD : '#fff'}" stroke="${BAD}" stroke-width="3"/>`, T(x < 24 ? 24 : x, y + 9, n, { s: 25, b: 1, a: 'middle', c: n > 2 ? '#fff' : BAD })); });
+  Object.entries(o.order || {}).forEach(([p, n]) => { out.push(`<circle cx="${P[p][0] + 42}" cy="${P[p][1] - 40}" r="21" fill="${INK}"/>`, T(P[p][0] + 42, P[p][1] - 31, n, { s: 25, b: 1, a: 'middle', c: '#fff' })); });
+  if (o.die) out.push(at(o.die === true ? 44 : o.die[0], o.die === true ? 62 : o.die[1], DIE));
+  if (o.stuck) { const q = dogAt(m, o.stuck); out.push(T(q[0] + 40, q[1] - 84, 'Awooo!', { s: 28, b: 1, c: BAD, halo: true }), pill(q[0] + 84, q[1] - 22, 'stuck', BAD, { full: 1, s: 27 })); }
+  if (o.found) out.push(pill(Math.min(P.Grill[0], 664), P.Grill[1] + 74, 'The sausage!', GREEN, { full: 1, s: 25 }));
+  return out.join('');
+}
+const right = (m, o, x = 520, y = 14, s = .96) => at(x, y, B(0, 20, 770, 682, { f: '#f1f5ea', w: 0, r: 16 }) + drawMap(m, o), s);
+
+// ---------------------------------------------------------------- the panes on the left
+function stepPane(lines, lit, y, upTo = lines.length) {
+  let out = '';
+  lines.slice(0, upTo).forEach((t, i) => {
+    const w = wrap(t, 43), h = w.length * 25 + 7;
+    if (lit.includes(i + 1)) out += B(36, y - 20, 462, h, { f: LIT, w: 0, r: 7 });
+    out += T(44, y, i + 1, { s: 20, b: 1 }) + w.map((l, j) => T(72, y + j * 25, l, { s: 20 })).join('');
+    y += h + 2;
+  });
+  return [out, y];
+}
+function listPane(s, y) {
+  let out = '';
+  if (s.here !== undefined && s.one) { out += T(40, y, 'here = ', { s: 20, m: 1, b: 1 }) + T(125, y, `"${s.here}"`, { s: 20, m: 1 }); y += 34; if (!s.lists) return out; }
+  out += T(40, y, 'marked', { s: 19, m: 1, b: 1 });
+  s.marked.forEach((p, i) => { const X = 40 + (i > 4 ? 100 : 0), Y = y + 21 + (i % 5) * 22; out += at(X + 7, Y, FIG.PAW, .34) + T(X + 18, Y + 6, p, { s: 17, c: i === s.marked.length - 1 && s.fresh ? HOT : INK, b: i === s.marked.length - 1 && s.fresh }); });
+  if (s.one) return out;
+  out += T(240, y, 'spread', { s: 19, m: 1, b: 1 });
+  if (s.val) out += T(330, y, s.val, { s: 19, m: 1, b: 1, c: s.val === 'from_start' ? BLUE : RED });
+  const rows = s.spread.map(p => ({ p })).concat((s.gone || []).map(p => ({ p, gone: 1 })));
+  rows.forEach(({ p, gone }, i) => {
+    const Y = y + 30 + i * 27, c = gone ? '#999999' : p === s.pick ? GREEN : (s.add || []).includes(p) || (s.cand || []).includes(p) ? HOT : INK;
+    out += T(240, Y, p, { s: 20, b: p === s.pick || (s.add || []).includes(p), c, strike: gone });
+    if (s.val) out += T(446, Y, s.num[p] + ' m', { s: 20, a: 'end', c: gone ? '#999999' : s.val === 'from_start' ? BLUE : RED, b: p === s.pick, strike: gone });
+  });
+  if (!rows.length) out += T(240, y + 30, 'empty', { s: 20, c: '#999999' });
+  return out;
+}
+
+// ---------------------------------------------------------------- the slides
+const S = [];
+const add = (part, title, say, d, more = {}) => S.push(Object.assign({ part, title, say, n: say.length, d }, more));
+const head = s => T(40, 34, PARTS[s.part], { s: 17, c: MUTE }) + T(40, 72, s.title, { s: 29, b: 1 });
+const words = (s, k, max = 43) => { const now = s.say[k - 1]; let y = 114, out = ''; const before = s.keep && k > 1 ? s.say[k - 2] : null; if (before) { out += para(40, y, before, max, { s: 21, c: '#8c8c8c' }); y += wrap(before, max).length * 27 + 8; } return out + para(40, y, now, max, { s: 22 }); };
+const plain = (part, title, say, m, o, more) => add(part, title, say, (k, s) => head(s) + words(s, k) + right(m, o(k)), Object.assign({ keep: 1 }, more));
+function separator(part, sentence, art) {
+  add(part, PARTS[part], [sentence], () => T(640, 170, 'Part ' + (part + 1), { s: 26, a: 'middle', c: MUTE }) + T(640, 236, PARTS[part], { s: 58, b: 1, a: 'middle' }) + wrap(sentence, 70).map((l, i) => T(640, 300 + i * 36, l, { s: 28, a: 'middle' })).join('') + at(640, 520, art)
+    + NAMES.map((t, i) => T(150 + i * 245, 672, t, { s: 20, a: 'middle', b: i === part - 1, c: i === part - 1 ? INK : '#a5a5a5' })).join(''));
+}
+const RING = (x, y, r, c, d) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="4"${d ? ' stroke-dasharray="8 6"' : ''}/>`;
+const ICONS = {                                     // the foot of each picture at 0, 0; about 130 wide and 60 high
+  start: at(-26, 0, FIG.SITTER, .56) + at(16, 0, FIG.DOG0, .6), sausage: at(-14, -26, FIG.SAUSAGE, 1.2) + T(34, -12, '?', { s: 40, b: 1, a: 'middle' }), look: RING(-28, -28, 22, HOT, 1) + RING(28, -28, 22, HOT, 1), die: at(0, -28, DIE, 1), go: line([-44, -28], [34, -28], HOT, 7, { arrow: 1 }), paw: at(0, -28, FIG.PAW, 1.25),
+  free: RING(-28, -28, 22, HOT, 1) + `<circle cx="28" cy="-28" r="24" fill="#ffd9e8" stroke="${BAD}" stroke-width="4"/>` + at(28, -30, FIG.PAW, .75), stuck: at(-18, 0, FIG.HOWL0, .62) + T(12, -24, 'Awooo!', { s: 18, b: 1, c: BAD }), pack: at(-44, 0, FIG.DOG1, .55) + at(-4, 0, FIG.DOG2, .55) + at(46, -26, DIE, .75),
+  run: line([-58, -26], [-16, -26], HOT, 7, { arrow: 1 }) + at(24, 0, FIG.DOG3, .6), leash: at(-34, 0, FIG.DOG2, .6) + at(34, -28, tag(0, 0, '190 m', BLUE), .8), more: line([-62, -26], [-28, -26], HOT, 6, { arrow: 1 }) + at(2, 0, FIG.DOG3, .5) + at(50, -26, tag(0, 0, '+ 290', BLUE), .62),
+  two: at(-46, 0, FIG.DOG2, .5) + at(0, 0, FIG.DOG1, .5, .4) + pill(52, -24, 'goes home', MUTE, { s: 13 }), nose: at(-40, 0, FIG.HOWL1, .6) + B(-4, -56, 72, 34, { c: '#999', r: 16 }) + at(32, -40, FIG.SAUSAGE, .8), three: at(-52, 0, FIG.OFFICER, .5) + [0, 1, 2].map(i => at(-14 + i * 32, 0, FIG['HOWL' + (i + 1)], .42)).join(''), back: '',
+};
+function stepsSlide(part, lines, icons, fresh) {     // fresh: the steps that the searches before did not have
+  add(part, 'The steps', lines.map(() => ''), (k, s) => {
+    let out = T(40, 34, PARTS[part], { s: 17, c: MUTE }) + T(40, 84, s.title, { s: 40, b: 1 }); const h = Math.min(84, 580 / lines.length);
+    lines.slice(0, k).forEach((t, i) => { const y = 122 + i * h, w = wrap(t, 66); if (i === k - 1) out += B(36, y, 1208, h - 6, { f: LIT, w: 0, r: 10 }); out += T(62, y + h / 2 + 7, i + 1, { s: 30, b: 1 }) + at(180, y + h - 12, ICONS[icons[i]], h / 84) + w.map((l, j) => T(280, y + h / 2 + 7 + (j - (w.length - 1) / 2) * 32, l, { s: 28 })).join('') + (fresh.includes(i + 1) ? T(1226, y + h / 2 + 7, 'new', { s: 22, b: 1, a: 'end', c: HOT }) : ''); });
+    return out;
+  });
+}
+
+// A walkthrough: every frame is one click; the lit lines, one sentence, the state after it.
+function walk(m, s0) {
+  const s = Object.assign({ marked: [], spread: [], num: {}, lists: 1 }, s0), frames = [];
+  const f = (lit, say, hi = {}) => frames.push({ lit: [].concat(lit), say, s: Object.assign(clone(s), clone(hi)) });
+  return { m, s, frames, f };
+}
+function walkSlide(part, title, lines, w, more = {}) {
+  add(part, title, w.frames.map(f => f.say), (k, s) => {
+    const f = w.frames[k - 1], q = f.s, [pane, y] = stepPane(lines, f.lit, 204);
+    const o = Object.assign({}, q, { dogs: q.one ? [q.here] : q.spread.concat(q.turn && !q.spread.includes(q.turn) ? [q.turn] : []), pick: q.pick || (q.found ? null : q.turn), tags: q.val === 'from_start' ? q.num : null, noses: q.val === 'to_target' ? q.num : null });
+    if (q.val === 'from_start') o.leash = o.dogs.map(p => { const at = [p]; while (q.from[at[0]]) at.unshift(q.from[at[0]]); return { at }; });
+    if (q.one && !q.lists) o.marked = [];
+    return head(s) + words(s, k) + pane + listPane(q, Math.max(y + 22, 470)) + right(w.m, o);
+  }, Object.assign({ steps: 1 }, more));
+}
+
+// ================================================================ 1 the problem
+add(0, 'Where is the sausage?', ['The dog has heard the word “sausage”.', 'Somewhere in Bern there is a grill. Nobody has lit it yet, so there is nothing to smell.', 'How does the dog get there?'],
+  (k, s) => T(640, 120, s.title, { s: 58, b: 1, a: 'middle' }) + s.say.slice(0, k).map((t, i) => T(640, 190 + i * 40, t, { s: 28, a: 'middle', c: i === k - 1 ? INK : '#8c8c8c' })).join('')
+    + at(500, 640, FIG.SITTER, 2.4) + at(700, 640, FIG.DOG0, 2) + `<circle cx="752" cy="470" r="7" fill="#fff" stroke="#999" stroke-width="2"/><circle cx="772" cy="448" r="10" fill="#fff" stroke="#999" stroke-width="2"/>` + B(770, 350, 190, 86, { c: '#999', r: 40 }) + at(865, 392, FIG.SAUSAGE, 2.2) + (k > 1 ? at(1120, 640, FIG.GRILL, 1.5) + T(1120, 500, '?', { s: 70, b: 1, a: 'middle' }) : ''));
+plain(0, 'What the dog sees', ['The dog starts here, at the door of the dog sitter.', 'Two streets lead on: 200 m to the tree, 190 m to the lamp post.', 'It runs to the tree. From there it sees three streets: back to the start, to the hydrant and to the fountain.', 'It only sees the streets of the place where it is.'], MAIN,
+  k => k === 1 ? { shown: ['Start'], dogs: ['Start'], one: 1 } : k === 2 ? { shown: ['Start', 'Tree', 'Lamp post'], streets: [['Start', 'Tree'], ['Start', 'Lamp post']], dogs: ['Start'], one: 1 } : { shown: ['Start', 'Tree', 'Hydrant', 'Fountain'], streets: [['Start', 'Tree'], ['Tree', 'Hydrant'], ['Tree', 'Fountain']], dogs: ['Tree'], one: 1, run: k === 3 ? [['Start', 'Tree']] : [] });
+plain(0, 'The map', ['We have the whole map: ten places and twelve streets, each street with its length in metres.', 'The neighbours of a place are the places one street away. The bench has three: the lamp post, the fountain and the bus stop.', 'The dog is at the start and wants to get to the grill.', 'It does not have to remember its way. It only has to arrive.'], MAIN,
+  k => k === 2 ? { pick: 'Bench', cand: ['Lamp post', 'Fountain', 'Bus stop'], lit: [['Bench', 'Lamp post'], ['Bench', 'Fountain'], ['Bench', 'Bus stop']] } : k > 2 ? { dogs: ['Start'], one: 1, pick: 'Grill' } : {});
+const mapCode = D.code[1];
+add(0, 'The map in Python', ['For every place we write down its neighbours and the metres to them. First the start.', 'Then the tree.', 'And so on, for all ten places.', 'Every street is there twice, once at each end.', 'What are the neighbours of the tree?', 'How long is the street from the tree to the fountain?'], (k, s) => {
+  const L = mapCode, n = k === 1 ? 2 : k === 2 ? 3 : L.length, hot = k === 1 ? [1] : k === 2 ? [2] : k === 4 ? [2, 5] : k === 5 ? [2] : [];
+  let out = head(s) + words(s, k, 60);
+  L.slice(0, n).forEach((t, i) => { if (hot.includes(i)) out += B(36, 184 + i * 25, 610, 25, { f: LIT, w: 0, r: 4 }); out += T(44, 202 + i * 25, t, { s: 14.6, m: 1 }); });
+  if (k > 4) out += T(44, 548, 'streets["Tree"]', { s: 19, m: 1, b: 1 }) + T(44, 576, JSON.stringify(D.streets.Tree).replace(/:/g, ': ').replace(/,/g, ', '), { s: 17, m: 1, c: MUTE });
+  if (k > 5) out += T(44, 616, 'streets["Tree"]["Fountain"]', { s: 19, m: 1, b: 1 }) + T(44, 644, D.streets.Tree.Fountain, { s: 17, m: 1, c: MUTE }) + chip(420, 624, 226, 'Exercise 1: the map', 'E1');
+  const nb = p => Object.keys(MAIN.streets[p]).map(q => [p, q]);
+  const o = k === 1 ? { shown: ['Start', 'Tree', 'Lamp post'], streets: nb('Start'), lit: nb('Start'), pick: 'Start' } : k === 2 ? { shown: ['Start', 'Tree', 'Lamp post', 'Hydrant', 'Fountain'], streets: nb('Start').concat(nb('Tree')), lit: nb('Tree'), pick: 'Tree' } : k === 4 || k === 6 ? { lit: [['Tree', 'Fountain']] } : k === 5 ? { lit: nb('Tree'), pick: 'Tree', cand: Object.keys(MAIN.streets.Tree) } : {};
+  return out + right(MAIN, o, 672, 90, .77);
+}, { id: 'map' });
+
+// ================================================================ 2 random-first
+separator(1, 'One dog. At every place it picks any neighbour, at random, and goes there.', at(-60, 60, FIG.DOG0, 1.3) + at(90, 0, DIE, 1.5));
+const RF = ['The dog is at the start.', 'Is the sausage here? Then stop.', 'Look at the neighbours.', 'Pick any of them, at random.', 'Go there. Back to step 2.'];
+stepsSlide(1, RF, ['start', 'sausage', 'look', 'die', 'go'], []);
+{
+  const w = walk(MAIN, { here: 'Start', one: 1, lists: 0, count: { Start: 1 } }), s = w.s;
+  const go = (p, lit, say, hi) => { must(MAIN.streets[s.here][p], 'no street ' + s.here + ' ' + p); const a = s.here; s.here = p; s.count[p] = (s.count[p] || 0) + 1; if (s.visits) s.visits = s.count; s.moves = (s.moves || 0) + 1; w.f(lit, say, Object.assign({ run: [[a, p]] }, hi)); };
+  w.f(1, 'The dog is at the start. It has to remember one thing only: where it is.');
+  w.f(2, 'No sausage here.');
+  w.f(3, 'Two neighbours: the tree and the lamp post.', { cand: ['Tree', 'Lamp post'] });
+  w.f(4, 'The die picks the tree.', { cand: ['Tree', 'Lamp post'], pick: 'Tree', die: true });
+  go('Tree', 5, 'The dog goes to the tree.');
+  w.f(2, 'No sausage here.');
+  w.f(3, 'Three neighbours: the start, the hydrant and the fountain.', { cand: ['Start', 'Hydrant', 'Fountain'] });
+  w.f(4, 'The die picks the start.', { cand: ['Start', 'Hydrant', 'Fountain'], pick: 'Start', die: true });
+  s.visits = {}; go('Start', 5, 'The dog goes back to where it came from. The numbers count its visits.');
+  const quick = [['Lamp post', 'Now faster, one move a click: the lamp post.'], ['Start', 'The start again.'], ['Tree', 'The tree again.'], ['Hydrant', 'The hydrant. A dead end.'], ['Tree', 'Back to the tree.'], ['Start', 'The start, for the fourth time.'], ['Lamp post', 'The lamp post again.'], ['Bin', 'The bin.'], ['Lamp post', 'Back to the lamp post.'], ['Start', 'After twelve moves the dog is where it began.']];
+  quick.forEach(([p, t]) => go(p, [3, 4, 5], t, { die: true }));
+  must(s.moves === 12 && s.visits.Start === 5 && s.visits.Tree === 3 && s.visits['Lamp post'] === 3, 'the visits ' + JSON.stringify(s.visits));
+  walkSlide(1, 'On the map', RF, w);
+  const v = clone(s.visits), H = D.hist;
+  add(1, 'What goes wrong', ['Five times at the start, three times at the tree, three times at the lamp post, never at the grill.', 'The dog does not know where it has already been. So it runs in circles.', `We let 1000 dogs run. On average they need ${H.mean} moves, one of them needs ${H.max}. Four would be enough.`], (k, s) => {
+    let out = head(s) + words(s, k);
+    if (k < 3) return out + right(MAIN, { dogs: ['Start'], one: 1, visits: v });
+    const x = 590, y = 600, u = 590 / H.bins.length, top = Math.max(...H.bins);
+    H.bins.forEach((n, i) => { out += B(x + i * u, y - n / top * 420, u - 3, n / top * 420, { f: '#d9a066', w: 0, r: 2 }); if (n) out += T(x + (i + .5) * u, y - n / top * 420 - 8, n, { s: 16, a: 'middle', c: MUTE }); if (i % 2 === 0) out += T(x + i * u, y + 24, i * 10, { s: 16, a: 'middle' }); });
+    return out + line([x - 4, y], [x + 594, y], INK, 2) + T(x + 295, y + 56, 'moves until the grill', { s: 20, a: 'middle' }) + T(x, 150, 'dogs', { s: 20 }) + chip(40, 640, 360, 'Exercise 2: random-first search', 'E2');
+  }, { keep: 1, id: 'bad1' });
+}
+
+// ================================================================ 3 unmarked-first
+separator(2, 'The dog leaves a paw print at every place. It only goes to neighbours without a paw print.', at(0, 0, FIG.PAW, 3));
+const UF = ['The dog is at the start.', 'Leave a paw print here.', 'Is the sausage here? Then stop.', 'Look at the neighbours without a paw print.', 'None? Then the dog is stuck. Stop.', 'Pick any of them, at random.', 'Go there. Back to step 2.'];
+plain(2, 'The paw print', ['The dog is at the tree for the second time. It does not know it.', 'From now on it leaves a paw print at every place.', 'So it sees where it has been. The start is out, the hydrant and the fountain are left.'], MAIN,
+  k => ({ dogs: ['Tree'], one: 1, marked: k > 1 ? ['Start', 'Tree'] : [], no: k > 2 ? ['Start'] : [], cand: k > 2 ? ['Hydrant', 'Fountain'] : [] }));
+stepsSlide(2, UF, ['start', 'paw', 'sausage', 'free', 'stuck', 'die', 'go'], [2, 4, 5]);
+function lone(m) {
+  const w = walk(m, { here: 'Start', one: 1 }), s = w.s;
+  w.free = () => Object.keys(m.streets[s.here]).filter(p => !s.marked.includes(p)); w.out = () => Object.keys(m.streets[s.here]).filter(p => s.marked.includes(p));
+  w.mark = () => { must(!s.marked.includes(s.here), 'twice ' + s.here); s.marked.push(s.here); };
+  w.go = p => { must(w.free().includes(p), 'cannot go to ' + p); const a = s.here; s.here = p; return [[a, p]]; };
+  return w;
+}
+{
+  const w = lone(MAIN), s = w.s;
+  w.f(1, 'The dog is at the start.');
+  w.mark(); w.f(2, 'It leaves a paw print. The list “marked” holds all places with a paw print.', { fresh: 1 });
+  w.f(3, 'No sausage here.');
+  w.f(4, 'Two neighbours, both without a paw print.', { cand: w.free() });
+  w.f(6, 'The die picks the lamp post.', { cand: w.free(), pick: 'Lamp post', die: true });
+  let r = w.go('Lamp post'); w.f(7, 'The dog goes there.', { run: r });
+  w.mark(); w.f(2, 'It leaves a paw print.', { fresh: 1 });
+  w.f(3, 'No sausage here.');
+  w.f(4, 'Three neighbours. The start has a paw print, so it is out.', { cand: w.free(), no: w.out() });
+  w.f(6, 'The die picks the bench.', { cand: w.free(), no: w.out(), pick: 'Bench', die: true });
+  r = w.go('Bench'); w.f(7, 'The dog goes there.', { run: r });
+  w.mark(); w.f([2, 3], 'A paw print. No sausage.', { fresh: 1 });
+  w.f(4, 'The lamp post is out. The fountain and the bus stop are left.', { cand: w.free(), no: w.out() });
+  r = w.go('Bus stop'); w.f([6, 7], 'The die picks the bus stop, and the dog goes there.', { run: r, die: true });
+  w.mark(); w.f([2, 3], 'A paw print. No sausage.', { fresh: 1 });
+  w.f(4, 'The bench is out. The bin and the grill are left.', { cand: w.free(), no: w.out() });
+  r = w.go('Grill'); w.f([6, 7], 'The die picks the grill.', { run: r, die: true });
+  w.mark(); w.f([2, 3], 'The sausage! Four moves, and no place twice.', { found: 1, fresh: 1 });
+  must(s.marked.length === 5, 'the way');
+  walkSlide(2, 'On the map', UF, w, { id: 'walk2', chip: ['Exercise 3: unmarked-first search', 'E3'] });
+}
+function stuckSlide(title, m, moves, end) {      // moves: [place, sentence]; end: the sentences at the last place
+  const w = lone(m), s = w.s; w.mark(); w.f([1, 2], moves[0], {});
+  moves.slice(1).forEach(([p, t]) => { const r = w.go(p); w.mark(); w.f([6, 7, 2], t, { run: r, die: true, fresh: 1 }); });
+  must(w.free().length === 0, title + ': not stuck'); const o = w.out();
+  if (o.length > 2) o.forEach((p, i) => w.f(4, `${The(p)}: a paw print.`, { no: o.slice(0, i + 1) }));
+  end.forEach((t, i) => { const st = i || o.length > 2; w.f(st ? 5 : 4, t, { no: o, stuck: st ? s.here : null }); });
+  add(2, title, w.frames.map(f => f.say), (k, sl) => { const f = w.frames[k - 1], q = f.s, [pane, y] = stepPane(UF, f.lit, 214); return head(sl) + words(sl, k) + pane + listPane(q, y + 24) + right(m, Object.assign({}, q, { dogs: [q.here] })); }, { steps: 1 });
+}
+stuckSlide('Stuck, example 1: the dead end', MAIN, ['The same start, other throws of the die.', ['Tree', 'The dog goes to the tree.'], ['Hydrant', 'Then to the hydrant.']], ['It has one neighbour: the tree. The tree has a paw print.', 'No neighbour is left. The dog is stuck.']);
+stuckSlide('Stuck, example 2: the square', SQUARE, ['A square with a fountain in the middle. The grill is next to the church.', ['Slide', 'The dog goes to the slide.'], ['Church', 'Then to the church. The grill is only one street away.'], ['Kiosk', 'But the die picks the kiosk.'], ['Fountain', 'And then the fountain. It has four neighbours.']], ['No neighbour is left. The dog is stuck in the middle of the square.']);
+stuckSlide('Stuck, example 3: the bridge', BRIDGE, ['A river with one bridge. The grill is on this side.', ['Bridge', 'The die picks the bridge.'], ['Bench', 'On the other side the dog finds a new place: the bench.'], ['Tree', 'And another one: the tree.'], ['Slide', 'And another one: the slide.']], ['Its neighbours are the tree and the bridge. Both have a paw print.', 'The dog is stuck on the wrong side of the river.', 'It lost the sausage when it crossed the bridge, and it did not know it.']);
+add(2, 'What goes wrong', [`On our map ${D.stuck} of 100 dogs get stuck before they reach the sausage.`, 'At every place the dog takes one street and gives up all the others.'], (k, s) => {
+  let out = head(s) + words(s, k); if (k === 2) return out + right(MAIN, { dogs: ['Tree'], one: 1, marked: ['Start', 'Tree'], run: [['Tree', 'Hydrant']], no: [], lit: [['Tree', 'Fountain'], ['Start', 'Lamp post']] });
+  for (let i = 0; i < 100; i++) { const x = 620 + (i % 10) * 60, y = 110 + Math.floor(i / 10) * 58, bad = i < D.stuck; out += at(x, y, FIG.PAW, .8, bad ? 1 : .25) + (bad ? T(x, y + 9, '×', { s: 46, b: 1, a: 'middle', c: BAD }) : ''); }
+  return out + T(890, 690, `× stuck: ${D.stuck}     found the sausage: ${100 - D.stuck}`, { s: 21, a: 'middle' });
+}, { keep: 1 });
+
+// ================================================================ 4 spread-first
+separator(3, 'Many dogs. At every place they reach, one dog waits.', at(-190, 50, FIG.DOG0) + at(-60, 50, FIG.DOG1) + at(70, 50, FIG.DOG2) + at(200, 50, FIG.DOG3));
+plain(3, 'The spread', ['At the start there are two streets. One dog has to choose.', 'Two dogs do not have to: one runs to the tree, one to the lamp post.', 'There they wait until somebody calls “Go!”', 'The places where a dog waits are the spread.'], MAIN,
+  k => k === 1 ? { dogs: ['Start'], one: 1, cand: ['Tree', 'Lamp post'] } : { marked: ['Start'], dogs: ['Tree', 'Lamp post'], run: k === 2 ? [['Start', 'Tree'], ['Start', 'Lamp post']] : [], cand: k === 4 ? ['Tree', 'Lamp post'] : [] });
+const SF = ['A dog waits at the start.', 'Pick any waiting dog, at random.', 'It leaves a paw print at its place.', 'Is the sausage here? Then stop.', 'To every neighbour without a paw print and without a dog, a new dog runs and waits there.', 'Back to step 2.'];
+stepsSlide(3, SF, ['start', 'pack', 'paw', 'sausage', 'run', 'back'], [2, 5]);
+function pack(m, val, rule, k) {
+  const w = walk(m, { val, from: {} }), s = w.s;      // from: only for drawing the leashes, the searches do not need it
+  w.wait = (p, n) => { must(!s.spread.includes(p) && !s.marked.includes(p), 'waits already ' + p); s.spread.push(p); s.from[p] = s.here; if (val) s.num[p] = n; };
+  w.pick = p => { s.turn = p; must(s.spread.includes(p), 'no dog at ' + p); if (rule) must(s.num[p] === Math.min(...s.spread.map(q => s.num[q])), 'not the smallest: ' + p); s.here = p; };
+  w.mark = () => { s.spread = s.spread.filter(p => p !== s.here); s.marked.push(s.here); };
+  w.new = () => Object.keys(m.streets[s.here]).filter(p => !s.marked.includes(p) && !s.spread.includes(p));
+  w.run = ps => ps.map(p => { must(m.streets[s.here][p], 'no street'); return [s.here, p]; });
+  w.done = () => { must(w.new().length === 0, 'forgotten: ' + w.new()); s.turn = null; };
+  w.home = p => { must(s.num[p] === Math.max(...s.spread.map(q => s.num[q])), 'not the farthest: ' + p); s.spread = s.spread.filter(q => q !== p); };
+  return w;
+}
+{
+  const w = pack(MAIN), s = w.s, go = (ps, lit, say) => { ps.forEach(p => w.wait(p)); w.f(lit, say, { run: w.run(ps), add: ps }); };
+  w.wait('Start'); w.f(1, 'A dog waits at the start. The spread has one place.', { add: ['Start'] });
+  w.pick('Start'); w.f(2, 'Only one dog waits, so it is picked.', { pick: 'Start' });
+  w.mark(); w.f(3, 'It leaves a paw print. The start is out of the spread and in the list “marked”.', { fresh: 1 });
+  w.f(4, 'No sausage here.');
+  go(['Tree'], 5, 'The tree has no paw print and no dog: a dog runs there and waits.');
+  go(['Lamp post'], 5, 'The lamp post too.'); w.done();
+  w.f(2, 'Now two dogs wait.', { cand: ['Tree', 'Lamp post'] });
+  w.pick('Tree'); w.f(2, 'The die picks the dog at the tree.', { cand: ['Tree', 'Lamp post'], pick: 'Tree', die: true });
+  w.mark(); w.f(3, 'It leaves a paw print.', { fresh: 1 });
+  w.f(4, 'No sausage here.');
+  w.f(5, 'The start has a paw print: nobody runs back.', { no: ['Start'] });
+  go(['Hydrant'], 5, 'A dog runs to the hydrant.');
+  go(['Fountain'], 5, 'Another one runs to the fountain.'); w.done();
+  w.pick('Hydrant'); w.f(2, 'Three dogs wait. The die picks the dog at the hydrant.', { cand: s.spread, pick: 'Hydrant', die: true });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  w.f(5, 'A dead end: its only neighbour has a paw print. No new dog.', { no: ['Tree'] }); w.done();
+  w.f(6, 'One dog alone would be stuck now. But two others still wait.', { cand: s.spread });
+  w.pick('Fountain'); w.f(2, 'The die picks the dog at the fountain.', { cand: s.spread, pick: 'Fountain', die: true });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Kiosk', 'Bench'], 5, 'Dogs run to the kiosk and to the bench.'); w.done();
+  w.pick('Bench'); w.f(2, 'The die picks the dog at the bench.', { cand: s.spread, pick: 'Bench', die: true });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Bus stop'], 5, 'At the lamp post a dog waits already. So only one dog runs: to the bus stop.'); w.done();
+  w.pick('Bus stop'); w.f(2, 'The die picks the dog at the bus stop.', { cand: s.spread, pick: 'Bus stop', die: true });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Bin', 'Grill'], 5, 'Dogs run to the bin and to the grill.'); w.done();
+  w.pick('Grill'); w.f(2, 'Four dogs wait. The die picks the dog at the grill.', { cand: s.spread, pick: 'Grill', die: true });
+  w.mark(); w.f([3, 4], 'The sausage!', { found: 1, fresh: 1 });
+  walkSlide(3, 'On the map', SF, w, { id: 'walk3', chip: ['Exercise 4: spread-first search', 'E4'] });
+}
+plain(3, 'Never stuck', ['The bridge again. From the start one dog runs to the bridge, another one to the kiosk.', 'Say the dog at the bridge is picked first, and then the dogs on the other side.', 'They find nothing. But the dog at the kiosk still waits.', 'Its turn comes, and a dog runs to the grill.', 'If there is a way to the sausage, one of the dogs gets there.'], BRIDGE,
+  k => k === 1 ? { marked: ['Start'], dogs: ['Bridge', 'Kiosk'], run: [['Start', 'Bridge'], ['Start', 'Kiosk']] } : k === 2 ? { marked: ['Start', 'Bridge'], dogs: ['Kiosk', 'Bench', 'Slide'], run: [['Bridge', 'Bench'], ['Bridge', 'Slide']] } : k === 3 ? { marked: ['Start', 'Bridge', 'Bench', 'Slide', 'Tree'], dogs: ['Kiosk'], pick: 'Kiosk' } : { marked: ['Start', 'Bridge', 'Bench', 'Slide', 'Tree', 'Kiosk'], dogs: ['Grill'], run: k === 4 ? [['Kiosk', 'Grill']] : [], found: k === 5 });
+{
+  const long = ['Start', 'Tree', 'Fountain', 'Bench', 'Bus stop', 'Grill'], short = ['Start', 'Tree', 'Fountain', 'Kiosk', 'Grill'], sum = w => w.slice(1).map((p, i) => MAIN.streets[w[i]][p]);
+  const a = sum(long), b = sum(short), tot = l => l.reduce((x, y) => x + y, 0); must(tot(a) === 1120 && tot(b) === 870, 'the ways');
+  plain(3, 'What goes wrong', ['The dog at the grill came by the tree, the fountain, the bench and the bus stop.', `${a.join(' + ')} = ${tot(a)} m.`, `There is a much shorter way, by the kiosk: ${b.join(' + ')} = ${tot(b)} m.`, 'A die picks the next dog. Nobody looks at the metres.'], MAIN, k => ({ dogs: ['Grill'], way: k < 3 ? [{ at: long, c: HOT }] : [{ at: long, c: '#f3c9ae' }, { at: short, c: GREEN }] }));
+}
+
+// ================================================================ 5 shortest-first
+separator(4, 'Every dog is on a leash. The dog with the shortest leash goes first.', tag(-90, -30, '380 m', BLUE) + `<path d="M-46 -26 Q0 10 40 2" fill="none" stroke="${BLUE}" stroke-width="5"/>` + at(36, 50, FIG.DOG1, 1.1));
+plain(4, 'The leash', ['The leash shows how far a dog is from the start, along the streets: 200 m at the tree.', 'From the tree a dog runs on to the fountain: 200 + 220 = 420 m.', 'At the bench two dogs meet. One came by the lamp post, 190 + 290 = 480 m, the other one by the fountain, 420 + 210 = 630 m.', 'The dog with the shorter leash stays: 480 m.'], MAIN,
+  k => k === 1 ? { marked: ['Start'], dogs: ['Tree'], tags: { Tree: 200 }, leash: [{ at: ['Start', 'Tree'] }] } : k === 2 ? { marked: ['Start', 'Tree'], dogs: ['Fountain'], tags: { Fountain: 420 }, leash: [{ at: ['Start', 'Tree', 'Fountain'] }] }
+    : { marked: ['Start', 'Tree', 'Lamp post', 'Fountain'], dogs: ['Bench'], tags: { Bench: 480 }, leash: [{ at: ['Start', 'Tree', 'Fountain', 'Bench'], to: [434, 434], c: '#9db9de' }, { at: ['Start', 'Lamp post', 'Bench'] }], two: { p: 'Bench', n: 630, stays: k === 4 ? 'old' : null } });
+const LF = ['A dog waits at the start. Its leash: 0 m.', 'Pick the waiting dog with the shortest leash.', 'It leaves a paw print at its place.', 'Is the sausage here? Then stop.', 'To every neighbour without a paw print a dog runs. Its leash: the leash here + the street.', 'Two dogs at one place? The one with the shorter leash stays.', 'Back to step 2.'];
+stepsSlide(4, LF, ['start', 'leash', 'paw', 'sausage', 'more', 'two', 'back'], [2, 5, 6]);
+{
+  const w = pack(MAIN, 'from_start', 1), s = w.s, d = p => s.num[s.here] + MAIN.streets[s.here][p], sumOf = p => `${s.num[s.here]} + ${MAIN.streets[s.here][p]} = ${d(p)} m`;
+  const go = (p, say) => { const n = d(p), t = sumOf(p); w.wait(p, n); w.f(5, say ? say(t) : `To ${the(p)}: ${t}.`, { run: w.run([p]), add: [p] }); };
+  const quick = p => { w.pick(p); const c = clone(s.spread); w.mark(); w.f([2, 3, 4], `The shortest leash: ${s.num[p]} m, at ${the(p)}. A paw print, no sausage.`, { fresh: 1 }); };
+  w.wait('Start', 0); w.f(1, 'A dog waits at the start. Its leash: 0 m.', { add: ['Start'] });
+  w.pick('Start'); w.f(2, 'Only one dog waits, so it is picked.', { pick: 'Start' });
+  w.mark(); w.f(3, 'It leaves a paw print.', { fresh: 1 });
+  w.f(4, 'No sausage here.');
+  go('Tree'); go('Lamp post'); w.done();
+  w.f(2, 'Two dogs wait: 200 m and 190 m.', { cand: s.spread });
+  w.pick('Lamp post'); w.f(2, '190 m is the shortest leash. The dog at the lamp post is picked.', { cand: s.spread, pick: 'Lamp post' });
+  w.mark(); w.f(3, 'It leaves a paw print.', { fresh: 1 });
+  w.f(4, 'No sausage here.');
+  w.f(5, 'The start has a paw print: nobody runs back.', { no: ['Start'] });
+  go('Bench'); go('Bin'); w.done();
+  w.f(2, 'Three dogs wait: 200 m, 480 m and 400 m.', { cand: s.spread });
+  w.pick('Tree'); w.f(2, '200 m is the shortest leash. The dog at the tree is picked.', { cand: s.spread, pick: 'Tree' });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go('Hydrant'); go('Fountain'); w.done();
+  quick('Hydrant'); w.f(5, 'A dead end. Nobody runs on.', { no: ['Tree'] }); w.done();
+  quick('Bin'); go('Bus stop'); w.done();
+  quick('Fountain'); go('Kiosk');
+  must(d('Bench') === 630 && s.num.Bench === 480, 'bench');
+  w.f(5, `To the bench: ${sumOf('Bench')}. But a dog waits there already.`, { run: w.run(['Bench']), two: { p: 'Bench', n: 630 } });
+  w.f(6, 'The one that waits has the shorter leash, 480 m. It stays, the other one goes home.', { two: { p: 'Bench', n: 630, stays: 'old' } }); w.done();
+  quick('Bench'); must(d('Bus stop') === 700 && s.num['Bus stop'] === 630, 'bus stop');
+  w.f([5, 6], `To the bus stop: ${sumOf('Bus stop')}. The dog there has 630 m and stays.`, { run: w.run(['Bus stop']), two: { p: 'Bus stop', n: 700, stays: 'old' } }); w.done();
+  quick('Bus stop'); go('Grill'); w.done();
+  w.f(2, 'A dog waits at the grill! But another leash is shorter: 650 m, at the kiosk.', { cand: s.spread, pick: 'Kiosk' });
+  w.pick('Kiosk'); w.mark(); w.f([3, 4], 'So the dog at the kiosk goes first. A paw print, no sausage.', { fresh: 1 });
+  must(d('Grill') === 870 && s.num.Grill === 900, 'grill');
+  w.f(5, `To the grill: ${sumOf('Grill')}. A dog waits there already, with 900 m.`, { run: w.run(['Grill']), two: { p: 'Grill', n: 870 } });
+  s.num.Grill = 870; s.from.Grill = 'Kiosk'; w.f(6, '870 m is shorter: the new dog stays, the other one goes home.', { add: ['Grill'] });
+  w.pick('Grill'); w.f(2, 'Only the dog at the grill waits. It is picked.', { pick: 'Grill' });
+  w.mark(); w.f([3, 4], 'The sausage! 870 m from the start, and no way is shorter.', { found: 1, fresh: 1 });
+  must(s.spread.length === 0 && s.marked.join() === D.order5.join(), 'the order is not that of Python: ' + s.marked);
+  walkSlide(4, 'On the map', LF, w);
+}
+plain(4, 'Why the shortest leash first?', ['A dog waited at the grill with 900 m. Why did we not stop there?', 'At the kiosk a dog waited with only 650 m. A shorter way could still come from there.', 'And it did: 650 + 220 = 870 m.', 'When the dog at the grill is picked, it has the shortest leash of all that wait. Whoever comes later has a longer one.', 'So we stop when the dog at the grill is picked, not when it arrives.'], MAIN,
+  k => {
+    const M = ['Start', 'Lamp post', 'Tree', 'Hydrant', 'Bin', 'Fountain', 'Bench', 'Bus stop'], A = { at: ['Start', 'Lamp post', 'Bin', 'Bus stop', 'Grill'] }, K = { at: ['Start', 'Tree', 'Fountain', 'Kiosk'] }, Z = { at: ['Start', 'Tree', 'Fountain', 'Kiosk', 'Grill'] };
+    return k < 3 ? { marked: M, dogs: ['Kiosk', 'Grill'], tags: { Kiosk: 650, Grill: 900 }, leash: [A, K], cand: k === 1 ? ['Grill'] : [], pick: k === 2 ? 'Kiosk' : null } : k === 3 ? { marked: M.concat('Kiosk'), dogs: ['Kiosk', 'Grill'], tags: { Kiosk: 650, Grill: 900 }, leash: [A, K], pick: 'Kiosk', run: [['Kiosk', 'Grill']], two: { p: 'Grill', n: 870 } }
+      : { marked: M.concat('Kiosk'), dogs: ['Grill'], tags: k === 4 ? { Grill: 870 } : null, leash: [Z], pick: k === 4 ? 'Grill' : null, found: k === 5 };
+  }, { id: 'why', chip: ['Exercise 5: shortest-first search', 'E5'] });
+add(4, 'This is Dijkstra’s algorithm', ['Edsger W. Dijkstra, 1930 to 2002, Dutch computer scientist. In 1972 he received the Turing Award for his work on programming.', '1956, Amsterdam. He is shopping with his fiancée, they are tired and sit down on the terrace of a café. The algorithm takes him about twenty minutes.', 'He wanted to show what a new computer could do. His example: the shortest way from Rotterdam to Groningen, on a map of 64 Dutch cities.', 'It was published in 1959.'],
+  (k, s) => { let y = 150, out = T(40, 34, PARTS[4], { s: 17, c: MUTE }) + T(40, 84, s.title, { s: 40, b: 1 }); s.say.slice(0, k).forEach((t, i) => { out += para(40, y, t, 62, { s: 24, c: i === k - 1 ? INK : '#8c8c8c' }); y += wrap(t, 62).length * 31 + 22; }); return out + B(860, 130, 340, 420, { c: '#999', d: '9 7' }) + T(1030, 330, 'picture:', { s: 22, a: 'middle', c: MUTE }) + T(1030, 362, k < 2 ? 'portrait' : k === 2 ? 'a café in Amsterdam' : 'map of the Netherlands', { s: 22, a: 'middle', c: MUTE }); });
+add(4, 'Where it runs today', ['Route planners: the places are the crossings, the metres become minutes.', 'The internet: routers find the way for our data with it. The method is called Open Shortest Path First.', 'Games: characters find their way around walls with A*, which is Dijkstra’s algorithm plus a guess of the distance to the target.'],
+  (k, s) => T(40, 34, PARTS[4], { s: 17, c: MUTE }) + T(40, 84, s.title, { s: 40, b: 1 }) + s.say.slice(0, k).map((t, i) => at(40 + i * 408, 140, B(0, 0, 384, 260, { c: '#999', d: '9 7' }) + T(192, 138, ['picture: a phone with a route', 'picture: routers and cables', 'picture: a character in a maze'][i], { s: 21, a: 'middle', c: MUTE }) + para(0, 306, t, 34, { s: 23, c: i === k - 1 ? INK : '#8c8c8c' }))).join(''));
+
+// ================================================================ 6 closest-first
+function city(state, more = '') {
+  let out = B(560, 34, 652, 652, { f: '#f1f5ea', w: 0, r: 6 }) + '<defs><pattern id="grid" x="561" y="35" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M5.5 0 V13 M0 5.5 H13" stroke="#d8d3c6" stroke-width="2"/></pattern></defs><rect x="561" y="35" width="650" height="650" fill="url(#grid)"/>'; const n = D.city.n, c = 13;
+  for (let i = 0; i < state.length; i++) if (state[i] !== '0') out += `<rect x="${561 + Math.floor(i / n) * c}" y="${35 + (i % n) * c}" width="11" height="11" fill="${state[i] === '1' ? '#c9a78a' : '#f08c00'}"/>`;
+  const q = p => [561 + p[0] * c + 5, 35 + p[1] * c + 5], a = q(D.city.s), b = q(D.city.t);
+  return out + `<circle cx="${a[0]}" cy="${a[1]}" r="11" fill="${INK}"/>` + T(a[0], a[1] - 18, 'start', { s: 20, b: 1, a: 'middle', halo: true }) + at(b[0], b[1] + 14, FIG.GRILL, .6) + T(b[0], b[1] + 40, 'grill', { s: 20, b: 1, a: 'middle', halo: true }) + more;
+}
+const C = D.city, key = T(40, 640, '■', { s: 24, c: '#c9a78a' }) + T(70, 640, 'paw print', { s: 20 }) + T(200, 640, '■', { s: 24, c: '#f08c00' }) + T(230, 640, 'a dog waits', { s: 20 });
+add(4, 'What goes wrong', [`A city with ${C.n * C.n} crossings. The dogs start in the middle.`, `In every round one dog is picked. After 10 rounds ${C.wait[0]} dogs wait.`, `After 100 rounds: ${C.wait[1]} dogs.`, `After 1000 rounds: ${C.wait[2]} dogs.`, `They find the sausage in round ${C.rounds}. At one moment ${C.most} dogs were waiting.`, 'The spread gets too large. The dogs run in all directions, also away from the grill: the leash only knows the way behind them.'],
+  (k, s) => head(s) + words(s, k) + key + city(k === 1 ? '' : C.states[Math.min(k, 5) - 2]), { keep: 1 });
+separator(5, 'At most three dogs. The three that are closest to the sausage stay.', at(-180, 50, FIG.HOWL2) + at(-50, 50, FIG.HOWL1) + at(80, 50, FIG.HOWL3) + at(230, 50, FIG.OFFICER));
+{
+  const M = ['Start', 'Lamp post', 'Tree'], four = ['Hydrant', 'Fountain', 'Bench', 'Bin'], leash = { Hydrant: 380, Fountain: 420, Bench: 480, Bin: 400 }, N = {}; four.forEach(p => { N[p] = MAIN.nose[p]; });
+  const sorted = four.slice().sort((a, b) => N[b] - N[a]); must(sorted[0] === 'Hydrant', 'the farthest');
+  const officer = at(52, 688, FIG.OFFICER, .95) + `<path d="M150,664 L96,630 L166,652 Z" fill="#fff" stroke="#999" stroke-width="2"/>` + B(108, 646, 172, 40, { c: '#999' }) + T(194, 675, 'Three dogs!', { s: 25, b: 1, a: 'middle' });
+  add(5, 'Three dogs', ['The police: in the canton of Bern one person may walk at most three dogs.', 'Four dogs wait. Which three may stay?', 'Somebody lights the grill. Now the dogs can smell the sausage.', 'The nose tells how far it is to the sausage, through the air: from the bench 220 m.', 'The three closest to the sausage stay. The dog at the hydrant goes home.'],
+    (k, s) => head(s) + words(s, k) + T(40, 690, 'Dog law of the canton of Bern, article 9', { s: 15, c: MUTE }) + at(520, 14, B(0, 20, 770, 682, { f: '#f1f5ea', w: 0, r: 16 }) + drawMap(MAIN, { marked: M, dogs: k === 5 ? four.filter(p => p !== 'Hydrant') : four, cand: k === 2 ? four : [], noses: k > 3 ? N : k === 3 ? {} : null, gone: k === 5 ? ['Hydrant'] : [] }) + officer, .96), { keep: 1 });
+  plain(5, 'Leash and nose', ['The leash measures from the start, along the streets. The dog at the bench: 480 m.', 'The nose measures to the sausage, through the air: 220 m.', 'Along the streets it is still 490 m. The nose does not know the streets, but it knows the direction.'], MAIN,
+    k => ({ dogs: ['Bench'], marked: M, tags: { Bench: 480 }, noses: k > 1 ? { Bench: N.Bench } : null, leash: [{ at: ['Start', 'Lamp post', 'Bench'] }], way: k > 2 ? [{ at: ['Bench', 'Bus stop', 'Grill'], c: '#f3a58f' }] : [] }));
+  must(MAIN.streets.Bench['Bus stop'] + MAIN.streets['Bus stop'].Grill === 490, 'bench to grill');
+}
+const CF = ['A dog waits at the start.', 'Pick the waiting dog closest to the sausage.', 'It leaves a paw print at its place.', 'Is the sausage here? Then stop.', 'To every neighbour without a paw print and without a dog, a new dog runs and waits there.', 'More than three wait? The three closest to the sausage stay, the others go home.', 'Back to step 2.'];
+stepsSlide(5, CF, ['start', 'nose', 'paw', 'sausage', 'run', 'three', 'back'], [2, 6]);
+{
+  const w = pack(MAIN, 'to_target', 1), s = w.s, N = MAIN.nose, go = (ps, say) => { ps.forEach(p => w.wait(p, N[p])); w.f(5, say, { run: w.run(ps), add: ps }); };
+  w.wait('Start', N.Start); w.f(1, `A dog waits at the start. Through the air it is ${N.Start} m to the sausage.`, { add: ['Start'] });
+  w.pick('Start'); w.f(2, 'Only one dog waits, so it is picked.', { pick: 'Start' });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Tree'], `A dog runs to the tree: ${N.Tree} m to the sausage.`);
+  go(['Lamp post'], `Another one runs to the lamp post: ${N['Lamp post']} m.`); w.done();
+  w.f(6, 'Two dogs wait. Nobody has to go home.', { cand: s.spread });
+  w.pick('Tree'); w.f(2, `${N.Tree} m is less than ${N['Lamp post']} m: the dog at the tree is picked.`, { cand: s.spread, pick: 'Tree' });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Hydrant'], `A dog runs to the hydrant: ${N.Hydrant} m.`);
+  go(['Fountain'], `Another one runs to the fountain: ${N.Fountain} m.`); w.done();
+  w.f(6, 'Three dogs wait. All of them may stay.', { cand: s.spread });
+  w.pick('Fountain'); w.f(2, `${N.Fountain} m is the closest: the dog at the fountain is picked.`, { cand: s.spread, pick: 'Fountain' });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Kiosk', 'Bench'], `Dogs run to the kiosk, ${N.Kiosk} m, and to the bench, ${N.Bench} m.`); w.done();
+  w.f(6, 'Now four dogs wait. One has to go home.', { cand: s.spread });
+  w.home('Hydrant'); w.f(6, `${N.Hydrant} m is the farthest: the dog at the hydrant goes home.`, { gone: ['Hydrant'] });
+  w.pick('Kiosk'); w.f(2, `${N.Kiosk} m is the closest: the dog at the kiosk is picked.`, { cand: s.spread, pick: 'Kiosk' });
+  w.mark(); w.f([3, 4], 'A paw print. No sausage.', { fresh: 1 });
+  go(['Grill'], 'A dog runs to the grill: 0 m.'); w.done();
+  w.pick('Grill'); w.f(2, 'It is the closest and is picked.', { cand: s.spread, pick: 'Grill' });
+  w.mark(); w.f([3, 4], 'The sausage! In round 5. Shortest-first search needed ten rounds.', { found: 1, fresh: 1 });
+  must(s.marked.join() === D.order6.join(), 'the order is not that of Python: ' + s.marked);
+  walkSlide(5, 'On the map', CF, w);
+}
+add(5, 'Fewer rounds, fewer dogs', [`The city again: shortest-first search needed ${C.rounds} rounds and up to ${C.most} dogs.`, `Closest-first search needs ${C.beam} rounds and never more than three dogs.`], (k, s) => head(s) + words(s, k) + key + city(k === 1 ? C.states[3] : C.states[4]), { keep: 1 });
+{
+  const N = RIVER.nose, four = ['Bench', 'Tree', 'Slide', 'Church'], n = {}; four.forEach(p => { n[p] = N[p]; }); must(four.every(p => p === 'Church' || N[p] < N.Church), 'the church');
+  plain(5, 'What goes wrong', ['The grill is on the other side of the river.', 'From the start four dogs run.', `The dog at the church is the farthest from the sausage, ${N.Church} m. It goes home.`, 'The dog at the tree: a dead end.', 'The dog at the bench: a dead end. The dog at the slide: a dead end.', 'No dog waits any more, and the sausage is still there. The only way led by the church and over the bridge.', 'With four dogs it would have worked. How many may wait is our choice. The number is called k: here k was 3.'], RIVER,
+    k => k === 1 ? { dogs: ['Start'], noses: { Start: N.Start } } : k === 2 ? { marked: ['Start'], dogs: four, noses: n, run: four.map(p => ['Start', p]) } : k === 3 ? { marked: ['Start'], dogs: four.slice(0, 3), gone: ['Church'], noses: n } : k === 4 ? { marked: ['Start', 'Tree'], dogs: ['Bench', 'Slide'], noses: n, no: ['Start'] } : k === 5 ? { marked: ['Start', 'Tree', 'Bench', 'Slide'], noses: {}, no: ['Start'] } : { marked: ['Start', 'Tree', 'Bench', 'Slide'], noses: {}, way: [{ at: ['Start', 'Church', 'Bridge', 'Grill'], c: k === 6 ? BAD : GREEN }] }, { id: 'miss', chip: ['Exercise 6: closest-first search', 'E6'] });
+}
+add(5, 'This is beam search', ['Closest-first search with at most k waiting dogs is called beam search. k is the width of the beam.', 'A larger k misses less and takes longer.', 'It was first used in 1976, to recognise speech.'], (k, s) => T(40, 34, PARTS[5], { s: 17, c: MUTE }) + T(40, 84, s.title, { s: 40, b: 1 }) + s.say.slice(0, k).map((t, i) => T(40, 150 + i * 44, t, { s: 25, c: i === k - 1 ? INK : '#8c8c8c' })).join('')
+  + `<path d="M150,470 L1040,340 L1040,600 Z" fill="#fff3bf"/>` + at(150, 520, FIG.SITTER, 1.1) + [0, 1, 2].map(i => at(560 + i * 20, 420 + i * 80, FIG['HOWL' + (i + 1)], .9)).join('') + at(1090, 500, FIG.GRILL + FIG.SMOKE, 1.1) + T(420, 480, 'k = 3', { s: 34, b: 1, a: 'middle' }));
+{
+  const rows = [['any neighbour', 'here', 'runs in circles'], ['any neighbour without a paw print', 'marked', 'gets stuck'], ['any waiting dog', 'spread', 'not the shortest way'], ['the dog with the shortest leash', 'from_start', 'too many dogs'], ['the dog closest to the sausage', 'to_target', 'can miss the sausage']], real = ['', '', '', 'Dijkstra’s algorithm', 'beam search'];
+  add(5, 'Five searches', NAMES.map((n, i) => n + '.'), (k, s) => T(40, 34, PARTS[5], { s: 17, c: MUTE }) + T(40, 84, s.title, { s: 40, b: 1 }) + ['Name', 'Who goes first', 'New in Python', 'What goes wrong'].map((t, i) => T([40, 370, 800, 990][i], 150, t, { s: 21, c: MUTE })).join('') + line([40, 164], [1240, 164], INK, 2)
+    + rows.slice(0, k).map((r, i) => { const y = 212 + i * 92; return T(40, y, NAMES[i], { s: 25, b: 1 }) + (real[i] ? T(40, y + 30, real[i], { s: 20, c: MUTE }) : '') + T(370, y, r[0], { s: 23 }) + (i === 4 ? T(370, y + 30, 'at most k dogs wait', { s: 20, c: MUTE }) : '') + T(800, y, r[1], { s: 20, m: 1 }) + T(990, y, r[2], { s: 23, c: BAD }) + line([40, y + 46], [1240, y + 46], '#ddd', 1.5); }).join(''));
+}
+
+// ================================================================ optional: the exercises and the two classics
+const TASK = {
+  1: ['Exercise 1: the map', 'map', ['Print the neighbours of the bench.', 'Print the length of the street from the bench to the bus stop.', 'Print every neighbour of the bench with its metres, one per line.']],
+  2: ['Exercise 2: random-first search', 'bad1', ['Make a list of the neighbours of the place where the dog is.', 'Pick any of them, at random. random.choice(a_list) picks one entry of a list.']],
+  3: ['Exercise 3: unmarked-first search', 'walk2', ['Collect the neighbours that are not in marked.', 'After the move, put the new place into marked.']],
+  4: ['Exercise 4: spread-first search', 'walk3', ['Pick any place of the spread, take it out of the spread and put it into marked.', 'Put every neighbour that is not in marked and not in the spread into the spread.']],
+  5: ['Exercise 5: shortest-first search', 'why', ['Find the place in the spread with the shortest leash. Go through the spread and keep the shortest so far.', 'Compute the leash at the neighbour: the leash here + the street.', 'If a dog waits there already, keep the shorter leash.']],
+  6: ['Exercise 6: closest-first search', 'miss', ['Find the place in the spread that is closest to the target.', 'While more than k dogs wait, find the farthest one and send it home.']],
+};
+Object.entries(TASK).forEach(([n, [title, back, tasks]]) => add(6, title, ['', ''], (k, s) => {
+  const L = D.code[n === '1' ? 'e1' : n], gap = D.gaps[n], h = Math.min(24, 600 / L.length), f = Math.min(17, h * .74, 690 / (.602 * Math.max(...L.map(t => t.length)))); let out = head(s), y = 116;
+  tasks.forEach((t, i) => { out += T(40, y, i + 1, { s: 20, b: 1 }) + para(66, y, t, 42, { s: 20 }); y += wrap(t, 42).length * 26 + 12; });
+  out += T(40, y + 24, k === 1 ? 'Yellow: the lines you write.' : 'Solution.', { s: 20, b: 1 });
+  if (k === 2 && D.out[n]) { out += T(40, y + 64, 'Prints:', { s: 18, c: MUTE }); D.out[n].forEach((t, i) => { out += T(40, y + 90 + i * 20, t, { s: 14.5, m: 1 }); }); }
+  L.forEach((t, i) => { const g = gap.includes(i), Y = 60 + i * h; if (g) out += B(556, Y - h * .76, 700, h, { f: LIT, w: 0, r: 2 }); if (!g || k === 2) out += T(564, Y, t, { s: f, m: 1 }); });
+  return out + chip(40, 652, 250, 'Back to the story', back);
+}, { id: 'E' + n, keep: 0 }));
+add(6, 'Breadth first and depth first', ['Spread-first search picks any waiting dog. Two other rules are famous.', 'The dog that has waited longest goes first: breadth-first search. The numbers show the order.', 'The dog that arrived last goes first: depth-first search.'], (k, s) => head(s) + words(s, k) + right(MAIN, k === 1 ? { marked: ['Start'], dogs: ['Tree', 'Lamp post'], cand: ['Tree', 'Lamp post'] } : { order: k === 2 ? D.bfs : D.dfs }), { keep: 1 });
+
+const indexOf = id => S.findIndex(s => s.id === id);
+function render(i, k) {
+  const s = S[i], c = s.chip && k === s.n ? chip(40, 652, 400, s.chip[0], s.chip[1]) : '';
+  return `<defs>${[HOT].map(q => `<marker id="m${q.slice(1)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${q}"/></marker>`).join('')}</defs>` + s.d(k, s) + c;
+}
+
+if (typeof document !== 'undefined') {
+  const st = document.getElementById('st'), $ = id => document.getElementById(id); let i = 0, k = 1;
+  const parts = PARTS.map((t, p) => S.findIndex(s => s.part === p));
+  PARTS.forEach((t, p) => { const g = document.createElement('optgroup'); g.label = (p < 6 ? (p + 1) + ' ' : '') + t; S.forEach((s, j) => { if (s.part === p) { const o = document.createElement('option'); o.value = j; o.textContent = (j + 1) + ' ' + s.title; g.appendChild(o); } }); $('jump').appendChild(g); const b = document.createElement('button'); b.textContent = p < 6 ? p + 1 : 'Optional'; b.title = t; if (p === 6) b.style.borderStyle = 'dashed'; b.addEventListener('click', () => { i = parts[p]; k = 1; draw(); b.blur(); }); $('parts').appendChild(b); });
+  const draw = () => { st.innerHTML = render(i, k); $('jump').value = i; $('pos').textContent = `Slide ${i + 1} of ${S.length}, click ${k} of ${S[i].n}`; [...$('parts').children].forEach((b, p) => b.classList.toggle('on', p === S[i].part)); try { history.replaceState(null, '', '#' + (i + 1) + '.' + k); } catch (e) { /* browsers refuse more than about 100 address changes in a short time */ } };
+  const next = () => { if (k < S[i].n) k++; else if (i < S.length - 1) { i++; k = 1; } draw(); }, back = () => { if (k > 1) k--; else if (i > 0) { i--; k = S[i].n; } draw(); };
+  const hash = () => { const m = location.hash.match(/^#(\d+)(?:\.(\d+))?$/); if (m) { i = Math.max(0, Math.min(S.length - 1, m[1] - 1)); k = Math.max(1, Math.min(S[i].n, +(m[2] || 1))); } };
+  st.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return next(); i = indexOf(g.dataset.go); k = /^E\d$/.test(g.dataset.go) ? 1 : S[i].n; draw(); });
+  $('next').addEventListener('click', next); $('back').addEventListener('click', back);
+  $('full').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen());
+  $('jump').addEventListener('change', () => { i = +$('jump').value; k = 1; draw(); $('jump').blur(); });
+  document.addEventListener('keydown', e => { if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); back(); } });
+  window.addEventListener('hashchange', () => { hash(); draw(); }); hash(); draw();
+}
+</script>
+</body>
+</html>

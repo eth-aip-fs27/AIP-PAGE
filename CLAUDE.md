@@ -58,7 +58,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `84d01a2` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `da2700e` |
-| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `f01972a` |
+| `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `c850f4a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `3d468eb` |
 | `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `f01972a` |
 
@@ -738,3 +738,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   a cross at the lowest loss on the map, the dot moves only after its loss is computed (slides 24 to 26), one theta hat
   with five triangles growing out of its entries (slide 33), the step of all entries (slide 34); the recap opens the
   same page.
+- 2026-12-28 (Carlos, 27 December: "It is taking ages to load the viz in my iphone", "Yes, proceed." for every module):
+  weekend 1's Babylonian square root recopied, w1-lecture-material `c850f4a`: light pages, no slide changed; KaTeX after
+  the page's own scripts: the first slide needs 147 KB in place of 219 (759 before 28 December); at 400 kbit/s and 400
+  ms it stands after 3.9 s in place of 5.4 s (16.5 s); only these pages copied.

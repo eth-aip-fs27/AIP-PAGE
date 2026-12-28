@@ -128,7 +128,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
-  `softmax_rows.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `ff7294a`. Linked on weekend 3's
+  `softmax_rows.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `c14f770`. Linked on weekend 3's
   page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
@@ -779,3 +779,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   section 11; 28 December on the sketch: "Build it"): slide 8 ends on the mission, "build a model that takes a vector x and
   outputs a prediction of y", with its diagram, then the evaluation on X_test and the comparison with y_test (3 clicks);
   slide 9 opens from there; 140 clicks; only this folder copied.
+- 2026-12-28 (Carlos, 27 December: "It is taking ages to load the viz in my iphone", "Yes, proceed." for every module):
+  weekend 3's speed dating and the useless shop recopied, setup `c14f770`: light pages, no slide changed; KaTeX after
+  the pages' own scripts: the first slide of speed dating needs 122 KB in place of 195 (517 before 28 December); at 400
+  kbit/s and 400 ms it stands after 3.9 s in place of 4.5 s (11.1 s); only these pages copied.

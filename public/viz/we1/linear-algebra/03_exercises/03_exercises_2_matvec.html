@@ -3986,7 +3986,7 @@ var GC = new D.Geo({ w: 84, h: 52, halo: 4, fs: 38 }), GCF = new D.Geo({ w: 84, 
 var ST = { g: GC, len: 290, th: TUBE_C, px: RIGHT - GC.boxW(1, GC.rw) };
 ST.tx = ST.px - 26 - (ST.len + 2 * T.TubeEnd);
 ST.x = ST.tx - 56 - GC.boxW(NI);
-var F = { g: GCF, len: 176, th: TUBE_C, xR: 1830 - 47 - GCF.boxW(2) };
+var F = { g: GCF, len: 176, th: 22, drop: 35, xR: 1830 - 47 - GCF.boxW(2) };
 F.tx = F.xR - 20 - (F.len + 2 * T.TubeEnd);
 F.nx = F.tx - 14;
 F.xX = F.nx - 36 - GCF.boxW(NI);
@@ -4100,9 +4100,15 @@ return '<g class="pn" data-d="' + Math.round(d || 0) + '">' +
 D.rect(x - hl, y - hl, w + 2 * hl, g.h + 2 * hl, V(f + "Halo"), { cls: "halo" }) + D.rect(x, y, w, g.h, V(f), { cls: "face" }) +
 D.fig(cx, cy, rnd(v), g.fs, V("Ink"), { cls: "fig" }) + "</g>";
 }
+function under(t, y, inside) {
+var s = D.values(t.spans, y, T.Value), m = / x="([-\d.]+)"/.exec(s), by = 0;
+if (inside && m) by = t.x + String(t.spans[0].v).length * 0.32 * T.Value - m[1];
+if (by <= 0) return s;
+return D.values(t.spans.map(function (q) { return { i: q.i, v: q.v, x0: q.x0 + by, x1: q.x1 + by }; }), y, T.Value);
+}
 function tubeRuns(tx, cy, x, us, o, id) {
 var to = { full: o.full, len: o.len, h: o.h }, t = D.tube(tx, cy, D.runs(x, us), to), at = 0, q = 0, ids = [], out = "";
-var vals = o.values ? D.values(t.spans, cy + (o.h || T.TubeH) / 2 + 38, T.Value).split("</text>").slice(0, -1) : [];
+var vals = o.values ? under(t, cy + (o.h || T.TubeH) / 2 + (o.drop || 38), o.inside).split("</text>").slice(0, -1) : [];
 x.forEach(function (c, j) {
 var mk;
 if (!c || !us[j]) mk = D.rect(t.x + t.cap + at * t.k - 2, cy - t.h / 2, 4, t.h, "none");
@@ -4303,7 +4309,8 @@ if (!col.every(function (p) { return p >= 0; })) return;
 var tot = dot(row, col);
 while (tot > full) full += FULL[units[j]] || 100;
 var cy = cyX[i] + (j - (k - 1) / 2) * 36;
-var tr = tubeRuns(F.tx, cy, row, col, { full: full, len: TL, h: hs, values: k === 1 }, "t" + i + "_" + j);
+var tr = tubeRuns(F.tx, cy, row, col, { full: full, len: TL, h: hs, values: k === 1, drop: F.drop, inside: true },
+"t" + i + "_" + j);
 out += tr.svg;
 ids[i + "," + j] = tr.ids;
 var kx = P.keys[sp.X], ku = P.keys[Ue], kr = P.keys[sp.X + "[" + i + "]"] || (kx === "X" ? "x" + (i + 1) : null);

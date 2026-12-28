@@ -133,6 +133,8 @@ const MATCHMAKER = viz(3, 'matchmaker-sketch');
 const CONTRASTIVE = viz(3, 'contrastive-learning-sketch');
 const SPEED_DATING = viz(3, 'contrastive-learning-sketch', '1_speed_dating.html');
 const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html');
+/** Weekend 3, the sketch on search on a map, from random search to beam search: one page with all its parts. */
+const SAUSAGE = viz(3, 'sausage-sketch');
 /** Weekend 3, the sketch on HNSW: one page with all its parts. */
 const HNSW = viz(3, 'hnsw-sketch');
 /** Weekend 3, the sketch on agentic RAG: one page with all its parts. */
@@ -308,7 +310,10 @@ export const weekends: Weekend[] = [
         title: 'HNSW',
         type: 'lecture',
         who: 'Carlos',
-        links: [{ label: 'Lonely Socks AG', url: HNSW }],
+        links: [
+          { label: 'Where is the sausage?', url: SAUSAGE },
+          { label: 'Lonely Socks AG', url: HNSW },
+        ],
       },
       { time: '10:30', title: 'Coffee break', type: 'break' },
       { time: '11:00', title: 'HNSW', type: 'exercise' },
@@ -354,6 +359,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: speed dating', url: SPEED_DATING },
       { group: 'Visualizations', label: 'Contrastive learning: the useless shop', url: USELESS_SHOP },
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
+      { group: 'Visualizations', label: 'Search on a map: where is the sausage?', url: SAUSAGE },
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels', url: LOST_PARCELS },
       { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },

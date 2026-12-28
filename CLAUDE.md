@@ -146,8 +146,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   leave it out. A new version: that folder's `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with six parts and an optional
-  one, from `setup`, `graph-search/sketch/`, commit `7b9695c`. No page of the site links it, because its place in the agenda is
-  open. It loads nothing from other hosts and asks search engines to leave it out.
+  one, from `setup`, `graph-search/sketch/`, commit `1f81ef7`. Its chip stands in the row Friday 10:00, HNSW, before that of
+  Lonely Socks AG (Carlos, 29 December 2026: "Then publish this just before HNSW"); the spreadsheet has no row of its own for it.
+  It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
   (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
@@ -217,7 +218,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 |---|---|
 | Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating, The useless shop |
 | Friday 09:00, CX Contrastive learning | |
-| Friday 10:00, HNSW | Lonely Socks AG |
+| Friday 10:00, HNSW | Where is the sausage?, Lonely Socks AG |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX HNSW | |
 | Friday 12:00, Agentic RAG | The lost parcels |
@@ -858,3 +859,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   and 2 francs, before at 2 and 2, where the bagel's price was right from the start; the run takes 130 rounds.
 - 2026-12-29: the sketch of the page on search on a map, setup commit `7b9695c`, after Carlos's review: the spread is a pack of dogs
   that divides, a paw print as soon as a dog arrives, a red dotted arrow from the grill to every pack that smells; 285 clicks.
+- 2026-12-29: the sketch of the page on search on a map, setup commit `1f81ef7`, after Carlos's second review: the pack has one icon
+  at every place, and the steps have indentation, written-out jumps and arrows; 290 clicks. It is linked now: chip "Where is the
+  sausage?" at weekend 3's Friday 10:00 before Lonely Socks AG, and an entry in the Materials before HNSW's.

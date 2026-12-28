@@ -52,7 +52,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `8611da4` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_functions.html` | `w1-cx-private`, `01_products/` | `a6e7e19` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_layer.html`, `01_products_6_network.html`, `01_products_7_functions.html` | `w1-cx-private`, `01_products/` | `d761759` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `f669bf9` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `f669bf9` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
@@ -772,3 +772,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   the first slide needs 153 KB in place of 216; only this page copied.
 - 2026-12-28 (Carlos: "Yes"): weekend 3's Matchmaker sketch recopied, setup `001b074`: slide 9 opens with one sentence more, that
   (0.45, 0.89) is Bob's (1, 2) scaled to length 1; only this page copied.
+- 2026-12-28 (the same sketch as `a6e7e19`): `01_products` recopied, w1-cx-private `d761759`: part 4, scenes 31 to 37 in place of
+  nine: the fee with matrices, the small diagram beside the stack, "What we built is a neural network with two layers."; the
+  module has 63 scenes; the addresses `#part-1` to `#part-7` stay.

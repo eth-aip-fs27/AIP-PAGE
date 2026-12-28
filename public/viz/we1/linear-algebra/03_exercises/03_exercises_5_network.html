@@ -4166,7 +4166,7 @@ var whole = x.length === u.length && same(v, dot(x, u)), cut = x.length !== u.le
 if (!whole && !cut) return;
 if (cut) stop = r;
 list2.push({ a: side(cells(ys[r]), figs(x), faces, rowBox(ys[r])), b: side(cells(y0), figs(u), faces, rowBox(y0)),
-slot: [rx, cy], runs: ids, result: whole ? "r" + r : null });
+slot: [rx, cy], runs: ids, result: whole ? "r" + r : null, face: fc });
 });
 if (stop !== false) {
 var xr = xs[stop];
@@ -4311,7 +4311,7 @@ list2.push({ a: side(xc, xf, xc.map(function (c, j) { return j < NI ? FACES[j] :
 b: side(uc, uf, uc.map(function (c, j) { return j < NI ? FACES[j] : "White"; }),
 [GF.cx(F.xR, q.j) - GF.cell() / 2, yU + GF.pad, GF.cell(), GF.boxH(nr) - 2 * GF.pad]),
 slot: [GF.cx(F.xR, q.j, GF.rw), GF.cy(yX, q.i)], meet: meet, runs: ids[q.i + "," + q.j] || null,
-result: whole && vals[q.i + "," + q.j] !== undefined ? "c" + q.i + "_" + q.j : null });
+result: whole && vals[q.i + "," + q.j] !== undefined ? "c" + q.i + "_" + q.j : null, face: faceOf(units[q.j]) });
 });
 if (stop) {
 P.add("dm", D.dims([F.xX, yX, GF.boxW(nc), GF.boxH(m)], "top", nc, { off: 16 + T.Head + 24 }) +
@@ -4811,7 +4811,7 @@ wf.push(k < W.length ? W[k][0] : null);
 wfa.push(k < NI && W.length === NI ? FACES[k] : "White");
 }
 list2.push({ a: side(xc, xf, xc.map(function (q, k) { return k < n ? tokenOf(In.faces[k]) : "White"; }), Fk.input.rows[0]),
-b: side(wc, wf, wfa, St.W.cols[0]), slot: [St.res.cx[0], St.res.cy[0]], result: null });
+b: side(wc, wf, wfa, St.W.cols[0]), slot: [St.res.cx[0], St.res.cy[0]], result: null, face: In.colours[0] });
 }
 }
 var keys = ["k-bf", "k-r-z", "k-rn-", "k-h", "k-li", "k-fv", "k-cf", "k-y"];

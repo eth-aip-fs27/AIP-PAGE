@@ -4560,6 +4560,7 @@ var res = res23(S, Fk, [[0, 1], [1, 1]]), tot = [];
 [0, 1].forEach(function (r) {
 var tp = tube23(S, r, b, 40, 1, "u2"), sp = spec23(Fk, r, 1, b, "fast");
 tot.push(tp.t.total);
+sp.face = COL[1];
 sp.runs = tp.els;
 sp.result = res[r];
 innerAt(S, sp, 1, T.Fade + r * (T.InnerFast + 80));

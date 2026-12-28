@@ -4125,7 +4125,11 @@ fade(op.sum, word((cols[0] + cols[1]) / 2, yp, "+", 34, { a: "middle" }) + word(
 word(sx, yp - 94, "inner", 26, { a: "middle", col: GREY }) + word(sx, yp - 66, "product", 26, { a: "middle", col: GREY }) +
 chip(sx, yp, m.s, { max: 1, w: 108, h: 88, fs: m.exact ? 56 : 34, s: num(m.s, m.exact) }));
 }
-tell(S, "Which numbers can come out? " + nm("Bob") + " stays, a second vector turns. Both have length 1.", { in: 1, out: 2 });
+function pt1(v, dec) {
+return '<b style="white-space:nowrap">(' + v.map(function (x) { return '<span style="color:' + (x > 0 ? M.LIKE : x < 0 ? M.DISLIKE : INK) + '">' + show(x, dec) + "</span>"; }).join(", ") + ")</b>";
+}
+tell(S, "Which numbers can come out? " + nm("Bob") + " stays, a second vector turns. Both have length 1." +
+'<div style="margin-top:22px">' + pt1(B, 2) + " is " + nm("Bob") + "'s " + pt1(two("Bob")) + " scaled to length&nbsp;1.</div>", { in: 1, out: 2 });
 var said = CASES.map(function (r, i) {
 var y = yOf(1 - i);
 S.svg(word(bx + 62, y - 17, r[0], 26) + word(bx + 62, y + 17, r[1], 26, { col: GREY, w: 500 }), { in: 4 + 3 * i, out: LAST, delay: 500 });

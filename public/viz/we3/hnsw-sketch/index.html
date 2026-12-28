@@ -4679,7 +4679,18 @@ function ground(n) {
 var X = FLAT.x, Y = FLAT.y, out = C.path(hull(T.groups[n].map(function (s) { var p = M.flat(s); return M.on(Math.min(X + M.W - 51, Math.max(X + 51, p[0] + 12)), Math.min(Y + M.Ht - 51, Math.max(Y + 51, p[1] + 6))); })), LAND, 98, { shut: true, fill: LAND });
 return M.turned() ? C.cut(M.sheet(), out) : out;
 }
-function groups(e, names) { return Object.keys(NAMES).map(function (n, i) { var p = M.on(NAMES[n][0], NAMES[n][1]); return fade(part(e, 0.2 * i, 0.2 * i + 0.17), names ? word(p[0], p[1], n, 28, { a: "middle" }) : ground(n)); }).join(""); }
+function stands() {
+var set = [], half = function (n) { return 7.2 * n.length; };
+Object.keys(NAMES).forEach(function (n) {
+var p = M.on(NAMES[n][0], NAMES[n][1]), g = T.groups[n].map(M.at), c = [0, 1].map(function (i) { return g.reduce(function (a, q) { return a + q[i]; }, 0) / g.length; }), L = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1, best = null, k, x, y;
+function free(s) { var q = M.at(s); return Math.abs(x - q[0] - 0.13 * M.h) > half(n) + 0.5 * M.h || Math.abs(y - q[1]) > 18 + 0.52 * M.h; }
+function apart(o) { return Math.abs(x - o[0]) > half(n) + half(o[2]) + 14 || Math.abs(y - o[1]) > 34; }
+for (k = 0; M.turned() && !best && k < 260; k += 4) { x = p[0] + k * (p[0] - c[0]) / L; y = p[1] + k * (p[1] - c[1]) / L; if (T.names.every(free) && set.every(apart)) best = [x, y]; }
+set.push((best || p).concat([n]));
+});
+return set;
+}
+function groups(e, names) { var set = names ? stands() : []; return Object.keys(NAMES).map(function (n, i) { var p = set[i]; return fade(part(e, 0.2 * i, 0.2 * i + 0.17), names ? word(p[0], p[1], n, 28, { a: "middle" }) : ground(n)); }).join(""); }
 function toNear(t) {
 var a = M.flat(T.q)[0], b = M.flat(NEAR)[0], x = mix(a, b, t), y = 828, w = M.on((a + b) / 2 + 4, y + 27);
 function on(x1, y1, x2, y2) { var p = M.on(x1, y1), q = M.on(x2, y2); return D.line(p[0], p[1], q[0], q[1], ASK, 5); }

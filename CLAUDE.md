@@ -123,7 +123,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `001b074`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
+  `4c26ce4`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
+  Python from cdn.jsdelivr.net (Pyodide 0.27.8) as they open; it asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and the pages `1_speed_dating.html`,
@@ -828,3 +829,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   (setup `cff8e2d`): the ratings first, then the target from -1 to 1, the mission in Carlos's words, the two matrices
   named from the first guess on, the guessed ratings beside the actual ones; both scenes on one page of 14 slides, Back
   goes one click back across the pages.
+- 2026-12-28 (Carlos, nine points on the sketch): weekend 3's Matchmaker sketch recopied, setup `4c26ce4`: people projected one by one
+  (slide 2), the pairs formed after karaoke is gone (3), the inner product as a tag on the link between two people (5), Ivan on
+  slides 6 to 8, the inner products computed from the coordinates (8), new chess values (14 to 16), a summary (18), two exercises
+  in Python behind buttons on slides 13 and 16; 18 slides, 155 clicks in place of 17 and 139; only this page copied.

@@ -3718,6 +3718,18 @@ G.frame = function (lit) { return out(pad, o.role === "none" ? GREY : C.lit(o.ro
 return G;
 }
 function lamp(t, a, b) { return t <= a || t >= b ? 0 : Math.min(1, (t - a) / 0.03, (b - t) / 0.03); }
+var LAND = 0.56;
+function step(u) { return u <= 0 || u >= 1 ? null : { fly: part(u, 0, LAND), out: 1 - part(u, LAND + 0.04, 0.96), white: 0.9 * Math.min(1, 12 * Math.max(0, u - LAND + 0.06)) * (1 - part(u, LAND + 0.16, 1)) }; }
+function settled(u) { return part(u, LAND, 0.9); }
+function white(G, w) {
+var s = "", i, j;
+if (w <= 0) return "";
+for (i = 0; i < G.rows; i += 1) for (j = 0; j < G.cols; j += 1) s += D.rect(G.cx(j) - G.cw / 2 + 1, G.cy(i) - G.ch / 2 + 1, G.cw - 2, G.ch - 2, "#fff", { extra: ' rx="' + f2(Math.min(10, 0.17 * G.ch)) + '"' });
+return fade(w, s);
+}
+function copied(N, M, vals, q) {
+return white(M, q.white) + fade(q.out, C.move((M.x - N.x) * q.fly, (M.y - N.y) * q.fly, D.rect(N.x - N.pad, N.y - N.pad, N.w + 2 * N.pad, N.h + 2 * N.pad, C.PAPER, { extra: ' rx="' + (N.pad + 5) + '"' }) + N.frame() + N.cells(vals)));
+}
 var UP = { ".": 0.278, ",": 0.278, "(": 0.389, ")": 0.389, "+": 0.778, "\u2212": 0.778, "=": 0.778, "\u00d7": 0.778, "\u2207": 0.833, "\u2190": 1, "/": 0.5 };
 var IT = { x: 0.572, l: 0.298, a: 0.529, b: 0.429, L: 0.681, "\u03b1": 0.64, "\u03b5": 0.466 };
 var OPS = { eq: { t: [0.278, "=", 0.278] }, mi: { t: [0.222, "\u2212", 0.222] }, pl: { t: [0.222, "+", 0.222] }, ti: { t: [0.222, "\u00d7", 0.222] }, to: { t: [0.278, "\u2190", 0.278] } };
@@ -3819,22 +3831,23 @@ if (e.top !== 0) z += K.rowNames() + K.colNames();
 var k = op(p);
 if (k > 0) z += fade(k, K[p].frame(lit[p]) + K[p].cells(s[p], ops[p]) + fade(nm[p] == null ? 1 : nm[p], K.id(p)));
 });
+if (e.step && step(e.step[0])) z += fade(e.step[1], copied(K.dA, K.A, s.dA, step(e.step[0])) + copied(K.dB, K.B, s.dB, step(e.step[0])));
 if (op("L") > 0) z += K.arrow("sum", op("L"), hot.sum) + fade(op("L"), K.Lcell(s.L) + (lit.L > 0 ? fade(lit.L, D.rect(K.L.cx - cw.L / 2 - 5, K.L.cy - 30, cw.L + 10, 60, "none", { stroke: INK, sw: 6, extra: ' rx="12"' })) : "") + K.id("L"));
 return z;
 };
 K.iter = function (n, t, known) {
-var T = known ? [0, 0, 0.3, 0.52, 0.74, 0.88, 1] : [0, 0.22, 0.45, 0.63, 0.8, 0.91, 1], p = K.after(n - 1), q = K.after(n);
+var T = known ? [0, 0, 0.4, 0.58, 0.77, 0.89, 1] : [0, 0.18, 0.48, 0.64, 0.8, 0.91, 1], p = K.after(n - 1), q = K.after(n), v = T[2] > t ? Math.max(0, (t - T[1]) / (T[2] - T[1])) : 1;
 function at(k) { return part(t, T[k] + 0.03, T[k + 1] - 0.03); }
-var d = known ? 1 : at(0), u = at(1);
+var d = known ? 1 : at(0), u = settled(v), hit = lamp(v, LAND - 0.06, 1), go = lamp(v, 0, LAND);
 return { s: { A: mixM(p.A, q.A, u), B: mixM(p.B, q.B, u), P: mixM(p.P, q.P, at(2)), Y: q.Y, l: mixM(p.l, q.l, at(3)), L: mix(p.L, q.L, at(4)), dA: mixM(p.dA, q.dA, d), dB: mixM(p.dB, q.dB, d) },
-e: { arr: { up: 1, back: 1 }, lit: { dA: lamp(t, T[0], T[1]), dB: lamp(t, T[0], T[1]), A: lamp(t, T[1], T[2]), B: lamp(t, T[1], T[2]), P: lamp(t, T[2], T[3]), l: lamp(t, T[3], T[4]), L: lamp(t, T[4], T[5]) },
+e: { arr: { up: 1, back: 1 }, step: [v, 1], lit: { dA: Math.max(go, lamp(t, T[0], T[1])), dB: Math.max(go, lamp(t, T[0], T[1])), A: hit, B: hit, P: lamp(t, T[2], T[3]), l: lamp(t, T[3], T[4]), L: lamp(t, T[4], T[5]) },
 hot: { up: lamp(t, T[0], T[1]), back: lamp(t, T[1], T[2]), sum: lamp(t, T[4], T[5]) } }, upto: n - 1 + at(5) };
 };
 K.sweep = function (a, b, t) {
 var x = a + (b - a) * (0.35 * t + 0.65 * t * t), n = Math.min(b - 1, Math.floor(x + 1e-9)), u = x - n, p = K.after(n), q = K.after(n + 1), s = {};
 ["A", "B", "P", "l", "dA", "dB"].forEach(function (k) { s[k] = mixM(p[k], q[k], u); });
 s.Y = q.Y; s.L = mix(p.L, q.L, u);
-return { s: s, e: { arr: { up: 1, back: 1 } }, upto: x, n: Math.floor(x + 1e-9) };
+return { s: s, e: { arr: { up: 1, back: 1 }, step: [u, 1 - part(t, 0.1, 0.35)] }, upto: x, n: Math.floor(x + 1e-9) };
 };
 K.update = function (share) {
 return share <= 0 ? "" : fade(share, ["A", "B"].map(function (p, i) { return formula(X0, K.y0 + 122 + 78 * i, 52, [{ n: ids[p] }, OPS.to, { n: ids[p] }, OPS.mi, "_\u03b1", 0.05, { n: "d" + ids[p] }]); }).join("") +
@@ -3875,7 +3888,7 @@ var S = C.SD;
 return make({ rows: S.ladies, cols: S.men, ids: { A: "Xf", B: "Xm", P: "Yh", Y: "Y", l: "l", L: "lb" }, N: S.N, alpha: S.alpha, cw: { Y: 60, l: 60 },
 nums: function (n) { var r = S.runs[n]; return { A: r.F, B: C.turn(r.M), P: r.Yh, Y: S.Y, l: r.l, L: r.L, dA: r.dF, dB: C.turn(r.dM) }; } });
 }
-global.LOOP = { make: make, dating: dating, grid: grid, cell: cell, fig: fig, mixM: mixM, formula: formula, width: width, OPS: OPS, trail: trail, hop: hop, lamp: lamp };
+global.LOOP = { make: make, dating: dating, grid: grid, cell: cell, fig: fig, mixM: mixM, formula: formula, width: width, OPS: OPS, trail: trail, hop: hop, lamp: lamp, LAND: LAND, step: step, settled: settled, white: white, copied: copied };
 })(window);
 
 </script>
@@ -4568,7 +4581,7 @@ if (e4 > 0) SMALL.forEach(function (s, n) { var u = landed(n); if (u > 0 && u < 
 p = 1 - part(e5, 0, 0.2);
 z += fade(part(e2, 0.62, 0.78) * p, LP.formula(96 + 296, K.y0 + 37, 42, [EP, O.eq, String(EPS)])) + fade(part(g(3), 0, 0.8) * p, LP.formula(96, K.y0 + 122, 52, [NA, O.eq].concat(ratio(ta, tb, EP))));
 return z + K.update(part(e5, 0.2, 0.5));
-}, { dur: { 1: 1300, 2: 3000, 3: 900, 4: 2600, 5: 1500, 6: 4000 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true } }));
+}, { dur: { 1: 1300, 2: 3000, 3: 900, 4: 2600, 5: 1500, 6: 4900 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true } }));
 S.fact("entries", SMALL.length, 27);
 S.fact("triangles whose nabla is not the one of its matrix", SMALL.filter(function (s) { return Math.abs(s.h.nabla - s.n) > 1e-9; }).length, 0);
 } });
@@ -4583,7 +4596,7 @@ var r = b > 3 ? K.sweep(3, N, g(4)) : b > 2 ? K.iter(3, g(3)) : K.iter(2, g(2)),
 if (u > 0) r.e.lit = { A: u, B: u };
 z = K.draw(r.s, r.e) + K.update(1) + K.count(n) + fade(part(g(1), 0, 0.4), Z.base) + (g(1) > 0.4 ? Z.draw(g(1) < 1 ? part(g(1), 0.5, 1) : r.upto) : "");
 return z + falls(u);
-}, { dur: { 1: 1100, 2: 5000, 3: 2600, 4: 4500, 5: 700 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true } }));
+}, { dur: { 1: 1100, 2: 5400, 3: 3200, 4: 4800, 5: 700 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true } }));
 } });
 })();
 

@@ -130,7 +130,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and the pages `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
   `softmax_rows.html`; the scenes 1 and 2 stand on `1_speed_dating.html`, the address of the old second page leads to
-  its slides 8 to 14), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `cff8e2d`. Linked on weekend 3's
+  its slides 8 to 14), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `50625d9`. Linked on weekend 3's
   page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
@@ -836,3 +836,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-28: Weekend 3, the sketch on HNSW after Carlos's two reviews of 28 December, setup commit `0c2f023`: a short
   introduction with the same problem in RAG; somebody carries the sock in every search; ticks and units on the axes; a
   new sock in three steps, with the rule for its links first; "Adding many socks" is optional.
+- 2026-12-28: Carlos's review of the contrastive learning sketch, the useless shop (setup `50625d9`): the encoder's
+  weights are shown as pure randomness (dice fill the empty matrices), said again before the ideal output and before the
+  training; the ideal matrix Y answers the question what should come out after the training; in the update a copy of
+  each nabla lands on its matrix, as in weekend 1, on the speed dating's page, too.

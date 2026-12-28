@@ -3817,6 +3817,18 @@ G.frame = function (lit) { return out(pad, o.role === "none" ? GREY : C.lit(o.ro
 return G;
 }
 function lamp(t, a, b) { return t <= a || t >= b ? 0 : Math.min(1, (t - a) / 0.03, (b - t) / 0.03); }
+var LAND = 0.56;
+function step(u) { return u <= 0 || u >= 1 ? null : { fly: part(u, 0, LAND), out: 1 - part(u, LAND + 0.04, 0.96), white: 0.9 * Math.min(1, 12 * Math.max(0, u - LAND + 0.06)) * (1 - part(u, LAND + 0.16, 1)) }; }
+function settled(u) { return part(u, LAND, 0.9); }
+function white(G, w) {
+var s = "", i, j;
+if (w <= 0) return "";
+for (i = 0; i < G.rows; i += 1) for (j = 0; j < G.cols; j += 1) s += D.rect(G.cx(j) - G.cw / 2 + 1, G.cy(i) - G.ch / 2 + 1, G.cw - 2, G.ch - 2, "#fff", { extra: ' rx="' + f2(Math.min(10, 0.17 * G.ch)) + '"' });
+return fade(w, s);
+}
+function copied(N, M, vals, q) {
+return white(M, q.white) + fade(q.out, C.move((M.x - N.x) * q.fly, (M.y - N.y) * q.fly, D.rect(N.x - N.pad, N.y - N.pad, N.w + 2 * N.pad, N.h + 2 * N.pad, C.PAPER, { extra: ' rx="' + (N.pad + 5) + '"' }) + N.frame() + N.cells(vals)));
+}
 var UP = { ".": 0.278, ",": 0.278, "(": 0.389, ")": 0.389, "+": 0.778, "\u2212": 0.778, "=": 0.778, "\u00d7": 0.778, "\u2207": 0.833, "\u2190": 1, "/": 0.5 };
 var IT = { x: 0.572, l: 0.298, a: 0.529, b: 0.429, L: 0.681, "\u03b1": 0.64, "\u03b5": 0.466 };
 var OPS = { eq: { t: [0.278, "=", 0.278] }, mi: { t: [0.222, "\u2212", 0.222] }, pl: { t: [0.222, "+", 0.222] }, ti: { t: [0.222, "\u00d7", 0.222] }, to: { t: [0.278, "\u2190", 0.278] } };
@@ -3918,22 +3930,23 @@ if (e.top !== 0) z += K.rowNames() + K.colNames();
 var k = op(p);
 if (k > 0) z += fade(k, K[p].frame(lit[p]) + K[p].cells(s[p], ops[p]) + fade(nm[p] == null ? 1 : nm[p], K.id(p)));
 });
+if (e.step && step(e.step[0])) z += fade(e.step[1], copied(K.dA, K.A, s.dA, step(e.step[0])) + copied(K.dB, K.B, s.dB, step(e.step[0])));
 if (op("L") > 0) z += K.arrow("sum", op("L"), hot.sum) + fade(op("L"), K.Lcell(s.L) + (lit.L > 0 ? fade(lit.L, D.rect(K.L.cx - cw.L / 2 - 5, K.L.cy - 30, cw.L + 10, 60, "none", { stroke: INK, sw: 6, extra: ' rx="12"' })) : "") + K.id("L"));
 return z;
 };
 K.iter = function (n, t, known) {
-var T = known ? [0, 0, 0.3, 0.52, 0.74, 0.88, 1] : [0, 0.22, 0.45, 0.63, 0.8, 0.91, 1], p = K.after(n - 1), q = K.after(n);
+var T = known ? [0, 0, 0.4, 0.58, 0.77, 0.89, 1] : [0, 0.18, 0.48, 0.64, 0.8, 0.91, 1], p = K.after(n - 1), q = K.after(n), v = T[2] > t ? Math.max(0, (t - T[1]) / (T[2] - T[1])) : 1;
 function at(k) { return part(t, T[k] + 0.03, T[k + 1] - 0.03); }
-var d = known ? 1 : at(0), u = at(1);
+var d = known ? 1 : at(0), u = settled(v), hit = lamp(v, LAND - 0.06, 1), go = lamp(v, 0, LAND);
 return { s: { A: mixM(p.A, q.A, u), B: mixM(p.B, q.B, u), P: mixM(p.P, q.P, at(2)), Y: q.Y, l: mixM(p.l, q.l, at(3)), L: mix(p.L, q.L, at(4)), dA: mixM(p.dA, q.dA, d), dB: mixM(p.dB, q.dB, d) },
-e: { arr: { up: 1, back: 1 }, lit: { dA: lamp(t, T[0], T[1]), dB: lamp(t, T[0], T[1]), A: lamp(t, T[1], T[2]), B: lamp(t, T[1], T[2]), P: lamp(t, T[2], T[3]), l: lamp(t, T[3], T[4]), L: lamp(t, T[4], T[5]) },
+e: { arr: { up: 1, back: 1 }, step: [v, 1], lit: { dA: Math.max(go, lamp(t, T[0], T[1])), dB: Math.max(go, lamp(t, T[0], T[1])), A: hit, B: hit, P: lamp(t, T[2], T[3]), l: lamp(t, T[3], T[4]), L: lamp(t, T[4], T[5]) },
 hot: { up: lamp(t, T[0], T[1]), back: lamp(t, T[1], T[2]), sum: lamp(t, T[4], T[5]) } }, upto: n - 1 + at(5) };
 };
 K.sweep = function (a, b, t) {
 var x = a + (b - a) * (0.35 * t + 0.65 * t * t), n = Math.min(b - 1, Math.floor(x + 1e-9)), u = x - n, p = K.after(n), q = K.after(n + 1), s = {};
 ["A", "B", "P", "l", "dA", "dB"].forEach(function (k) { s[k] = mixM(p[k], q[k], u); });
 s.Y = q.Y; s.L = mix(p.L, q.L, u);
-return { s: s, e: { arr: { up: 1, back: 1 } }, upto: x, n: Math.floor(x + 1e-9) };
+return { s: s, e: { arr: { up: 1, back: 1 }, step: [u, 1 - part(t, 0.1, 0.35)] }, upto: x, n: Math.floor(x + 1e-9) };
 };
 K.update = function (share) {
 return share <= 0 ? "" : fade(share, ["A", "B"].map(function (p, i) { return formula(X0, K.y0 + 122 + 78 * i, 52, [{ n: ids[p] }, OPS.to, { n: ids[p] }, OPS.mi, "_\u03b1", 0.05, { n: "d" + ids[p] }]); }).join("") +
@@ -3974,7 +3987,7 @@ var S = C.SD;
 return make({ rows: S.ladies, cols: S.men, ids: { A: "Xf", B: "Xm", P: "Yh", Y: "Y", l: "l", L: "lb" }, N: S.N, alpha: S.alpha, cw: { Y: 60, l: 60 },
 nums: function (n) { var r = S.runs[n]; return { A: r.F, B: C.turn(r.M), P: r.Yh, Y: S.Y, l: r.l, L: r.L, dA: r.dF, dB: C.turn(r.dM) }; } });
 }
-global.LOOP = { make: make, dating: dating, grid: grid, cell: cell, fig: fig, mixM: mixM, formula: formula, width: width, OPS: OPS, trail: trail, hop: hop, lamp: lamp };
+global.LOOP = { make: make, dating: dating, grid: grid, cell: cell, fig: fig, mixM: mixM, formula: formula, width: width, OPS: OPS, trail: trail, hop: hop, lamp: lamp, LAND: LAND, step: step, settled: settled, white: white, copied: copied };
 })(window);
 
 </script>
@@ -4281,8 +4294,42 @@ function opens(e) {
 if (e <= 0) return "";
 var a = part(e, 0, 0.34), b = part(e, 0.34, 0.62), z;
 z = fade(Math.min(1, 5 * b), D.rect(BOX.x, mix(MID - 80, BOX.y, b), Math.max(20, b * BOX.w), mix(160, BOX.h, b), WHITE, { stroke: C.lit("par"), sw: 5, extra: ' rx="22"' }));
-return z + ENC.draw(RAG.W0, { on: function (k) { return part(e, 0.54 + 0.06 * k, 0.67 + 0.06 * k); } }) + ENC.words(part(e, 0.86, 1)) + fade(part(e, 0.86, 1), label(BOX.x + 6, BOX.y + BOX.h + 26, "the encoder: a transformer", 25, { a: "start" })) +
+return z + ENC.hollow({ on: function (k) { return part(e, 0.54 + 0.06 * k, 0.67 + 0.06 * k); } }) + ENC.words(part(e, 0.86, 1)) + fade(part(e, 0.86, 1), label(BOX.x + 6, BOX.y + BOX.h + 26, "the encoder: a transformer", 25, { a: "start" })) +
 C.encoder(mix(mix(-140, 470, a), BOX.x - 30, b), MID, mix(190, BOT.s, b), { look: 1 - b });
+}
+var LIFT = 582, FIRST = RAG.W0.map(function (M, k) { return M.map(function (r, i) { return r.map(function (_, j) { return P4.noise(i, j, 9, k + 2); }); }); });
+var FACES = [[3, 5], [6, 2], [1, 4], [5, 6], [2, 3], [4, 1]], TILT = [[-7, 6], [5, -8], [-4, 9], [8, -5], [-6, 7], [4, -6]], DIE = 84;
+function grown(t, mid) {
+var N = NET.row({ x: mix(606, 322, t), mid: mix(mid, 622, t), pitch: mix(114, 236, t), w: mix(78, 186, t), h: mix(76, 150, t), tall: mix(168, 420, t) });
+N.box.y -= 118 * t; N.box.h += 118 * t;
+return N;
+}
+function brain(t, mid, o) {
+var N = grown(t, mid), z = N.shell(1, { s: mix(BOT.s, 128, t), dx: mix(30, 61, t), roll: o.roll }) + N.words(1), dy = o.dy || function () { return 0; };
+z += N.hollow({ on: function (k) { return o.vals(k) ? 0 : 1; }, dy: dy });
+SIX.forEach(function (k) {
+var V = o.vals(k), M = N.W[k];
+if (!V) return;
+z += NET.block(M.x, M.y + dy(k), M.w, M.h, V, { role: "par" }) + C.name("W" + (k + 1), M.cx, N.nameY, 38);
+if (k && o.figs > 0) z += fade(o.figs, THREE.map(function (i) { return THREE.map(function (j) { var q = N.at(k, i, j); return C.cell(q[0], q[1] + dy(k), V[i][j], { w: q[2] - 2, h: q[3] - 2, dec: 1, fs: 27 }); }).join(""); }).join(""));
+});
+return z;
+}
+var BIG = grown(1, LIFT), LIE = BIG.W.map(function (M) { return [M.cx, M.y - 9 - DIE / 2]; }), FALL = SIX.map(function (k) { return [0.2 + 0.095 * k, 0.5 + 0.095 * k]; }), HIT = FALL.map(function (f) { return mix(f[0], f[1], P4.LANDS); });
+function told(n, op) { return fade(op, word(BIG.box.x + BIG.box.w - 4, 950, n + " random numbers", 32, { a: "end", col: AMBER, w: 900 })); }
+function throwing(a, b, c, away) {
+var t = part(a, 0, 0.16) * (1 - away), n = 0, left = 1 - lin(away, 0, 0.4), z, roll = a < 1 ? [3.2 * lin(a, HIT[0], 1), Math.min(1, 12 * lin(a, HIT[0], 1), 12 * (1 - a))] : b > 0 && b < 1 ? [2.6 * b, Math.min(1, 10 * b, 10 * (1 - b))] : null;
+SIX.forEach(function (k) { if (a >= HIT[k]) n += 3 * RAG.W0[k].length; });
+z = brain(t, a < 1 ? MID : LIFT, { roll: roll, figs: left,
+vals: function (k) { return a < HIT[k] ? null : b <= 0.05 ? P4.thrown(FIRST[k], lin(a, HIT[k], HIT[k] + 0.19), k) : P4.thrown(RAG.W0[k], lin(b, 0.05, 0.72 + 0.04 * k), k + 7); },
+dy: function (k) { return P4.shock(lin(a, HIT[k], HIT[k] + 0.13), 15) + P4.shock(lin(b, P4.LEAPS * 0.86 + 0.02 * k, P4.LEAPS * 0.86 + 0.02 * k + 0.22), 15); } });
+SIX.forEach(function (k) {
+var x = LIE[k][0], y = LIE[k][1] + P4.shock(lin(a, HIT[k], HIT[k] + 0.13), 15), out = part(c, 0.05 * k, 0.05 * k + 0.3);
+if (c > 0) z += out < 1 ? fade(1 - part(out, 0.6, 1), C.die(x, y - out * (y - 180), DIE, FACES[k][1], TILT[k][1] + 200 * out)) : "";
+else z += b > 0 ? P4.leap(x, y, DIE, lin(b, 0.02 * k, 0.86 + 0.02 * k), { up: k ? 230 : 120, from: FACES[k][0], n: FACES[k][1], tilt: TILT[k], seed: k }) : P4.drop(x, y, DIE, lin(a, FALL[k][0], FALL[k][1]), { up: y - 205, n: FACES[k][0], tilt: TILT[k][0], spin: k % 2 ? 420 : -420, seed: k });
+z += fade(left * part(c, 0.3 + 0.06 * k, 0.5 + 0.06 * k), D.rect(BIG.W[k].x - 5, LIE[k][1] - DIE / 2, BIG.W[k].w + 8, DIE, "none", { stroke: GHOST, sw: 3, dash: "9 7", extra: ' rx="12"' }) + C.math(x - 22, LIE[k][1] + 18, "\u2207", 54, GREY, true));
+});
+return z + told(n, left * part(a, HIT[0], HIT[0] + 0.06));
 }
 function encoder(e) {
 var chew = e > 0.34 && e < 0.8 ? Math.abs(Math.sin(5 * Math.PI * (e - 0.34) / 0.46)) : 0;
@@ -4305,21 +4352,27 @@ fade(g(0.7, 0.82), label(BOX.x + BOX.w / 2, 566, "guessed", 40, { col: AMBER, w:
 function pairs() { return P4.how(P4.WAITS, 1) + P4.pairs(one, one, 0) + C.person(P4.ME[0], P4.ME[1], P4.ME[2], WHITE) + P4.pencil(P4.REST[0], P4.REST[1]); }
 var OLD = pairs(), FULL = LP.width(RULE) * 60;
 function first(g) {
-var a = g(1), b = g(2), c = g(3), d = g(4), e = g(5), t = part(c, 0, 0.3), z = "", T = [0.1, 0.3, 0.56, 0.78];
+var a = g(1), b = g(2), c = g(3), r = g(4), d = g(7), e = g(8), t = part(c, 0, 0.3), z = "", T = [0.1, 0.3, 0.56, 0.78];
 z += fade(1 - lin(a, 0, 0.1), OLD);
-if (a > 0 && e < 0.18) z += fade(1 - part(e, 0, 0.18), network(lay(t, part(b, 0, 0.14)), {
+if (a > 0 && r < 0.12) z += fade(1 - part(r, 0, 0.12), network(lay(t, part(b, 0, 0.14)), {
 row: function (k) { return lin(a, k ? T[k] : 0.06, k ? T[k] + 0.2 : 0.24); }, W: function (k) { return part(a, T[k + 1] - 0.1, T[k + 1] + 0.01); }, lit: function (k) { return lamp(a, T[k + 1] + 0.02, T[k + 1] + 0.17); },
 l: lin(b, 0.14, 0.32), back: part(b, 0.32, 0.6), nab: function (k) { return part(b, 0.6 - 0.05 * k, 0.72 - 0.05 * k); }, link: part(b, 0.7, 0.78) }) +
 fade(part(b, 0.8, 0.94) * (1 - part(c, 0, 0.08)), LP.formula(1824 - FULL, 922, 60, RULE)));
-if (d <= 0) z += opens(lin(c, 0.24, 1));
-else z += passes(d);
+if (r <= 0) z += opens(lin(c, 0.24, 1));
+else if (d < BACK) z += throwing(r, g(5), g(6), part(d, 0, BACK));
+else z += C.move(0, down(g), passes(lin(d, BACK, 1)));
 return z + (e > 0 ? compare(e) : "");
 }
-function theSlip(g) { return P4.pop(SLIP.cx, SLIP.cy, part(g(4), 0, 0.12), slip(SLIP.cx, SLIP.cy)); }
+var BACK = 0.2;
+function down(g) { return (LIFT - MID) * (1 - part(g(8), 0, 0.16)); }
+function theSlip(g) { return P4.pop(SLIP.cx, SLIP.cy + down(g), part(lin(g(7), BACK, 1), 0, 0.12), slip(SLIP.cx, SLIP.cy + down(g))); }
 window.SLIDES.push({ title: "The encoder is a neural network", build: function (S) {
 C.say(S, [[1, "Weekend 1: a neural network is a sequence of matrices."], [2, "We guess the numbers in the matrices.<br>The loss gives a " + D.m("\\nabla") + " for each matrix, gradient descent improves them."],
-[3, "Our encoder is a neural network, too: a transformer."], [4, "In goes a text, out comes a vector: its embedding."], [5, "In the speed dating we guessed the embeddings.<br>Now we guess the numbers in the matrices."]]);
-P4.goesOn(S, C.live(S, function (g) { return first(g) + theSlip(g); }, { dur: { 1: 4800, 2: 4200, 3: 4000, 4: 3800, 5: 3200 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true } }));
+[3, "Our encoder is a neural network, too: a transformer."], [4, "At the start all its weights, the numbers in its matrices, are random."], [5, "Another roll of the dice, other numbers. It is pure randomness."],
+[6, "We will refine them later, in the training."], [7, "In goes a text, out comes a vector: its embedding."], [8, "In the speed dating we guessed the embeddings.<br>Now we guess the numbers in the matrices."]]);
+P4.goesOn(S, C.live(S, function (g) { return first(g) + theSlip(g); }, { dur: { 1: 4800, 2: 4200, 3: 4000, 4: 6400, 5: 3200, 6: 2400, 7: 4600, 8: 3200 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } }));
+S.fact("numbers in the encoder", SIX.reduce(function (n, k) { return n + 3 * RAG.W0[k].length; }, 0) + " " + RAG.count, "288 288");
+S.fact("the second throw: how many of them stay the same", SIX.reduce(function (n, k) { return n + RAG.W0[k].reduce(function (m, r, i) { return m + r.filter(function (v, j) { return Math.abs(v - FIRST[k][i][j]) < 1e-9; }).length; }, 0); }, 0) < 30, true);
 S.fact("the small network: h1, h2, y hat, the loss", RUN.v.slice(1).map(function (v) { return list(v, 1); }).join(", ") + ", " + show(RUN.l, 2), "0.4 1.2 1.0, 1.1 0.7 0.4, 0.2, 0.36");
 S.fact("its numbers hold as printed", [].concat.apply([], RUN.v).filter(function (v) { return Math.abs(10 * v - Math.round(10 * v)) > 1e-9; }).length, 0);
 S.fact("Mona's guesses, the embedding of question 1", list(SD.F0[0], 1) + ", " + list(EMB, 2), "\u22120.2 0.6 0.3, 0.61 \u22120.79 0.03");
@@ -4589,7 +4642,7 @@ S.fact("each row of probabilities as printed", R.P.map(function (r) { return r.r
 <script>
 (function () {
 "use strict";
-var C = window.CL, D = window.DL, RAG = C.RAG, R = RAG.runs[0], mix = C.mix, part = C.part, fade = C.fade, word = C.word, show = C.show;
+var C = window.CL, D = window.DL, P4 = window.PAIRS4, RAG = C.RAG, R = RAG.runs[0], mix = C.mix, part = C.part, fade = C.fade, word = C.word, show = C.show;
 var FIVE = [0, 1, 2, 3, 4], QS = FIVE.map(function (i) { return "Q" + (i + 1); }), DS = FIVE.map(function (i) { return "D" + (i + 1); });
 var DIAG = R.P.map(function (r, i) { return r[i]; }), SUM = DIAG.reduce(function (s, v) { return s + v; }, 0);
 function at(x, y, c) { return { x: x, y: y, cw: c[0], ch: c[1], gap: c[2] }; }
@@ -4608,10 +4661,11 @@ var end = Math.min(b, s(k + 1) + (more || 0));
 return Math.min(1, Math.max(0, (e - s(k)) / (end - s(k))));
 }
 function papers(M, big, up) { return FIVE.map(function (j) { return C.paper(j, M.cx(j), M.y - up, big); }).join(""); }
-function inputs(t) {
+function inputs(t, n) {
 var Q = grid(between(FROM.Q, HOME.Q, t), 5, 3, 2), X = grid(between(FROM.D, HOME.D, t), 3, 5, 2);
-return Q.frame("calc") + Q.cells(R.Q) + Q.rowNames(QS, { size: 28 }) + C.name("XQ", Q.x + Q.w / 2, Q.y - 56, 60) +
-X.frame("calc") + X.cells(C.turn(R.D)) + X.colNames(DS, { size: 28 }) + papers(X, mix(88, 72, t), mix(94, 84, t)) +
+n = n || R;
+return Q.frame("calc") + Q.cells(n.Q) + Q.rowNames(QS, { size: 28 }) + C.name("XQ", Q.x + Q.w / 2, Q.y - 56, 60) +
+X.frame("calc") + X.cells(C.turn(n.D)) + X.colNames(DS, { size: 28 }) + papers(X, mix(88, 72, t), mix(94, 84, t)) +
 C.name("XD", X.x - 60, X.y + X.h / 2, 60, { rot: -90 });
 }
 function heads(M, op, pics) {
@@ -4627,7 +4681,7 @@ return C.name(id, mix(M.x + M.w / 2, M.x + M.w + 56, part(side, 0, 0.6)), mix(M.
 }
 function yHat(p, o) {
 var M = grid(p, 5, 5, 2, "prob"), rest = o.rest == null ? 1 : o.rest;
-return heads(M, o.heads || 0, o.icons || 0) + M.frame("pred") + M.cells(R.P, { op: function (i, j) { return i === j ? 1 : rest; } }) +
+return heads(M, o.heads || 0, o.icons || 0) + M.frame("pred") + M.cells(o.P || R.P, { op: function (i, j) { return i === j ? 1 : rest; } }) +
 rings(M, o.lit || 0) + fade(o.name, called("Yh", M, o.side || 0));
 }
 function ideal(p, o) {
@@ -4638,18 +4692,49 @@ var k = o.seen ? o.seen(i, j) : 1;
 s += fade(1 - k, M.cell(i, j, undefined)) + fade(k, M.cell(i, j, i === j ? 1 : 0));
 });
 });
-return heads(M, 1, o.icons) + M.frame("data") + s + fade(o.pair || 0, M.row(0) + M.col(0)) + rings(M, o.lit) + called("Y", M, o.side || 0);
+return heads(M, 1, o.icons) + M.frame("data") + s + fade(o.pair || 0, M.row(0) + M.col(0)) + rings(M, o.lit) + fade(o.name == null ? 1 : o.name, called("Y", M, o.side || 0));
+}
+var FIRST = { x: 218, y: 386, s: 126 }, LATER = { x: HOME.Y.x + 252, y: 320, s: 126 }, CLOUD = { x: 374, y: 284, rx: 100, ry: 60 }, WHEN = [0.2, 0.47, 0.74], FACES = [[1, 5, 3], [6, 2, 4], [3, 1, 5], [4, 6, 2]];
+var SETS = [R].concat([9, 10].map(function (n) {
+var W = RAG.W0.map(function (M, k) { return M.map(function (r, i) { return r.map(function (_, j) { return P4.noise(i, j, n, k + 2); }); }); });
+function e(t) { return RAG.read(W, t).e; }
+return RAG.at(RAG.asks.map(e), RAG.items.map(function (t) { return e(t.name + " " + t.line); }));
+}), [R]);
+function cast(e) {
+function all(key, a, b, seed) {
+return e <= 0 || e >= 1 ? R[key] : R[key].map(function (r, i) { return r.map(function (_, j) {
+var m = 0, k;
+for (k = 0; k < 3; k += 1) if (e >= WHEN[k] + mix(a, b, (P4.noise(i, j, k, seed) + 1) / 2)) m = k + 1;
+return SETS[m][key][i][j];
+}); });
+}
+return { Q: all("Q", 0, 0.05, 1), D: all("D", 0, 0.05, 2), P: all("P", 0.05, 0.12, 3) };
+}
+function bot(p, o) { return C.encoder(p.x, p.y, p.s, o); }
+function random(e) {
+var come = P4.lin(e, 0, 0.05), m = e < WHEN[0] - 0.12 ? 0 : e < WHEN[1] - 0.12 ? 1 : e < WHEN[2] - 0.12 ? 2 : 3, u = m ? P4.lin(e, WHEN[m - 1] - 0.12, WHEN[m - 1]) : 1, z;
+z = '<ellipse cx="' + CLOUD.x + '" cy="' + CLOUD.y + '" rx="' + CLOUD.rx + '" ry="' + CLOUD.ry + '" style="fill:' + C.WHITE + ";stroke:" + C.INK + ';stroke-width:4"/>' + '<circle cx="282" cy="342" r="9" style="fill:' + C.WHITE + ";stroke:" + C.INK + ';stroke-width:4"/>';
+z += [[-56, 6, -10], [0, -8, 6], [56, 8, 12]].map(function (d, k) {
+var v = P4.lin(u, 0.1 * k, 0.8 + 0.1 * k), n = v >= 1 ? FACES[m][k] : v <= 0 ? FACES[Math.max(0, m - 1)][k] : 1 + (5 * k + Math.floor(9 * v) * 7) % 6;
+return C.die(CLOUD.x + d[0], CLOUD.y + d[1] - 100 * v * (1 - v), 46, n, d[2] + 360 * v);
+}).join("");
+return fade(come, bot(FIRST, { roll: e > 0 && e < 1 ? [2.4 * e, Math.min(1, 8 * P4.lin(e, 0.06, 1), 8 * (1 - e))] : null }) + z + word(96, 262, "at the start", 27, { col: C.GREY }) +
+C.arrow([FIRST.x, 456], [FIRST.x, 526], { w: 4, head: 15, col: C.GHOST }) + C.arrow([296, FIRST.y], [438, FIRST.y], { w: 4, head: 15, col: C.GHOST }));
+}
+function trained(e) {
+return P4.pop(LATER.x, LATER.y, P4.lin(e, 0, 0.2), bot(LATER, { cap: part(e, 0.2, 0.42) })) + fade(part(e, 0.3, 0.45), word(LATER.x + 92, LATER.y + 6, "after the training", 28, { col: C.GREY })) +
+fade(part(e, 0.5, 0.6), C.arrow([LATER.x, 390], [LATER.x, 432], { w: 4, head: 15, col: C.GHOST }));
 }
 function wish(g) {
-var off = part(g(1), 0, 0.3), t = part(g(1), 0.28, 0.9);
+var off = part(g(1), 0, 0.3), t = part(g(1), 0.28, 0.9), n = cast(g(2)), M = grid(HOME.Y, 5, 5);
 function seen(i, j) {
-if (i === 0) return j === 0 ? part(g(3), 0.25, 0.45) : part(g(3), 0.45 + 0.1 * j, 0.6 + 0.1 * j);
-var u = turn(g(4), i - 1, 4, 0.12, 1);
+if (i === 0) return j === 0 ? part(g(4), 0.25, 0.45) : part(g(4), 0.45 + 0.1 * j, 0.6 + 0.1 * j);
+var u = turn(g(5), i - 1, 4, 0.12, 1);
 return i === j ? part(u, 0, 0.45) : part(u, 0.4, 1);
 }
-return fade(1 - off, off >= 1 ? "" : FROM.end ? FROM.end() : grid(FROM.S, 5, 5, 2).cells(R.S)) + inputs(t) +
-yHat(between(FROM.P, HOME.H, t), { name: part(g(1), 0.8, 1) }) + fade(g(2), ideal(HOME.Y, { icons: 1, seen: seen, pair: part(g(3), 0, 0.2) * (1 - part(g(4), 0, 0.12)),
-lit: function (i) { return part(turn(g(5), i, 5, 0, 1, 0.1), 0, 1); } }));
+return fade(1 - off, off >= 1 ? "" : FROM.end ? FROM.end() : grid(FROM.S, 5, 5, 2).cells(R.S)) + inputs(t, n) + (g(2) > 0 ? random(g(2)) : "") + (g(3) > 0 ? trained(g(3)) : "") +
+yHat(between(FROM.P, HOME.H, t), { name: part(g(1), 0.8, 1), P: n.P }) + fade(part(g(3), 0.6, 0.8), ideal(HOME.Y, { icons: 1, name: part(g(4), 0, 0.2), seen: seen, pair: part(g(4), 0, 0.2) * (1 - part(g(5), 0, 0.12)),
+lit: function (i) { return part(turn(g(6), i, 5, 0, 1, 0.1), 0, 1); } })) + fade(part(g(3), 0.78, 1) * (1 - part(g(4), 0, 0.15)), word(M.x + M.w / 2, M.y + M.h / 2, "?", 210, { a: "middle", w: 900 }));
 }
 function rich(x, y, s, size, o) {
 var i = '<tspan style="font-family:KaTeX_Math;font-style:italic">';
@@ -4704,7 +4789,7 @@ function loss(g) {
 var a = g(1), c = part(g(3), 0, 0.35), seen = part(a, 0.6, 1);
 var H = between(between(HOME.H, NEAR.H, a), SMALL.H, c), Y = between(between(HOME.Y, NEAR.Y, a), SMALL.Y, c), M = grid(H, 5, 5);
 Y.x = mix(mix(HOME.Y.x, NEAR.Y.x, a), SMALL.Y.x, part(g(3), 0.12, 0.45));
-return fade(1 - 2 * a, inputs(1)) +
+return fade(1 - 2 * a, inputs(1) + random(1) + trained(1)) +
 yHat(H, { heads: part(a, 0.4, 1), icons: seen * (1 - 2 * c), name: 1, side: c, lit: seen, rest: 1 - 0.65 * part(a, 0.5, 1) }) +
 ideal(Y, { icons: 1 - 2 * c, side: c, lit: 1 }) + sum(g(2), part(g(3), 0, 0.2), M) + (g(3) > 0.35 ? plot(g, M) : "");
 }
@@ -4761,12 +4846,15 @@ base.call(this, b, animate, once);
 }
 var YII = D.m("\\hat Y_{ii}"), NAB = D.m("\\nabla");
 window.SLIDES.push({ title: "What would be ideal?", build: function (S) {
-C.say(S, [[1, "Our predictions " + D.m("\\hat Y") + ", as in the speed dating. How do we get a loss from them?"],
-[2, "What should they look like? The ideal matrix is " + D.m("Y") + "."],
-[3, "Question 1 belongs to document 1: 1 there, 0 elsewhere."],
-[4, "The same for the others: ones on the diagonal, zeros elsewhere."],
-[5, "A perfect match for every pair, and none for the others."]]);
-goesOn(S, C.live(S, wish, { dur: { 1: 1600, 2: 600, 3: 1800, 4: 2600, 5: 1400 }, linear: { 1: true, 3: true, 4: true, 5: true } }));
+C.say(S, [[1, "Our predictions " + D.m("\\hat Y") + ", as in the speed dating."],
+[2, "Remember: the encoder starts with random numbers. So " + D.m("\\hat Y") + " is most likely random, too."],
+[3, "What should come out in the ideal case, after the encoder is trained?"],
+[4, "The ideal matrix is " + D.m("Y") + ". Question 1 belongs to document 1: 1 there, 0 elsewhere."],
+[5, "The same for the others: ones on the diagonal, zeros elsewhere."],
+[6, "A perfect match for every pair, and none for the others."]]);
+goesOn(S, C.live(S, wish, { dur: { 1: 1600, 2: 6000, 3: 2600, 4: 1800, 5: 2600, 6: 1400 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true } }));
+S.fact("the two other throws: Y hat's rows add to 1", SETS.filter(function (s) { return s.P.some(function (r) { return Math.abs(r.reduce(function (a, v) { return a + v; }, 0) - 1) > 1e-9; }); }).length, 0);
+S.fact("the numbers of Y hat that another throw leaves as they are", SETS[1].P.concat(SETS[2].P).filter(function (r, i) { return r.some(function (v, j) { return show(v, 2) === show(R.P[i % 5][j], 2) && v > 0.005; }); }).length <= 2, true);
 } }, { title: "A loss for the diagonal", build: function (S) {
 C.say(S, [[1, "These five should be as close to 1 as possible."],
 [2, "First idea: minus each of them, all added. The lower, the better: &#8722;5 would be perfect."],
@@ -4844,7 +4932,7 @@ function draw(s, e) {
 var on = e.on || {}, lit = e.lit || {}, z = back(e.up || 0, e.hotUp || 0);
 function op(p, d) { return on[p] == null ? (d == null ? 1 : d) : on[p]; }
 function each(f, d) { return typeof f === "function" ? f : function () { return f == null ? d : f; }; }
-z += fade(op("enc"), ROW.shell(1, { s: 64, chew: e.chew || 0, s1: "the encoder" })) + ROW.draw(s.W, { on: each(on.W, op("enc")), lit: each(lit.W, 0) }) + fade(op("enc"), ROW.words(1));
+z += fade(op("enc"), ROW.shell(1, { s: 64, chew: e.chew || 0, roll: e.roll, cap: e.cap, s1: "the encoder" })) + ROW.draw(s.W, { on: each(on.W, op("enc")), lit: each(lit.W, 0) }) + fade(op("enc"), ROW.words(1));
 if (s.dW && on.dW) z += ROW.nablas(s.dW, { on: each(on.dW, 0), lit: each(lit.dW, 0), hot: each(e.hotDown, 0), arrows: op("down"), max: 4 });
 z += texts(op("texts")) + ways(op("ways"), e.hotWays);
 ["Q", "X", "P", "l"].forEach(function (p) { z += fade(op(p), G[p].frame(lit[p]) + G[p].cells(s[p]) + id(p)); });
@@ -4869,11 +4957,31 @@ var w = lin(e, 0.26, 0.5), q = part(w, 0.46, 0.72), x = mix(SUM.L, LB.x, part(w,
 if (off > 0) z += fade(off * (1 - part(w, 0.3, 0.48)), word(x, y, show(R[0].L, 1), mix(54, 30, part(w, 0, 0.8)), { a: "middle", w: 900, col: ROSE })) + fade(q, move(x - LB.x, y - MID, lbox(s.L)));
 return z + sumArrow(part(e, 0.5, 0.58)) + fade(part(e, 0.46, 0.56), id("l") + id("L"));
 }
-function guessed(u, v) {
-var y = 657, x0 = 900, x1 = LB.x + LB.w / 2;
-return fade(u, word(ROW.box.x + ROW.box.w - 4, y, RAG.count + " numbers, guessed", 28, { a: "end", col: AMBER, w: 900 })) +
+function counted(u, v, random) {
+var x0 = 900, x1 = LB.x + LB.w / 2, O = { a: "end", col: AMBER, w: 900 }, x = ROW.box.x + ROW.box.w - 4;
+return fade(u * (1 - random), word(x, 657, RAG.count + " numbers", 28, O)) + fade(u * random, word(x, 657, RAG.count + " random numbers", 28, O)) +
 fade(v, C.path([[x0, 641], [x0, 648], [x1, 648], [x1, 641]], GREY, 3) + word((x0 + x1) / 2, 672, "computed from them", 28, { a: "middle", col: GREY }));
 }
+var DIE = 74, HOPS = [0.13, 0.23, 0.33, 0.43, 0.53, 0.63, 0.86], NEST = [ROW.box.x - 30 + 1.3, MID - 38.4 - 4 - 19, 38, 8], LIES = [3, 6, 2, 5, 1, 4, 5];
+function lies(k) { return k < 0 ? [96, 262] : k > 5 ? NEST : [ROW.W[k].cx, ROW.W[k].y - 10 - DIE / 2]; }
+function sits(u) { return u <= 0 ? "" : C.die(NEST[0], NEST[1], NEST[2], LIES[6], NEST[3]); }
+function frog(e) {
+var k = 0, a, b, u, t0, v, dy;
+while (k < 6 && e >= HOPS[k]) k += 1;
+t0 = k ? HOPS[k - 1] : 0.02; u = lin(e, t0 + (k ? 0.012 : 0), HOPS[k]); a = lies(k - 1); b = lies(k);
+v = lin(e, HOPS[6], 1); dy = 4 * (k === 6 ? 160 : k ? 100 : 40) * u * (1 - u);
+return fade(k ? 1 : 3 * u, C.die(mix(a[0], b[0], u), mix(a[1], b[1], k ? u : u * u) - dy, k === 6 ? mix(DIE, NEST[2], u) : DIE,
+u <= 0.06 && k ? LIES[k - 1] : u >= 0.92 ? LIES[k] : 1 + (5 * k + Math.floor(9 * u) * 7) % 6, k === 6 ? -360 * (1 - u) + NEST[3] + (u < 1 ? 0 : 17 * Math.sin(7 * Math.PI * v) * Math.pow(1 - v, 1.5)) : 360 * u));
+}
+function randomAgain(e) {
+var z = draw(N0, { on: { W: function () { return 0; } }, roll: e < 1 ? [3 * e, Math.min(1, 9 * lin(e, HOPS[0], 1), 7 * (1 - e))] : null });
+return z + SIX.map(function (k) {
+var M = ROW.W[k], u = lin(e, HOPS[k], HOPS[k] + 0.2);
+return NET.block(M.x, M.y + P4.shock(lin(e, HOPS[k], HOPS[k] + 0.13), 10), M.w, M.h, u > 0 ? P4.thrown(RAG.W0[k], u, k + 3) : RAG.W0[k], { role: "par" }) + C.name("W" + (k + 1), M.cx, ROW.nameY, 38);
+}).join("") + fade(0.72 * part(e, 0, 0.08) * (1 - part(e, 0.88, 1)), D.rect(ROW.box.x + ROW.box.w + 4, 205, 1824 - ROW.box.x - ROW.box.w, 440, C.PAPER)) + counted(1, 1 - 0.72 * part(e, 0, 0.08) * (1 - part(e, 0.88, 1)), part(e, HOPS[0], HOPS[0] + 0.1)) +
+(e < 1 ? frog(e) : sits(1));
+}
+function knocked(u) { return u >= 1 ? "" : fade(1 - part(u, 0.6, 1), C.die(mix(NEST[0], 100, u), NEST[1] - 90 * u - 200 * u * (1 - u), NEST[2], u <= 0 ? LIES[6] : 1 + Math.floor(8 * u) * 5 % 6, NEST[3] - 420 * u)); }
 var PX = 1250, PY = 700, PW = 574, PH = 208, f2n = function (v) { return show(v, 2); };
 var H = LP.hop({ x: PX, y: PY, w: PW, h: PH, x0: -0.68, x1: 0.3, y0: 6.6, y1: 14.4, v: V0, eps: RAG.eps, f: function (v) { return RAG.lossAt(3, 1, 2, v); }, tx: [-0.6, -0.4, -0.2, 0, 0.2], ty: [8, 10, 12, 14], cw: 5, n: 50 });
 function hopPlot(q) {
@@ -4933,50 +5041,61 @@ function update(n, u) {
 return fade(u, word(MX, 726, "Iteration " + n, 40, { w: 900 }) + LP.formula(MX + 330, 741, 42, ["_\u03b1", LP.OPS.eq, String(RAG.alpha)]) + LP.formula(MX, 850, 54, [{ n: "Wk" }, LP.OPS.to, { n: "Wk" }, LP.OPS.mi, "_\u03b1", 0.05, { n: "dWk" }]) +
 word(MX, 912, "for each of the six matrices", 28, { col: GREY }));
 }
+var LAND = LP.LAND;
+function landing(dW, u, op) {
+var q = LP.step(u);
+if (!q || op <= 0) return "";
+return fade(op, ROW.W.map(function (M, k) {
+var N = ROW.dW[k];
+return (q.white > 0 ? fade(q.white, D.rect(M.x - 1, M.y - 1, M.w + 1, M.h + 1, "#fff")) : "") + fade(q.out, NET.block(N.x, N.y + (M.cy - N.cy) * q.fly, N.w, N.h, dW[k], { max: 4, role: "calc" }));
+}).join("") + LP.copied(LENS.G, LENS.M, dW[3], q));
+}
 function iteration(n, t, known) {
-var T = known ? [0, 0.02, 0.32, 0.5, 0.66, 0.8, 1] : [0, 0.2, 0.42, 0.57, 0.71, 0.83, 1], a = after(n - 1), b = after(n), k;
+var T = known ? [0, 0.02, 0.42, 0.57, 0.71, 0.83, 1] : [0, 0.16, 0.48, 0.61, 0.73, 0.85, 1], a = after(n - 1), b = after(n), k, v = lin(t, T[1], T[2]), hit = LP.lamp(v, LAND - 0.06, 1);
 function at(i) { return part(t, T[i] + 0.02, T[i + 1] - 0.03); }
 function lamp(i) { return LP.lamp(t, T[i], T[i + 1]); }
-var s = between(a, b, { d: known ? 1 : at(0), W: at(1), X: at(2), P: at(3), l: at(4), L: at(5) }), all = function (v) { return function () { return v; }; };
-k = { on: { dW: all(1) }, up: 1, hotUp: known ? 0 : lamp(0), hotDown: all(lamp(1)), hotWays: lamp(2), chew: lamp(2) * Math.abs(Math.sin(9 * t * Math.PI)), lit: { dW: all(known ? lamp(1) * (1 - at(1)) : lamp(0)), W: all(lamp(1)), Q: lamp(2), X: lamp(2), P: lamp(3), l: lamp(4), L: lamp(5) } };
-return { z: draw(s, k) + lens(s.W, s.dW, { hot: lamp(1) > 0.5, lit: lamp(1), litd: known ? 0 : lamp(0) }), upto: n - 1 + at(5) };
+var s = between(a, b, { d: known ? 1 : at(0), W: LP.settled(v), X: at(2), P: at(3), l: at(4), L: at(5) }), all = function (v) { return function () { return v; }; };
+k = { on: { dW: all(1) }, up: 1, hotUp: known ? 0 : lamp(0), hotDown: all(lamp(1)), hotWays: lamp(2), chew: lamp(2) * Math.abs(Math.sin(9 * t * Math.PI)), lit: { dW: all(known ? LP.lamp(v, 0, LAND) : lamp(0)), W: all(hit), Q: lamp(2), X: lamp(2), P: lamp(3), l: lamp(4), L: lamp(5) } };
+return { z: draw(s, k) + lens(s.W, s.dW, { hot: lamp(1) > 0.5, lit: hit, litd: known ? LP.lamp(v, 0, LAND) : lamp(0) }) + landing(s.dW, v, 1), upto: n - 1 + at(5), hit: lin(v, LAND, 1) };
 }
-function still(n, u) { return draw(after(n), { on: { dW: 1 }, up: 1 }) + lens(after(n).W, after(n).dW, {}) + rings(u || 0); }
+function still(n, u) { return draw(after(n), { on: { dW: 1 }, up: 1, cap: u }) + lens(after(n).W, after(n).dW, {}) + rings(u || 0); }
 function run(a, b, t) {
 var x = a + (b - a) * (0.35 * t + 0.65 * t * t), n = Math.min(b - 1, Math.floor(x + 1e-9)), u = x - n, s = between(after(n), after(n + 1), { d: u, W: u, X: u, P: u, l: u, L: u });
-return { z: draw(s, { on: { dW: 1 }, up: 1 }) + lens(s.W, s.dW, {}), upto: x, n: Math.floor(x + 1e-9) };
+return { z: draw(s, { on: { dW: 1 }, up: 1 }) + lens(s.W, s.dW, {}) + landing(s.dW, u, 1 - part(t, 0.1, 0.3)), upto: x, n: Math.floor(x + 1e-9) };
 }
 function training(g) {
 var e, r, u;
-if (g(8) > 0) { r = run(3, N, g(8)); return (g(8) >= 1 ? still(N, g(9)) : r.z) + update(r.n, 1) + lossPlot(r.upto, g(9)); }
-e = g(7);
+if (g(9) > 0) { r = run(3, N, g(9)); return (g(9) >= 1 ? still(N, g(10)) : r.z) + update(r.n, 1) + lossPlot(r.upto, g(10)); }
+e = g(8);
 if (e > 0) {
 u = lin(e, 0.12, 0.56); r = u < 1 ? iteration(2, u) : iteration(3, lin(e, 0.58, 1));
 return (u <= 0 ? still(1) : r.z) + update(u <= 0 ? 1 : u < 1 ? 2 : 3, 1) + fade(part(e, 0, 0.08), lossPlot(e < 0.12 ? part(e, 0.05, 0.12) : r.upto));
 }
-e = g(6);
+e = g(7);
 if (e > 0) {
-u = lin(e, 0.16, 1); r = iteration(1, u, true);
-return (u > 0 ? r.z : draw(N0, { on: { dW: 1 }, up: 1 }) + lens(N0.W, N0.dW, {})) + fade(1 - part(e, 0, 0.08), hopPlot({ curve: 1, b: 1, leg: 1, down: 1, a: 1 }) + lines(1, 1, 1) + ratio([1, 1, 1])) + update(1, part(e, 0.07, 0.16));
+u = lin(e, 0.14, 1); r = iteration(1, u, true);
+return (u > 0 ? r.z : draw(N0, { on: { dW: 1 }, up: 1 }) + lens(N0.W, N0.dW, {})) + fade(1 - part(e, 0, 0.08), hopPlot({ curve: 1, b: 1, leg: 1, down: 1, a: 1 }) + lines(1, 1, 1) + ratio([1, 1, 1])) + update(1, part(e, 0.07, 0.14)) + knocked(r.hit) + counted(1 - part(r.hit, 0, 0.6), 0, 1);
 }
-if (g(5) > 0) return sweepAll(g(5)) + guessed(1, 0);
-if (g(3) > 0) return hopping(g(3), g(4)) + guessed(1, 1 - part(g(3), 0, 0.08));
+if (g(6) > 0) return sweepAll(g(6)) + counted(1, 0, 1) + sits(1);
+if (g(4) > 0) return hopping(g(4), g(5)) + counted(1, 1 - part(g(4), 0, 0.08), 1) + sits(1);
+if (g(3) > 0) return randomAgain(g(3));
 e = g(2);
-if (g(1) >= 1) return draw(N0, { lit: { W: function (k) { return LP.lamp(e, 0.08 * k, 0.08 * k + 0.22); } } }) + guessed(part(e, 0.4, 0.6), part(e, 0.7, 0.95));
+if (g(1) >= 1) return draw(N0, { lit: { W: function (k) { return LP.lamp(e, 0.08 * k, 0.08 * k + 0.22); } } }) + counted(part(e, 0.4, 0.6), part(e, 0.7, 0.95), 0);
 return g(1) > 0 ? zoomBack(g(1)) : LAST;
 }
 window.SLIDES.push({ title: "The training of the encoder", build: function (S) {
 var W4 = sym("parameters", "W_4"), NA = D.m("\\nabla"), LL = sym("losses", "L");
 C.say(S, [[1, "We zoom back: from the texts through the matrices of the encoder to the loss " + LL + "."],
 [2, "What can we change? Only the numbers in the matrices. All the rest is computed from them."],
-[3, "The hop of weekend 1, for one number of " + W4 + ": we add " + D.m("\\varepsilon") + " and compute everything again."],
-[4, "The ratio is " + NA + ". It goes on top of " + W4 + ", to the place of this number."],
-[5, "The same for every number of every matrix: each of the six matrices gets its " + NA + "."],
-[6, "The update changes the matrices, and with them the embeddings. The loss falls to " + l2(1) + ".<br>That is one iteration."],
-[7, "The loss after each iteration. Iterations 2 and 3: the same steps."],
-[8, "And again, up to iteration " + N + "."],
-[9, "The diagonal is close to 1: every question finds its document. The matrices are good now."]]);
-P4.goesOn(S, C.live(S, training, { dur: { 1: 3600, 2: 1800, 3: 5200, 4: 3400, 5: 4800, 6: 5000, 7: 6600, 8: 4500, 9: 600 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } }));
+[3, "Remember: at the start all these numbers are random."],
+[4, "The hop of weekend 1, for one number of " + W4 + ": we add " + D.m("\\varepsilon") + " and compute everything again."],
+[5, "The ratio is " + NA + ". It goes on top of " + W4 + ", to the place of this number."],
+[6, "The same for every number of every matrix: each of the six matrices gets its " + NA + "."],
+[7, "The update changes the matrices, and with them the embeddings. The loss falls to " + l2(1) + ".<br>That is one iteration."],
+[8, "The loss after each iteration. Iterations 2 and 3: the same steps."],
+[9, "And again, up to iteration " + N + "."],
+[10, "The diagonal is close to 1: every question finds its document. The matrices are good now."]]);
+P4.goesOn(S, C.live(S, training, { dur: { 1: 3600, 2: 1800, 3: 5600, 4: 5200, 5: 3400, 6: 4800, 7: 6200, 8: 8800, 9: 4800, 10: 900 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true } }));
 S.fact("4.8 starts where 4.7 ends", LAST.indexOf(way(0).frame()) < 0 ? "no" : "yes", "yes");
 S.fact("the loss at 0, 1, 2, 3 and the last iteration", [0, 1, 2, 3, N].map(l2).join(" "), "9.44 7.85 3.93 2.46 0.15");
 S.fact("the diagonal at the end", R[N].P.map(function (r, i) { return show(r[i], 2); }).join(" "), "0.98 0.95 0.97 0.99 0.97");
@@ -5046,7 +5165,7 @@ function lit(k) { return bell(lin(e, 0.585 + 0.047 * k, 0.642 + 0.047 * k)); }
 who = asker(REST.map(function (v, k) { return mix(LARGE[k] - (k === 1 ? dy : 0), v, home); }), function (n) { return mix(1, PALE, part(e, 0.27 + 0.022 * n, 0.32 + 0.022 * n)); });
 if (NEW.length) z += fade(skip, word(REST[0], MID + 108, "words it has never read", 26, { a: "middle", col: GREY, w: 500 }) + word(REST[0], MID + 140, "are skipped", 26, { a: "middle", col: GREY, w: 500 }));
 z += fade(come, move(EX + 60 * (1 - come), MID, E.shell(1, { chew: chewing(lin(e, 0.57, 0.88)), look: part(e, 0.86, 0.9) * (1 - part(e, 0.97, 1)) - part(e, 0.4, 0.45) * (1 - part(e, 0.58, 0.62)),
-s1: "the trained encoder" }) +
+cap: 1, s1: "the trained encoder" }) +
 E.draw(R[N].W, { lit: lit }) + E.words(1), K));
 z += arrow(REST[0] + 130 * REST[2] + 12, MOUTH - 28, part(e, 0.42, 0.5)) + arrow(EXIT + 19, V.x - 22, part(e, 0.86, 0.95));
 if (go > 0 && go < 1) z += fade(1 - part(go, 0.82, 1), move(mix(REST[0], MOUTH + 8, go), MID, bubble(function () { return PALE * (1 - part(go, 0, 0.3)); }), mix(REST[2], 0.12, go)));
@@ -5192,7 +5311,7 @@ return [3, 4, 5].map(function (m, i) { return NET.block(104 + 52 * i, y - 16, 36
 G.base + C.path(pts, WHITE, 5) + C.arrow([px, py], [px + r, py], { w: 5, head: 14 }) + C.arrow([px, py], [px + r * tip[0], py + r * tip[1]], { w: 5, head: 14 }) + D.circ(px, py, 5, INK) +
 C.paper(PAIR, px + r + 27, py - 4, 52) + slip(px + (r + 27) * tip[0], py - Math.max(50, (r + 21) * -tip[1]), 30, 1);
 }, function (y, u) {
-var x = 393, r = 39, a = 0, out = C.person(133, y, 78, COAT) + go(176, y, part(u, 0, 0.14), 32) + fade(part(u, 0.08, 0.24), C.encoder(266, y, 74, { chew: chewing(lin(u, 0.14, 0.36)) })) +
+var x = 393, r = 39, a = 0, out = C.person(133, y, 78, COAT) + go(176, y, part(u, 0, 0.14), 32) + fade(part(u, 0.08, 0.24), C.encoder(266, y, 74, { cap: 1, chew: chewing(lin(u, 0.14, 0.36)) })) +
 go(314, y, part(u, 0.28, 0.4), 32);
 ASK.P.forEach(function (p, k) {
 var b = a + 2 * Math.PI * p, pts = [[x, y]], m;

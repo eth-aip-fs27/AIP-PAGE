@@ -149,7 +149,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
   `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
-  `setup`, `w3-rag/competition/page/`, commit `1594bbc`. `index.html` holds the four pieces one at a time under a bar; a
+  `setup`, `w3-rag/competition/page/`, commit `bb725cb`. `index.html` holds the four pieces one at a time under a bar; a
   piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`. The pages load nothing from other hosts and ask search
   engines to leave them out. A new version: that folder's `publish.sh`.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
@@ -783,3 +783,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   weekend 3's speed dating and the useless shop recopied, setup `c14f770`: light pages, no slide changed; KaTeX after
   the pages' own scripts: the first slide of speed dating needs 122 KB in place of 195 (517 before 28 December); at 400
   kbit/s and 400 ms it stands after 3.9 s in place of 4.5 s (11.1 s); only these pages copied.
+- 2026-12-28 (Carlos, 27 December: "It is taking ages to load the viz in my iphone", "Yes, proceed." for every module):
+  weekend 3's WattBot pages recopied, setup `bb725cb`: light pages, no slide changed; KaTeX after the page's own
+  scripts: the first slide needs 190 KB in place of 263 (808 before 28 December); at 400 kbit/s and 400 ms it stands
+  after 4.9 s in place of 6.3 s (17.5 s); only these pages copied.

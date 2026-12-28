@@ -126,9 +126,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `001b074`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
-  `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
+  `public/viz/we3/contrastive-learning-sketch/` (`index.html` and the pages `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
-  `softmax_rows.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `c14f770`. Linked on weekend 3's
+  `softmax_rows.html`; the scenes 1 and 2 stand on `1_speed_dating.html`, the address of the old second page leads to
+  its slides 8 to 14), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `cff8e2d`. Linked on weekend 3's
   page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
@@ -823,3 +824,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-28 (one colour per meaning, in motion too): w1-cx-private `54e21f3`. The products of the weights fly in
   Lime, the colour of the weight (scene 21, session 3, exercises 1 to 3); on the market's page 3 the products of a
   prediction fly in Mint (scenes 36 and 37). Before, in White.
+- 2026-12-28: the speed dating of the contrastive learning sketch reworked after Carlos's review of 28 December 2026
+  (setup `cff8e2d`): the ratings first, then the target from -1 to 1, the mission in Carlos's words, the two matrices
+  named from the first guess on, the guessed ratings beside the actual ones; both scenes on one page of 14 slides, Back
+  goes one click back across the pages.

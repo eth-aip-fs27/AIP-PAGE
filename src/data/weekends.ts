@@ -83,7 +83,7 @@ const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
 const LINEAR_ALGEBRA = linearAlgebra('06_recaps/06_recaps_1_linear_algebra.html');
 /** Parts 4 to 6 (the carrier's fee, the neural network, eight functions); sessions 4 and 5 as detours. */
 const NEURAL_NETWORKS = linearAlgebra('06_recaps/06_recaps_2_neural_networks.html');
-/** The market of Ur: pages 1 to 4; coding exercise sessions 1 to 3 as detours from pages 1 to 3. */
+/** The market, a supermarket: pages 1 to 4; coding exercise sessions 1 to 3 as detours from pages 1 to 3. */
 const MARKET = linearAlgebra('06_recaps/06_recaps_3_market.html');
 /** Exercises 1 to 5. */
 const EXERCISES = linearAlgebra('03_exercises/03_exercises.html');

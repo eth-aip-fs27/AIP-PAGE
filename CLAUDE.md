@@ -123,22 +123,22 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `c763771`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
+  `ff7294a`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
-  `softmax_rows.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `944bca4`. Linked on weekend 3's
+  `softmax_rows.html`), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `ff7294a`. Linked on weekend 3's
   page; its files load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `5a31cb7`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `ff7294a`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `3d6d958`. Its chip stands in the row Friday
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `ff7294a`. Its chip stands in the row Friday
   12:00, Agentic RAG; the page continues HNSW's story. It loads nothing from other hosts and asks search engines to
   leave it out. A new version: that folder's `source/check/publish.sh`.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
@@ -717,3 +717,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   weekend 1's Babylonian square root and quantum computing recopied, w1-lecture-material `f01972a`: light pages, no
   slide changed; before the first slide 219 KB in place of 759 (Babylonian) and 173 in place of 335 (quantum), on a slow
   connection (400 kbit/s) after 5.4 s in place of 16.5 s and 4.5 s in place of 7.8 s; only these pages copied.
+- 2026-12-28 (Carlos, 27 December: "It is taking ages to load the viz in my iphone", "Yes, proceed." for every module):
+  weekend 3's Matchmaker, speed dating and the useless shop, Lonely Socks and The lost parcels recopied, setup
+  `ff7294a`: light pages, no slide changed; each page sends 186 to 267 KB in place of 462 to 604; only these pages
+  copied.

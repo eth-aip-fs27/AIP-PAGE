@@ -51,10 +51,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
-| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `adc0f9f` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `adc0f9f` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `adc0f9f` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `adc0f9f` |
+| `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `a45cdc6` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `a45cdc6` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `a45cdc6` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `a45cdc6` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `986d837` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
@@ -799,3 +799,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   question, the whole network with its three layers, the three purchases at once. The module has 52 scenes: part 5 is
   scenes 38 to 42, part 6 scenes 43 to 52; the addresses `#part-1` to `#part-6` stay. Session 5 and exercise 5 with the
   pages' words.
+- 2026-12-28 (Carlos, 27 December: "Show 3 the most relatable ones, and then offer a menu where the person can explore on
+  their own each of the scenarios"): part 6, w1-cx-private `a45cdc6`: three curves of everyday life (scenes 44 to 47), then
+  the menu (scene 48); the eight functions lie beside the road (`#part-6&49` to `#part-6&56`). The module has 48 scenes.
+  A fee of 0 is lit on scene 42 and in exercise 4.

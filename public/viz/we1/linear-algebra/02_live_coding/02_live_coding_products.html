@@ -4737,7 +4737,7 @@ var vcol = (v || nOf(nc, function () { return false; })).map(function (q) { retu
 var rowsW = cut ? (W.length === NI && !ex ? nOf(NI, function (i) { return i; }) : false) : null;
 var stacks = [{ W: Wd, rows: rowsW, icons: In.icons, lampIcons: In.lampIcons, b: tall ? null : b || nOf(nc, function () { return false; }),
 res: res ? [res] : null, at: "place", colours: In.colours }];
-var feeSt = { W: vcol, icons: ["donkey"], b: [isNum(c) ? c : false], res: yok ? [[yv]] : null };
+var feeSt = { W: vcol, icons: ["donkey"], b: [isNum(c) ? c : false], res: yok ? [[yv === 0 ? "0" : yv]] : null };
 if (fee0) stacks.push(feeSt);
 var Fk = new D.Falk(G, { x: xIn, y: y, head: KS.head, input: { rows: [x], faces: In.faces, heads: In.heads }, stacks: stacks });
 var St = Fk.stacks[0], ic = Fk.input.cy[0], Ff = Fk, Fs = fee0 ? Fk.stacks[1] : null, fp = "stack 2 ", Gf = G;

@@ -2909,11 +2909,13 @@ doc.addEventListener("fullscreenchange", syncFull);
 doc.addEventListener("webkitfullscreenchange", syncFull);
 D.run = function (SC, o) {
 o = o || {};
-var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, total = o.total || first + N - 1;
+var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+var total = o.total || first + R - 1;
+function place(idx) { return Math.min(idx, R - 1); }
 var suffix = o.suffix || "AI Project";
 var q = new URLSearchParams(location.search);
 function footer(S, idx, onBack, onNext) {
-var k = first - 1 + idx, h = "", sq = D.footSquares(total), top = (24 - sq.size) / 2;
+var k = first - 1 + place(idx), h = "", sq = D.footSquares(total), top = (24 - sq.size) / 2;
 for (var i = 0; i < total; i += 1) {
 h += '<div class="sq' + (i <= k ? " on" : "") + '" style="left:' + (i * sq.pitch) + "px; top:" + top + "px" +
 (sq.size < 24 ? "; width:" + sq.size + "px; height:" + sq.size + "px; border-width:" + sq.edge + "px" : "") + '"></div>';
@@ -2933,9 +2935,9 @@ S.foot = { idx: idx, back: back.el.firstChild, next: next.el.firstChild };
 fade(S, 1);
 }
 function fade(S, b) {
-var f = S.foot, k = first - 1 + f.idx;
-f.back.classList.toggle("off", k === 0 && b <= 1 && !o.prev);
-f.next.classList.toggle("off", k === total - 1 && b >= S.beats && !o.next);
+var f = S.foot, k = first - 1 + f.idx, road = f.idx < R;
+f.back.classList.toggle("off", road && k === 0 && b <= 1 && !o.prev);
+f.next.classList.toggle("off", road && k === total - 1 && b >= S.beats && !o.next);
 }
 function build(i, st) {
 var S = new D.Stage(st);
@@ -3340,7 +3342,7 @@ Sj.finish();
 Sj.root.remove();
 }
 for (var c = 0; c < N; c += 1) {
-var nameJ = "scene " + (first + c), nxt = c + 1 < N, Sj = null, Bj = 0, mid;
+var nameJ = "scene " + (first + c), nxt = c + 1 < N && c < R, Sj = null, Bj = 0, mid;
 try {
 Sj = jumpTo(c, "last", nxt ? firstInk[c + 1] : null, nxt);
 Bj = Sj.beats;
@@ -3392,7 +3394,7 @@ S.kept = kept;
 SC[cur].build(S);
 footer(S, cur, back, next);
 beat = b === "last" ? S.beats : Math.max(1, Math.min(S.beats, b || 1));
-document.title = (first + cur) + ". " + SC[cur].title + ": " + suffix;
+document.title = (first + place(cur)) + ". " + SC[cur].title + ": " + suffix;
 setHash();
 if (still) { S.apply(beat, false); return; }
 S.apply(0, false);
@@ -3401,11 +3403,13 @@ requestAnimationFrame(function () { S.apply(beat, true, b === "last"); });
 }
 function next() {
 if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); }
-else if (cur < N - 1) go(cur + 1, 1);
+else if (cur >= R) go(R - 1, "last");
+else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
 if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); }
+else if (cur >= R) go(R - 1, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
 }
@@ -3417,7 +3421,7 @@ document.addEventListener("keydown", function (e) {
 if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " " || e.key === "Enter") { e.preventDefault(); next(); }
 else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") { e.preventDefault(); back(); }
 else if (e.key === "Home") go(0, 1);
-else if (e.key === "End") go(N - 1, 1);
+else if (e.key === "End") go(R - 1, 1);
 });
 global.addEventListener("hashchange", fromHash);
 D.fit(stage);
@@ -3426,7 +3430,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fromHash);
 })(window);
 
 </script>
-<script>AIPpart(72)</script>
+<script>AIPpart(71)</script>
 <script id="aip-recap-piece">
 (function (global) {
 "use strict";
@@ -3815,7 +3819,7 @@ window.AIP_MODEL = {
 };
 
 </script>
-<script>AIPpart(78)</script>
+<script>AIPpart(77)</script>
 <script id="aip-people">
 window.PEOPLE = {
 anna: '<g stroke-linejoin="round" stroke-linecap="round"><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:32"/><path d="M70,246 L70,322" style="fill:none;stroke:var(--dlInk);stroke-width:31"/><path d="M106,246 L106,322" style="fill:none;stroke:var(--dlInk);stroke-width:31"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlInk);stroke:var(--dlInk);stroke-width:17"/><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:24"/><path d="M70,246 L70,322" style="fill:none;stroke:var(--dlWhite);stroke-width:23"/><path d="M106,246 L106,322" style="fill:none;stroke:var(--dlWhite);stroke-width:23"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlWhite);stroke:var(--dlWhite);stroke-width:9"/><path d="M86,14 C48,14 33,42 34,74 C35,104 24,118 20,134 C36,146 62,142 74,128 L118,90 L126,50 C122,28 106,14 86,14 Z" style="fill:var(--dlAmberWord)"/><path d="M70,246 L70,322" style="fill:none;stroke:var(--dlWhite);stroke-width:14"/><path d="M106,246 L106,322" style="fill:none;stroke:var(--dlWhite);stroke-width:14"/><path d="M60,318 L80,318 C92,320 98,326 98,334 L60,334 Z" style="fill:var(--dlRoseWord)"/><path d="M96,318 L116,318 C128,320 134,326 134,334 L96,334 Z" style="fill:var(--dlRoseWord)"/><path d="M72,112 L100,112 C112,112 118,120 120,132 L140,246 C110,256 60,256 34,246 L54,132 C56,120 62,112 72,112 Z" style="fill:var(--dlRose)"/><path d="M72,112 C62,112 56,120 54,132 L34,246 C42,249 52,251.5 62,252.5 L76,112 Z" style="fill:var(--dlRoseWord)"/><path d="M84,100 L92,100 C95.31,100 98,102.69 98,106 L98,112 C98,115.31 95.31,118 92,118 L84,118 C80.69,118 78,115.31 78,112 L78,106 C78,102.69 80.69,100 84,100 Z" style="fill:var(--dlWhite)"/><path d="M129,66 C129,90.3 109.75,110 86,110 C62.25,110 43,90.3 43,66 C43,41.7 62.25,22 86,22 C109.75,22 129,41.7 129,66 Z" style="fill:var(--dlWhite)"/><path d="M44,78 C40,40 58,20 88,19 C112,19 128,36 129,58 C112,56 92,48 80,38 C76,54 62,68 44,78 Z" style="fill:var(--dlAmberWord)"/><circle cx="94" cy="70" r="4.6" style="fill:var(--dlInk)"/><circle cx="116" cy="70" r="4.6" style="fill:var(--dlInk)"/><path d="M97,87 C101,93 110,93 114,87" style="fill:none;stroke:var(--dlInk);stroke-width:3.6"/><circle cx="84" cy="84" r="6" style="fill:var(--dlRose)"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlInk);stroke-width:21"/><path d="M98,134 C110,160 124,178 140,182 L188,176" style="fill:none;stroke:var(--dlWhite);stroke-width:15"/><path d="M98,134 C106,152 114,164 122,172" style="fill:none;stroke:var(--dlInk);stroke-width:26"/><path d="M98,134 C106,152 114,164 122,172" style="fill:none;stroke:var(--dlRose);stroke-width:20"/></g>',
@@ -3966,7 +3970,7 @@ S.add('<div style="position:absolute; right:0; top:0;"><a class="btn" href="' + 
 D.FOOT.full - T.Gutter, D.FOOT.y, { in: inB, motion: motion });
 }
 function say(S, sc, list, o) {
-D.chrome(S, (sc.num < 10 ? "0" : "") + sc.num, KICK);
+D.chrome(S, (sc.place < 10 ? "0" : "") + sc.place, KICK);
 var box = D.say(S, list, { title: sc.title, w: o && o.w });
 if (o && o.w) box.querySelector(".title").style.maxWidth = "520px";
 }
@@ -5115,7 +5119,7 @@ return { name: cap(E.who), x: E.x, h1: E.h, h2: h2, y: D.inner(h2, VA) + C0,
 keys: [E.keys[0], E.keys[2]].concat([["h2_1", "fee1new"], ["h2_2", "fee2new"], ["Lea h2", "Lea fee new"]][r]) };
 });
 function tell(S, sc, list, w) {
-D.chrome(S, "" + sc.num, KICK);
+D.chrome(S, "" + sc.place, KICK);
 D.say(S, [], { title: sc.title, w: 900 });
 function top(k, b) {
 return list.slice(0, k).reduce(function (y, q) { return q[2] && q[2] <= b ? y : y + 1.25 * T.Statement * q[3] + 26; }, 355);
@@ -5147,7 +5151,7 @@ function all(k) { return rows.map(function (N) { return N[k]; }); }
 return new D.Falk(G5, { x: 870, y: 600, head: 56, input: { rows: all("x") }, stacks: [
 { W: WR, icons: ["coin", "weight"], b: B, lamps: all("h1"), at: "place", colours: COL },
 { W: W2, rows: false, sym: 16, b: B2, lamps: all("h2"), at: "place", colours: COL },
-{ W: VCOL, rows: false, sym: 16, b: [C0], res: rows.map(function (N) { return [N.y]; }) }] });
+{ W: VCOL, rows: false, sym: 16, b: [C0], res: rows.map(function (N) { return [N.y === 0 ? "0" : N.y]; }) }] });
 }
 function facts5(S, rows) {
 F(S, "W", WR);
@@ -5271,7 +5275,9 @@ capt(S, "The fees: " + NEW5[0].y + ", " + NEW5[1].y + " and " + money(NEW5[2].y)
 session(S, 5, 3, "popIn");
 } }
 ];
-var FN7 = M.functions, LAMPS7 = M.lamps.counts, ST7 = { n: M.lamps.start, x: {}, ecl: null, live: null };
+var ORDER7 = ["day", "stop", "boy", "seats", "ahv", "piano", "co2", "ice"];
+var FN7 = ORDER7.map(function (s) { return M.functions.filter(function (f) { return f.slug === s; })[0]; });
+var LAMPS7 = M.lamps.counts, ST7 = { n: M.lamps.start, x: {}, ecl: null, live: null };
 FN7.forEach(function (f) { ST7.x[f.slug] = f.x.default; });
 var SAY7 = { day: "The hours from sunrise to sunset in Zurich, over a year.",
 stop: "The distance a car needs to stop, by its speed.",
@@ -5282,7 +5288,7 @@ piano: "The pitch of each key of a piano.",
 co2: "The warming of the Earth, by the CO2 in the air.",
 ice: "The temperature of 1 kg of ice as energy goes in." };
 var BIG7 = { x: 780, y: 270, w: 920, h: 520 }, SMALL7 = { x: 760, y: 150, w: 580, h: 330 }, LB7 = 870;
-var MENU7 = { x: 680, y: 252, pitch: 86, dom: 1420 };
+var BM7 = { x: D.GRID.left, y: 904 };
 function rnd7(v, d) { var k = Math.pow(10, d), r = Math.round(v * k) / k; return r === 0 ? 0 : r; }
 function net7(f, n, x) {
 var N = f.nets[String(n)], z = N.t.map(function (t) { return rnd7(x - t, f.x.dec); }), y = N.c;
@@ -5351,10 +5357,10 @@ return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
 return pts[pts.length - 1][1];
 }
 function graph7(f, P) {
-var X = f.x, Y = f.y;
+var X = f.x, Y = f.y, top = P.top || 20;
 return new D.Graph({ x: P.x, y: P.y, x0: X.lo, x1: X.hi, kx: (P.w - 40) / (X.hi - X.lo), y0: Y.lo, y1: Y.hi,
-ky: (P.h - 40) / (Y.hi - Y.lo), pad: 20, padTop: 20, padX: 20, marksX: X.ticks, marksY: Y.ticks, ticksX: X.ticks,
-ticksY: Y.ticks, unitX: X.unit, unitY: Y.unit });
+ky: (P.h - 20 - top) / (Y.hi - Y.lo), pad: 20, padTop: top, padX: 20, marksX: X.ticks, marksY: Y.ticks, ticksX: X.ticks,
+ticksY: Y.ticks, unitX: X.unit, unitY: Y.unit, size: P.size });
 }
 function source7(f) { var k = 0; return f.source.text.replace(/%s/g, function () { return String(f.source.nums[k++]); }); }
 function hdots7(cx, cy) { var o = ""; for (var k = -1; k <= 1; k += 1) o += D.circ(cx + 24 * k, cy, 6, V("UnlitFig")); return o; }
@@ -5420,6 +5426,7 @@ return D.rect(X - w / 2, top, w, bot - top, col) + D.rect(X - tk / 2, top, tk, w
 D.fig(p.x, p.y, s, T.Value, col, { weight: 700, anchor: p.anchor });
 }
 function replay7() { global.dispatchEvent(new HashChangeEvent("hashchange")); }
+function open7(num) { global.history.replaceState(null, "", "#" + num); replay7(); }
 function buttons7(S, inB) {
 var h = '<div style="position:relative; display:flex; align-items:center; gap:8px; height:56px;">' +
 D.txt("Lamps", T.RunHead, "bold grey", "margin-right:8px;");
@@ -5497,6 +5504,8 @@ F(S, s + " c", q.c);
 F(S, s + " y", q.y);
 F(S, s + " gap", q.gap[0]);
 say(S, sc, [{ text: SAY7[s], in: 1 }, { text: "More lamps, a smaller largest gap.", in: 12 }]);
+S.add('<div class="btn" style="position:relative; white-space:nowrap;">Back to the menu</div>', BM7.x, BM7.y, { in: 1 })
+.el.firstChild.addEventListener("click", function () { open7(MENU.num); });
 var gb = graph7(f, BIG7), bb = [gb.box.x, gb.box.y, gb.box.w, gb.box.h];
 S.leave(S.svg(gb.plot() + gb.axes(), { in: 1 }), 3, "crossFade");
 S.leave(S.svg(gb.curve(pts, { col: "Sky", w: 4 }), { in: 2, motion: "drawOn" }), 3, "crossFade");
@@ -5551,24 +5560,114 @@ S.svg(gb.curve(pts, { col: "Sky", w: 4 }), { in: 11, delay: T.CrossFade });
 S.svg(gb.stairs(q.t, q.v, q.c, { col: "Mint", w: 6 }).join(""), { in: 11, delay: T.CrossFade + T.Fade, motion: "drawOn" });
 S.svg(gap7(gb, q, pts, f), { in: 12 });
 }
-function scene7(f) { return { title: f.name, build: function (S) { build7(S, this, f); } }; }
-function menu7() {
-return { title: "Eight functions", build: function (S) {
-var self = this;
-say(S, this, [{ text: "A network of lamps follows each curve.", in: 1 }]);
-FN7.forEach(function (f, k) {
-var it = S.add('<div style="position:relative; width:' + (RIGHT - MENU7.x) + 'px; height:72px; cursor:pointer;">' +
-D.txt(f.name, 52, "black", "position:absolute; left:0; top:10px;") +
-D.txt(f.domain, T.Label, "bold grey", "position:absolute; left:" + (MENU7.dom - MENU7.x) + "px; top:21px;") + "</div>",
-MENU7.x, MENU7.y + k * MENU7.pitch, { in: 1 });
-it.el.firstChild.addEventListener("click", function () {
-global.history.replaceState(null, "", "#" + (self.num + 1 + k));
-replay7();
-});
+function scene7(f) { return { title: f.name, side: true, build: function (S) { build7(S, this, f); } }; }
+function by7(slug) { return FN7[ORDER7.indexOf(slug)]; }
+function facts7(S, f, source) {
+F(S, f.slug + " x axis", f.x.ticks);
+F(S, f.slug + " y axis", f.y.ticks);
+if (source && f.source.nums.length) F(S, f.slug + " source", f.source.nums);
+}
+function stairs7(g, q, w) {
+return D.pline(g.stairPts(q.t, q.v, q.c).map(function (p) { return [g.X(p[0]), g.Y(p[1])]; }), V("Mint"), w,
+{ join: "miter", cap: "square" });
+}
+function count7(g, q, size) {
+return D.label(g.box.x + g.box.w - 20, g.box.y + 0.55 * g.padTop, q.t.length + " lamps", size, V("Mint"), "end");
+}
+var ROW7 = { x: 160, y: 480, pitch: 598, w: 368, h: 300, top: 56, size: 38 };
+function row7() {
+return { title: "Curves of everyday life", lamps: true, build: function (S) {
+tell(S, this, [["The same kind of network can follow a curve.", 1, 0, 1]], 900);
+ORDER7.slice(0, 3).forEach(function (s, k) {
+var f = by7(s), R = ROW7, q = net7(f, 8, f.x.default), d = 2 * POP * k, t = d + T.Fade + T.DrawOn;
+var g = graph7(f, { x: R.x + k * R.pitch, y: R.y, w: R.w, h: R.h, top: R.top, size: R.size });
+facts7(S, f);
+S.svg(g.plot() + g.axes() + D.label(g.box.x, g.figY() + 62, f.name, 36, V("Ink")), { in: 1, delay: d });
+S.svg(g.curve(pts7(f), { col: "Sky", w: 4 }), { in: 1, delay: d + T.Fade, motion: "drawOn" });
+S.svg(stairs7(g, q, 5), { in: 1, delay: t, motion: "drawOn" });
+S.svg(count7(g, q, 30), { in: 1, delay: t + T.Fade });
 });
 } };
 }
-var P6 = [separator(6), menu7()].concat(FN7.map(scene7));
+var STORY7 = { x: 900, y: 270, w: 800, h: 520, top: 72 };
+var NET7 = { y: 716, x: [96, 134], lamps: [294, 264], out: [622, 110], h: 90, lh: 124, dy: 58, size: 30 };
+function box7(b, face, word) {
+return D.rect(b[0], NET7.y - NET7.h / 2, b[1], NET7.h, V("Box")) +
+D.panel("lit", face, b[0] + b[1] / 2, NET7.y, b[1] - 26, NET7.h - 26, word || "", { halo: 5, fs: 40 });
+}
+function arrow7(a, b) {
+var y = NET7.y;
+return D.line(a, y, b - 16, y, V("Ink"), 5) + D.poly([[b, y], [b - 20, y - 11], [b - 20, y + 11]], V("Ink"));
+}
+function lamps7(h) {
+var L = NET7.lamps, per = h.length / 2, p = (L[1] - 16) / per, r = per > 4 ? 11 : 21, hl = per > 4 ? 2.5 : 4;
+return h.map(function (on, j) {
+var x = L[0] + 8 + p * (j % per + 0.5), y = NET7.y + (j < per ? -0.5 : 0.5) * NET7.dy;
+if (!on) return D.circ(x, y, r, V("Unlit"));
+return '<g class="pn" data-d="' + (T.Fade + T.Stagger * j) + '">' + D.circ(x, y, r + hl, V("RHalo"), { cls: "halo" }) +
+D.circ(x, y, r, V("White"), { cls: "face" }) + "</g>";
+}).join("");
+}
+function story7(slug, word, at, list) {
+var f = by7(slug);
+return { title: f.name, lamps: true, build: function (S) {
+var g = graph7(f, STORY7), pts = pts7(f), N = NET7, x = F(S, slug + " x", f.x.default), q = net7(f, 8, x), more = net7(f, 16, x);
+var quick = at[0] === at[1], mid = [N.x, N.lamps, N.out].map(function (b) { return b[0] + b[1] / 2; });
+facts7(S, f, true);
+F(S, slug + " lamps", q.h);
+tell(S, this, list, 560);
+S.svg(g.plot() + g.axes(), { in: 1 });
+S.svg(g.curve(pts, { col: "Sky", w: 4 }), { in: 1, delay: T.Fade, motion: "drawOn" });
+capt(S, source7(f), { to: [g.box.x, g.box.y, g.box.w, g.box.h], side: "above", in: 1, delay: T.Fade + T.DrawOn });
+var t1 = quick ? 4 * POP : T.Fade, t2 = T.CrossFade;
+S.leave(S.svg(stairs7(g, q, 6), { in: at[1], delay: t1, motion: "drawOn" }), at[2], "crossFade");
+S.leave(S.svg(count7(g, q, 36), { in: at[1], delay: t1 + T.DrawOn }), at[2], "crossFade");
+S.svg(stairs7(g, more, 6), { in: at[2], delay: t2, motion: "drawOn" });
+S.svg(count7(g, more, 36), { in: at[2], delay: t2 + T.DrawOn });
+function net(mk, d, motion) { return S.svg(mk, quick ? { in: at[0] } : { in: at[0], delay: d * POP, motion: motion }); }
+function asks(n) { return D.label(mid[1], N.y + N.lh / 2 + 30, n + " lamps: past each limit?", N.size, V("Ink"), "middle"); }
+net(mark7(g, x, at7(pts, x)), 0, "drawOn");
+net(box7(N.x, "Sky", word), 2, "popIn");
+if (!word) D.symC(S, "x", mid[0], N.y - 7, 56, { in: at[0], delay: quick ? 0 : 3 * POP });
+net(arrow7(N.x[0] + N.x[1] + 6, N.lamps[0] - 4), 3, "drawOn");
+net(D.rect(N.lamps[0], N.y - N.lh / 2, N.lamps[1], N.lh, V("Box")), 5);
+S.leave(net(lamps7(q.h), 5), at[2], "crossFade");
+S.leave(net(asks(8), 5), at[2], "crossFade");
+S.svg(lamps7(more.h), { in: at[2], delay: T.Fade });
+S.svg(asks(16), { in: at[2], delay: T.Fade });
+net(arrow7(N.lamps[0] + N.lamps[1] + 6, N.out[0] - 4), 9, "drawOn");
+net(box7(N.out, "Mint"), 11, "popIn");
+D.symC(S, "y", mid[2], N.y - 7, 56, { in: at[0], delay: quick ? 0 : 12 * POP });
+net(["sum of", "the steps"].map(function (s, k) {
+return D.label(mid[2], N.y - N.h / 2 - 62 + 36 * k, s, N.size, V("Ink"), "middle");
+}).join(""), 12);
+} };
+}
+var CARD7 = { x: 96, y: 436, w: 414, h: 240, gap: 24, pad: 14, plot: 150, size: 34 };
+function menu7() {
+return { title: "Explore on your own", build: function (S) {
+var self = this, C = CARD7, w = C.w - 2 * C.pad;
+tell(S, this, [['Pick a curve; "Back to the menu" returns here. Next goes on to the exercises.', 1, 0, 1]], 1400);
+FN7.forEach(function (f, k) {
+var g = graph7(f, { x: 0, y: 0, w: w, h: C.plot });
+var it = S.add('<div style="position:relative; box-sizing:border-box; width:' + C.w + "px; height:" + C.h + "px; border:2px solid " +
+V("Ink") + '; cursor:pointer;"><div style="position:absolute; left:' + (C.pad - 2) + "px; top:" + (C.pad - 2) + 'px;">' +
+D.svgBox(w, C.plot, g.plot() + g.curve(pts7(f), { col: "Sky", w: 4 })) + "</div>" +
+D.txt(f.name, C.size, "black", "position:absolute; left:" + (C.pad - 2) + "px; top:" + (C.pad + C.plot + 20) + "px;") + "</div>",
+C.x + (k % 4) * (C.w + C.gap), C.y + Math.floor(k / 4) * (C.h + C.gap), { in: 1 });
+it.el.firstChild.addEventListener("click", function () { open7(self.num + 1 + k); });
+});
+} };
+}
+var MENU = menu7();
+var P6 = [separator(6), row7(),
+story7("day", "day", [2, 3, 4], [[SAY7.day, 1, 3, 2], ["The network asks: is the day past each limit?", 2, 4, 2],
+["Each lit lamp adds its step: a staircase along the curve.", 3, 0, 2, 900], ["More lamps, smaller steps.", 4, 0, 1, 900]]),
+story7("stop", null, [2, 2, 3], [[SAY7.stop, 1, 3, 2], ["The same network, other numbers.", 2, 0, 1],
+["More lamps, smaller steps.", 3, 0, 1, 900]]),
+story7("boy", null, [2, 2, 3], [[SAY7.boy, 1, 3, 1], ["The same network, other numbers.", 2, 0, 1],
+["More lamps, smaller steps.", 3, 0, 1, 900]]),
+MENU].concat(FN7.map(scene7));
 var PAGES = [
 { file: "01_products_1_inner.html", title: "The inner product", scenes: P1 },
 { file: "01_products_2_matvec.html", title: "The matrix-vector product", scenes: P2 },
@@ -5577,10 +5676,12 @@ var PAGES = [
 { file: "01_products_5_network.html", title: "The neural network", scenes: P5 },
 { file: "01_products_6_functions.html", title: "Functions and their networks", scenes: P6 }
 ];
-var ALL = P1.concat(P2, P3, P4, P5, P6);
+var ALL = P1.concat(P2, P3, P4, P5, P6), ROAD = onRoad(ALL).length;
+function onRoad(scenes) { return scenes.filter(function (sc) { return !sc.side; }); }
 ALL.forEach(function (sc, i) {
 var build = sc.build;
 sc.num = i + 1;
+sc.place = Math.min(sc.num, ROAD);
 sc.build = function (S) { var r = build.call(this, S); capsOut(S); return r; };
 });
 var FLOOR = { word: 27.4, figure: 37.9, "math base": 27.4, "math script": 19.18 };
@@ -5698,6 +5799,7 @@ minimal(st, num, b);
 }
 Object.keys(base).forEach(function (v) { ok[v] = 1; });
 if (sc.road) PARTS.forEach(function (t, k) { ok[k + 1] = 1; });
+if (sc.lamps) LAMPS7.forEach(function (n) { ok[n] = 1; });
 S.facts.forEach(function (f) { ints(f.shown).forEach(function (v) { ok[v] = 1; }); });
 texts.forEach(function (s) {
 ints(s).forEach(function (v) {
@@ -5742,13 +5844,13 @@ sc.build(S);
 return S.beats;
 }
 function page(n) {
-var q = new URLSearchParams(global.location.search), scenes = ALL, first = 1, o = { suffix: SUFFIX, total: ALL.length };
+var q = new URLSearchParams(global.location.search), scenes = ALL, first = 1, o = { suffix: SUFFIX, total: ROAD };
 if (n > 0) {
 scenes = PAGES[n - 1].scenes;
 first = scenes[0].num;
 o.next = n < PAGES.length ? PAGES[n].file : "../03_exercises/03_exercises_1_inner.html";
 if (n > 1) {
-var prev = PAGES[n - 2].scenes, last = prev[prev.length - 1];
+var prev = onRoad(PAGES[n - 2].scenes), last = prev[prev.length - 1];
 o.prev = PAGES[n - 2].file + "#" + last.num + "." + lastClick(last);
 }
 }
@@ -5760,9 +5862,9 @@ D.run(scenes, o);
 if (q.has("audit")) extraAudit(scenes, first);
 }
 function recap(scenes, o) {
-var R = global.AIPR;
-if (!R || !R.on || !scenes.length) return;
-var b = lastClick(scenes[scenes.length - 1]), end = "#" + (o.first + scenes.length - 1) + (b > 1 ? "." + b : "");
+var R = global.AIPR, road = onRoad(scenes), n = road.length;
+if (!R || !R.on || !n) return;
+var b = lastClick(road[n - 1]), end = "#" + (o.first + n - 1) + (b > 1 ? "." + b : "");
 if (global.location.hash === "#end") global.history.replaceState(null, "", end);
 R.engine({ first: "#" + o.first, last: end, prev: o.prev, next: o.next });
 }

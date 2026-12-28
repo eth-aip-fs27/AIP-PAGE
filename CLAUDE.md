@@ -123,7 +123,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `ff7294a`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
+  `87236c2`. Linked on weekend 3's page; it loads nothing from the network and asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and one file per finished scene: `1_speed_dating.html`,
@@ -766,3 +766,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   the pages' own scripts: the first slide needs 192 KB (Lonely Socks) and 126 KB (The lost parcels) in place of 267 and
   200 (604 and 462 before 28 December); at 400 kbit/s and 400 ms it stands after 4.4 s and 3.0 s (12.9 s and 9.9 s);
   only these pages copied.
+- 2026-12-28 (Carlos: "compute the inner product in front of the participant so they can see it"): weekend 3's Matchmaker sketch
+  recopied, setup `87236c2`: slide 9 shows the coordinates of Bob and of the moving vector and computes their inner product for the
+  same direction, the right angle and the opposite direction; 139 clicks in place of 133; KaTeX after the page's own scripts:
+  the first slide needs 153 KB in place of 216; only this page copied.

@@ -133,12 +133,12 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `ff7294a`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `416cf2e`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `ff7294a`. Its chip stands in the row Friday
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `416cf2e`. Its chip stands in the row Friday
   12:00, Agentic RAG; the page continues HNSW's story. It loads nothing from other hosts and asks search engines to
   leave it out. A new version: that folder's `source/check/publish.sh`.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
@@ -761,3 +761,8 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   weekend 1's alternative version of the Babylonian square root recopied, w1-lecture-material `87e2567`: light pages, no
   slide changed; KaTeX after the page's own scripts: the first slide needs 146 KB in place of 217 (755 before 28
   December); at 400 kbit/s and 400 ms it stands after 3.9 s in place of 5.4 s (16.4 s); only these pages copied.
+- 2026-12-28 (Carlos, 27 December: "It is taking ages to load the viz in my iphone", "Yes, proceed." for every module):
+  weekend 3's Lonely Socks and The lost parcels recopied, setup `416cf2e`: light pages, no slide changed; KaTeX after
+  the pages' own scripts: the first slide needs 192 KB (Lonely Socks) and 126 KB (The lost parcels) in place of 267 and
+  200 (604 and 462 before 28 December); at 400 kbit/s and 400 ms it stands after 4.4 s and 3.0 s (12.9 s and 9.9 s);
+  only these pages copied.

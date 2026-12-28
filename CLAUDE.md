@@ -129,9 +129,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and the pages `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
-  `softmax_rows.html`; the scenes 1 and 2 stand on `1_speed_dating.html`, the address of the old second page leads to
-  its slides 8 to 14), from `setup`, `w3-rag/contrastive-learning/sketch/`, commit `50625d9`. Linked on weekend 3's
-  page; its files load nothing from other hosts and ask search engines to leave them out.
+  `softmax_rows.html`; the speed dating's two scenes stand on `1_speed_dating.html`, the shop's two on
+  `3_useless_shop.html`, and the addresses of the old second and fourth page lead to their slides there), from `setup`,
+  `w3-rag/contrastive-learning/sketch/`, commit `b788812`. Linked on weekend 3's page; its files load nothing from other
+  hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
@@ -842,3 +843,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   each nabla lands on its matrix, as in weekend 1, on the speed dating's page, too.
 - 2026-12-28: Weekend 3, the sketch on HNSW, setup commit `8cef17e`: the list of three says its rule first, what a tick
   means, and where the list goes on while the walk was stuck; the socks fly to the right height of the row.
+- 2026-12-28: The contrastive learning sketch: the useless shop's search and training on one page (setup `b788812`;
+  Carlos: "Yes."), so that full screen stays on; the training starts with the last picture of the search; the old
+  address of the training leads to its slides; the click counter no longer runs into "14 of 16".

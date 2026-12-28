@@ -3659,7 +3659,7 @@ return { title: s.plain || s.title, build: function (S) {
 D.chrome(S, "", o.head);
 S.add('<div class="title mix" style="width:1300px; white-space:nowrap; font-size:50px;">' + s.title + "</div>", T.Margin, 44);
 s.build(S);
-var c = S.add(D.txt("", T.RunHead, "med grey tn"), 760, 998), base = S.apply;
+var c = S.add(D.txt("", T.RunHead, "med grey tn"), Math.max(760, 284 + 34 * n), 998), base = S.apply;
 S.apply = function (b, animate, once) { c.el.firstChild.textContent = "click " + Math.max(1, b) + " of " + this.beats; base.call(this, b, animate, once); };
 } };
 }), { suffix: o.title, prev: o.prev, next: o.next, first: only || 1, total: n });

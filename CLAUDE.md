@@ -820,6 +820,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   coffees, apples and muffins; the receipt shows only the total in francs, the unit prices are in a sealed envelope. Its
   pages, its coding sessions and its recap; the numbers and the clicks as before. The other pages: the new kit, no word
   changed.
-- 2026-12-28 (one colour per meaning, in motion too): w1-cx-private `54e21f3`. The products of the weights fly in Lime, the
-  colour of the weight (scene 21, session 3, exercises 1 to 3); on the market's page 3 the products of a prediction fly
-  in Mint (scenes 36 and 37). Before, in White.
+- 2026-12-28 (one colour per meaning, in motion too): w1-cx-private `54e21f3`. The products of the weights fly in
+  Lime, the colour of the weight (scene 21, session 3, exercises 1 to 3); on the market's page 3 the products of a
+  prediction fly in Mint (scenes 36 and 37). Before, in White.

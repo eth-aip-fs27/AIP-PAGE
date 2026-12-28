@@ -3752,9 +3752,10 @@ function rise0(h, w) { return Math.min(0.38 * h, 0.7 * w); }
 function toe(cx, cy, h, w) { w = w || leg(h); return [cx + 1.12 * w, cy - rise0(h, w) + h - 0.4 * Math.min(0.5 * h, 0.8 * w)]; }
 function ticked(cx, cy, h, w, k, big) {
 if (!(k > 0)) return "";
-var p = toe(cx, cy, h, w), r = Math.max(10, 0.2 * h) * (1 + 0.5 * (big || 0)) * (k < 1 ? 1 + 0.6 * Math.sin(Math.PI * k) : 1), x = p[0], y = p[1], a = [x - 0.5 * r, y + 0.02 * r], b = [x - 0.12 * r, y + 0.42 * r], c = [x + 0.52 * r, y - 0.38 * r];
-return fade(Math.min(1, 3 * k), disc(x, y, r, C.ink("way"), WHITE, 0.2 * r) + C.path([a, b, c], WHITE, 0.3 * r));
+var p = toe(cx, cy, h, w), r = Math.max(10, 0.2 * h) * (1 + 0.5 * (big || 0)) * (k < 1 ? 1 + 0.6 * Math.sin(Math.PI * k) : 1);
+return fade(Math.min(1, 3 * k), check(p[0], p[1], r));
 }
+function check(x, y, r) { return disc(x, y, r, C.ink("way"), WHITE, 0.2 * r) + C.path([[x - 0.5 * r, y + 0.02 * r], [x - 0.12 * r, y + 0.42 * r], [x + 0.52 * r, y - 0.38 * r]], WHITE, 0.3 * r); }
 function halo(cx, cy, h, col, sw, w) { w = w || leg(h); return '<g transform="translate(' + f2(cx) + " " + f2(cy - rise0(h, w)) + ')"><path d="' + sockPath(w, h) + '" style="fill:' + col + ";stroke:" + col + ";stroke-width:" + f2(sw) + ';stroke-linejoin:round"/></g>'; }
 function picture(s, cx, cy, h, w, op, low) { var y = cy + Math.min(0.17 * h, 0.27 * w) + (low || 0); return op <= 0 || !TOY.things[s] ? "" : global.WORDS ? word(cx, y, "Mm", 0.55 * w, { a: "middle" }) : C.pic(s, cx, y, w, op); }
 function sock(cx, cy, h, o) {
@@ -3959,7 +3960,7 @@ return '<g transform="translate(' + f2(cx) + " " + f2(cy + up) + ") scale(" + f2
 : word(0, 0, "1", 1.15 * r, { a: "middle", w: 900 })) + "</g>";
 }
 function count(x, y, n, e) { e = e || {}; return word(x, y, C.thousands(n), e.size || 64, { a: "end", w: 900 }) + word(x, y + 0.5 * (e.size || 64) + 22, e.label || (n === 1 ? "sock compared" : "socks compared"), 26, { a: "end", col: GREY }); }
-var add = { TOY: TOY, P: P, spot: at, dist: dist, dist1: dist1, has: has, nearest: nearest, walk: walk, beam: beam, choose: choose, pairs: pairs, rowLinks: rowLinks, colour: colour, sock: sock, yours: yours, halo: halo, toe: toe, ticked: ticked, leg: leg, ring: ring, disc: disc,
+var add = { TOY: TOY, P: P, spot: at, dist: dist, dist1: dist1, has: has, nearest: nearest, walk: walk, beam: beam, choose: choose, pairs: pairs, rowLinks: rowLinks, colour: colour, sock: sock, yours: yours, halo: halo, toe: toe, ticked: ticked, check: check, leg: leg, ring: ring, disc: disc,
 row: row, map: map, AXES: AXES, shades: shades, floors: floors, code: code, list: list, slot: slot, rule: rule, coin: coin, count: count, pair: pair, point: point, MIDDLE: MIDDLE, WAY: WAY, ASK: ASK, BEST: BEST }, k;
 for (k in add) C[k] = add[k];
 })(window);
@@ -4415,9 +4416,9 @@ var HEAP = { 10: [900, 534, -29], 11: [489, 484, -83], 14: [627, 692, 179], 16: 
 var SAID = { 10: [825, 507], 11: [454, 452], 14: [627, 746], 16: [677, 537], 18: [1175, 682], 21: [416, 643], 23: [992, 473], 26: [1065, 885], 28: [840, 796], 31: [1497, 550], 32: [910, 841], 34: [612, 933],
 35: [1292, 694], 39: [1623, 686], 41: [1434, 426], 43: [1137, 945], 45: [860, 389], 47: [1031, 429], 49: [1735, 728], 51: [339, 930], 54: [1066, 229], 56: [314, 635], 59: [915, 429] };
 function loose(R, s, t, num, long, tape, pic, grey) {
-var p = HEAP[s], x = mix(p[0], R.X(s), t), y = mix(p[1], Y, t), a = p[2] * (1 - t), r = a * Math.PI / 180, far = 26 + 9 * Math.abs(Math.sin(r)), h = R.H(s), z = mix(5, h - 5, long);
+var p = HEAP[s], x = mix(p[0], R.X(s), t), y = mix(p[1], R.y, t), a = p[2] * (1 - t), r = a * Math.PI / 180, far = 26 + 9 * Math.abs(Math.sin(r)), h = R.H(s), z = mix(5, h - 5, long);
 return '<g transform="translate(' + f2(x) + " " + f2(y) + ") rotate(" + f2(a) + ')">' + C.sock(0, R.drop(h), h, { w: R.w, sw: 2.5, s: s, pic: pic, low: R.low(s) }) +
-fade(tape, D.line(0, 5, 0, z, INK, 3) + D.line(-9, 5, 9, 5, INK, 3) + D.line(-9, z, 9, z, INK, 3)) + "</g>" + fade(num * (1 - grey), word(x + far * Math.sin(r), y - far * Math.cos(r), String(s), 26, { a: "middle" })) + fade(num * grey, word(x + far * Math.sin(r), y - far * Math.cos(r), String(s), 26, { a: "middle", col: GREY }));
+fade(tape, D.line(0, 5, 0, z, INK, 3) + D.line(-9, 5, 9, 5, INK, 3) + D.line(-9, z, 9, z, INK, 3)) + "</g>" + fade(num * (1 - grey), word(x + far * Math.sin(r), y - far * Math.cos(r), String(s), 26, { a: "middle", halo: true })) + fade(num * grey, word(x + far * Math.sin(r), y - far * Math.cos(r), String(s), 26, { a: "middle", col: GREY }));
 }
 function heap(R, e1, e0, e2) {
 var order = T.names.filter(function (s) { return s !== NEW; }), at = steps(order.length, 0.05, 0.9), off = steps(OLD.length, 0.1, 0.8);
@@ -5004,17 +5005,18 @@ var first = { land: 0, places: 0, pale: 0, way: 1, trail: 0, walked: 0, gone: 0,
 clicks = [
 [1, [900, { land: 1 }], [200, {}], [1000, { places: 1 }]],
 [2, [500, { pale: 1 }], [1300, { here: UP.path[0], trail: 1 }]].concat(UP.path.slice(1).map(function (s, i) { return [[450, { near: UP.steps[i].links }]].concat(C.send("u" + i, WAVES["u" + i], { v: 0.6 }), [[500, { here: s, walked: i + 1, wave: null, near: [] }]]); }), [[450, { near: UP.steps[UP.path.length - 1].links }]], [C.send("u" + (UP.path.length - 1), WAVES["u" + (UP.path.length - 1)], { v: 0.7 })]),
-[3, [600, { pale: 0, way: 0, trail: 0, gone: 1, wave: null, near: [] }], [1200, { cam: 1 }], [1200, { at: seated("L", [START]), rings: [START] }], [400, { rule: 1 }]]
+[3, [600, { pale: 0, way: 0, trail: 0, gone: 1, wave: null, near: [] }], [1200, { cam: 1 }], [1200, { at: seated("L", [START]), rings: [START] }]],
+[4, [900, { rule: 1 }]]
 ];
 ROUNDS.forEach(function (r, i) {
-var b = 4 + 3 * i, seat = r.from.indexOf(r.here);
+var b = 5 + 3 * i, seat = r.from.indexOf(r.here);
 clicks.push(
 [b, [300, { now: 0, marked: 0, pulse: 0 }], i ? [[600, { pulse: 1 }]] : [], [30, { mark: seat }], [450, { marked: 1 }], [650, { here: r.here }]],
 [b + 1, [550, { now: 1, ticks: r.done }], [650, { on: r.here, near: r.open }], [700 + 500 * r.come.length, { at: seated("R", r.come, seated("L", r.from)) }]],
 [b + 2, [350, { now: 2, marked: 0 }], [650, { all: r.all, near: [], on: null }], [300, {}], [650, { top: r.best }], [650, {}],
 [600, { at: seated("L", r.from.map(function (s) { return has(r.best, s) ? s : null; }), seated("R", r.come.map(function (s) { return has(r.best, s) ? s : null; }))), rings: r.best }], r.best.join() === r.old.join() ? [] : [[750, { at: seated("L", r.seats) }]], [450, { all: [], top: [] }]]);
 });
-clicks.push([19, [300, { now: 3, pulse: 0 }], [700, { pulse: 1 }], [200, {}], [600, { here: TRUE }], [700, { ans: 1 }]], [20, [900, { name: 1, now: null }]], [21, [1800, { table: 1 }]]);
+clicks.push([20, [300, { now: 3, pulse: 0 }], [700, { pulse: 1 }], [200, {}], [600, { here: TRUE }], [700, { ans: 1 }]], [21, [900, { name: 1, now: null }]], [22, [1800, { table: 1 }]]);
 return C.film(first, clicks);
 })();
 function share(m, k, s) { return mix(has(m.A[k], s) ? 1 : 0, has(m.B[k], s) ? 1 : 0, m.e); }
@@ -5104,9 +5106,10 @@ var z = y + 140 + 158 * i;
 return fade(part(t, 0.3 + 0.35 * i, 0.65 + 0.35 * i), D.line(X0, z - 79, X1, z - 79, C.GHOST, 2.5) + D.mono("ef = " + r.ef, x[0], z, 50, INK, "start", 700) + seat(x[1], z - 12, r.s, 106, {}) + word(x[1] + 84, z - 20, "@" + r.s, 38) + word(x[1] + 84, z + 24, away(r.s) + " away", 30, { col: GREY }) + word(x[2], z, String(r.n), 72, { a: "middle", w: 900 }));
 }).join("");
 }
-var SAY = ["The remedy: keep the best three socks, not only one.", "The same search again: on the highway from @10 to @18, to @28 and to @35.", "Down to the street. @35 is the first sock on the list.",
-"Take the best one without a tick: @35.", "Tick it and look at its neighbours: @28, @32 and @41. None of them has a tick.", "Of these four keep the best three: @35, @41 and @28.",
-"Take the best one without a tick: @41.", "Tick it, look at its neighbours, ignoring the ticked @35. New on the right side: @34, @43, @45, and @32 again.", "Of these seven keep the best three: @43, @35 and @41.",
+var TICK = '<svg width="32" height="32" viewBox="-16 -16 32 32" style="display:inline-block; vertical-align:-6px">' + C.check(0, 0, 14) + "</svg>";
+var SAY = ["The walk was stuck at @35. The remedy: keep the best three socks, not only one.", "The same search again: on the highway from @10 to @18, to @28 and to @35.", "Down to the street. @35 is the first sock on the list.",
+"This rule runs until all three have a tick. A tick " + TICK + " means: we have looked at its neighbours.", "Take the best one without a tick: @35.", "Tick it and look at its neighbours: @28, @32 and @41. None of them has a tick.", "Of these four keep the best three: @35, @41 and @28.",
+"The best one without a tick: @41. It is farther away than @35: the walk never went there.", "Tick it, look at its neighbours, ignoring the ticked @35. New on the right side: @34, @43, @45, and @32 again.", "Of these seven keep the best three: @43, @35 and @41. @43 is nearer than @35.",
 "Take the best one without a tick: @43.", "Tick it, look at its neighbours, ignoring the ticked @41. New on the right side: @47, @51, and @28 again.", "Of these six keep the best three: @43, @47 and @35. @41 goes, but it keeps its tick.",
 "Take the best one without a tick: @47.", "Tick it, look at its neighbours, ignoring the ticked @43. New on the right side: @39, @49, and @51 again.", "Of these six keep the best three: @43, @39 and @47.",
 "Take the best one without a tick: @39.", "Tick it, look at its neighbours, ignoring the ticked @47: only @31 is new.", "Of these four keep the best three: @43, @39 and @47 stay.",
@@ -5114,14 +5117,15 @@ var SAY = ["The remedy: keep the best three socks, not only one.", "The same sea
 var COUNT = { three: 3, four: 4, six: 6, seven: 7 };
 function numbers(s) { return (s.replace(/<[^>]+>/g, "").match(/\d+(\.\d+)?|three|four|six|seven/g) || []).map(function (w) { return COUNT[w] || w; }).join(" "); }
 window.SLIDES.push({ title: "A list of three", build: function (S) {
-var N = [[EF], UP.path, [START]];
+var N = [[START, EF], UP.path, [START], [EF]];
 C.say(S, SAY.map(function (s, i) { return [i + 1, s]; }));
 ROUNDS.forEach(function (r, i) {
-N.push([r.here], r.links.filter(function (s) { return !has(r.open, s); }).concat(r.come), [r.all.length, EF].concat(r.best, r.old.filter(function (s) { return has(r.done, s) && !has(r.best, s); }).slice(0, i === 2 ? 1 : 0)));
-S.fact("again in round " + (i + 1), r.again.join(" "), (/(\d+) again/.exec(SAY[4 + 3 * i]) || ["", ""])[1]);
+N.push([r.here].concat(i === 1 ? [START] : []), r.links.filter(function (s) { return !has(r.open, s); }).concat(r.come), [r.all.length, EF].concat(r.best, r.old.filter(function (s) { return has(r.done, s) && !has(r.best, s); }).slice(0, i === 2 ? 1 : 0), i === 1 ? [r.best[0], START] : []));
+S.fact("again in round " + (i + 1), r.again.join(" "), (/(\d+) again/.exec(SAY[5 + 3 * i]) || ["", ""])[1]);
 });
 N.push([EF, BEAM.best[0], away(BEAM.best[0])], [EF], [TABLE[0].ef]);
 N.forEach(function (v, i) { S.fact("click " + (i + 1), v.join(" "), numbers(SAY[i])); });
+S.fact("the second round goes where the walk did not", C.dist(ROUNDS[1].here, Q) > C.dist(START, Q) && C.dist(ROUNDS[1].best[0], Q) < C.dist(START, Q), true);
 S.fact("sentences", N.length, SAY.length); S.fact("the answer is the true nearest", BEAM.best[0], TRUE); S.fact("ef = 1 is the walk", TABLE[0].s, C.walk(T.street, START, Q).end); S.fact("all ticked", BEAM.best.every(function (s) { return has(ROUNDS[ROUNDS.length - 1].done, s); }), true);
 S.fact("the table", TABLE.map(function (r) { return [r.ef, r.s, away(r.s), r.n].join(" "); }).join(", "), "1 35 9.4 8, 3 43 5.8 15");
 C.live(S, function (g) { var m = FILM.at(g); return chart(m) + side(m); }, { dur: FILM.dur, linear: FILM.linear });

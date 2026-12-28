@@ -52,10 +52,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `a45cdc6` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `3008dc5` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `2e09ac9` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `2e09ac9` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `3008dc5` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `65c2973` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `65c2973` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `65c2973` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `65c2973` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `986d837` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `c850f4a` |
@@ -810,3 +810,8 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-28 (two spots in the coding sessions): w1-cx-private `2e09ac9`. "Purchase 1 costs 75 shekels, purchase 2 costs
   30 shekels." and its like in sessions 2, 3 and 4; the products of a matrix and one column (session 2, exercise 2) stand
   clear of the bar below them.
+- 2026-12-28 (Carlos: "The donkey has to go. [...] We need to bring this a bit more modern."; "Make sure that colors are
+  assigned to distinctive units or meanings."; "I want to see the entire network architecture."): w1-cx-private
+  `65c2973`. A delivery van and francs in the parts, the sessions and the exercises. In the fee and the network: White the
+  price, Lime the weight, Amber v, Lilac c, Mint y, Rose the second layer. Scenes 45 to 47 draw x, W, b, the lamps, v, c
+  and y in twelve clicks each. The market's pages: the new kit, no word changed.

@@ -135,7 +135,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `416cf2e`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `0c2f023`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
@@ -833,3 +833,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   (slide 2), the pairs formed after karaoke is gone (3), the inner product as a tag on the link between two people (5), Ivan on
   slides 6 to 8, the inner products computed from the coordinates (8), new chess values (14 to 16), a summary (18), two exercises
   in Python behind buttons on slides 13 and 16; 18 slides, 155 clicks in place of 17 and 139; only this page copied.
+- 2026-12-28: Weekend 3, the sketch on HNSW after Carlos's two reviews of 28 December, setup commit `0c2f023`: a short
+  introduction with the same problem in RAG; somebody carries the sock in every search; ticks and units on the axes; a
+  new sock in three steps, with the rule for its links first; "Adding many socks" is optional.

@@ -56,7 +56,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `f669bf9` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_layer.html`, `03_exercises_6_network.html` | `w1-cx-private`, `03_exercises/` | `f669bf9` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `8611da4` |
-| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `d1d89ca` |
+| `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `986d837` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `c850f4a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `87e2567` |
@@ -775,3 +775,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-28 (the same sketch as `a6e7e19`): `01_products` recopied, w1-cx-private `d761759`: part 4, scenes 31 to 37 in place of
   nine: the fee with matrices, the small diagram beside the stack, "What we built is a neural network with two layers."; the
   module has 63 scenes; the addresses `#part-1` to `#part-7` stay.
+- 2026-12-28: PyTorch 1's visualization recopied, w1-lecture-material `986d837` (Carlos, 27 December 2026, its `REQUEST.md`
+  section 11; 28 December on the sketch: "Build it"): slide 8 ends on the mission, "build a model that takes a vector x and
+  outputs a prediction of y", with its diagram, then the evaluation on X_test and the comparison with y_test (3 clicks);
+  slide 9 opens from there; 140 clicks; only this folder copied.

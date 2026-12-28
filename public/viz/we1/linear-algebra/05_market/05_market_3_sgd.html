@@ -1059,9 +1059,10 @@ var inp = spec.input, m = inp.rows.length, nIn = inp.rows[0].length, y = spec.y,
 var parts = [], boxes = [];
 function put(name, mk, box) { if (mk) parts.push([name, mk]); if (box) boxes.push([name, box]); }
 F.G = G; F.gap = gap; F.head = hs; F.y = y;
+function wide(w) { return w ? new Geo({ w: w, h: F.G.h, halo: F.G.halo, gap: F.G.gap, pad: F.G.pad, fs: F.G.fs, rw: w }) : F.G; }
 var faces = inp.faces || range(nIn);
 var heads = inp.heads === false ? null : (inp.heads || faces.map(function (f) { return typeof f === "number" ? f : null; }));
-F.input = falkBlock(G, spec.x, y, inp.rows, faces);
+F.input = falkBlock(wide(inp.w), spec.x, y, inp.rows, faces);
 F.sym = { input: [spec.x - 22, y + rb / 2] };
 put("input", F.input.frame, F.input.box);
 boxes.push(["symbol x", [spec.x - 22 - SF.symV, y + rb / 2 - T.Symbol / 2, SF.symV, T.Symbol]]);
@@ -1084,7 +1085,7 @@ right += SF.num;
 }
 var prev = { block: F.input, faces: faces, heads: heads, right: right };
 F.stacks = (spec.stacks || []).map(function (st, k) {
-var S = { spec: st }, pre = "stack " + (k + 1) + " ";
+var G = wide(st.w), S = { spec: st, G: G }, pre = "stack " + (k + 1) + " ";
 if (st.dots) {
 var dx = prev.right + SF.dots / 2;
 S.dots = hdots(dx, y + rb / 2);
@@ -1804,18 +1805,20 @@ this.beats = Math.max(this.beats, at);
 };
 Stage.prototype.eclipse = function (rise, under, at, o) {
 o = o || {};
-var self = this, lift = o.lift, fast = !!o.fast, step = o.step || 0, start, off;
+var self = this, lift = o.lift, fast = !!o.fast, slow = !fast || !!o.slow, step = o.step || 0, d0 = o.delay || 0;
+var run = slow ? T.GlideAside : T.GlidePath, start, off;
 rise = Array.isArray(rise) ? rise : [rise];
 under = Array.isArray(under) ? under : (under ? [under] : []);
 if (!(lift > 0)) throw new Error("DL: an eclipse needs its lift (px)");
 if (fast) {
 rise.forEach(function (it, k) {
 enter(self, it, at);
-self.motion(it, at, { name: "crossFade", delay: k * step }, { role: "in" });
+self.motion(it, at, { name: "crossFade", delay: d0 + k * step }, { role: "in" });
 });
-start = (rise.length - 1) * step + T.CrossFade + T.InnerHold;
-this.glide(rise, at, { path: [[0, -lift]], delay: start, enters: true });
-off = start + T.GlidePath - T.CrossFade;
+start = d0 + (rise.length - 1) * step + T.CrossFade + T.InnerHold;
+this.glide(rise, at, slow ? { by: [0, -lift], delay: start, enters: true } :
+{ path: [[0, -lift]], delay: start, enters: true });
+off = start + run - T.CrossFade;
 } else {
 rise.forEach(function (it) {
 if (it.inB >= at) throw new Error("DL: the full eclipse on click " + at + " glides an outcome shown before it");
@@ -1825,8 +1828,8 @@ this.glide(rise, at, { by: [0, -lift] });
 off = T.GlideAside - T.CrossFade;
 }
 under.forEach(function (it) { self.leave(it, at, { name: "crossFade", delay: off }); });
-(this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, start: start,
-lands: start + (fast ? T.GlidePath : T.GlideAside), gone: off + T.CrossFade });
+(this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, slow: slow, start: start,
+lands: start + run, gone: off + T.CrossFade });
 };
 Stage.prototype.burst = function (hops, figs, at, o) {
 o = o || {};
@@ -2300,7 +2303,17 @@ out.land.push(P.sendAt(k) + P.send);
 }
 return out;
 }
+function paced(sp) {
+var q = sp.pace && sp.mode && sp.mode !== "fast" ? sp.pace : 1, out = Object.create(T);
+["LightOn", "Fade", "PopIn", "InnerMeet", "InnerShow", "InnerHold", "InnerSend", "InnerLand", "InnerTerm", "Pulse"].forEach(
+function (n) { out[n] = q * T[n]; });
+out.hold = q * SHAPE.inner.hold;
+return out;
+}
 function innerRun(H, sp, d0) {
+return innerPlay(H, sp, d0, paced(sp));
+}
+function innerPlay(H, sp, d0, T) {
 var mode = sp.mode || "fast", A = sp.a, B = sp.b, n = Math.max(cellsOf(A).length, cellsOf(B).length), SI = SHAPE.inner;
 var tex = mode === "symbolic", tracks = [], shows = [], pulses = [], lands = [], stop = innerStop(sp), J = [], j;
 var Lo = T.LightOn, F = T.Fade, end = 0, ringCol = sp.ring || (tex ? "Ink" : "White"), pf = sp.face || "White";
@@ -2359,7 +2372,7 @@ if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += Number(prod(j)
 var vr = [A && A.box, B && B.box].filter(Boolean).map(function (b) { return ring(b).set(0, { o: 0 }).go(0, Lo, { o: 1 }); });
 function stopped(j, t, M, fly, held) {
 var hasA = entryOf(A, j) !== null, Vv = hasA ? A : B, c = cellC(Vv, j), p = pairAt(M, width(A, j), width(B, j), tex ? SI.sep : SI.dot);
-var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + SI.hold, py = M[1], gy = M[1];
+var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + T.hold, py = M[1], gy = M[1];
 if (!fly) {
 var o2 = cellC(hasA ? B : A, j), up = !o2 || c[1] <= o2[1] ? -1 : 1;
 px = gx = M[0]; py = M[1] + up * stackDy; gy = M[1] - up * stackDy;
@@ -2375,7 +2388,7 @@ return held;
 var t = Lo, k;
 if (mode === "full") {
 J.forEach(function (j) {
-var M = meet(j), t1 = t + T.PopIn + SI.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
+var M = meet(j), t1 = t + T.PopIn + T.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
 if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
 if (j === stop) { end = Math.max(end, stopped(j, t, M, T.InnerMeet, ts + T.InnerHold)); return; }
 var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
@@ -2441,7 +2454,7 @@ if (sp.result) pulses.push([sp.result, end, P.pulse]);
 end += P.pulse;
 } else {
 J.forEach(function (j) {
-var M = meet(j), t1 = t + T.PopIn + SI.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
+var M = meet(j), t1 = t + T.PopIn + T.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
 var parts = term ? (Array.isArray(term) ? term : [term]) : [], tg;
 if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
 if (parts.length === 2) tg = [centre(parts[0]), centre(parts[1])];
@@ -3259,7 +3272,7 @@ E.rise.forEach(function (it) {
 var i = Sa.items.indexOf(it), p0 = Sa.placeAt(it, E.at - 1), p1 = Sa.placeAt(it, E.at);
 if (p1.at !== E.at || Math.abs(p1.x - p0.x) > 0.01 || Math.abs(p1.y - p0.y + E.lift) > 0.01 || p1.s !== p0.s) {
 bad.push("e" + i + " does not glide by (0, -" + E.lift + ")");
-} else if (p1.name !== (E.fast ? "glidePath" : "glideAside")) bad.push("e" + i + " glides by " + p1.name);
+} else if (p1.name !== (E.slow ? "glideAside" : "glidePath")) bad.push("e" + i + " glides by " + p1.name);
 if (E.fast && before[i]) bad.push("e" + i + " shown before click " + E.at);
 if (!E.fast && !before[i]) bad.push("e" + i + " hidden on click " + (E.at - 1));
 if (it.el.style.opacity === "0") bad.push("e" + i + " hidden on click " + E.at);

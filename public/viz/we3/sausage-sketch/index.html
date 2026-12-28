@@ -198,9 +198,9 @@ const ICONS = {                                     // the foot of each picture 
   nose: at(52, 0, FIG.GRILL, .62) + smellLine([52, -24], [-38, -24], 40, 30) + at(-40, 0, PACK, .72), smell: at(60, 0, FIG.GRILL, .56) + smellLine([60, -24], [-14, -24], 34, 30) + at(-20, 0, PACK, .66) + at(-70, -14, FIG.PAW, .6), three: [-46, 0, 46].map(x => at(x, 0, PACK, .42)).join(''), back: '',
 };
 function stepsSlide(part, lines, icons, fresh) {     // fresh: the steps that the searches before did not have
-  const q = layout(lines, { x: 316, w: 840, y: 112, h: 594, f: 28, min: [3, 2.8, 2.6, 2.4, 2.2, 2] }), o = { box: 84, right: 1244, num: 104, lanes: [58, 32] };
+  const q = layout(lines, { x: 330, w: 830, y: 112, h: 594, f: 28, min: [3, 2.8, 2.6, 2.4, 2.2, 2] }), o = { box: 84, right: 1244, num: 104, lanes: [58, 32] };
   add(part, 'The steps', lines.map(() => ''), (k, s) => T(40, 34, PARTS[part], { s: 17, c: MUTE }) + T(40, 84, s.title, { s: 40, b: 1 })
-    + drawSteps(q, o, [k], k, 0, (r, i) => at(222, r.top + r.h / 2 + 30 * Math.min(1.1, r.h / 72), ICONS[icons[i]], Math.min(1.1, r.h / 72)) + (fresh.includes(i + 1) ? T(1226, r.top + r.h / 2 + 8, 'new', { s: 22, b: 1, a: 'end', c: HOT }) : '')));
+    + drawSteps(q, o, [k], k, 0, (r, i) => at(213, r.top + r.h / 2 + 30 * Math.min(1.1, r.h / 72), ICONS[icons[i]], Math.min(1.1, r.h / 72)) + (fresh.includes(i + 1) ? T(1226, r.top + r.h / 2 + 8, 'new', { s: 22, b: 1, a: 'end', c: HOT }) : '')));
 }
 
 const chain = (from, p) => { const at = [p]; while (from[at[0]]) at.unshift(from[at[0]]); return at; };

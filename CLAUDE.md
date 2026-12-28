@@ -146,7 +146,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   leave it out. A new version: that folder's `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with six parts and an optional
-  one, from `setup`, `graph-search/sketch/`, commit `1f81ef7`. Its chip stands in the row Friday 10:00, HNSW, before that of
+  one, from `setup`, `graph-search/sketch/`, commit `c63ebde`. Its chip stands in the row Friday 10:00, HNSW, before that of
   Lonely Socks AG (Carlos, 29 December 2026: "Then publish this just before HNSW"); the spreadsheet has no row of its own for it.
   It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
@@ -859,7 +859,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   and 2 francs, before at 2 and 2, where the bagel's price was right from the start; the run takes 130 rounds.
 - 2026-12-29: the sketch of the page on search on a map, setup commit `7b9695c`, after Carlos's review: the spread is a pack of dogs
   that divides, a paw print as soon as a dog arrives, a red dotted arrow from the grill to every pack that smells; 285 clicks.
-- 2026-12-29: the sketch of the page on search on a map, setup commit `1f81ef7`, after Carlos's second review: the pack has one icon
+- 2026-12-29: the sketch of the page on search on a map, setup commit `c63ebde`, after Carlos's second review: the pack has one icon
   at every place, and the steps have indentation, written-out jumps and arrows; 290 clicks. It is linked now: chip "Where is the
   sausage?" at weekend 3's Friday 10:00 before Lonely Socks AG, and an entry in the Materials before HNSW's.
 - 2026-12-29: Weekend 1, the linear algebra module recopied, w1-cx-private commit `ce741d6`: in coding exercise sessions 1 to 5

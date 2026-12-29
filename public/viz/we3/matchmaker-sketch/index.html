@@ -2888,8 +2888,9 @@ doc.addEventListener("webkitfullscreenchange", syncFull);
 D.run = function (SC, o) {
 o = o || {};
 var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+var menu = o.menu == null ? R - 1 : o.menu;
 var total = o.total || first + R - 1;
-function place(idx) { return Math.min(idx, R - 1); }
+function place(idx) { return idx < R ? idx : menu; }
 var suffix = o.suffix || "AI Project";
 var q = new URLSearchParams(location.search);
 function footer(S, idx, onBack, onNext) {
@@ -3415,13 +3416,13 @@ requestAnimationFrame(function () { S.apply(beat, true, b === "last"); played();
 }
 function next() {
 if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); played(); }
-else if (cur >= R) go(R - 1, "last");
+else if (cur >= R) go(menu, "last");
 else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
 if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); played(); }
-else if (cur >= R) go(R - 1, "last");
+else if (cur >= R) go(menu, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
 }
@@ -4382,13 +4383,13 @@ return who(X, 412 + 104 * k, r[0], 36) + r[1].map(function (v, j) { return chip(
 }).join(""), { in: 3, out: 5, delay: 1100 });
 box(S, "With Ivan it fails: same taste as Bob, only bigger numbers, but Alice is closer.", 712, 800, RIGHT - 712, { in: 4, out: 5, delay: 600 });
 box(S, "New idea: ignore the lengths, compare the angles.", 1210, 226, RIGHT - 1210, { in: 13, out: 14 });
-box(S, "Cosine similarity: a smaller angle, more similar.", 1210, 226, RIGHT - 1210, { in: 14 });
+box(S, "A smaller angle: more similar.", 1210, 226, RIGHT - 1210, { in: 14 });
 S.fact("distances to Bob: Alice Eve Ivan", [A, E, I].map(function (a) { return show(M.dist(B, a), 1); }).join(" "), "1.4 8.9 4.5");
 S.fact("karaoke over hiking: Bob Ivan", B[1] / B[0] + " " + I[1] / I[0], "2 2");
 S.fact("angle Alice Bob", show(ang2("Alice", "Bob")), 37); S.fact("angle Bob Eve", show(ang2("Bob", "Eve")), 76); S.fact("angle Bob Ivan", show(ang2("Bob", "Ivan")), 0);
 } },
 { title: "Step 1: length 1", build: function (S) {
-tell(S, "How do we compute it? First we get rid of the length.", { in: 1 });
+tell(S, "How do we get the new score? First we get rid of the length.", { in: 1 });
 tell(S, "Stretch or compress every vector until its length is 1.", { in: 3, y: 510 });
 tell(S, nm("Ivan") + " lands on " + nm("Bob") + ": the same vector.", { in: 6, y: 612, delay: 900 });
 live(S, function (g) {
@@ -4400,8 +4401,8 @@ Eve: [0, -34 * (1 - g(5))], Ivan: [0, M.mix(0, M.mix(-52, -48, z), g(6))] } });
 }, { cls: "map", dur: { 2: 500, 3: 900, 4: 900, 5: 1300, 6: 1300, 7: 1100 } });
 } },
 { title: "Step 2: inner product", two: true, build: function (S) {
-var X = 1400, t = M.part, C = CALC, F = 28, chain = ["higher inner product", "smaller angle", "more similar"], CELL = { w: 104, h: 68, fs: 32, max: 1, dec: 2 };
-var PAIRS = [{ n: "Alice", inn: 2, sum: 3, y: 290 }, { n: "Eve", inn: 5, sum: 5, y: 384 }, { n: "Ivan", inn: 7, sum: 7, y: 478 }], LAST = 12;
+var X = 1400, t = M.part, C = CALC, F = 28, chain = ["smaller angle", "higher inner product", "more similar"], CELL = { w: 104, h: 68, fs: 32, max: 1, dec: 2 };
+var PAIRS = [{ n: "Alice", ang: 2, inn: 3, sum: 4, y: 312 }, { n: "Eve", ang: 5, inn: 6, sum: 6, y: 402 }, { n: "Ivan", ang: 7, inn: 8, sum: 8, y: 492 }], ASK = 12;
 var LAB = {}, B = M.unit(two("Bob"));
 FOUR.forEach(function (n) {
 var p = at(NEAR, M.unit(two(n))), y = p[1] + (n === "Eve" ? 22 : n === "Ivan" ? -60 : -12);
@@ -4433,41 +4434,50 @@ out += fade(one, word((C.cols[0] + C.cols[1]) / 2, C.yp, "+", 34, { a: "middle" 
 word(C.sum, C.yp - 94, "inner", 26, { a: "middle", col: GREY }) + word(C.sum, C.yp - 66, "product", 26, { a: "middle", col: GREY }));
 if (one > 0 && one < 1) out += C.cols.map(function (x, j) { z = M.arc([x, C.yp], [C.sum, C.yp], one, 70 - 30 * j); return M.flying(z[0], z[1], v.p[j], CELL, M.mix(1, 0.5, one)); }).join("");
 if (sum > 0) out += sum >= 1 ? chip(C.sum, C.yp, v.s, S1) : M.sized(C.sum, C.yp, M.pop(sum), chip(0, 0, v.s, S1));
-if (go > 0 && go < 1) { z = M.arc([C.sum, C.yp], [CX, r.y], go, 90); out += M.flying(z[0], z[1], v.s, M.chipMix(S1, S2, go)); }
+if (go > 0 && go < 1) { z = M.arc([C.sum, C.yp], [CX, r.y], go, -140); out += M.flying(z[0], z[1], v.s, M.chipMix(S1, S2, go)); }
 return last <= 0 ? "" : fade(last, out);
 }
-var CX = 1652, AX = 1780;
-tell(S, "Now the inner product of two vectors of length 1.", { in: 1, out: LAST });
+var AX = 1636, CX = 1762, WAY = M.curve([AX, 218], [AX + 8, 156], [CX - 8, 146], [CX, 194]);
+tell(S, "The four vectors of length 1, with their coordinates.", { in: 1, out: 2 });
+tell(S, "For each pair: first the angle, then the inner product.", { in: 2, out: ASK });
 live(S, function (g, b) {
 var q = at(NEAR, [1.05, 0.2]), zero = at(NEAR, [0.2, 0.62]);
-var out = M.map(NEAR, NEARW, { up: true, mid: circle(NEAR, NEARW) }) + angleAt(NEAR, "Eve", "Bob", 0.41, g(6), 16.6, 0.552) + angleAt(NEAR, "Alice", "Bob", 0.2, g(4), 45, 0.33) +
-fade(g(8), word(zero[0], zero[1], "0\u00b0", 34, { a: "middle", halo: true, w: 900 })) + word(q[0], q[1], "length 1", 30, { halo: true }) +
+var out = M.map(NEAR, NEARW, { up: true, mid: circle(NEAR, NEARW) }) + angleAt(NEAR, "Eve", "Bob", 0.41, g(5), 16.6, 0.552) + angleAt(NEAR, "Alice", "Bob", 0.2, g(2), 45, 0.33) +
+fade(g(7), word(zero[0], zero[1], "0\u00b0", 34, { a: "middle", halo: true, w: 900 })) + word(q[0], q[1], "length 1", 30, { halo: true }) +
 people3(NEAR, function (n) { return 1 / l2(n); }, { all: true, by: { Ivan: [0, -48] } });
 out += fade(g(1), FOUR.map(function (n) { return word(LAB[n].tx, LAB[n].y, pt(LAB[n].v), F, { halo: true }); }).join(""));
-out += fade(t(g(3), 0.7, 0.8), word(CX, 196, "inner", 26, { a: "middle", col: GREY }) + word(CX, 224, "product", 26, { a: "middle", col: GREY })) + fade(g(4), word(AX, 224, "angle", 26, { a: "middle", col: GREY }));
-var end = 1 - t(g(LAST), 0, 0.3), heads2 = t(g(2), 0, 0.3) * end;
+out += fade(g(2), word(AX, 248, "angle", 26, { a: "middle", col: GREY })) + fade(t(g(4), 0.7, 0.8), word(CX, 220, "inner", 26, { a: "middle", col: GREY }) + word(CX, 248, "product", 26, { a: "middle", col: GREY }));
+out += fade(g(ASK), M.path(WAY.slice(0, 56), INK, 4) + arrow(WAY[50], WAY[60], { w: 4, head: 18 })) + fade(g(ASK) * (1 - t(g(13), 0, 0.4)), word((AX + CX) / 2, 134, "?", 40, { a: "middle", w: 900 })) +
+fade(t(g(13), 0.4, 1), word((AX + CX) / 2, 134, "cos", 38, { a: "middle", w: 900 }));
+var end = 1 - t(g(ASK), 0, 0.6), heads2 = t(g(3), 0, 0.3) * end;
 out += fade(heads2, heads(C.cols, C.heads));
-if (g(2) > 0) out += fade(end, row("Bob", C.ya, function (x, y) { return t(g(2), 0.6 * x, 0.6 * y); }));
+if (g(3) > 0) out += fade(end, row("Bob", C.ya, function (x, y) { return t(g(3), 0.6 * x, 0.6 * y); }));
 PAIRS.forEach(function (r, k) {
-var own = r.inn === r.sum, e = g(r.sum), nx = PAIRS[k + 1], stay = (nx ? 1 - t(g(nx.inn), 0, 0.08) : 1) * end, v = cos2("Bob", r.n), l;
-out += fade(stay, row(r.n, C.yb, own ? function (x, y) { return t(e, 0.06 + 0.24 * x, 0.06 + 0.24 * y); } : function (x, y) { return t(g(r.inn), 0.4 + 0.6 * x, 0.4 + 0.6 * y); }));
+var own = r.inn === r.sum, e = g(r.sum), nx = PAIRS[k + 1], stay = (nx ? 1 - t(g(nx.ang), 0, 0.5) : 1) * end, v = cos2("Bob", r.n), l;
+out += fade(stay, row(r.n, C.yb, own ? function (x, y) { return t(e, 0.3 * x, 0.3 * y); } : function (x, y) { return t(g(r.inn), 0.4 + 0.6 * x, 0.4 + 0.6 * y); }));
 out += calc(r, own ? function (x, y) { return t(e, 0.3 + 0.7 * x, 0.3 + 0.7 * y); } : function (x, y) { return t(e, x, y); }, stay);
 l = own ? t(e, 0.3 + 0.7 * 0.96, 1) : t(e, 0.96, 1);
-out += fade(own ? t(e, 0.8, 0.92) : t(e, 0.74, 0.88), couple(X, r.y, ["Bob", r.n], 34));
+out += fade(g(r.ang), couple(X, r.y, ["Bob", r.n], 34) + word(AX, r.y, show(ang2("Bob", r.n)) + "\u00b0", 40, { a: "middle", w: 900 }));
 if (l > 0) out += chip(CX, r.y + M.hop(l, 10), v, { max: 1, dec: 2, w: 124, h: 68 });
-out += fade(g(r.sum + 1), word(AX, r.y, show(ang2("Bob", r.n)) + "\u00b0", 40, { a: "middle", w: 900 }));
 });
 return out;
-}, { cls: "map", dur: { 1: 400, 2: 1500, 3: 4600, 4: 600, 5: 3600, 6: 700, 7: 3600, 8: 500, 12: 500 } });
+}, { cls: "map", dur: { 1: 400, 2: 600, 3: 1500, 4: 4600, 5: 700, 6: 3600, 7: 500, 8: 3600, 12: 500, 13: 500 } });
 chain.forEach(function (s, k) {
 var y = 566 + k * 118;
 S.svg((k ? arrow([(X + RIGHT) / 2, y - 40], [(X + RIGHT) / 2, y - 6], { w: 5, head: 20 }) : "") + rect(X, y, RIGHT - X, 74, V("White"), { stroke: INK, sw: 3 }) +
 word((X + RIGHT) / 2, y + 37, s, 36, { a: "middle" }), { in: 9 + k });
 });
-tell(S, "It is the cosine of their angle, hence the name cosine similarity.", { in: LAST });
+function say(html, o) {
+return S.add('<div class="mix" style="box-sizing:border-box; width:570px; height:240px; padding:0 30px; display:flex; align-items:center; background:var(--dlWhite); ' +
+'border:3px solid var(--dlInk); font:700 38px/1.25 Inter;"><div>' + html + "</div></div>", T.Margin, S.y0, o);
+}
+say("Can you guess the function that connects the angle with the inner product?", { in: ASK, out: 13, delay: 300 });
+say('<span style="font-size:76px">The cosine.</span>', { in: 13, out: 14 });
+say("The cosine of the angle is the inner product of the normalized vectors <span style=\"white-space:nowrap\">(length 1)</span>.", { in: 14 });
+S.add('<div class="mix" style="width:600px; font:500 32px/1.28 Inter;">Hence the name: <b>cosine similarity</b>.</div>', T.Margin, 910, { in: 14 });
 PAIRS.forEach(function (r, k) {
 var deg = Math.round(ang2("Bob", r.n)), c = Math.cos(deg * Math.PI / 180), v = products(B, M.unit(two(r.n)));
-tex(S, "\\cos " + deg + "^\\circ " + (deg ? "\\approx " : "= ") + tn(c, deg ? 2 : 0), T.Margin, 640 + 78 * k, 50, { in: LAST });
+tex(S, "\\cos " + deg + "^\\circ " + (deg ? "\\approx " : "= ") + tn(c, deg ? 2 : 0), T.Margin, 742 + 70 * k, 50, { in: 13 });
 S.fact("cos " + deg, show(c, 2), show(cos2("Bob", r.n), 2));
 S.fact("cosine Bob " + r.n, LAB[r.n].v.map(function (x) { return show(x, 2); }).join(" ") + ": " + v.p.map(function (x) { return show(x, 2); }).join(" + ") + " = " + show(v.s, 2),
 ["0.89 0.45: 0.40 + 0.40 = 0.80", "0.98 \u22120.22: 0.44 + \u22120.20 = 0.24", "0.45 0.89: 0.20 + 0.80 = 1.00"][k]);

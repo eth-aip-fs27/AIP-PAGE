@@ -123,7 +123,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `17efb4e`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
+  `10c8fb0`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
   Python from cdn.jsdelivr.net (Pyodide 0.27.8) as they open; it asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
@@ -904,3 +904,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-29: weekend 1's linear algebra module recopied, w1-cx-private `fcb71d8` (R35; Carlos, 29 December): phi, ReLU and
   sigmoid stand under their lamps; scene 50, after the menu: the universal approximation theorem. 50 scenes, the functions
   beside the road `#part-6&51` to `#part-6&58`; only this folder copied.
+- 2026-12-29 (Carlos, on the sketch's slide 8): weekend 3's Matchmaker sketch recopied, setup `10c8fb0`: for each pair first the angle,
+  then the inner product; a question to the room; the cosine as the reveal, with the name cosine similarity, which left slide 6;
+  18 slides, 157 clicks in place of 155; only this page copied.

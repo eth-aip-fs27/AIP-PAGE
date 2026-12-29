@@ -199,6 +199,11 @@ display: flex; align-items: center; justify-content: center; font: 700 var(--dlR
 background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
 .btn.solid { background: var(--dlInk); color: var(--dlWhite); }
 .btn.off { opacity: 0.25; cursor: default; }
+.btn.solid.waits { background: transparent; color: var(--dlGrey); border-color: var(--dlGrey); }
+.btn.asks::before, .btn.asks::after { content: ""; position: absolute; inset: -4px; border: 7px solid var(--dlInk); pointer-events: none;
+animation: dlAsks 1.4s ease-out infinite; }
+.btn.asks::after { animation-delay: 0.35s; opacity: 0; }
+@keyframes dlAsks { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.22, 1.5); opacity: 0; } 100% { transform: scale(1.22, 1.5); opacity: 0; } }
 .btn[hidden] { display: none; }
 .sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
 .sq.on { background: var(--dlInk); }
@@ -998,9 +1003,10 @@ var inp = spec.input, m = inp.rows.length, nIn = inp.rows[0].length, y = spec.y,
 var parts = [], boxes = [];
 function put(name, mk, box) { if (mk) parts.push([name, mk]); if (box) boxes.push([name, box]); }
 F.G = G; F.gap = gap; F.head = hs; F.y = y;
+function wide(w) { return w ? new Geo({ w: w, h: F.G.h, halo: F.G.halo, gap: F.G.gap, pad: F.G.pad, fs: F.G.fs, rw: w }) : F.G; }
 var faces = inp.faces || range(nIn);
 var heads = inp.heads === false ? null : (inp.heads || faces.map(function (f) { return typeof f === "number" ? f : null; }));
-F.input = falkBlock(G, spec.x, y, inp.rows, faces);
+F.input = falkBlock(wide(inp.w), spec.x, y, inp.rows, faces);
 F.sym = { input: [spec.x - 22, y + rb / 2] };
 put("input", F.input.frame, F.input.box);
 boxes.push(["symbol x", [spec.x - 22 - SF.symV, y + rb / 2 - T.Symbol / 2, SF.symV, T.Symbol]]);
@@ -1023,7 +1029,7 @@ right += SF.num;
 }
 var prev = { block: F.input, faces: faces, heads: heads, right: right };
 F.stacks = (spec.stacks || []).map(function (st, k) {
-var S = { spec: st }, pre = "stack " + (k + 1) + " ";
+var G = wide(st.w), S = { spec: st, G: G }, pre = "stack " + (k + 1) + " ";
 if (st.dots) {
 var dx = prev.right + SF.dots / 2;
 S.dots = hdots(dx, y + rb / 2);
@@ -1743,18 +1749,20 @@ this.beats = Math.max(this.beats, at);
 };
 Stage.prototype.eclipse = function (rise, under, at, o) {
 o = o || {};
-var self = this, lift = o.lift, fast = !!o.fast, step = o.step || 0, start, off;
+var self = this, lift = o.lift, fast = !!o.fast, slow = !fast || !!o.slow, step = o.step || 0, d0 = o.delay || 0;
+var run = slow ? T.GlideAside : T.GlidePath, start, off;
 rise = Array.isArray(rise) ? rise : [rise];
 under = Array.isArray(under) ? under : (under ? [under] : []);
 if (!(lift > 0)) throw new Error("DL: an eclipse needs its lift (px)");
 if (fast) {
 rise.forEach(function (it, k) {
 enter(self, it, at);
-self.motion(it, at, { name: "crossFade", delay: k * step }, { role: "in" });
+self.motion(it, at, { name: "crossFade", delay: d0 + k * step }, { role: "in" });
 });
-start = (rise.length - 1) * step + T.CrossFade + T.InnerHold;
-this.glide(rise, at, { path: [[0, -lift]], delay: start, enters: true });
-off = start + T.GlidePath - T.CrossFade;
+start = d0 + (rise.length - 1) * step + T.CrossFade + T.InnerHold;
+this.glide(rise, at, slow ? { by: [0, -lift], delay: start, enters: true } :
+{ path: [[0, -lift]], delay: start, enters: true });
+off = start + run - T.CrossFade;
 } else {
 rise.forEach(function (it) {
 if (it.inB >= at) throw new Error("DL: the full eclipse on click " + at + " glides an outcome shown before it");
@@ -1764,8 +1772,8 @@ this.glide(rise, at, { by: [0, -lift] });
 off = T.GlideAside - T.CrossFade;
 }
 under.forEach(function (it) { self.leave(it, at, { name: "crossFade", delay: off }); });
-(this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, start: start,
-lands: start + (fast ? T.GlidePath : T.GlideAside), gone: off + T.CrossFade });
+(this.eclipses = this.eclipses || []).push({ at: at, rise: rise, under: under, lift: lift, fast: fast, slow: slow, start: start,
+lands: start + run, gone: off + T.CrossFade });
 };
 Stage.prototype.burst = function (hops, figs, at, o) {
 o = o || {};
@@ -2239,7 +2247,17 @@ out.land.push(P.sendAt(k) + P.send);
 }
 return out;
 }
+function paced(sp) {
+var q = sp.pace && sp.mode && sp.mode !== "fast" ? sp.pace : 1, out = Object.create(T);
+["LightOn", "Fade", "PopIn", "InnerMeet", "InnerShow", "InnerHold", "InnerSend", "InnerLand", "InnerTerm", "Pulse"].forEach(
+function (n) { out[n] = q * T[n]; });
+out.hold = q * SHAPE.inner.hold;
+return out;
+}
 function innerRun(H, sp, d0) {
+return innerPlay(H, sp, d0, paced(sp));
+}
+function innerPlay(H, sp, d0, T) {
 var mode = sp.mode || "fast", A = sp.a, B = sp.b, n = Math.max(cellsOf(A).length, cellsOf(B).length), SI = SHAPE.inner;
 var tex = mode === "symbolic", tracks = [], shows = [], pulses = [], lands = [], stop = innerStop(sp), J = [], j;
 var Lo = T.LightOn, F = T.Fade, end = 0, ringCol = sp.ring || (tex ? "Ink" : "White"), pf = sp.face || "White";
@@ -2298,7 +2316,7 @@ if (!tex) for (j = 0; j < (stop < 0 ? n : stop); j += 1) { acc += Number(prod(j)
 var vr = [A && A.box, B && B.box].filter(Boolean).map(function (b) { return ring(b).set(0, { o: 0 }).go(0, Lo, { o: 1 }); });
 function stopped(j, t, M, fly, held) {
 var hasA = entryOf(A, j) !== null, Vv = hasA ? A : B, c = cellC(Vv, j), p = pairAt(M, width(A, j), width(B, j), tex ? SI.sep : SI.dot);
-var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + SI.hold, py = M[1], gy = M[1];
+var px = hasA ? p[0] : p[2], gx = hasA ? p[2] : p[0], tr = chipOf(Vv, j, c[0], c[1]), t1 = t + T.PopIn + T.hold, py = M[1], gy = M[1];
 if (!fly) {
 var o2 = cellC(hasA ? B : A, j), up = !o2 || c[1] <= o2[1] ? -1 : 1;
 px = gx = M[0]; py = M[1] + up * stackDy; gy = M[1] - up * stackDy;
@@ -2314,7 +2332,7 @@ return held;
 var t = Lo, k;
 if (mode === "full") {
 J.forEach(function (j) {
-var M = meet(j), t1 = t + T.PopIn + SI.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
+var M = meet(j), t1 = t + T.PopIn + T.hold, tm = t1 + T.InnerMeet, ts = tm + T.InnerShow + T.InnerHold;
 if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
 if (j === stop) { end = Math.max(end, stopped(j, t, M, T.InnerMeet, ts + T.InnerHold)); return; }
 var fa = entryOf(A, j), fb = entryOf(B, j), c = fa * fb, ca = cellC(A, j), cb = cellC(B, j);
@@ -2380,7 +2398,7 @@ if (sp.result) pulses.push([sp.result, end, P.pulse]);
 end += P.pulse;
 } else {
 J.forEach(function (j) {
-var M = meet(j), t1 = t + T.PopIn + SI.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
+var M = meet(j), t1 = t + T.PopIn + T.hold, tl = t1 + T.InnerMeet, term = item(sp.terms, j);
 var parts = term ? (Array.isArray(term) ? term : [term]) : [], tg;
 if (item(sp.plus, j)) shows.push([sp.plus[j], t, F]);
 if (parts.length === 2) tg = [centre(parts[0]), centre(parts[1])];
@@ -3197,7 +3215,7 @@ E.rise.forEach(function (it) {
 var i = Sa.items.indexOf(it), p0 = Sa.placeAt(it, E.at - 1), p1 = Sa.placeAt(it, E.at);
 if (p1.at !== E.at || Math.abs(p1.x - p0.x) > 0.01 || Math.abs(p1.y - p0.y + E.lift) > 0.01 || p1.s !== p0.s) {
 bad.push("e" + i + " does not glide by (0, -" + E.lift + ")");
-} else if (p1.name !== (E.fast ? "glidePath" : "glideAside")) bad.push("e" + i + " glides by " + p1.name);
+} else if (p1.name !== (E.slow ? "glideAside" : "glidePath")) bad.push("e" + i + " glides by " + p1.name);
 if (E.fast && before[i]) bad.push("e" + i + " shown before click " + E.at);
 if (!E.fast && !before[i]) bad.push("e" + i + " hidden on click " + (E.at - 1));
 if (it.el.style.opacity === "0") bad.push("e" + i + " hidden on click " + E.at);
@@ -3318,6 +3336,27 @@ function setHash() {
 history.replaceState(null, "", "#" + (first + cur) + (beat > 1 ? "." + beat : ""));
 fade(S, beat);
 }
+var asking = 0;
+function moving() {
+if ((S.plays || []).some(function (f) { return f(); })) return true;
+return stage.getAnimations({ subtree: true }).some(function (an) {
+var e = an.effect;
+return an.playState === "running" && e && isFinite(e.getComputedTiming().endTime) && !(e.target && S.foot.next.contains(e.target));
+});
+}
+function signal() {
+if (!o.ask || still) return;
+global.clearTimeout(asking);
+var n = S.foot.next, off = n.classList.contains("off"), held = !off && !!S.holds && S.holds(), busy = !off && !held && moving();
+n.classList.toggle("waits", busy || held);
+n.classList.toggle("asks", !off && !busy && !held);
+if (busy || S.holds) asking = global.setTimeout(signal, 80);
+}
+function played() {
+if (!o.ask || still) return;
+S.foot.next.classList.remove("asks");
+signal();
+}
 function go(idx, b) {
 cur = Math.max(0, Math.min(N - 1, idx));
 var kept = S && !still ? S.inkSet() : null;
@@ -3333,16 +3372,17 @@ setHash();
 if (still) { S.apply(beat, false); return; }
 S.apply(0, false);
 void stage.offsetWidth;
-requestAnimationFrame(function () { S.apply(beat, true, b === "last"); });
+if (o.ask) S.foot.next.classList.add("waits");
+requestAnimationFrame(function () { S.apply(beat, true, b === "last"); played(); });
 }
 function next() {
-if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); }
+if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); played(); }
 else if (cur >= R) go(R - 1, "last");
 else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
-if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); }
+if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); played(); }
 else if (cur >= R) go(R - 1, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
@@ -3530,9 +3570,10 @@ Object.keys(o.dur || {}).forEach(function (k) { S.beats = Math.max(S.beats, +k);
 function put(b, t) { now = [b, t]; paint(svg, draw(function (k) { return b > k ? 1 : (b === k ? t : 0); }, b)); }
 it.redraw = function () { put(now[0], now[1]); };
 LIVE.push(it);
+var plays = false; (S.plays = S.plays || []).push(function () { return plays; });
 S.apply = function (b, animate, once) {
 var go = !!animate && !once && b === this.beat + 1 && !this.root.classList.contains("static");
-global.cancelAnimationFrame(raf);
+global.cancelAnimationFrame(raf); plays = go;
 it.sig = it.el.className + '||<svg width="1920" height="1080" viewBox="0 0 1920 1080">' + draw(function (k) { return b >= k ? 1 : 0; }, b) + "</svg>";
 base.call(this, b, animate, once);
 if (!go) { put(b, AT); return; }
@@ -3542,7 +3583,7 @@ raf = global.requestAnimationFrame(function step(ms) {
 if (t0 === null) t0 = ms;
 var t = Math.min(1, (ms - t0) / d);
 put(b, even ? t : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
-if (t < 1) raf = global.requestAnimationFrame(step);
+if (t < 1) raf = global.requestAnimationFrame(step); else plays = false;
 });
 };
 return it;
@@ -3653,7 +3694,7 @@ var c = S.add(D.txt("", T.RunHead, "med grey tn"), 760, 998), base = S.apply;
 S.apply = function (b, animate, once) { c.el.firstChild.textContent = "click " + Math.max(1, b) + " of " + this.beats; base.call(this, b, animate, once); };
 if (parts.length) foot(S, i);
 } };
-}), { suffix: o.title, first: only || 1, total: n });
+}), { suffix: o.title, first: only || 1, total: n, ask: true });
 }
 global.HN = { INK: INK, GREY: GREY, GHOST: GHOST, PAPER: PAPER, WHITE: WHITE, GOLD: GOLD, lit: lit, ink: ink, show: show, thousands: thousands, oklch: oklch, named: named, pic: pic, PICS: PICS, word: word, fade: fade, move: move,
 person: person, path: path, arrow: arrow, curve: curve, plot: plot, live: live, hand: hand, grip: grip, HAND: HAND, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, leap: leap, run: run };
@@ -4086,6 +4127,14 @@ var a = m.A[key] || [], b = m.B[key] || [], n = b.length, late = 0.5 / Math.max(
 return a.filter(function (s) { return !has(b, s); }).map(function (s) { return fade(1 - Math.min(1, 2 * m.p), V.mark(M, s, see ? see(s) : 1)); }).join("") +
 b.map(function (s, i) { return V.mark(M, s, (see ? see(s) : 1) * (has(a, s) ? 1 : part(m.p, i * late, i * late + 0.5))); }).join("");
 };
+V.LOOK = D.V("Plum");
+V.ray = function (M, s, list, t, w, see) { return t <= 0 ? "" : list.map(function (n) { return fade(see ? Math.min(see(s), see(n)) : 1, M.link(s, n, t, { col: V.LOOK, w: w || 7 })); }).join(""); };
+V.rays = function (m, key, M, o) {
+var a = m.A[key], b = m.B[key], w = o && o.w, see = o && o.see;
+if (String(a) === String(b)) return b ? V.ray(M, b[0], b[1], 1, w, see) : "";
+return (a ? fade(1 - Math.min(1, 2 * m.p), V.ray(M, a[0], a[1], 1, w, see)) : "") + (b ? V.ray(M, b[0], b[1], m.e, w, see) : "");
+};
+V.looks = function (s, list, key, near, ms) { var o = {}, l = {}; o[key] = [s, list]; l[near] = list; return [[0.65 * ms, o], [0.45 * ms, l]]; };
 function circle(M, q, r) { var c = C.spot(q), out = [], i; for (i = 0; i < 96; i += 1) out.push(M.at([c[0] + r * Math.cos(i * Math.PI / 48), c[1] + r * Math.sin(i * Math.PI / 48)])); return out; }
 function hoop(M, q, r, col, w, o) { return r > 0 ? C.path(circle(M, q, r), col, w, Object.assign({ shut: true }, o || {})) : ""; }
 V.hoop = hoop;
@@ -4463,7 +4512,7 @@ asks(seen2(4), "down", 11, 14, true, "Yes: go there.", 550), goes("down", 14, 40
 var TOSS = { 11: "TT", 13: "HT", 14: "TH", 16: "TT", 21: "HT", 23: "TH", 26: "TT", 31: "HT", 32: "TT", 34: "TH", 39: "TT", 41: "HT", 43: "TH", 47: "TT", 49: "TH", 51: "HT", 56: "TH", 59: "HT" };
 T.heads.forEach(function (s) { TOSS[s] = "HH"; });
 function coins(x, y, pair, e) {
-return [0, 1].map(function (i) { var u = lin(e, 0.5 * i, 0.5 + 0.5 * i), r = 24; return u <= 0 ? "" : fade(lin(u, 0, 0.15), C.coin(x, y - 56 * i + 4 * u * (1 - u) * (2.4 * r - 34), r, pair[i] === "H", u)); }).join("");
+return [0, 1].map(function (i) { var u = lin(e, 0.5 * i, 0.5 + 0.5 * i), r = 24; return u <= 0 ? "" : fade(lin(u, 0, 0.15), C.coin(x, y - 52 * i + 4 * u * (1 - u) * (2.4 * r - 34), r, pair[i] === "H", u)); }).join("");
 }
 function office(e, set) {
 function choice(x, y, s, on, w) { return (on ? fade(set, D.rect(x - w / 2, y - 24, w, 48, "none", { stroke: INK, sw: 5, extra: ' rx="9"' })) : "") + word(x, y, s, 30, { a: "middle", w: on && set > 0.5 ? 900 : 700, col: on || set < 0.5 ? INK : GREY }); }
@@ -4473,7 +4522,7 @@ fade(part(e, 0.6, 1), word(250, 922, "What counts?", 30) + choice(605, 922, "all
 function cases(e, mine) {
 return ["HH", "HT", "TH", "TT"].map(function (c, i) {
 var x = 930 + 114 * i;
-return fade(part(e, 0.2 * i, 0.4 + 0.2 * i), coins(x, 916, c, 1) + word(x, 962, c === "HH" ? "a stop" : "no stop", 26, { a: "middle", col: c === "HH" ? C.ink("way") : INK })) +
+return fade(part(e, 0.2 * i, 0.4 + 0.2 * i), coins(x, 920, c, 1) + word(x, 962, c === "HH" ? "a stop" : "no stop", 26, { a: "middle", col: c === "HH" ? C.ink("way") : INK })) +
 (c === TOSS[NEW] ? fade(mine, D.rect(x - 55, 826, 110, 158, "none", { stroke: ASK, sw: 6, extra: ' rx="14"' })) : "");
 }).join("");
 }
@@ -4840,25 +4889,26 @@ return a.map(function (x) { return has(kb, key(x)) ? f(x, 1, 1) : f(x, 1 - e, 1)
 function place(W, F, i) { var r = W.route[i]; return (r[0] === "up" ? UP : F.M).at(r[1]); }
 function stands(W, F, i) { var r = W.route[i]; return C.behind(r[0] === "up" ? UP : F.M, r[1]); }
 function low(m, W, F) {
-var A = m.A, B = m.B, M = F.M, z = m.a("z"), w = mix(6, 9, z), at = m.a("at"), i, out = "";
-out += each(A.ld, B.ld, m.e, function (l, op, t) { var bad = has(B.red, l[1]) ? (has(A.red, l[1]) ? 1 : m.e) : 0; return fade(op, M.link(l[0], l[1], t, { col: INK, w: w }) + fade(bad, M.link(l[0], l[1], 1, { col: RED, w: w + 1 }))); });
+var A = m.A, B = m.B, M = F.M, z = m.a("z"), w = mix(6, 7, z), at = m.a("at"), i, out = "";
 out += each(A.td, B.td, m.e, function (s, op, t) { return fade(op * z, M.link(W.q, s, t, { col: ASK, w: 5, dash: "10 8" })); });
 for (i = 0; i < W.route.length - 1; i += 1) if (at > i) {
 var p = place(W, F, i), q = at2(p, place(W, F, i + 1), Math.min(1, at - i)), a = W.route[i][0], b = W.route[i + 1][0];
 if (a === "down") out += C.path([p, q], INK, w);
 else if (b === "down" && q[1] > gap(p[0])) out += fade(1 - m.a("far"), C.path([[p[0], gap(p[0])], q], INK, 6));
 }
+out += each(A.ld, B.ld, m.e, function (l, op, t) { var bad = has(B.red, l[1]) ? (has(A.red, l[1]) ? 1 : m.e) : 0; return fade(op, M.link(l[0], l[1], t, { col: C.LOOK, w: w }) + fade(bad, M.link(l[0], l[1], 1, { col: RED, w: w }))); });
 out += C.marks(m, "nd", M) + F.clip(C.under(m, W.waves, M, "d", { w: w }));
 if (m.a("spots") > 0) { var g = M.at(W.q), u = UP.at(W.q); out += fade(1 - m.a("far"), D.line(g[0], g[1], g[0], mix(g[1], u[1], part(m.a("spots"), 0, 0.7)), ASK, 5, "3 9")); }
 out += fade(1 - m.a("far"), C.readoff(M, W.q, m.a("read")));
 return out;
 }
 function high(m, W, F) {
-var at = m.a("at"), i, out = each(m.A.lu, m.B.lu, m.e, function (l, op, t) { return fade(op, UP.link(l[0], l[1], t, { col: WAY, w: 17 })); });
+var at = m.a("at"), i, out = "";
 for (i = 0; i < W.route.length - 1; i += 1) if (at > i && W.route[i][0] === "up") {
 var p = UP.at(W.route[i][1]), q = at2(p, place(W, F, i + 1), Math.min(1, at - i));
 out += W.route[i + 1][0] === "up" ? C.path([p, q], INK, 6) : C.path([p, [q[0], Math.min(q[1], gap(q[0]))]], INK, 6);
 }
+out += each(m.A.lu, m.B.lu, m.e, function (l, op, t) { return fade(op, UP.link(l[0], l[1], t, { col: C.LOOK, w: 10 })); });
 return out + C.marks(m, "nu", UP) + C.cut(C.sheet(UP), C.under(m, W.waves, UP, "u", { w: 9 }));
 }
 function over(m, W, F) {
@@ -4905,7 +4955,7 @@ var known = [];
 function meet(l) { l.forEach(function (s) { if (!has(known, s)) known.push(s); }); return known.length; }
 function fresh(step) { return step.links.filter(function (s) { return !has(known, s); }); }
 function inOrder(l) { return l.slice().sort(function (a, b) { return a - b; }); }
-function look(step, n, ms) { var o = { wave: null }, k = n.charAt(1); o[n] = inOrder(step.links); o["l" + k] = inOrder(step.links).map(function (s) { return [step.here, s]; }); o["t" + k] = [step.here]; return [ms, o]; }
+function look(step, n, ms) { var o = { wave: null }, l = {}, k = n.charAt(1); l[n] = inOrder(step.links); o["l" + k] = inOrder(step.links).map(function (s) { return [step.here, s]; }); o["t" + k] = [step.here]; return [[ms, o], [550, l]]; }
 function compare(step, n, list, ms2) {
 var tags = [step.here], k = n.charAt(1);
 return list.map(function (s) { var o = {}; tags = tags.concat([s]); o["t" + k] = tags; o.n = meet([s]); return [ms2, o]; });
@@ -4957,9 +5007,9 @@ return u > 0 ? C.arrow(p, at2(p, q, u), { w: 10, head: 32 }) : "";
 }
 var N2 = ROWS.slice(1, 4), V2 = TWO.up.steps, FILM2 = C.film(Object.assign({}, START, { old: 1 }), [
 [1, [450, { old: 0 }], [500, { you: 1 }], [900, { read: 1 }], [800, { spots: 1 }]],
-[2, [300, { man: 1, read: 0 }], [1200, { fly: 1 }], [350, { tu: [FIRST] }], V2.slice(0, -1).map(function (s, i) { return [[650, { lu: s.links.map(function (t) { return [s.here, t]; }), nu: s.links }], send(TWO, "u" + i, 0.75), [600, { at: i + 1, tu: [s.best], lu: [], nu: [], wave: null }]]; })],
-[3, [750, { lu: V2[V2.length - 1].links.map(function (t) { return [STOP, t]; }), nu: V2[V2.length - 1].links }], [300, {}], send(TWO, "u" + (V2.length - 1)), [900, { at: V2.length, tu: [], lu: [], nu: [], wave: null }]],
-[4, [450, { far: 1 }], [1400, { z: 1 }], [500, { td: [STOP], table: 1 }], [1100, { ld: N2.map(function (s) { return [STOP, s]; }), nd: N2 }]],
+[2, [300, { man: 1, read: 0 }], [1200, { fly: 1 }], [350, { tu: [FIRST] }], V2.slice(0, -1).map(function (s, i) { return [[600, { lu: s.links.map(function (t) { return [s.here, t]; }) }], [400, { nu: s.links }], send(TWO, "u" + i, 0.75), [600, { at: i + 1, tu: [s.best], lu: [], nu: [], wave: null }]]; })],
+[3, [800, { lu: V2[V2.length - 1].links.map(function (t) { return [STOP, t]; }) }], [500, { nu: V2[V2.length - 1].links }], [300, {}], send(TWO, "u" + (V2.length - 1)), [900, { at: V2.length, tu: [], lu: [], nu: [], wave: null }]],
+[4, [450, { far: 1 }], [1400, { z: 1 }], [500, { td: [STOP], table: 1 }], [1000, { ld: N2.map(function (s) { return [STOP, s]; }) }], [550, { nd: N2 }]],
 [5, [900, { td: [STOP, N2[0]], red: [N2[0]], table: 2 }]],
 [6, [900, { td: [STOP, N2[0], N2[1]], red: N2.slice(0, 2), table: 3 }]],
 [7, [900, { td: [STOP].concat(N2), red: N2, table: 4 }]],
@@ -5012,18 +5062,18 @@ function inList(k) { return k.charAt(0) === "L"; }
 function nr(k) { return +k.charAt(1); }
 function spot(k) { return inList(k) ? [L.place(nr(k))[0], L.place(nr(k))[1] - 24] : [ROW.x + ROW.step * nr(k), ROW.y]; }
 var FILM = (function () {
-var first = { land: 0, places: 0, pale: 0, way: 1, trail: 0, walked: 0, gone: 0, cam: 0, rule: 0, now: null, here: null, on: null, near: [], at: {}, ticks: [], rings: [], mark: 0, marked: 0, pulse: 0, all: [], top: [], ans: 0, name: 0, table: 0, wave: null, front: 0, echo: 0 }, clicks;
+var first = { land: 0, places: 0, pale: 0, way: 1, trail: 0, walked: 0, ray: null, gone: 0, cam: 0, rule: 0, now: null, here: null, on: null, near: [], at: {}, ticks: [], rings: [], mark: 0, marked: 0, pulse: 0, all: [], top: [], ans: 0, name: 0, table: 0, wave: null, front: 0, echo: 0 }, clicks;
 clicks = [
 [1, [900, { land: 1 }], [200, {}], [1000, { places: 1 }]],
-[2, [500, { pale: 1 }], [1300, { here: UP.path[0], trail: 1 }]].concat(UP.path.slice(1).map(function (s, i) { return [[450, { near: UP.steps[i].links }]].concat(C.send("u" + i, WAVES["u" + i], { v: 0.6 }), [[500, { here: s, walked: i + 1, wave: null, near: [] }]]); }), [[450, { near: UP.steps[UP.path.length - 1].links }]], [C.send("u" + (UP.path.length - 1), WAVES["u" + (UP.path.length - 1)], { v: 0.7 })]),
-[3, [600, { pale: 0, way: 0, trail: 0, gone: 1, wave: null, near: [] }], [1200, { cam: 1 }], [1200, { at: seated("L", [START]), rings: [START] }]],
+[2, [500, { pale: 1 }], [1300, { here: UP.path[0], trail: 1 }]].concat(UP.path.slice(1).map(function (s, i) { return C.looks(UP.path[i], UP.steps[i].links, "ray", "near", 900).concat(C.send("u" + i, WAVES["u" + i], { v: 0.6 }), [[500, { here: s, walked: i + 1, wave: null, near: [], ray: null }]]); }), C.looks(START, UP.steps[UP.path.length - 1].links, "ray", "near", 900), [C.send("u" + (UP.path.length - 1), WAVES["u" + (UP.path.length - 1)], { v: 0.7 })]),
+[3, [600, { pale: 0, way: 0, trail: 0, gone: 1, wave: null, near: [], ray: null }], [1200, { cam: 1 }], [1200, { at: seated("L", [START]), rings: [START] }]],
 [4, [900, { rule: 1 }]]
 ];
 ROUNDS.forEach(function (r, i) {
 var b = 5 + 3 * i, seat = r.from.indexOf(r.here);
 clicks.push(
 [b, [300, { now: 0, marked: 0, pulse: 0 }], i ? [[600, { pulse: 1 }]] : [], [30, { mark: seat }], [450, { marked: 1 }], [650, { here: r.here }]],
-[b + 1, [550, { now: 1, ticks: r.done }], [650, { on: r.here, near: r.open }], [700 + 500 * r.come.length, { at: seated("R", r.come, seated("L", r.from)) }]],
+[b + 1, [550, { now: 1, ticks: r.done }], [750, { on: r.here }], [450, { near: r.open }], [700 + 500 * r.come.length, { at: seated("R", r.come, seated("L", r.from)) }]],
 [b + 2, [350, { now: 2, marked: 0 }], [650, { all: r.all, near: [], on: null }], [300, {}], [650, { top: r.best }], [650, {}],
 [600, { at: seated("L", r.from.map(function (s) { return has(r.best, s) ? s : null; }), seated("R", r.come.map(function (s) { return has(r.best, s) ? s : null; }))), rings: r.best }], r.best.join() === r.old.join() ? [] : [[750, { at: seated("L", r.seats) }]], [450, { all: [], top: [] }]]);
 });
@@ -5043,10 +5093,10 @@ F.edge = [[r[0], r[1] + r[3]], [r[0] + r[2], r[1] + r[3]], [r[0] + r[2], r[1]], 
 paper = F.paper();
 function sock(s, o) { var z = M.at(s), h = M.h * (1 + 0.14 * share(m, "top", s)); o = o || {}; return C.sock(z[0], z[1], h, { w: LEG * h, loud: o.blank ? null : P[s][1], s: o.blank ? "" : s, col: o.blank ? WHITE : INK }); }
 function lit(s) { return (has(T.stops, s) ? 1 : 1 - 0.65 * pale) * (s === TRUE ? 1 : 1 - 0.65 * ans * (s === TABLE[0].s ? 1 - tab : 1)) * (1 - 0.6 * out3(m, s)); }
-function star(s, t, op) { return s === null ? "" : fade(op, round(s).open.map(function (n) { return M.link(s, n, t, { col: INK, w: 7 }); }).join("")); }
+function star(s, t, op) { return s === null ? "" : fade(op, round(s).open.map(function (n) { return M.link(s, n, t, { col: C.LOOK, w: 7 }); }).join("")); }
 out = fade((1 - 0.7 * pale) * (1 - 0.6 * ans) * (1 - 0.5 * mix(A.on === null ? 0 : 1, B.on === null ? 0 : 1, m.e)), M.links(T.street)) + fade(m.a("way"), M.way(T.highway));
 out += fade(m.a("trail"), UP.path.slice(1).map(function (s, k) { return M.link(UP.path[k], s, Math.min(1, Math.max(0, m.a("walked") - k)), { col: INK, w: 7 }); }).join(""));
-out += C.under(m, WAVES, M, "u", { w: 9 });
+out += C.rays(m, "ray", M, { w: 9 }) + C.under(m, WAVES, M, "u", { w: 9 });
 out += A.on === B.on ? star(B.on, 1, 1) : star(A.on, 1, 1 - m.e) + star(B.on, m.e, 1);
 if (m.p < 1) out += come.map(function (s, j) { var t = own(m.p, j, come.length); return fade(1 - part(t, 0.7, 1), M.link(Q, s, part(t, 0, 0.3), { col: ASK, w: 6, dash: "10 8" })); }).join("");
 out += C.marks(m, "near", M);
@@ -5212,13 +5262,12 @@ var a = m.a, M = F.M, G = low ? LOW : TOP, key = low ? "a" : "h", mine = m.B.flo
 var lines = "", socks = "", words = "", col = low ? GHOST : WAY, plain = a(low ? "plain" : "plain2"), letters = low ? ["a"] : ["u", "h"], q, tags = G.pick.map(function (t) { return gauge(M, m, key, G, t); });
 function see(s) { return low ? 1 - a("far") * (1 - mix(inside(m.A.cam, s), inside(m.B.cam, s), m.e)) : 1; }
 function shows(s) { return glow(m, s) * Math.max(is(m, "want", s), letters.reduce(function (v, l) { return Math.min(v, C.hush(m, WAVES, l, s)); }, 1)); }
-function star(s, t) { var b = G.beam.filter(function (b) { return b.here === s; })[0]; return b ? open(b).map(function (n) { return M.link(s, n, t, { col: INK, w: 7 }); }).join("") : ""; }
 lines += M.links(G.before, { col: col, w: wide, op: function (x, y) { return a(low ? "net" : "net2") * see(x) * see(y) * Math.min(glow(m, x), glow(m, y)); } });
 lines += fade(plain, G.links.map(function (s) { return fade(Math.min(glow(m, s), glow(m, NEW)), M.link(NEW, s, 1, { col: col, w: wide })); }).join(""));
-if (mine) [[m.A.look, m.A.look === m.B.look ? 0 : 1 - m.e, 1], [m.B.look, 1, m.A.look === m.B.look ? 1 : m.e]].forEach(function (l) { if (l[0] && l[1]) lines += fade(l[1], star(l[0], l[2])); });
 if (low && a("thin")) LOW.six.forEach(function (s, i) { lines += fade(m.B.thin ? 1 : a("thin"), M.link(NEW, s, m.B.thin ? part(m.l("thin"), i / 9, i / 9 + 0.44) : 1, { col: INK, w: 6 })); });
 tags.forEach(function (g) { lines += g[0]; });
 lines += fade(1 - plain, G.links.map(function (s) { return M.link(NEW, s, a(key + "l" + s), { col: INK, w: 11 }); }).join(""));
+if (mine) lines += C.rays(m, "look", M, { w: low ? 7 : 10, see: see });
 letters.forEach(function (l) { lines += C.under(m, WAVES, M, l, { w: 9 }); });
 lines += C.marks(m, near1, M, see);
 if (mine) lines += names.map(function (s) { var p = M.at(s); return fade(on(m, "on", s) * see(s), C.ring(p[0] + 0.1 * M.h, p[1] + 0.12 * M.h, 0.74 * M.h, BEST, 6)); }).join("");
@@ -5323,16 +5372,16 @@ function rounds(G, v) {
 var places = [G.beam[0].here, null, null, null, null, null];
 return G.beam.map(function (t, i) {
 var k = v(i), old = places.join(); places = C.seats(places, t.best);
-return [[600 * k, { here: t.here, mark: t.here, look: null, nd: [] }], [450 * k, { ticks: t.done }], [900 * k, { look: t.here, nd: up(open(t)) }], places.join() === old ? [350 * k, {}] : [(700 + 300 * t.added.length) * k, { list: places, on: t.best }]];
+return [[600 * k, { here: t.here, mark: t.here, look: null, nd: [] }], [450 * k, { ticks: t.done }], C.looks(t.here, up(open(t)), "look", "nd", 1200 * k), places.join() === old ? [350 * k, {}] : [(700 + 300 * t.added.length) * k, { list: places, on: t.best }]];
 });
 }
 function seated(G) { return G.beam.reduce(function (p, t) { return C.seats(p, t.best); }, [G.beam[0].here, null, null, null, null, null]); }
-var U0 = WALK.steps, UPS = U0.slice(0, -1).map(function (t, i) { return [[700, { nu: t.links }], C.send("u" + i, WAVES["u" + i], { v: 0.7 }), [600, { here: t.best, wave: null, nu: [] }]]; });
+var U0 = WALK.steps, UPS = U0.slice(0, -1).map(function (t, i) { return [C.looks(t.here, t.links, "look", "nu", 1100), C.send("u" + i, WAVES["u" + i], { v: 0.7 }), [600, { here: t.best, wave: null, nu: [], look: null }]]; });
 var STEP1 = rounds(LOW, function (i) { return i < 2 ? 1.1 : i < 3 ? 0.85 : 0.7; });
 var FILM1 = C.film({ down: 1, up: 1, posts: 1, cam: "beam", floor: "top", net: 1, net2: 1, halo: 1 }, [
 [1, [500, {}], [700, { big: 1 }], [900, { read: 1 }], [700, { spot: 1 }], [900, { steps: 1 }]],
-[2, [350, { st: 1, read: 0 }], [300, { man: 1, here: WALK.path[0] }], [1300, { fly: 1, entry: 1 }], [300, { trail: 1 }], UPS, [700, { nu: last(U0).links }], C.send("u" + (U0.length - 1), WAVES["u" + (U0.length - 1)], { v: 0.9 })],
-[3, [400, { trail: 0, wave: null, nu: [], entry: 0 }], [900, { drop: 1 }], [500, { up: 0, posts: 0, far: 1, big: 0, floor: "low" }], [1000, { near: 1 }], [600, { frames: 1 }], [900, { list: [LOW.beam[0].here, null, null, null, null, null], on: [LOW.beam[0].here], mark: LOW.beam[0].here }]],
+[2, [350, { st: 1, read: 0 }], [300, { man: 1, here: WALK.path[0] }], [1300, { fly: 1, entry: 1 }], [300, { trail: 1 }], UPS, C.looks(last(U0).here, last(U0).links, "look", "nu", 1100), C.send("u" + (U0.length - 1), WAVES["u" + (U0.length - 1)], { v: 0.9 })],
+[3, [400, { trail: 0, wave: null, nu: [], look: null, entry: 0 }], [900, { drop: 1 }], [500, { up: 0, posts: 0, far: 1, big: 0, floor: "low" }], [1000, { near: 1 }], [600, { frames: 1 }], [900, { list: [LOW.beam[0].here, null, null, null, null, null], on: [LOW.beam[0].here], mark: LOW.beam[0].here }]],
 [4, [900, { six: 1 }]],
 [5, STEP1[0]], [6, STEP1[1]], [7, STEP1.slice(2), [400, { look: null, nd: [], mark: null, six: 0 }], [900, { here: NEW }], [700, { fall: 1 }], [500, { man: 0, cand: 1 }]]
 ]);
@@ -5352,8 +5401,8 @@ function gone(k, s) { return [400, Object.assign({ want: null }, set(k + "d", s,
 var Q = LOW.pick.map(function (t) { return t.s; }), PLACES = seated(LOW), CHOICE = [];
 Q.forEach(function (s, i) { CHOICE.push([3 + 2 * i, i ? gone("a", Q[i - 1]) : [], asks("a", LOW, s)], [4 + 2 * i, i ? C.send("a" + s, WAVES["a" + s], { v: 1.5 }) : [], [250, {}], ends("a", LOW, s)]); });
 var FILM2 = C.film(Object.assign({}, FILM1.last, { here: WALK.path[1] }), [
-[1, [500, { st: 2, ticks: [], on: [], lit: [NEW].concat(LOW.six), net: 0.45 }], [1000, { cam: "pick", spot: 0 }], [800, { thin: 1 }], [500, { halo: 0, man: 1, here: last(WALK.path), yours: 1 }], [900, { here: NEW }], [300, { cost: 1 }], [2400, { nd: LOW.six, count: 6 }]],
-[2, [500, { man: 0, cost: 0, nd: [], halo: 1 }], [700, { thin: 0 }], [700, { rule: 1 }], [900, { list: LOW.six, verdict: 1 }]]
+[1, [500, { st: 2, ticks: [], on: [], lit: [NEW].concat(LOW.six), net: 0.45 }], [1000, { cam: "pick", spot: 0 }], [800, { thin: 1 }], [500, { halo: 0, man: 1, here: last(WALK.path), yours: 1 }], [900, { here: NEW }], [300, { cost: 1 }], [900, { look: [NEW, LOW.six] }], [2400, { nd: LOW.six, count: 6 }]],
+[2, [500, { man: 0, cost: 0, nd: [], look: null, halo: 1 }], [700, { thin: 0 }], [700, { rule: 1 }], [900, { list: LOW.six, verdict: 1 }]]
 ].concat(CHOICE, [
 [2 * Q.length + 3, gone("a", last(Q)), [400, { nd: [], mark: null }], [2600, { out: 1 }]]
 ]));
@@ -5430,22 +5479,22 @@ return o;
 function share(i, u) { var o = {}; PARTS.forEach(function (k) { var a = PLAN[i][k]; o[k] = a[1] > a[0] ? lin(u, a[0], a[1]) : 0; }); return o; }
 var TOSS = { 11: "TT", 13: "HT", 14: "TH", 16: "TT", 21: "HT", 23: "TH", 26: "TT", 31: "HT", 32: "TT", 34: "TH", 39: "TT", 41: "HT", 43: "TH", 47: "TT", 49: "TH", 51: "HT", 56: "TH", 59: "HT" };
 T.heads.forEach(function (s) { TOSS[s] = "HH"; });
+function rays(M, L, s, t, k) { return k > 0 ? fade(k, C.ray(M, s, L[s], t, M === UP ? 10 : 6)) : ""; }
 function lit(M, L, s, k) { return k > 0 ? fade(k, L[s].map(function (v) { return C.mark(M, v, 1); }).join("")) : ""; }
 var SEATS = H.map(function (h, i) { var p; if (!i) return null; p = [h.on.near.steps[0].here]; while (p.length < T.efBuild) p.push(null); return [p].concat(h.on.near.steps.map(function (t) { return (p = C.seats(p, t.best)); })); });
 function picked(t, i, k) { var m = H[i].on.pick.steps.length; return lin(t.pick, 0.7 * k / m, 0.7 * k / m + Math.max(0.3, 0.7 / m)); }
 function come(i, u) {
-var h = H[i], old = H[i - 1], s = h.p, t = share(i, u), p = LOW.at(s), q = UP.at(s), low = "", high = "", over = "", K = h.on.pick.steps, gone = lin(t.put, 0, 1), slow = i <= 8, own = { loud: P[s][1], s: s }, amber = 1 - t.end;
+var h = H[i], old = H[i - 1], s = h.p, t = share(i, u), p = LOW.at(s), q = UP.at(s), looks = "", low = "", high = "", over = "", K = h.on.pick.steps, gone = lin(t.put, 0, 1), slow = i <= 8, own = { loud: P[s][1], s: s }, amber = 1 - t.end;
 var path = h.stop.path, m = path.length - 1, w = m * lin(t.walk, 0.3, 1), j = Math.max(0, Math.min(m - 1, Math.floor(w))), v = part(w - j, slow ? 0.6 : 0, 1), r = m ? at2(UP.at(path[j]), UP.at(path[j + 1]), v) : UP.at(path[0]), end = UP.at(h.stop.end), d = part(t.down, 0, 1);
 var B = h.on.near.steps, n = B.length, bt = t.beam * n, k = Math.min(n - 1, Math.floor(bt)), f = bt - k, e = part(f, 0.35, 0.85), x, here = LOW.at(B[k].here), put = part(t.put, 0, 1);
 var legs = d > 0 ? (d < 1 ? [end, LOW.at(h.stop.end), d] : [LOW.at(B[Math.max(0, k - 1)].here), here, k ? part(f, 0, 0.35) : 1]) : m ? [UP.at(path[j]), UP.at(path[j + 1]), v] : [UP.at(path[0]), UP.at(path[0]), 0];
-if (gone < 1 && t.walk > 0) high += m ? lit(UP, old.highway, path[j], lin(w - j, 0, 0.12) * (1 - lin(w - j, 0.7, 0.95))) + lit(UP, old.highway, h.stop.end, lin(t.down, 0, 0.1) * (1 - lin(t.down, 0.4, 0.8))) : lit(UP, old.highway, FIRST, lin(t.walk, 0.1, 0.3) * (1 - lin(t.down, 0.4, 0.8)));
-if (slow && m && d <= 0 && w > 0) { x = lin(w - j, 0, 0.5); high += C.cut(C.sheet(UP), [2, 1, 0].map(function (y) { return fade((1 - 0.3 * y) * (1 - lin(w - j, 0.75, 1)), C.hoop(UP, s, C.dist(path[j + 1], s) * x - 1.1 * y, ASK, y ? 4 : 6)); }).join("")); }
+if (gone < 1 && t.walk > 0) looks += m ? rays(UP, old.highway, path[j], lin(w - j, 0, 0.2), 1 - lin(w - j, 0.7, 0.95)) + lit(UP, old.highway, path[j], lin(w - j, 0.2, 0.3) * (1 - lin(w - j, 0.7, 0.95))) + rays(UP, old.highway, h.stop.end, lin(t.down, 0, 0.15), 1 - lin(t.down, 0.4, 0.8)) + lit(UP, old.highway, h.stop.end, lin(t.down, 0.15, 0.25) * (1 - lin(t.down, 0.4, 0.8))) : rays(UP, old.highway, FIRST, lin(t.walk, 0, 0.3), 1 - lin(t.down, 0.4, 0.8)) + lit(UP, old.highway, FIRST, lin(t.walk, 0.1, 0.3) * (1 - lin(t.down, 0.4, 0.8)));
+if (slow && m && d <= 0 && w > 0) { x = lin(w - j, 0.3, 0.6); if (x) high += C.cut(C.sheet(UP), [2, 1, 0].map(function (y) { return fade((1 - 0.3 * y) * (1 - lin(w - j, 0.75, 1)), C.hoop(UP, s, C.dist(path[j + 1], s) * x - 1.1 * y, ASK, y ? 4 : 6)); }).join("")); }
 if (gone < 1) {
-for (x = Math.max(0, k - 2); x <= k; x += 1) low += fade((1 - lin(bt - x - 1, 0, 1.5)) * (1 - gone), old.street[B[x].here].map(function (v) { return LOW.link(B[x].here, v, lin(bt - x, 0.3, 0.6), { col: INK, w: 6 }); }).join(""));
 x = mix(end[1], LOW.at(h.stop.end)[1], d);
 if (x > gap(end[0])) low += fade(1 - gone, D.line(end[0], gap(end[0]), end[0], x, INK, 6));
-if (d >= 1) low += lit(LOW, old.street, B[k].here, lin(f, 0.25, 0.4) * (1 - gone)) + (k ? lit(LOW, old.street, B[k - 1].here, (1 - lin(f, 0, 0.25)) * (1 - gone)) : "");
-high += fade(1 - gone, C.path(path.slice(0, j + 1).map(UP.at).concat([r]).concat(d > 0 ? [[end[0], Math.min(gap(end[0]), x)]] : []), INK, 6));
+if (d >= 1) low += rays(LOW, old.street, B[k].here, lin(f, 0.2, 0.42), 1 - gone) + (k ? rays(LOW, old.street, B[k - 1].here, 1, (1 - lin(f, 0, 0.2)) * (1 - gone)) : "") + lit(LOW, old.street, B[k].here, lin(f, 0.42, 0.55) * (1 - gone)) + (k ? lit(LOW, old.street, B[k - 1].here, (1 - lin(f, 0, 0.25)) * (1 - gone)) : "");
+high += fade(1 - gone, C.path(path.slice(0, j + 1).map(UP.at).concat([r]).concat(d > 0 ? [[end[0], Math.min(gap(end[0]), x)]] : []), INK, 6)) + looks;
 over += fade(lin(t.come, 0.1, 0.7) * (1 - lin(t.put, 0.7, 1)), goes(legs[0], legs[1], legs[2], own, put > 0));
 if (d >= 1) T.names.slice(0, i).forEach(function (v) { over += fade(1 - gone, C.tick(LOW, v, mix(k && has(B[k - 1].done, v) ? 1 : 0, has(B[k].done, v) ? 1 : 0, part(f, 0.3, 0.7)))); });
 }
@@ -5532,8 +5581,8 @@ var stops = W.up.map(UP.at), all = stops.concat(W.down.map(LOW.at)), m = stops.l
 return { low: at[1] > g ? C.path([[x, g]].concat(all.slice(m, k + 1), [at]), INK, 6) : "", high: C.path(k < m - 1 ? stops.slice(0, k + 1).concat([at]) : stops.concat([[x, k < m ? Math.min(g, at[1]) : g]]), INK, 6), over: goes(all[k], all[k + 1], v - k, { loud: W.q[1] }) };
 }
 function asked(W, v) {
-var n = W.up.length, i = Math.min(n + W.down.length - 1, Math.floor(v)), f = v - i, r = trip(W, i + part(f, 0.34, 1)), k = lin(f, 0, 0.12) * (1 - lin(f, 0.5, 0.75));
-if (i < n) r.high = lit(UP, T.highway, W.up[i], k) + r.high; else r.low = lit(LOW, T.street, W.down[i - n], k) + r.low;
+var n = W.up.length, i = Math.min(n + W.down.length - 1, Math.floor(v)), f = v - i, r = trip(W, i + part(f, 0.34, 1)), go = 1 - lin(f, 0.5, 0.75), k = lin(f, 0.2, 0.32) * go, l = lin(f, 0, 0.2);
+if (i < n) r.high += rays(UP, T.highway, W.up[i], l, go) + lit(UP, T.highway, W.up[i], k); else r.low += rays(LOW, T.street, W.down[i - n], l, go) + lit(LOW, T.street, W.down[i - n], k);
 return r;
 }
 function later(b) {
@@ -5580,9 +5629,9 @@ var PLACES = [[WALK.end, null, null, null, null, null]]; SEARCH.steps.forEach(fu
 function last(l) { return l[l.length - 1]; }
 function open(t) { return t.links.filter(function (s) { return !has(t.done, s); }); }
 var FILM = C.film({ list: [], ticks: [], here: WALK.end, n: 0, nu: [], nd: [] }, [
-[1, [400, { off: 1 }], [500, { you: 1 }], [900, { read: 1 }], [700, { spots: 1 }], [300, { man: 1, read: 0 }], [1300, { fly: 1 }], [300, { n: WALK.steps[0].seen.length }], WALK.path.slice(1).map(function (s, i) { return [[600, { nu: WALK.steps[i].links }]].concat(C.send("u" + i, WAVES["u" + i], { v: 0.6 }), [[600, { at: i + 1, n: WALK.steps[i + 1].seen.length, wave: null, nu: [] }]]); }), [600, { nu: WALK.steps[LAST - 1].links }], C.send("u" + (LAST - 1), WAVES["u" + (LAST - 1)], { v: 0.8 })],
-[2, [800, { at: LAST, wave: null, nu: [] }], [300, { far: 1, you: 0 }], [1200, { z: 1 }], [250, { board: 1 }], [550, { list: PLACES[0] }], SEARCH.steps.map(function (t, i) {
-var l = [[i < 2 ? 700 : 450, { ticks: t.done, look: t.here, nd: open(t) }], [t.added.length ? 1000 : 250, { list: PLACES[i + 1], n: compared(i) }]];
+[1, [400, { off: 1 }], [500, { you: 1 }], [900, { read: 1 }], [700, { spots: 1 }], [300, { man: 1, read: 0 }], [1300, { fly: 1 }], [300, { n: WALK.steps[0].seen.length }], WALK.path.slice(1).map(function (s, i) { return C.looks(WALK.path[i], WALK.steps[i].links, "ray", "nu", 1000).concat(C.send("u" + i, WAVES["u" + i], { v: 0.6 }), [[600, { at: i + 1, n: WALK.steps[i + 1].seen.length, wave: null, nu: [], ray: null }]]); }), C.looks(WALK.end, WALK.steps[LAST - 1].links, "ray", "nu", 1000), C.send("u" + (LAST - 1), WAVES["u" + (LAST - 1)], { v: 0.8 })],
+[2, [800, { at: LAST, wave: null, nu: [], ray: null }], [300, { far: 1, you: 0 }], [1200, { z: 1 }], [250, { board: 1 }], [550, { list: PLACES[0] }], SEARCH.steps.map(function (t, i) {
+var l = [[i < 2 ? 650 : 400, { ticks: t.done, look: [t.here, open(t)] }], [i < 2 ? 450 : 300, { nd: open(t) }], [t.added.length ? 1000 : 250, { list: PLACES[i + 1], n: compared(i) }]];
 return i ? [[i < 2 ? 700 : 500, { here: t.here, look: null, nd: [] }]].concat(l) : l;
 }), [600, { here: THREE[0], look: null, nd: [] }]],
 [3, [600, { k: 1 }], [900, { three: 1 }]]
@@ -5594,13 +5643,13 @@ function on(s) { return mix(has(A.list, s) ? 1 : 0, has(B.list, s) ? 1 : 0, m.e)
 out = M.links(T.street, { w: mix(4, 5, z), op: function (a, b) { return Math.max(F.see(a, far), F.see(b, far)); } });
 out = fade(1 - pale, z ? F.clip(out) : out) + fade(1 - far, T.stops.map(function (s) { return post(s); }).join("")) + fade(keep, L[0]);
 if (a("spots")) out += fade(1 - far, D.line(q[0], q[1], q[0], mix(q[1], u[1], lin(a("spots"), 0, 0.7)), ASK, 5, "3 9"));
-(A.look === B.look ? [[A.look, 1]] : [[A.look, 1 - m.e], [B.look, m.e]]).forEach(function (l) { if (l[0]) out += F.clip(fade(l[1], open(SEARCH.steps.filter(function (t) { return t.here === l[0]; })[0]).map(function (s) { return M.link(l[0], s, 1, { col: INK, w: 9 }); }).join(""))); });
+if (z) out += F.clip(C.rays(m, "look", M, { w: 7 }));
 if (a("three")) out += THREE.map(function (s, i) { return M.link(Q, s, part(a("three"), 0.2 * i, 0.2 * i + 0.6), { col: ASK, w: 9 }); }).join("");
 out += C.readoff(LOW, Q, a("read"));
 if (a("man")) out += fade((1 - far) * a("man"), r.low);
 if (z) out += C.marks(m, "nd", M, see);
 out += M.order(T.names).map(function (s) { var o = see(s), v = z ? on(s) : 0; p = M.at(s); return o <= 0 ? "" : (o < 1 && far === 1 ? M.sock(s, { col: WHITE, loud: false, s: "" }) : "") + fade(o, M.sock(s)) + (v ? fade(v, C.ring(p[0] + 0.1 * h, p[1] + 0.12 * h, 0.74 * h, BLUE, 7)) : ""); }).join("");
-out += fade(keep, L[1]) + fade(1 - far, SHEET2() + UP.way(T.highway, { w: 10 }) + C.cut(C.sheet(UP), C.under(m, WAVES, UP, "u", { w: 9 })) + fade(a("man"), r.high) + C.marks(m, "nu", UP) + T.stops.map(function (s) { var v = C.hush(m, WAVES, "u", s); return v < 1 ? C.pale(UP, s, v) : sockU(s); }).join("") +
+out += fade(keep, L[1]) + fade(1 - far, SHEET2() + UP.way(T.highway, { w: 10 }) + C.cut(C.sheet(UP), C.under(m, WAVES, UP, "u", { w: 9 })) + fade(a("man"), r.high) + C.rays(m, "ray", UP, { w: 10 }) + C.marks(m, "nu", UP) + T.stops.map(function (s) { var v = C.hush(m, WAVES, "u", s); return v < 1 ? C.pale(UP, s, v) : sockU(s); }).join("") +
 C.above(m, WAVES, UP, "u", { word: "none nearer", at: [1.75, -1.0, "start"] }) + fade(lin(a("spots"), 0.7, 1), UP.spot(Q)) + entry(1) + WORDS());
 out += fade(lin(a("spots"), 0, 0.2), M.spot(Q) + fade(lin(z, 0.7, 1), C.nums(Q, q[0], q[1] - 34, 28, { col: C.ink("ask") })));
 k = { q: { loud: Q[1] } };
@@ -5747,7 +5796,7 @@ var g = gone(m, s), k = came(m, s);
 lines += fade(star * (1 - g), M.link(MID, s, k, { col: INK, w: 7 }));
 if (g) lines += fade(star * g, arrow(M, s, MID, 1, { col: GREY, w: 5, head: 24 }));
 });
-lines += C.under(m, WAVES, M, "m", { w: 9 }) + C.marks(m, "near", M, see);
+lines += C.rays(m, "look", M, { w: 7 }) + C.under(m, WAVES, M, "m", { w: 9 }) + C.marks(m, "near", M, see);
 M.order(ALL).forEach(function (s) {
 var p = M.at(s), o = see(s), g = shows(s), w = is(m, "want", s), k = has(MORE, s) ? on(m, "came", s) : 1, y = has(MORE, s) && has(m.B.came, s) && !has(m.A.came, s) ? p[1] - 130 * (1 - part(m.p, 0, 0.6)) : p[1], O = { loud: P[s][1], s: s };
 if (o * k > 0) socks += fade(o * Math.min(1, 3 * k), (g < 1 ? C.sock(p[0], y, M.h, { loud: null, s: "", col: WHITE }) : "") + fade(Math.max(w, has(MORE, s) ? a("fresh") : 0), C.yours(p[0], y, M.h, O)) + fade(g, C.sock(p[0], y, M.h, O)));
@@ -5781,8 +5830,8 @@ function not(l) { return l.filter(function (s) { return !has(KEEP, s); }); }
 var I = LINE.indexOf(LINE.filter(function (s) { return has(KEEP, s); }).pop()) + 1, FILM = C.film({ cam: "wide", came: [], near: [], fresh: 1 }, [
 [1, [600, {}], [1300, { cam: "star" }], [900, { star: 1 }]],
 [2, MORE.map(function (s, i) { return [[800, { came: MORE.slice(0, i + 1) }], [350, {}]]; }), [400, { fresh: 0 }]],
-[3, [500, { man: 1 }], [300, { cost: 1 }], [2700, { near: HAD, count: HAD.length }]],
-[4, [500, { man: 0, cost: 0, near: [] }], [900, { full: 1 }]],
+[3, [500, { man: 1 }], [300, { cost: 1 }], [900, { look: [MID, HAD] }], [2700, { near: HAD, count: HAD.length }]],
+[4, [500, { man: 0, cost: 0, near: [], look: null }], [900, { full: 1 }]],
 [5, [1600, { list: 1 }]],
 [6, [500, { rule: 1, mark: LINE[0] }], [600, (function () { var o = {}; o["v" + LINE[0]] = 1; return o; })()]],
 [7, turn([LINE[1]], 1.4)],
@@ -5930,6 +5979,7 @@ function key(v) { return v ? v.join("-") : ""; }
 function two(k, f) { var x = a[k], y = b[k]; return key(x) === key(y) ? (y ? f(y, 1) : "") : (x ? fade(1 - e, f(x, 1)) : "") + (y ? fade(Math.min(1, 3 * e), f(y, e)) : ""); }
 out += F ? F.clip(links) : links;
 (b.ink || []).forEach(function (l) { var old = (a.ink || []).some(function (n) { return key(n) === key(l); }); out += M.link(l[0], l[1], old ? 1 : e, { col: INK, w: 6 }); });
+if (b.near && b.near.length && b.here != null) out += (F ? F.clip : String)(C.ray(M, b.here, b.near, key(a.near) === key(b.near) ? 1 : e, 7));
 out += two("look", function (l, t) { return M.link(l[0], l[1], t, { col: INK, w: 7 }); }) + two("ask", function (l, t) { return M.link(l[0], l[1], t, { col: C.ASK, w: 5, dash: "10 8" }); }) + two("dots", function (l, t) { return M.link(l[0], l[1], t, { col: INK, w: 5, dash: "10 8" }); });
 names.forEach(function (s) { var x = has(a.near || [], s) ? 1 : 0, y = has(b.near || [], s) ? 1 : 0; if ((x || y) && (!F || F.inside(s))) out += fade(mix(x, y, e), C.mark(M, s, 1)); });
 M.order(names).forEach(function (s) { var p = o.on ? mix(o.on(s, A), o.on(s, B), e) : 1; if (!F || F.inside(s)) out += (p < 1 ? M.sock(s, { col: WHITE, loud: false, s: "" }) : "") + fade(p, M.sock(s)); });

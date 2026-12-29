@@ -136,7 +136,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `6963fbc`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `2fc791b`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
@@ -882,3 +882,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   game
 - 2026-12-29: weekend 3, the notebook of CX Agentic RAG, setup `ac7763e`: the embedding's first numbers with four
   decimals
+- 2026-12-29: weekend 3's HNSW page recopied, setup `2fc791b`: lines in the neighbours' colour grow from the sock where
+  a search stands, then the neighbours are marked, then the wave starts; Next pulses once a click has played (Carlos, 29
+  December)

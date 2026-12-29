@@ -150,9 +150,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   chip. The three load nothing from other hosts and ask search engines to leave them out. A new version: that folder's
   `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
-  to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts and two
-  optional ones, from `setup`, `graph-search/sketch/`, commit `519705f`. Its chip stands in the row Friday 10:00, HNSW, before that of
-  Lonely Socks AG (Carlos, 29 December 2026: "Then publish this just before HNSW"); the spreadsheet has no row of its own for it.
+  to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts, an
+  exercise session ("Your turn", slides 31 to 36: the participant runs the two algorithms by clicking) and two optional parts, from
+  `setup`, `graph-search/sketch/`, commit `c07ef31`. Its chip stands first in the row Friday 10:00, Search algorithms and agentic RAG.
   Beside it the alternative version without fog (29 December 2026: "Produce an alternative version where there is no fog. You see
   the whole map at once and put it on the website"): `public/viz/we3/sausage-sketch-alt/index.html`, `whole-map.html` in the same
   folder of `setup`, same commit, the same slides and clicks, with a chip of its own after the first one. One source builds both: a
@@ -944,3 +944,7 @@ together with their exercises, in the spreadsheet and here.
   with the dogs of the search page: a pack at one place on the highway, at three places at most on the street, at six
   for a new sock; a little grill stands at the place of the sock, paw prints in place of ticks; the greedy search is
   out; 40 slides, 479 clicks.
+- 2026-12-29 (Carlos, "I want this interactive visualization so that participants get used to the flow of these two algorithms"):
+  weekend 3, "Where is the sausage?", both versions recopied, setup `c07ef31`: a new part, "Your turn", between beam search and the
+  exercises in Python: six cities in which the participant clicks through spread-first search and beam search, first with the
+  steps, then without them, then in the fog; 55 slides, 600 clicks; the other slides are unchanged.

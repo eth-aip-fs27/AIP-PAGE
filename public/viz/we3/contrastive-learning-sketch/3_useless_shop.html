@@ -2849,8 +2849,9 @@ doc.addEventListener("webkitfullscreenchange", syncFull);
 D.run = function (SC, o) {
 o = o || {};
 var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+var menu = o.menu == null ? R - 1 : o.menu;
 var total = o.total || first + R - 1;
-function place(idx) { return Math.min(idx, R - 1); }
+function place(idx) { return idx < R ? idx : menu; }
 var suffix = o.suffix || "AI Project";
 var q = new URLSearchParams(location.search);
 function footer(S, idx, onBack, onNext) {
@@ -3376,13 +3377,13 @@ requestAnimationFrame(function () { S.apply(beat, true, b === "last"); played();
 }
 function next() {
 if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); played(); }
-else if (cur >= R) go(R - 1, "last");
+else if (cur >= R) go(menu, "last");
 else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
 if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); played(); }
-else if (cur >= R) go(R - 1, "last");
+else if (cur >= R) go(menu, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
 }
@@ -3404,7 +3405,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fromHash);
 
 </script>
 <script>
-window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 1987.", "story": ["In Switzerland, where everything works, a watchmaker saw a gap in the market.", "Once, a product turned out to be useful, and she apologised in writing.", "Delivery takes eight weeks, and nobody has ever needed anything sooner.", "Business is excellent, because customers buy a second one to understand the first.", "Now the telephone rings 400 times a day, and every call begins with \u201cWhy\u201d."], "items": [{"id": "vacuum", "name": "Silent Vacuum Cleaner", "short": "Vacuum", "line": "Quiet enough for a Swiss Sunday: we removed the motor.", "price": "CHF 449.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M34 46 C32 20 48 8 62 14 C68 17 71 22 73 30\"/><path d=\"M73 30 L84 78\"/><path d=\"M70 90 L76 78 H92 L97 90 Z\" fill=\"#F2B90C\"/><path d=\"M6 80 V66 C6 53 17 46 30 46 H40 C52 46 60 54 60 66 V80 Z\" fill=\"#5B9AED\"/><path d=\"M24 56 H44 V70 H24 Z\" stroke-dasharray=\"5 6\" fill=\"#5B9AED\"/><circle cx=\"18\" cy=\"82\" r=\"8\" fill=\"#F2B90C\"/><circle cx=\"50\" cy=\"84\" r=\"6\" fill=\"#F2B90C\"/></g>", "featured": true}, {"id": "piggy", "name": "Honest Piggy Bank", "short": "Piggy", "line": "After every coin it says: \u201cThis will not be enough.\u201d", "price": "CHF 39.90", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M15 56 C6 56 5 45 12 45 C17 45 16 52 11 51\"/><path d=\"M26 72 V88 H36 V76 M60 76 V88 H70 V70\" fill=\"#F5A8BE\"/><ellipse cx=\"47\" cy=\"56\" rx=\"32\" ry=\"23\" fill=\"#F5A8BE\"/><path d=\"M58 36 L72 28 L73 44 Z\" fill=\"#F5A8BE\"/><ellipse cx=\"82\" cy=\"58\" rx=\"8\" ry=\"10\" fill=\"#F5A8BE\"/><path d=\"M36 40 H52\"/><path d=\"M60 48 H70\"/><circle cx=\"44\" cy=\"17\" r=\"11\" fill=\"#F2B90C\"/></g><circle cx=\"65\" cy=\"52\" r=\"2.6\" fill=\"#1B1B1B\" stroke=\"none\"/><circle cx=\"80\" cy=\"55\" r=\"1.9\" fill=\"#1B1B1B\" stroke=\"none\"/><circle cx=\"84.5\" cy=\"61\" r=\"1.9\" fill=\"#1B1B1B\" stroke=\"none\"/>", "featured": true}, {"id": "glove", "name": "Single Glove", "short": "Glove", "line": "We have already lost the other one for you.", "price": "CHF 24.95", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M10 68 V34 C10 14 34 14 34 34 V44 C36 36 48 38 46 47 C44 57 38 62 34 68 Z\" fill=\"#E5534B\"/><path d=\"M7 68 H37 V84 H7 Z\" fill=\"#FFFFFF\"/><path d=\"M90 68 V34 C90 14 66 14 66 34 V44 C64 36 52 38 54 47 C56 57 62 62 66 68 Z M63 68 H93 V84 H63 Z\" stroke-dasharray=\"4 7\"/></g>", "featured": true}, {"id": "umbrella", "name": "Smart Umbrella", "short": "Umbrella", "line": "Thanks to artificial intelligence, it closes when it rains, to protect itself.", "price": "CHF 119.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 6 V14 M50 70 V85 C50 97 67 97 67 85\"/><path d=\"M50 13 C41 28 31 48 31 66 L40.5 60 L50 69 L59.5 60 L69 66 C69 48 59 28 50 13 Z\" fill=\"#B99BF2\"/><path d=\"M39 45 C41 48 44 48 46 45 M54 45 C56 48 59 48 61 45\"/><path d=\"M15 8 C2 23 6 33 15 33 C24 33 28 23 15 8 Z\" fill=\"#5B9AED\"/><path d=\"M85 8 C72 23 76 33 85 33 C94 33 98 23 85 8 Z\" fill=\"#5B9AED\"/><path d=\"M15 50 C2 65 6 75 15 75 C24 75 28 65 15 50 Z\" fill=\"#5B9AED\"/><path d=\"M85 50 C72 65 76 75 85 75 C94 75 98 65 85 50 Z\" fill=\"#5B9AED\"/></g>", "featured": true}, {"id": "bag", "name": "Disciplined Sports Bag", "short": "Bag", "line": "Twice a week it goes to the gym without you.", "price": "CHF 139.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M34 60 L24 74 M62 60 L69 80\"/><g transform=\"translate(9 80) rotate(38)\"><path d=\"M0 0 H20 C20 -7 13 -8 9 -10 V-13 H0 Z\" fill=\"#F2B90C\"/></g><g transform=\"translate(66 93)\"><path d=\"M0 0 H20 C20 -7 13 -8 9 -10 V-13 H0 Z\" fill=\"#F2B90C\"/></g><path d=\"M32 24 C32 2 68 2 68 24\"/><rect x=\"7\" y=\"23\" width=\"86\" height=\"39\" rx=\"14\" fill=\"#4CCFB0\"/><path d=\"M26 23 V62 M74 23 V62 M42 37 H58\"/></g>", "featured": true}, {"id": "cheese", "name": "Cheese Repair Kit", "short": "Cheese", "line": "Fills every hole until your cheese looks like new.", "price": "CHF 18.50", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M6 50 L66 20 C84 22 94 34 94 50 V82 H6 Z\" fill=\"#F2B90C\"/><path d=\"M6 50 H94\"/><circle cx=\"24\" cy=\"66\" r=\"6\"/><circle cx=\"82\" cy=\"66\" r=\"5\"/><ellipse cx=\"66\" cy=\"36\" rx=\"7\" ry=\"4.5\"/><g transform=\"rotate(-24 53 66)\"><rect x=\"36\" y=\"59\" width=\"34\" height=\"14\" rx=\"7\" fill=\"#F5A8BE\"/><path d=\"M47 59 V73 M59 59 V73\"/></g></g>", "featured": true}, {"id": "cloud", "name": "Cloud Storage", "short": "Cloud", "line": "A box under a balloon: your documents are currently over Liechtenstein.", "price": "CHF 79.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M42 48 L38 68 M58 48 L62 68\"/><path d=\"M50 50 C36 44 26 34 26 24 C26 -2 74 -2 74 24 C74 34 64 44 50 50 Z\" fill=\"#E5534B\"/><rect x=\"32\" y=\"68\" width=\"36\" height=\"26\" fill=\"#E3A15A\"/><path d=\"M32 76 H68 M46 76 V84 H54 V76\"/><path d=\"M12 62 C4 62 4 50 13 50 C14 42 26 42 27 50\"/><path d=\"M76 44 C78 36 90 37 90 45 C98 46 97 57 88 57 H78\"/></g>", "featured": false}, {"id": "boomerang", "name": "Reliable Boomerang", "short": "Boomerang", "line": "It always comes back, by post, within five working days.", "price": "CHF 29.90", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M81 38 C62 38 48 28 34 30 C19 32 21 54 32 87\" stroke-width=\"27\"/><path d=\"M81 38 C62 38 48 28 34 30 C19 32 21 54 32 87\" stroke=\"#E3A15A\" stroke-width=\"19\"/><path d=\"M71 28 L69.5 47 M20 72 L38 66\"/><g transform=\"rotate(8 47 32)\"><rect x=\"39.5\" y=\"24.5\" width=\"15\" height=\"16\" fill=\"#FFFFFF\" stroke=\"none\"/><path d=\"M42.500 36.500 L47 29 L51.500 36.500\" stroke-width=\"3\"/></g><path d=\"M54 9 C66 7 78 10 86 18 M54 92 C66 90 78 80 84 68\"/></g>", "featured": false}, {"id": "cushion", "name": "Password Cushion", "short": "Cushion", "line": "Your password in gold letters: just send it to us on a postcard.", "price": "CHF 64.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 18 C36 25 64 25 88 18 C81 39 81 61 88 82 C64 75 36 75 12 82 C19 61 19 39 12 18 Z\" fill=\"#E5534B\"/><path d=\"M12 18 L5 11 M88 18 L95 11 M12 82 L5 89 M88 82 L95 89\"/><g stroke=\"#F2B90C\" stroke-width=\"4.5\"><path d=\"M27 45 L31.5 41 V60\"/><path d=\"M37 46 C37 39 46 39 46 46 C46 51 37.5 55 37 60 H46\"/><path d=\"M52 41 H60 L55.5 48 C63 48 62.5 60 55.5 60 C53 60 52 59 51.5 57\"/><path d=\"M73 60 V41 L67 54 H76\"/></g></g>", "featured": false}, {"id": "parking", "name": "Portable Parking Space", "short": "Parking", "line": "Simply unroll it in any free parking space.", "price": "CHF 219.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M18 24 H82 V94 H18 Z\" fill=\"#5B9AED\"/><rect x=\"10\" y=\"10\" width=\"80\" height=\"20\" rx=\"10\" fill=\"#5B9AED\"/><path d=\"M80 26 C74 26 74 15 80 15\"/><path d=\"M42 84 V44 H54 C68 44 68 66 54 66 H42\" stroke=\"#FFFFFF\" stroke-width=\"8\"/></g>", "featured": false}, {"id": "finger", "name": "Two-Metre Finger", "short": "Finger", "line": "Reaches the alarm clock that you put far away on purpose.", "price": "CHF 27.50", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M11.2 3.5 L39.6 25.7 M5.7 10.6 L34.1 32.8\"/><path d=\"M43.7 20.6 L52.7 27.6 L58.9 25.1 C63.3 23.4 65.3 30.2 61 33.1 L59.8 33.2 L73.4 43.8 C78.6 47.8 72.5 55.6 67.4 51.5 L56.4 43 C59.1 46.1 55.1 51.3 51.3 49.4 C52.2 52.2 48.6 55.6 45.3 53.1 L28.5 40 Z\" fill=\"#F2B90C\"/><path d=\"M56.4 43 L49.3 37.4 M51.3 49.4 L44.2 43.9\"/><path d=\"M64 89 L60 96 M88 89 L92 96\"/><circle cx=\"76\" cy=\"78\" r=\"17\" fill=\"#E5534B\"/><path d=\"M76 69 V78 L82 81 M71 57 H81 M76 57 V60\"/></g>", "featured": false}, {"id": "cow", "name": "Balcony Cow", "short": "Cow", "line": "For people who miss the mountains: it stands there and looks at you.", "price": "CHF 1'290.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M31 20 C23 18 21 9 25 4 M69 20 C77 18 79 9 75 4\"/><path d=\"M28 26 C16 20 6 25 5 31 C13 39 23 38 28 34 M72 26 C84 20 94 25 95 31 C87 39 77 38 72 34\"/><path d=\"M28 22 C36 12 64 12 72 22 V42 C72 50 70 56 66 60 H34 C30 56 28 50 28 42 Z\"/><path d=\"M52 15 C62 14 72 18 72 26 V42 C60 44 52 32 52 15 Z\" fill=\"#E3A15A\"/><ellipse cx=\"50\" cy=\"57\" rx=\"22\" ry=\"13\" fill=\"#F5A8BE\"/><path d=\"M4 72 H96 M4 96 H96 M10 72 V96 M26 72 V96 M42 72 V96 M58 72 V96 M74 72 V96 M90 72 V96\"/></g><circle cx=\"39\" cy=\"34\" r=\"3.4\" fill=\"#1B1B1B\" stroke=\"none\"/><circle cx=\"61\" cy=\"34\" r=\"3.4\" fill=\"#1B1B1B\" stroke=\"none\"/><circle cx=\"43\" cy=\"57\" r=\"2.4\" fill=\"#1B1B1B\" stroke=\"none\"/><circle cx=\"57\" cy=\"57\" r=\"2.4\" fill=\"#1B1B1B\" stroke=\"none\"/>", "featured": false}], "five": ["vacuum", "piggy", "glove", "bag", "cheese"], "pairs": [{"q": "Is housework legal on a Sunday?", "item": "vacuum"}, {"q": "How do I save for a house in Zurich?", "item": "piggy"}, {"q": "Only my left hand is cold. Any ideas?", "item": "glove"}, {"q": "I pay for the gym. Must I also go?", "item": "bag"}, {"q": "My Emmentaler arrived full of holes. What now?", "item": "cheese"}], "chat": {"q": "How do I go to the gym on a Sunday?", "answer": "Please stay seated: our Disciplined Sports Bag will go for you.", "order": ["bag", "vacuum", "glove", "cheese", "piggy"]}, "new": [{"q": "Why is my salary gone after ten days?", "item": "piggy"}, {"q": "How do I use my phone in the snow?", "item": "glove"}, {"q": "Why is there so much air in my sandwich?", "item": "cheese"}]}; window.SLIDES = [];
+window.SHOP = {"name": "Needless Goods AG", "motto": "Nothing you need, since 1987.", "story": ["In 1987 a young couple got nine fondue sets for their wedding. They opened a shop.", "We are open from nine to five. So is your office.", "Your parcel is not lost. It is with the neighbour you don't speak to.", "Our best review so far: \u201cFive stars. Arrived quickly. What is it?\u201d", "Customers call all day. We have one telephone and one Urs. Urs is at lunch."], "items": [{"id": "house", "name": "Doll's House, Zurich Edition", "short": "House", "line": "One and a half rooms. 200 dolls came to the viewing.", "price": "CHF 3'400 a month", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M6 38 H42 V94 H6 Z\" fill=\"#FBF1DC\"/><path d=\"M2 40 L24 10 L46 40 Z\" fill=\"#E5534B\"/><path d=\"M27 68 H37 V94 H27 Z\" fill=\"#E3A15A\"/><path d=\"M12 52 H21 V63 H12 Z\" fill=\"#5B9AED\"/><g stroke-width=\"3.4\"><path d=\"M50.26 94 V82.52 C50.26 72.68 61.74 72.68 61.74 82.52 V94 Z\" fill=\"#5B9AED\"/><circle cx=\"56\" cy=\"69.4\" r=\"5.739999999999999\" fill=\"#FFFFFF\"/></g><g stroke-width=\"3.4\"><path d=\"M66.26 94 V82.52 C66.26 72.68 77.74 72.68 77.74 82.52 V94 Z\" fill=\"#4CCFB0\"/><circle cx=\"72\" cy=\"69.4\" r=\"5.739999999999999\" fill=\"#FFFFFF\"/></g><g stroke-width=\"3.4\"><path d=\"M82.26 94 V82.52 C82.26 72.68 93.74 72.68 93.74 82.52 V94 Z\" fill=\"#F5A8BE\"/><circle cx=\"88\" cy=\"69.4\" r=\"5.739999999999999\" fill=\"#FFFFFF\"/></g></g>", "featured": true}, {"id": "lamp", "name": "Swiss German Lunch Lamp", "short": "Lamp", "line": "Lights up when it's time to laugh.", "price": "CHF 39.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 3 V9 M17 16 L22 21 M83 16 L78 21 M5 46 H12 M88 46 H95\"/><path d=\"M40 70 H60 V82 H40 Z\" fill=\"#D5DCE2\"/><path d=\"M26 95 C26 86 36 82 50 82 C64 82 74 86 74 95 Z\" fill=\"#E5534B\"/><path d=\"M50 16 C67 16 78 28 78 44 C78 58 68 64 63 70 H37 C32 64 22 58 22 44 C22 28 33 16 50 16 Z\" fill=\"#F2B90C\"/><path d=\"M33 41 Q38 34 43 41 M57 41 Q62 34 67 41\"/><path d=\"M34 49 H66 C64 65 36 65 34 49 Z\" fill=\"#FFFFFF\"/></g>", "featured": true}, {"id": "bolt", "name": "One Extra Bolt", "short": "Bolt", "line": "Put it next to your partner's new bookshelf. Say nothing.", "price": "CHF 4.90", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"rotate(34 50 50)\"><path d=\"M40 24 V88 L44 93 H56 L60 88 V24 Z\" fill=\"#D5DCE2\"/><path d=\"M38 46 L62 53 M38 57 L62 64 M38 68 L62 75 M38 79 L62 86\"/><path d=\"M24 9 L29 3 H71 L76 9 V24 H24 Z\" fill=\"#D5DCE2\"/><path d=\"M40 3 V24 M60 3 V24\"/></g></g>", "featured": true}, {"id": "calendar", "name": "Two-Year Zurich Calendar", "short": "Calendar", "line": "You only came for two years. That was in 2009.", "price": "CHF 24.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M20 24 H92 V96 H20 Z\" fill=\"#D5DCE2\"/><path d=\"M14 18 H86 V90 H14 Z\" fill=\"#FFFFFF\"/><path d=\"M8 12 H80 V84 H8 Z\" fill=\"#FFFFFF\"/><path d=\"M8 12 H80 V32 H8 Z\" fill=\"#E5534B\"/><path d=\"M26 5 V18 M62 5 V18\"/><g stroke-width=\"4.2\"><path d=\"M15 49 C15 43 26 43 26 50 C26 56 15 60 15 68 H26 M32 57 C32 40 43 40 43 57 C43 72 32 72 32 57 Z M48 57 C48 40 59 40 59 57 C59 72 48 72 48 57 Z M75 52 C75 60 64 60 64 52 C64 42 75 42 75 52 C75 62 72 66 67 68\"/></g></g>", "featured": true}, {"id": "menu", "name": "Menu for Your Parents' Visit", "short": "Menu", "line": "The food is real. The prices are not.", "price": "CHF 49.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 4 H86 V96 H14 Z\" fill=\"#FBF1DC\"/><path d=\"M45 12 V28 M38 12 V18 C38 25 52 25 52 18 V12 M60 28 V12 C66 15 66 23 60 24\" stroke-width=\"3.8\"/><path d=\"M25 44 H48 M25 63 H44 M25 82 H50\"/><g stroke=\"#E5534B\" stroke-width=\"4.5\"><path d=\"M59 41 L63 38 V50 M59 60 L63 57 V69 M59 79 L63 76 V88 M70 44 H77 M70 63 H77 M70 82 H77\"/></g></g>", "featured": true}, {"id": "folder", "name": "Complete Documentation", "short": "Folder", "line": "One page. It says: \u201cAsk Peter.\u201d Peter has left.", "price": "CHF 15.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M68 20 H94 V80 H68 Z\" fill=\"#FFFFFF\"/><path d=\"M76 34 H87 M76 44 H84\"/><path d=\"M8 6 H70 V94 H8 Z\" fill=\"#5B9AED\"/><path d=\"M27 6 V94\"/><circle cx=\"17.5\" cy=\"74\" r=\"5\" fill=\"#FFFFFF\"/><path d=\"M36 18 H62 V48 H36 Z\" fill=\"#FFFFFF\"/><path d=\"M43 28 H55 M43 38 H55\"/></g>", "featured": true}, {"id": "dinner", "name": "Spontaneous Dinner Invitation", "short": "Invitation", "line": "Next free evening: a Tuesday in May.", "price": "CHF 15.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 16 H88 V94 H12 Z\" fill=\"#FFFFFF\"/><path d=\"M12 16 H88 V38 H12 Z\" fill=\"#E5534B\"/><path d=\"M30 8 V22 M70 8 V22\"/><g stroke=\"#FFFFFF\" stroke-width=\"3.6\"><path d=\"M34 33 V24 L38.5 29 L43 24 V33 M47 33 L51.5 24 L56 33 M60 24 L64 28.5 L68 24 M64 28.5 V33\"/></g><circle cx=\"50\" cy=\"66\" r=\"17\" fill=\"#FBF1DC\"/><circle cx=\"50\" cy=\"66\" r=\"8\"/><path d=\"M24 52 V62 M20 52 V58 C20 63 28 63 28 58 V52 M24 62 V82\"/><path d=\"M76 82 V52 C81 55 81 66 76 68\"/></g>", "featured": false}, {"id": "toy", "name": "Realistic Model Railway", "short": "Railway", "line": "At weekends, a tiny replacement bus.", "price": "CHF 380.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><ellipse cx=\"50\" cy=\"70\" rx=\"46\" ry=\"24\"/><ellipse cx=\"50\" cy=\"70\" rx=\"36\" ry=\"16\"/><rect x=\"14\" y=\"24\" width=\"62\" height=\"34\" rx=\"7\" fill=\"#F2B90C\"/><path d=\"M22 32 H34 V44 H22 Z M40 32 H52 V44 H40 Z M58 32 H69 V44 H58 Z\" fill=\"#DCEBFB\"/><circle cx=\"29\" cy=\"59\" r=\"7\" fill=\"#5D6873\"/><circle cx=\"62\" cy=\"59\" r=\"7\" fill=\"#5D6873\"/></g>", "featured": false}, {"id": "light", "name": "Project Status Light", "short": "Light", "line": "Green for eleven months. Then red.", "price": "CHF 40.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 84 V97 M36 97 H64\"/><rect x=\"29\" y=\"4\" width=\"42\" height=\"80\" rx=\"12\" fill=\"#5D6873\"/><circle cx=\"50\" cy=\"20\" r=\"10\" fill=\"#E5534B\"/><circle cx=\"50\" cy=\"44\" r=\"10\" fill=\"#8B949D\"/><circle cx=\"50\" cy=\"68\" r=\"10\" fill=\"#4CCFB0\"/></g>", "featured": false}, {"id": "cup", "name": "Highest Swiss Award", "short": "Award", "line": "In gold letters: \u201cNot bad.\u201d", "price": "CHF 90.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M27 18 C6 14 8 46 32 50 M73 18 C94 14 92 46 68 50\"/><path d=\"M26 8 H74 C74 40 68 60 50 62 C32 60 26 40 26 8 Z\" fill=\"#F2B90C\"/><path d=\"M50 62 V78\"/><path d=\"M28 94 V84 C28 80 32 78 36 78 H64 C68 78 72 80 72 84 V94 Z\" fill=\"#E3A15A\"/><path d=\"M42 24 V29 M58 24 V29\" stroke-width=\"5.5\"/><path d=\"M41 42 H59\"/></g>", "featured": false}, {"id": "colleague", "name": "Cardboard Colleague", "short": "Colleague", "line": "Nods in every video meeting. Promoted twice.", "price": "CHF 75.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M24 92 L10 97 M76 92 L90 97\"/><path d=\"M20 94 V74 C20 60 32 55 38 54 C26 46 24 34 26 24 C28 6 72 6 74 24 C76 34 74 46 62 54 C68 55 80 60 80 74 V94 Z\" fill=\"#E3A15A\"/><path d=\"M42 56 L50 66 L58 56 M50 66 L45 84 L50 90 L55 84 Z\" fill=\"#E5534B\"/><path d=\"M41 28 V32 M59 28 V32\" stroke-width=\"5.5\"/><path d=\"M42 41 Q50 47 58 41\"/></g>", "featured": false}, {"id": "note", "name": "Friendly Laundry Room Note", "short": "Note", "line": "Three exclamation marks. No name.", "price": "CHF 9.00", "icon": "<g fill=\"none\" stroke=\"#1B1B1B\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 14 L86 9 L90 88 L18 93 Z\" fill=\"#FFF3B0\"/><path d=\"M38 4 L62 2 L63 18 L39 20 Z\" fill=\"#5B9AED\"/><g stroke=\"#E5534B\" stroke-width=\"9\"><path d=\"M34 36 L35 60 M52 35 L53 59 M70 34 L71 58 M36 74 V74.1 M54 73 V73.1 M72 72 V72.1\"/></g></g>", "featured": false}], "five": ["lamp", "house", "folder", "menu", "bolt"], "pairs": [{"q": "My colleagues speak Swiss German. Should I learn it?", "item": "lamp"}, {"q": "How do I find a flat in Zurich?", "item": "house"}, {"q": "Who knows how our old system works?", "item": "folder"}, {"q": "How do I stop my parents converting every price?", "item": "menu"}, {"q": "My partner is proud of the new bookshelf. What now?", "item": "bolt"}], "chat": {"q": "Should I learn Swiss German to find a flat?", "answer": "Only if the landlord tells jokes. May we suggest our Swiss German Lunch Lamp?", "order": ["lamp", "house", "menu", "bolt", "folder"]}}; window.SLIDES = [];
 
 </script>
 <script>
@@ -3457,7 +3458,7 @@ var S = table(Q, X, dot), P = S.map(function (r) { return softmax(r.map(function
 return { Q: Q, D: X, S: S, P: P, l: l, L: l.reduce(function (s, v) { return s + v; }, 0) };
 };
 if (global.SHOP) (function (H) {
-var o = H.chat.order.concat(H.five.filter(function (id) { return H.chat.order.indexOf(id) < 0; })), ids = [o[0], o[1], o[3], o[4], o[2]];
+var ids = H.five;
 RAG.items = ids.map(function (id) { return H.items.filter(function (t) { return t.id === id; })[0]; });
 RAG.asks = ids.map(function (id) { return H.pairs.filter(function (t) { return t.item === id; })[0].q; });
 })(global.SHOP);
@@ -3563,6 +3564,7 @@ return '<g transform="translate(' + f2(cx) + " " + f2(cy) + ") scale(" + f2(s / 
 ';stroke-width:5;stroke-linejoin:round"/><circle cx="0" cy="-22" r="24" style="fill:' + WHITE + ";stroke:" + INK + ';stroke-width:5"/><circle cx="-8" cy="-24" r="3" style="fill:' + INK + '"/><circle cx="8" cy="-24" r="3" style="fill:' + INK +
 '"/><path d="M-9,-14 Q0,-6 9,-14" style="fill:none;stroke:' + INK + ';stroke-width:4;stroke-linecap:round"/></g>';
 }
+var SEAT = [2, -96, 59.4, 8];
 function encoder(cx, cy, s, o) {
 o = o || {};
 var A = lit("par"), k = 'stroke:' + INK + ";stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round", lx = 4 * (o.look || 0), b = 5 * (o.chew || 0), cap = o.cap || 0, eyes = [[-26 + lx, -11], [6 + lx, -8]];
@@ -3573,8 +3575,9 @@ return '<g transform="translate(' + f2(cx) + " " + f2(cy) + ") scale(" + f2(s / 
 '<circle cx="-28" cy="-12" r="11" style="fill:' + WHITE + ";" + k + '"/><circle cx="4" cy="-9" r="11" style="fill:' + WHITE + ";" + k + '"/>' + eyes.map(function (e) { return '<circle cx="' + f2(e[0]) + '" cy="' + f2(e[1]) + '" r="4.5" style="fill:' + INK + '"/>'; }).join("") +
 '<path d="M-26,12 Q-11,' + (24 + b) + ' 5,13" style="fill:none;' + k + '"/>' + fade(cap, '<g transform="translate(-10 ' + f2(-41 - b - 70 * (1 - cap)) + ') rotate(13)"><path d="M-25,3 L-25,-12 L25,-12 L25,3 Q0,-6 -25,3 Z" style="fill:' + INK + ";" + k +
 '"/><path d="M-50,-16 L0,-31 L50,-16 L0,-1 Z" style="fill:' + INK + ";stroke:" + WHITE + ';stroke-width:2.5;stroke-linejoin:round"/><path d="M0,-16 L39,-13 L39,8" style="fill:none;stroke:' + lit("loss") +
-';stroke-width:4;stroke-linejoin:round"/><path d="M35,7 L43,7 L45,22 L33,22 Z" style="fill:' + lit("loss") + ";stroke:" + INK + ';stroke-width:2.5;stroke-linejoin:round"/></g>') + "</g>";
+';stroke-width:4;stroke-linejoin:round"/><path d="M35,7 L43,7 L45,22 L33,22 Z" style="fill:' + lit("loss") + ";stroke:" + INK + ';stroke-width:2.5;stroke-linejoin:round"/></g>') + (o.die ? seated(o.die) : "") + "</g>";
 }
+function seated(d) { return fade(d.u == null ? 1 : d.u, die(SEAT[0], SEAT[1] - (d.up || 0), SEAT[2], d.n || 5, SEAT[3] + (d.a || 0))); }
 function die(cx, cy, s, n, a) {
 var c = [[0, 0]], d = [[-1, -1], [1, 1]], e = [[1, -1], [-1, 1]], f = [[-1, 0], [1, 0]], P = [c, d, d.concat(c), d.concat(e), d.concat(e, c), d.concat(e, f)][n - 1];
 return '<g transform="translate(' + f2(cx) + " " + f2(cy) + ") rotate(" + f2(a || 0) + ") scale(" + (s / 100).toFixed(4) + ')"><rect x="-46" y="-46" width="92" height="92" rx="20" style="fill:' + WHITE + ";stroke:" + INK + ';stroke-width:8"/>' +
@@ -3725,9 +3728,10 @@ S.apply = function (b, animate, once) { c.el.firstChild.textContent = "click " +
 } };
 }), { suffix: o.title, prev: o.prev, next: o.next, first: only || 1, total: n, ask: true });
 }
-global.CL = { SD: SD, RAG: RAG, SHOP: global.SHOP, dot: dot, len: len, unit: unit, cosine: cosine, table: table, softmax: softmax, turn: turn, step: step, show: show, INK: INK, GREY: GREY, GHOST: GHOST,
+function sentences(s) { return (s.match(/[^.?!]+[.?!]+[\u201d"]?|[^.?!]+$/g) || [s]).map(function (t) { return t.trim(); }); }
+global.CL = { SD: SD, RAG: RAG, SHOP: global.SHOP, sentences: sentences, dot: dot, len: len, unit: unit, cosine: cosine, table: table, softmax: softmax, turn: turn, step: step, show: show, INK: INK, GREY: GREY, GHOST: GHOST,
 PAPER: PAPER, WHITE: WHITE, GOLD: GOLD, BLUE: BLUE, RED: RED, LAY: LAY, LADY: LADY, MAN: MAN, lit: lit, ink: ink, tone: tone, word: word, fade: fade, move: move, name: name, sign: sign, math: math, sex: sex, cell: cell, mat: mat, star: star, stars: stars,
-person: person, encoder: encoder, die: die, leaf: leaf, paper: paper, path: path, arrow: arrow, curve: curve, plot: plot, live: live, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, button: button, openPage: openPage, run: run };
+person: person, encoder: encoder, SEAT: SEAT, die: die, leaf: leaf, paper: paper, path: path, arrow: arrow, curve: curve, plot: plot, live: live, mix: mix, at2: at2, part: part, say: say, box: box, tex: tex, button: button, openPage: openPage, run: run };
 })(window);
 
 </script>
@@ -3735,25 +3739,24 @@ person: person, encoder: encoder, die: die, leaf: leaf, paper: paper, path: path
 (function (global) {
 "use strict";
 var C = global.CL, RAG = C.RAG, SHOP = global.SHOP, R3 = Math.sqrt(3);
-var TABLE = "a 8 -81 63, after -60 -70 67, already 100 -20 -61, also -20 -100 -69, any 40 87 41, arrived 25 78 -8, bag 30 -81 13, bank 33 69 -82, be 58 -39 92, " +
-"cheese 95 -100 6, cleaner 94 -74 68, coin 18 30 89, cold 67 -69 70, disciplined -39 -78 -40, do 72 81 -97, emmentaler 39 100 34, enough 7 24 61, " +
-"every 49 -64 -86, fills 66 -68 -20, for 50 67 -9, full 69 19 70, glove 76 99 63, go 50 -89 15, goes -34 32 -20, gym 8 -27 -100, hand -24 75 50, " +
-"have 79 16 73, hole 93 72 -42, holes 35 68 93, honest 65 -83 87, house 73 -43 72, housework -82 85 -34, how -27 -8 40, i 64 -65 20, ideas 19 67 28, " +
-"in -23 81 -97, is 8 -14 -47, it -41 5 74, kit 21 36 11, left 31 -91 7, legal 37 49 63, like 86 -8 39, looks -23 -98 -65, lost -48 23 -13, " +
-"motor 4 100 -9, must 39 -100 -56, my 45 9 -50, new 25 -97 -92, not 39 22 81, now 10 -13 10, of -3 67 -28, on -26 63 -60, one 35 84 42, only 75 94 85, " +
-"other 66 -14 -47, pay 66 -100 -30, piggy 15 71 57, quiet -98 50 -35, removed 37 95 -71, repair 81 -49 5, save 99 -34 56, says 55 14 92, " +
-"silent 93 75 97, single 80 70 74, sports 36 90 44, sunday 29 82 84, swiss -59 88 8, the -50 -100 -66, this 73 100 39, to -23 -98 -79, twice 20 24 75, " +
-"until -54 -52 -68, vacuum -35 12 53, we -47 35 17, week 73 96 -79, what 27 5 68, will 60 54 13, without -20 -44 -29, you -92 59 88, your 97 88 88, " +
-"zurich 81 79 51";
-var REST = [[[0.9, 0.1, 0], [0.1, 1, 0.8], [0.6, -0.7, 0.6]],
-[[-0.9, 0.9, -0.9], [0.2, 0, 0.3], [-0.5, -0.3, 0.5]],
-[[-0.4, 0.9, 0.8], [0.3, 0.2, -0.4], [-0.7, -0.5, 0]],
-[[-0.8, -0.4, 0.8], [0.4, -0.3, 0.3], [-0.4, -1, -0.9]],
-[[-0.9, -1, -0.1], [0.6, 0.6, -0.7], [-0.1, 0.3, -0.7]]];
-var WORDS = [], ROW = {}, FIRST = [new Float64Array(3 * 81)];
-TABLE.split(", ").forEach(function (t, i) { var p = t.split(" "); ROW[p[0]] = i; WORDS.push(p[0]); [1, 2, 3].forEach(function (k) { FIRST[0][3 * i + k - 1] = +p[k] / 100; }); });
+var TABLE = "200 -91 0 -23, a -89 -94 -36, and -10 55 -52, are 37 8 -28, ask 14 12 -93, bolt -34 -87 -77, bookshelf 94 61 15, came -21 77 70, colleagues -14 -71 44, " +
+"complete -38 64 39, converting -70 28 75, do 36 11 -95, documentation 2 -67 85, doll 8 -68 -67, dolls -56 -81 -86, edition -67 5 -94, every -25 76 -37, " +
+"extra 44 94 98, find -77 61 26, flat 45 -23 -94, food -54 -95 -62, for -21 -71 -20, german -35 73 -29, half -25 23 -83, has -34 61 -5, house -21 65 27, " +
+"how -24 22 18, i 83 2 -33, in -52 -22 8, is -58 5 50, it 64 80 51, knows 11 -99 -92, lamp -53 -37 39, laugh 79 -13 -40, learn 21 -97 46, " +
+"left 100 46 25, lights -88 61 55, lunch 32 44 -7, menu 73 17 23, my -28 0 4, new 90 -67 17, next 12 -97 36, not -53 49 -44, nothing -30 -73 -100, " +
+"now 13 29 43, of -74 -18 -26, old -8 -64 24, one 16 96 -49, our -8 62 14, page 81 -38 -2, parents 22 68 2, partner 45 55 4, peter -22 7 12, " +
+"price 72 39 22, prices 98 33 -48, proud 33 87 -42, put 9 -66 79, real -20 -29 -69, rooms -64 -91 -67, say -79 39 43, says -59 86 67, should 60 -49 -28, " +
+"speak 26 -36 -29, stop 9 57 -66, swiss 68 -95 -75, system 63 -33 57, the 6 31 -59, time 18 40 10, to -23 -34 -89, up 3 -96 -53, viewing -79 -97 -4, " +
+"visit 64 15 -72, what -33 -2 96, when -71 -58 -16, who -59 93 -69, works -40 72 -45, your -41 -37 -57, zurich -58 66 27";
+var REST = [[[0.3, -0.2, 0.4], [-0.2, 0.6, -0.7], [-0.6, -0.1, -0.9]],
+[[0.5, 0.8, 0.7], [-0.1, 0.9, -0.7], [-0.4, -0.6, 0.3]],
+[[0.2, -0.5, 0.5], [0, 0.8, 0.3], [-0.9, -0.5, 0.9]],
+[[-0.4, 0.2, -0.8], [0.2, 0.8, 0.5], [-0.5, 0, 0.9]],
+[[-0.1, 0.7, 0], [0.1, 0.7, 0.6], [-1, -1, -0.6]]];
+var LINES = TABLE.split(", "), WORDS = [], ROW = {}, FIRST = [new Float64Array(3 * LINES.length)];
+LINES.forEach(function (t, i) { var p = t.split(" "); ROW[p[0]] = i; WORDS.push(p[0]); [1, 2, 3].forEach(function (k) { FIRST[0][3 * i + k - 1] = +p[k] / 100; }); });
 REST.forEach(function (M) { FIRST.push(Float64Array.from([].concat.apply([], M))); });
-function tokens(s) { return s.toLowerCase().replace(/[^a-z]+/g, " ").trim().split(" "); }
+function tokens(s) { return s.toLowerCase().replace(/[\u2019']s\b/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" "); }
 function rows(list) { return list.map(function (w) { return ROW[w]; }).filter(function (i) { return i !== undefined; }); }
 function nested(M) { var r = [], i; for (i = 0; i < M.length; i += 3) r.push([M[i], M[i + 1], M[i + 2]]); return r; }
 var X = new Float64Array(48), Q = new Float64Array(48), K = new Float64Array(48), V = new Float64Array(48);
@@ -3803,6 +3806,7 @@ return G;
 });
 }
 function numbers(W, E) { var N = nested(E), o = RAG.at(N.slice(0, 5), N.slice(5)); o.W = W.map(nested); return o; }
+RAG.one = [0, 1];
 RAG.eps = 0.1; RAG.alpha = 0.05; RAG.N = 50;
 RAG.words = WORDS; RAG.tokens = tokens; RAG.read = read; RAG.W0 = FIRST.map(nested); RAG.count = FIRST.reduce(function (s, M) { return s + M.length; }, 0);
 function changed(m, i, j, v) { return FIRST.map(function (M, k) { var N = M.slice(); if (k === m) N[3 * i + j] = v; return N; }); }
@@ -3877,139 +3881,137 @@ return ink("M" + f2(x) + "," + f2(cy) + " L" + f2(x + tip) + "," + f2(cy - h / 2
 }
 function who(x, foot, s, o) {
 o = o || {};
-var hair = "#C9CED4", m = { sad: "M-8,-8 Q0,-16 8,-8", flat: "M-7,-11 H7", wavy: "M-11,-10 q3.6,-5 7.3,0 t7.3,0 t7.3,0" }[o.mouth] || "M-9,-14 Q0,-6 9,-14";
+var hair = "#C9CED4", m = { sad: "M-8,-8 Q0,-16 8,-8", flat: "M-7,-11 H7" }[o.mouth] || "M-9,-14 Q0,-6 9,-14";
 function eye(cx) { return o.eyes === "shut" ? ink("M" + (cx - 5) + ",-24 q5,5 10,0", "none", 4) : (o.eyes === "wide" ? disc(cx, -25, 7, WHITE, 3) : "") + disc(cx, -24, 3, INK, 0); }
-return at(x, foot - s / 2, s / 100, (o.maker ? disc(0, -52, 10, hair, 5) : "") + ink("M-40,50 C-40,14 -22,6 0,6 C22,6 40,14 40,50 Z", o.coat || WHITE, 5) + disc(0, -22, 24, WHITE, 5) +
-(o.maker ? ink("M-24,-25 C-22,-50 22,-50 24,-25 C12,-39 -12,-39 -24,-25 Z", hair, 4) + disc(9, -23, 11.5, GOLD, 3) + disc(9, -23, 6.5, WHITE, 2.5) : "") + eye(-9) + eye(9) +
-(o.mouth === "sad" ? D.circ(-15, -14, 4, PINK) + D.circ(15, -11, 4, PINK) : "") + ink(m, "none", 4), { rot: o.rot });
+return at(x, foot - s / 2, s / 100, (o.veil ? ink("M-25,-34 C-24,-58 24,-58 25,-34 L38,26 H-38 Z", "#F3EEFB", 4) : "") + ink("M-40,50 C-40,14 -22,6 0,6 C22,6 40,14 40,50 Z", o.coat || WHITE, 5) + disc(0, -22, 24, WHITE, 5) +
+(o.veil ? disc(-13, -42, 5.5, PINK, 3) + disc(0, -46, 5.5, GOLD, 3) + disc(13, -42, 5.5, PINK, 3) : "") + (o.tie ? ink("M0,11 L-14,4 V18 Z M0,11 L14,4 V18 Z", RED, 3.5) : "") + eye(-9) + eye(9) +
+(o.urs ? ink("M-24,-26 C-26,-34 -22,-42 -15,-42 C-17,-36 -18,-30 -24,-26 Z M24,-26 C26,-34 22,-42 15,-42 C17,-36 18,-30 24,-26 Z", hair, 3.5) : ink(m, "none", 4)) +
+(o.urs ? ink("M0,-15 C-4,-20 -14,-18 -16,-9 C-10,-9 -3,-8 0,-12 C3,-8 10,-9 16,-9 C14,-18 4,-20 0,-15 Z", hair, 3) : ""), { rot: o.rot });
 }
-var MAKER = C.LADY;
-function front(x, t) {
+function front(x, t, shut) {
 var up = part(t, 0, 0.3), roll = part(t, 0.28, 0.45), drop = part(t, 0.45, 0.62), stripes = "", goods = "", k;
 for (k = 0; k < 8; k += 1) stripes += ink("M" + (10 + 85 * k) + ",0 h85 v64 a42.5,30 0 0 1 -85,0 Z", k % 2 ? WHITE : RED);
 H.items.filter(function (i) { return !i.featured; }).slice(0, 6).forEach(function (i, n) {
 goods += icon(i, 80 + 350 * (n % 3 + 0.5) / 3, n < 3 ? 584 : 733, 100 * pop(lin(t, 0.6 + 0.05 * n, 0.72 + 0.05 * n)));
 });
 return at(x, FOOT, 1, move(0, -FOOT, slab(40, 350, 620, FOOT - 350, 0, CREAM) + slab(80, 492, 350, 300, 8, GLASS) + D.line(80, 640, 430, 640, INK, 6) + slab(62, 792, 386, 22, 6, WOOD) +
-slab(480, 492, 144, FOOT - 492, 8, BLUE) + slab(500, 518, 104, 170, 8, GLASS) + slab(507, 581, 90, 44, 6, WHITE, 4) + words(552, 603, "OPEN", 26, { a: "middle", w: 900 }) + disc(600, 760, 9, GOLD, 5)), { sy: up }) +
+slab(480, 492, 144, FOOT - 492, 8, BLUE) + slab(500, 518, 104, 170, 8, GLASS) + at(552, 603, 1, slab(-52, -23, 104, 46, 6, shut > 0.5 ? RED : WHITE, 4) + words(0, 0, shut > 0.5 ? "CLOSED" : "OPEN", shut > 0.5 ? 21 : 26, { a: "middle", w: 900, col: shut > 0.5 ? WHITE : INK }), { sx: Math.max(0.02, Math.abs(1 - 2 * (shut || 0))) }) + disc(600, 760, 9, GOLD, 5)), { sy: up }) +
 move(x, 0, goods) + (roll > 0.03 ? at(x, 350, 1, stripes, { sy: roll }) : "") +
 fade(4 * drop, move(x, -60 * (1 - drop), slab(0, 224, 700, 126, 14, D.V("Box")) + words(350, 270, H.name, 62, { a: "middle", w: 900, col: WHITE }) + words(350, 322, H.motto, 32, { a: "middle", w: 500, col: GOLD })));
 }
-var WORKS = [
-ink("M36,8 H64 L60,28 H40 Z M40,72 H60 L64,92 H36 Z", RED, 4) + disc(50, 50, 26, WHITE, 5) + ink("M50,50 V34 M50,50 H61", "none", 4),
-ink("M34,80 L22,96 M66,80 L78,96 M27,90 H73", "none", 4) + slab(20, 10, 60, 70, 14, RED, 4) + slab(28, 22, 44, 24, 5, GLASS, 4) + disc(33, 64, 5, GOLD, 3) + disc(67, 64, 5, GOLD, 3) + ink("M45,64 H55", "none", 4),
-ink("M26,52 L8,24 C22,22 38,34 42,52 Z M60,52 L84,14 C92,30 88,44 78,52 Z", STEEL, 4) + slab(12, 50, 76, 26, 13, RED, 4) + ink("M50,56 V70 M43,63 H57", "none", 5, WHITE)
-];
-function stall(x, thing, u) {
-var s = "", k;
-for (k = 0; k < 4; k += 1) s += ink("M" + 43 * k + ",524 h43 v44 a21.5,18 0 0 1 -43,0 Z", k % 2 ? WHITE : BLUE, 5);
-return at(x, FOOT, 1, move(0, -FOOT, ink("M12,560 V790 M160,560 V790", "none", 6) + s + slab(0, 786, 172, FOOT - 786, 4, WOOD) + at(86, 712, 1.3, move(-50, -50, thing)) +
-disc(86, 862, 34, GREEN) + ink("M70,862 l11,12 l22,-25", "none", 8)), { sy: pop(u) });
+var FONDUE = ink("M-26,0 H26 M-21,0 L-13,-26 M21,0 L13,-26", "none", 5) + ink("M0,-21 C8,-12 6,-4 0,-4 C-6,-4 -8,-12 0,-21 Z", GOLD, 3) + ink("M8,-60 L30,-94", "none", 5) + ink("M-36,-60 H36 C36,-36 22,-26 0,-26 C-22,-26 -36,-36 -36,-60 Z", RED, 5) +
+ink("M37,-52 H52", "none", 8) + '<ellipse cx="0" cy="-60" rx="36" ry="8" style="fill:' + GOLD + ";stroke:" + INK + ';stroke-width:5"/>';
+var HEART = ink("M0,16 C-26,-4 -20,-22 -8,-20 C-2,-19 0,-13 0,-11 C0,-13 2,-19 8,-20 C20,-22 26,-4 0,16 Z", RED, 5);
+function clock(x, y, r, h) {
+function hand(a, l, w) { return D.line(x, y, x + l * r * Math.sin(2 * Math.PI * a), y - l * r * Math.cos(2 * Math.PI * a), INK, w); }
+for (var k = 0, z = disc(x, y, r, WHITE, 7); k < 12; k += 1) z += D.line(x + 0.78 * r * Math.sin(k * Math.PI / 6), y - 0.78 * r * Math.cos(k * Math.PI / 6), x + 0.88 * r * Math.sin(k * Math.PI / 6), y - 0.88 * r * Math.cos(k * Math.PI / 6), INK, 4);
+return z + hand(h / 12, 0.5, 9) + hand(h % 1, 0.72, 6) + disc(x, y, 6, INK, 0);
 }
-var SPOON = ink("M-9,-210 L-8,-14 Q0,-4 8,-14 L9,-210 Z", STEEL, 6) + '<ellipse cx="0" cy="-262" rx="40" ry="58" style="fill:' + STEEL + ";stroke:" + INK + ';stroke-width:6"/>' + ink("M-20,-280 Q-18,-300 -4,-304", "none", 6, WHITE);
-var STAND = slab(-88, -136, 176, 136, 4, WHITE) + slab(-108, -160, 216, 30, 8, WHITE);
-var STAMP = '<rect x="-142" y="-46" width="284" height="92" rx="12" style="fill:' + C.PAPER + ";stroke:" + RED + ';stroke-width:9"/>' + words(0, 0, "USEFUL", 62, { a: "middle", w: 900, col: RED });
-var LETTER = slab(-200, -260, 400, 520, 6, WHITE) + words(-164, -212, H.name, 28) + words(-168, -112, "Sorry.", 96, { w: 900 }) +
-[[-164, -22, 320], [-164, 22, 290], [-164, 66, 328], [-164, 110, 170]].map(function (l) { return ink("M" + l[0] + "," + l[1] + " h" + l[2], "none", 11, STEEL); }).join("") +
-ink("M-150,200 C-130,150 -110,150 -116,196 C-120,226 -84,170 -72,184 C-62,198 -52,170 -40,184 C-28,200 -10,176 10,188", "none", 5) + disc(134, 194, 34, RED) + ink("M122,194 h24 M134,182 v24", "none", 6, WHITE);
-var SNAIL = ink("M-104,0 C-96,-18 -64,-24 -20,-24 H38 C58,-24 60,-52 66,-72 C72,-92 106,-92 108,-66 C110,-40 100,0 66,0 Z", "#F2D7A0", 6) + ink("M80,-84 L74,-116 M98,-82 L106,-112", "none", 5) + disc(74, -118, 6, WHITE, 5) + disc(106, -114, 6, WHITE, 5) +
-ink("M84,-54 q9,7 18,-2", "none", 5) + slab(-76, -124, 104, 98, 6, WOOD) + ink("M-24,-124 V-26 M-76,-92 H28", "none", 5, CREAM) + slab(-76, -124, 104, 98, 6);
-function week(x, y, n, u) {
-var v = Math.min(1, 2 * u), h = 2 * u - 1;
-return slab(x, y, 88, 106, 8, WHITE, 5) + ink("M" + x + "," + (y + 24) + " v-16 a8,8 0 0 1 8,-8 h72 a8,8 0 0 1 8,8 v16 Z", RED, 5) + (v > 0 ? ink("M" + (x + 14) + "," + (y + 38) + " l" + f2(60 * v) + "," + f2(54 * v), "none", 8, RED) : "") +
-(h > 0 ? ink("M" + (x + 74) + "," + (y + 38) + " l" + f2(-60 * h) + "," + f2(54 * h), "none", 8, RED) : "") + words(x + 44, y + 65, String(n), 50, { a: "middle", w: 900, halo: true }).replace("stroke:" + C.PAPER, "stroke:" + WHITE);
+function desk(x, wd) { return ink("M" + (x - wd / 2 + 20) + ",824 V" + FOOT + " M" + (x + wd / 2 - 20) + ",824 V" + FOOT, "none", 9) + slab(x - wd / 2, 806, wd, 22, 5, WOOD); }
+var LAPTOP = ink("M-58,0 L-46,-74 H50 L62,0 Z", STEEL, 5) + ink("M-70,0 H74", "none", 8);
+var PARCEL = slab(-52, -92, 104, 92, 6, WOOD, 5) + ink("M0,-92 V0 M-52,-60 H52", "none", 5, CREAM) + slab(-52, -92, 104, 92, 6, "none", 5);
+function door(x, col, open, inside) {
+var w = 230, l = mix(w, 34, part(open, 0, 1));
+return slab(x - w / 2, FOOT - 430, w, 430, 4, "#6B7682") + (open > 0.3 ? inside || "" : "") + slab(x - w / 2, FOOT - 430, w, 430, 4, "none") + slab(x - w / 2, FOOT - 430, l, 430, 4, col) + (open < 0.6 ? disc(x - w / 2 + l - 24, FOOT - 200, 9 * Math.min(1, l / 100), GOLD, 4) : "");
 }
-function phone(n, r) {
-return ink("M-34,-66 V-30 M34,-66 V-30", "none", 10) + ink("M-112,108 L-80,-10 Q-72,-38 -44,-38 H44 Q72,-38 80,-10 L112,108 Q115,120 102,120 H-102 Q-115,120 -112,108 Z", RED) + disc(0, 44, 60, WHITE) + words(0, 44, String(n), 48, { a: "middle", w: 900 }) +
+function says(x, y, wd, s, u, tail, size) {
+var t = -wd / 2 + tail * wd;
+return at(x, y, pop(u), ink("M" + (24 - wd / 2) + ",-33 H" + (wd / 2 - 24) + " a24,24 0 0 1 24,24 V9 a24,24 0 0 1 -24,24 H" + f2(t + 16) + " L" + f2(t) + ",54 L" + f2(t - 12) + ",33 H" + (24 - wd / 2) + " a24,24 0 0 1 -24,-24 V-9 a24,24 0 0 1 24,-24 Z", WHITE, 5) + words(0, 0, s, size || 34, { a: "middle", w: 900 }));
+}
+var THING = ink("M0,-22 q17,-9 0,-18 q-17,-9 0,-18 q17,-9 0,-18", "none", 5) + disc(0, -84, 11, RED, 5) + ink("M20,36 H52 V12 H70", "none", 7) + ink("M-52,-22 H52 L18,18 H-18 Z", GOLD, 5) + slab(-18, 18, 36, 30, 4, STEEL, 5) + disc(-42, 42, 22, BLUE, 5) + disc(-42, 42, 5, WHITE, 3);
+function phone(r) {
+return ink("M-34,-66 V-30 M34,-66 V-30", "none", 10) + ink("M-112,108 L-80,-10 Q-72,-38 -44,-38 H44 Q72,-38 80,-10 L112,108 Q115,120 102,120 H-102 Q-115,120 -112,108 Z", RED) + disc(0, 44, 52, WHITE) + disc(0, 44, 20, STEEL, 5) +
 at(0, -78, 1, ink("M-132,18 Q-132,-30 -84,-30 H84 Q132,-30 132,18 Q132,34 116,34 H86 Q70,34 70,18 Q70,10 60,10 H-60 Q-70,10 -70,18 Q-70,34 -86,34 H-116 Q-132,34 -132,18 Z", RED), { rot: 5 * r });
 }
-function why(x, y, u) {
-var t = x < 1432 ? 1 : -1;
-return at(x, y, pop(u), ink("M-54,-33 H54 A24,24 0 0 1 78,-9 V9 A24,24 0 0 1 54,33 H" + (t > 0 ? "46 L52,48 L22,33" : "-22 L-52,48 L-46,33") + " H-54 A24,24 0 0 1 -78,9 V-9 A24,24 0 0 1 -54,-33 Z", WHITE, 5) + words(0, 0, "Why ...", 34, { a: "middle", w: 900 }));
-}
-var CALLERS = [[1322, 618], [1744, 728], [1430, 518], [1116, 624], [1646, 524], [1542, 622], [1214, 522], [1740, 832], [1536, 424], [1118, 728], [1744, 624], [1112, 424], [1322, 418], [1744, 418], [1124, 832]];
+var CALLS = [[1090, 560], [1300, 500], [984, 660], [1500, 566], [1050, 764], [1180, 410], [1420, 410], [960, 470], [1700, 476], [984, 862]];
 function story(S) {
-var DOOR = LEFT + 552, HOME = 900, GAP = 1523, SLEEPER = 1700, bag = byId("bag") || H.items[0];
-var calls = +(/\d+/.exec(H.story[4]) || [400])[0], weeks = 8, x0 = 1032;
-S.fact("weeks in the story", /eight weeks/.test(H.story[2]), true);
-S.fact("calls a day in the story", calls, 400);
+var AT = { a: 1010, b: 1180, pots: 1560, desk: 1580, out: 892 }, FIRST = /nine fondue sets/.test(H.story[0]) ? 9 : 0;
+S.fact("the year of the first sentence is the motto's", /\d{4}/.exec(H.story[0]), /\d{4}/.exec(H.motto));
+S.fact("fondue sets in the first sentence", FIRST, 4 + 3 + 2);
+S.fact("stars in the review", /Five stars/.test(H.story[3]), true);
 C.say(S, [[1, "Welcome to the useless shop."], [2, ""]]);
 H.story.forEach(function (s, k) {
 C.box(S, s, 850, 222, 974, { in: k + 2, out: k < 4 ? k + 3 : 0, delay: k ? 0 : 620, css: "font:700 38px/1.25 " + FACE + ";" });
 });
 function walk(a, b, u, steps, high) { return [mix(a, b, part(u, 0, 1)), u <= 0 || u >= 1 ? 0 : -high * Math.abs(Math.sin(Math.PI * steps * u))]; }
+function wedding(a) {
+var n = 0, z = "", much = a > 0.62 && a < 0.9, face = { eyes: much ? "wide" : "", mouth: much ? "flat" : "" };
+z += at(AT.a, FOOT, pop(lin(a, 0.22, 0.3)), who(0, 0, 250, { coat: "#F3EEFB", veil: 1, eyes: face.eyes, mouth: face.mouth })) + at(AT.b, FOOT, pop(lin(a, 0.25, 0.33)), who(0, 0, 250, { coat: "#5D6873", tie: 1, eyes: face.eyes, mouth: face.mouth })) +
+at((AT.a + AT.b) / 2, 640, pop(lin(a, 0.31, 0.37)), HEART);
+[4, 3, 2].forEach(function (m, r) {
+for (var i = 0; i < m; i += 1, n += 1) { var u = lin(a, 0.38 + 0.054 * n, 0.45 + 0.054 * n); z += fade(4 * u, at(AT.pots + (i - (m - 1) / 2) * 112, FOOT - 3 - 90 * r - 130 * (1 - u) * (1 - u), 1, FONDUE)); }
+});
+return z + at(AT.pots, 596, pop(lin(a, 0.9, 1)), tag(0, 0, "CHF 20", 38, true));
+}
+function hours(b) {
+var p = walk(AT.desk + 20, AT.out, lin(b, 0.52, 0.9), 11, 14), off = b > 0.52, come = lin(b, 0.03, 0.11), z = clock(AT.desk + 20, 500, 86, mix(9, 17, lin(b, 0.12, 0.5)));
+if (!off) z += who(p[0], FOOT, 250, { coat: BLUE });
+z += desk(AT.desk, 340) + at(AT.desk - 74, 806, 1, LAPTOP);
+return fade(come, z + (off ? who(p[0], FOOT + p[1], 250, { coat: BLUE, mouth: b > 0.93 ? "sad" : "" }) : ""));
+}
+function parcel(c) {
+var A = 1010, B = 1420, P = 1660, go = lin(c, 0.14, 0.3), on = lin(c, 0.38, 0.54), in_ = part(c, 0.62, 0.74), open = lin(c, 0.52, 0.6), home = lin(c, 0.76, 0.84), cold = c > 0.9, p, z;
+z = at(A, FOOT, 1, move(-A, -FOOT, door(A, BLUE, home, who(A + 14, FOOT, 224, { coat: BLUE, eyes: cold ? "shut" : "", mouth: cold ? "flat" : "" }))), { sy: pop(lin(c, 0.02, 0.1)) }) +
+at(B, FOOT, 1, move(-B, -FOOT, door(B, GREEN, open, who(B + 14, FOOT, 224, { coat: GREEN, eyes: cold ? "shut" : "", mouth: c > 0.8 ? "flat" : "" }))), { sy: pop(lin(c, 0.05, 0.13)) });
+z += [[P, 0], [P + 112, 0], [P, 1]].map(function (q, k) { return at(q[0], FOOT - 3 - 93 * q[1], pop(lin(c, 0.1 + 0.02 * k, 0.17 + 0.02 * k)), PARCEL); }).join("");
+p = in_ > 0 ? [mix(1216, P + 112, in_), -96 * in_ - 150 * Math.sin(Math.PI * in_)] : on > 0 ? walk(1128, 1216, on, 3, 26) : walk(860, 1128, go, 5, 26);
+if (go > 0) z += at(p[0], FOOT - 3 + p[1], 1, PARCEL);
+if (c > 0.29 && c < 0.4) z += [0, 1, 2].map(function (k) { return ink("M" + (1146 + 14 * k) + "," + (640 - 10 * k) + " q" + (12 + 4 * k) + "," + (18 + 8 * k) + " 0," + (36 + 16 * k), "none", 6, Math.sin(260 * c) > 0 ? INK : GREY); }).join("");
+return z + says(A + 20, 452, 104, "...", lin(c, 0.92, 0.98), 0.5, 46) + says(B + 20, 452, 104, "...", lin(c, 0.94, 1), 0.5, 46);
+}
+function review(d) {
+var x = 1590, turn = part(d, 0.44, 0.58) + part(d, 0.6, 0.66), up = part(d, 0.7, 0.84), k, z = at(1090, 640, swell(lin(d, 0.02, 0.14)), slab(-230, -170, 460, 340, 18, WHITE, 5));
+for (k = 0; k < 5; k += 1) z += fade(lin(d, 0.1, 0.14), C.star(930 + 80 * k, 556, 34, false)) + at(930 + 80 * k, 556, pop(lin(d, 0.16 + 0.05 * k, 0.22 + 0.05 * k)), C.star(0, 0, 34, true));
+z += fade(lin(d, 0.42, 0.47), words(900, 656, "Arrived quickly.", 44, { w: 900 })) + fade(lin(d, 0.88, 0.93), words(900, 730, "What is it?", 44, { w: 900 }));
+z += at(x, FOOT, pop(lin(d, 0.06, 0.14)), who(0, 0, 290, { coat: BLUE, eyes: up > 0.9 ? "" : d > 0.3 ? "wide" : "", mouth: up > 0.9 ? "" : d > 0.3 ? "flat" : "" }));
+return z + at(x + 4, mix(850, 607, up) - 90 * Math.sin(Math.PI * up), pop(lin(d, 0.2, 0.3)) * mix(1.15, 1, up), THING, { rot: 180 * turn - 12 * up });
+}
+function calls(e) {
+var gone = lin(e, 0.5, 0.78), p = walk(1580, 1770, gone, 5, 12), r = e >= 1 || e < 0.16 ? 0 : Math.sin(150 * e), x = 1430, come = lin(e, 0.02, 0.1);
+return fade(come * (1 - lin(gone, 0.6, 1)), who(p[0], FOOT + p[1], 270, { coat: GREEN, urs: 1 })) + fade(come, desk(x, 500) + at(1296, 806 - 0.86 * 120, 0.86, phone(r), { rot: 1.5 * r })) +
+at(1580, 700, pop(lin(e, 0.8, 0.9)), slab(-150, -56, 300, 112, 10, GOLD, 6) + words(0, -20, "At lunch.", 40, { a: "middle", w: 900 }) + words(0, 26, "Back at two.", 32, { a: "middle", w: 700 })) +
+at(1580, 857, pop(lin(e, 0.06, 0.14)), slab(-62, -29, 124, 58, 6, WHITE, 5) + words(0, 0, "Urs", 38, { a: "middle", w: 900 })) +
+CALLS.map(function (c, i) { var s0 = 0.18 + 0.72 * (1 - Math.pow(1 - i / CALLS.length, 1.5)); return says(c[0], c[1], 214, "What is it?", lin(e, s0, s0 + 0.08), c[0] < 1240 ? 0.8 : c[0] > 1340 ? 0.2 : 0.5, 32); }).join("");
+}
+var SCENES = [null, null, wedding, hours, parcel, review, calls];
 C.live(S, function (g) {
-var a = g(2), n = g(3), d = g(4), q = g(5), r = g(6), out, k, p, u;
-out = D.line(LEFT, FOOT, 1824, FOOT, INK, 6) + front(mix(MID, LEFT, part(a, 0, 0.24)), g(1));
-if (a > 0 && n < 0.12) out += fade(1 - lin(n, 0, 0.12), stall(x0, WORKS[0], lin(a, 0.28, 0.4)) + stall(x0 + 192, WORKS[1], lin(a, 0.34, 0.46)) + stall(x0 + 618, WORKS[2], lin(a, 0.4, 0.52)) +
-fade(lin(a, 0.5, 0.58), D.rect(x0 + 384, 524, 214, FOOT - 527, "none", { stroke: GHOST, sw: 5, dash: "16 12", extra: ' rx="10"' })) + at(GAP, 606, pop(lin(a, 0.9, 1)), words(0, 0, "!", 92, { a: "middle", w: 900, col: RED })));
-if (n > 0 && d < 0.08) out += fade(1 - lin(d, 0, 0.08), at(1190, FOOT, 1, STAND, { sy: pop(lin(n, 0.24, 0.34)) }) + at(1190, 776, 1, SPOON, { sy: pop(lin(n, 0.32, 0.42)) }) +
-fade(3 * lin(n, 0.5, 0.58), at(1190, 640, mix(2.4, 1, part(n, 0.5, 0.58)), STAMP, { rot: -12 })));
-if (d > 0 && q < 0.08) {
-for (k = 0, p = ""; k < weeks; k += 1) p += week(1036 + 99.4 * k, 420, k + 1, lin(d, 0.1 + 0.9 * (k + 0.55) / weeks, 0.1 + 0.9 * (k + 1) / weeks));
-out += fade(Math.min(lin(d, 0.02, 0.1), 1 - lin(q, 0, 0.08)), p);
-}
-if (d > 0 && r < 0.08) {
-out += fade(Math.min(lin(d, 0.02, 0.1), 1 - lin(r, 0, 0.08)), who(SLEEPER, FOOT, 240, { coat: BLUE, eyes: q > 0.05 ? "" : "shut", mouth: q > 0.4 ? "flat" : q > 0.05 ? "" : "flat" }) +
-(q > 0.05 ? "" : [0, 1, 2].map(function (z) { u = d >= 1 ? 1 : 0.5 + 0.5 * Math.sin(20 * d - z); return words(SLEEPER + 46 + 22 * z, 684 - 36 * z - 6 * u, "z", 34 + 12 * z, { w: 900, col: GREY }); }).join("")));
-}
-if (q > 0 && r < 0.08) {
-p = walk(DOOR, 1450, lin(q, 0.08, 0.42), 7, 22);
-u = walk(DOOR, 1180, lin(q, 0.52, 0.8), 5, 22);
-out += fade(1 - lin(r, 0, 0.08), fade(lin(q, 0.06, 0.12), icon(bag, p[0], FOOT - 100 + p[1], 220)) + fade(lin(q, 0.5, 0.56), icon(bag, u[0], FOOT - 100 + u[1], 220)) +
-at(1450, 690, pop(lin(q, 0.42, 0.5)), tag(0, 0, bag.price, 32, true)) + at(1180, 690, pop(lin(q, 0.8, 0.88)), tag(0, 0, bag.price, 32, true)) +
-at(SLEEPER, 616, pop(lin(q, 0.44, 0.52)), words(0, 0, "?", 96, { a: "middle", w: 900, col: RED })) + at(SLEEPER - 72, 560, pop(lin(q, 0.86, 0.94)), words(0, 0, "?", 128, { a: "middle", w: 900, col: RED })) +
-at(SLEEPER + 72, 560, pop(lin(q, 0.92, 1)), words(0, 0, "?", 128, { a: "middle", w: 900, col: RED })));
-for (k = 0; k < 12; k += 1) if (lin(q, k < 6 ? 0.42 + 0.015 * k : 0.72 + 0.015 * k, 1) > 0 && r < 0.08) out += fade(1 - lin(r, 0, 0.08), '<ellipse cx="1041" cy="' + (FOOT - 14 - 11 * k) + '" rx="24" ry="8" style="fill:' + GOLD + ";stroke:" + INK + ';stroke-width:4"/>');
-}
-if (r > 0) {
-u = r >= 1 || r < 0.18 ? 0 : Math.sin(150 * r);
-out += fade(3 * lin(r, 0.06, 0.18), at(1432, mix(560, 816, part(r, 0.06, 0.18)), 1, phone(Math.round(calls * Math.pow(lin(r, 0.18, 1), 2)), u), { rot: 2 * u })) +
-CALLERS.map(function (c, i) { var s0 = 0.2 + 0.72 * (1 - Math.pow(1 - i / CALLERS.length, 1.8)); return why(c[0], c[1], lin(r, s0, s0 + 0.08)); }).join("");
-}
-if (a > 0.44) {
-p = n > 0 ? walk(GAP, HOME, lin(n, 0.02, 0.26), 6, 12) : walk(DOOR, GAP, lin(a, 0.5, 0.88), 9, 12);
-out += fade(lin(a, 0.44, 0.5), who(p[0], FOOT + p[1], 240, { coat: MAKER, maker: 1, eyes: r > 0.3 ? "wide" : "", mouth: r > 0.3 ? "wavy" : d <= 0 && n > 0.55 ? "sad" : "" }));
-}
-if (n > 0.6 && d < 0.08) { u = part(n, 0.62, 0.92); out += fade(1 - lin(d, 0, 0.08), at(mix(HOME, 1590, u), mix(860, 664, u), mix(0.12, 1, u), LETTER, { rot: mix(-30, 3, u) })); }
-if (d > 0.04 && q < 0.08) {
-u = lin(d, 0.1, 1);
-out += fade(Math.min(lin(d, 0.04, 0.1), 1 - lin(q, 0, 0.08)), at(mix(DOOR + 40, 1430, u), FOOT - 3, 1, SNAIL, { sx: u >= 1 ? 1 : 1 + 0.07 * Math.sin(70 * u) }));
-}
+var shut = part(g(3), 0.86, 0.94) * (1 - part(g(4), 0, 0.08)), out = D.line(LEFT, FOOT, 1824, FOOT, INK, 6) + front(mix(MID, LEFT, part(g(2), 0, 0.24)), g(1), shut);
+for (var k = 2; k < 7; k += 1) if (g(k) > 0 && !(g(k + 1) >= 0.08)) out += fade(1 - lin(g(k + 1) || 0, 0, 0.08), SCENES[k](g(k)));
 return out;
-}, { dur: { 1: 1600, 2: 2600, 3: 2600, 4: 3000, 5: 3000, 6: 3000 }, linear: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } });
+}, { dur: { 1: 1600, 2: 3400, 3: 3600, 4: 4200, 5: 3800, 6: 3600 }, linear: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } });
 }
 var BIG = { x: 330, y: 222, w: 1260, h: 484 }, PITCH = 292, SMALL = { y: 734, w: 268, h: 212 };
 function act(id, u) {
 var q = 1 - u;
-if (id === "vacuum") return { dx: 90 * Math.sin(2 * Math.PI * u) * q };
-if (id === "piggy") return { rot: 9 * Math.sin(6 * Math.PI * u) * q };
-if (id === "glove") return { rot: 14 * Math.sin(4 * Math.PI * u) * q };
-if (id === "umbrella") return { sx: 1 + 0.26 * q * q };
-if (id === "bag") return { dx: 60 * Math.sin(2 * Math.PI * u) * q, dy: -26 * Math.abs(Math.sin(5 * Math.PI * u)) };
+if (id === "lamp") return { dy: -16 * Math.abs(Math.sin(6 * Math.PI * u)) * q, rot: 4 * Math.sin(6 * Math.PI * u) * q };
+if (id === "bolt") return { dx: 80 * Math.sin(2 * Math.PI * u) * q, rot: 50 * Math.sin(2 * Math.PI * u) * q };
+if (id === "menu") return { rot: 12 * Math.sin(3 * Math.PI * u) * q };
+if (id === "calendar") return { dy: -22 * Math.abs(Math.sin(4 * Math.PI * u)) * q };
 return { rot: -7 * Math.sin(3 * Math.PI * u) * q };
 }
 function frame(x, y, wd, h) { return slab(x, y, wd, h, 18, WHITE, 5); }
-function big(t, e) {
-var B = BIG, a = act(t.id, lin(e, 0.5, 0.95)), x = 800 - B.x, name = wrap(t.name, 60, 750), line = wrap(t.line, 44, 750), y = 100 + 75 * (name.length - 1);
-return frame(0, 0, B.w, B.h) + icon(t, 232 + (a.dx || 0), 242 + (a.dy || 0), 350, a) + para(x, 92, name, 60, { w: 900 }) + fade(lin(e, 0.5, 0.62), para(x, y + 88, line, 44, { w: 500 })) +
-fade(3 * lin(e, 0.8, 0.95), at(x, B.h - 76, pop(lin(e, 0.8, 0.95)), tag(0, 0, t.price, 42)));
+function joke(t) { var m = /^(.*[.!?\u201d]) (.+)$/.exec(t.line); return m ? [m[1], m[2]] : [t.line]; }
+function told(t, e) {
+var B = BIG, x = 800 - B.x, name = wrap(t.name, 60, 720), y = 188 + 75 * (name.length - 1), z = "";
+joke(t).forEach(function (s, k) { var l = wrap(s, 44, 860), u = k ? lin(e, 0.68, 0.76) : lin(e, 0.38, 0.48); z += fade(u, para(x, y, l, 44, { w: k ? 700 : 500 })); y += 1.26 * 44 * l.length; });
+return para(x, 92, name, 60, { w: 900 }) + z + fade(3 * lin(e, 0.86, 0.96), at(x, B.h - 76, pop(lin(e, 0.86, 0.96)), tag(0, 0, t.price, 42)));
 }
+function big(t, e) { var a = act(t.id, lin(e, 0.42, 0.9)); return frame(0, 0, BIG.w, BIG.h) + icon(t, 232 + (a.dx || 0), 242 + (a.dy || 0), 350, a) + told(t, e); }
 function smallWords(t, cx, bottom) { var l = wrap(t.name, 25, 246); return para(cx, bottom - (l.length > 1 ? 66 : 50), l, 25, { a: "middle" }); }
 function card(t, k, e, u) {
 var B = BIG, sx = LEFT + PITCH * k, x = mix(B.x, sx, u), y = mix(B.y, SMALL.y, u), wd = mix(B.w, SMALL.w, u), h = mix(B.h, SMALL.h, u), p = swell(lin(e, 0, 0.22));
 if (u <= 0) return at(B.x + B.w / 2, B.y + B.h / 2, p, move(-B.w / 2, -B.h / 2, big(t, e)));
 return frame(x, y, wd, h) + icon(t, mix(B.x + 232, sx + SMALL.w / 2, u), mix(B.y + 242, SMALL.y + 72, u), mix(350, 112, u)) +
-fade(1 - 3 * u, at(x, y, wd / B.w, para(800 - B.x, 92, wrap(t.name, 60, 750), 60, { w: 900 }))) + fade(3 * u - 2, smallWords(t, x + wd / 2, y + h));
+fade(1 - 3 * u, at(x, y, wd / B.w, told(t, 1))) + fade(3 * u - 2, smallWords(t, x + wd / 2, y + h));
 }
 function other(t, k, u) {
-var x = LEFT + PITCH * k, cx = SMALL.w / 2, h = BIG.h, name = wrap(t.name, 27, 230), line = wrap(t.line, 25, 240);
+var x = LEFT + PITCH * k, cx = SMALL.w / 2, h = BIG.h, name = wrap(t.name, 27, 230), line = wrap(t.line, 25, 252);
 return at(x + cx, BIG.y + h / 2, swell(u), move(-cx, -h / 2, frame(0, 0, SMALL.w, h) + icon(t, cx, 96, 150) + para(cx, name.length > 1 ? 202 : 219, name, 27, { a: "middle", w: 900 }) + para(cx, 276, line, 25, { a: "middle", w: 500 }) +
 words(cx, h - 34, t.price, 27, { a: "middle", w: 900 })));
 }
 function catalogue(S) {
 var F = H.items.filter(function (t) { return t.featured; }).slice(0, 6), O = H.items.filter(function (t) { return !t.featured; }).slice(0, 6), dur = { 7: 3000 }, even = { 7: 1 };
-F.forEach(function (t, k) { dur[k + 1] = k ? 2300 : 1900; even[k + 1] = 1; });
+F.forEach(function (t, k) { dur[k + 1] = k ? 3000 : 2500; even[k + 1] = 1; });
 C.say(S, [[1, "Our bestsellers."], [7, "And everything else nobody needs."]]);
 C.live(S, function (g) {
 var out = "", k;
@@ -4037,7 +4039,7 @@ s += words(f.x + 26, f.y + 31, l, qs, { w: 500 }) + (o.typed < 1 ? D.line(f.x + 
 }
 if (u > 0) s += move(mix(f.x, R - qw, u), mix(f.y, y + W.bar + 24, u), fade(u, bubble(0, 0, qw, 70, true)) + words(26, 35, q, qs, { w: 500 }));
 if (o.lit > 0) s += fade(o.lit, D.rect(R - qw - 9, y + W.bar + 15, qw + 18, 88, "none", { stroke: C.lit("data"), sw: 7, extra: ' rx="34"' }));
-l = wrap(H.chat.answer, qs, 560);
+l = C.sentences(H.chat.answer);
 if (o.dots > 0 && o.said <= 0) s += bubble(L, y + W.bar + 116, 130, 66) + [0, 1, 2].map(function (k) { return disc(L + 35 + 30 * k, y + W.bar + 149 - 7 * Math.max(0, Math.sin(9 * Math.PI * o.dots - 1.1 * k)), 8, GREY, 0); }).join("");
 if (o.said > 0) s += fade(o.said, bubble(L, y + W.bar + 116, Math.max.apply(null, l.map(px)) + 52, 32 + 1.26 * qs * l.length) + para(L + 26, y + W.bar + 151, l, qs, { w: 500 }));
 (o.cards || []).forEach(function (v, k) {
@@ -4088,7 +4090,7 @@ var W = ("269 338 552 649 655 1016 672 339 377 377 559 679 334 468 334 388 674 4
 "596 398 632 623 271 271 580 271 913 623 613 630 630 407 560 366 623 600 850 580 602 573 469 372 469 679").split(" ");
 function wide(s, size) { return s.split("").reduce(function (t, c) { return t + +(W[c.charCodeAt(0) - 32] || 500); }, 0) * size / 1000; }
 function lines(s, size, max) {
-var w = s.split(" "), n, best;
+var w = C.sentences(s), n, best;
 function cut(from, m) {
 var t = w.slice(from).join(" "), b = null, k, r;
 if (m === 1) return [wide(t, size), [t]];
@@ -4098,6 +4100,8 @@ if (!b || r[0] < b[0]) b = r;
 }
 return b;
 }
+if (wide(s, size) > max && w.length > 1) { best = cut(0, 2); if (best[0] <= max) return best[1]; }
+w = s.split(" ");
 for (n = 1; n <= w.length; n += 1) { best = cut(0, n); if (best[0] <= max) break; }
 return best[1];
 }
@@ -4106,8 +4110,8 @@ function icon(i, cx, cy, s) { return move(cx - s / 2, cy - s / 2, R.items[i].ico
 var NAMES = R.items.map(function (t) { return lines(t.name, 26, 200); }), ASK = lines(A.q, 26, 224);
 function card(i) { return D.rect(-152, -44, 304, 88, WHITE, { stroke: INK, sw: 2.5, extra: ' rx="12"' }) + icon(i, -106, 0, 68) + para(-60, 0, NAMES[i], 26, 31); }
 var TEXT = R.items.map(function (t) { return lines(t.line, 18, 266); });
-function doc(i) { return C.leaf(-145, -46, 290, 92, 20, { sw: 2.5 }) + word(-131, -25, R.items[i].name, 20) + para(-131, 12, TEXT[i], 18, 23, { w: 500 }); }
-var KEYS = ["gym", "Sunday"].map(function (s) {
+function doc(i) { return C.leaf(-145, -46, 290, 92, 20, { sw: 2.5 }) + word(-131, -25, R.items[i].name, Math.min(20, 246 / wide(R.items[i].name, 1))) + para(-131, 12, TEXT[i], 18, 23, { w: 500 }); }
+var KEYS = ["Swiss German", "flat"].map(function (s) {
 var n = ASK.findIndex(function (t) { return t.indexOf(s) >= 0; });
 return n < 0 ? null : { s: s, x: -110 + wide(ASK[n].slice(0, ASK[n].indexOf(s)), 26), y: (n - (ASK.length - 1) / 2) * 32, w: wide(s, 26) };
 }).filter(Boolean);
@@ -4123,16 +4127,18 @@ var a = part(u, 0, 0.42), b = part(u, 0.64, 1);
 return (u > 0 && a < 1 ? move(mix(x, MOUTH + 16, a), y, fade(1 - part(u, 0.32, 0.42), text), mix(1, 0.14, a)) : "") +
 fade(part(u, 0.64, 0.76), move(mix(X.enc + 44, X.vec, b), y, vec(v), mix(0.15, 1, b)));
 }
-function encoder(x, y, s, u) {
+function encoder(x, y, s, u, near) {
 var c = seg(u, 0.36, 0.68), look = part(u, 0.6, 0.7) * (1 - part(u, 0.9, 1)) - part(u, 0, 0.1) * (1 - part(u, 0.36, 0.46));
-return C.encoder(x, y, s, { chew: c > 0 && c < 1 ? Math.abs(Math.sin(3 * Math.PI * c)) : 0, look: look }) + under(x, y, s);
+return C.encoder(x, y, s, { cap: 1, chew: c > 0 && c < 1 ? Math.abs(Math.sin(3 * Math.PI * c)) : 0, look: look }) +
+(near === undefined ? under(x, y, s, 0.24) : fade(part(near, 0.5, 1), ["trained", "encoder"].map(function (t, k) { return word(x - 0.05 * s, y + (0.65 + 0.24 * k) * s, t, 0.24 * s, { a: "middle" }); }).join("")) +
+fade(part(1 - near, 0.5, 1), under(x - 6, y, s, 0.21)));
 }
-function under(x, y, s) { return word(x - 0.05 * s, y + 0.68 * s, "encoder", 0.24 * s, { a: "middle" }); }
+function under(x, y, s, size) { return word(x - 0.05 * s, y + 0.68 * s, "trained encoder", size * s, { a: "middle" }); }
 var LAST = [1390, 690, 230];
 function tag(s, x, y, text) {
 var k = s / 100;
 return move(x, y, '<ellipse cx="106" cy="-124" rx="' + D.f2(wide(text, 26) / 2 + 24) + '" ry="28" style="fill:' + WHITE + ";stroke:" + INK + ';stroke-width:2.5"/>' + word(106, -124, text, 26, { a: "middle" }) +
-C.curve([[56, -98], [44, -88], [36, -72], [33, -38]], 1, { w: 3, head: 13 }), k);
+C.curve([[58, -97], [50, -92], [38, -82], [27, -64]], 1, { w: 3, head: 13 }), k);
 }
 function on(th, r) { return [DIAL.x + r * Math.cos(th), DIAL.y - r * Math.sin(th)]; }
 function arc(to, r) { var p = [], k; for (k = 0; k <= 48; k += 1) p.push(on(to * k / 48, r)); return p; }
@@ -4175,7 +4181,7 @@ var x = CHAT.x, y = CHAT.y, x1 = x + CHAT.w, y1 = y + CHAT.bar, yf = y + CHAT.h 
 return D.rect(x, y, CHAT.w, CHAT.h, WHITE, { stroke: INK, sw: 6, extra: ' rx="18"' }) + shape("M" + x + "," + y1 + " V" + (y + 18) + " a18,18 0 0 1 18,-18 H" + (x1 - 18) + " a18,18 0 0 1 18,18 V" + y1 + " Z", D.V("Box"), 6) +
 D.circ(x + 46, y + 37, 10, "#4CCFB0") + word(x + 72, y + 37, SHOP.name, 34, { w: 900, col: WHITE }) +
 D.rect(x + CHAT.pad, yf - 31, CHAT.w - 2 * CHAT.pad, 62, WHITE, { stroke: INK, sw: 4, extra: ' rx="31"' }) + D.circ(x1 - CHAT.pad - 31, yf, 21, INK) + shape("M" + (x1 - CHAT.pad - 31) + "," + (yf + 11) + " v-21 m-9,9 l9,-9 l9,9", "none", 4, WHITE) +
-talk(true, y1 + 24, [A.q]) + fade(part(g, 0.3, 0.42), talk(false, y1 + 116, lines(SHOP.chat.answer, 31, 560))) + BEST.map(function (i, k) {
+talk(true, y1 + 24, [A.q]) + fade(part(g, 0.3, 0.42), talk(false, y1 + 116, C.sentences(SHOP.chat.answer))) + BEST.map(function (i, k) {
 var q = seat(k);
 return fade(part(g, 0.5 + 0.15 * k, 0.6 + 0.15 * k), D.rect(q[0] - 134, q[1] - 126, 268, 252, WHITE, { stroke: INK, sw: 4, extra: ' rx="16"' }) + word(q[0] - 104, q[1] - 92, String(k + 1), 40, { a: "middle", w: 900 }) +
 para(q[0], q[1] + 48, lines(R.items[i].name, 25, 246), 25, 31.5, { a: "middle" }) + word(q[0], q[1] + 100, R.items[i].price, 24, { a: "middle", w: 500, col: GREY }));
@@ -4218,7 +4224,7 @@ x0 += k.w + 26;
 });
 table += fade((1 - seen) * g(5), tag(100, X.enc, YQ, "How? Later."));
 }
-if (g(2) > 0) table += move(X.enc, ye, fade(part(g(2), 0, 0.6), encoder(0, 0, 100, now)), mix(0.6, 1, g(2)));
+if (g(2) > 0) table += move(X.enc, ye, fade(part(g(2), 0, 0.6), encoder(0, 0, 100, now, 1 - z7)), mix(0.6, 1, g(2)));
 table = move(tx, ty, table, zoom);
 var yc = YQ;
 u.forEach(function (t, k) { yc = mix(yc, Y[k] - 46, part(t, 0.02, 0.28)); });
@@ -4284,14 +4290,14 @@ if (fly > 0) out += icon(BEST[i], mix(X.list, q[0], fly), mix(Y[i] - 12, q[1] - 
 return out + fade(part(g(20), 0.3, 0.8), encoder(LAST[0], LAST[1], LAST[2], 0) + tag(LAST[2], LAST[0], LAST[1], "How?"));
 }
 window.SEARCH3 = { rest: function () {
-return chat(1) + BEST.map(function (i, k) { var q = seat(k); return icon(i, q[0], q[1] - 52, 118); }).join("") + under(LAST[0], LAST[1], LAST[2]);
+return chat(1) + BEST.map(function (i, k) { var q = seat(k); return icon(i, q[0], q[1] - 52, 118); }).join("") + under(LAST[0], LAST[1], LAST[2], 0.24);
 } };
 function show(S, from, n, dur, linear) {
 var it = C.live(S, function (g) { return picture(function (k) { return k <= from ? 1 : k > from + n ? 0 : g(k - from); }); }, { dur: dur, linear: linear, beats: n }), base = S.apply;
 S.apply = function (b, animate, once) { if (this.beat === 0) it.el.style.transition = "none"; base.call(this, b, animate, once); };
 }
 window.SLIDES.push({ title: "The strategy", build: function (S) {
-C.say(S, [[1, "A customer asks."], [2, "An encoder, a neural network (a transformer), reads the question."], [3, "Out comes a vector: the embedding of the question."],
+C.say(S, [[1, "A customer asks."], [2, "A trained encoder, a neural network (a transformer), reads the question."], [3, "Out comes a vector: the embedding of the question."],
 [4, "The embedding holds the main features of the question."], [5, "How do we train this network? We do that later."],
 [6, "The same encoder reads a document about each product: its name and its description."], [7, "Every document gets its embedding, here five of the twelve."]]);
 show(S, 0, 7, { 1: 1700, 2: 600, 3: 2400, 4: 1600, 5: 600, 6: 4400, 7: 3600 }, { 1: true, 3: true, 4: true, 6: true, 7: true });
@@ -4299,14 +4305,14 @@ show(S, 0, 7, { 1: 1700, 2: 600, 3: 2400, 4: 1600, 5: 600, 6: 4400, 7: 3600 }, {
 C.say(S, [[1, "The question and the documents are vectors now. Which product fits the question?"], [2, "We compare: the cosine similarity of the question and the first document."],
 [3, "The same for the second document."], [4, "And for the other three."], [5, "The closer to 1, the better it fits."]]);
 show(S, 7, 5, { 2: 2400, 3: 2000, 4: 3000, 5: 900 }, { 2: true, 3: true, 4: true });
-S.fact("similarities", A.S.map(function (v) { return C.show(v, 2); }).join(" "), "0.98 0.24 \u22120.24 \u22120.71 \u22120.08");
+S.fact("similarities", A.S.map(function (v) { return C.show(v, 2); }).join(" "), "0.89 0.38 \u22120.97 0.07 \u22120.41");
 } }, { title: "From similarities to a ranking", build: function (S) {
 C.say(S, [[1, "Which products do we show, and in which order?"], [2, "The softmax turns the similarities into probabilities."], [3, "Together they make 1."],
 [4, "The best matches get most of the probability. The order stays the same."], [5, "A pie chart: one slice for each product."], [6, "The largest slice comes first. The training will need these probabilities, too."],
 [7, "The customer sees the best match first."], [8, "This works only with a trained encoder. How do we train it?"]]);
 show(S, 12, 8, { 2: 2800, 3: 1300, 4: 600, 5: 2800, 6: 3000, 7: 2400, 8: 900 }, { 2: true, 3: true, 5: true, 6: true, 7: true });
 C.button(S, "How does the softmax work?", "softmax.html", X.soft - 22, 225, { in: 2, out: 7, back: "Back to the shop" });
-S.fact("probabilities", A.P.map(function (v) { return C.show(v, 2); }).join(" "), "0.43 0.21 0.13 0.08 0.15");
+S.fact("probabilities", A.P.map(function (v) { return C.show(v, 2); }).join(" "), "0.41 0.24 0.06 0.18 0.11");
 S.fact("ranking", A.rank.map(function (i) { return R.items[i].id; }).join(" "), SHOP.chat.order.join(" "));
 } });
 })();
@@ -4584,7 +4590,7 @@ N.box = { x: N.x0 - 4, y: o.mid - tall / 2 - 20, w: 6 * pitch + 8, h: tall + 20 
 N.mouth = [N.box.x - 80, o.mid]; N.exit = [N.box.x + N.box.w + 6, o.mid];
 N.shell = function (u, e) {
 var B = N.box, s = (e && e.s) || 74;
-return fade(u, D.rect(B.x, B.y, B.w, B.h, "#fff", { stroke: C.lit("par"), sw: 5, extra: ' rx="22"' }) + C.encoder(B.x - ((e && e.dx) || 30), o.mid, s, { chew: (e && e.chew) || 0, look: (e && e.look) || 0, roll: e && e.roll, cap: e && e.cap }) +
+return fade(u, D.rect(B.x, B.y, B.w, B.h, "#fff", { stroke: C.lit("par"), sw: 5, extra: ' rx="22"' }) + C.encoder(B.x - ((e && e.dx) || 30), o.mid, s, { chew: (e && e.chew) || 0, look: (e && e.look) || 0, roll: e && e.roll, cap: e && e.cap, die: e && e.die }) +
 word(B.x + 6, B.y + B.h + 26, (e && e.s1) || "the encoder: a transformer", 25, { col: GREY }));
 };
 return N;
@@ -4627,13 +4633,20 @@ if (this.beat === 0) it.el.style.transition = "none";
 base.call(this, b, animate, once);
 };
 }
-function lines(s, W, size, em) {
-var L = [s], cut = -1, i;
-if (s.length * em * size > W) {
-for (i = 0; i < s.length; i += 1) if (s.charAt(i) === " " && (cut < 0 || Math.abs(i - s.length / 2) < Math.abs(cut - s.length / 2))) cut = i;
-if (cut > 0) L = [s.slice(0, cut), s.slice(cut + 1)];
+function lines(s, W, size, em, n) {
+var L = [s], T;
+function longest(l) { return Math.max.apply(null, l.map(function (t) { return t.length; })); }
+function wide(l) { return longest(l) * em * size > W; }
+function cut(list, m) {
+var best = null, k, l;
+if (m === 1) return [list.join(" ")];
+for (k = 1; k <= list.length - m + 1; k += 1) { l = [list.slice(0, k).join(" ")].concat(cut(list.slice(k), m - 1)); if (!best || longest(l) < longest(best)) best = l; }
+return best;
 }
-return { L: L, size: Math.min(size, W / (em * Math.max.apply(null, L.map(function (t) { return t.length; })))) };
+[C.sentences(s), s.split(" ")].forEach(function (pieces, kind) {
+for (var m = 2; m <= Math.min(n || 2, pieces.length) && wide(L); m += 1) { T = cut(pieces, m); if (kind || !wide(T)) L = T; }
+});
+return { L: L, size: Math.min(size, W / (em * longest(L))) };
 }
 function written(q, x, cy, k, o) {
 var all = q.L.join("").length, done = 0, out = "", tip = [x, cy + (0.5 - q.L.length / 2) * 1.25 * q.size + 0.4 * q.size];
@@ -4669,12 +4682,13 @@ else { q = Math.min(1, (e - LANDS - b1) / b2); h = 0.2 * o.up * q * (1 - q); }
 return fade(lin(e, 0, 0.06), C.die(x, y - h, s, turn > 0.12 ? 1 + (5 * o.seed + Math.floor(26 * e) * 7) % 6 : o.n, o.tilt + o.spin * turn));
 }
 var LEAPS = 0.55;
-function leap(x, y, s, e, o) {
-var u = lin(e, 0, LEAPS), v = lin(e, LEAPS, 0.8), h = 4 * o.up * (u * (1 - u) + 0.1 * v * (1 - v));
-return C.die(x, y - h, s, u <= 0.04 ? o.from : u >= 0.9 ? o.n : 1 + (5 * o.seed + Math.floor(12 * u) * 7) % 6, mix(o.tilt[0], o.tilt[1] + 360, u));
+function leapt(e, o) {
+var u = lin(e, 0, LEAPS), v = lin(e, LEAPS, 0.8), t = o.tilt || [0, 0];
+return { up: 4 * o.up * (u * (1 - u) + 0.1 * v * (1 - v)), n: u <= 0.04 ? o.from : u >= 0.9 ? o.n : 1 + (5 * o.seed + Math.floor(12 * u) * 7) % 6, a: u >= 1 ? t[1] : mix(t[0], t[1] + 360, u) };
 }
+function leap(x, y, s, e, o) { var q = leapt(e, o); return C.die(x, y - q.up, s, q.n, q.a); }
 function shock(u, px) { return u <= 0 || u >= 1 ? 0 : px * Math.sin(5 * Math.PI * u) * Math.pow(1 - u, 2); }
-window.PAIRS4 = { noise: noise, thrown: thrown, drop: drop, LANDS: LANDS, leap: leap, LEAPS: LEAPS, shock: shock, lin: lin, nth: nth, about: about, pop: pop, fly: fly, goesOn: goesOn, lines: lines, written: written, icon: icon, sheet: sheet };
+window.PAIRS4 = { noise: noise, thrown: thrown, drop: drop, LANDS: LANDS, leap: leap, leapt: leapt, LEAPS: LEAPS, shock: shock, lin: lin, nth: nth, about: about, pop: pop, fly: fly, goesOn: goesOn, lines: lines, written: written, icon: icon, sheet: sheet };
 })();
 
 </script>
@@ -4690,19 +4704,20 @@ var k = "stroke:" + INK + ";stroke-width:3.5;stroke-linejoin:round";
 return '<g transform="translate(' + D.f2(x) + " " + D.f2(y) + ') rotate(38)"><path d="M0,0 L-12,-34 L12,-34 Z" style="fill:' + WHITE + ";" + k + '"/><path d="M0,0 L-4.5,-13 L4.5,-13 Z" style="fill:' + INK + '"/><path d="M-12,-34 V-136 H12 V-34 Z" style="fill:' + C.GOLD + ";" + k +
 '"/><path d="M-12,-136 V-158 Q0,-166 12,-158 V-136 Z" style="fill:' + C.lit("loss") + ";" + k + '"/><circle cx="4" cy="-74" r="21" style="fill:' + WHITE + ";" + k + '"/></g>';
 }
-function its(e) { return w(e[0] - 0.08 * e[2], e[1] + 0.48 * e[2] + 26, "encoder", 26, { a: "middle", col: GREY }); }
-function machine(e, chew) { return C.encoder(e[0], e[1], e[2], { chew: chew }) + its(e); }
+function its(e) { return w(e[0] - 0.08 * e[2], e[1] + 0.48 * e[2] + 26, "untrained encoder", 26, { a: "middle", col: GREY }); }
+function machine(e, chew) { return C.encoder(e[0], e[1], e[2], { chew: chew, die: 1 }) + its(e); }
 var ASKED = [1390, 690, 230], WAITS = [1584, 398, 122];
-function how(e, op) {
-return C.encoder(e[0], e[1], e[2], {}) + fade(op, C.move(e[0], e[1], '<ellipse cx="106" cy="-124" rx="58" ry="28" style="fill:' + WHITE + ";stroke:" + INK + ';stroke-width:2.5"/>' + w(106, -124, "How?", 26, { a: "middle" }) +
-C.curve([[56, -98], [44, -88], [36, -72], [33, -38]], 1, { w: 3, head: 13 }), e[2] / 100));
+function how(e, op, cap) {
+return C.encoder(e[0], e[1], e[2], { cap: cap }) + fade(op, C.move(e[0], e[1], '<ellipse cx="106" cy="-124" rx="58" ry="28" style="fill:' + WHITE + ";stroke:" + INK + ';stroke-width:2.5"/>' + w(106, -124, "How?", 26, { a: "middle" }) +
+C.curve([[58, -97], [50, -92], [38, -82], [27, -64]], 1, { w: 3, head: 13 }), e[2] / 100));
 }
 function mouth(e) { return [e[0] - 0.6 * e[2], e[1]]; }
 function exit(e) { return [e[0] + 0.5 * e[2], e[1]]; }
 var QX = 168, QW = 592, KX = 930, KW = 470, BH = 100, ME = [1684, 616, 240], REST = [ME[0] - 0.64 * ME[2], ME[1] + 0.56 * ME[2]];
 function py(k) { return 316 + 136 * k; }
+function asked(k) { return lines(RAG.asks[k], QW - 56, 30.5, 0.53); }
 function slip(k, s, sw) {
-var q = lines(RAG.asks[k], QW - 56, 32, 0.5);
+var q = asked(k);
 return sheet(QX, py(k) - BH / 2, QW, BH, { sw: sw }) + written(q, QX + 28, py(k), s, { w: 500 }).svg;
 }
 function tag(s, x, y, size) { return w(x, y, s, size || 36, { a: "middle" }); }
@@ -4724,7 +4739,7 @@ var k = 0, v, a, b, q, end;
 while (k < 4 && u(k) >= 1) k += 1;
 v = u(k);
 if (v <= 0 || v >= 1) return REST;
-q = lines(RAG.asks[k], QW - 56, 32, 0.5);
+q = asked(k);
 a = k > 1 ? [KX + 40, py(k - 1) + 36] : REST;
 b = written(q, QX + 28, py(k), 0).tip;
 end = [KX + 40, py(k) + 36];
@@ -4740,7 +4755,7 @@ C.say(S, [[1, "How do we train the encoder? A human writes examples."], [2, "A q
 goesOn(S, C.live(S, function (g) {
 function u(k) { return k ? nth(g(3), k - 1, 4) : g(2); }
 var p = hand(u), t = part(g(1), 0.1, 0.6);
-return fade(1 - part(g(1), 0, 0.3), before) + how(ASKED.map(function (v, k) { return mix(v, WAITS[k], t); }), 1) + fade(part(g(1), 0.6, 1), pairs(u, function (k) { return part(g(4), 0.14 * k, 0.14 * k + 0.4); }, 0)) +
+return fade(1 - part(g(1), 0, 0.3), before) + how(ASKED.map(function (v, k) { return mix(v, WAITS[k], t); }), 1, 1 - part(g(1), 0.02, 0.4)) + fade(part(g(1), 0.6, 1), pairs(u, function (k) { return part(g(4), 0.14 * k, 0.14 * k + 0.4); }, 0)) +
 pop(ME[0], ME[1], part(g(1), 0.5, 0.85), C.person(ME[0], ME[1], ME[2], WHITE) + pencil(p[0], p[1]));
 }, { dur: { 1: 1700, 2: 2600, 3: 4800, 4: 900 }, linear: { 1: true, 2: true, 3: true, 4: true } }));
 S.fact("pairs", RAG.asks.length + " " + RAG.items.length, "5 5");
@@ -4815,7 +4830,7 @@ return z + fade(part(on.l, 0.4, 1), LP.cell(L.l.cx, L.cy, L.l.w, L.l.h, RUN.l, {
 }
 var RULE = [{ n: "Wk" }, LP.OPS.to, { n: "Wk" }, LP.OPS.mi, "_\u03b1", 0.05, { n: "dWk" }];
 var ENC = NET.row({ x: 606, mid: 702, pitch: 114, w: 78, h: 76, tall: 168 }), BOX = ENC.box, MID = ENC.mid, BOT = { s: 70 };
-var ASK = RAG.asks[0], TEXT = P4.lines(ASK, 300, 32, 0.5), SLIP = { w: 340, h: 108, cx: 266, cy: MID };
+var ASK = RAG.asks[0], TEXT = P4.lines(ASK, 296, 28, 0.52, 3), SLIP = { w: 340, h: 122, cx: 266, cy: MID };
 function slip(cx, cy, s) { return C.move(cx, cy, P4.sheet(-SLIP.w / 2, -SLIP.h / 2, SLIP.w, SLIP.h) + P4.written(TEXT, 28 - SLIP.w / 2, 0, 1, { w: 500 }).svg, s == null ? 1 : s); }
 function vector(role, cy, dec) { return LP.grid({ role: role, x: 1409, y: cy - 28, rows: 1, cols: 3, cw: 84, ch: 56, gap: 5, max: 1, dec: dec, fs: 28, pad: 7 }); }
 var OUT = vector("calc", MID, 2), EMB = RAG.runs[0].Q[0], HER = vector("par", 372, 1), ME = SLIP.cx;
@@ -4834,7 +4849,7 @@ N.box.y -= 118 * t; N.box.h += 118 * t;
 return N;
 }
 function brain(t, mid, o) {
-var N = grown(t, mid), z = N.shell(1, { s: mix(BOT.s, 128, t), dx: mix(30, 61, t), roll: o.roll }) + N.words(1), dy = o.dy || function () { return 0; };
+var N = grown(t, mid), z = N.shell(1, { s: mix(BOT.s, 128, t), dx: mix(30, 61, t), roll: o.roll, die: o.die }) + N.words(1), dy = o.dy || function () { return 0; };
 z += N.hollow({ on: function (k) { return o.vals(k) ? 0 : 1; }, dy: dy });
 SIX.forEach(function (k) {
 var V = o.vals(k), M = N.W[k];
@@ -4844,12 +4859,15 @@ if (k && o.figs > 0) z += fade(o.figs, THREE.map(function (i) { return THREE.map
 });
 return z;
 }
-var BIG = grown(1, LIFT), LIE = BIG.W.map(function (M) { return [M.cx, M.y - 9 - DIE / 2]; }), FALL = SIX.map(function (k) { return [0.2 + 0.095 * k, 0.5 + 0.095 * k]; }), HIT = FALL.map(function (f) { return mix(f[0], f[1], P4.LANDS); });
+var BIG = grown(1, LIFT), LIE = BIG.W.map(function (M) { return [M.cx, M.y - 9 - DIE / 2]; }), FALL = SIX.concat([6]).map(function (k) { return [0.2 + 0.082 * k, 0.5 + 0.082 * k]; }), HIT = FALL.map(function (f) { return mix(f[0], f[1], P4.LANDS); });
+var HEAD = { s: 1.28, up: 190, n: [2, 5] };
+HEAD.at = [BIG.box.x - 61 + HEAD.s * C.SEAT[0], BIG.mid + HEAD.s * C.SEAT[1], HEAD.s * C.SEAT[2]];
+function onHead(a, b) { return a < 1 ? null : b > 0 && b < 1 ? P4.leapt(lin(b, 0.12, 0.98), { up: HEAD.up / HEAD.s, from: HEAD.n[0], n: HEAD.n[1], seed: 6 }) : { n: HEAD.n[b > 0 ? 1 : 0] }; }
 function told(n, op) { return fade(op, word(BIG.box.x + BIG.box.w - 4, 950, n + " random numbers", 32, { a: "end", col: AMBER, w: 900 })); }
 function throwing(a, b, c, away) {
 var t = part(a, 0, 0.16) * (1 - away), n = 0, left = 1 - lin(away, 0, 0.4), z, roll = a < 1 ? [3.2 * lin(a, HIT[0], 1), Math.min(1, 12 * lin(a, HIT[0], 1), 12 * (1 - a))] : b > 0 && b < 1 ? [2.6 * b, Math.min(1, 10 * b, 10 * (1 - b))] : null;
 SIX.forEach(function (k) { if (a >= HIT[k]) n += 3 * RAG.W0[k].length; });
-z = brain(t, a < 1 ? MID : LIFT, { roll: roll, figs: left,
+z = brain(t, a < 1 ? MID : LIFT, { roll: roll, figs: left, die: onHead(a, b),
 vals: function (k) { return a < HIT[k] ? null : b <= 0.05 ? P4.thrown(FIRST[k], lin(a, HIT[k], HIT[k] + 0.19), k) : P4.thrown(RAG.W0[k], lin(b, 0.05, 0.72 + 0.04 * k), k + 7); },
 dy: function (k) { return P4.shock(lin(a, HIT[k], HIT[k] + 0.13), 15) + P4.shock(lin(b, P4.LEAPS * 0.86 + 0.02 * k, P4.LEAPS * 0.86 + 0.02 * k + 0.22), 15); } });
 SIX.forEach(function (k) {
@@ -4858,11 +4876,12 @@ if (c > 0) z += out < 1 ? fade(1 - part(out, 0.6, 1), C.die(x, y - out * (y - 18
 else z += b > 0 ? P4.leap(x, y, DIE, lin(b, 0.02 * k, 0.86 + 0.02 * k), { up: k ? 230 : 120, from: FACES[k][0], n: FACES[k][1], tilt: TILT[k], seed: k }) : P4.drop(x, y, DIE, lin(a, FALL[k][0], FALL[k][1]), { up: y - 205, n: FACES[k][0], tilt: TILT[k][0], spin: k % 2 ? 420 : -420, seed: k });
 z += fade(left * part(c, 0.3 + 0.06 * k, 0.5 + 0.06 * k), D.rect(BIG.W[k].x - 5, LIE[k][1] - DIE / 2, BIG.W[k].w + 8, DIE, "none", { stroke: GHOST, sw: 3, dash: "9 7", extra: ' rx="12"' }) + C.math(x - 22, LIE[k][1] + 18, "\u2207", 54, GREY, true));
 });
+if (a < 1) z += P4.drop(HEAD.at[0], HEAD.at[1], HEAD.at[2], lin(a, FALL[6][0], FALL[6][1]), { up: HEAD.at[1] - 205, n: HEAD.n[0], tilt: C.SEAT[3], spin: 420, seed: 6 });
 return z + told(n, left * part(a, HIT[0], HIT[0] + 0.06));
 }
 function encoder(e) {
 var chew = e > 0.34 && e < 0.8 ? Math.abs(Math.sin(5 * Math.PI * (e - 0.34) / 0.46)) : 0;
-return ENC.shell(1, { s: BOT.s, chew: chew }) + ENC.draw(RAG.W0, { lit: function (k) { return lamp(e, 0.38 + 0.065 * k, 0.46 + 0.065 * k); } }) + ENC.words(1);
+return ENC.shell(1, { s: BOT.s, chew: chew, die: { n: HEAD.n[1] } }) + ENC.draw(RAG.W0, { lit: function (k) { return lamp(e, 0.38 + 0.065 * k, 0.46 + 0.065 * k); } }) + ENC.words(1);
 }
 function passes(e) {
 var go = part(e, 0.2, 0.36), c = part(e, 0.84, 0.98), z = encoder(e);
@@ -4900,13 +4919,13 @@ C.say(S, [[1, "Weekend 1: a neural network is a sequence of matrices."], [2, "We
 [3, "Our encoder is a neural network, too: a transformer."], [4, "At the start all its weights, the numbers in its matrices, are random."], [5, "Another roll of the dice, other numbers. It is pure randomness."],
 [6, "We will refine them later, in the training."], [7, "In goes a text, out comes a vector: its embedding."], [8, "In the speed dating we guessed the embeddings.<br>Now we guess the numbers in the matrices."]]);
 P4.goesOn(S, C.live(S, function (g) { return first(g) + theSlip(g); }, { dur: { 1: 4800, 2: 4200, 3: 4000, 4: 6400, 5: 3200, 6: 2400, 7: 4600, 8: 3200 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } }));
-S.fact("numbers in the encoder", SIX.reduce(function (n, k) { return n + 3 * RAG.W0[k].length; }, 0) + " " + RAG.count, "288 288");
+S.fact("numbers in the encoder", SIX.reduce(function (n, k) { return n + 3 * RAG.W0[k].length; }, 0) + " " + RAG.count, "279 279");
 S.fact("the second throw: how many of them stay the same", SIX.reduce(function (n, k) { return n + RAG.W0[k].reduce(function (m, r, i) { return m + r.filter(function (v, j) { return Math.abs(v - FIRST[k][i][j]) < 1e-9; }).length; }, 0); }, 0) < 30, true);
 S.fact("the small network: h1, h2, y hat, the loss", RUN.v.slice(1).map(function (v) { return list(v, 1); }).join(", ") + ", " + show(RUN.l, 2), "0.4 1.2 1.0, 1.1 0.7 0.4, 0.2, 0.36");
 S.fact("its numbers hold as printed", [].concat.apply([], RUN.v).filter(function (v) { return Math.abs(10 * v - Math.round(10 * v)) > 1e-9; }).length, 0);
-S.fact("Mona's guesses, the embedding of question 1", list(SD.F0[0], 1) + ", " + list(EMB, 2), "\u22120.2 0.6 0.3, 0.61 \u22120.79 0.03");
+S.fact("Mona's guesses, the embedding of question 1", list(SD.F0[0], 1) + ", " + list(EMB, 2), "\u22120.2 0.6 0.3, 0.52 \u22120.85 \u22120.02");
 } });
-var READ = RAG.read(RAG.W0, ASK), GYM = READ.known.indexOf("gym"), LOW = 540, HI = 306, RIGHT = 192, TAB = { x: 318, y: 402, w: 84, h: 530 };
+var READ = RAG.read(RAG.W0, ASK), IT = READ.known.lastIndexOf("it"), LOW = 540, HI = 306, RIGHT = 236, WORD = 27, TAB = { x: 340, y: 402, w: 84, h: 530 };
 function nine(x) { return LP.grid({ role: "calc", x: x, y: LOW, rows: 9, cols: 3, cw: 76, ch: 40, gap: 4, max: 1, dec: 2, fs: 24, pad: 7 }); }
 function flat(x, cy) { return LP.grid({ role: "calc", x: x, y: cy - 20, rows: 1, cols: 3, cw: 76, ch: 40, gap: 4, max: 1, dec: 2, fs: 24, pad: 7 }); }
 function small(x) { return LP.grid({ role: "par", x: x, y: HI, rows: 3, cols: 3, cw: 60, ch: 36, gap: 3, max: 1, dec: 1, fs: 24, pad: 7 }); }
@@ -4921,7 +4940,7 @@ var UP = { cx: SLIP.cx, cy: 268 };
 function words(e) {
 return NINE.map(function (k) {
 var u = nth(e, k, 9), t = part(u, 0, 1), p = [UP.cx - SLIP.w / 2 + 28 + FROM[k][0], UP.cy + FROM[k][1]];
-return u <= 0 ? "" : word(mix(p[0], RIGHT, t), mix(p[1], H[0].cy(k), t), READ.known[k], mix(TEXT.size, 30, t), { a: "end" });
+return u <= 0 ? "" : word(mix(p[0], RIGHT, t), mix(p[1], H[0].cy(k), t), READ.known[k], mix(TEXT.size, WORD, t), { a: "end" });
 }).join("");
 }
 function rowOf(k) { return TAB.y + (RAG.words.indexOf(READ.known[k]) + 0.5) * TAB.h / RAG.words.length; }
@@ -4946,13 +4965,13 @@ function looks(r, u, col) {
 var y = H[1].cy(r) - 20, x0 = H[0].x + H[0].w + 10, x1 = H[1].x - 10;
 return u <= 0 ? "" : NINE.map(function (j) { var w = 40 * READ.A[r][j], q = y + w / 2, p = H[0].cy(j); y += w; return D.line(x0, p, mix(x0, x1, u), mix(p, q, u), col, w); }).join("");
 }
-var REST = NINE.filter(function (r) { return r !== GYM; });
+var REST = NINE.filter(function (r) { return r !== IT; });
 function attention(e, weak) {
-var run = lin(e, 0.56, 0.95), op = (1 - 0.82 * (part(e, 0.52, 0.56) - part(e, 0.94, 1))) * (1 - 0.8 * weak), G = H[1], w = 30 * wide("gym") + 6, z = "";
-z += fade(op, looks(GYM, part(e, 0.2, 0.42), INK));
+var run = lin(e, 0.56, 0.95), op = (1 - 0.82 * (part(e, 0.52, 0.56) - part(e, 0.94, 1))) * (1 - 0.8 * weak), G = H[1], w = WORD * wide(READ.known[IT]) + 6, z = "";
+z += fade(op, looks(IT, part(e, 0.2, 0.42), INK));
 REST.forEach(function (r, n) { var v = nth(run, n, 8); if (v > 0 && v < 1) z += fade(Math.min(1, 2.2 * Math.sin(Math.PI * v)), looks(r, 1, GREY)); });
-z += fade(part(e, 0.1, 0.18), rows(1, function (i, j) { return i === GYM ? part(e, 0.4 + 0.03 * j, 0.47 + 0.03 * j) : lin(nth(run, REST.indexOf(i), 8), 0.3, 1); }));
-return z + fade(1 - weak, fade(part(e, 0.14, 0.2), D.rect(RIGHT - w - 6, H[0].cy(GYM) - 20, w + 14, 41, "none", { stroke: INK, sw: 4, extra: ' rx="10"' })) + fade(part(e, 0.38, 0.44), G.row(GYM, { pad: 3, sw: 5, rx: 9 })));
+z += fade(part(e, 0.1, 0.18), rows(1, function (i, j) { return i === IT ? part(e, 0.4 + 0.03 * j, 0.47 + 0.03 * j) : lin(nth(run, REST.indexOf(i), 8), 0.3, 1); }));
+return z + fade(1 - weak, fade(part(e, 0.14, 0.2), D.rect(RIGHT - w - 6, H[0].cy(IT) - 20, w + 14, 41, "none", { stroke: INK, sw: 4, extra: ' rx="10"' })) + fade(part(e, 0.38, 0.44), G.row(IT, { pad: 3, sw: 5, rx: 9 })));
 }
 function layer(e) {
 var u = lin(e, 0.3, 1), z = "";
@@ -4998,11 +5017,11 @@ return fade(1 - lin(a, 0, 0.12), END) + slip(SLIP.cx, mix(mix(SLIP.cy, UP.cy, t)
 }, { dur: { 1: 3600, 2: 5200, 3: 6000, 4: 3600, 5: 3600, 6: 5000 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true } }));
 S.fact("words, of them in the table", READ.words.length + " " + READ.known.length, "9 9");
 S.fact("the embedding is question 1's row of X_Q", list(READ.e, 9), list(EMB, 9));
-S.fact("the average, its length, the embedding", list(READ.mean, 2) + ", " + show(READ.length, 2) + ", " + list(READ.e, 2), "0.23 \u22120.30 0.01, 0.38, 0.61 \u22120.79 0.03");
+S.fact("the average, its length, the embedding", list(READ.mean, 2) + ", " + show(READ.length, 2) + ", " + list(READ.e, 2), "0.31 \u22120.51 \u22120.01, 0.60, 0.52 \u22120.85 \u22120.02");
 S.fact("the embedding from the printed average and length", list(READ.mean.map(function (v) { return +v.toFixed(2) / +READ.length.toFixed(2); }), 2), list(READ.e, 2));
 S.fact("document 1 through the first guess", list(RAG.read(RAG.W0, PRO.name + ". " + PRO.line).e, 9), list(PV, 9));
-S.fact("its embedding", list(PV, 2), "\u22120.03 \u22120.23 \u22120.97");
-S.fact("the shares of gym add up to", READ.A[GYM].reduce(function (s, v) { return s + v; }, 0).toFixed(6), "1.000000");
+S.fact("its embedding", list(PV, 2), "\u22120.31 0.11 \u22120.94");
+S.fact("the shares of the word it add up to", READ.A[IT].reduce(function (s, v) { return s + v; }, 0).toFixed(6), "1.000000");
 } });
 })();
 
@@ -5019,14 +5038,14 @@ function grid(p, rows, cols, kind) { return C.mat({ x: p.x, y: p.y, cw: p.cw, ch
 var Q = grid(LAY.Q, 5, 3), X = grid(LAY.D, 3, 5), S5 = grid(LAY.S, 5, 5), P = grid(LAY.P, 5, 5, "prob");
 window.LAY4 = LAY;
 var P4 = window.PAIRS4, lin = P4.lin, nth = P4.nth, pop = P4.pop, fly = P4.fly, goesOn = P4.goesOn, lines = P4.lines, written = P4.written, icon = P4.icon, sheet = P4.sheet,
-pencil = P4.pencil, its = P4.its, machine = P4.machine, how = P4.how, mouth = P4.mouth, exit = P4.exit, py = P4.py, slip = P4.slip, tag = P4.tag, pairs = P4.pairs, WAITS = P4.WAITS,
+pencil = P4.pencil, its = P4.its, machine = P4.machine, mouth = P4.mouth, exit = P4.exit, py = P4.py, slip = P4.slip, tag = P4.tag, pairs = P4.pairs, WAITS = P4.WAITS,
 QX = P4.QX, QW = P4.QW, ME = P4.ME, REST = P4.REST;
-var CORNER = [268, 372, 160], MIDDLE = [1010, 584, 200];
+var CORNER = [268, 408, 118], MIDDLE = [1010, 584, 200];
 function one() { return 1; }
 function head(j) { return C.paper(j, X.cx(j), X.y - 94, 88) + w(X.cx(j), X.y - 32, DS[j], 28, { a: "middle" }); }
 function setting(o) {
 var row = o.row || one, col = o.col || one;
-return machine(CORNER, 0) + fade(o.named == null ? 1 : o.named, Q.frame("calc") + X.frame("calc") + C.name("XQ", Q.x + Q.w / 2, Q.y - 56, 60) + C.name("XD", X.x - 60, X.y + X.h / 2, 60, { rot: -90 })) +
+return (o.bare ? "" : machine(CORNER, 0)) + fade(o.named == null ? 1 : o.named, Q.frame("calc") + X.frame("calc") + C.name("XQ", Q.x + Q.w / 2, Q.y - 56, 60) + C.name("XD", X.x - 60, X.y + X.h / 2, 60, { rot: -90 })) +
 Q.cells(R.Q, { op: row }) + X.cells(DT, { op: function (i, j) { return col(j); } }) + Q.rowNames(QS, { size: 28, op: row }) + FIVE.map(function (j) { return fade(col(j), head(j)); }).join("");
 }
 function sums(M, s) { return w(M.x + M.w / 2, M.y + M.h + 34, s, 28, { a: "middle", col: GREY }); }
@@ -5039,7 +5058,7 @@ function goesIn(markup, x, y, m, t) {
 var s = mix(1, 0.12, part(t, 0, 0.7));
 return t <= 0 || t >= 1 ? "" : C.move(mix(x, m[0], part(t, 0, 0.85)) - s * x, mix(y, m[1], part(t, 0.3, 1)) - s * y, markup, s);
 }
-var PAIRS = [[0, 0], [1, 2], [4, 3]], OTHERS = [], TIME = [];
+var PAIRS = [[0, 0], [1, 3], [4, 2]], OTHERS = [], TIME = [];
 FIVE.forEach(function (i) { FIVE.forEach(function (j) { if (!PAIRS.some(function (p) { return p[0] === i && p[1] === j; })) OTHERS.push([i, j]); }); });
 OTHERS.concat([0]).forEach(function (_, k) { TIME.push(0.05 + 0.88 * Math.pow(k / OTHERS.length, 0.75)); });
 function meet(i, j, u) {
@@ -5074,7 +5093,7 @@ if (e > 0) return fade(1 - part(e, 0, 0.25), offers(1, 0)) + C.move(FAR * (1 - p
 var go = part(b, 0, 0.24), mv = part(b, 0.1, 0.36), enc = MIDDLE.map(function (v, k) { return mix(v, THERE[k], go); }), m, f;
 function gulp(u) { return u > 0.36 && u < 0.64 ? Math.abs(Math.sin((u - 0.36) / 0.28 * 2 * Math.PI)) : 0; }
 if (q <= 0) return pairs(one, one, a) + fade(1 - part(a, 0, 0.35), C.person(ME[0], ME[1], ME[2], WHITE) + pencil(REST[0], REST[1])) +
-how(WAITS.map(function (v, k) { return mix(v, MIDDLE[k], part(a, 0.1, 0.9)); }), 1 - part(a, 0, 0.25)) + fade(part(a, 0.8, 1), its(MIDDLE));
+C.encoder.apply(null, WAITS.map(function (v, k) { return mix(v, MIDDLE[k], part(a, 0.1, 0.9)); }).concat([{ die: 1 }])) + fade(part(a, 0.8, 1), its(MIDDLE));
 var gone = 1 - lin(b, 0, 0.12), dx = mix(T.x, Q.x + FAR, mv) - Q.x, dy = mix(T.y, Q.y, mv) - Q.y;
 m = mouth(MIDDLE); f = exit(MIDDLE);
 FIVE.forEach(function (k) {
@@ -5144,7 +5163,7 @@ out += meet(p[0], p[1], part(q[n], 0.3, 0.8)) + fade(op, card(p[0], p[1], part(q
 });
 return out + ones(g(8));
 }, { dur: { 1: 5400, 2: 3600, 3: 5800, 4: 1600, 5: 2400, 6: 3600, 7: 3000, 8: 1400 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true } }));
-S.fact("cosine similarities shown one by one", PAIRS.map(function (p) { return show(R.S[p[0]][p[1]], 2); }).join(" "), "0.13 \u22120.60 0.64");
+S.fact("cosine similarities shown one by one", PAIRS.map(function (p) { return show(R.S[p[0]][p[1]], 2); }).join(" "), "\u22120.24 0.59 0.98");
 S.fact("lengths", R.Q.concat(R.D).map(function (v) { return C.len(v).toFixed(6); }).join(" "), FIVE.concat(FIVE).map(function () { return "1.000000"; }).join(" "));
 S.fact("the documents are the texts that the encoder reads", RAG.items.filter(function (t, j) { return RAG.read(RAG.W0, t.name + ". " + t.line).e.some(function (v, k) { return Math.abs(v - R.D[j][k]) > 1e-9; }); }).length, 0);
 } });
@@ -5155,7 +5174,8 @@ FIVE.map(function (j) { return pop(P.cx(j), y, part(v, 0.34 + 0.09 * j, 0.58 + 0
 (still ? "" : fade(lin(v, 0, 0.1) * (1 - lin(v, 0.92, 1)), S5.row(i) + P.row(i)));
 }
 function empty(op, v) { return fade(op, P.frame("pred") + P.colNames(DS, { size: 28 }) + sums(P, "probabilities") + FIVE.map(function (i) { return FIVE.map(function (j) { return part(v(i), 0.34 + 0.09 * j, 0.58 + 0.09 * j) < 1 ? P.cell(i, j, undefined) : ""; }).join(""); }).join("")); }
-LAY.end = function () { return setting({}) + S5.cells(R.S) + sums(S5, "cosine similarities") + empty(1, one) + FIVE.map(function (i) { return soft(i, 1, true); }).join(""); };
+LAY.E = CORNER;
+LAY.end = function (bare) { return setting({ bare: bare }) + S5.cells(R.S) + sums(S5, "cosine similarities") + empty(1, one) + FIVE.map(function (i) { return soft(i, 1, true); }).join(""); };
 window.SLIDES.push({ title: "The softmax, row by row", build: function (S) {
 C.say(S, [[1, "As in the search: for each question we want probabilities over the documents."], [2, "We apply the softmax to each row."]]);
 goesOn(S, C.live(S, function (g) {
@@ -5223,7 +5243,7 @@ s += fade(1 - k, M.cell(i, j, undefined)) + fade(k, M.cell(i, j, i === j ? 1 : 0
 });
 return heads(M, 1, o.icons) + M.frame("data") + s + fade(o.pair || 0, M.row(0) + M.col(0)) + rings(M, o.lit) + fade(o.name == null ? 1 : o.name, called("Y", M, o.side || 0));
 }
-var FIRST = { x: 218, y: 386, s: 126 }, LATER = { x: HOME.Y.x + 252, y: 320, s: 126 }, CLOUD = { x: 374, y: 284, rx: 100, ry: 60 }, WHEN = [0.2, 0.47, 0.74], FACES = [[1, 5, 3], [6, 2, 4], [3, 1, 5], [4, 6, 2]];
+var FIRST = { x: 218, y: 404, s: 112 }, LATER = { x: HOME.Y.x + 252, y: 320, s: 126 }, WHEN = [0.2, 0.47, 0.74], FACES = [5, 2, 6, 5];
 var SETS = [R].concat([9, 10].map(function (n) {
 var W = RAG.W0.map(function (M, k) { return M.map(function (r, i) { return r.map(function (_, j) { return P4.noise(i, j, n, k + 2); }); }); });
 function e(t) { return RAG.read(W, t).e; }
@@ -5240,15 +5260,13 @@ return SETS[m][key][i][j];
 return { Q: all("Q", 0, 0.05, 1), D: all("D", 0, 0.05, 2), P: all("P", 0.05, 0.12, 3) };
 }
 function bot(p, o) { return C.encoder(p.x, p.y, p.s, o); }
-function random(e) {
-var come = P4.lin(e, 0, 0.05), m = e < WHEN[0] - 0.12 ? 0 : e < WHEN[1] - 0.12 ? 1 : e < WHEN[2] - 0.12 ? 2 : 3, u = m ? P4.lin(e, WHEN[m - 1] - 0.12, WHEN[m - 1]) : 1, z;
-z = '<ellipse cx="' + CLOUD.x + '" cy="' + CLOUD.y + '" rx="' + CLOUD.rx + '" ry="' + CLOUD.ry + '" style="fill:' + C.WHITE + ";stroke:" + C.INK + ';stroke-width:4"/>' + '<circle cx="282" cy="342" r="9" style="fill:' + C.WHITE + ";stroke:" + C.INK + ';stroke-width:4"/>';
-z += [[-56, 6, -10], [0, -8, 6], [56, 8, 12]].map(function (d, k) {
-var v = P4.lin(u, 0.1 * k, 0.8 + 0.1 * k), n = v >= 1 ? FACES[m][k] : v <= 0 ? FACES[Math.max(0, m - 1)][k] : 1 + (5 * k + Math.floor(9 * v) * 7) % 6;
-return C.die(CLOUD.x + d[0], CLOUD.y + d[1] - 100 * v * (1 - v), 46, n, d[2] + 360 * v);
-}).join("");
-return fade(come, bot(FIRST, { roll: e > 0 && e < 1 ? [2.4 * e, Math.min(1, 8 * P4.lin(e, 0.06, 1), 8 * (1 - e))] : null }) + z + word(96, 262, "at the start", 27, { col: C.GREY }) +
-C.arrow([FIRST.x, 456], [FIRST.x, 526], { w: 4, head: 15, col: C.GHOST }) + C.arrow([296, FIRST.y], [438, FIRST.y], { w: 4, head: 15, col: C.GHOST }));
+function random(e, t) {
+var m = 0, p = FIRST, die, k;
+if (t < 1 && FROM.E) p = { x: mix(FROM.E[0], FIRST.x, t), y: mix(FROM.E[1], FIRST.y, t), s: mix(FROM.E[2], FIRST.s, t) };
+for (k = 1; k < 3; k += 1) if (e >= WHEN[k] - 0.12) m = k;
+die = P4.leapt(P4.lin(e, WHEN[m] - 0.12, WHEN[m] + 0.1), { up: 84, from: FACES[m], n: FACES[m + 1], seed: m });
+return bot(p, { die: die, roll: e > 0 && e < 1 ? [2.4 * e, Math.min(1, 8 * P4.lin(e, 0.06, 1), 8 * (1 - e))] : null }) + fade(P4.lin(e, 0, 0.05), word(292, 330, "at the start", 27, { col: C.GREY }) +
+C.arrow([FIRST.x, 468], [FIRST.x, 526], { w: 4, head: 15, col: C.GHOST }) + C.arrow([290, FIRST.y], [438, FIRST.y], { w: 4, head: 15, col: C.GHOST }));
 }
 function trained(e) {
 return P4.pop(LATER.x, LATER.y, P4.lin(e, 0, 0.2), bot(LATER, { cap: part(e, 0.2, 0.42) })) + fade(part(e, 0.3, 0.45), word(LATER.x + 92, LATER.y + 6, "after the training", 28, { col: C.GREY })) +
@@ -5261,7 +5279,7 @@ if (i === 0) return j === 0 ? part(g(4), 0.25, 0.45) : part(g(4), 0.45 + 0.1 * j
 var u = turn(g(5), i - 1, 4, 0.12, 1);
 return i === j ? part(u, 0, 0.45) : part(u, 0.4, 1);
 }
-return fade(1 - off, off >= 1 ? "" : FROM.end ? FROM.end() : grid(FROM.S, 5, 5, 2).cells(R.S)) + inputs(t, n) + (g(2) > 0 ? random(g(2)) : "") + (g(3) > 0 ? trained(g(3)) : "") +
+return fade(1 - off, off >= 1 ? "" : FROM.end ? FROM.end(true) : grid(FROM.S, 5, 5, 2).cells(R.S)) + inputs(t, n) + (FROM.E ? fade(1 - off, P4.its(FROM.E)) : "") + random(g(2), t) + (g(3) > 0 ? trained(g(3)) : "") +
 yHat(between(FROM.P, HOME.H, t), { name: part(g(1), 0.8, 1), P: n.P }) + fade(part(g(3), 0.6, 0.8), ideal(HOME.Y, { icons: 1, name: part(g(4), 0, 0.2), seen: seen, pair: part(g(4), 0, 0.2) * (1 - part(g(5), 0, 0.12)),
 lit: function (i) { return part(turn(g(6), i, 5, 0, 1, 0.1), 0, 1); } })) + fade(part(g(3), 0.78, 1) * (1 - part(g(4), 0, 0.15)), word(M.x + M.w / 2, M.y + M.h / 2, "?", 210, { a: "middle", w: 900 }));
 }
@@ -5318,7 +5336,7 @@ function loss(g) {
 var a = g(1), c = part(g(3), 0, 0.35), seen = part(a, 0.6, 1);
 var H = between(between(HOME.H, NEAR.H, a), SMALL.H, c), Y = between(between(HOME.Y, NEAR.Y, a), SMALL.Y, c), M = grid(H, 5, 5);
 Y.x = mix(mix(HOME.Y.x, NEAR.Y.x, a), SMALL.Y.x, part(g(3), 0.12, 0.45));
-return fade(1 - 2 * a, inputs(1) + random(1) + trained(1)) +
+return fade(1 - 2 * a, inputs(1) + random(1, 1) + trained(1)) +
 yHat(H, { heads: part(a, 0.4, 1), icons: seen * (1 - 2 * c), name: 1, side: c, lit: seen, rest: 1 - 0.65 * part(a, 0.5, 1) }) +
 ideal(Y, { icons: 1 - 2 * c, side: c, lit: 1 }) + sum(g(2), part(g(3), 0, 0.2), M) + (g(3) > 0.35 ? plot(g, M) : "");
 }
@@ -5402,9 +5420,9 @@ linear: { 2: true, 3: true, 4: true, 5: true, 7: true, 8: true, 9: true, 11: tru
 var x = AT[0], d = (t[1](x + EPS) - t[1](x)).toFixed(t[2]), n = nabla(t[1], x).toFixed(t[3]);
 C.tex(S, "\\nabla = \\dfrac{a - b}{\\varepsilon} = \\dfrac{" + d + "}{" + EPS + "} = " + n, 1262, 325, 42, { in: t[0], out: t[0] + 1, delay: 2000, col: "White" });
 });
-S.fact("the diagonal, all added", show(-SUM, 2), "\u22121.02");
-S.fact("the loss", show(R.L, 1), "9.4");
-S.fact("the losses", R.l.map(function (v) { return show(v, 1); }).join(" "), "1.3 0.8 1.8 3.2 2.3");
+S.fact("the diagonal, all added", show(-SUM, 2), "\u22121.20");
+S.fact("the loss", show(R.L, 1), "8.4");
+S.fact("the losses", R.l.map(function (v) { return show(v, 1); }).join(" "), "2.2 0.7 2.7 1.1 1.7");
 S.fact("nabla of the line", AT.map(function (x) { return show(nabla(neg, x), 0); }).join(" "), "\u22121 \u22121 \u22121");
 S.fact("nabla of the logarithm", AT.map(function (x) { return show(nabla(nlog, x), 1); }).join(" "), "\u22126.9 \u22122.2 \u22121.2");
 } });
@@ -5417,7 +5435,7 @@ window.LOSS4 = { end: function () { return loss(function () { return 1; }); } };
 "use strict";
 var C = window.CL, D = window.DL, RAG = C.RAG, R = RAG.runs, N = RAG.N, LP = window.LOOP, NET = window.NET, P4 = window.PAIRS4, lin = P4.lin;
 var part = C.part, mix = C.mix, fade = C.fade, move = C.move, word = C.word, show = C.show, INK = C.INK, GREY = C.GREY, GHOST = C.GHOST, WHITE = C.WHITE, AMBER = C.ink("par"), ROSE = C.ink("loss");
-var FIVE = [0, 1, 2, 3, 4], SIX = [0, 1, 2, 3, 4, 5], QS = FIVE.map(function (i) { return "Q" + (i + 1); }), DS = FIVE.map(function (i) { return "D" + (i + 1); });
+var FIVE = [0, 1, 2, 3, 4], SIX = [0, 1, 2, 3, 4, 5], NINE = [0, 1, 2, 3, 4, 5, 6, 7, 8], QS = FIVE.map(function (i) { return "Q" + (i + 1); }), DS = FIVE.map(function (i) { return "D" + (i + 1); });
 function sym(role, s) { return D.m(role ? D.tc(D.ROLES[role], s) : s); }
 function l2(n) { return show(R[n].L, 2); }
 function bell(t) { return t <= 0 || t >= 1 ? 0 : Math.min(1, 2.2 * Math.sin(Math.PI * t)); }
@@ -5433,7 +5451,7 @@ function between(a, b, u) {
 function all(A, B, t) { return !A || t >= 1 ? B : t <= 0 || !B ? A : A.map(function (M, k) { return LP.mixM(M, B[k], t); }); }
 return { W: all(a.W, b.W, u.W), Q: LP.mixM(a.Q, b.Q, u.X), X: LP.mixM(a.X, b.X, u.X), P: LP.mixM(a.P, b.P, u.P), l: LP.mixM(a.l, b.l, u.l), L: mix(a.L, b.L, u.L), dW: all(a.dW, b.dW, u.d == null ? 1 : u.d) };
 }
-var ONE = { m: 3, i: 1, j: 2 }, V0 = RAG.W0[3][1][2], N0 = pack(R[0], R[0].dW), HOP = pack(RAG.hop(3, 1, 2), null), NAB = (HOP.L - R[0].L) / RAG.eps;
+var ONE = { m: 3, i: RAG.one[0], j: RAG.one[1] }, V0 = RAG.W0[3][ONE.i][ONE.j], N0 = pack(R[0], R[0].dW), HOP = pack(RAG.hop(3, ONE.i, ONE.j), null), NAB = (HOP.L - R[0].L) / RAG.eps;
 function heads(u) { return FIVE.map(function (j) { return fade(u, C.paper(j, G.X.cx(j) - 18, 254, 38) + word(G.X.cx(j) + 16, 257, DS[j], 24, { a: "middle" })); }).join(""); }
 function texts(u) {
 return fade(u, FIVE.map(function (i) {
@@ -5457,11 +5475,12 @@ function lbox(v, lit) { return LP.cell(LB.x, MID, LB.w, 50, v, { kind: "loss", m
 function sumArrow(u) { return LP.trail([[1647, MID], [1704, MID]], u, { col: INK, w: 5 }); }
 var ID = { Q: ["XQ", G.Q.mx, NAMES], X: ["XD", G.X.x - 40, G.X.my, -90], P: ["Yh", G.P.mx, NAMES], l: ["l", G.l.mx, NAMES], L: ["L", LB.x, NAMES] };
 function id(p) { return C.name(ID[p][0], ID[p][1], ID[p][2], BIG, { rot: ID[p][3] }); }
+var UNTRAINED = "untrained encoder";
 function draw(s, e) {
 var on = e.on || {}, lit = e.lit || {}, z = back(e.up || 0, e.hotUp || 0);
 function op(p, d) { return on[p] == null ? (d == null ? 1 : d) : on[p]; }
 function each(f, d) { return typeof f === "function" ? f : function () { return f == null ? d : f; }; }
-z += fade(op("enc"), ROW.shell(1, { s: 64, chew: e.chew || 0, roll: e.roll, cap: e.cap, s1: "the encoder" })) + ROW.draw(s.W, { on: each(on.W, op("enc")), lit: each(lit.W, 0) }) + fade(op("enc"), ROW.words(1));
+z += fade(op("enc"), ROW.shell(1, { s: 64, chew: e.chew || 0, roll: e.roll, cap: e.cap, die: e.die, s1: e.called || (e.die ? UNTRAINED : e.cap > 0.5 ? "trained encoder" : "encoder") })) + ROW.draw(s.W, { on: each(on.W, op("enc")), lit: each(lit.W, 0) }) + fade(op("enc"), ROW.words(1));
 if (s.dW && on.dW) z += ROW.nablas(s.dW, { on: each(on.dW, 0), lit: each(lit.dW, 0), hot: each(e.hotDown, 0), arrows: op("down"), max: 4 });
 z += texts(op("texts")) + ways(op("ways"), e.hotWays);
 ["Q", "X", "P", "l"].forEach(function (p) { z += fade(op(p), G[p].frame(lit[p]) + G[p].cells(s[p]) + id(p)); });
@@ -5476,7 +5495,7 @@ function zoomBack(e) {
 var t = part(e, 0.14, 0.44), P = way(t), off = part(e, 0, 0.12), z = "", s = N0, plain = part(e, 0.12, 0.34), ringed = { sw: 3.6, pad: 3.5 };
 function flown(i) { return lin(e, 0.05 + 0.025 * i, 0.3 + 0.025 * i); }
 if (off < 1) z += fade(1 - off, LAST);
-if (e > 0.42) z += draw(s, { on: { enc: part(e, 0.58, 0.68), W: function (k) { return part(e, 0.62 + 0.035 * (5 - k), 0.7 + 0.035 * (5 - k)); }, texts: part(e, 0.86, 0.94), ways: part(e, 0.9, 1), Q: part(e, 0.46, 0.58), X: part(e, 0.46, 0.58), P: 0, l: 0, L: 0 } });
+if (e > 0.42) z += draw(s, { die: 1, on: { enc: part(e, 0.58, 0.68), W: function (k) { return part(e, 0.62 + 0.035 * (5 - k), 0.7 + 0.035 * (5 - k)); }, texts: part(e, 0.86, 0.94), ways: part(e, 0.9, 1), Q: part(e, 0.46, 0.58), X: part(e, 0.46, 0.58), P: 0, l: 0, L: 0 } });
 if (off > 0) z += fade(off, P.frame() + P.cells(s.P, function (i, j) { return i === j ? 1 : mix(0.35, 1, plain); }) + fade(1 - plain, FIVE.map(function (i) { return P.ring(i, i, ringed); }).join("")) + C.name("Yh", P.mx, P.y + P.h + mix(62, 40, t), mix(60, BIG, t)));
 if (off > 0) z += fade(part(e, 0.1, 0.2), G.l.frame() + G.l.cells(null, function (i) { return flown(i) < 1 ? 1 : 0; })) + FIVE.map(function (i) {
 var u = flown(i), x = mix(SUM.x + SUM.dx * i, G.l.mx, part(u, 0, 1)), y = mix(SUM.y, G.l.cy(i), part(u, 0, 1)), v = part(u, 0.5, 0.72), g = mix(1.35, 1, v);
@@ -5488,35 +5507,39 @@ return z + sumArrow(part(e, 0.5, 0.58)) + fade(part(e, 0.46, 0.56), id("l") + id
 }
 function counted(u, v, random) {
 var x0 = 900, x1 = LB.x + LB.w / 2, O = { a: "end", col: AMBER, w: 900 }, x = ROW.box.x + ROW.box.w - 4;
-return fade(u * (1 - random), word(x, 657, RAG.count + " numbers", 28, O)) + fade(u * random, word(x, 657, RAG.count + " random numbers", 28, O)) +
+return fade(u * (1 - random), word(x, 657, RAG.count + " numbers", 25, O)) + fade(u * random, word(x, 657, RAG.count + " random numbers", 25, O)) +
 fade(v, C.path([[x0, 641], [x0, 648], [x1, 648], [x1, 641]], GREY, 3) + word((x0 + x1) / 2, 672, "computed from them", 28, { a: "middle", col: GREY }));
 }
-var DIE = 74, HOPS = [0.13, 0.23, 0.33, 0.43, 0.53, 0.63, 0.86], NEST = [ROW.box.x - 30 + 1.3, MID - 38.4 - 4 - 19, 38, 8], LIES = [3, 6, 2, 5, 1, 4, 5];
-function lies(k) { return k < 0 ? [96, 262] : k > 5 ? NEST : [ROW.W[k].cx, ROW.W[k].y - 10 - DIE / 2]; }
-function sits(u) { return u <= 0 ? "" : C.die(NEST[0], NEST[1], NEST[2], LIES[6], NEST[3]); }
+var DIE = 74, HOPS = [0.13, 0.23, 0.33, 0.43, 0.53, 0.63, 0.86], NEST = [ROW.box.x - 30 + 0.64 * C.SEAT[0], MID + 0.64 * C.SEAT[1], 0.64 * C.SEAT[2], C.SEAT[3]], LIES = [3, 6, 2, 5, 1, 4, 5];
+function lies(k) { return k < 0 || k > 5 ? NEST : [ROW.W[k].cx, ROW.W[k].y - 10 - DIE / 2]; }
 function frog(e) {
 var k = 0, a, b, u, t0, v, dy;
 while (k < 6 && e >= HOPS[k]) k += 1;
 t0 = k ? HOPS[k - 1] : 0.02; u = lin(e, t0 + (k ? 0.012 : 0), HOPS[k]); a = lies(k - 1); b = lies(k);
-v = lin(e, HOPS[6], 1); dy = 4 * (k === 6 ? 160 : k ? 100 : 40) * u * (1 - u);
-return fade(k ? 1 : 3 * u, C.die(mix(a[0], b[0], u), mix(a[1], b[1], k ? u : u * u) - dy, k === 6 ? mix(DIE, NEST[2], u) : DIE,
-u <= 0.06 && k ? LIES[k - 1] : u >= 0.92 ? LIES[k] : 1 + (5 * k + Math.floor(9 * u) * 7) % 6, k === 6 ? -360 * (1 - u) + NEST[3] + (u < 1 ? 0 : 17 * Math.sin(7 * Math.PI * v) * Math.pow(1 - v, 1.5)) : 360 * u));
+v = lin(e, HOPS[6], 1); dy = 4 * (k === 6 ? 160 : k ? 100 : 110) * u * (1 - u);
+return C.die(mix(a[0], b[0], u), mix(a[1], b[1], u) - dy, k === 6 ? mix(DIE, NEST[2], u) : k ? DIE : mix(NEST[2], DIE, u),
+u <= 0.06 ? LIES[k ? k - 1 : 6] : u >= 0.92 ? LIES[k] : 1 + (5 * k + Math.floor(9 * u) * 7) % 6, k === 6 ? -360 * (1 - u) + NEST[3] + (u < 1 ? 0 : 17 * Math.sin(7 * Math.PI * v) * Math.pow(1 - v, 1.5)) : 360 * u + (k ? 0 : NEST[3] * (1 - u)));
 }
 function randomAgain(e) {
-var z = draw(N0, { on: { W: function () { return 0; } }, roll: e < 1 ? [3 * e, Math.min(1, 9 * lin(e, HOPS[0], 1), 7 * (1 - e))] : null });
+var z = draw(N0, { called: UNTRAINED, die: e < 1 ? 0 : 1, on: { W: function () { return 0; } }, roll: e < 1 ? [3 * e, Math.min(1, 9 * lin(e, HOPS[0], 1), 7 * (1 - e))] : null });
 return z + SIX.map(function (k) {
 var M = ROW.W[k], u = lin(e, HOPS[k], HOPS[k] + 0.2);
 return NET.block(M.x, M.y + P4.shock(lin(e, HOPS[k], HOPS[k] + 0.13), 10), M.w, M.h, u > 0 ? P4.thrown(RAG.W0[k], u, k + 3) : RAG.W0[k], { role: "par" }) + C.name("W" + (k + 1), M.cx, ROW.nameY, 38);
 }).join("") + fade(0.72 * part(e, 0, 0.08) * (1 - part(e, 0.88, 1)), D.rect(ROW.box.x + ROW.box.w + 4, 205, 1824 - ROW.box.x - ROW.box.w, 440, C.PAPER)) + counted(1, 1 - 0.72 * part(e, 0, 0.08) * (1 - part(e, 0.88, 1)), part(e, HOPS[0], HOPS[0] + 0.1)) +
-(e < 1 ? frog(e) : sits(1));
+(e < 1 ? frog(e) : "");
 }
 function knocked(u) { return u >= 1 ? "" : fade(1 - part(u, 0.6, 1), C.die(mix(NEST[0], 100, u), NEST[1] - 90 * u - 200 * u * (1 - u), NEST[2], u <= 0 ? LIES[6] : 1 + Math.floor(8 * u) * 5 % 6, NEST[3] - 420 * u)); }
 var PX = 1250, PY = 700, PW = 574, PH = 208, f2n = function (v) { return show(v, 2); };
-var H = LP.hop({ x: PX, y: PY, w: PW, h: PH, x0: -0.68, x1: 0.3, y0: 6.6, y1: 14.4, v: V0, eps: RAG.eps, f: function (v) { return RAG.lossAt(3, 1, 2, v); }, tx: [-0.6, -0.4, -0.2, 0, 0.2], ty: [8, 10, 12, 14], cw: 5, n: 50 });
+function lossAt(v) { return RAG.lossAt(3, ONE.i, ONE.j, v); }
+var VX = [V0 - 0.38, V0 + 0.6], SEEN = NINE.map(function (k) { return lossAt(mix(VX[0], VX[1], k / 8)); }), VY = [Math.min.apply(null, SEEN) - 0.5, Math.max.apply(null, SEEN) + 0.5];
+var TX = [], TY = [], tenth, whole;
+for (tenth = -20; tenth <= 20; tenth += 2) if (tenth / 10 > VX[0] + 0.02 && tenth / 10 < VX[1] - 0.02) TX.push(tenth / 10);
+for (whole = 0; whole <= 30; whole += 2) if (whole > VY[0] + 0.3 && whole < VY[1] - 0.3) TY.push(whole);
+var H = LP.hop({ x: PX, y: PY, w: PW, h: PH, x0: VX[0], x1: VX[1], y0: VY[0], y1: VY[1], v: V0, eps: RAG.eps, f: lossAt, tx: TX, ty: TY, cw: 5, n: 50 });
 function hopPlot(q) {
 var Z = H.G, bx = Z.X(V0), by = Z.Y(H.b[1]), ax = Z.X(H.a[0]), ay = Z.Y(H.a[1]), z = H.panel + H.curve(q.curve);
 z += H.legs(q.leg, q.down) + fade(q.b, H.dot(H.b, 9) + C.math(bx - 36, by + 20, "b", 38, WHITE)) + fade(q.leg, word((bx + ax) / 2 + 4, by - 20, show(RAG.eps, 1), 24, { a: "middle", col: WHITE })) + fade(q.a, H.dot(H.a, 9) + C.math(ax + 14, ay - 12, "a", 38, WHITE));
-z += [-0.6, -0.4, -0.2, 0, 0.2].map(function (v) { return word(Z.X(v), PY + PH + 25, show(v, v ? 1 : 0), 24, { a: "middle", col: v === V0 ? AMBER : GREY }); }).join("") + [8, 10, 12, 14].map(function (v) { return word(PX - 14, Z.Y(v), String(v), 24, { a: "end", col: GREY }); }).join("");
+z += TX.map(function (v) { return word(Z.X(v), PY + PH + 25, show(v, v ? 1 : 0), 24, { a: "middle", col: v === V0 ? AMBER : GREY }); }).join("") + TY.map(function (v) { return word(PX - 14, Z.Y(v), String(v), 24, { a: "end", col: GREY }); }).join("");
 return z + C.name("L", PX - 76, PY + 30, 44) + word(PX + PW, PY - 22, "one number changes, all others stay", 24, { a: "end", col: GREY });
 }
 function grow(u, markup) { var M = ROW.W[3], cx = mix(M.cx, LENS.M.mx, u), cy = mix(M.cy, LENS.M.my, u), s = mix(M.w / LENS.M.w, 1, u); return u >= 1 ? markup : u <= 0 ? "" : fade(Math.min(1, 3 * u), move(cx - s * LENS.M.mx, cy - s * LENS.M.my, markup, s)); }
@@ -5536,7 +5559,7 @@ var back4 = part(e4, 0.72, 0.92), u = { W: 0, X: part(e, 0.5, 0.58) - back4, P: 
 var only = SIX.map(function (k) { return N0.dW[k].map(function (r, i) { return r.map(function (v, j) { return k === ONE.m && i === ONE.i && j === ONE.j && fly >= 1 ? v : 0; }); }); }), from = startsAt(2) + SZ * (LP.width([LP.OPS.eq, 0.1]) + LP.width([show(NAB, 1)]) / 2);
 W[3] = HOP.W[3].map(function (r, i) { return r.map(function (v, j) { return mix(N0.W[3][i][j], v, up); }); });
 s.W = W; s.dW = only;
-z = draw(s, { on: { dW: function (k) { return k === 3 ? part(e4, 0.3, 0.5) : 0; } }, lit: { W: function (k) { return k === 3 ? Math.max(LP.lamp(e, 0.02, 0.46), 0) : k > 3 ? LP.lamp(e, 0.36 + 0.05 * (k - 3), 0.42 + 0.05 * (k - 3)) : 0; }, Q: LP.lamp(e, 0.5, 0.6), X: LP.lamp(e, 0.5, 0.6), P: LP.lamp(e, 0.6, 0.69), l: LP.lamp(e, 0.69, 0.77), L: LP.lamp(e, 0.77, 0.88) } });
+z = draw(s, { die: 1, on: { dW: function (k) { return k === 3 ? part(e4, 0.3, 0.5) : 0; } }, lit: { W: function (k) { return k === 3 ? Math.max(LP.lamp(e, 0.02, 0.46), 0) : k > 3 ? LP.lamp(e, 0.36 + 0.05 * (k - 3), 0.42 + 0.05 * (k - 3)) : 0; }, Q: LP.lamp(e, 0.5, 0.6), X: LP.lamp(e, 0.5, 0.6), P: LP.lamp(e, 0.6, 0.69), l: LP.lamp(e, 0.69, 0.77), L: LP.lamp(e, 0.77, 0.88) } });
 z += ring(3, ONE.i, ONE.j, false, part(e, 0.2, 0.26)) + lens(W, N0.dW, { grow: part(e, 0.03, 0.16), nabla: part(e4, 0.3, 0.5), empty: true, opd: function (i, j) { return i === ONE.i && j === ONE.j && fly >= 1 ? 1 : 0; }, ring: part(e, 0.18, 0.24), ringd: part(e4, 0.44, 0.52) });
 z += fade(part(e, 0.1, 0.2), hopPlot({ curve: part(e, 0.12, 0.24), b: part(e, 0.2, 0.26), leg: part(e, 0.28, 0.38), down: part(e, 0.83, 0.93), a: part(e, 0.9, 0.97) }));
 z += lines(part(e, 0.26, 0.34), part(e, 0.2, 0.28), part(e, 0.86, 0.94)) + ratio([part(e4, 0, 0.12), part(e4, 0.14, 0.26), part(e4, 0.28, 0.4)]);
@@ -5548,7 +5571,7 @@ function sweepAll(e) {
 var dW = N0.dW.map(function (M, k) { var u = lin(e, TURN[k], TURN[k + 1]) * M.length * 3; return M.map(function (r, i) { return r.map(function (v, j) { return u >= 3 * i + j + 1 || (k === ONE.m && i === ONE.i && j === ONE.j) ? v : 0; }); }); }), s = {}, p, z, k = 0, n, u4 = lin(e, TURN[3], TURN[4]) * 9;
 for (p in N0) s[p] = N0[p];
 s.dW = dW;
-z = draw(s, { on: { dW: function (m) { return m === 3 ? 1 : part(e, 0, 0.1); } }, up: part(e, 0, 0.14), hotUp: bell(lin(e, 0, 0.3)) });
+z = draw(s, { die: 1, on: { dW: function (m) { return m === 3 ? 1 : part(e, 0, 0.1); } }, up: part(e, 0, 0.14), hotUp: bell(lin(e, 0, 0.3)) });
 if (e > TURN[0] && e < TURN[6]) {
 while (e >= TURN[k + 1]) k += 1;
 n = Math.min(3 * dW[k].length - 1, Math.floor(lin(e, TURN[k], TURN[k + 1]) * 3 * dW[k].length));
@@ -5584,7 +5607,7 @@ var T = known ? [0, 0.02, 0.42, 0.57, 0.71, 0.83, 1] : [0, 0.16, 0.48, 0.61, 0.7
 function at(i) { return part(t, T[i] + 0.02, T[i + 1] - 0.03); }
 function lamp(i) { return LP.lamp(t, T[i], T[i + 1]); }
 var s = between(a, b, { d: known ? 1 : at(0), W: LP.settled(v), X: at(2), P: at(3), l: at(4), L: at(5) }), all = function (v) { return function () { return v; }; };
-k = { on: { dW: all(1) }, up: 1, hotUp: known ? 0 : lamp(0), hotDown: all(lamp(1)), hotWays: lamp(2), chew: lamp(2) * Math.abs(Math.sin(9 * t * Math.PI)), lit: { dW: all(known ? LP.lamp(v, 0, LAND) : lamp(0)), W: all(hit), Q: lamp(2), X: lamp(2), P: lamp(3), l: lamp(4), L: lamp(5) } };
+k = { called: known && v < LAND ? UNTRAINED : null, on: { dW: all(1) }, up: 1, hotUp: known ? 0 : lamp(0), hotDown: all(lamp(1)), hotWays: lamp(2), chew: lamp(2) * Math.abs(Math.sin(9 * t * Math.PI)), lit: { dW: all(known ? LP.lamp(v, 0, LAND) : lamp(0)), W: all(hit), Q: lamp(2), X: lamp(2), P: lamp(3), l: lamp(4), L: lamp(5) } };
 return { z: draw(s, k) + lens(s.W, s.dW, { hot: lamp(1) > 0.5, lit: hit, litd: known ? LP.lamp(v, 0, LAND) : lamp(0) }) + landing(s.dW, v, 1), upto: n - 1 + at(5), hit: lin(v, LAND, 1) };
 }
 function still(n, u) { return draw(after(n), { on: { dW: 1 }, up: 1, cap: u }) + lens(after(n).W, after(n).dW, {}) + rings(u || 0); }
@@ -5603,13 +5626,13 @@ return (u <= 0 ? still(1) : r.z) + update(u <= 0 ? 1 : u < 1 ? 2 : 3, 1) + fade(
 e = g(7);
 if (e > 0) {
 u = lin(e, 0.14, 1); r = iteration(1, u, true);
-return (u > 0 ? r.z : draw(N0, { on: { dW: 1 }, up: 1 }) + lens(N0.W, N0.dW, {})) + fade(1 - part(e, 0, 0.08), hopPlot({ curve: 1, b: 1, leg: 1, down: 1, a: 1 }) + lines(1, 1, 1) + ratio([1, 1, 1])) + update(1, part(e, 0.07, 0.14)) + knocked(r.hit) + counted(1 - part(r.hit, 0, 0.6), 0, 1);
+return (u > 0 ? r.z : draw(N0, { called: UNTRAINED, on: { dW: 1 }, up: 1 }) + lens(N0.W, N0.dW, {})) + fade(1 - part(e, 0, 0.08), hopPlot({ curve: 1, b: 1, leg: 1, down: 1, a: 1 }) + lines(1, 1, 1) + ratio([1, 1, 1])) + update(1, part(e, 0.07, 0.14)) + knocked(r.hit) + counted(1 - part(r.hit, 0, 0.6), 0, 1);
 }
-if (g(6) > 0) return sweepAll(g(6)) + counted(1, 0, 1) + sits(1);
-if (g(4) > 0) return hopping(g(4), g(5)) + counted(1, 1 - part(g(4), 0, 0.08), 1) + sits(1);
+if (g(6) > 0) return sweepAll(g(6)) + counted(1, 0, 1);
+if (g(4) > 0) return hopping(g(4), g(5)) + counted(1, 1 - part(g(4), 0, 0.08), 1);
 if (g(3) > 0) return randomAgain(g(3));
 e = g(2);
-if (g(1) >= 1) return draw(N0, { lit: { W: function (k) { return LP.lamp(e, 0.08 * k, 0.08 * k + 0.22); } } }) + counted(part(e, 0.4, 0.6), part(e, 0.7, 0.95), 0);
+if (g(1) >= 1) return draw(N0, { die: 1, lit: { W: function (k) { return LP.lamp(e, 0.08 * k, 0.08 * k + 0.22); } } }) + counted(part(e, 0.4, 0.6), part(e, 0.7, 0.95), 0);
 return g(1) > 0 ? zoomBack(g(1)) : LAST;
 }
 window.SLIDES.push({ title: "The training of the encoder", build: function (S) {
@@ -5626,12 +5649,12 @@ C.say(S, [[1, "We zoom back: from the texts through the matrices of the encoder 
 [10, "The diagonal is close to 1: every question finds its document. The matrices are good now."]]);
 P4.goesOn(S, C.live(S, training, { dur: { 1: 3600, 2: 1800, 3: 5600, 4: 5200, 5: 3400, 6: 4800, 7: 6200, 8: 8800, 9: 4800, 10: 900 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true } }));
 S.fact("4.8 starts where 4.7 ends", LAST.indexOf(way(0).frame()) < 0 ? "no" : "yes", "yes");
-S.fact("the loss at 0, 1, 2, 3 and the last iteration", [0, 1, 2, 3, N].map(l2).join(" "), "9.44 7.85 3.93 2.46 0.15");
-S.fact("the diagonal at the end", R[N].P.map(function (r, i) { return show(r[i], 2); }).join(" "), "0.98 0.95 0.97 0.99 0.97");
+S.fact("the loss at 0, 1, 2, 3 and the last iteration", [0, 1, 2, 3, N].map(l2).join(" "), "8.37 5.42 4.28 3.77 0.18");
+S.fact("the diagonal at the end", R[N].P.map(function (r, i) { return show(r[i], 2); }).join(" "), "0.98 0.95 0.95 0.97 0.97");
 S.fact("every question finds its document", R[N].P.filter(function (r, i) { return Math.max.apply(null, r) === r[i]; }).length, 5);
-S.fact("numbers in the six matrices, iterations, alpha", RAG.count + " " + N + " " + RAG.alpha, "288 50 0.05");
+S.fact("numbers in the six matrices, iterations, alpha", RAG.count + " " + N + " " + RAG.alpha, "279 50 0.05");
 S.fact("the ratio, from the printed losses", show((+A2 - +B2) / RAG.eps, 1), show(NAB, 1));
-S.fact("the hop is an entry of the first nabla of W4", Math.abs(NAB - R[0].dW[3][1][2]) < 1e-9 ? "yes" : "no", "yes");
+S.fact("the hop is an entry of the first nabla of W4", Math.abs(NAB - R[0].dW[3][ONE.i][ONE.j]) < 1e-9 ? "yes" : "no", "yes");
 S.fact("the update as the formula says", SIX.filter(function (k) { return R[0].W[k].some(function (r, i) { return r.some(function (v, j) { return Math.abs(v - RAG.alpha * R[0].dW[k][i][j] - R[1].W[k][i][j]) > 1e-12; }); }); }).length, 0);
 S.fact("the loss falls at every iteration", R.filter(function (r, n) { return n && r.L >= R[n - 1].L; }).length, 0);
 } });
@@ -5642,7 +5665,7 @@ window.TRAIN4 = { end: function () { return training(function () { return 1; });
 <script>
 (function () {
 "use strict";
-var C = window.CL, D = window.DL, RAG = C.RAG, R = RAG.runs, N = RAG.N, ASK = RAG.ask, LP = window.LOOP, NET = window.NET, f2 = D.f2;
+var C = window.CL, D = window.DL, RAG = C.RAG, R = RAG.runs, N = RAG.N, ASK = RAG.ask, LP = window.LOOP, NET = window.NET, P4 = window.PAIRS4, f2 = D.f2;
 var part = C.part, mix = C.mix, fade = C.fade, move = C.move, word = C.word, show = C.show, INK = C.INK, GREY = C.GREY, GHOST = C.GHOST, WHITE = C.WHITE, COAT = "#5B9AED";
 var FIVE = [0, 1, 2, 3, 4];
 function diag(M) { return M.map(function (r, i) { return r[i]; }); }
@@ -5669,7 +5692,7 @@ function far(p) { return p.reduce(function (s, q, i) { return i ? s + Math.hypot
 var MOST = Math.max.apply(null, WAYS.map(far));
 var YL = 788, YB = 722, YP = 656, PIE = { x: 890, y: 400, r: 128 }, RX = 1262, SIM = { w: 132, h: 56, fs: 38, dec: 2 }, PROB = { w: 132, h: 56, fs: 38, dec: 2, kind: "prob", max: 0.5 };
 function RY(k) { return 286 + 66 * k; }
-var ASKED = wrap(ASK.q, 12), PALE = 0.36, NEW = RAG.tokens(ASK.q).filter(function (w) { return RAG.words.indexOf(w) < 0; });
+var ASKED = P4.lines(ASK.q, 224, 26, 0.55, 3).L, PALE = 0.36, NEW = RAG.tokens(ASK.q).filter(function (w) { return RAG.words.indexOf(w) < 0; });
 function bubble(op) {
 var n = 0;
 return '<path d="M-118,-60 H118 Q130,-60 130,-48 V48 Q130,60 118,60 H-118 Q-130,60 -130,48 V20 L-148,12 L-130,0 V-48 Q-130,-60 -118,-60 Z" style="fill:' + WHITE + ";stroke:" + INK +
@@ -5684,7 +5707,7 @@ function training(u) {
 return fade(part(u, 0, 0.4), word(1064, 318, "our five questions", 28, { col: GREY })) + RAG.asks.map(function (s, i) {
 var y = 392 + 92 * i;
 return fade(part(u, 0.12 * i, 0.12 * i + 0.5), D.rect(1064, y - 36, 740, 72, WHITE, { stroke: GHOST, sw: 2.5, extra: ' rx="12"' }) +
-word(1088, y, s, 30, { w: 500 }) + word(1046, y, "Q" + (i + 1), 30, { a: "end", col: GREY }));
+word(1088, y, s, 26, { w: 500 }) + word(1046, y, "Q" + (i + 1), 30, { a: "end", col: GREY }));
 }).join("");
 }
 function reads(e, dy, op) {
@@ -5731,7 +5754,7 @@ for (m = 0; m <= 32; m += 1) p.push(on(START[j] + ASK.P[j] * m / 32, PIE.r));
 return C.path(p, INK, 3, { shut: true, fill: mint(ASK.P[j]) });
 }
 function answer(u) {
-var L = wrap(C.SHOP.chat.answer, 36), h = 32 + 36 * L.length;
+var L = [].concat.apply([], C.sentences(C.SHOP.chat.answer).map(function (s) { return P4.lines(s, 456, 27, 0.49).L; })), h = 32 + 36 * L.length;
 return pop(352, 500, u, move(352, 500, '<path d="M-236,' + -h / 2 + " H228 Q244," + -h / 2 + " 244," + (16 - h / 2) + " V-6 L266,6 L244,18 V" + (h / 2 - 16) + " Q244," + h / 2 + " 228," + h / 2 + " H-236 Q-252," + h / 2 + " -252," + (h / 2 - 16) +
 " V" + (16 - h / 2) + " Q-252," + -h / 2 + " -236," + -h / 2 + ' Z" style="fill:' + C.PAPER + ";stroke:" + INK + ';stroke-width:3;stroke-linejoin:round"/>' +
 L.map(function (t, k) { return word(-230, 36 * (k - (L.length - 1) / 2), t, 27, { w: 500 }); }).join("")));
@@ -5762,7 +5785,7 @@ return z + (list ? word(RX - 20, 234, "ranking", 28, { col: GREY }) + list : "")
 }
 window.SLIDES.push({ title: "A new question", build: function (S) {
 C.say(S, [[1, "Our customer asks something that is not among our five questions."], [2, "The trained matrices turn it into an embedding, too."],
-[3, "This is why we train a network and do not guess the embeddings: it can read new texts."], [4, "The cosine similarities with the five documents: the one about the sports bag fits best."],
+[3, "This is why we train a network and do not guess the embeddings: it can read new texts."], [4, "The cosine similarities with the five documents: the one about the lunch lamp fits best."],
 [5, "The softmax turns the similarities into probabilities."], [6, "The pie chart: one slice for each product."], [7, "The ranking: the largest slice comes first. This is our answer to the customer."]]);
 var it = C.live(S, function (g) {
 var a = part(g(1), 0.24, 0.56), dy = LOW * (1 - part(g(4), 0, 0.16));
@@ -5775,10 +5798,10 @@ S.fact("the question is new", RAG.asks.indexOf(ASK.q), -1);
 S.fact("its words that are not in the table", NEW.join(" "), "");
 S.fact("its embedding comes out of the trained matrices", two(RAG.read(R[N].W, ASK.q).e), two(ASK.v));
 S.fact("the documents' embeddings, too", RAG.items.filter(function (t, j) { return two(RAG.read(R[N].W, t.name + " " + t.line).e) !== two(ASK.D[j]); }).length, 0);
-S.fact("similarities", two(ASK.S), "0.98 0.24 \u22120.24 \u22120.71 \u22120.08");
-S.fact("probabilities", two(ASK.P), "0.43 0.21 0.13 0.08 0.15");
+S.fact("similarities", two(ASK.S), "0.89 0.38 \u22120.97 0.07 \u22120.41");
+S.fact("probabilities", two(ASK.P), "0.41 0.24 0.06 0.18 0.11");
 S.fact("the ranking", ASK.rank.map(function (j) { return RAG.items[j].id; }).join(" "), C.SHOP.chat.order.join(" "));
-S.fact("the best product", RAG.items[ASK.rank[0]].name + " " + show(Math.max.apply(null, ASK.S), 2), "Disciplined Sports Bag 0.98");
+S.fact("the best product", RAG.items[ASK.rank[0]].name + " " + show(Math.max.apply(null, ASK.S), 2), "Swiss German Lunch Lamp 0.89");
 } });
 function pencil(x, y, k) {
 var q = "stroke:" + INK + ";stroke-width:6;stroke-linejoin:round";
@@ -5806,7 +5829,7 @@ s = part(u, P[k][0], P[k + 1][0]);
 return [mix(P[k][1], P[k + 1][1], s), mix(P[k][2], P[k + 1][2], s)];
 }
 function small(x, cy, w, o) { return C.plot({ x: x, y: cy - 48, w: w, h: 96, pad: 12, x0: o[0], x1: o[1], y0: o[2], y1: o[3], tx: [], ty: [] }); }
-var XM = 322, LIT = { pad: 2, sw: 4, rx: 5 }, PAIR = 3;
+var XM = 322, LIT = { pad: 2, sw: 4, rx: 5 }, PAIR = 0;
 function cos(n, i) { return C.dot(R[n].Q[i], R[n].D[i]); }
 var ROWS = [function (y, u) {
 var q = 184, x = q - 51, at = 0.6 * lin(u, 0.16, 0.34) + 0.3 * lin(u, 0.42, 0.53) + 0.1 * lin(u, 0.56, 0.64), card = 359, me = 488, rest = [me - 59, y + 51];
@@ -5820,7 +5843,7 @@ var v = part(u, 0.5 + 0.2 * k, 0.75 + 0.2 * k), M = tiny(XM + 162, y + p[0], [p[
 out += k ? C.paper(PAIR, XM - 158, y + p[0] + 2, 58) : slip(XM - 158, y + p[0] - 4, 46, 1);
 out += fade(v, move((1 - v) * -40, (1 - v) * -0.5 * p[0], M.ink));
 });
-return out + go(XM - 108, y, s) + C.encoder(XM, y + 4, 84, { chew: chewing(lin(u, 0.35, 0.9)) }) + go(XM + 56, y, s);
+return out + go(XM - 108, y, s) + C.encoder(XM, y + 17, 62, { die: 1, chew: chewing(lin(u, 0.35, 0.9)) }) + go(XM + 56, y, s);
 }, function (y, u) {
 var e = 5 * lin(u, 0.25, 1), i = Math.min(4, Math.floor(e)), A = tiny(XM - 104, y, R[0].S, null, function (r) { return part(u, 0.04 * r, 0.04 * r + 0.1); }),
 B = tiny(XM + 104, y, R[0].P, "pred", function (r) { return part(e, r + 0.2, r + 0.8); }, { kind: "prob" });
@@ -5853,19 +5876,19 @@ return fade(part(u, 0.7 + 0.1 * k, 0.8 + 0.1 * k), word(489, y + 37 * (k - 1), S
 }];
 window.SLIDES.push({ title: "Summary", build: function (S) {
 var HAT = D.m(D.tc(D.ROLES.predictions, "\\hat{Y}")), Y0 = 270, DY = 122, TX = 600;
-["A human writes questions, each with the document that fits.", "The encoder, a transformer, turns both<br>into vectors, the embeddings.", "Cosine similarities, then the softmax row by row: " + HAT + ".",
+["A human writes questions, each with the document that fits.", "The untrained encoder, a transformer, turns both<br>into vectors, the embeddings.", "Cosine similarities, then the softmax row by row: " + HAT + ".",
 "The loss is the sum of " + D.m("-\\log") + " over the diagonal.",
 "Contrastive learning: update after update, the matrices of the<br>encoder change, and each question comes closer to its document.",
-"A customer asks: encoder, similarities, softmax, ranking."].forEach(function (s, k) {
+"A customer asks: trained encoder, similarities, softmax, ranking."].forEach(function (s, k) {
 S.add('<div class="mix" style="display:flex; align-items:center; width:' + (1824 - TX) + 'px; height:110px; font:500 38px/1.25 Inter;"><div>' + s + "</div></div>", TX, Y0 + DY * k - 55, { in: k + 1 });
 });
 C.live(S, function (g) { return ROWS.map(function (f, k) { return g(k + 1) > 0 ? fade(8 * g(k + 1), f(Y0 + DY * k, g(k + 1))) : ""; }).join(""); },
 { dur: { 1: 2400, 2: 1500, 3: 2000, 4: 1800, 5: 2600, 6: 2000 }, linear: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true } });
-S.fact("the loss at the start and at the end", two([R[0].L, R[N].L]), "9.44 0.15");
-S.fact("the diagonal of line 4", two(diag(R[0].P)), "0.26 0.45 0.17 0.04 0.10");
-S.fact("the pair of line 5 comes together", two([cos(0, PAIR), cos(N, PAIR)]), "0.13 0.99");
+S.fact("the loss at the start and at the end", two([R[0].L, R[N].L]), "8.37 0.18");
+S.fact("the diagonal of line 4", two(diag(R[0].P)), "0.11 0.51 0.07 0.33 0.18");
+S.fact("the pair of line 5 comes together", two([cos(0, PAIR), cos(N, PAIR)]), "\u22120.24 0.92");
 S.fact("questions closer to their document than at the start", FIVE.filter(function (i) { return cos(N, i) > cos(0, i); }).length, 5);
-S.fact("the ranking of line 6", ASK.rank.map(function (j) { return "D" + (j + 1); }).join(" "), "D1 D2 D5 D3 D4");
+S.fact("the ranking of line 6", ASK.rank.map(function (j) { return "D" + (j + 1); }).join(" "), "D1 D2 D4 D5 D3");
 } });
 })();
 

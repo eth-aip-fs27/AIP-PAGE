@@ -131,7 +131,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
   `softmax_rows.html`; the speed dating's two scenes stand on `1_speed_dating.html`, the shop's two on
   `3_useless_shop.html`, and the addresses of the old second and fourth page lead to their slides there), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `8492820`. Linked on weekend 3's page; its files load nothing from other
+  `w3-rag/contrastive-learning/sketch/`, commit `747a1f9`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
@@ -922,3 +922,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   dogs"): 17 slides, 133 clicks, a folder and a chip of its own. In both versions the second prompt is seen at once to
   be another task than the first, and when Dave's order slip comes back the search stops: "From here on we run in
   circles." (16 slides, 85 clicks).
+- 2026-12-29: Carlos's second review of the useless shop (setup `747a1f9`): all twelve products and the five sentences
+  of the introduction are new ("Try to make it funnier"), with new questions, documents and numbers in search and
+  training; the encoder has a die on its head wherever it is random and its cap wherever it is trained; 106 clicks as
+  before

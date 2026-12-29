@@ -148,7 +148,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts and two
-  optional ones, from `setup`, `graph-search/sketch/`, commit `56dd3b0`. Its chip stands in the row Friday 10:00, HNSW, before that of
+  optional ones, from `setup`, `graph-search/sketch/`, commit `ca91e38`. Its chip stands in the row Friday 10:00, HNSW, before that of
   Lonely Socks AG (Carlos, 29 December 2026: "Then publish this just before HNSW"); the spreadsheet has no row of its own for it.
   It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
@@ -907,3 +907,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-29 (Carlos, on the sketch's slide 8): weekend 3's Matchmaker sketch recopied, setup `10c8fb0`: for each pair first the angle,
   then the inner product; a question to the room; the cosine as the reveal, with the name cosine similarity, which left slide 6;
   18 slides, 157 clicks in place of 155; only this page copied.
+- 2026-12-29 (Carlos's review, "One step at a time, one after the other, please"): weekend 3's sketch "Where is the sausage?" recopied,
+  setup `ca91e38`: one click is one step of the algorithm, first the light, then the map; no lengths of streets before the optional part
+  on shortest-first search, which introduces them (slide 39); Next is grey while a click plays and pulses once the picture stands; the
+  bar on one line at 1024 px; 49 slides, 594 clicks in place of 47 and 326; only this page copied.

@@ -136,7 +136,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `2fc791b`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `8ac1f9c`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
@@ -911,3 +911,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   setup `ca91e38`: one click is one step of the algorithm, first the light, then the map; no lengths of streets before the optional part
   on shortest-first search, which introduces them (slide 39); Next is grey while a click plays and pulses once the picture stands; the
   bar on one line at 1024 px; 49 slides, 594 clicks in place of 47 and 326; only this page copied.
+- 2026-12-29: (Carlos's review) weekend 3's sketch "Lonely Socks AG" recopied, setup `8ac1f9c`: in part 2 every question
+  of the person waits for the next click, and the socks have their pinks from the first picture on; 35 slides, 224
+  clicks. Parts 4 to 7 with the dogs of the search page follow.

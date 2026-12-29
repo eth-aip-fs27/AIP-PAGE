@@ -2850,8 +2850,9 @@ doc.addEventListener("webkitfullscreenchange", syncFull);
 D.run = function (SC, o) {
 o = o || {};
 var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+var menu = o.menu == null ? R - 1 : o.menu;
 var total = o.total || first + R - 1;
-function place(idx) { return Math.min(idx, R - 1); }
+function place(idx) { return idx < R ? idx : menu; }
 var suffix = o.suffix || "AI Project";
 var q = new URLSearchParams(location.search);
 function footer(S, idx, onBack, onNext) {
@@ -3377,13 +3378,13 @@ requestAnimationFrame(function () { S.apply(beat, true, b === "last"); played();
 }
 function next() {
 if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); played(); }
-else if (cur >= R) go(R - 1, "last");
+else if (cur >= R) go(menu, "last");
 else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
 if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); played(); }
-else if (cur >= R) go(R - 1, "last");
+else if (cur >= R) go(menu, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
 }
@@ -4403,7 +4404,7 @@ return R;
 function rope(R) { return D.line(R.x - 40, R.y, R.end, R.y, INK, 5) + unit(R); }
 function unit(R) { return word(R.end - 32, R.y - 26, "cm", 26, { col: GREY }); }
 function figure(R, s, k, col) { return word(R.X(s), R.y - mix(26, 33, k), String(s), mix(26, 42, k), { a: "middle", w: k > 0.5 ? 900 : 700, col: col }); }
-function hanging(R, s, sw) { return C.sock(R.X(s), R.y + R.drop(R.H(s)), R.H(s), { w: R.w, loud: null, sw: sw || 2.5, s: s, low: R.low(s) }); }
+function hanging(R, s, sw) { return C.sock(R.X(s), R.y + R.drop(R.H(s)), R.H(s), { w: R.w, loud: C.P[s][1], sw: sw || 2.5, s: s, low: R.low(s) }); }
 function highway(R, t, u, big, dot, tag) {
 if (t <= 0) return "";
 var a = R.X(FIRST), b = R.X(LAST), low = "", high = "";
@@ -4452,12 +4453,12 @@ out += fade(a("road"), C.road.street(R)) + rule(a("rule"));
 if (a("man")) out += walker(R, m, q, a("man"), a("hang") > 0) + fade(a("man"), bubble(R, m, q));
 if (a("hang")) {
 z = where(R, m, feet); held = C.held(z[0], z[1], TALL, HELD); z = a("hang");
-out += C.yours(mix(held[0], R.X(NEW), part(z, 0, 0.75)), mix(held[1], R.y + R.drop(R.H(NEW)), part(z, 0.2, 1)), mix(held[2], R.H(NEW), z), { w: mix(held[3], R.w, z), halo: mix(20, 12, z), s: NEW, pic: part(z, 0.5, 1), low: mix(0, R.low(NEW), z), sw: 2.5 }) +
+out += C.yours(mix(held[0], R.X(NEW), part(z, 0, 0.75)), mix(held[1], R.y + R.drop(R.H(NEW)), part(z, 0.2, 1)), mix(held[2], R.H(NEW), z), { loud: C.P[NEW][1], w: mix(held[3], R.w, z), halo: mix(20, 12, z), s: NEW, pic: part(z, 0.5, 1), low: mix(0, R.low(NEW), z), sw: 2.5 }) +
 fade(1 - part(z, 0, 0.4), word(held[0], held[1] + 0.1 * HELD, String(NEW), 50, { a: "middle", w: 900 })) + fade(part(z, 0.75, 1), figure(R, NEW, 0));
 }
 return out + count(m, a("cnt")) + fade(a("before"), word(1560, 256, String(ONE.seen.length), 64, { a: "end", w: 900, col: GREY }) + word(1560, 310, "without the highway", 26, { a: "end", col: GREY }));
 }
-function asks(seen, road, here, next, yes, words, ms) { return [[300, { ask: [road, here, next, yes, words], say: 1, ans: 0, seen: seen }], [ms, {}], [250, { ans: 1 }], [0.6 * ms, {}]]; }
+function asks(seen, road, here, next, yes, words, ms) { return [[300, { ask: [road, here, next, yes, words], say: 1, ans: 0, seen: seen }], [ms, {}], [250, { ans: 1 }]]; }
 function goes(road, s, ms) { return [ms, { pos: [road, s], say: 0 }]; }
 function hush(ms) { return [ms, { say: 0 }]; }
 var HEAP = { 10: [900, 534, -29], 11: [489, 484, -83], 14: [627, 692, 179], 16: [709, 577, -69], 18: [1175, 628, -179], 21: [512, 621, -133], 23: [1007, 527, -30], 26: [1089, 830, -171], 28: [854, 741, -153], 31: [1494, 601, 45], 32: [925, 787, -150], 34: [677, 907, -147],
@@ -4466,7 +4467,7 @@ var SAID = { 10: [825, 507], 11: [454, 452], 14: [627, 746], 16: [677, 537], 18:
 35: [1292, 694], 39: [1623, 686], 41: [1434, 426], 43: [1137, 945], 45: [860, 389], 47: [1031, 429], 49: [1735, 728], 51: [339, 930], 54: [1066, 229], 56: [314, 635], 59: [915, 429] };
 function loose(R, s, t, num, long, tape, pic, grey) {
 var p = HEAP[s], x = mix(p[0], R.X(s), t), y = mix(p[1], R.y, t), a = p[2] * (1 - t), r = a * Math.PI / 180, far = 26 + 9 * Math.abs(Math.sin(r)), h = R.H(s), z = mix(5, h - 5, long);
-return '<g transform="translate(' + f2(x) + " " + f2(y) + ") rotate(" + f2(a) + ')">' + C.sock(0, R.drop(h), h, { w: R.w, sw: 2.5, s: s, pic: pic, low: R.low(s) }) +
+return '<g transform="translate(' + f2(x) + " " + f2(y) + ") rotate(" + f2(a) + ')">' + C.sock(0, R.drop(h), h, { w: R.w, loud: C.P[s][1], sw: 2.5, s: s, pic: pic, low: R.low(s) }) +
 fade(tape, D.line(0, 5, 0, z, INK, 3) + D.line(-9, 5, 9, 5, INK, 3) + D.line(-9, z, 9, z, INK, 3)) + "</g>" + fade(num * (1 - grey), word(x + far * Math.sin(r), y - far * Math.cos(r), String(s), 26, { a: "middle", halo: true })) + fade(num * grey, word(x + far * Math.sin(r), y - far * Math.cos(r), String(s), 26, { a: "middle", col: GREY }));
 }
 function heap(R, e1, e0, e2) {
@@ -4483,8 +4484,8 @@ for (k = 2; k < p.length; k += 1) { ms = Math.max(190, 620 * Math.pow(0.78, k - 
 return out;
 })();
 var FILM1 = C.film(START, [
-[4, [500, { man: 1, pos: ["down", FIRST], seen: [FIRST], cnt: 1 }], [400, {}], asks(ONE.path.slice(0, 2), "down", FIRST, ONE.path[1], true, "Yes: go there.", 1100), goes("down", ONE.path[1], 600)],
-[5, RUN, [300, {}], asks(ONE.seen, "down", ONE.end, PAST, false, "No: stay.", 900)],
+[4, [500, { man: 1, pos: ["down", FIRST], seen: [FIRST], cnt: 1 }], [400, {}], asks(ONE.path.slice(0, 2), "down", FIRST, ONE.path[1], true, "Yes: go there.", 1100)],
+[5, goes("down", ONE.path[1], 600), RUN, [300, {}], asks(ONE.seen, "down", ONE.end, PAST, false, "No: stay.", 900)],
 [6, hush(300), [500, { best: ONE.end }]],
 [7, [600, { dim: 1 }], [700, { much: 1 }]]
 ]);
@@ -4493,21 +4494,25 @@ function sofar(n) { return TWO.all.slice(0, n); }
 var FILM2 = C.film(FILM1.last, [
 [1, [500, { man: 0, much: 0, dim: 0, best: null, cnt: 0 }], [700, { y: Y, seen: [] }], [1300, { road: 1 }]],
 [2, [1400, { stops: 1 }]],
-[3, [500, { man: 1, pos: ["up", FIRST], seen: sofar(1), cnt: 1 }], [500, {}], asks(sofar(2), "up", 10, 18, true, "Yes: go there.", 1200), goes("up", 18, 1000)],
-[4, asks(sofar(3), "up", 18, 28, true, "Yes: go there.", 1000), goes("up", 28, 1000)],
-[5, asks(sofar(4), "up", 28, 35, true, "Yes: go there.", 1000), goes("up", 35, 1000)],
-[6, asks(sofar(5), "up", 35, 45, false, "No: go down.", 1100)],
+[3, [500, { man: 1, pos: ["up", FIRST], seen: sofar(1), cnt: 1 }], [500, {}], asks(sofar(2), "up", 10, 18, true, "Yes: go there.", 1100)],
+[4, goes("up", 18, 1000), asks(sofar(3), "up", 18, 28, true, "Yes: go there.", 1000)],
+[5, goes("up", 28, 1000), asks(sofar(4), "up", 28, 35, true, "Yes: go there.", 1000)],
+[6, goes("up", 35, 1000), asks(sofar(5), "up", 35, 45, false, "No: go down.", 1000)],
 [7, hush(300), goes("down", 35, 1200)],
-[8, asks(sofar(6), "down", 35, 34, false, "No.", 900), hush(250), asks(sofar(7), "down", 35, 39, true, "Yes: go there.", 900), goes("down", 39, 700)],
-[9, asks(sofar(8), "down", 39, 41, false, "No: stay.", 1000), hush(300), [500, { best: DOWN.end }]],
-[10, [600, { dim: 1 }], [700, { before: 1, rule: 1 }]]
+[8, asks(sofar(6), "down", 35, 34, false, "No.", 900)],
+[9, hush(250), asks(sofar(7), "down", 35, 39, true, "Yes: go there.", 900)],
+[10, goes("down", 39, 700), asks(sofar(8), "down", 39, 41, false, "No: stay.", 900)],
+[11, hush(300), [500, { best: DOWN.end }]],
+[12, [600, { dim: 1 }], [700, { before: 1, rule: 1 }]]
 ]);
 function seen2(n) { return BABY.all.slice(0, n); }
 var FILM3 = C.film(FILM2.last, [
 [1, [400, { man: 0, cnt: 0, before: 0, best: null, dim: 0 }], [1, { seen: [], pos: ["up", FIRST], ask: null }], [600, { man: 1 }]],
-[2, [300, { seen: seen2(1) }], asks(seen2(2), "up", 10, 18, false, "No: go down.", 750), hush(150), goes("down", 10, 700), asks(seen2(3), "down", 10, 11, true, "Yes: go there.", 550), goes("down", 11, 400),
-asks(seen2(4), "down", 11, 14, true, "Yes: go there.", 550), goes("down", 14, 400), asks(seen2(5), "down", 14, 16, false, "No: stay.", 550)],
-[3, hush(250), [600, { gap: 1, seen: [] }], [1100, { hang: 1 }], [400, { man: 0, rule: 0 }]]
+[2, [300, { seen: seen2(1) }], asks(seen2(2), "up", 10, 18, false, "No: go down.", 800)],
+[3, hush(150), goes("down", 10, 900), asks(seen2(3), "down", 10, 11, true, "Yes: go there.", 700)],
+[4, goes("down", 11, 500), asks(seen2(4), "down", 11, 14, true, "Yes: go there.", 700)],
+[5, goes("down", 14, 500), asks(seen2(5), "down", 14, 16, false, "No: stay.", 700)],
+[6, hush(250), [600, { gap: 1, seen: [] }], [1100, { hang: 1 }], [400, { man: 0, rule: 0 }]]
 ]);
 var TOSS = { 11: "TT", 13: "HT", 14: "TH", 16: "TT", 21: "HT", 23: "TH", 26: "TT", 31: "HT", 32: "TT", 34: "TH", 39: "TT", 41: "HT", 43: "TH", 47: "TT", 49: "TH", 51: "HT", 56: "TH", 59: "HT" };
 T.heads.forEach(function (s) { TOSS[s] = "HH"; });
@@ -4539,26 +4544,28 @@ return draws(FILM1, g);
 }, { dur: Object.assign({ 1: 3400, 2: 3400, 3: 3400 }, FILM1.dur), linear: Object.assign({ 1: true, 2: true, 3: true }, FILM1.linear) });
 } }, { title: "The highway", build: function (S) {
 C.say(S, [[1, "Nobody crosses the country on village streets: you take the highway."], [2, "Our highway has only a few stops. Each one carries the length of its sock."], [3, "Get on at the left end, with your sock. Is the next stop nearer to 38?"], [4, "Take the sock along. The next stop: 28 cm."],
-[5, "The next stop: 35 cm."], [6, "The next stop: 45 cm. This is farther away."], [7, "So leave the highway here, and take the sock down to the street."], [8, "On the street look both ways: first at 34 cm, then at 39 cm."], [9, "41 cm is farther away. So @39 is the nearest: 39 cm."], [10, "8 socks compared, instead of 15."]]);
+[5, "The next stop: 35 cm."], [6, "The next stop: 45 cm. This is farther away."], [7, "So leave the highway here, and take the sock down to the street."], [8, "On the street look both ways: first at 34 cm."], [9, "Then at 39 cm."], [10, "41 cm is farther away."],
+[11, "So @39 is the nearest: 39 cm."], [12, "8 socks compared, instead of 15."]]);
 S.fact("compared on the highway", UP.seen.join(" "), "10 18 28 35 45"); S.fact("the way there", UP.path.join(" "), "10 18 28 35"); S.fact("compared on the street", DOWN.seen.join(" "), "35 34 39 41"); S.fact("found", DOWN.path.join(" "), "35 39");
 S.fact("compared", TWO.all.length, 8); S.fact("compared before", ONE.seen.length, 15); S.fact("counted", FILM2.last.seen.length, 8);
 S.fact("what is nearer", [[18, 10], [28, 18], [35, 28], [45, 35], [34, 35], [39, 35], [41, 39]].map(function (p) { return cm(p[0], YOU) < cm(p[1], YOU) ? "yes" : "no"; }).join(" "), "yes yes yes no no yes no");
 C.goesOn(S, C.live(S, function (g) { return draws(FILM2, g); }, { dur: FILM2.dur, linear: FILM2.linear }));
 } }, { title: "A new sock", build: function (S) {
-C.say(S, [[1, "A new sock comes in: @13, a baby sock, 13 cm."], [2, "First find its place. It is the same search."], [3, "It hangs between @11 and @14."], [4, "Does it get a stop on the highway too? Coins decide. How many coins, and what counts, is up to the administrator."],
-[5, "Here the administrator takes two coins, and both must show heads, because we want one stop for every four socks on average."], [6, "Every sock tossed its coins when it came in."], [7, "Nobody plans the highway, and all the old stops stay."]]);
+C.say(S, [[1, "A new sock comes in: @13, a baby sock, 13 cm."], [2, "First find its place. It is the same search."], [3, "Down to the street. Is the next sock nearer to 13?"], [4, "The next sock: 14 cm."], [5, "The next sock: 16 cm. This is farther away."],
+[6, "It hangs between @11 and @14."], [7, "Does it get a stop on the highway too? Coins decide. How many coins, and what counts, is up to the administrator."],
+[8, "Here the administrator takes two coins, and both must show heads, because we want one stop for every four socks on average."], [9, "Every sock tossed its coins when it came in."], [10, "Nobody plans the highway, and all the old stops stay."]]);
 var k = T.sorted.indexOf(NEW), others = T.sorted.filter(function (s) { return s !== FIRST && s !== NEW; });
 S.fact("it hangs between", T.sorted[k - 1] + " " + T.sorted[k + 1], "11 14"); S.fact("the search ends beside its place", BABY.down.end, 14); S.fact("compared on the highway", BABY.up.seen.join(" "), "10 18"); S.fact("on the street", BABY.down.seen.join(" "), "10 11 14 16");
 S.fact("what is nearer", [[18, 10], [11, 10], [14, 11], [16, 14]].map(function (p) { return cm(p[0], NEW) < cm(p[1], NEW) ? "yes" : "no"; }).join(" "), "no yes yes no");
 S.fact("two heads", T.heads.join(" "), "18 28 35 45 54"); S.fact("one in", T.sorted.length / T.stops.length, 4); S.fact("every sock but the first tossed", others.length + 1, Object.keys(TOSS).length);
 C.goesOn(S, C.live(S, function (g) {
-var out = draws(FILM3, g), R = row(1, Y), at = steps(others.length, 0, 0.66), pale = part(g(6), 0.86, 1), last = 1 - g(7), CY = 528;
-if (!g(4)) return out;
-out += fade(part(g(4), 0, 0.2) * (1 - part(g(5), 0.85, 1)), D.circ(R.X(NEW), HY, 24, WHITE, { stroke: INK, sw: 3, dash: "7 6" }) + word(R.X(NEW), HY, "?", 32, { a: "middle", w: 900 }));
-out += fade(last * (1 - part(g(6), 0, 0.12)), office(g(4), part(g(5), 0, 0.14))) + fade(last * (1 - 0.75 * pale), coins(R.X(NEW), CY, TOSS[NEW], lin(g(5), 0.5, 0.85))) + fade(last, cases(lin(g(5), 0.16, 0.5), part(g(5), 0.88, 1) * (1 - part(g(6), 0, 0.2))));
-others.forEach(function (s, i) { var e = lin(g(6), at[i], at[i] + 0.2); if (e > 0) out += fade(last * (T.heads.indexOf(s) < 0 ? 1 - 0.75 * pale : 1), coins(R.X(s), CY, TOSS[s], e)); });
-return out + fade(last * part(g(6), 0, 0.1), word(R.X(FIRST), 486, "came", 26, { a: "middle", halo: true }) + word(R.X(FIRST), 516, "first", 26, { a: "middle", halo: true }));
-}, { dur: Object.assign({ 4: 1900, 5: 4200, 6: 3400, 7: 700 }, FILM3.dur), linear: Object.assign({ 4: true, 5: true, 6: true }, FILM3.linear) }));
+var out = draws(FILM3, g), R = row(1, Y), at = steps(others.length, 0, 0.66), pale = part(g(9), 0.86, 1), last = 1 - g(10), CY = 528;
+if (!g(7)) return out;
+out += fade(part(g(7), 0, 0.2) * (1 - part(g(8), 0.85, 1)), D.circ(R.X(NEW), HY, 24, WHITE, { stroke: INK, sw: 3, dash: "7 6" }) + word(R.X(NEW), HY, "?", 32, { a: "middle", w: 900 }));
+out += fade(last * (1 - part(g(9), 0, 0.12)), office(g(7), part(g(8), 0, 0.14))) + fade(last * (1 - 0.75 * pale), coins(R.X(NEW), CY, TOSS[NEW], lin(g(8), 0.5, 0.85))) + fade(last, cases(lin(g(8), 0.16, 0.5), part(g(8), 0.88, 1) * (1 - part(g(9), 0, 0.2))));
+others.forEach(function (s, i) { var e = lin(g(9), at[i], at[i] + 0.2); if (e > 0) out += fade(last * (T.heads.indexOf(s) < 0 ? 1 - 0.75 * pale : 1), coins(R.X(s), CY, TOSS[s], e)); });
+return out + fade(last * part(g(9), 0, 0.1), word(R.X(FIRST), 486, "came", 26, { a: "middle", halo: true }) + word(R.X(FIRST), 516, "first", 26, { a: "middle", halo: true }));
+}, { dur: Object.assign({ 7: 1900, 8: 4200, 9: 3400, 10: 700 }, FILM3.dur), linear: Object.assign({ 7: true, 8: true, 9: true }, FILM3.linear) }));
 } });
 })();
 
@@ -4577,7 +4584,7 @@ function X(s, t) { return mix(R.X(s), X0 + S0 * R.step * T.sorted.indexOf(s), t)
 function street(t, y) {
 var k = mix(1, S0, t), y1 = mix(R.y, y, t), p;
 return D.line(X(T.sorted[0], t) - 40 * k, y1, X(LAST, t) + 60 * k, y1, INK, mix(5, 4, t)) + fade(1 - 2.5 * t, w(X(LAST, t) + 28 * k, y1 - 26 * k, "cm", 26 * k, { col: GREY })) + T.sorted.map(function (s) {
-p = X(s, t); return C.sock(p, y1 + R.drop(R.H(s)) * k, R.H(s) * k, { w: R.w * k, sw: mix(2.5, 1.7, t), s: s, pic: 1 - 2.5 * t, low: R.low(s) * k }) + fade(1 - 2.5 * t, w(p, y1 - 26 * k, String(s), 26 * k, { a: "middle" }));
+p = X(s, t); return C.sock(p, y1 + R.drop(R.H(s)) * k, R.H(s) * k, { loud: C.P[s][1], w: R.w * k, sw: mix(2.5, 1.7, t), s: s, pic: 1 - 2.5 * t, low: R.low(s) * k }) + fade(1 - 2.5 * t, w(p, y1 - 26 * k, String(s), 26 * k, { a: "middle" }));
 }).join("");
 }
 function way(y, t, n, solid) {
@@ -4594,7 +4601,7 @@ return fade(part(t, 0, 0.4), w(NUM, y, number, size, { a: "end", w: 900 }) + (be
 function saves(a, b, c, d) {
 var out, t = part(a, 0.12, 0.5), u, i, y, f;
 u = 1 - lin(a, 0, 0.14);
-out = fade(u, C.road.highway(R, 1, 1) + C.road.street(R)) + street(t, STREET[0]) + fade(u, C.yours(R.X(13), R.y + R.drop(R.H(13)), R.H(13), { w: R.w, halo: 12, s: 13, low: R.low(13), sw: 2.5 }));
+out = fade(u, C.road.highway(R, 1, 1) + C.road.street(R)) + street(t, STREET[0]) + fade(u, C.yours(R.X(13), R.y + R.drop(R.H(13)), R.H(13), { loud: C.P[13][1], w: R.w, halo: 12, s: 13, low: R.low(13), sw: 2.5 }));
 out += fade(lin(a, 0.5, 0.6), w(NUM, 240, "socks compared", 28, { a: "end", col: GREY }) + w(TIME, 240, "at one second each", 28, { col: GREY })) + result(0, lin(a, 0.55, 1), "", C.thousands(N), Z.LONG, "at most");
 if (b > 0) out += street(1, mix(STREET[0], STREET[1], part(b, 0, 0.25))) + posts(STREET[1] - UP, STREET[1], lin(b, 0.45, 0.55)) + way(STREET[1] - UP, part(b, 0.25, 0.5), 0) +
 result(1, lin(b, 0.55, 1), "at most", C.thousands(FEW), hours(FEW), C.thousands(N / JUMP) + " on the highway + " + C.thousands(JUMP) + " on the street");
@@ -4642,12 +4649,12 @@ line("M-176,-60 C-172,-170 -182,-250 -190,-330 M-76,-50 C-76,-160 -88,-240 -92,-
 }
 window.SLIDES.push({ title: "The match", build: function (S) {
 C.say(S, [[1, "Lonely Socks AG proudly presents your match: @39, 39 cm, only 1 cm away."], [2, "But there is a problem: it is pink!"], [3, "Your sock works in a bank. This is not the sock we are looking for."],
-[4, "The row knows only the length. It has no idea how loud the colour is."], [5, "One number is not enough."]]);
+[4, "The colours were there all the time. But the row knows only the length."], [5, "One number is not enough."]]);
 S.fact("the match", NEW, 39); S.fact("cm away", AWAY, 1); S.fact("it is the loudest colour within 10 cm", T.names.filter(function (s) { return C.dist1(s, T.q) <= 10; }).sort(function (a, b) { return C.P[b][1] - C.P[a][1]; })[0], NEW);
 Z.goesOn(S, C.live(S, function (g) {
 var a = g(1), b = g(2), c = g(3), d = g(4), e = g(5), t = part(d, 0, 0.25), out = "", p = place(true, t), q = place(false, t), u;
 if (a < 0.14) out += fade(1 - lin(a, 0, 0.14), saves(1, 1, 1, 1));
-if (d > 0) out += fade(lin(d, 0.2, 0.36), R.line()) + T.sorted.map(function (s, i) { var c0 = 0.4 + 0.54 * i / T.sorted.length, v = lin(d, c0, c0 + 0.06); return fade(lin(d, 0.2, 0.36), v >= 1 ? R.sock(s, { loud: true }) : R.sock(s) + fade(v, R.sock(s, { loud: true }))); }).join("");
+if (d > 0) out += fade(lin(d, 0.3, 0.75), R.line() + R.socks({ loud: true }));
 out += fade(Math.min(lin(a, 0.12, 0.26), 1 - lin(d, 0, 0.12)), Z.sign(0) + D.line(96, FOOT + 3, 1824, FOOT + 3, INK, 6));
 if (e < 0.6) {
 u = 1 - lin(e, 0, 0.55);
@@ -4658,7 +4665,7 @@ out += fade(lin(e, 0.5, 1), C.home() + w(330, 895, "your sock: " + OLD + " cm", 
 out += fade(lin(a, 0.18, 0.32) * (1 - lin(d, 0, 0.1)), mid(690, FOOT + 42, "your sock: " + OLD + " cm", 34)) + fade(lin(a, 0.52, 0.66) * (1 - lin(d, 0, 0.1)), mid(1400, FOOT + 42, "your match: " + NEW + " cm", 34)) +
 fade(lin(a, 0.78, 0.95) * (1 - lin(b, 0.3, 0.6)), mid(1045, FOOT + 42, AWAY + " cm away", 34, { w: 900 }));
 return out;
-}, { dur: { 1: 2600, 2: 1700, 3: 1700, 4: 3800, 5: 1100 }, linear: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 } }));
+}, { dur: { 1: 2600, 2: 1700, 3: 1700, 4: 2000, 5: 1100 }, linear: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 } }));
 } });
 })();
 

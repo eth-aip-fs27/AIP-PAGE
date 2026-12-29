@@ -213,7 +213,7 @@ copy "$TMP/lpn/w3-rag/agentic-rag/notebook" "$LPN" $LPN_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $LPN_FILES | wc -w | tr -d ' ') files to public/exercises/we3/lost-parcels/"
 
 # 16. The sketch of the page on search on a map (Where is the sausage?), one page, for Carlos's review (28 December 2026). Its chip
-# stands before that of HNSW.
+# is the first one at Friday 10:00.
 SAUSAGE="$SITE/public/viz/we3/sausage-sketch"
 snapshot "$SETUP" sausage graph-search/sketch/index.html
 copy "$TMP/sausage/graph-search/sketch" "$SAUSAGE" index.html

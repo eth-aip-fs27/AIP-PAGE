@@ -222,16 +222,19 @@ spreadsheet. This is the new truth". Carlos, 24 December 2026: "I'm looking for 
 there." Every page or notebook of weekend 3 that can be opened gets a chip in its row and an entry in the Materials
 list, sketches too. The spreadsheet's agenda still changes: read it again before editing these rows.
 
+Carlos, 29 December 2026: first the search algorithms, then agentic RAG, then HNSW. The two topics changed places
+together with their exercises, in the spreadsheet and here.
+
 | Row | Chips, left to right |
 |---|---|
 | Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating, The useless shop |
 | Friday 09:00, CX Contrastive learning | |
-| Friday 10:00, HNSW | Where is the sausage?, Where is the sausage? Alternative version, Lonely Socks AG |
+| Friday 10:00, Search algorithms and agentic RAG | Where is the sausage?, Where is the sausage? Alternative version, The lost parcels, The lost parcels, alternative version |
 | Friday 10:30, Coffee break | |
-| Friday 11:00, CX HNSW | |
-| Friday 12:00, Agentic RAG | The lost parcels, The lost parcels, alternative version |
+| Friday 11:00, CX Agentic RAG | Notebook |
+| Friday 12:00, HNSW | Lonely Socks AG |
 | Friday 13:00, Lunch break | |
-| Friday 14:00, CX Agentic RAG | Notebook |
+| Friday 14:00, CX HNSW | |
 | Friday 15:00, AI seminar | |
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar | |
@@ -933,3 +936,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   website"): weekend 3, "Where is the sausage?", an alternative version, setup `519705f`: `public/viz/we3/sausage-sketch-alt/`,
   49 slides, 594 clicks, the whole map on every click; a chip at Friday 10:00 after the first version's, an entry in the Materials.
   The first version recopied from the same commit, its pictures unchanged.
+- 2026-12-29 (Carlos, "First, we do the agentic RAG, and then we do HNSW [...] before agentic RAG, we have then the search
+  algorithms"; "yes, change the master sheet and the site like this"): weekend 3's Friday in the new order, the spreadsheet
+  first, then this site: 10:00 search algorithms and agentic RAG, 11:00 its exercise, 12:00 HNSW, 14:00 its exercise; the
+  Materials list in the same order.

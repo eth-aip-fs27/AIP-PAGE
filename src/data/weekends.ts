@@ -297,7 +297,7 @@ export const weekends: Weekend[] = [
     dates: '19-20 February 2027',
     startISO: '2027-02-19',
     summary: '',
-    // The master spreadsheet's rows of 25 December 2026 (CLAUDE.md, "Weekend 3's agenda").
+    // The master spreadsheet's rows of 29 December 2026 (CLAUDE.md, "Weekend 3's agenda").
     friday: [
       {
         time: '08:00',
@@ -313,34 +313,32 @@ export const weekends: Weekend[] = [
       { time: '09:00', title: 'Contrastive learning', type: 'exercise' },
       {
         time: '10:00',
-        title: 'HNSW',
+        title: 'Search algorithms and agentic RAG',
         type: 'lecture',
         who: 'Carlos',
         links: [
           { label: 'Where is the sausage?', url: SAUSAGE },
           { label: 'Where is the sausage? Alternative version', url: SAUSAGE_ALT },
-          { label: 'Lonely Socks AG', url: HNSW },
-        ],
-      },
-      { time: '10:30', title: 'Coffee break', type: 'break' },
-      { time: '11:00', title: 'HNSW', type: 'exercise' },
-      {
-        time: '12:00',
-        title: 'Agentic RAG',
-        type: 'lecture',
-        who: 'Carlos',
-        links: [
           { label: 'The lost parcels', url: LOST_PARCELS },
           { label: 'The lost parcels, alternative version', url: LOST_PARCELS_DOGS },
         ],
       },
-      { time: '13:00', title: 'Lunch break', type: 'break' },
+      { time: '10:30', title: 'Coffee break', type: 'break' },
       {
-        time: '14:00',
+        time: '11:00',
         title: 'Agentic RAG',
         type: 'exercise',
         links: [{ label: 'Notebook', url: LOST_PARCELS_NOTEBOOK }],
       },
+      {
+        time: '12:00',
+        title: 'HNSW',
+        type: 'lecture',
+        who: 'Carlos',
+        links: [{ label: 'Lonely Socks AG', url: HNSW }],
+      },
+      { time: '13:00', title: 'Lunch break', type: 'break' },
+      { time: '14:00', title: 'HNSW', type: 'exercise' },
       { time: '15:00', title: 'AI seminar', type: 'lecture' },
       { time: '15:30', title: 'Coffee break', type: 'break' },
       { time: '16:00', title: 'AI seminar', type: 'lecture' },
@@ -368,9 +366,9 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
       { group: 'Visualizations', label: 'Search on a map: where is the sausage?', url: SAUSAGE },
       { group: 'Visualizations', label: 'Search on a map: where is the sausage? Alternative version', url: SAUSAGE_ALT },
-      { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels', url: LOST_PARCELS },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels, alternative version', url: LOST_PARCELS_DOGS },
+      { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },
       { group: 'Coding exercises', label: 'Agentic RAG: the notebook, in Colab', url: LOST_PARCELS_NOTEBOOK },
       { group: 'Coding exercises', label: 'WattBot: the notebook, in Colab', url: WATTBOT_NOTEBOOK, keepWithGames: true },

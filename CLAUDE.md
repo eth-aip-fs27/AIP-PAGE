@@ -147,8 +147,8 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   Both load nothing from other hosts and ask search engines to leave them out. A new version: that folder's
   `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
-  to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with six parts and an optional
-  one, from `setup`, `graph-search/sketch/`, commit `c63ebde`. Its chip stands in the row Friday 10:00, HNSW, before that of
+  to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts and two
+  optional ones, from `setup`, `graph-search/sketch/`, commit `56dd3b0`. Its chip stands in the row Friday 10:00, HNSW, before that of
   Lonely Socks AG (Carlos, 29 December 2026: "Then publish this just before HNSW"); the spreadsheet has no row of its own for it.
   It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
@@ -891,3 +891,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   pulses once the picture stands (Carlos, 29 December)
 - 2026-12-29: weekend 3's The lost parcels recopied, setup `8492820`: Next is grey while a click plays and pulses once
   the picture stands (Carlos, 29 December)
+- 2026-12-29: the sketch of the page on search on a map, setup commit `56dd3b0`, after Carlos's third review: fog in every walkthrough, beam
+  search in a larger city, shortest-first search (Dijkstra) optional at the end; 47 slides, 326 clicks.

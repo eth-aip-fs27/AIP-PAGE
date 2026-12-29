@@ -123,7 +123,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
   `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `4c26ce4`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
+  `17efb4e`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
   Python from cdn.jsdelivr.net (Pyodide 0.27.8) as they open; it asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
@@ -885,3 +885,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-29: weekend 3's HNSW page recopied, setup `2fc791b`: lines in the neighbours' colour grow from the sock where
   a search stands, then the neighbours are marked, then the wave starts; Next pulses once a click has played (Carlos, 29
   December)
+- 2026-12-29: weekend 3's Matchmaker sketch recopied, setup `17efb4e`: Next is grey while a click plays and pulses once
+  the picture stands (Carlos, 29 December)

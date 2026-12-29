@@ -194,6 +194,11 @@ display: flex; align-items: center; justify-content: center; font: 700 var(--dlR
 background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
 .btn.solid { background: var(--dlInk); color: var(--dlWhite); }
 .btn.off { opacity: 0.25; cursor: default; }
+.btn.solid.waits { background: transparent; color: var(--dlGrey); border-color: var(--dlGrey); }
+.btn.asks::before, .btn.asks::after { content: ""; position: absolute; inset: -4px; border: 7px solid var(--dlInk); pointer-events: none;
+animation: dlAsks 1.4s ease-out infinite; }
+.btn.asks::after { animation-delay: 0.35s; opacity: 0; }
+@keyframes dlAsks { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.22, 1.5); opacity: 0; } 100% { transform: scale(1.22, 1.5); opacity: 0; } }
 .btn[hidden] { display: none; }
 .sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
 .sq.on { background: var(--dlInk); }
@@ -2902,11 +2907,13 @@ doc.addEventListener("fullscreenchange", syncFull);
 doc.addEventListener("webkitfullscreenchange", syncFull);
 D.run = function (SC, o) {
 o = o || {};
-var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, total = o.total || first + N - 1;
+var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+var total = o.total || first + R - 1;
+function place(idx) { return Math.min(idx, R - 1); }
 var suffix = o.suffix || "AI Project";
 var q = new URLSearchParams(location.search);
 function footer(S, idx, onBack, onNext) {
-var k = first - 1 + idx, h = "", sq = D.footSquares(total), top = (24 - sq.size) / 2;
+var k = first - 1 + place(idx), h = "", sq = D.footSquares(total), top = (24 - sq.size) / 2;
 for (var i = 0; i < total; i += 1) {
 h += '<div class="sq' + (i <= k ? " on" : "") + '" style="left:' + (i * sq.pitch) + "px; top:" + top + "px" +
 (sq.size < 24 ? "; width:" + sq.size + "px; height:" + sq.size + "px; border-width:" + sq.edge + "px" : "") + '"></div>';
@@ -2926,9 +2933,9 @@ S.foot = { idx: idx, back: back.el.firstChild, next: next.el.firstChild };
 fade(S, 1);
 }
 function fade(S, b) {
-var f = S.foot, k = first - 1 + f.idx;
-f.back.classList.toggle("off", k === 0 && b <= 1 && !o.prev);
-f.next.classList.toggle("off", k === total - 1 && b >= S.beats && !o.next);
+var f = S.foot, k = first - 1 + f.idx, road = f.idx < R;
+f.back.classList.toggle("off", road && k === 0 && b <= 1 && !o.prev);
+f.next.classList.toggle("off", road && k === total - 1 && b >= S.beats && !o.next);
 }
 function build(i, st) {
 var S = new D.Stage(st);
@@ -3038,9 +3045,21 @@ r = r ? [Math.min(r[0], q2.left), Math.min(r[1], q2.top), Math.max(r[2], q2.righ
 }
 return r;
 }
+function halfStroke(S, it, b) {
+var w = 0;
+if (isLayer(it)) {
+Array.prototype.forEach.call(it.el.querySelectorAll(INK), function (e) {
+var cs = getComputedStyle(e), m = e.getCTM && e.getCTM();
+if (m && cs.stroke !== "none") {
+w = Math.max(w, parseFloat(cs.strokeWidth) / 2 * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)));
+}
+});
+}
+return w * S.placeAt(it, b).s;
+}
 function inkOf(S, it, b) {
-var r = inkRect(S, it, b);
-return r ? [r[0] - 8, r[1] - 8, r[2] + 8, r[3] + 8].map(Math.round).join(" ") : "0 0 0 0";
+var r = inkRect(S, it, b), m = Math.max(8, halfStroke(S, it, b) + 2);
+return r ? [r[0] - m, r[1] - m, r[2] + m, r[3] + m].map(Math.round).join(" ") : "0 0 0 0";
 }
 var INK = "path, rect, circle, ellipse, line, polyline, polygon, text, image, use", NEAR = 10;
 var WORDS = [D.C.Ink].concat(Object.keys(D.ROLES).map(function (r) { return D.C[D.ROLES[r] + "Word"]; }));
@@ -3254,7 +3273,7 @@ E.rise.forEach(function (it) {
 var i = Sa.items.indexOf(it), p0 = Sa.placeAt(it, E.at - 1), p1 = Sa.placeAt(it, E.at);
 if (p1.at !== E.at || Math.abs(p1.x - p0.x) > 0.01 || Math.abs(p1.y - p0.y + E.lift) > 0.01 || p1.s !== p0.s) {
 bad.push("e" + i + " does not glide by (0, -" + E.lift + ")");
-} else if (p1.name !== (E.fast ? "glidePath" : "glideAside")) bad.push("e" + i + " glides by " + p1.name);
+} else if (p1.name !== (E.slow ? "glideAside" : "glidePath")) bad.push("e" + i + " glides by " + p1.name);
 if (E.fast && before[i]) bad.push("e" + i + " shown before click " + E.at);
 if (!E.fast && !before[i]) bad.push("e" + i + " hidden on click " + (E.at - 1));
 if (it.el.style.opacity === "0") bad.push("e" + i + " hidden on click " + E.at);
@@ -3333,7 +3352,7 @@ Sj.finish();
 Sj.root.remove();
 }
 for (var c = 0; c < N; c += 1) {
-var nameJ = "scene " + (first + c), nxt = c + 1 < N, Sj = null, Bj = 0, mid;
+var nameJ = "scene " + (first + c), nxt = c + 1 < N && c < R, Sj = null, Bj = 0, mid;
 try {
 Sj = jumpTo(c, "last", nxt ? firstInk[c + 1] : null, nxt);
 Bj = Sj.beats;
@@ -3375,6 +3394,27 @@ function setHash() {
 history.replaceState(null, "", "#" + (first + cur) + (beat > 1 ? "." + beat : ""));
 fade(S, beat);
 }
+var asking = 0;
+function moving() {
+if ((S.plays || []).some(function (f) { return f(); })) return true;
+return stage.getAnimations({ subtree: true }).some(function (an) {
+var e = an.effect;
+return an.playState === "running" && e && isFinite(e.getComputedTiming().endTime) && !(e.target && S.foot.next.contains(e.target));
+});
+}
+function signal() {
+if (!o.ask || still) return;
+global.clearTimeout(asking);
+var n = S.foot.next, off = n.classList.contains("off"), held = !off && !!S.holds && S.holds(), busy = !off && !held && moving();
+n.classList.toggle("waits", busy || held);
+n.classList.toggle("asks", !off && !busy && !held);
+if (busy || S.holds) asking = global.setTimeout(signal, 80);
+}
+function played() {
+if (!o.ask || still) return;
+S.foot.next.classList.remove("asks");
+signal();
+}
 function go(idx, b) {
 cur = Math.max(0, Math.min(N - 1, idx));
 var kept = S && !still ? S.inkSet() : null;
@@ -3385,20 +3425,23 @@ S.kept = kept;
 SC[cur].build(S);
 footer(S, cur, back, next);
 beat = b === "last" ? S.beats : Math.max(1, Math.min(S.beats, b || 1));
-document.title = (first + cur) + ". " + SC[cur].title + ": " + suffix;
+document.title = (first + place(cur)) + ". " + SC[cur].title + ": " + suffix;
 setHash();
 if (still) { S.apply(beat, false); return; }
 S.apply(0, false);
 void stage.offsetWidth;
-requestAnimationFrame(function () { S.apply(beat, true, b === "last"); });
+if (o.ask) S.foot.next.classList.add("waits");
+requestAnimationFrame(function () { S.apply(beat, true, b === "last"); played(); });
 }
 function next() {
-if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); }
-else if (cur < N - 1) go(cur + 1, 1);
+if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); played(); }
+else if (cur >= R) go(R - 1, "last");
+else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
-if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); }
+if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); played(); }
+else if (cur >= R) go(R - 1, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
 }
@@ -3410,7 +3453,7 @@ document.addEventListener("keydown", function (e) {
 if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " " || e.key === "Enter") { e.preventDefault(); next(); }
 else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") { e.preventDefault(); back(); }
 else if (e.key === "Home") go(0, 1);
-else if (e.key === "End") go(N - 1, 1);
+else if (e.key === "End") go(R - 1, 1);
 });
 global.addEventListener("hashchange", fromHash);
 D.fit(stage);
@@ -3465,7 +3508,7 @@ global.requestAnimationFrame(function () {
 global.requestAnimationFrame(function () { if (!drawn) shown(); });
 });
 });
-var hold = q.has("hold"), held = null, writes = [];
+var hold = q.has("hold"), held = null, kept = false, writes = [];
 if (hold && global.Storage && global.Storage.prototype) {
 ["setItem", "removeItem", "clear"].forEach(function (k) {
 var SP = global.Storage.prototype, f = SP[k];
@@ -3483,7 +3526,9 @@ if (!apply || apply.aipHold) return;
 St.prototype.apply = function (b, animate) {
 if (hold && animate) {
 var self = this, args = arguments;
-held = function () { apply.apply(self, args); };
+if (!held) (self.plays = self.plays || []).push(function () { return kept; });
+kept = true;
+held = function () { apply.apply(self, args); kept = false; };
 return undefined;
 }
 return apply.apply(this, arguments);
@@ -4467,7 +4512,7 @@ cells: cellPath, figure: figure, sheet: sheet, dashed: dashed, nb: nb, ROLES: RO
 })(window);
 
 </script>
-<script>AIPpart(73)</script>
+<script>AIPpart(74)</script>
 <script id="pt-drawings">
 (function (global) {
 "use strict";
@@ -6111,6 +6156,7 @@ counted(S);
 });
 var go = function () {
 ends(scenes, o);
+o.ask = true;
 D.run(scenes, o);
 if (q.has("audit") && global.PT_AUDIT) global.PT_AUDIT(scenes, o.first);
 };

@@ -195,6 +195,11 @@ display: flex; align-items: center; justify-content: center; font: 700 var(--dlR
 background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
 .btn.solid { background: var(--dlInk); color: var(--dlWhite); }
 .btn.off { opacity: 0.25; cursor: default; }
+.btn.solid.waits { background: transparent; color: var(--dlGrey); border-color: var(--dlGrey); }
+.btn.asks::before, .btn.asks::after { content: ""; position: absolute; inset: -4px; border: 7px solid var(--dlInk); pointer-events: none;
+animation: dlAsks 1.4s ease-out infinite; }
+.btn.asks::after { animation-delay: 0.35s; opacity: 0; }
+@keyframes dlAsks { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.22, 1.5); opacity: 0; } 100% { transform: scale(1.22, 1.5); opacity: 0; } }
 .btn[hidden] { display: none; }
 .sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
 .sq.on { background: var(--dlInk); }
@@ -204,7 +209,7 @@ background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); bo
 .e, .stmt, .pn .halo, .pn .face, .pn .fig, .lt { transition: none !important; }
 }
 </style>
-<script>AIPpart(30)</script>
+<script>AIPpart(31)</script>
 <style id="lc-shell">
 .s-runhead { font-size: var(--dlRunHead); }
 .sh-num { position: absolute; left: calc(var(--dlMargin) - 4px); top: 40px; font-size: var(--dlNumeralShell); }
@@ -3009,7 +3014,7 @@ global.requestAnimationFrame(function () {
 global.requestAnimationFrame(function () { if (!drawn) shown(); });
 });
 });
-var hold = q.has("hold"), held = null, writes = [];
+var hold = q.has("hold"), held = null, kept = false, writes = [];
 if (hold && global.Storage && global.Storage.prototype) {
 ["setItem", "removeItem", "clear"].forEach(function (k) {
 var SP = global.Storage.prototype, f = SP[k];
@@ -3027,7 +3032,9 @@ if (!apply || apply.aipHold) return;
 St.prototype.apply = function (b, animate) {
 if (hold && animate) {
 var self = this, args = arguments;
-held = function () { apply.apply(self, args); };
+if (!held) (self.plays = self.plays || []).push(function () { return kept; });
+kept = true;
+held = function () { apply.apply(self, args); kept = false; };
 return undefined;
 }
 return apply.apply(this, arguments);
@@ -6786,7 +6793,7 @@ S.add("last", cm(S.F("loss last"), P8.x + P8.w + 4, dot8(P8, N8 - 1)[1] - 26, 40
 })(window);
 
 </script>
-<script>AIPpart(89)</script>
+<script>AIPpart(88)</script>
 <script id="lc-wattbot-2">
 (function (global) {
 "use strict";
@@ -7745,6 +7752,25 @@ function buttons() {
 toggle($("prev"), S.f > 0 || (R.on ? !!R.prev : !!LCD.prev));
 toggle($("next"), true);
 $("next").classList.add("solid");
+asks();
+}
+var asking = null;
+function moving() {
+return ed.busy() || LC.playing() || stage.getAnimations({ subtree: true }).some(function (a) {
+return a.playState === "running" && a.effect && isFinite(a.effect.getComputedTiming().endTime) && !$("next").contains(a.effect.target);
+});
+}
+function asks() {
+clearTimeout(asking);
+var n = $("next"), quiet = 0;
+n.classList.remove("asks", "waits");
+if (LC.fast || !stage.getAnimations) return;
+n.classList.add("waits");
+(function look() {
+quiet = moving() ? 0 : quiet + 1;
+if (quiet < 2) { asking = setTimeout(look, 80); return; }
+n.classList.remove("waits"); n.classList.add("asks");
+})();
 }
 var TOUCH = navigator.maxTouchPoints > 0;
 function mode(m) { return !!(window.matchMedia && window.matchMedia("(display-mode: " + m + ")").matches); }

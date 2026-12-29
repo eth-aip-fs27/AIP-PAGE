@@ -230,13 +230,31 @@ font: 700 18px/1.2 "Inter", sans-serif; color: var(--dlInk); background: var(--d
 pointer-events: none; }
 .rc-sign[hidden] { display: none; }
 </style>
+<style id="rc-cover">
+.to-cover body:not(:has(.rc-bar a[aria-current])) .rc-box, body:has(.rc-bar a[href="#cover"][aria-current]) .rc-box {
+left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+body:has(.rc-bar a[href="#cover"][aria-current]) .rc-box iframe.rc-off { min-width: 0; min-height: 0;
+width: min(100vw, 167.8322vh); height: min(56.25vw, 94.4056vh); width: min(100vw, 167.8322dvh); height: min(56.25vw, 94.4056dvh); }
+.to-cover body:not(:has(.rc-bar a[aria-current])) .rc-bar { visibility: hidden; }
+body:has(.rc-bar a[href="#cover"][aria-current]) .rc-bar { z-index: 2; left: auto !important; right: 0; top: 0 !important; width: auto; height: auto;
+padding: max(14px, 2.8vh) max(16px, 4vw) 0 0; transform: none !important; pointer-events: none; }
+body:has(.rc-bar a[href="#cover"][aria-current]) .rc-bar a { display: none; }
+body:has(.rc-bar a[href="#cover"][aria-current]) .rc-bar .rc-full { width: auto; height: clamp(28px, 4.6vh, 54px); padding: 0 1.05em;
+font-size: clamp(13px, 2vh, 25px); background: #F1E8D6; pointer-events: auto; }
+body:has(.rc-bar a[href="#cover"][aria-current]) .rc-sign { left: 5vw; top: auto; bottom: 4vh; transform: none; padding: 0.4em 0.9em; border-radius: 9in;
+font: 700 clamp(13px, 2.2vh, 26px) Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif; }
+.rc-bar a[href="#cover"] { width: 48px; padding: 0; border: 0; font-size: 0; background: center / 48px 48px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-150 -172 300 300'%3E%3Ccircle cy='-22' r='150' fill='%2386C9C0'/%3E%3Cg stroke-width='9' stroke='%231E1C1A' stroke-linejoin='round'%3E%3Cpath d='M0,-66 C14,-66 26,-68 36,-74 L79,-131 Q86,-139 90,-128 C98,-100 101,-68 100,-38 C110,-6 106,32 82,58 C60,82 30,92 0,92 C-30,92 -60,82 -82,58 C-106,32 -110,-6 -100,-38 C-101,-68 -98,-100 -90,-128 Q-86,-139 -79,-131 L-36,-74 C-26,-68 -14,-66 0,-66 Z' fill='%23DCCDB0'/%3E%3Cpath d='M0,-66 C14,-66 26,-68 36,-74 L79,-131 Q86,-139 90,-128 C98,-100 101,-68 100,-38 C110,-6 106,32 82,58 C60,82 30,92 0,92 Z' fill='%231E1C1A'/%3E%3C/g%3E%3Cpath d='M50,-72 L77,-108 C83,-90 86,-72 86,-52 C76,-62 64,-69 50,-72 Z' fill='%23E0442A'/%3E%3Cpath d='M50,-72 L77,-108 C83,-90 86,-72 86,-52 C76,-62 64,-69 50,-72 Z' transform='scale(-1 1)' fill='%23E0442A'/%3E%3Cg fill='%23E8A01E' stroke-width='9'%3E%3Ccircle cx='-45' cy='-4' r='30' stroke='%231E1C1A'/%3E%3Ccircle cx='45' cy='-4' r='30' stroke='%23F1E8D6'/%3E%3C/g%3E%3Cellipse cx='-45' cy='-4' rx='8' ry='14' fill='none' stroke='%231E1C1A' stroke-width='9'/%3E%3Cpath d='M45,-20 V12' stroke='%231E1C1A' stroke-width='11'/%3E%3Cpath d='M-11,34 H11 L0,48 Z' fill='%23E0442A'/%3E%3C/svg%3E"); }
+</style>
+<script id="rc-start">
+if (!/^#part-[1-5]/.test(location.hash)) document.documentElement.className = "to-cover";
+</script>
 <style id="text-size">html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }</style>
 </head>
 <body>
 <nav class="rc-bar" id="rc-bar" aria-label="Quantum computing"></nav>
 <div class="rc-box" id="rc-box"><div class="rc-sign" id="rc-sign" hidden>Loading</div></div>
 <script id="rc-data">
-window.RECAP = {"map":{"quantum-computing/1_qubits.html":{"id":"part-1","kind":"engine","r":""},"quantum-computing/2_operators.html":{"id":"part-2","kind":"engine","r":""},"quantum-computing/3_entanglement.html":{"id":"part-3","kind":"engine","r":""},"quantum-computing/4_deutsch_jozsa.html":{"id":"part-4","kind":"engine","r":""},"quantum-computing/5_grover.html":{"id":"part-5","kind":"engine","r":""},"quantum-computing/index.html":{"id":"","kind":"recap","r":""}},"name":"Quantum computing","pieces":[{"file":"1_qubits.html","id":"part-1","kind":"engine","label":"Qubits","n":1,"title":"From bits to qubit arrays"},{"file":"2_operators.html","id":"part-2","kind":"engine","label":"Operators","n":2,"title":"Quantum operators"},{"file":"3_entanglement.html","id":"part-3","kind":"engine","label":"Entanglement","n":3,"title":"Entanglement"},{"file":"4_deutsch_jozsa.html","id":"part-4","kind":"engine","label":"Deutsch-Jozsa","n":4,"title":"The Deutsch-Jozsa algorithm"},{"file":"5_grover.html","id":"part-5","kind":"engine","label":"Grover","n":5,"title":"Grover's algorithm"}],"prev":null};
+window.RECAP = {"map":{"quantum-computing/0_cover.html":{"id":"cover","kind":"engine","r":""},"quantum-computing/1_qubits.html":{"id":"part-1","kind":"engine","r":""},"quantum-computing/2_operators.html":{"id":"part-2","kind":"engine","r":""},"quantum-computing/3_entanglement.html":{"id":"part-3","kind":"engine","r":""},"quantum-computing/4_deutsch_jozsa.html":{"id":"part-4","kind":"engine","r":""},"quantum-computing/5_grover.html":{"id":"part-5","kind":"engine","r":""},"quantum-computing/index.html":{"id":"","kind":"recap","r":""}},"name":"Quantum computing","pieces":[{"file":"0_cover.html","id":"cover","kind":"engine","label":"Cover","n":0,"title":"Quantum computing"},{"file":"1_qubits.html","id":"part-1","kind":"engine","label":"Qubits","n":1,"title":"From bits to qubit arrays"},{"file":"2_operators.html","id":"part-2","kind":"engine","label":"Operators","n":2,"title":"Quantum operators"},{"file":"3_entanglement.html","id":"part-3","kind":"engine","label":"Entanglement","n":3,"title":"Entanglement"},{"file":"4_deutsch_jozsa.html","id":"part-4","kind":"engine","label":"Deutsch-Jozsa","n":4,"title":"The Deutsch-Jozsa algorithm"},{"file":"5_grover.html","id":"part-5","kind":"engine","label":"Grover","n":5,"title":"Grover's algorithm"}],"prev":null};
 
 </script>
 <script id="rc-app">

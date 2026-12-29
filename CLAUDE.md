@@ -60,7 +60,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `c850f4a` |
 | `babylonian-square-root-alt/`: `index.html`, `1_guess.html`, `2_method.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root-alt/` | `87e2567` |
-| `quantum-computing/`: `index.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `4d54ada` |
+| `quantum-computing/`: `index.html`, `0_cover.html`, `1_qubits.html`, `2_operators.html`, `3_entanglement.html`, `4_deutsch_jozsa.html`, `5_grover.html` | `w1-lecture-material`, `quantum-computing/` | `6d7cc8a` |
 
 - The recaps: one page each that holds its pieces one at a time under a bar of their buttons, with one Full screen
   button. The bar and Next hold the main track: `06_recaps_1_linear_algebra.html`: parts 1 to 3;
@@ -93,10 +93,10 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `#part-2`, `#session-1` or `#part-4`, its own address after `&`. Scene 16 links the notebook in Colab (a new tab).
   The pages load nothing from the network and show no data of the competition: the examples are invented, the scores
   are those of the published notebook's run of 24 December 2026.
-- Quantum computing, the AI seminar: `index.html` holds its five pages, from bits to qubit arrays (`1_qubits.html`),
-  quantum operators (`2_operators.html`), entanglement (`3_entanglement.html`), the Deutsch-Jozsa algorithm
-  (`4_deutsch_jozsa.html`) and Grover's algorithm (`5_grover.html`), one at a time under a bar of their buttons, with
-  one Full screen button. A page opens at `#part-1` to `#part-5`, its own address after `&`. It finds its pages by the
+- Quantum computing, the AI seminar: `index.html` opens with the cover (`0_cover.html`), then holds the five pages, from
+  bits to qubit arrays (`1_qubits.html`), quantum operators (`2_operators.html`), entanglement (`3_entanglement.html`),
+  the Deutsch-Jozsa algorithm (`4_deutsch_jozsa.html`) and Grover's algorithm (`5_grover.html`), one at a time under a
+  bar of their buttons, with one Full screen button. A page opens at `#part-1` to `#part-5`, its own address after `&`. It finds its pages by the
   folder's name, so the folder keeps the name `quantum-computing`. The pages load nothing from the network.
 - The notebook of PyTorch 1 (DRW Crypto Market Prediction) and its two helper files: `public/exercises/we1/drw/`
   (`drw_template.ipynb`, `drw_prepare.py`, `drw_finish.py`), from `setup`, `w1-pytorch/drw-template/`, commit
@@ -195,7 +195,7 @@ the same rule, a conditional format on text that starts with "AI seminar".
 | Friday 14:00, CX PyTorch 1 | Notebook |
 | Friday 15:00, AI seminar: quantum computing | Visualization |
 | Friday 15:30, Coffee break | |
-| Friday 16:00, AI seminar: quantum computing | Visualization |
+| Friday 16:00, AI seminar: quantum computing | none: one chip, at 15:00 (Carlos, 29 December 2026) |
 | Saturday 08:00, Flop poker (Project, Carlos) | Visualization |
 | Saturday 09:00, CX Flop poker | Notebook, Script, Rules |
 | Saturday 10:00, Coffee break | |
@@ -894,4 +894,8 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-29: the sketch of the page on search on a map, setup commit `56dd3b0`, after Carlos's third review: fog in every walkthrough, beam
   search in a larger city, shortest-first search (Dijkstra) optional at the end; 47 slides, 326 clicks.
 - 2026-12-29: weekend 3's WattBot pages recopied, setup `9b995c1`: Next is grey while a click plays and pulses once the picture stands (Carlos, 29 December); only this
+  folder copied.
+- 2026-12-29: weekend 1's quantum computing visualization recopied, w1-lecture-material `6d7cc8a`: it opens with a cover
+  (`0_cover.html`; Carlos, 29 December: "Make a nice portrait page for the quantum computing visualization"); its chip
+  stands on the Friday 15:00 row only ("you only need to put the chip once on the website, not at every hour"); only this
   folder copied.

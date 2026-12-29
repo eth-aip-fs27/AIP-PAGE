@@ -130,11 +130,11 @@ mv "$TMP/poker/w1-project/rules/rules.pdf" "$TMP/poker/w1-project/rules/flop_pok
 copy "$TMP/poker/w1-project/rules" "$NOTEBOOKS/poker" flop_poker_rules.pdf
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $POKER_FILES flop_poker_rules.pdf | wc -w | tr -d ' ') files to public/exercises/we1/poker/"
 
-# 7. Quantum computing, the AI seminar: index.html, which holds the five pages one at a time, and the five pages it
-# loads from its own folder, found by the folder's name. Each page is one file.
+# 7. Quantum computing, the AI seminar: index.html, which holds the cover and the five pages one at a time, and those
+# six files, which it loads from its own folder, found by the folder's name. Each page is one file.
 snapshot "$LECTURE" quantum quantum-computing
 rm -rf "$DEST/quantum-computing"
-QC_FILES="index.html 1_qubits.html 2_operators.html 3_entanglement.html 4_deutsch_jozsa.html 5_grover.html"
+QC_FILES="index.html 0_cover.html 1_qubits.html 2_operators.html 3_entanglement.html 4_deutsch_jozsa.html 5_grover.html"
 copy "$TMP/quantum/quantum-computing" "$DEST/quantum-computing" $QC_FILES
 echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $QC_FILES | wc -w | tr -d ' ') files to public/viz/we1/quantum-computing/"
 

@@ -4640,7 +4640,7 @@ sc.build = function (S) { S.qnum = i + 1; b(S); };
 });
 var faces = ["500 32px Futura", "700 62px Futura", "800 226px 'Futura Condensed'", "500 28px 'Futura Condensed'"];
 if (doc.fonts && doc.fonts.load) faces.forEach(function (f) { doc.fonts.load(f).catch(function () {}); });
-var o = { first: 1, total: list.length, prev: n > 1 ? QC.FILES[n - 2] + "#end" : null, next: n && n < 5 ? QC.FILES[n] : null,
+var o = { first: 1, total: list.length, prev: n ? (n > 1 ? QC.FILES[n - 2] : "0_cover.html") + "#end" : null, next: n && n < 5 ? QC.FILES[n] : null,
 suffix: "AI Project, quantum computing" };
 ends(list, o);
 D.run(list, o);

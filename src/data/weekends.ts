@@ -96,8 +96,9 @@ const BABYLONIAN_ALT = viz(1, 'babylonian-square-root-alt');
  */
 const PYTORCH_1 = viz(1, 'pytorch-1');
 /**
- * Quantum computing, the AI seminar: index.html holds its five pages (qubits, operators, entanglement, Deutsch-Jozsa,
- * Grover) one at a time; `#part-1` to `#part-5` opens a page, `&` and the page's own address after it a place in it.
+ * Quantum computing, the AI seminar: index.html opens with its cover, then holds the five pages (qubits, operators,
+ * entanglement, Deutsch-Jozsa, Grover) one at a time; `#part-1` to `#part-5` opens a page, `&` and the page's own address
+ * after it a place in it. One chip in the agenda, at 15:00 (Carlos, 29 December 2026: "not at every hour").
  */
 const QUANTUM = viz(1, 'quantum-computing');
 /**
@@ -231,7 +232,6 @@ export const weekends: Weekend[] = [
         title: 'AI seminar: quantum computing',
         type: 'lecture',
         who: 'Carlos',
-        links: [{ label: 'Visualization', url: QUANTUM }],
       },
     ],
     saturday: [

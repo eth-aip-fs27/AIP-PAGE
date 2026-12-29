@@ -194,7 +194,8 @@ copy "$TMP/wbv/w3-rag/competition/page" "$WBV" $WBV_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WBV_FILES | wc -w | tr -d ' ') files to public/viz/we3/wattbot/"
 
 # 14. Weekend 3: the sketch on agentic RAG (The lost parcels), one page, and its video game, for Carlos's review (25 and 29
-# December 2026); and its alternative version, told with the dogs of the search page, in a folder of its own (29 December).
+# December 2026). dogs-agentic-rag-sketch/ is the address that the version with the dogs of the search page had while there
+# were two versions (29 December): a small page that leads to the same slide.
 LOST="$SITE/public/viz/we3/agentic-rag-sketch"
 snapshot "$SETUP" lost w3-rag/agentic-rag/sketch
 copy "$TMP/lost/w3-rag/agentic-rag/sketch" "$LOST" index.html game.html

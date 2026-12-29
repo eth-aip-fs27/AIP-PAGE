@@ -143,8 +143,6 @@ const SAUSAGE_ALT = viz(3, 'sausage-sketch-alt');
 const HNSW = viz(3, 'hnsw-sketch');
 /** Weekend 3, the sketch on agentic RAG: one page with all its parts. */
 const LOST_PARCELS = viz(3, 'agentic-rag-sketch');
-/** Its alternative version, told with the dogs of the page on search. */
-const LOST_PARCELS_DOGS = viz(3, 'dogs-agentic-rag-sketch');
 /**
  * Weekend 3, the exercise on agentic RAG, opened in Colab from this repository on GitHub. Its first cell downloads its
  * helper files and the notes from this site, public/exercises/we3/lost-parcels/.
@@ -320,7 +318,6 @@ export const weekends: Weekend[] = [
           { label: 'Where is the sausage?', url: SAUSAGE },
           { label: 'Where is the sausage? Alternative version', url: SAUSAGE_ALT },
           { label: 'The lost parcels', url: LOST_PARCELS },
-          { label: 'The lost parcels, alternative version', url: LOST_PARCELS_DOGS },
         ],
       },
       { time: '10:30', title: 'Coffee break', type: 'break' },
@@ -367,7 +364,6 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Search on a map: where is the sausage?', url: SAUSAGE },
       { group: 'Visualizations', label: 'Search on a map: where is the sausage? Alternative version', url: SAUSAGE_ALT },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels', url: LOST_PARCELS },
-      { group: 'Visualizations', label: 'Agentic RAG: the lost parcels, alternative version', url: LOST_PARCELS_DOGS },
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'The in-class competition: WattBot', url: WATTBOT },
       { group: 'Coding exercises', label: 'Agentic RAG: the notebook, in Colab', url: LOST_PARCELS_NOTEBOOK },

@@ -141,14 +141,13 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `3d17650`. Its chip stands in the row of the
-  lecture Agentic RAG. Beside it the alternative version, told with the dogs of the search page (29 December 2026:
-  "We're going to create an alternative version. In this alternative version, we're going to try to map this as much as
-  possible to the search with the dogs"): `public/viz/we3/dogs-agentic-rag-sketch/index.html`, `dogs.html` in the same
-  folder of `setup`, with a chip of its own. The bar of both pages links the video game, `game.html` beside the first
-  one (29 December 2026: "a "video game" version where you can answer the questions from the customers"), which has no
-  chip. The three load nothing from other hosts and ask search engines to leave them out. A new version: that folder's
-  `source/check/publish.sh`.
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `efd51cf`. Its chip stands in the row of the
+  lecture Agentic RAG. It is told with the dogs of the search page; the version with two lists is in the archive of
+  `setup` (29 December 2026: "We keep the version with the dogs, archive the other one"), and
+  `public/viz/we3/dogs-agentic-rag-sketch/index.html` leads the old address of the version with the dogs to the same
+  slide of the page. The page's bar links the video game, `game.html` beside it (29 December 2026: "a "video game"
+  version where you can answer the questions from the customers"), which has no chip. They load nothing from other hosts
+  and ask search engines to leave them out. A new version: that folder's `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts, an
   exercise session ("Your turn", slides 31 to 36: the participant runs the two algorithms by clicking) and two optional parts, from
@@ -229,7 +228,7 @@ together with their exercises, in the spreadsheet and here.
 |---|---|
 | Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating, The useless shop |
 | Friday 09:00, CX Contrastive learning | |
-| Friday 10:00, Search algorithms and agentic RAG | Where is the sausage?, Where is the sausage? Alternative version, The lost parcels, The lost parcels, alternative version |
+| Friday 10:00, Search algorithms and agentic RAG | Where is the sausage?, Where is the sausage? Alternative version, The lost parcels |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX Agentic RAG | Notebook |
 | Friday 12:00, HNSW | Lonely Socks AG |
@@ -948,3 +947,9 @@ together with their exercises, in the spreadsheet and here.
   weekend 3, "Where is the sausage?", both versions recopied, setup `c07ef31`: a new part, "Your turn", between beam search and the
   exercises in Python: six cities in which the participant clicks through spread-first search and beam search, first with the
   steps, then without them, then in the fog; 55 slides, 600 clicks; the other slides are unchanged.
+- 2026-12-29: Weekend 3, The lost parcels, setup `efd51cf`: one page again, told with the dogs of the search page; the
+  version with the two lists went into the archive of `setup` (Carlos: "We keep the version with the dogs, archive the
+  other one"), one chip, and the former address of the version with the dogs leads to the page. From Reto the driver on
+  the search runs by itself ("do it at fast speed and automatically"), the algorithm is hidden behind a button and comes
+  in a pane at the side, and at the end the fog clears and the entire graph appears. 17 slides, 97 clicks. The video
+  game follows the pack.

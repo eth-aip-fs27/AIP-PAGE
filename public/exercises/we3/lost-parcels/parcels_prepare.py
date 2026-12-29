@@ -1,24 +1,25 @@
-"""Around the program: the two cabinets of notes, the search, the small language model, the drawing of a search.
+"""Around the program: the two cabinets of notes, the encoder that searches them, the small language model, the drawing of
+a search.
 
-The notebook "The lost parcels" calls open_cabinet(), search(), load_model(), which_town(), which_names(), show() and
-show_questions(). Participants do not need to read this file.
+The notebook "The lost parcels" calls open_cabinet(), load_encoder(), search(), show_closest(), load_model(), which_town(),
+which_names(), show_questions() and show(). Participants do not need to read this file.
 """
-import collections
 import difflib
 import html
 import json
 import logging
-import math
 import os
 import re
 import textwrap
 import warnings
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parcels.json")
+ENCODER = "sentence-transformers/all-MiniLM-L6-v2"
 QWEN = "Qwen/Qwen2.5-1.5B-Instruct"
 
-_file = None        # parcels.json: the cabinets, and the replies of the language model to the notes in them
-_cabinet = None     # the open cabinet: "notes", "customers", "index"
+_file = None        # parcels.json: the cabinets, the closest note for every search in them, the replies of the language model
+_cabinet = None     # the open cabinet: "name", "notes", "customers", "index"
+_encoder = None     # the encoder, once it is loaded; "file" where it cannot be loaded
 _model = None       # (tokenizer, network), once the language model is on the GPU
 _replies = {}       # the replies so far in this session, {(kind, title, text): reply}
 _log = []           # the notes that the searches for the present customer brought
@@ -36,7 +37,7 @@ def open_cabinet(name):
         raise ValueError('open_cabinet() needs "small" or "large", in quotation marks')
     cabinet = _load()[name]
     notes, customers = dict(cabinet["notes"]), list(cabinet["customers"])
-    _cabinet = {"notes": notes, "customers": customers, "index": None}
+    _cabinet = {"name": name, "notes": notes, "customers": customers, "index": None}
     _log.clear()
     paths.clear()
     return notes, customers
@@ -59,52 +60,91 @@ def _open():
     return _cabinet
 
 
-# The search: keywords (BM25), and only the best note
+# The search: the encoder, and only the closest note
 
 ENDLESS = 300       # searches for one customer: more than any program of the notebook needs
 
-SMALL_WORDS = set("""a an the of in on at to for from by with and or is are was were be been has have had it its he she his
-    her him you them they their who which what where whose now not no nobody one two this that as so up out into we our us
-    see also after before there because everything""".split())
+
+def load_encoder(name):
+    """Loads the encoder; it needs no GPU. Where that does not work, the closest notes come from the file."""
+    global _encoder
+    if _encoder is None:
+        print("Downloading the encoder, 90 MB ...")
+        try:
+            from sentence_transformers import SentenceTransformer
+            _quiet()
+            _encoder = SentenceTransformer(name)
+        except Exception as problem:
+            print("It cannot be loaded here (" + type(problem).__name__ + "), so the closest notes come from a file.")
+            _encoder = "file"
+            return
+    print("The encoder is ready.")
 
 
-def words(text):
-    text = text.lower().replace("'s", " ").replace("s'", "s ")
-    return [w for w in re.findall(r"[a-z0-9]+", text) if w not in SMALL_WORDS]
+def _quiet():
+    """No progress bars, no reports on the files of a model, no advice to sign in."""
+    from huggingface_hub.utils import disable_progress_bars
+    from transformers.utils.logging import disable_progress_bar, set_verbosity_error
+    warnings.filterwarnings("ignore", message=".*HF_TOKEN.*")
+    logging.getLogger("huggingface_hub.utils._http").setLevel(logging.ERROR)
+    disable_progress_bars()
+    disable_progress_bar()
+    set_verbosity_error()
+
+
+def embed(texts):
+    """An embedding for every text, 384 numbers. Each has length 1, so the product of two is their cosine similarity."""
+    return _encoder.encode(texts, normalize_embeddings=True, show_progress_bar=False)
 
 
 class Index:
-    """The words of every note; those of the title count three times."""
+    """The embeddings of all notes in a cabinet, title and text together."""
 
     def __init__(self, notes):
         self.notes = dict(notes)
         self.titles = list(notes)
-        self.bags = [collections.Counter(words(t) * 3 + words(notes[t])) for t in notes]
-        self.sizes = [sum(bag.values()) for bag in self.bags]
-        self.mean = sum(self.sizes) / max(1, len(self.sizes))
-        self.spread = collections.Counter(w for bag in self.bags for w in bag)
+        self.embeddings = embed([title + ": " + notes[title] for title in notes])
+        self.known = {}     # the searches so far, {text: its cosine similarity with every note}
 
-    def best(self, text, k=1.2, b=0.75):
-        wanted, best, title = words(text), 0, None
-        for t, bag, size in zip(self.titles, self.bags, self.sizes):
-            score = 0
-            for w in wanted:
-                if w in bag:
-                    rare = math.log(1 + (len(self.bags) - self.spread[w] + 0.5) / (self.spread[w] + 0.5))
-                    score += rare * bag[w] * (k + 1) / (bag[w] + k * (1 - b + b * size / self.mean))
-            if score > best:
-                best, title = score, t
-        return title
+    def similar(self, text):
+        if text not in self.known:
+            self.known[text] = self.embeddings @ embed([text])[0]
+        return self.known[text]
 
 
-def find(text):
-    """The title of the note that fits best, or None if no note has a word of the text."""
-    if not isinstance(text, str):
-        raise TypeError("search() needs a text: the question or one name, not " + type(text).__name__)
+def _index():
     cabinet = _open()
     if cabinet["index"] is None or cabinet["index"].notes != cabinet["notes"]:     # a note was added or changed
         cabinet["index"] = Index(cabinet["notes"])
-    return cabinet["index"].best(text)
+    return cabinet["index"]
+
+
+def find(text):
+    """The title of the note whose embedding is closest to the embedding of the text."""
+    if not isinstance(text, str):
+        raise TypeError("search() needs a text: the question or one name, not " + type(text).__name__)
+    if _encoder is None:
+        raise RuntimeError("The encoder is not loaded yet: run the cell with load_encoder(...) first")
+    if _encoder == "file":
+        closest = _load()["closest"][_open()["name"]].get(text.lower())     # the encoder reads small letters only
+        if closest is None:
+            raise RuntimeError("The file does not know the closest note to " + repr(text) + ": this search needs the encoder")
+        return closest
+    index = _index()
+    return index.titles[int(index.similar(text).argmax())]
+
+
+def show_closest(text, many=5):
+    """The beginning of the text's embedding, and the notes with the largest cosine similarity."""
+    first = find(text)
+    if _encoder == "file":
+        print("From the file:", first)
+        return
+    index = _index()
+    print("The embedding of the text: " + ", ".join(f"{x:.3f}" for x in embed([text])[0][:4]) + ", ... (384 numbers)")
+    print("Its cosine similarity with the embeddings of the notes, the largest first:")
+    for i in index.similar(text).argsort()[::-1][:many]:
+        print(f"{index.similar(text)[i]:.2f}  {index.titles[i]}")
 
 
 def search(text):
@@ -161,7 +201,7 @@ def load_model(name):
     """Puts the language model on the GPU. Without a GPU, the replies to the notes come from the file."""
     global _model
     if _model is not None:
-        print("The model is ready.")
+        print("The language model is ready.")
         return
     try:
         import torch
@@ -169,21 +209,16 @@ def load_model(name):
     except ImportError:
         gpu = False
     if not gpu:
-        print("No GPU here, so the model's replies come from a file: it has read these notes before.")
+        print("No GPU here, so the language model's replies come from a file: it has read these notes before.")
         print("To let it read now: Runtime, Change runtime type, T4 GPU, then run the notebook again.")
         return
-    print("Downloading the model, 3 GB ...")
-    warnings.filterwarnings("ignore", message=".*HF_TOKEN.*")
-    logging.getLogger("huggingface_hub.utils._http").setLevel(logging.ERROR)     # its advice to sign in
-    from huggingface_hub.utils import disable_progress_bars
+    print("Downloading the language model, 3 GB ...")
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from transformers.utils.logging import disable_progress_bar
-    disable_progress_bars()
-    disable_progress_bar()
+    _quiet()
     tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
     network = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float16, device_map="cuda").eval()
     _model = (tokenizer, network)
-    print("The model is ready.")
+    print("The language model is ready.")
 
 
 def prompt(kind, note):
@@ -216,7 +251,7 @@ def reply(kind, title):
     replies to the large cabinet are in the file, because it needs minutes for them."""
     notes = _open()["notes"]
     if not isinstance(title, str) or title not in notes:
-        raise ValueError(f"the model needs the title of a note, for example a note that search() brought, not {title!r}")
+        raise ValueError(f"the language model needs the title of a note, for example a note that search() brought, not {title!r}")
     key = (kind, title, notes[title])
     if key not in _replies:
         saved = None
@@ -224,19 +259,19 @@ def reply(kind, title):
             if _load()[name]["notes"].get(title) == notes[title]:
                 saved = _load()["replies"][name][kind].get(title, saved)
         if saved is None and _model is None:
-            raise RuntimeError("The model has not read this note before: it needs a GPU and load_model(...)")
+            raise RuntimeError("The language model has not read this note before: it needs a GPU and load_model(...)")
         _replies[key] = ask(kind, [title + ": " + notes[title]])[0] if saved is None else saved
     return _replies[key]
 
 
 def which_town(note):
     """The town where the parcel is, according to this note, or None."""
-    return None if note is None else read_town(reply("town", note))
+    return read_town(reply("town", note))
 
 
 def which_names(note):
     """The people, places and things that this note names, each with a capital letter as in the titles; at most 5."""
-    return [] if note is None else read_names(reply("names", note))
+    return read_names(reply("names", note))
 
 
 def read_town(text):
@@ -284,7 +319,7 @@ def show(customer, town):
     paths[customer] = path
     boxes = []
     for i, note in enumerate(path):
-        boxes.append(f'<span style="{AGAIN if note in path[:i] else NEW}">{html.escape(note or "nothing")}</span>')
+        boxes.append(f'<span style="{AGAIN if note in path[:i] else NEW}">{html.escape(note)}</span>')
     boxes.append(f'<span style="{FOUND if town else NOT_FOUND}"><b>{html.escape(str(town or "no town"))}</b></span>')
     display(HTML(f'<div style="display:flex; background:#FFFFFF; color:#212121; font:15px/1.5 sans-serif; padding:4px 10px;">'
                  f'<b style="flex:0 0 76px; padding-top:5px;">{html.escape(str(customer))}</b>'

@@ -154,7 +154,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
   (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
-  `w3-rag/agentic-rag/notebook/`, commit `bcf3776`. Weekend 3's page links the notebook, as Colab opens it, in the row Friday
+  `w3-rag/agentic-rag/notebook/`, commit `571c597`. Weekend 3's page links the notebook, as Colab opens it, in the row Friday
   14:00; its first cell downloads the other three files from here. A new version: that folder's `dev/publish.sh`.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
@@ -876,3 +876,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   slides, 84 clicks; the video game in the page's colours (setup `33ff80e`).
 - 2026-12-29: Weekend 3, the sketch on agentic RAG: the game's Back finds its slide also when the page's address carries
   a query (setup `411ea15`).
+- 2026-12-29: weekend 3, the notebook of CX Agentic RAG, setup `571c597`: its search is an encoder now, the one of the
+  page; two notes have new words

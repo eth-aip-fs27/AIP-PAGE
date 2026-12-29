@@ -141,7 +141,7 @@ def show_closest(text, many=5):
         print("From the file:", first)
         return
     index = _index()
-    print("The embedding of the text: " + ", ".join(f"{x:.3f}" for x in embed([text])[0][:4]) + ", ... (384 numbers)")
+    print("The embedding of the text: " + ", ".join(f"{x:.4f}" for x in embed([text])[0][:4]) + ", ... (384 numbers)")
     print("Its cosine similarity with the embeddings of the notes, the largest first:")
     for i in index.similar(text).argsort()[::-1][:many]:
         print(f"{index.similar(text)[i]:.2f}  {index.titles[i]}")

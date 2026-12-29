@@ -151,9 +151,12 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts and two
-  optional ones, from `setup`, `graph-search/sketch/`, commit `ca91e38`. Its chip stands in the row Friday 10:00, HNSW, before that of
+  optional ones, from `setup`, `graph-search/sketch/`, commit `519705f`. Its chip stands in the row Friday 10:00, HNSW, before that of
   Lonely Socks AG (Carlos, 29 December 2026: "Then publish this just before HNSW"); the spreadsheet has no row of its own for it.
-  It loads nothing from other hosts and asks search engines to leave it out.
+  Beside it the alternative version without fog (29 December 2026: "Produce an alternative version where there is no fog. You see
+  the whole map at once and put it on the website"): `public/viz/we3/sausage-sketch-alt/index.html`, `whole-map.html` in the same
+  folder of `setup`, same commit, the same slides and clicks, with a chip of its own after the first one. One source builds both: a
+  change recopies both. They load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
   (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
@@ -223,7 +226,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 |---|---|
 | Friday 08:00, Contrastive learning and cosine similarity | Matchmaker, Speed dating, The useless shop |
 | Friday 09:00, CX Contrastive learning | |
-| Friday 10:00, HNSW | Where is the sausage?, Lonely Socks AG |
+| Friday 10:00, HNSW | Where is the sausage?, Where is the sausage? Alternative version, Lonely Socks AG |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX HNSW | |
 | Friday 12:00, Agentic RAG | The lost parcels, The lost parcels, alternative version |
@@ -926,3 +929,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   of the introduction are new ("Try to make it funnier"), with new questions, documents and numbers in search and
   training; the encoder has a die on its head wherever it is random and its cap wherever it is trained; 106 clicks as
   before
+- 2026-12-29 (Carlos, "Produce an alternative version where there is no fog. You see the whole map at once and put it on the
+  website"): weekend 3, "Where is the sausage?", an alternative version, setup `519705f`: `public/viz/we3/sausage-sketch-alt/`,
+  49 slides, 594 clicks, the whole map on every click; a chip at Friday 10:00 after the first version's, an entry in the Materials.
+  The first version recopied from the same commit, its pictures unchanged.

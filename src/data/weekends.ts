@@ -137,6 +137,8 @@ const SPEED_DATING = viz(3, 'contrastive-learning-sketch', '1_speed_dating.html'
 const USELESS_SHOP = viz(3, 'contrastive-learning-sketch', '3_useless_shop.html');
 /** Weekend 3, the sketch on search on a map, from random search to beam search: one page with all its parts. */
 const SAUSAGE = viz(3, 'sausage-sketch');
+/** Its alternative version without fog: the whole map on every click (Carlos, 29 December 2026). */
+const SAUSAGE_ALT = viz(3, 'sausage-sketch-alt');
 /** Weekend 3, the sketch on HNSW: one page with all its parts. */
 const HNSW = viz(3, 'hnsw-sketch');
 /** Weekend 3, the sketch on agentic RAG: one page with all its parts. */
@@ -316,6 +318,7 @@ export const weekends: Weekend[] = [
         who: 'Carlos',
         links: [
           { label: 'Where is the sausage?', url: SAUSAGE },
+          { label: 'Where is the sausage? Alternative version', url: SAUSAGE_ALT },
           { label: 'Lonely Socks AG', url: HNSW },
         ],
       },
@@ -364,6 +367,7 @@ export const weekends: Weekend[] = [
       { group: 'Visualizations', label: 'Contrastive learning: the useless shop', url: USELESS_SHOP },
       { group: 'Visualizations', label: 'Contrastive learning: the list of its scenes', url: CONTRASTIVE },
       { group: 'Visualizations', label: 'Search on a map: where is the sausage?', url: SAUSAGE },
+      { group: 'Visualizations', label: 'Search on a map: where is the sausage? Alternative version', url: SAUSAGE_ALT },
       { group: 'Visualizations', label: 'HNSW: Lonely Socks AG', url: HNSW },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels', url: LOST_PARCELS },
       { group: 'Visualizations', label: 'Agentic RAG: the lost parcels, alternative version', url: LOST_PARCELS_DOGS },

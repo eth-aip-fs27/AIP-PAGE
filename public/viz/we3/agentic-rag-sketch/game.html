@@ -346,7 +346,7 @@ window.GAME = {"notes":{"Order slip of Alice":"One blue sock, left foot. It wait
   ["fullscreenchange", "webkitfullscreenchange"].forEach(n => document.addEventListener(n, fullness));
   fullness();
   /* Back: to the slide from which the game was opened */
-  $("back").addEventListener("click", e => { if (/agentic-rag-sketch\/(index\.html)?$/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
+  $("back").addEventListener("click", e => { if (/agentic-rag-sketch\/(index\.html)?(\?|$)/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
   draw();
   if (S.now !== "end" && !touch) $("keys").focus();
 })();

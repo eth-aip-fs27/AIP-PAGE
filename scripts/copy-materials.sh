@@ -194,11 +194,15 @@ copy "$TMP/wbv/w3-rag/competition/page" "$WBV" $WBV_FILES
 echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WBV_FILES | wc -w | tr -d ' ') files to public/viz/we3/wattbot/"
 
 # 14. Weekend 3: the sketch on agentic RAG (The lost parcels), one page, and its video game, for Carlos's review (25 and 29
-# December 2026).
+# December 2026); and its alternative version, told with the dogs of the search page, in a folder of its own (29 December).
 LOST="$SITE/public/viz/we3/agentic-rag-sketch"
 snapshot "$SETUP" lost w3-rag/agentic-rag/sketch
 copy "$TMP/lost/w3-rag/agentic-rag/sketch" "$LOST" index.html game.html
 echo "setup $(commit "$SETUP" | cut -c1-7): 2 files to public/viz/we3/agentic-rag-sketch/"
+LOST_DOGS="$SITE/public/viz/we3/dogs-agentic-rag-sketch"
+mkdir -p "$LOST_DOGS"
+cp "$TMP/lost/w3-rag/agentic-rag/sketch/dogs.html" "$LOST_DOGS/index.html"
+echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/dogs-agentic-rag-sketch/"
 
 # 15. Weekend 3: the exercise on agentic RAG, a notebook with its two helper files and the notes, which its first cell
 # downloads from this site. A new version: w3-rag/agentic-rag/notebook/dev/publish.sh in setup.

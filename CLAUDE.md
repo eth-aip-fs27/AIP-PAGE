@@ -141,10 +141,13 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `8492820`. Its chip stands in the row Friday
-  12:00, Agentic RAG; the page continues HNSW's story. Its bar links the video game beside it, `game.html` (29 December
-  2026: "a "video game" version where you can answer the questions from the customers"), which has no chip of its own.
-  Both load nothing from other hosts and ask search engines to leave them out. A new version: that folder's
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `3d17650`. Its chip stands in the row of the
+  lecture Agentic RAG. Beside it the alternative version, told with the dogs of the search page (29 December 2026:
+  "We're going to create an alternative version. In this alternative version, we're going to try to map this as much as
+  possible to the search with the dogs"): `public/viz/we3/dogs-agentic-rag-sketch/index.html`, `dogs.html` in the same
+  folder of `setup`, with a chip of its own. The bar of both pages links the video game, `game.html` beside the first
+  one (29 December 2026: "a "video game" version where you can answer the questions from the customers"), which has no
+  chip. The three load nothing from other hosts and ask search engines to leave them out. A new version: that folder's
   `source/check/publish.sh`.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts and two
@@ -223,7 +226,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 | Friday 10:00, HNSW | Where is the sausage?, Lonely Socks AG |
 | Friday 10:30, Coffee break | |
 | Friday 11:00, CX HNSW | |
-| Friday 12:00, Agentic RAG | The lost parcels |
+| Friday 12:00, Agentic RAG | The lost parcels, The lost parcels, alternative version |
 | Friday 13:00, Lunch break | |
 | Friday 14:00, CX Agentic RAG | Notebook |
 | Friday 15:00, AI seminar | |
@@ -914,3 +917,8 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 - 2026-12-29: (Carlos's review) weekend 3's sketch "Lonely Socks AG" recopied, setup `8ac1f9c`: in part 2 every question
   of the person waits for the next click, and the socks have their pinks from the first picture on; 35 slides, 224
   clicks. Parts 4 to 7 with the dogs of the search page follow.
+- 2026-12-29: Weekend 3, The lost parcels, setup `3d17650`: an alternative version, told with the dogs of the search
+  page (Carlos: "We're going to create an alternative version", "map this as much as possible to the search with the
+  dogs"): 17 slides, 133 clicks, a folder and a chip of its own. In both versions the second prompt is seen at once to
+  be another task than the first, and when Dave's order slip comes back the search stops: "From here on we run in
+  circles." (16 slides, 85 clicks).

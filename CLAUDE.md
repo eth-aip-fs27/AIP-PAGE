@@ -229,7 +229,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
 | Friday 15:00, AI seminar | |
 | Friday 15:30, Coffee break | |
 | Friday 16:00, AI seminar | |
-| Saturday 08:00, WattBot (Project) | Visualization, Notebook |
+| Saturday 08:00, WattBot (Project) | Visualization; the notebook's one chip is at 09:00 (Carlos, 29 December 2026) |
 | Saturday 09:00, CX WattBot | Notebook |
 | Saturday 10:00, Coffee break | |
 | Saturday 10:30, Project work (Project, TAs) | |
@@ -899,3 +899,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   (`0_cover.html`; Carlos, 29 December: "Make a nice portrait page for the quantum computing visualization"); its chip
   stands on the Friday 15:00 row only ("you only need to put the chip once on the website, not at every hour"); only this
   folder copied.
+- 2026-12-29: weekend 3's agenda: the WattBot notebook has one chip, on the Saturday 09:00 row (Carlos, 29 December:
+  "Keep only 09:00").

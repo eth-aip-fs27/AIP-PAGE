@@ -152,6 +152,7 @@ const WATTBOT = viz(3, 'wattbot');
  * The notebook of weekend 3's in-class competition (WattBot), opened in Colab from this repository on GitHub. Its
  * first cell downloads its helper and data files from this site, public/exercises/we3/wattbot/.
  * Its links carry keepWithGames: the visualization's last scene names the notebook, and the page would leave them off.
+ * One chip in the agenda, on the Saturday 09:00 row (Carlos, 29 December 2026: "Keep only 09:00").
  */
 const WATTBOT_NOTEBOOK =
   'https://colab.research.google.com/github/eth-aip-fs27/AIP-PAGE/blob/main/public/exercises/we3/wattbot/wattbot_template.ipynb';
@@ -340,10 +341,7 @@ export const weekends: Weekend[] = [
         time: '08:00',
         title: 'WattBot',
         type: 'project',
-        links: [
-          { label: 'Visualization', url: WATTBOT },
-          { label: 'Notebook', url: WATTBOT_NOTEBOOK, keepWithGames: true },
-        ],
+        links: [{ label: 'Visualization', url: WATTBOT }],
       },
       {
         time: '09:00',

@@ -901,3 +901,6 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   folder copied.
 - 2026-12-29: weekend 3's agenda: the WattBot notebook has one chip, on the Saturday 09:00 row (Carlos, 29 December:
   "Keep only 09:00").
+- 2026-12-29: weekend 1's linear algebra module recopied, w1-cx-private `fcb71d8` (R35; Carlos, 29 December): phi, ReLU and
+  sigmoid stand under their lamps; scene 50, after the menu: the universal approximation theorem. 50 scenes, the functions
+  beside the road `#part-6&51` to `#part-6&58`; only this folder copied.

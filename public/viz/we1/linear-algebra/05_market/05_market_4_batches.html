@@ -2862,8 +2862,9 @@ doc.addEventListener("webkitfullscreenchange", syncFull);
 D.run = function (SC, o) {
 o = o || {};
 var T = D.T, F = D.FOOT, N = SC.length, first = o.first || 1, R = SC.filter(function (sc) { return !sc.side; }).length;
+var menu = o.menu == null ? R - 1 : o.menu;
 var total = o.total || first + R - 1;
-function place(idx) { return Math.min(idx, R - 1); }
+function place(idx) { return idx < R ? idx : menu; }
 var suffix = o.suffix || "AI Project";
 var q = new URLSearchParams(location.search);
 function footer(S, idx, onBack, onNext) {
@@ -3348,6 +3349,27 @@ function setHash() {
 history.replaceState(null, "", "#" + (first + cur) + (beat > 1 ? "." + beat : ""));
 fade(S, beat);
 }
+var asking = 0;
+function moving() {
+if ((S.plays || []).some(function (f) { return f(); })) return true;
+return stage.getAnimations({ subtree: true }).some(function (an) {
+var e = an.effect;
+return an.playState === "running" && e && isFinite(e.getComputedTiming().endTime) && !(e.target && S.foot.next.contains(e.target));
+});
+}
+function signal() {
+if (!o.ask || still) return;
+global.clearTimeout(asking);
+var n = S.foot.next, off = n.classList.contains("off"), held = !off && !!S.holds && S.holds(), busy = !off && !held && moving();
+n.classList.toggle("waits", busy || held);
+n.classList.toggle("asks", !off && !busy && !held);
+if (busy || S.holds) asking = global.setTimeout(signal, 80);
+}
+function played() {
+if (!o.ask || still) return;
+S.foot.next.classList.remove("asks");
+signal();
+}
 function go(idx, b) {
 cur = Math.max(0, Math.min(N - 1, idx));
 var kept = S && !still ? S.inkSet() : null;
@@ -3363,17 +3385,18 @@ setHash();
 if (still) { S.apply(beat, false); return; }
 S.apply(0, false);
 void stage.offsetWidth;
-requestAnimationFrame(function () { S.apply(beat, true, b === "last"); });
+if (o.ask) S.foot.next.classList.add("waits");
+requestAnimationFrame(function () { S.apply(beat, true, b === "last"); played(); });
 }
 function next() {
-if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); }
-else if (cur >= R) go(R - 1, "last");
+if (beat < S.beats) { beat += 1; S.apply(beat, true); setHash(); played(); }
+else if (cur >= R) go(menu, "last");
 else if (cur < R - 1) go(cur + 1, 1);
 else if (o.next) location.href = o.next;
 }
 function back() {
-if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); }
-else if (cur >= R) go(R - 1, "last");
+if (beat > 1) { beat -= 1; S.apply(beat, true); setHash(); played(); }
+else if (cur >= R) go(menu, "last");
 else if (cur > 0) go(cur - 1, "last");
 else if (o.prev) location.href = o.prev;
 }

@@ -81,7 +81,8 @@ export const downloadZip = (file: string): string =>
 const linearAlgebra = (page: string): string => viz(1, 'linear-algebra', page);
 /** Parts 1 to 3 of the visualization; coding exercise sessions 1 to 3 as detours. */
 const LINEAR_ALGEBRA = linearAlgebra('06_recaps/06_recaps_1_linear_algebra.html');
-/** Parts 4 to 6 (the carrier's fee, the neural network, eight functions); sessions 4 and 5 as detours. */
+/** Parts 4 to 6 (the carrier's fee, the neural network, eight functions, the universal approximation theorem);
+ * sessions 4 and 5 as detours. */
 const NEURAL_NETWORKS = linearAlgebra('06_recaps/06_recaps_2_neural_networks.html');
 /** The market, a supermarket: pages 1 to 4; coding exercise sessions 1 to 3 as detours from pages 1 to 3. */
 const MARKET = linearAlgebra('06_recaps/06_recaps_3_market.html');

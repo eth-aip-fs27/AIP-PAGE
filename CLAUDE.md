@@ -136,7 +136,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `8ac1f9c`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `setup`, `w3-rag/hnsw/sketch/`, commit `d6106d9`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
@@ -940,3 +940,7 @@ together with their exercises, in the spreadsheet and here.
   algorithms"; "yes, change the master sheet and the site like this"): weekend 3's Friday in the new order, the spreadsheet
   first, then this site: 10:00 search algorithms and agentic RAG, 11:00 its exercise, 12:00 HNSW, 14:00 its exercise; the
   Materials list in the same order.
+- 2026-12-29: (Carlos's review) weekend 3's sketch "Lonely Socks AG" recopied, setup `d6106d9`: parts 4 to 7 are told
+  with the dogs of the search page: a pack at one place on the highway, at three places at most on the street, at six
+  for a new sock; a little grill stands at the place of the sock, paw prints in place of ticks; the greedy search is
+  out; 40 slides, 479 clicks.

@@ -141,7 +141,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `bbf86a7`. Its chip stands in the row Friday
+  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `33ff80e`. Its chip stands in the row Friday
   12:00, Agentic RAG; the page continues HNSW's story. Its bar links the video game beside it, `game.html` (29 December
   2026: "a "video game" version where you can answer the questions from the customers"), which has no chip of its own.
   Both load nothing from other hosts and ask search engines to leave them out. A new version: that folder's
@@ -870,3 +870,7 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   them; part 6: a slide with step, ReLU and sigmoid lamps, and each function with a network of its own, two to four layers.
 - 2026-12-29: Weekend 3, the sketch on agentic RAG: a video game beside the page, `game.html`, linked by "Play the game"
   in its bar: eleven customers, a search by keywords, an answer field (setup `bbf86a7`).
+- 2026-12-29: Weekend 3, the sketch on agentic RAG (Carlos: "I want something more visual for part 2. An encoder appears
+  and uses the query to find a matching doc", "Skip the part on "which name first?""): an encoder finds the note, a
+  language model reads it, first for the town, then for the named entities, which go back to the encoder; five parts, 16
+  slides, 84 clicks; the video game in the page's colours (setup `33ff80e`).

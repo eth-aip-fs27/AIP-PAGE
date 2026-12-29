@@ -56,6 +56,11 @@ display: flex; align-items: center; justify-content: center; font: 700 var(--dlR
 background: transparent; color: var(--dlInk); border: 2px solid var(--dlInk); border-radius: 0; cursor: pointer; }
 .btn.solid { background: var(--dlInk); color: var(--dlWhite); }
 .btn.off { opacity: 0.25; cursor: default; }
+.btn.solid.waits { background: transparent; color: var(--dlGrey); border-color: var(--dlGrey); }
+.btn.asks::before, .btn.asks::after { content: ""; position: absolute; inset: -4px; border: 7px solid var(--dlInk); pointer-events: none;
+animation: dlAsks 1.4s ease-out infinite; }
+.btn.asks::after { animation-delay: 0.35s; opacity: 0; }
+@keyframes dlAsks { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.22, 1.5); opacity: 0; } 100% { transform: scale(1.22, 1.5); opacity: 0; } }
 .btn[hidden] { display: none; }
 .sq { position: absolute; width: 24px; height: 24px; box-sizing: border-box; border: 2.5px solid var(--dlInk); }
 .sq.on { background: var(--dlInk); }

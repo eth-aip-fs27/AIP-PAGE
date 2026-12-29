@@ -131,7 +131,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
   `softmax_rows.html`; the speed dating's two scenes stand on `1_speed_dating.html`, the shop's two on
   `3_useless_shop.html`, and the addresses of the old second and fourth page lead to their slides there), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `b788812`. Linked on weekend 3's page; its files load nothing from other
+  `w3-rag/contrastive-learning/sketch/`, commit `8492820`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
@@ -887,3 +887,5 @@ list, sketches too. The spreadsheet's agenda still changes: read it again before
   December)
 - 2026-12-29: weekend 3's Matchmaker sketch recopied, setup `17efb4e`: Next is grey while a click plays and pulses once
   the picture stands (Carlos, 29 December)
+- 2026-12-29: weekend 3's speed dating and useless shop recopied, setup `8492820`: Next is grey while a click plays and
+  pulses once the picture stands (Carlos, 29 December)

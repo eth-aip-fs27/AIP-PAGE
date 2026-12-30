@@ -4180,9 +4180,6 @@ A.LOAD = [58, 140, 168, 118];
 var VAN = { wheels: [[94, 307], [336, 307]], r: 33 };
 function beam(w0) { return [220, 160, 100, 50].map(function (q) { var u = q / 220, w = w0 * u; return p("M420,226 L" + f(420 + w) + "," + f(226 - 34 * u) + " V" + f(246 + 96 * u) + " L420,246 Z", "Amber", null, 0, 0.17); }).join(""); }
 function headlamp(on) { return p("M424,222 L424,248 L404,248 C397,242 397,229 404,222 Z", on ? "White" : "Line", "Ink", 3.4); }
-A.headlight = function (w) {
-return [1, 0.84, 0.68, 0.52, 0.36, 0.2].map(function (u) { return p("M420,226 L" + f(420 + w * u) + "," + f(226 - 6 * u) + " L" + f(420 + w * u * 0.93) + "," + f(246 + 92 * u) + " L420,246 Z", "Amber", null, 0, 0.13); }).join("") + headlamp(true);
-};
 var STOW = { k: 0.55, x: [60.7, 112.7, 164.7], y: 199.8, up: 23.1, n: [3, 3, 2], heap: [-128, 293.8] };
 function stowed() {
 var out = "", q = 0, all = 8;
@@ -4284,16 +4281,6 @@ out += r(796, 140, 992, 630, wall, "Ink", 4) + (night ? "" : r(798, 152, 988, 12
 if (!night) out += p("M" + SIGN.x + "," + (SIGN.y + SIGN.h + 12) + " h" + (SIGN.w + 12) + " v-" + (SIGN.h - 4) + " h-12 v" + (SIGN.h - 16) + " h-" + SIGN.w + " Z", "Line");
 return out + pane(0, o) + (o.door ? doorway(night) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55) : pane(1, o));
 };
-A.lantern = function (x, y0, y1) {
-return p(ell(x + 12, y1 - 2, 44, 7), "Ink", null, 0, 0.35) + st([["M" + x + "," + (y0 + 30) + " V" + (y1 - 8), 11], ["M" + (x - 17) + "," + (y1 - 14) + " h34 v12 h-34 Z"], ["M" + (x - 30) + "," + (y0 + 34) + " L" + (x - 17) + "," + (y0 - 4) + " h34 L" + (x + 30) + "," + (y0 + 34) + " Z"]],
-l("M" + x + "," + (y0 + 30) + " V" + (y1 - 8), "Ink", 11) + l("M" + (x - 2) + "," + (y0 + 44) + " V" + (y1 - 18), "Ghost", 2.6) + r(x - 17, y1 - 14, 34, 12, "Ink") + p("M" + (x - 30) + "," + (y0 + 34) + " L" + (x - 17) + "," + (y0 - 4) + " h34 L" + (x + 30) + "," + (y0 + 34) + " Z", "Ink"), 2, 0) +
-p("M" + (x - 19) + "," + (y0 + 28) + " L" + (x - 11) + "," + (y0 + 4) + " h22 L" + (x + 19) + "," + (y0 + 28) + " Z", "Unlit");
-};
-A.lanternLight = function (x, y0, y1, x0, x1) {
-var a = y0 + 34, u = (x - 30 - x0) / (y1 - a), left = x0 < FRAME[0] ? "L" + FRAME[0] + "," + f(a + (x - 30 - FRAME[0]) / u) + " V" + y1 : "L" + x0 + "," + y1;
-return p("M" + (x - 30) + "," + a + " H" + (x + 30) + " L" + x1 + "," + y1 + " H" + Math.max(x0, FRAME[0]) + " " + left.replace(/^(L\S+) V.*$/, "$1") + " Z", "Amber", null, 0, 0.2) +
-p("M" + (x - 19) + "," + (y0 + 28) + " L" + (x - 11) + "," + (y0 + 4) + " h22 L" + (x + 19) + "," + (y0 + 28) + " Z", "White", "Amber", 5);
-};
 function cloth(n, x0, x1, y0, a0, a1, y1) {
 var out = "", dw = (a1 - a0) / n, tw = (x1 - x0) / n, i, a, t;
 for (i = 0; i < n; i += 1) {
@@ -4357,18 +4344,10 @@ return st([[pole], [foot], [ell(cx, cy, q, q)], [plate]], p(pole, "Ghost") + r(c
 p("M" + f(cx - 50) + "," + f(cy - 22) + " A54,54 0 0 1 " + f(cx - 6) + "," + f(cy - 54), null, "Line", 7) + p(plate, "Ink") + r(x + 6, y - 9, w - 12, 4, "Ghost"));
 };
 A.dialAt = function (x, y, w) { return [x + w + 62, y - 236]; };
-A.scaleHand = function (x, y, w, deg) {
-var c0 = A.dialAt(x, y, w);
-return '<g transform="translate(' + f(c0[0]) + "," + f(c0[1]) + ") rotate(" + deg + ')">' + p("M-5,12 L-3,-54 L0,-60 L3,-54 L5,12 Z", "LimeWord", "Ink", 2) + e(0, 0, 10, 10, "Ink") + e(0, 0, 3.4, 3.4, "White") + "</g>";
-};
 A.boardBox = function (x, y, w, j) { var c0 = A.dialAt(x, y, w); return [c0[0] - 92 + 94 * j, c0[1] - 182, 90, 92]; };
 A.board = function (x, y, w) {
 var a = A.boardBox(x, y, w, 0), b = A.boardBox(x, y, w, 1), c0 = A.dialAt(x, y, w);
 return r(c0[0] - 12, a[1] + 80, 24, 40, "Ink") + r(a[0] - 8, a[1] - 8, 200, 108, "Ink") + r(a[0], a[1], a[2], a[3], "Unlit") + r(b[0], b[1], b[2], b[3], "Unlit");
-};
-A.boardPanel = function (x, y, w, j) {
-var b = A.boardBox(x, y, w, j);
-return r(b[0], b[1], b[2], b[3], "White") + p("M" + b[0] + "," + b[1] + " h60 l-32,92 h-28 Z", "Line", null, 0, 0.5) + D.drawing(j ? "weight" : "coin", b[0] + 45, b[1] + 6, 80);
 };
 A.FLOOR = [898, 966];
 A.floor = function (at) {
@@ -4462,13 +4441,13 @@ fr.push({ transform: "translate(0px," + D.f2(i === n ? 0 : y) + "px)", composite
 Q.anim(j, inside(it), fr, { duration: end });
 });
 def("till", "count up", "Emerge", function (S, it, o, p) {
-var f = it.el.querySelector(".fig") || it.el.querySelector("text"), last = f.textContent, stops = [0].concat(o.sums || [], [parseFloat(last)]), d = Q.delay(it, p), W = o.dur || T.Emerge, live = true;
+var f = it.el.querySelector(".fig") || it.el.querySelector("text"), last = f.textContent, stops = [0].concat(o.sums || [], [parseFloat(last.replace("\u2212", "-"))]), d = Q.delay(it, p), W = o.dur || T.Emerge, live = true;
 var j = Q.job(S, Q.restore(it, function () { live = false; f.textContent = last; }));
 var a = Q.anim(j, it.el, [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1 }], { duration: W, delay: d }), dec = (last.split(".")[1] || "").length;
 (function tick() {
 if (!live) return;
 var u = Math.min(1, Math.max(0, ((a.currentTime || 0) - d) / W)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(u)), x = u - i;
-f.textContent = u >= stops.length - 1 ? last : (stops[i] + (stops[i + 1] - stops[i]) * (1 - (1 - x) * (1 - x))).toFixed(dec);
+f.textContent = u >= stops.length - 1 ? last : (stops[i] + (stops[i + 1] - stops[i]) * (1 - (1 - x) * (1 - x))).toFixed(dec).replace("-", "\u2212");
 window.requestAnimationFrame(tick);
 })();
 });
@@ -4686,6 +4665,14 @@ j = Q.job(S, Q.restore(it, function () { if (h) h.remove(); }));
 if (p.role !== "play") Q.anim(j, it.el, [0, 0.85, 0.2, 0.95, 0.45, 1].map(function (q, i) { return { offset: i / 5, opacity: q, easing: "steps(1, end)" }; }), { duration: o.dur || 240, delay: d });
 if (h) Q.anim(j, h.firstElementChild, [{ transform: "scale(0.4)", opacity: 0 }, { offset: 0.25, transform: "scale(0.85)", opacity: o.o || 0.75 }, { transform: "scale(1.2)", opacity: 0 }], { duration: o.glow || 620, delay: d, easing: "ease-out" });
 });
+var STEP = [0.42, 0.06, 0.46, 1];
+function ease(o) { return o.ease || "cubic-bezier(" + STEP.join(",") + ")"; }
+window.FX.when = function (u) {
+var a = 0, b = 1, k, t;
+function at(p, q, s) { return 3 * p * s * (1 - s) * (1 - s) + 3 * q * s * s * (1 - s) + s * s * s; }
+for (k = 0; k < 30; k += 1) { t = (a + b) / 2; if (at(STEP[1], STEP[3], t) < u) a = t; else b = t; }
+return at(STEP[0], STEP[2], (a + b) / 2);
+};
 def("cut", "gone at once", "Fade", function (S, it) { Q.job(S, Q.restore(it)).clean(); });
 };
 
@@ -4900,47 +4887,17 @@ IT.forEach(function (it, j) {
 S.svg(A.signPanel(j), o.sign == null ? { cls: "set", still: true } : { cls: "set", delay: o.sign + 170 * j, motion: "flicker" });
 });
 }
-var OPEN = {
-1: function (S) {
-front(S, { time: "morning", open: 100, sign: 250 });
-buyer(S, "anna", 556, 417, 1.12, [0, 0, 0], { motion: { name: "walk", dx: -330, dur: 1100, delay: 250 } });
-},
-2: function (S) {
-front(S, { time: "noon", door: 450 });
-buyer(S, "anna", 468, 476, 0.95, [0, 0, 0], { motion: { name: "walk", dx: -300, dur: 1100, delay: 250 } });
-buyer(S, "marco", 930, 476, 0.95, [0, 0, 0], { motion: { name: "walk", dx: -300, dur: 1100, delay: 100 } });
-},
-3: function (S) {
-var sc = [1056, 799, 330], a = A.dialAt.apply(A, sc);
-front(S, { time: "late", bare: true });
-S.svg(A.scale.apply(A, sc) + A.board.apply(A, sc), { cls: "set", still: true });
-S.svg(A.scaleHand(sc[0], sc[1], sc[2], 66), { motion: { name: "swing", about: a, from: -110, dur: 1300, delay: 900 } });
-[0, 1].forEach(function (j) { S.svg(A.boardPanel(sc[0], sc[1], sc[2], j), { cls: "set", delay: 700 + 260 * j, motion: "flicker" }); });
-buyer(S, "anna", 416, 476, 0.95, X[0], { motion: { name: "walk", dx: -300, dur: 1100, delay: 250 } });
-buyer(S, "marco", 888, 476, 0.95, X[1], { motion: { name: "walk", dx: -300, dur: 1000, delay: 0 } });
-},
-4: function (S) {
+function title4(S) {
 var x = 1150, k = 1.26, y = 799 - 340 * k;
 front(S, { time: "evening" });
 S.svg(A.at(A.vanShadow() + A.flip(A.van({ beam: true }), 430), x, y, k), { motion: { name: "drive", dx: 420, dur: 1100, k: k, flip: true, delay: 200 } });
 buyer(S, "anna", 612, 459, 1, X[0], { motion: { name: "walk", dx: -300, dur: 900 } });
-},
-5: function (S) {
-var x = 1150, k = 1.26, y = 799 - 340 * k, lamp = [762, 300, 799];
-front(S, { time: "night", off: true, lit: [480, 640, 320], sign: 800 });
-S.svg(A.lantern.apply(A, lamp), { cls: "set", still: true });
-S.svg(A.lanternLight.apply(A, lamp.concat(640, 960)), { cls: "set", delay: 120, motion: "flicker" });
-S.svg(A.at(A.vanShadow() + A.flip(A.van({ open: true }), 430), x, y, k), { cls: "set", still: true });
-S.svg(A.at(A.heap([3, 2, 1], 1), 954, 797), { cls: "set", still: true });
-S.svg(A.at(A.flip(A.headlight(272), 430), x, y, k), { cls: "set", delay: 1250, motion: "flicker" });
 }
-};
-function separator(n) {
+function separator(n, open) {
 return { title: "Part " + n, road: true, build: function (S) {
 say(S, this, [{ text: LEAD[n - 1], in: 1 }], n === 6 ? { w: 540 } : null);
-if (!OPEN[n]) { D.road(S, PARTS, n); return; }
-OPEN[n](S);
-stops(S, n, { lit: n === 5 ? 1500 : 900 });
+open(S);
+stops(S, n, { lit: n === 5 ? 1500 : (n === 6 ? 1300 : 900) });
 } };
 }
 function capt(S, text, o) {
@@ -5400,7 +5357,7 @@ bs.slice(1).forEach(function (b, k) { S.glide(it, at + k + 1, { by: [b[c[0]] - b
 return bs.map(function (b) { return [b[0], b[1], b[2] - b[0], b[3] - b[1]]; });
 }
 var P4 = [
-separator(4),
+separator(4, title4),
 { title: "Sending the purchases home", build: function (S) {
 var xs = [F(S, "x1", X[0]), F(S, "x2", X[1]), F(S, "Lea x", M.lea)];
 var ps = [["x1W", 0], ["x2W", 1], ["Lea xW", 2]].map(function (q) { return F(S, q[0], vecmat(xs[q[1]], WR)); });
@@ -5776,7 +5733,7 @@ o.next = n < PAGES.length ? PAGES[n].file : "../03_exercises/03_exercises_1_inne
 if (n > 1) o.prev = PAGES[n - 2].file + "#" + (first - 1) + "." + PAGES[n - 2].end;
 }
 o.first = first;
-if (n < 6) D.depth({ shadow: 8 });
+D.depth({ shadow: 8 });
 if (menuAt(scenes) >= 0) { o.menu = menuAt(scenes); scenes[o.menu].start(q); }
 if (n > 0) recap(scenes, o, PAGES[n - 1].end);
 o.ask = true;

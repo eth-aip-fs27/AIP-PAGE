@@ -193,7 +193,7 @@ animation: dlAsks 1.4s ease-out infinite; }
 .e, .stmt, .pn .halo, .pn .face, .pn .fig, .lt { transition: none !important; }
 }
 </style>
-<script>AIPpart(37)</script>
+<script>AIPpart(36)</script>
 <style id="text-size">html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }</style>
 </head>
 <body>
@@ -2956,7 +2956,7 @@ clip: clip, ease: EASE, fitLayers: fitLayers } };
 })(window);
 
 </script>
-<script>AIPpart(71)</script>
+<script>AIPpart(70)</script>
 <script id="aip-engine">
 (function (global) {
 "use strict";
@@ -3538,7 +3538,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fromHash);
 })(window);
 
 </script>
-<script>AIPpart(77)</script>
+<script>AIPpart(76)</script>
 <script id="aip-recap-piece">
 (function (global) {
 "use strict";
@@ -4057,7 +4057,7 @@ window.AIP_MODEL = {
 };
 
 </script>
-<script>AIPpart(85)</script>
+<script>AIPpart(84)</script>
 <script id="aip-art">
 window.ART = function (D) {
 "use strict";
@@ -4188,11 +4188,23 @@ A.shadow = function () { return p("M22,332 L462,332 L492,349 L52,349 Z", "Ghost"
 var FRAME = A.FRAME = [704, 96, 1120, 710], GY = 770, SHOPX = 1292;
 A.ROAD = { x: 96, y: 806, w: 1728, h: 54 };
 A.SHUTTERS = [[848, 486, 490, 218], [1412, 486, 296, 284]];
+var SUN = { morning: [744, 268], noon: [744, 156], late: [744, 226] };
+A.sun = function (x, y, q) {
+var d = "", k, a;
+for (k = 0; k < 12; k += 1) { a = Math.PI * k / 6; d += "M" + f(x + (q + 9) * Math.cos(a)) + "," + f(y + (q + 9) * Math.sin(a)) + " L" + f(x + (q + 18) * Math.cos(a)) + "," + f(y + (q + 18) * Math.sin(a)) + " "; }
+return e(x, y, q, q, "Amber", "AmberHalo", 3) + l(d, "Amber", 5) + l("M" + f(x - q * 0.6) + "," + f(y - q * 0.1) + " A" + f(q * 0.62) + "," + f(q * 0.62) + " 0 0 1 " + f(x - q * 0.05) + "," + f(y - q * 0.62), "White", 4);
+};
 function sky(o) {
-var x = FRAME[0], y = FRAME[1], w = FRAME[2], h = GY - y;
+var x = FRAME[0], y = FRAME[1], w = FRAME[2], h = GY - y, q = SUN[o.time];
 if (o.time === "night") return r(x, y, w, h, "Box");
 var out = r(x, y, w, h, "White") + r(x, y, w, h, o.time === "evening" ? "Rose" : (o.time === "late" ? "Amber" : "Sky"), null, 0, o.time === "noon" ? 0.36 : 0.26);
-return out + p("M704,96 L960,96 L704,330 Z M1080,96 L1250,96 L704,640 L704,470 Z", "White", null, 0, 0.55);
+return out + p("M704,96 L960,96 L704,330 Z M1080,96 L1250,96 L704,640 L704,470 Z", "White", null, 0, 0.55) + (q ? A.sun(q[0], q[1], 24) : "");
+}
+A.DOOR = [1410, 486, 300, 284];
+function doorway(night) {
+var x = 1410, y = 486, out = r(x, y, 300, 284, "Unlit") + p("M" + x + ",486 h300 v198 h-300 Z", night ? "Amber" : "Editor") + r(x + 26, y + 38, 248, 14, "Grey") + r(x + 26, y + 150, 248, 12, "Grey");
+GOOD.forEach(function (g, k) { out += D.drawing(g[1], x + 72 + 78 * k, y + 64, 88); });
+return out + p("M" + x + ",770 L" + (x + 34) + ",684 H" + (x + 266) + " L" + (x + 300) + ",770 Z", "Line") + p("M" + x + ",684 h300", null, "Ghost", 4) + r(x, y, 300, 284, null, "Ink", 6) + r(x - 2, y, 20, 284, "Ink") + r(x + 282, y, 20, 284, "Ink");
 }
 A.street = function (o) {
 o = o || {};
@@ -4205,7 +4217,10 @@ for (i = 0; i < 4; i += 1) out += r(1802, 272 + 118 * i, 22, 70, win);
 out += r(796, 140, 992, 630, wall, "Ink", 4) + (night ? "" : r(798, 152, 988, 12, "Line")) + r(780, 124, 1024, 28, "Ink");
 if (!night) out += p("M" + SIGN.x + "," + (SIGN.y + SIGN.h + 12) + " h" + (SIGN.w + 12) + " v-" + (SIGN.h - 4) + " h-12 v" + (SIGN.h - 16) + " h-" + SIGN.w + " Z", "Line");
 out += r(846, 486, 494, 218, "White") + r(846, 486, 494, 218, tint, null, 0, op) + p("M846,704 L986,486 L1080,486 L940,704 Z M1030,704 L1170,486 L1206,486 L1066,704 Z", "White", null, 0, night ? 0.25 : 0.75);
-out += (o.window || "") + r(846, 486, 494, 218, null, "Ink", 5) + l("M1093,486 L1093,704", "Ink", 5) + r(832, 704, 522, 16, "Grey");
+if (!o.bare) out += r(1108, 606, 220, 8, "Grey") + GOOD.map(function (g, k) { return D.drawing(g[1], 1146 + 72 * k, 606 - 78, 78); }).join("");
+out += p("M1180,704 L1300,486 L1330,486 L1210,704 Z", "White", null, 0, night ? 0.2 : 0.45);
+out += r(846, 486, 494, 218, null, "Ink", 5) + l("M1093,486 L1093,704", "Ink", 5) + r(832, 704, 522, 16, "Grey");
+if (o.door) return out + doorway(night) + r(846, 486, 494, 30, "Ghost", null, 0, 0.55) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55);
 out += r(1410, 486, 300, 284, "White") + r(1410, 486, 300, 284, tint, null, 0, op) + p("M1410,714 L1540,486 L1624,486 L1462,770 L1410,770 Z", "White", null, 0, night ? 0.25 : 0.75) +
 r(1410, 486, 300, 284, null, "Ink", 5) + l("M1560,486 L1560,770", "Ink", 5) + l("M1542,604 L1542,664 M1578,604 L1578,664", "Ink", 7);
 return out + r(846, 486, 494, 30, "Ghost", null, 0, 0.55) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55);
@@ -4278,9 +4293,35 @@ for (k = 0; k < 7; k += 1) lines += "M" + (x + 14 + 43 * k) + "," + (y + 5) + " 
 return p("M" + (x + 30) + "," + (y1 - 6) + " h" + w + " l24,18 h-" + w + " Z", "Ghost", null, 0, 0.3) +
 st([[pole], [top], [body]], p(pole, "Grey") + p(body, "White") + r(x, y + 28, w, 12, "Line") + p(top, "Ink") + l(lines, "Ghost", 4));
 };
+A.plate = function (cx, y, w, on) {
+var h = w / 2;
+return p("M" + f(cx - h + 16) + "," + f(y - 15) + " H" + f(cx + h - 8) + " L" + f(cx + h + 12) + "," + f(y + 15) + " H" + f(cx - h - 4) + " Z", on ? "Lime" : "Ghost", "Ink", 4) +
+l("M" + f(cx - h + 6) + "," + f(y) + " H" + f(cx + h + 2), on ? "LimeWord" : "Grey", 3) + (on ? l("M" + f(cx - h + 22) + "," + f(y - 10) + " H" + f(cx + h - 14), "White", 3, 0.8) : "");
+};
+A.scale = function (x, y, w) {
+var c0 = A.dialAt(x, y, w), cx = c0[0], cy = c0[1], q = 82, d = "", k, a;
+for (k = -4; k <= 4; k += 1) { a = (k * 30 - 90) * Math.PI / 180; d += "M" + f(cx + 58 * Math.cos(a)) + "," + f(cy + 58 * Math.sin(a)) + " L" + f(cx + 69 * Math.cos(a)) + "," + f(cy + 69 * Math.sin(a)) + " "; }
+var plate = "M" + x + "," + (y - 12) + " H" + (x + w) + " L" + (x + w + 18) + "," + y + " H" + (x - 30) + " Z", pole = "M" + (cx - 17) + "," + (cy + 40) + " h34 V" + (y - 10) + " h-34 Z", foot = "M" + (cx - 48) + "," + (y - 12) + " l12,-22 h72 l12,22 Z";
+return st([[pole], [foot], [ell(cx, cy, q, q)], [plate]], p(pole, "Ghost") + r(cx + 5, cy + 40, 12, y - cy - 74, "Grey") + p(foot, "Grey") + e(cx, cy, q, q, "Grey") + e(cx, cy, q - 9, q - 9, "White", "Ink", 4) + l(d, "Ink", 5) +
+p("M" + f(cx - 50) + "," + f(cy - 22) + " A54,54 0 0 1 " + f(cx - 6) + "," + f(cy - 54), null, "Line", 7) + p(plate, "Ink") + r(x + 6, y - 9, w - 12, 4, "Ghost"));
+};
+A.dialAt = function (x, y, w) { return [x + w + 62, y - 236]; };
+A.scaleHand = function (x, y, w, deg) {
+var c0 = A.dialAt(x, y, w);
+return '<g transform="translate(' + f(c0[0]) + "," + f(c0[1]) + ") rotate(" + deg + ')">' + p("M-5,12 L-3,-54 L0,-60 L3,-54 L5,12 Z", "LimeWord", "Ink", 2) + e(0, 0, 10, 10, "Ink") + e(0, 0, 3.4, 3.4, "White") + "</g>";
+};
+A.boardBox = function (x, y, w, j) { var c0 = A.dialAt(x, y, w); return [c0[0] - 92 + 94 * j, c0[1] - 182, 90, 92]; };
+A.board = function (x, y, w) {
+var a = A.boardBox(x, y, w, 0), b = A.boardBox(x, y, w, 1), c0 = A.dialAt(x, y, w);
+return r(c0[0] - 12, a[1] + 80, 24, 40, "Ink") + r(a[0] - 8, a[1] - 8, 200, 108, "Ink") + r(a[0], a[1], a[2], a[3], "Unlit") + r(b[0], b[1], b[2], b[3], "Unlit");
+};
+A.boardPanel = function (x, y, w, j) {
+var b = A.boardBox(x, y, w, j);
+return r(b[0], b[1], b[2], b[3], "White") + p("M" + b[0] + "," + b[1] + " h60 l-32,92 h-28 Z", "Line", null, 0, 0.5) + D.drawing(j ? "weight" : "coin", b[0] + 45, b[1] + 6, 80);
+};
 A.FLOOR = [898, 966];
-A.floor = function () {
-var y0 = A.FLOOR[0], y1 = A.FLOOR[1], h = y1 - y0, s = r(0, y0, 1920, h, "Editor") + r(0, y0 - 14, 1920, 14, "Line"), d = "", x;
+A.floor = function (at) {
+var y0 = (at || A.FLOOR)[0], y1 = (at || A.FLOOR)[1], h = y1 - y0, s = r(0, y0, 1920, h, "Editor") + r(0, y0 - 14, 1920, 14, "Line"), d = "", x;
 for (x = -40; x < 1960; x += 160) d += " M" + f(960 + (x - 960) * 0.94) + "," + y0 + " L" + f(960 + (x - 960) * 1.1) + "," + y1;
 return s + l(d, "Line", 3) + l("M0," + y1 + " H1920", "Line", 4);
 };
@@ -4300,6 +4341,7 @@ return A;
 };
 
 </script>
+<script>AIPpart(89)</script>
 <script id="aip-fx">
 window.FX = function (D) {
 "use strict";
@@ -4426,7 +4468,7 @@ Q.anim(j, h.firstElementChild, [{ transform: "translate(0px,0%)", easing: "cubic
 });
 });
 def("doors", "the doors slide apart", "GlideAside", function (S, it, o, p) {
-var b = o.box, h = box(S, b, "overflow:hidden;"), w = b[2] / 2, j = Q.job(S, gone(it, h)), d = Q.delay(it, p);
+var b = o.box, h = box(S, b, "overflow:hidden;", o.under), w = b[2] / 2, j = Q.job(S, gone(it, h)), d = Q.delay(it, p);
 [0, 1].forEach(function (k) {
 var g = document.createElement("div");
 g.style.cssText = "position:absolute; top:0; left:" + D.f2(k * w) + "px; width:" + D.f2(w) + "px; height:100%; box-sizing:border-box; border:14px solid " + V("Ink") + "; background:" + V("Editor");
@@ -4450,11 +4492,37 @@ var b = S.local(it), j = Q.job(S, Q.restore(it)), x0 = b[0] - 4, x1 = b[0] + b[2
 Q.anim(j, it.el, [{ clipPath: o.left ? Q.clip(x1 - 1, y0, x1, y1, it) : Q.clip(x0, y0, x0 + 1, y1, it), easing: "cubic-bezier(0.35,0,0.25,1)" }, { clipPath: Q.clip(x0, y0, x1, y1, it) }],
 { duration: o.dur || 360, delay: Q.delay(it, p) });
 });
+def("swing", "swing", "GlideAside", function (S, it, o, p) {
+var j = Q.job(S, Q.restore(it)), pl = S.placeAt(it, S.beat), W = o.dur || 1100, n = 26, fr = [], i, t, a, c = Q.pivot(S, it, { pivot: o.about });
+for (i = 0; i <= n; i += 1) {
+t = i / n;
+a = i === n ? 0 : o.from * Math.exp(-5.2 * t) * Math.cos(2 * Math.PI * 2.4 * t);
+fr.push({ offset: t, transform: Q.kf(pl) + Q.about(c, "rotate(" + D.f2(a) + "deg)") });
+}
+Q.anim(j, it.el, fr, { duration: W, delay: Q.delay(it, p) });
+});
+function soft(a) { return a * a * (3 - 2 * a); }
+def("turn", "a row turns into a column", "Fly", function (S, it, o, p) {
+var pl = S.placeAt(it, S.beat), c = Q.pivot(S, it, { pivot: o.about }), j = Q.job(S, Q.restore(it)), n = 12, fr = [], i, a;
+for (i = 0; i <= n; i += 1) {
+a = soft(i / n);
+fr.push({ offset: i / n, transform: Q.kf(pl) + Q.about(c, "rotate(" + D.f2(-90 * (1 - a)) + "deg) scale(" + D.f2(o.k[1] + (1 - o.k[1]) * a) + "," + D.f2(o.k[0] + (1 - o.k[0]) * a) + ")") });
+}
+Q.anim(j, it.el, fr, { duration: o.dur || 700, delay: Q.delay(it, p) });
+Q.anim(j, it.el, [{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+});
+def("beat", "swells once", "PopIn", function (S, it, o, p) {
+var pl = S.placeAt(it, S.beat), c = Q.pivot(S, it, null), C = S.centerOf(it), j, d = Q.delay(it, p), r = o.r || 120, h;
+h = box(S, [C[0] - r, C[1] - r, 2 * r, 2 * r], "", o.under);
+if (o.under) h.innerHTML = '<div style="width:100%; height:100%; opacity:0; border-radius:50%; background:radial-gradient(closest-side, ' + V(o.colour || "Amber") + ', transparent)"></div>';
+j = Q.job(S, gone(it, h));
+Q.anim(j, it.el, [1, o.k || 1.14, 0.98, 1].map(function (k, i) { return { offset: [0, 0.4, 0.75, 1][i], easing: "ease-out", transform: Q.kf(pl) + Q.about(c, "scale(" + k + ")") }; }), { duration: o.dur || 380, delay: d });
+if (o.under) Q.anim(j, h.firstElementChild, [{ transform: "scale(0.5)", opacity: 0 }, { offset: 0.35, transform: "scale(0.9)", opacity: o.o || 0.8 }, { transform: "scale(1.15)", opacity: 0 }], { duration: 520, delay: d });
+});
 def("cut", "gone at once", "Fade", function (S, it) { Q.job(S, Q.restore(it)).clean(); });
 };
 
 </script>
-<script>AIPpart(92)</script>
 <script id="aip-products">
 (function (global) {
 "use strict";
@@ -4536,13 +4604,30 @@ function front(S, o) {
 S.svg(A.street(o), { cls: "set", still: true });
 var aw = S.svg(A.awning(o), { cls: "set", still: true });
 if (o.open != null) S.play(aw, 1, { name: "shutter", boxes: A.SHUTTERS, under: aw, delay: o.open });
+if (o.door) S.play(aw, 1, { name: "doors", box: A.DOOR, under: aw, delay: o.door });
 S.svg(A.signDark(), { cls: "set", still: true });
-IT.forEach(function (it, j) { S.svg(A.signPanel(j), { cls: "set", delay: o.sign + 170 * j, motion: "flicker" }); });
+IT.forEach(function (it, j) {
+S.svg(A.signPanel(j), o.sign == null ? { cls: "set", still: true } : { cls: "set", delay: o.sign + 170 * j, motion: "flicker" });
+});
 }
 var OPEN = {
 1: function (S) {
 front(S, { time: "morning", open: 100, sign: 250 });
 buyer(S, "anna", 556, 417, 1.12, [0, 0, 0], { motion: { name: "walk", dx: -330, dur: 1100, delay: 250 } });
+},
+2: function (S) {
+front(S, { time: "noon", door: 450 });
+buyer(S, "anna", 468, 476, 0.95, [0, 0, 0], { motion: { name: "walk", dx: -300, dur: 1100, delay: 250 } });
+buyer(S, "marco", 930, 476, 0.95, [0, 0, 0], { motion: { name: "walk", dx: -300, dur: 1100, delay: 100 } });
+},
+3: function (S) {
+var sc = [1056, 799, 330], a = A.dialAt.apply(A, sc);
+front(S, { time: "late", bare: true });
+S.svg(A.scale.apply(A, sc) + A.board.apply(A, sc), { cls: "set", still: true });
+S.svg(A.scaleHand(sc[0], sc[1], sc[2], 66), { motion: { name: "swing", about: a, from: -110, dur: 1300, delay: 900 } });
+[0, 1].forEach(function (j) { S.svg(A.boardPanel(sc[0], sc[1], sc[2], j), { cls: "set", delay: 700 + 260 * j, motion: "flicker" }); });
+buyer(S, "anna", 416, 476, 0.95, X[0], { motion: { name: "walk", dx: -300, dur: 1100, delay: 250 } });
+buyer(S, "marco", 888, 476, 0.95, X[1], { motion: { name: "walk", dx: -300, dur: 1000, delay: 0 } });
 }
 };
 function separator(n) {
@@ -4730,6 +4815,7 @@ box: [L1.x, L1.ys[r], G1.boxW(x.length), G1.boxH(1)] },
 b: { cells: L1.cx.map(function (cx) { return cellBox(G1, cx, L1.cyU); }), figs: vals, faces: FACES,
 box: [L1.x, L1.yU, G1.boxW(vals.length), G1.boxH(1)] } };
 }
+var COUNT = { run: 220, dur: 360 };
 var u1 = col(U, 0), w = col(U, 1);
 var SHELF = { sign: 44 };
 function amount(sign, x, y, str) {
@@ -4783,9 +4869,9 @@ function atLeft(S, who, c, o) {
 S.svg(A.floor(), { cls: "set", still: true });
 return buyer(S, who, SPOT[0], SPOT[1], SPOT[2], c, o);
 }
-function hops(S, B, b, at) {
+function hops(S, B, b, at, k) {
 B.goods.forEach(function (l, j) {
-l.forEach(function (it, q) { S.play(it, b, { name: "hop", h: 22 + 5 * q, delay: at[j] }); });
+l.forEach(function (it, q) { S.play(it, b, { name: "hop", h: (22 + 5 * q) * (k || 1), delay: at[j] }); });
 });
 }
 var P1 = [
@@ -5173,7 +5259,7 @@ o.next = n < PAGES.length ? PAGES[n].file : "../03_exercises/03_exercises_1_inne
 if (n > 1) o.prev = PAGES[n - 2].file + "#" + (first - 1) + "." + PAGES[n - 2].end;
 }
 o.first = first;
-if (n < 2) D.depth({ shadow: 8 });
+if (n < 4) D.depth({ shadow: 8 });
 if (menuAt(scenes) >= 0) { o.menu = menuAt(scenes); scenes[o.menu].start(q); }
 if (n > 0) recap(scenes, o, PAGES[n - 1].end);
 o.ask = true;

@@ -11,7 +11,8 @@ import type { Weekend } from '../types';
  * weekend 3: the spreadsheet's, read on 24 December 2026, with a chip for all that
  * can be opened, sketches too (Carlos, that day). The plans of weekends 2, 4, 5
  * and 6 in the sheet are drafts and stay off the site: their agendas show as not
- * out yet.
+ * out yet. The rooms: the largest one the Vorlesungsverzeichnis assigns to the course
+ * on each day, read on 30 December 2026 (CLAUDE.md, "Rooms").
  *
  * To update content, edit the objects below. Each weekend has a Friday and a
  * Saturday agenda plus a `resources` list (the Materials list).
@@ -171,6 +172,8 @@ export const weekends: Weekend[] = [
     theme: 'Lecturer: Carlos',
     dates: '22-23 January 2027',
     startISO: '2027-01-22',
+    fridayRoom: 'RZ D 8',
+    saturdayRoom: 'RZ D 8',
     summary: '',
     // Carlos's agenda of 22 December 2026 (CLAUDE.md, "Weekend 1's agenda").
     friday: [
@@ -282,6 +285,8 @@ export const weekends: Weekend[] = [
     theme: 'Lecturer: Ami',
     dates: '5-6 February 2027',
     startISO: '2027-02-05',
+    fridayRoom: 'RZ D 8',
+    saturdayRoom: 'RZ D 8',
     summary: 'The agenda is not out yet.',
     friday: [NOT_OUT_YET],
     saturday: [NOT_OUT_YET],
@@ -294,6 +299,8 @@ export const weekends: Weekend[] = [
     theme: 'Lecturer: Carlos',
     dates: '19-20 February 2027',
     startISO: '2027-02-19',
+    fridayRoom: 'RZ D 8',
+    // Saturday, 20 February 2027: the Vorlesungsverzeichnis lists no room.
     summary: '',
     // The master spreadsheet's rows of 29 December 2026 (CLAUDE.md, "Weekend 3's agenda").
     friday: [
@@ -377,6 +384,8 @@ export const weekends: Weekend[] = [
     theme: 'Lecturer: Ami',
     dates: '5-6 March 2027',
     startISO: '2027-03-05',
+    fridayRoom: 'HG E 33.3',
+    saturdayRoom: 'HG E 33.3',
     summary: 'The agenda is not out yet.',
     friday: [NOT_OUT_YET],
     saturday: [NOT_OUT_YET],
@@ -389,6 +398,8 @@ export const weekends: Weekend[] = [
     theme: 'Lecturers: Carlos, Ami',
     dates: '19-20 March 2027',
     startISO: '2027-03-19',
+    fridayRoom: 'HG E 33.3',
+    saturdayRoom: 'HG E 33.3',
     summary: 'The agenda is not out yet.',
     friday: [NOT_OUT_YET],
     saturday: [NOT_OUT_YET],
@@ -401,6 +412,8 @@ export const weekends: Weekend[] = [
     theme: 'Lecturers: Carlos, Ami',
     dates: '16-17 April 2027',
     startISO: '2027-04-16',
+    fridayRoom: 'HG E 33.1',
+    saturdayRoom: 'HG E 33.1',
     summary: 'The agenda is not out yet.',
     friday: [NOT_OUT_YET],
     saturday: [NOT_OUT_YET],
@@ -413,10 +426,10 @@ export const getWeekend = (id: string): Weekend | undefined =>
 
 /**
  * Room label for a weekend. Collapses to a single room when Friday and Saturday
- * share one; keeps the two-room form so a split only needs the data file changed.
+ * share one; otherwise each room stands with its day, also when only one day has one.
  */
 export const weekendRoom = (w: Weekend): string | undefined => {
   const { fridayRoom: fri, saturdayRoom: sat } = w;
-  if (fri && sat) return fri === sat ? fri : `Fri ${fri}, Sat ${sat}`;
-  return fri ?? sat;
+  if (fri && fri === sat) return fri;
+  return [fri && `Fri ${fri}`, sat && `Sat ${sat}`].filter(Boolean).join(', ') || undefined;
 };

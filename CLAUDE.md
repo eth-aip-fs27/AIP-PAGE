@@ -37,7 +37,25 @@ info-session deck of 4 December 2026. Lecturers as the spreadsheet names them.
 - Weekend 3: the spreadsheet's agenda ("Weekend 3's agenda" below).
 - Weekends 2, 4, 5 and 6: date, lecturer and topic; the summary "The agenda is not out yet." and one `tba` row per day,
   shown as "To be announced". Their plans in the spreadsheet are drafts and stay off the site.
-- Left out until there is data: office hours, rooms, polls, projects, Moodle, decks.
+- Left out until there is data: office hours, polls, projects, Moodle, decks.
+
+## Rooms
+
+Carlos, 30 December 2026: "for each of them, pick the largest one and put it on the website", with space for 50 people.
+The rooms are those that the Vorlesungsverzeichnis assigns to the course (277-0001-00, spring semester 2027), read that
+day; the seats, in brackets, are those of ETH's Room Information. The site shows the largest room of each day, by name.
+
+| # | Friday | Saturday | Smaller rooms assigned at the same time |
+|---|---|---|---|
+| 1 | RZ D 8 (80) | RZ D 8 (80) | |
+| 2 | RZ D 8 (80) | RZ D 8 (80) | |
+| 3 | RZ D 8 (80) | none assigned | |
+| 4 | HG E 33.3 (50) | HG E 33.3 (50) | both days HG F 33.2 (14), HG F 33.3 (14) |
+| 5 | HG E 33.3 (50) | HG E 33.3 (50) | Friday HG E 42 (32); Saturday HG F 33.2 (14), HG F 33.3 (14) |
+| 6 | HG E 33.1 (50) | HG E 33.1 (50) | Friday HG E 42 (32); Saturday HG F 33.3 (14), HG F 33.4 (14) |
+
+- Fields `fridayRoom` and `saturdayRoom` in `src/data/weekends.ts`. They show on the weekend's card, in the head of its page
+  and in the head of each day. When only one day has a room, the label names the day ("Fri RZ D 8").
 
 ## Materials
 
@@ -969,3 +987,5 @@ together with their exercises, in the spreadsheet and here.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `1b12cac`: the pages carry only the formulas they show; 155 to 170 KB before the first slide
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `29a5b5e`: the holders of the three recaps with this round's kit; every boundary, full screen, phone and tablet checked
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `0656b47`: the size of X stands clear of Marco's cart (slides 23 and 24)
+- 2026-12-30: a room for each day ("Rooms"): the largest one that the Vorlesungsverzeichnis assigns to the course, RZ D 8 for
+  weekends 1 to 3, HG E 33.3 for weekends 4 and 5, HG E 33.1 for weekend 6; Saturday, 20 February 2027, has none yet.

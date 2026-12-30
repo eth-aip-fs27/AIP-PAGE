@@ -2928,7 +2928,7 @@ clip: clip, ease: EASE, fitLayers: fitLayers } };
 })(window);
 
 </script>
-<script>AIPpart(62)</script>
+<script>AIPpart(61)</script>
 <script id="aip-engine">
 (function (global) {
 "use strict";
@@ -3513,7 +3513,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fromHash);
 })(window);
 
 </script>
-<script>AIPpart(67)</script>
+<script>AIPpart(66)</script>
 <script id="aip-recap-piece">
 (function (global) {
 "use strict";
@@ -4310,6 +4310,7 @@ var y0 = (at || A.FLOOR)[0], y1 = (at || A.FLOOR)[1], h = y1 - y0, s = r(0, y0, 
 for (x = -40; x < 1960; x += 160) d += " M" + f(960 + (x - 960) * 0.94) + "," + y0 + " L" + f(960 + (x - 960) * 1.1) + "," + y1;
 return s + l(d, "Line", 3) + l("M0," + y1 + " H1920", "Line", 4);
 };
+A.tag = function (x, y, w, h) { return r(x + 8, y + 8, w, h, "Ghost", null, 0, 0.45) + r(x, y, w, h, "White", "Ink", 5) + r(x + 2, y + 2, w - 4, 8, "Line"); };
 var LIGHT = A.LIGHT = { wall: "White", shade: "Line", roof: "Ghost", copper: "MintHalo", glass: "Ghost", clock: "White", edge: "Ink" };
 var NIGHT = A.NIGHT = { wall: "Grey", shade: "Grey", roof: "Ghost", copper: "MintHalo", glass: "Amber", clock: "Line", edge: null };
 function arches(list, w, h, col) {
@@ -4453,7 +4454,7 @@ return A;
 };
 
 </script>
-<script>AIPpart(82)</script>
+<script>AIPpart(81)</script>
 <script id="aip-fx">
 window.FX = function (D) {
 "use strict";
@@ -4828,6 +4829,10 @@ function capsOut(S) {
 S.capOut = [];
 }
 var POP = T.PopIn / 2;
+var WHO = ["anna", "marco"], TAG = { k: 0.46, w: 88, size: 28 };
+function tag(who, cx, cy) {
+return A.at(A.head(who), cx - 92 * TAG.k, cy - 17 - 66 * TAG.k, TAG.k) + D.label(cx, cy + 36, cap(who), TAG.size, V("Ink"), "middle");
+}
 function fp(Fk, name) {
 for (var k = 0; k < Fk.parts.length; k += 1) if (Fk.parts[k][0] === name) return Fk.parts[k][1];
 throw new Error("DL.Falk has no part " + name);
@@ -4918,6 +4923,7 @@ function texL(S, src, x, cy, size, o) {
 o = o || {};
 return S.add(D.tex(src, size, "position:absolute; left:0; top:" + (-size * 0.52) + "px;"), x, cy, { in: o.in, delay: o.delay });
 }
+function edgeOf(b) { return '<path d="M' + (b[0] + b[2]) + "," + b[1] + " v" + b[3] + " h" + -b[2] + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:4"/>'; }
 var P4;
 function tell(S, sc, list, w, two) {
 D.chrome(S, "" + sc.place, KICK);
@@ -5091,7 +5097,9 @@ function coins7(f, g, x, k) {
 var y = high7(f, g, x) + 9 * k, h = 15 * k;
 return A.coinSide(g.X(x), y, 31 * k, h, Math.ceil((g.bottom - y) / h) + 1);
 }
-var ICE7 = [[0, 0.77, 0.86], [205, 0.97, 0.92], [610, 0.98, 1], [900, 0.98, 1]];
+var ICE7 = [[0, 0.77, 0.86], [272, 0.806, 0.86], [610, 0.98, 1], [900, 0.98, 1]];
+function iceX7(g, i) { return g.X(ICE7[i][0]) + (i ? 0 : 84 * size7(g)); }
+var SUN7 = [1, 74, 172, 266], NOTE7 = [[12, 0.36], [24, 0.2], [37, 0.42], [50, 0.24], [63, 0.12]];
 var SMOKE7 = [[6, -26, 15], [30, -58, 21], [66, -92, 28], [116, -122, 35], [180, -148, 42], [256, -168, 49], [344, -182, 55], [440, -192, 60]];
 function chim7(g) { return Math.min(size7(g), (g.bottom - g.box.y) / 420); }
 function smoke7(g, n) {
@@ -5100,7 +5108,7 @@ return SMOKE7.slice(0, n).map(function (q) { return '<g class="one" style="opaci
 }
 var CAST7 = {
 day: function (put, f, g, o) {
-var l = o.few ? [1, 172] : [1, 74, 172, 266], pts = pts7(f), q = function (d) { return 12 + 1.9 * (at7(pts, d) - 8); };
+var l = o.few ? [1, 172] : SUN7, pts = pts7(f), q = function (d) { return 12 + 1.9 * (at7(pts, d) - 8); };
 put(l.map(function (d) { return '<g class="one">' + sun7(f, g, d) + "</g>"; }).join(""), { name: "peal", times: l.map(function (d) { return o.W * when7(g, d); }) });
 o.after = function () { put(sun7(f, g, 365), { name: "ride", at: [g.X(365), high7(f, g, 365)], path: pts.map(function (p) { return [g.X(p[0]), g.Y(p[1]), q(p[0]) / q(365)]; }), dur: o.W }); };
 },
@@ -5130,8 +5138,8 @@ put(win7(g, '<g class="mv">' + coins7(f, g, x, size7(g)) + "</g>"), { name: "gro
 });
 },
 piano: function (put, f, g, o) {
-var b = g.box, h = keys7(g), y = b.y + b.h - h / 2, l = [[12, 0.36], [24, 0.2], [37, 0.42], [50, 0.24], [63, 0.12]], k = size7(g);
-put(l.map(function (q) { return '<g class="one">' + A.quaver(g.X(q[0]), g.top + q[1] * (g.bottom - g.top), 1.5 * k) + "</g>"; }).join(""), { name: "peal", times: l.map(function (q) { return o.W * when7(g, q[0]); }), dur: 260, drop: -40 * k });
+var b = g.box, h = keys7(g), y = b.y + b.h - h / 2, k = size7(g);
+put(NOTE7.map(function (q) { return '<g class="one">' + A.quaver(g.X(q[0]), g.top + q[1] * (g.bottom - g.top), 1.5 * k) + "</g>"; }).join(""), { name: "peal", times: NOTE7.map(function (q) { return o.W * when7(g, q[0]); }), dur: 260, drop: -40 * k });
 o.glint = { name: "glint", flat: true, colour: "White", o: 0.95, w: 26 * k, h: h, path: [[g.left + 13 * k, y], [g.right - 13 * k, y]] };
 },
 co2: function (put, f, g, o) {
@@ -5140,10 +5148,38 @@ put(smoke7(g, 8), { name: "peal", times: SMOKE7.map(function (q, i) { return o.W
 ice: function (put, f, g, o) {
 var k = size7(g);
 ICE7.forEach(function (q, i) {
-put(A.at(A.ice(i), g.X(q[0]) + (i ? 0 : 84 * k), g.top + q[1] * (g.bottom - g.top), q[2] * k), { name: "spring" }, Math.max(0, o.W * when7(g, q[0]) - 120));
+put(A.at(A.ice(i), iceX7(g, i), g.top + q[1] * (g.bottom - g.top), q[2] * k), { name: "spring" }, Math.max(0, o.W * when7(g, q[0]) - 120));
 });
 }
 };
+function busy7(f, g, all) {
+var k = size7(g), B = g.bottom, H = B - g.top, out = [];
+function box(x, y, l, u, r, d) { out.push([x - l * k, y - u * k, x + r * k, y + d * k]); }
+function high(x) { return high7(f, g, x); }
+({
+day: function () {
+(all ? SUN7.concat([365]) : []).forEach(function (d) { var r = 1.8 * (12 + 1.9 * (at7(pts7(f), d) - 8)); box(g.X(d), high(d), r, r, r, r); });
+out.push([g.left, B - 58 * k, g.right, B], [g.X(105), B - 124 * k, g.X(305), B]);
+},
+stop: function () { (all ? [20, 40, 60, 80, 100, 120] : []).forEach(function (v) { box(g.X(v), high(v), 36, 124, 36, 100); }); },
+boy: function () { (all ? [6, 9, 12, 15, 18] : []).forEach(function (a) { out.push([g.X(a) - 62 * k, high(a), g.X(a) + 62 * k, B]); }); },
+seats: function () { HALF7.forEach(function (q) { var c = half7(g, q); out.push([c.x - 1.05 * c.r, c.y - 1.05 * c.r, c.x + 1.05 * c.r, c.y + 8]); }); },
+ahv: function () { (all ? [10, 30, 50, 70, 90, 110] : []).forEach(function (x) { out.push([g.X(x) - 32 * k, high(x), g.X(x) + 32 * k, B]); }); },
+piano: function () {
+(all ? NOTE7 : []).forEach(function (q) { box(g.X(q[0]), g.top + q[1] * H, 14, 72, 32, 12); });
+out.push([g.left, g.box.y + g.box.h - keys7(g), g.right, B]);
+},
+co2: function () {
+var c = chim7(g), x = g.left + 46 * c, y = B - 200 * c;
+out.push([x - 20 * c, y, x + 20 * c, B], [x, B - 96 * c, x + 96 * c, B]);
+(all ? SMOKE7 : []).forEach(function (q) { out.push([x + c * (q[0] - 1.3 * q[2]), y + c * (q[1] - q[2]), x + c * (q[0] + 1.4 * q[2]), y + c * (q[1] + q[2])]); });
+},
+ice: function () {
+(all ? ICE7 : []).forEach(function (q, i) { box(iceX7(g, i), g.top + q[1] * H, [46, 84, 78, 78][i] * q[2], [68, 48, 106, 162][i] * q[2], [46, 84, 78, 78][i] * q[2], 20); });
+}
+})[f.slug]();
+return out;
+}
 function cast7(S, f, g, o) {
 var q = { in: o.in, d: o.d || 0, W: o.W || 1300, few: o.few }, list = [];
 function put(mk, m, late) {
@@ -5211,20 +5247,21 @@ if (t0 > t1) return false;
 }
 return true;
 }
-var SPOT7 = {};
-function spot7(g, X, top, bot, s, size, lines, low) {
-var w = 0, fh = 0.8 * size, gap = 6, b = g.box, segs = [], c = [], mid = (top + bot) / 2, x0, cy, k;
-s.replace(/&#\d+;/g, "o").split("").forEach(function (ch) {
-w += /\d/.test(ch) ? 0.64 : (ch === "." ? 0.3 : (ch === " " ? 0.28 : 0.62));
-});
-w *= size;
+var SPOT7 = {}, FAR7 = 120;
+function wide7(s) {
+var q = s.split(" "), u = { h: 0.63, m: 0.92, "%": 1.02, cm: 1.51, CHF: 2.08, Hz: 1.33 }[q[3]] || 1.19;
+return q[2].split("").reduce(function (a, ch) { return a + (ch === "." ? 0.34 : 0.66); }, 5.95 + u);
+}
+function spot7(g, X, top, bot, s, size, lines, busy, low) {
+var w = wide7(s) * size, fh = 0.8 * size, gap = 6, b = g.box, segs = [], c = [], mid = (top + bot) / 2, x0, cy, k;
+function over(x, y) { return busy.some(function (q) { return x < q[2] + 4 && x + w > q[0] - 4 && y - fh / 2 < q[3] + 4 && y + fh / 2 > q[1] - 4; }); }
 lines.forEach(function (pts) {
 for (var i = 1; i < pts.length; i += 1) segs.push([[g.X(pts[i - 1][0]), g.Y(pts[i - 1][1])], [g.X(pts[i][0]), g.Y(pts[i][1])]]);
 });
 for (x0 = b.x + 4; x0 + w <= b.x + b.w - 4; x0 += 8) {
 for (cy = b.y + 4 + fh / 2; cy + fh / 2 <= (low || b.y + b.h - 4); cy += 4) {
 var ex = Math.max(0, x0 - X, X - x0 - w), ey = Math.max(0, cy - fh / 2 - bot, top - cy - fh / 2);
-c.push([Math.sqrt(ex * ex + ey * ey) + Math.abs(cy - mid) / 100, x0, cy]);
+c.push([Math.sqrt(ex * ex + ey * ey) + Math.abs(cy - mid) / 100 + (over(x0, cy) ? FAR7 : 0), x0, cy]);
 }
 }
 c.sort(function (u, v) { return u[0] - v[0]; });
@@ -5235,9 +5272,10 @@ if (!segs.some(function (sg) { return hits7(sg[0], sg[1], r); })) break;
 }
 k = Math.min(k, c.length - 1);
 x0 = c[k][1];
+var tag = over(x0, c[k][2]);
 return { x: x0 + w <= X ? x0 + w : (x0 >= X ? x0 : x0 + w / 2), y: c[k][2],
 anchor: x0 + w <= X ? "end" : (x0 >= X ? "start" : "middle"),
-plate: D.rect(x0 - 5, c[k][2] - fh / 2 - 5, w + 10, fh + 10, V("Box"), { extra: ' fill-opacity="0.85"' }) };
+plate: D.rect(x0 - (tag ? 9 : 5), c[k][2] - fh / 2 - 5, w + (tag ? 18 : 10), fh + 10, V("Box"), tag ? { stroke: V("Rose"), sw: 2.5 } : { extra: ' fill-opacity="0.85"' }) };
 }
 function show7(S, mk, X, ya, yb, at) {
 var m = [X, (ya + yb) / 2];
@@ -5247,7 +5285,7 @@ function gap7(g, q, pts, f) {
 var gp = q.gap, X = g.X(gp[1]) + (gp[4] < 0 ? 12 : (gp[4] > 0 ? -12 : 0)), a = g.Y(gp[2]), b = g.Y(gp[3]);
 var top = Math.min(a, b), bot = Math.max(a, b), w = T.GhostLine, tk = 16, col = V("Rose");
 var s = "largest gap " + gp[0] + " " + f.y.unit, key = f.slug + " " + q.t.length;
-var p = SPOT7[key] || (SPOT7[key] = spot7(g, X, top, bot, s, T.Value, [pts, g.stairPts(q.t, q.v, q.c)]));
+var p = SPOT7[key] || (SPOT7[key] = spot7(g, X, top, bot, s, T.Value, [pts, g.stairPts(q.t, q.v, q.c)], busy7(f, g)));
 return p.plate + D.rect(X - w / 2, top, w, bot - top, col) + D.rect(X - tk / 2, top, tk, w, col) + D.rect(X - tk / 2, bot - w, tk, w, col) +
 D.fig(p.x, p.y, s, T.Value, col, { weight: 700, anchor: p.anchor });
 }
@@ -5513,7 +5551,7 @@ top = (top + bot) / 2 - 19;
 bot = top + 38;
 }
 var p = SPOT7[f.slug + " own"] || (SPOT7[f.slug + " own"] = spot7(g, X, top, bot, s, T.Value, curves8(f).concat(f.own.lines),
-g.bottom - 8));
+busy7(f, g, true), g.bottom - 8));
 return p.plate + mk + D.fig(p.x, p.y, s, T.Value, col, { weight: 700, anchor: p.anchor });
 }
 function turn8(sc, f, from, to) {
@@ -5578,11 +5616,13 @@ along: 0.25, w: 330, in: 3, delay: d3 + T.Fade });
 buttons7(S, 3, sc, f);
 function words(j) { return j < 0 ? O.inputs : (O.heads || [])[j] || (O.nums && j === 0 ? seq(L[0].W.cx.length).map(function (i) { return "" + (i + 1); }) : null); }
 function over(j) { return L[j].W.y - (words(j) ? (O.nums ? 94 : 82) : 46); }
+function frame(mk) {
 L.forEach(function (St, j) {
 var top = over(j) - 40, end = j < n - 1 ? St.lamps.y + St.lamps.h + 48 : St.res.y + St.res.h + 74;
-S.leave(S.svg(D.rect(St.W.x + 1, top + 9, St.W.w + 16, end - top, V("Line"), { cls: "shade" }) + D.rect(St.W.x - 8, top, St.W.w + 16, end - top, V("White"), { stroke: V("Ink"), sw: 4 }),
-{ in: 4 + j, delay: j ? up - T.CrossFade : 0, motion: "crossFade" }), 5 + j, "crossFade");
+S.leave(S.svg(mk([St.W.x - 8, top, St.W.w + 16, end - top]), { in: 4 + j, delay: j ? up - T.CrossFade : 0, motion: "crossFade" }), 5 + j, "crossFade");
 });
+}
+frame(function (b) { return D.rect(b[0] + 9, b[1] + 9, b[2], b[3], V("Line"), { cls: "shade" }) + D.rect(b[0], b[1], b[2], b[3], V("White"), { stroke: V("Ink"), sw: 4 }); });
 L.forEach(function (St, j) { el(fp(Fn, "stack " + (j + 1) + " result"), in3); });
 var holes = L.map(function (St, j) {
 return St.res.cx.map(function (c, i) { return S.svg(fp(Fn, "stack " + (j + 1) + " place 1," + (i + 1)), in3); });
@@ -5631,6 +5671,7 @@ rise.push(el(pill8(St.G, R.cx[i], R.cy[0], v, dim), { in: at, motion: v > 0.3 ? 
 });
 S.eclipse(rise, zs.concat(holes[j]), at + 1, { lift: St.lift });
 });
+frame(edgeOf);
 out.forEach(function (it) { S.leave(it, both, "crossFade"); });
 S.svg(gb.plot() + world7(f, gb) + cast0(f, gb) + gb.axes(), { in: both, delay: T.CrossFade });
 S.svg(line7(gb, f, 4, true), { in: both, delay: T.CrossFade });
@@ -5758,7 +5799,7 @@ while (q.gap[0] >= allowed) { n *= 2; q = net9(n); }
 return q;
 }
 function band9(S, g, pts, allowed, o) {
-var b = g.box, X = g.X(314), a = g.Y(at7(pts, 314)), top = Math.max(b.y + 4, a - allowed * g.ky), out = [];
+var b = g.box, out = [];
 function edge(d) {
 return pts.map(function (p) { return [g.X(p[0]), Math.max(b.y, Math.min(b.y + b.h, g.Y(p[1] + d)))]; });
 }
@@ -5768,10 +5809,13 @@ if (allowed * g.ky > 8) {
 out.push(S.svg(D.pline(edge(u * allowed), V("Sky"), 2.5), { in: o.in, motion: o.from ? { name: "nearer", dy: u * (o.from - allowed) * g.ky, dur: 620, delay: 0 } : { name: "trace", dur: 700 } }));
 });
 }
-if (a - top < 12) return out;
-out.push(S.svg(D.line(X, a, X, top, V("White"), 3) + D.line(X - 9, top, X + 9, top, V("White"), 3) + D.line(X - 9, a, X + 9, a, V("White"), 3), o));
-out.push(D.texAt(S, "\\varepsilon", X + 16, (a + top) / 2 + 11, 46, { col: "White", in: o.in, delay: o.delay }));
 return out;
+}
+function eps9(S, g, pts, allowed, o) {
+var X = g.X(314), a = g.Y(at7(pts, 314)), top = Math.max(g.box.y + 4, a - allowed * g.ky);
+if (a - top < 12) return [];
+return [S.svg(D.line(X, a, X, top, V("White"), 3) + D.line(X - 9, top, X + 9, top, V("White"), 3) + D.line(X - 9, a, X + 9, a, V("White"), 3), o),
+D.texAt(S, "\\varepsilon", X + 16, (a + top) / 2 + 11, 46, { col: "White", in: o.in, delay: o.delay })];
 }
 function stairs9(g, q, pts) { var n = q.t.length, w = n > 32 ? 3 : 6; return n > 512 ? g.curve(pts, { col: "Mint", w: w }) : stairs7(g, q, w); }
 function gap9(g, q) {
@@ -5811,13 +5855,14 @@ S.svg(g.plot() + world7(f, g) + g.axes());
 var drawn = 700;
 function picture(k, at) {
 if (old) old.forEach(function (it) { S.leave(it, at, "crossFade"); });
-old = band9(S, g, pts, all[k], { in: k ? at : 2, delay: k ? T.CrossFade / 2 : 0, from: k ? all[k - 1] : 0 });
+var o = { in: k ? at : 2, delay: k ? T.CrossFade / 2 : 0, from: k ? all[k - 1] : 0 };
+old = band9(S, g, pts, all[k], o);
 S.svg(line7(g, f, 4), { in: k ? at : 1, motion: k ? null : { name: "trace", dur: 1000, delay: T.Fade } });
 var d = k ? 520 : 0, gp = q[k].gap, m = [g.X(gp[1]) + (gp[4] < 0 ? 12 : (gp[4] > 0 ? -12 : 0)), (g.Y(gp[2]) + g.Y(gp[3])) / 2], ring;
 old.push(S.svg(stairs9(g, q[k], pts), { in: at, motion: { name: "trace", dur: drawn, delay: d } }));
 ring = S.svg(gap9(g, q[k]), { in: at, motion: { name: "spring", pivot: m, delay: d + drawn } });
 S.play(ring, at, { name: "bloom", at: m, r: 120, colour: "Rose", o: 0.7, dur: 620, delay: d + drawn });
-old.push(ring);
+old = old.concat(ring, eps9(S, g, pts, all[k], { in: o.in, delay: o.delay }));
 }
 picture(0, 3);
 picture(1, 4);

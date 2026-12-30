@@ -4901,7 +4901,7 @@ return D.drawing(IT[j].drawing, x + k * P[0], y + k * P[1] - s / 2, s);
 function shopper(S, who, x, y, k, c, o) {
 var goods = "", pivot = [x + 246 * k, y + 340 * k];
 c.forEach(function (n, j) { for (var q = 0; q < n; q += 1) goods += inCart(j, q, x, y, k); });
-return S.svg(A.at(A.shadow() + A.cartBack(), x, y, k) + goods + A.at(A.cartFront() + A[who](), x, y, k) + D.label(x + 98 * k, y - (o.name || 22) - (who === "lea" ? 14 : 0),
+return S.svg(A.at(A.shadow() + A.cartBack(), x, y, k) + goods + A.at(A.cartFront() + A[who](), x, y, k) + D.label(x + 98 * k, y - (o.name || 22),
 cap(who), 40, V("Ink"), "middle"), { in: o.in, delay: o.delay, motion: o.still ? null : o.motion || { name: "popIn", pivot: pivot } });
 }
 var P1;
@@ -5065,6 +5065,13 @@ edge("Ink", e, 0), { in: at, motion: "crossFade" });
 bs.slice(1).forEach(function (b, k) { S.glide(it, at + k + 1, { by: [b[c[0]] - bs[k][c[0]], b[c[1]] - bs[k][c[1]]], delay: d || 0 }); });
 });
 return bs.map(function (b) { return [b[0], b[1], b[2] - b[0], b[3] - b[1]]; });
+}
+function edgeOf(b) { return '<path d="M' + (b[0] + b[2]) + "," + b[1] + " v" + b[3] + " h" + -b[2] + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:4"/>'; }
+function edge4(S, fr, at, d) {
+fr.forEach(function (b, k) {
+var it = S.svg(edgeOf(b), { in: at + k, delay: k ? (d || 0) + T.GlideAside : 0, motion: "crossFade" });
+if (k < fr.length - 1) S.leave(it, at + k + 1, { name: "hold", delay: d || 0 });
+});
 }
 var P4;
 var W2 = M.W2, B2 = M.b2, G5 = new D.Geo({ w: 78, h: 52, halo: 4, gap: 6, pad: 8, fs: 38, rw: 78 });
@@ -5249,8 +5256,7 @@ tell(S, this, [["This neural network implements the new rule.", 1, 2, 1], ["It h
 ["Layer 3: the fee.", 4, 0, 1, 900]], 760);
 feeOver(S, [null].concat(WORK5), "small");
 who = anna17(S, 200);
-frame4(S, lay, 2, 7, up - T.CrossFade);
-var net = draw5(S, Fn, null, [260, 380, 520, 660]);
+var fr = frame4(S, lay, 2, 7, up - T.CrossFade), net = draw5(S, Fn, null, [260, 380, 520, 660]);
 lay.forEach(function (b, k) { S.play(who, 1, { name: "shine", box: b, delay: 860 + 260 * k, dur: 520 }); });
 x5(S, Fn, "x_1", { delay: 260 });
 y5(S, Fn, { delay: 660 });
@@ -5267,6 +5273,7 @@ land5(S, Fn, N, 0, k, at + 1, up - 80, net.on);
 });
 rays5(S, Fn, N, 0, 2, 4, up, net.on);
 lay4(S, Fn, ["stack 3 result 1,1"], 0, { in: 4, motion: { name: "till", sums: [C0], dur: 420, delay: up + RAY5 } });
+edge4(S, fr, 2, up - T.CrossFade);
 S.play(net.on, 4, { name: "bloom", at: [R.cx[0], R.cy[0]], r: 150, colour: "Mint", o: 0.8, dur: 700, delay: up + RAY5 });
 } },
 { title: "Three purchases at once", build: function (S) {

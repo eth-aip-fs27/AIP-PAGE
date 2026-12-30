@@ -4987,11 +4987,12 @@ out.front = put(A.cartFront());
 out.who = put(A[who]());
 return out;
 }
+function nameY(who, y, k) { return y - 22 - (who === "lea" ? 16 * k : 0); }
 var SPOT = [58, 604, 1];
 function shopper(S, who, x, y, k, c, o) {
 var goods = "", pivot = [x + 246 * k, y + 340 * k];
 c.forEach(function (n, j) { for (var q = 0; q < n; q += 1) goods += inCart(j, q, x, y, k); });
-return S.svg(A.at(A.shadow() + A.cartBack(), x, y, k) + goods + A.at(A.cartFront() + A[who](), x, y, k) + D.label(x + 98 * k, y - (o.name || 22) - (who === "lea" ? 14 : 0),
+return S.svg(A.at(A.shadow() + A.cartBack(), x, y, k) + goods + A.at(A.cartFront() + A[who](), x, y, k) + D.label(x + 98 * k, y - (o.name || 22),
 cap(who), 40, V("Ink"), "middle"), { in: o.in, delay: o.delay, motion: o.still ? null : o.motion || { name: "popIn", pivot: pivot } });
 }
 var BOTH = [["anna", 694, 579, [[0, 1], [0, 1, 2], [0, 1]]], ["marco", 1262, 579, [[2, 3], [3, 4], []]]];
@@ -5274,7 +5275,7 @@ floor4(S);
 if (!was) S.leave(van4(S), 1, { name: "drive", dx: 760, dur: 900, k: VAN4.k });
 var f = feeOver(S, [(was ? was.st : RULE4).slice(-1)[0]].concat(E.st));
 buyer(S, E.who, SPOT[0], SPOT[1], SPOT[2], E.x, { motion: { name: "walk", dx: -280, dur: 900, delay: was ? 0 : 340 } });
-S.svg(D.label(SPOT[0] + 98, SPOT[1] - 22, cap(E.who), 40, V("Ink"), "middle"), { delay: was ? 700 : 1040, motion: "popIn" });
+S.svg(D.label(SPOT[0] + 98, nameY(E.who, SPOT[1], SPOT[2]), cap(E.who), 40, V("Ink"), "middle"), { delay: was ? 700 : 1040, motion: "popIn" });
 capt(S, p[0] + (h[0] ? " is over " + LIM[0] + ": the discount counts." : " is not over " + LIM[0] + ": no discount."),
 { to: FEE4.disc, side: "above", gap: 18, p: 302, w: h[0] ? 576 : 512, in: 2, delay: f.ends[2] });
 capt(S, p[1] + (h[1] ? " is over " + LIM[1] + ": the extra counts." : " is not over " + LIM[1] + ": no extra."),
@@ -5356,6 +5357,13 @@ bs.slice(1).forEach(function (b, k) { S.glide(it, at + k + 1, { by: [b[c[0]] - b
 });
 return bs.map(function (b) { return [b[0], b[1], b[2] - b[0], b[3] - b[1]]; });
 }
+function edgeOf(b) { return '<path d="M' + (b[0] + b[2]) + "," + b[1] + " v" + b[3] + " h" + -b[2] + '" style="fill:none;stroke:' + V("Ink") + ';stroke-width:4"/>'; }
+function edge4(S, fr, at, d) {
+fr.forEach(function (b, k) {
+var it = S.svg(edgeOf(b), { in: at + k, delay: k ? (d || 0) + T.GlideAside : 0, motion: "crossFade" });
+if (k < fr.length - 1) S.leave(it, at + k + 1, { name: "hold", delay: d || 0 });
+});
+}
 var P4 = [
 separator(4, title4),
 { title: "Sending the purchases home", build: function (S) {
@@ -5370,7 +5378,7 @@ S.svg(A.outside(), { cls: "set", still: true });
 ["anna", "marco", "lea"].forEach(function (who, r) {
 var x = 666 + 382 * r, y = 672, k = 0.8, d = 230 * r, c = x + 200, sw = 300, land = d + 760;
 buyer(S, who, x, y, k, xs[r], { motion: { name: "walk", dx: -240, dur: 900, delay: d } });
-S.svg(D.label(x + 98 * k, y - 22, cap(who), 34, V("Ink"), "middle"), { delay: d + 700, motion: "popIn" });
+S.svg(D.label(x + 98 * k, nameY(who, y, k), cap(who), 34, V("Ink"), "middle"), { delay: d + 700, motion: "popIn" });
 S.svg(A.rods(c, 206, 292) + A.tag(c - sw / 2, 292, sw, 124) + amount("coin", c - 100, 328, ps[r][0] + " " + CUR) + amount("weight", c - 100, 380, ps[r][1] + " " + KG),
 { delay: land, motion: { name: "swing", about: [c, 200], from: r % 2 ? -9 : 9, dur: 1000 } });
 S.svg(A.rods(c, 416, 438) + A.tag(c - sw / 2, 438, sw, 138) + boxRect(G4, c - 100, 456, 1, 1) + askMk(G4, c - 100, 456) + D.label(c - 100 + G4.boxW(1) + 18, 456 + G4.boxH(1) / 2, "fee", 36, V("Ink")),
@@ -5533,6 +5541,7 @@ lay4(S, Fv, LAMP4, 0);
 var ph = phi4(S);
 feeP4(S, Fv, { v: 1, c: 1 });
 lay4(S, Fv, ["stack 2 result 1,1"], 0);
+edge4(S, L, 2);
 L.forEach(function (b, k) { S.play(ph, 2 + k, { name: "shine", box: b, delay: k ? 620 : 200 }); });
 capt(S, "Layer 1: the limits and the lamps.", { to: L[0], side: "below", w: 566, p: 120, in: 2, delay: T.CrossFade });
 capt(S, "Layer 2: the fee.", { to: L[1], side: "below", w: 300, p: 170, in: 3, delay: T.GlideAside });

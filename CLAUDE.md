@@ -61,8 +61,10 @@ day; the seats, in brackets, are those of ETH's Room Information. The site shows
 
 Copies, byte for byte, of built pages, under `public/viz/we1/`, of the notebook of PyTorch 1 with its helper
 files, under `public/exercises/we1/drw/`, and of the in-class project's notebook with its script, helper files and
-rules sheet, under `public/exercises/we1/poker/`; of weekend 3, a sketch and a notebook, for review. `bash scripts/copy-materials.sh` recopies all of them from the clones of
-`eth-aip-fs27/w1-cx-private`, `eth-aip-fs27/w1-lecture-material` and `eth-aip-fs27/setup`, which sit beside this
+rules sheet, under `public/exercises/we1/poker/`; of weekend 3, its pages, under `public/viz/we3/`, and its two
+notebooks, under `public/exercises/we3/`, for review. `bash scripts/copy-materials.sh` recopies all of them from the
+clones of `eth-aip-fs27/w1-cx-private`, `eth-aip-fs27/w1-lecture-material`, `eth-aip-fs27/w3-lecture-material` and
+`eth-aip-fs27/setup`, which sit beside this
 folder, compares each copy with `cmp` and prints each repository's commit. It copies what is committed at each
 clone's HEAD (`git archive`), so uncommitted work in a clone stays off the site, and it names a clone whose copied
 folders hold uncommitted changes. Recopy after every rebuild of a page.
@@ -140,28 +142,28 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
   `w1-project/rules/rules.pdf`, commit `e6b8669`, linked beside the notebook (`POKER_RULES`; Carlos, 23 December 2026:
   "Course site"); a click saves the file. It gives the order of the morning without times.
 - Weekend 3, a sketch for Carlos's review (24 December 2026: "publish it on the website so I can review it"):
-  `public/viz/we3/matchmaker-sketch/index.html`, one file, from `setup`, `w3-rag/similarity/sketch/`, commit
-  `10c8fb0`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
+  `public/viz/we3/matchmaker-sketch/index.html`, one file, from `w3-lecture-material`, `similarity/sketch/`, commit
+  `a5e82f4`. Linked on weekend 3's page; its 18 slides load nothing from the network, its two exercises (`#19`, `#20`) load
   Python from cdn.jsdelivr.net (Pyodide 0.27.8) as they open; it asks search engines to leave it out.
 - Weekend 3, the sketch on contrastive learning (speed dating, then the useless shop), for Carlos's review (24 December
   2026: "publish on the website as soon as they have something I can review"):
   `public/viz/we3/contrastive-learning-sketch/` (`index.html` and the pages `1_speed_dating.html`,
   `2_speed_dating_training.html`, `3_useless_shop.html`, `softmax.html`, `4_useless_shop_training.html`,
   `softmax_rows.html`; the speed dating's two scenes stand on `1_speed_dating.html`, the shop's two on
-  `3_useless_shop.html`, and the addresses of the old second and fourth page lead to their slides there), from `setup`,
-  `w3-rag/contrastive-learning/sketch/`, commit `747a1f9`. Linked on weekend 3's page; its files load nothing from other
+  `3_useless_shop.html`, and the addresses of the old second and fourth page lead to their slides there), from `w3-lecture-material`,
+  `contrastive-learning/sketch/`, commit `c29d980`. Linked on weekend 3's page; its files load nothing from other
   hosts and ask search engines to leave them out.
 - Weekend 3, the sketch on HNSW (Lonely Socks AG), for Carlos's review (24 December 2026: "publish on the website as
   soon as they have something I can review"): `public/viz/we3/hnsw-sketch/` (`index.html`, `1_lonely_socks.html`,
   `2_the_search.html`, `3_building_the_map.html`, `2_the_search_in_python.html`, `3_building_the_map_in_python.html`),
-  from `setup`, `w3-rag/hnsw/sketch/`, commit `d6106d9`. One page with all parts and one chip (Carlos, 24 December 2026:
+  from `w3-lecture-material`, `hnsw/sketch/`, commit `6e8775d`. One page with all parts and one chip (Carlos, 24 December 2026:
   "merge all the chips into one and all the visualizations into one"); the other five files lead its old addresses to
   the same slide. It loads nothing from other hosts and asks search engines to leave it out.
 - Weekend 3, the sketch on agentic RAG (The lost parcels), for Carlos's review (25 December 2026: "Yes, do a first
   sketch with simple drawings and animations"): `public/viz/we3/agentic-rag-sketch/index.html`, one page with all its
-  parts and one chip, from `setup`, `w3-rag/agentic-rag/sketch/`, commit `efd51cf`. Its chip stands in the row of the
+  parts and one chip, from `w3-lecture-material`, `agentic-rag/sketch/`, commit `52d8a69`. Its chip stands in the row of the
   lecture Agentic RAG. It is told with the dogs of the search page; the version with two lists is in the archive of
-  `setup` (29 December 2026: "We keep the version with the dogs, archive the other one"), and
+  `w3-lecture-material` (29 December 2026: "We keep the version with the dogs, archive the other one"), and
   `public/viz/we3/dogs-agentic-rag-sketch/index.html` leads the old address of the version with the dogs to the same
   slide of the page. The page's bar links the video game, `game.html` beside it (29 December 2026: "a "video game"
   version where you can answer the questions from the customers"), which has no chip. They load nothing from other hosts
@@ -169,27 +171,27 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 - The sketch of the page on search on a map (Where is the sausage?), for Carlos's review (28 December 2026: "I don't know where
   to place it yet, but so have it around"): `public/viz/we3/sausage-sketch/index.html`, one page with five parts, an
   exercise session ("Your turn", slides 31 to 36: the participant runs the two algorithms by clicking) and two optional parts, from
-  `setup`, `graph-search/sketch/`, commit `c07ef31`. Its chip stands first in the row Friday 10:00, Search algorithms and agentic RAG.
+  `w3-lecture-material`, `graph-search/sketch/`, commit `09fbf04`. Its chip stands first in the row Friday 10:00, Search algorithms and agentic RAG.
   Beside it the alternative version without fog (29 December 2026: "Produce an alternative version where there is no fog. You see
   the whole map at once and put it on the website"): `public/viz/we3/sausage-sketch-alt/index.html`, `whole-map.html` in the same
-  folder of `setup`, same commit, the same slides and clicks, with a chip of its own after the first one. One source builds both: a
+  folder of `w3-lecture-material`, same commit, the same slides and clicks, with a chip of its own after the first one. One source builds both: a
   change recopies both. They load nothing from other hosts and ask search engines to leave them out.
 - Weekend 3, the exercise on agentic RAG, for Carlos's review (25 December 2026: "Build it"): a notebook with five tasks,
   its two helper files and the notes with the language model's replies: `public/exercises/we3/lost-parcels/`
-  (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `setup`,
-  `w3-rag/agentic-rag/notebook/`, commit `ac7763e`. Weekend 3's page links the notebook, as Colab opens it, in the row Friday
+  (`lost_parcels.ipynb`, `parcels_prepare.py`, `parcels_finish.py`, `parcels.json`), from `w3-lecture-material`,
+  `agentic-rag/notebook/`, commit `9a01db1`. Weekend 3's page links the notebook, as Colab opens it, in the row Friday
   14:00; its first cell downloads the other three files from here. A new version: that folder's `dev/publish.sh`.
 - Weekend 3, the opening of the in-class competition WattBot (Carlos, 24 December 2026: "Now prepare a visualization
   explaining the competition, just as the DRW competition in weekend 1"): `public/viz/we3/wattbot/` (`index.html`,
   `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html`), from
-  `setup`, `w3-rag/competition/page/`, commit `9b995c1`. `index.html` holds the four pieces one at a time under a bar; a
+  `w3-lecture-material`, `competition/page/`, commit `4073265`. `index.html` holds the four pieces one at a time under a bar; a
   piece opens at `#part-1`, `#part-2`, `#session-1` or `#part-4`. The pages load nothing from other hosts and ask search
   engines to leave them out. A new version: that folder's `publish.sh`.
 - Weekend 3, the notebook of the in-class competition (WattBot: questions to 119 papers), for Carlos's review (24
   December 2026: "Lets do wattbot"), with its three helper files and two data files, and the texts of the competition's
   pages on Kaggle as one page (`kaggle.html`): `public/exercises/we3/wattbot/` (`wattbot_template.ipynb`,
   `wattbot_prepare.py`, `wattbot_finish.py`, `wattbot_metric.py`, `papers.csv`, `practice.csv`, `kaggle.html`), from
-  `setup`, `w3-rag/competition/`: `template/`, `data/` and `kaggle/`, commit `fd41e7f`. Weekend 3's page links the
+  `w3-lecture-material`, `competition/`: `template/`, `data/` and `kaggle/`, commit `f88e1ef`. Weekend 3's page links the
   notebook, as Colab opens it; the notebook downloads its five files from here and the papers from arXiv's public copy.
   The hidden questions and their answers stay off the site.
 - Nothing else of those repositories is copied. `public/` holds these copies and `favicon.svg`.
@@ -993,3 +995,7 @@ together with their exercises, in the spreadsheet and here.
 - 2026-12-30: Weekend 1, the Babylonian square root in the look of the first block (Carlos: "produce and do the same work for them"), built from his dictation of 27 December, w1-lecture-material commit `bc51d0f`: the tablet as a relief under a light that wanders, the area 47 as tiles, the guess a pane of glass; the log of guess, square and update from the first guess on; the slide "The method", its diagram a circuit with light in its wires; "What is the ideal update?" with five persons and a lantern at the root; Ana alone with the formula in the diagram, then five tables; in the live coding Next types one line, Back takes a press back, Reset empties the cell. 11 scenes, 95 clicks.
 - 2026-12-30: Weekend 1, the alternative version of the Babylonian square root in the same look, w1-lecture-material commit `55bc910`: part 1 with the current version's drawings, the method as a circuit of four steps, the loss as a slope at night with a lantern at the guess, the whole valley, the step of alpha down the slope. Words, numbers, formulas, slides and clicks as before; in scene 13 the marks of the small hop leave as the picture opens to the whole valley.
 - 2026-12-30: Weekend 1, the market, w1-cx-private commit `cf14064`: slide 27 opens without two empty layers, 142 MB less on an iPhone; everything else as before
+- 2026-12-30: weekend 3's material has a repository of its own, `w3-lecture-material` (Carlos: "I want that the material for
+  weekend 3 is deposited in a separate git repo, following the same convention as weekend 1"). `scripts/copy-materials.sh`
+  copies it from there, "Materials" names its commits; no page and no notebook changed. The commits of `setup` in the
+  lines above on weekend 3 are those of the time before.

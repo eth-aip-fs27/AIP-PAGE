@@ -1,7 +1,7 @@
 #!/bin/bash
-# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, and of weekend 3 two sketches into
-# public/viz/we3/ and a notebook into public/exercises/we3/, byte for byte, from the clones of their source
-# repositories, which sit beside this site's folder; then prints each repository's commit.
+# Copies the materials of weekend 1 into public/viz/we1/ and public/exercises/we1/, and those of weekend 3 into
+# public/viz/we3/ and public/exercises/we3/, byte for byte, from the clones of their source repositories, which sit
+# beside this site's folder; then prints each repository's commit.
 # The copies and their sources: CLAUDE.md, "Materials". The script copies what is committed at each clone's
 # HEAD (git archive), so that uncommitted work in a clone stays off the site; it names a clone whose copied
 # folders hold uncommitted changes.
@@ -14,6 +14,7 @@ PARENT="$(dirname "$SITE")"
 DEST="$SITE/public/viz/we1"
 CX="$PARENT/w1-cx-private"
 LECTURE="$PARENT/w1-lecture-material"
+W3="$PARENT/w3-lecture-material"
 SETUP="$PARENT/setup"
 NOTEBOOKS="$SITE/public/exercises/we1"
 
@@ -47,7 +48,7 @@ copy() {
   done
 }
 
-for repo in "$CX" "$LECTURE" "$SETUP"; do
+for repo in "$CX" "$LECTURE" "$W3" "$SETUP"; do
   if [ ! -d "$repo/.git" ]; then
     echo "no clone at $repo" >&2
     exit 1
@@ -149,73 +150,77 @@ echo "w1-lecture-material $(commit "$LECTURE" | cut -c1-7): $(echo $ALT_FILES | 
 
 # 9. Weekend 3: the Matchmaker sketch, one file, for Carlos's review (24 December 2026). No page of the site links it.
 SKETCH="$SITE/public/viz/we3/matchmaker-sketch"
-snapshot "$SETUP" sketch w3-rag/similarity/sketch
+snapshot "$W3" sketch similarity/sketch
 rm -rf "$SKETCH"
-copy "$TMP/sketch/w3-rag/similarity/sketch" "$SKETCH" index.html
-echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/matchmaker-sketch/"
+copy "$TMP/sketch/similarity/sketch" "$SKETCH" index.html
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): 1 file to public/viz/we3/matchmaker-sketch/"
 
 # 10. Weekend 3: the notebook of the competition (WattBot) with its three helper files and two data files, which the
 # notebook downloads from this site, and the texts of its pages on Kaggle: public/exercises/we3/wattbot/. No page of the
 # site links them.
-snapshot "$SETUP" wattbot w3-rag/competition/template w3-rag/competition/data w3-rag/competition/kaggle
+snapshot "$W3" wattbot competition/template competition/data competition/kaggle
 WATTBOT="$SITE/public/exercises/we3/wattbot"
 rm -rf "$WATTBOT"
 WB_FILES="wattbot_template.ipynb wattbot_prepare.py wattbot_finish.py wattbot_metric.py"
 WB_DATA="papers.csv practice.csv"
-copy "$TMP/wattbot/w3-rag/competition/template" "$WATTBOT" $WB_FILES
-copy "$TMP/wattbot/w3-rag/competition/data" "$WATTBOT" $WB_DATA
-copy "$TMP/wattbot/w3-rag/competition/kaggle" "$WATTBOT" kaggle.html
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WB_FILES $WB_DATA kaggle.html | wc -w | tr -d ' ') files to public/exercises/we3/wattbot/"
+copy "$TMP/wattbot/competition/template" "$WATTBOT" $WB_FILES
+copy "$TMP/wattbot/competition/data" "$WATTBOT" $WB_DATA
+copy "$TMP/wattbot/competition/kaggle" "$WATTBOT" kaggle.html
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): $(echo $WB_FILES $WB_DATA kaggle.html | wc -w | tr -d ' ') files to public/exercises/we3/wattbot/"
 
 # 11. Weekend 3: the sketch on contrastive learning (speed dating, then the useless shop), a start page and one file per
 # finished scene, for Carlos's review (24 December 2026). No page of the site links it.
 CLS="$SITE/public/viz/we3/contrastive-learning-sketch"
-snapshot "$SETUP" cls w3-rag/contrastive-learning/sketch
+snapshot "$W3" cls contrastive-learning/sketch
 rm -rf "$CLS"
 CLS_FILES="index.html 1_speed_dating.html 2_speed_dating_training.html 3_useless_shop.html softmax.html 4_useless_shop_training.html softmax_rows.html"
-copy "$TMP/cls/w3-rag/contrastive-learning/sketch" "$CLS" $CLS_FILES
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $CLS_FILES | wc -w | tr -d ' ') files to public/viz/we3/contrastive-learning-sketch/"
+copy "$TMP/cls/contrastive-learning/sketch" "$CLS" $CLS_FILES
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): $(echo $CLS_FILES | wc -w | tr -d ' ') files to public/viz/we3/contrastive-learning-sketch/"
 
 # 12. Weekend 3: the sketch on HNSW (Lonely Socks AG), one page, for Carlos's review (24 December 2026).
 HNSW="$SITE/public/viz/we3/hnsw-sketch"
-snapshot "$SETUP" hnsw w3-rag/hnsw/sketch
+snapshot "$W3" hnsw hnsw/sketch
 rm -rf "$HNSW"
 HNSW_FILES="index.html 1_lonely_socks.html 2_the_search.html 3_building_the_map.html 2_the_search_in_python.html 3_building_the_map_in_python.html"
-copy "$TMP/hnsw/w3-rag/hnsw/sketch" "$HNSW" $HNSW_FILES
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $HNSW_FILES | wc -w | tr -d ' ') files to public/viz/we3/hnsw-sketch/"
+copy "$TMP/hnsw/hnsw/sketch" "$HNSW" $HNSW_FILES
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): $(echo $HNSW_FILES | wc -w | tr -d ' ') files to public/viz/we3/hnsw-sketch/"
 
 # 13. Weekend 3: WattBot, the opening of the in-class competition: index.html, which holds the problem, the method, the code
-# and Kaggle one at a time, and the four pages it opens. A new version: w3-rag/competition/page/publish.sh in setup.
+# and Kaggle one at a time, and the four pages it opens. A new version: competition/page/publish.sh in w3-lecture-material.
 WBV="$SITE/public/viz/we3/wattbot"
-snapshot "$SETUP" wbv w3-rag/competition/page
+snapshot "$W3" wbv competition/page
 rm -rf "$WBV"
 WBV_FILES="index.html 1_problem.html 2_method.html 3_code.html 4_kaggle.html"
-copy "$TMP/wbv/w3-rag/competition/page" "$WBV" $WBV_FILES
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $WBV_FILES | wc -w | tr -d ' ') files to public/viz/we3/wattbot/"
+copy "$TMP/wbv/competition/page" "$WBV" $WBV_FILES
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): $(echo $WBV_FILES | wc -w | tr -d ' ') files to public/viz/we3/wattbot/"
 
 # 14. Weekend 3: the sketch on agentic RAG (The lost parcels), one page, and its video game, for Carlos's review (25 and 29
 # December 2026). dogs-agentic-rag-sketch/ is the address that the version with the dogs of the search page had while there
 # were two versions (29 December): a small page that leads to the same slide.
 LOST="$SITE/public/viz/we3/agentic-rag-sketch"
-snapshot "$SETUP" lost w3-rag/agentic-rag/sketch
-copy "$TMP/lost/w3-rag/agentic-rag/sketch" "$LOST" index.html game.html
-echo "setup $(commit "$SETUP" | cut -c1-7): 2 files to public/viz/we3/agentic-rag-sketch/"
+snapshot "$W3" lost agentic-rag/sketch
+copy "$TMP/lost/agentic-rag/sketch" "$LOST" index.html game.html
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): 2 files to public/viz/we3/agentic-rag-sketch/"
 LOST_DOGS="$SITE/public/viz/we3/dogs-agentic-rag-sketch"
 mkdir -p "$LOST_DOGS"
-cp "$TMP/lost/w3-rag/agentic-rag/sketch/dogs.html" "$LOST_DOGS/index.html"
-echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/dogs-agentic-rag-sketch/"
+cp "$TMP/lost/agentic-rag/sketch/dogs.html" "$LOST_DOGS/index.html"
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): 1 file to public/viz/we3/dogs-agentic-rag-sketch/"
 
 # 15. Weekend 3: the exercise on agentic RAG, a notebook with its two helper files and the notes, which its first cell
-# downloads from this site. A new version: w3-rag/agentic-rag/notebook/dev/publish.sh in setup.
+# downloads from this site. A new version: agentic-rag/notebook/dev/publish.sh in w3-lecture-material.
 LPN="$SITE/public/exercises/we3/lost-parcels"
-snapshot "$SETUP" lpn w3-rag/agentic-rag/notebook
+snapshot "$W3" lpn agentic-rag/notebook
 LPN_FILES="lost_parcels.ipynb parcels_prepare.py parcels_finish.py parcels.json"
-copy "$TMP/lpn/w3-rag/agentic-rag/notebook" "$LPN" $LPN_FILES
-echo "setup $(commit "$SETUP" | cut -c1-7): $(echo $LPN_FILES | wc -w | tr -d ' ') files to public/exercises/we3/lost-parcels/"
+copy "$TMP/lpn/agentic-rag/notebook" "$LPN" $LPN_FILES
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): $(echo $LPN_FILES | wc -w | tr -d ' ') files to public/exercises/we3/lost-parcels/"
 
-# 16. The sketch of the page on search on a map (Where is the sausage?), one page, for Carlos's review (28 December 2026). Its chip
-# is the first one at Friday 10:00.
+# 16. The sketch of the page on search on a map (Where is the sausage?), one page, for Carlos's review (28 December 2026), and
+# its version without fog, whole-map.html, as the index.html of a folder of its own. Their chips are the first two at Friday 10:00.
 SAUSAGE="$SITE/public/viz/we3/sausage-sketch"
-snapshot "$SETUP" sausage graph-search/sketch/index.html
+snapshot "$W3" sausage graph-search/sketch/index.html graph-search/sketch/whole-map.html
 copy "$TMP/sausage/graph-search/sketch" "$SAUSAGE" index.html
-echo "setup $(commit "$SETUP" | cut -c1-7): 1 file to public/viz/we3/sausage-sketch/"
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): 1 file to public/viz/we3/sausage-sketch/"
+SAUSAGE_ALT="$SITE/public/viz/we3/sausage-sketch-alt"
+mkdir -p "$SAUSAGE_ALT"
+cp "$TMP/sausage/graph-search/sketch/whole-map.html" "$SAUSAGE_ALT/index.html"
+echo "w3-lecture-material $(commit "$W3" | cut -c1-7): 1 file to public/viz/we3/sausage-sketch-alt/"

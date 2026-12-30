@@ -4728,6 +4728,7 @@ else out += D.entry(o.byRow ? c[0] : c[1], cx, cy, G, v, { d: d });
 return out;
 }
 var POP = T.PopIn / 2;
+var GONE = T.CrossFade - 100;
 function els(S, list, o) {
 o = o || {};
 var pop = o.pop != null;
@@ -4759,7 +4760,7 @@ function lay23(dy) {
 var xR = RIGHT - G2.boxW(2), tx = xR - 26 - (T.TubeLen + 2 * T.TubeEnd), nx = tx - 16, xX = nx - 40 - G2.boxW(3);
 var yX = 600 + dy, yU = yX - 30 - G2.boxH(3), hw = Math.max.apply(null, IT.map(function (it, j) { return D.headW(j, HEAD2); }));
 return { xR: xR, tx: tx, nx: nx, xX: xX, yX: yX, yU: yU, yb: yX + G2.boxH(2), hw: hw, hx: xR - 20 - hw / 2,
-cyX: X.map(function (r, i) { return G2.cy(yX, i); }), fy: [170, 270, 360], meet: [1230, 460 + dy] };
+cyX: X.map(function (r, i) { return G2.cy(yX, i); }), fy: [170, 270, 360], meet: [1230, 460 + dy], meetFull: [1196, 336 + dy] };
 }
 var L2P = lay23(0), L3 = lay23(28), L2 = L2P;
 function symX() { return L2.xX - 16 - TAG.w - 22; }
@@ -4887,16 +4888,16 @@ its.forEach(function (it, k) {
 S.swap(it, S.svg(D.panel("ghost", 0, R.cx[list[k][1]], R.cy[list[k][0]], G2.w, G2.h)), b, { name: "flicker", delay: 480 });
 });
 }
-function tube23(S, r, units, full, at, key) {
+function tube23(S, r, units, full, at, key, delay) {
 F(S, "x" + (r + 1) + "*" + key, mul(X[r], units));
 var tp = tubeParts(L2.tx, L2.cyX[r] - 12, X[r], units, full);
-S.svg(tp.body, { in: at });
+S.svg(tp.body, { in: at, delay: delay });
 tp.els = tp.runs.map(function (mk) { return S.svg(mk, { in: at }); });
 return tp;
 }
 function spec23(Fk, r, j, vals, mode) {
 var Wb = Fk.stacks[0].W, inp = Fk.input;
-return { mode: mode, meet: L2.meet,
+return { mode: mode, meet: mode === "full" ? L2.meetFull : L2.meet,
 a: { cells: inp.cells[r], figs: X[r], faces: FACES, box: inp.rows[r] },
 b: { cells: Wb.cells.map(function (row) { return row[j]; }), figs: vals, faces: FACES, box: Wb.cols[j] } };
 }
@@ -5047,7 +5048,7 @@ capt(S, "The product " + m("XU") + " goes under " + m("U") + ", right of " + m("
 side: "left", w: 316, delay: T.PopIn + 3 * T.Stagger });
 var res = res23(S, Fk, [[0, 0], [1, 0]], { in: 2, motions: t.map(function (q, r) { return counting(X[r], a, q + FA.land[2]); }) }), tot = [];
 [0, 1].forEach(function (r) {
-var tp = tube23(S, r, a, 100, 2, "u"), sp = spec23(Fk, r, 0, a, "fast");
+var tp = tube23(S, r, a, 100, 2, "u", GONE), sp = spec23(Fk, r, 0, a, "fast");
 tot.push(tp.t.total);
 sp.runs = tp.els;
 innerAt(S, sp, 2, t[r]);

@@ -4938,6 +4938,7 @@ else out += D.entry(o.byRow ? c[0] : c[1], cx, cy, G, v, { d: d });
 return out;
 }
 var POP = T.PopIn / 2;
+var GONE = T.CrossFade - 100;
 function els(S, list, o) {
 o = o || {};
 var pop = o.pop != null;
@@ -5049,8 +5050,9 @@ fps(S, Fk, seq(n).map(function (j) { return "input 1," + (j + 1); }), { in: o.in
 D.sym(S, src, at[0], at[1], T.Symbol, { in: o.in });
 }
 function colFly(Fk, x, j, el) {
-var St = Fk.stacks[0];
+var St = Fk.stacks[0], mid = (St.res.cx[0] + St.res.cx[1]) / 2;
 return { mode: "fast", slot: [St.res.cx[j], St.res.cy[0]], result: el, face: COL[j],
+meet: x.map(function (t, k) { return [mid + 88 * (k - 1), St.b.cy[0]]; }),
 a: { cells: Fk.input.cells[0], figs: x, faces: FACES, box: Fk.input.rows[0] },
 b: { cells: St.W.cells.map(function (r) { return r[j]; }), figs: col(WR, j), faces: FACES, box: St.W.cols[j] } };
 }
@@ -5119,6 +5121,7 @@ fly(["stack 2 b 1"], ["base"], o.c, ["Lilac"]);
 function hvFly(Fv, h, el) {
 var L = Fv.stacks[0].lampRow, Sv = Fv.stacks[1];
 return { mode: "fast", slot: [Sv.res.cx[0], Sv.res.cy[0]], result: el, face: ADD[0],
+meet: h.map(function (t, k) { return [Sv.res.cx[0] - 123, Sv.res.cy[0] + (k ? 43 : -51)]; }),
 a: { cells: L.cells[0], figs: h, faces: COL, box: L.rows[0] },
 b: { cells: Sv.W.cells.map(function (r) { return r[0]; }), figs: VA, faces: ADD, box: Sv.W.cols[0] } };
 }
@@ -5241,7 +5244,7 @@ extra: [1068, 353.5, 328, 5], total: [1400, 782, 156, 108], q3: [1038, 142, 10, 
 var RULE4 = (function () {
 var all = [];
 return [null].concat([["price", "weight"], ["base", "total"], ["up1", "q1"], ["yes1", "disc"], ["up2", "q2"],
-["yes2", "extra"], ["sum1", "sum2", "sum3"]].map(function (g) { all = all.concat(g); return { show: all, way: g }; }));
+["yes2", "extra"], ["sum1", "sum2", "sum3"]].map(function (g) { all = all.concat(g); return { show: all, way: g, from: g[0].indexOf("yes") ? 0 : GONE }; }));
 })();
 var FEES4 = [["anna", X[0], ["x1", "x1W", "phi(x1W+b)", "fee1"]], ["marco", X[1], ["x2", "x2W", "phi(x2W+b)", "fee2"]],
 ["lea", M.lea, ["Lea x", "Lea xW", "Lea phi(xW+b)", "Lea fee"]]].map(function (q) {

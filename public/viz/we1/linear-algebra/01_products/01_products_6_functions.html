@@ -4829,6 +4829,7 @@ function capsOut(S) {
 S.capOut = [];
 }
 var POP = T.PopIn / 2;
+var GONE = T.CrossFade - 100;
 var WHO = ["anna", "marco"], TAG = { k: 0.46, w: 88, size: 28 };
 function tag(who, cx, cy) {
 return A.at(A.head(who), cx - 92 * TAG.k, cy - 17 - 66 * TAG.k, TAG.k) + D.label(cx, cy + 36, cap(who), TAG.size, V("Ink"), "middle");
@@ -5428,14 +5429,14 @@ pick7(q.h, sl).forEach(function (v, k) { rise.push(el(lamp7(G, S1.lamps.cx[k], S
 S.eclipse(rise, zs, E, { lift: S1.lift, fast: true });
 var ecl = S.eclipses[S.eclipses.length - 1], lit = pick7(q.h, sl);
 flash7(S, on, E, ecl.lands - 80, S1.res.cx, S1.res.cy[0], lit);
-var v8 = K(8), c9 = K(9), y10 = K(10);
-el(fp(FA, "stack 2 W"), { in: v8 });
+var v8 = K(8), c9 = K(9), y10 = K(10), d8 = GONE;
+el(fp(FA, "stack 2 W"), { in: v8, delay: d8 });
 pick7(q.v, sl).forEach(function (v, k) {
-el(v === "..." ? vdots7(S2.W.cx[0], S2.W.cy[k]) : fp(FA, "stack 2 W " + (k + 1) + ",1"), pop(k, v8));
+el(v === "..." ? vdots7(S2.W.cx[0], S2.W.cy[k]) : fp(FA, "stack 2 W " + (k + 1) + ",1"), pop(k, v8, d8));
 });
-out.push(texL(S, D.tc("Amber", "v"), S2.W.x + S2.W.w + 24, S2.W.y + S2.W.h / 2, T.Symbol, { in: v8 }));
+out.push(texL(S, D.tc("Amber", "v"), S2.W.x + S2.W.w + 24, S2.W.y + S2.W.h / 2, T.Symbol, { in: v8, delay: d8 }));
 el(sl.map(function (j, k) { return j === "..." ? "" : D.label(S2.W.x - 12, S2.W.cy[k], String(j + 1), T.RowNum, V("Grey"), "end"); })
-.join(""), { in: v8 });
+.join(""), { in: v8, delay: d8 });
 el(fp(FA, "stack 2 plus"), { in: c9 });
 el(fp(FA, "stack 2 b"), { in: c9 });
 el(fp(FA, "stack 2 b 1"), pop(0, c9));
@@ -5867,9 +5868,9 @@ old = old.concat(ring, eps9(S, g, pts, all[k], { in: o.in, delay: o.delay }));
 picture(0, 3);
 picture(1, 4);
 picture(2, FIELD9 + 1);
-function below(words, y, at, out) {
+function below(words, y, at, out, delay) {
 var it = S.add(D.txt(words, T.Statement, "mix", "position:absolute; left:0; top:0; width:" + C.w + "px; line-height:1.25; font-weight:500; white-space:normal;"),
-T.Margin, y, { in: at });
+T.Margin, y, { in: at, delay: delay });
 if (out) S.leave(it, out, "crossFade");
 }
 below("Continuous: without jumps. Here " + m(F0) + " is the day length in Zurich over a" + NB + "year.", 726, 1, 3);
@@ -5896,7 +5897,7 @@ rows.push(S.svg(D.fig(R.cx[1], cy, n, T.Value, V("MintWord"), { weight: 700 }), 
 put(D.fig(R.cx[2], cy, D.num(q[k].gap[0]) + u, T.Value, V("RoseWord"), { weight: 700 }), at, t + drawn);
 });
 rows.forEach(function (it) { S.leave(it, done, "crossFade"); });
-below("Many lamps make narrow stairs. On each of them, a curve without jumps hardly" + NB + "changes.", 726, done);
+below("Many lamps make narrow stairs. On each of them, a curve without jumps hardly" + NB + "changes.", 726, done, 0, GONE);
 below("It holds for step, ReLU and sigmoid" + NB + "lamps.", 826, done + 1);
 below("The theorem does not say how to find the" + NB + "network.", 886, done + 2);
 } };

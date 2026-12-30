@@ -52,7 +52,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `ce741d6` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `94f5f41` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `7ce5262` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `ce741d6` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `ce741d6` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `ce741d6` |
@@ -963,3 +963,4 @@ together with their exercises, in the spreadsheet and here.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `160612a`: part 5 (scenes 38 to 42) in its new look: the lights of the street come on, the van is loaded on a scale, light runs through the three layers and as a wave for three purchases; words, numbers, clicks and addresses as before.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `bbffd2f`: part 6 in its new look: the sun draws the length of the day over Zurich, six cars brake along their curve, a lamp per function, eight worlds; pages 1 to 5 lighter again.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `94f5f41`: the frame round a layer has its whole edge again, the measure of epsilon on slide 50 stands in front of the curve, the label of the largest gap keeps clear of the pictures.
+- 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `7ce5262`: numbers and newcomers find free ground on slides 13, 20, 27, 31, 34, 45 and 50 (round 10).

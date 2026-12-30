@@ -53,9 +53,9 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `ce741d6` |
 | `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `28a9c7c` |
-| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `ce741d6` |
-| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `ce741d6` |
-| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `ce741d6` |
+| `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `28a9c7c` |
+| `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `28a9c7c` |
+| `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `28a9c7c` |
 | `pytorch-1/`: `index.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_kaggle.html` | `w1-lecture-material`, `pytorch-1/` | `986d837` |
 | `flop-poker/`: `index.html`, `0_game.html`, `1_problem.html`, `2_method.html`, `3_code.html`, `4_arena.html` | `w1-lecture-material`, `flop-poker/` | `4d54ada` |
 | `babylonian-square-root/`: `index.html`, `1_guess.html`, `2_update.html`, `3_live_coding.html` | `w1-lecture-material`, `babylonian-square-root/` | `c850f4a` |
@@ -965,3 +965,4 @@ together with their exercises, in the spreadsheet and here.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `94f5f41`: the frame round a layer has its whole edge again, the measure of epsilon on slide 50 stands in front of the curve, the label of the largest gap keeps clear of the pictures.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `7ce5262`: numbers and newcomers find free ground on slides 13, 20, 27, 31, 34, 45 and 50 (round 10).
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `28a9c7c`: the shop's floor runs out softly in the recaps; every word at least 4.5 to 1 against its ground (slides 13, 14, 20, 21, 45 and two functions)
+- 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `28a9c7c`: the coding sessions and the exercises show the new signs of the goods, the coin and the weight; the market's pages carry the renewed kit, their pictures the same

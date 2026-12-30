@@ -193,7 +193,7 @@ animation: dlAsks 1.4s ease-out infinite; }
 .e, .stmt, .pn .halo, .pn .face, .pn .fig, .lt { transition: none !important; }
 }
 </style>
-<script>AIPpart(36)</script>
+<script>AIPpart(35)</script>
 <style id="text-size">html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }</style>
 </head>
 <body>
@@ -2956,7 +2956,7 @@ clip: clip, ease: EASE, fitLayers: fitLayers } };
 })(window);
 
 </script>
-<script>AIPpart(69)</script>
+<script>AIPpart(68)</script>
 <script id="aip-engine">
 (function (global) {
 "use strict";
@@ -3106,10 +3106,13 @@ var r = rectOf(it.el);
 it.el.style.transform = t;
 return r.concat([t]);
 }
-function inkRect(S, it, b) {
+function inkRect(S, it, b, bare) {
 var pl = S.placeAt(it, b), r = null;
 if (isLayer(it)) {
-var bb = it.el.querySelector(":scope > svg").getBBox();
+var svg = it.el.querySelector(":scope > svg"), sh = bare ? Array.prototype.slice.call(svg.querySelectorAll(".shade")) : [];
+sh.forEach(function (e) { e.style.display = "none"; });
+var bb = svg.getBBox();
+sh.forEach(function (e) { e.style.display = ""; });
 r = [pl.x + pl.s * bb.x, pl.y + pl.s * bb.y, pl.x + pl.s * (bb.x + bb.width), pl.y + pl.s * (bb.y + bb.height)];
 } else {
 [it.el].concat(Array.prototype.slice.call(it.el.querySelectorAll("*"))).forEach(function (e) {
@@ -3362,10 +3365,10 @@ bad.push("e" + i + " of the argument does not leave on click " + E.at);
 }
 });
 if (E.gone !== E.lands) bad.push("the argument gone at " + E.gone + " ms, the outcome lands at " + E.lands + " ms");
-var top = E.rise.map(function (it) { return inkRect(Sa, it, E.at); }).filter(Boolean);
+var top = E.rise.map(function (it) { return inkRect(Sa, it, E.at, true); }).filter(Boolean);
 Sa.items.forEach(function (it, i) {
 if (E.rise.indexOf(it) >= 0 || it.el.style.opacity === "0") return;
-var r = inkRect(Sa, it, E.at);
+var r = inkRect(Sa, it, E.at, true);
 if (!r || !top.some(function (q) { return r[0] < q[2] - 1 && q[0] < r[2] - 1 && r[1] < q[3] - 1 && q[1] < r[3] - 1; })) return;
 var box = top.some(function (q) { return [0, 1, 2, 3].every(function (c) { return Math.abs(q[c] - r[c]) <= 1.5; }); });
 (box ? kept : hid).push("e" + i);
@@ -3538,7 +3541,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fromHash);
 })(window);
 
 </script>
-<script>AIPpart(75)</script>
+<script>AIPpart(74)</script>
 <script id="aip-recap-piece">
 (function (global) {
 "use strict";
@@ -4057,7 +4060,7 @@ window.AIP_MODEL = {
 };
 
 </script>
-<script>AIPpart(83)</script>
+<script>AIPpart(82)</script>
 <script id="aip-art">
 window.ART = function (D) {
 "use strict";
@@ -4187,6 +4190,27 @@ A.PILE = 74;
 A.shadow = function () { return p("M22,332 L462,332 L492,349 L52,349 Z", "Ghost", null, 0, 0.3); };
 A.LOAD = [58, 140, 168, 118];
 var VAN = { wheels: [[94, 307], [336, 307]], r: 33 };
+function beam(w0) { return [220, 160, 100, 50].map(function (q) { var u = q / 220, w = w0 * u; return p("M420,226 L" + f(420 + w) + "," + f(226 - 34 * u) + " V" + f(246 + 96 * u) + " L420,246 Z", "Amber", null, 0, 0.17); }).join(""); }
+function headlamp(on) { return p("M424,222 L424,248 L404,248 C397,242 397,229 404,222 Z", on ? "White" : "Line", "Ink", 3.4); }
+A.headlight = function (w) {
+return [1, 0.84, 0.68, 0.52, 0.36, 0.2].map(function (u) { return p("M420,226 L" + f(420 + w * u) + "," + f(226 - 6 * u) + " L" + f(420 + w * u * 0.93) + "," + f(246 + 92 * u) + " L420,246 Z", "Amber", null, 0, 0.13); }).join("") + headlamp(true);
+};
+var STOW = { k: 0.55, x: [60.7, 112.7, 164.7], y: 199.8, up: 23.1, n: [3, 3, 2], heap: [-128, 293.8] };
+function stowed() {
+var out = "", q = 0, all = 8;
+STOW.n.forEach(function (n, i) {
+for (var k = 0; k < n; k += 1, q += 1) {
+var x = STOW.x[k] + (i === 2 ? 26 : 0), y = STOW.y - STOW.up * i, h = all - 1 - q, hx = STOW.heap[0] + 52 * (h % 2), hy = STOW.heap[1] - STOW.up * Math.floor(h / 2);
+out += '<g class="pcl" data-heap="' + f(hx - x) + "," + f(hy - y) + '">' + at(A.parcel(), x, y, STOW.k) + "</g>";
+}
+});
+return out;
+}
+A.heap = function (rows, q) {
+var out = "";
+rows.forEach(function (n, i) { for (var k = 0; k < n; k += 1) out += at(A.parcel(), ((k - n / 2) * 95 - 6) * q, (-84 - 42 * i) * q, q); });
+return p("M" + f(-rows[0] * 47 * q) + "," + f(-7 * q) + " H" + f(rows[0] * 47 * q) + " l" + f(26 * q) + "," + f(13 * q) + " H" + f(-(rows[0] * 47 - 26) * q) + " Z", "Ink", null, 0, 0.35) + out;
+};
 function tyre(q) {
 var x = q[0], y = q[1], R = VAN.r, s = "", i, a;
 for (i = 0; i < 5; i += 1) { a = (i * 72 - 90) * Math.PI / 180; s += "M" + x + "," + y + " l" + f(R * 0.5 * Math.cos(a)) + "," + f(R * 0.5 * Math.sin(a)) + " "; }
@@ -4211,11 +4235,11 @@ var carrier = p("M259,200 C259,190 268,184 280,184 C294,184 303,190 305,200 Z", 
 e(289, 173.6, 2.2, 2.8, "Ink") + l("M288,180.4 C290.6,182 293.4,181.6 295,180", "Ink", 2.4) + l("M318,180 L308,198", "Grey", 5) + l("M296,195 L311,190", "White", 6);
 var inner = p(body, "White") + p(low, "Ghost") + p(sill, "Grey") + p("M38,118 L268,118 C278,118 287,119.4 294,122.6 L303,128 L34,128 C22,129 15,138 15,152 L15,234 L8,234 L8,148 C8,130 19,118 38,118 Z", "Line") + l("M8,234 L424,234", "Ink", 3.4) +
 l("M22,213 L238,213", "Line", 5) + l("M240,132 L240,274 M344,204 L344,274 M50,132 L50,234", "Ghost", 3) + l("M256,217 L274,217", "Grey", 6) + p(glass, "Ink") + carrier + p("M262,194 L262,146 L272,144 L272,152 Z", "Grey", null, 0, 0.5) +
-(o.open ? r(L[0], L[1], L[2], L[3], "Ink") + r(L[0] + 6, L[1] + 6, L[2] - 12, L[3] - 18, "Unlit") + r(L[0], L[1] + L[3] - 12, L[2], 12, "Grey") :
+(o.open || o.load ? r(L[0], L[1], L[2], L[3], "Ink") + r(L[0] + 6, L[1] + 6, L[2] - 12, L[3] - 18, "Unlit") + r(L[0], L[1] + L[3] - 12, L[2], 12, "Grey") :
 e(146, 172, 34, 34, "Ink") + at(A.parcel(), 146 - 26.4, 172 - 22, 0.48)) +
-p("M424,222 L424,248 L404,248 C397,242 397,229 404,222 Z", o.beam ? "White" : "Line", "Ink", 3.4) + r(8, 218, 9, 30, "Rose") + p(rr(400, 266, 28, 24, 7), "Ink") + p(rr(2, 266, 22, 24, 7), "Ink") + p(rr(318, 172, 13, 24, 5), "Ink") + arch;
-return (o.beam ? [220, 160, 100, 50].map(function (w) { var u = w / 220; return p("M420,226 L" + (420 + w) + "," + f(226 - 34 * u) + " V" + f(246 + 96 * u) + " L420,246 Z", "Amber", null, 0, 0.17); }).join("") : "") +
-st(edge, "") + '<g class="vb">' + st([[body], [rr(0, 266, 24, 24, 7)], [rr(400, 266, 30, 24, 7)]], inner) + "</g>" + tyres;
+headlamp(o.beam) + r(8, 218, 9, 30, "Rose") + p(rr(400, 266, 28, 24, 7), "Ink") + p(rr(2, 266, 22, 24, 7), "Ink") + p(rr(318, 172, 13, 24, 5), "Ink") + arch;
+body = st([[body], [rr(0, 266, 24, 24, 7)], [rr(400, 266, 30, 24, 7)]], inner) + (o.load ? stowed() : "");
+return (o.beam ? beam(220) : "") + st(edge, "") + '<g class="vb">' + (o.load ? '<g transform="translate(0,' + o.load + ')">' + body + "</g>" : body) + "</g>" + tyres;
 };
 A.vanShadow = function () { return p("M10,331 L418,331 L452,349 L44,349 Z", "Ghost", null, 0, 0.3); };
 A.flip = function (mk, d) { return '<g transform="translate(' + d + ',0) scale(-1,1)">' + mk + "</g>"; };
@@ -4230,7 +4254,9 @@ return e(x, y, q, q, "Amber", "AmberHalo", 3) + l(d, "Amber", 5) + l("M" + f(x -
 };
 function sky(o) {
 var x = FRAME[0], y = FRAME[1], w = FRAME[2], h = GY - y, q = SUN[o.time];
-if (o.time === "night") return r(x, y, w, h, "Box");
+if (o.time === "night") {
+return r(x, y, w, h, "Box") + p("M752,164 A29,29 0 1 0 774,212 A23,23 0 1 1 752,164 Z", "White") + [[722, 124, 3], [768, 142, 2.2], [716, 246, 2.4], [738, 274, 2], [842, 110, 2.4], [990, 114, 2], [1176, 108, 2.6], [1392, 113, 2], [1566, 109, 2.6], [1716, 114, 2.2], [1814, 128, 2.6], [1812, 196, 2]].map(function (q) { return e(q[0], q[1], q[2], q[2], "White"); }).join("");
+}
 var out = r(x, y, w, h, "White") + r(x, y, w, h, o.time === "evening" ? "Rose" : (o.time === "late" ? "Amber" : "Sky"), null, 0, o.time === "noon" ? 0.36 : 0.26);
 return out + p("M704,96 L960,96 L704,330 Z M1080,96 L1250,96 L704,640 L704,470 Z", "White", null, 0, 0.55) + (q ? A.sun(q[0], q[1], q[2] || 24) : "");
 }
@@ -4240,25 +4266,45 @@ var x = 1410, y = 486, out = r(x, y, 300, 284, "Unlit") + p("M" + x + ",486 h300
 GOOD.forEach(function (g, k) { out += D.drawing(g[1], x + 72 + 78 * k, y + 64, 88); });
 return out + p("M" + x + ",770 L" + (x + 34) + ",684 H" + (x + 266) + " L" + (x + 300) + ",770 Z", "Line") + p("M" + x + ",684 h300", null, "Ghost", 4) + r(x, y, 300, 284, null, "Ink", 6) + r(x - 2, y, 20, 284, "Ink") + r(x + 282, y, 20, 284, "Ink");
 }
+var HOUSE = [[728, 440, 46, 64], [1802, 272, 22, 70], [1802, 626, 22, 70]];
+function pane(k, o) {
+var night = o.time === "night", tint = night || o.time === "evening" ? "Amber" : "Sky", op = night ? 0.55 : (o.time === "evening" ? 0.42 : 0.3), out;
+function glass(x, w, h) { return o.off ? r(x, 486, w, h, "Unlit") : r(x, 486, w, h, "White") + r(x, 486, w, h, tint, null, 0, op); }
+function streak(d, q) { return p(d, "White", null, 0, o.off ? 0.07 : q); }
+if (k) {
+return glass(1410, 300, 284) + streak("M1410,714 L1540,486 L1624,486 L1462,770 L1410,770 Z", night ? 0.25 : 0.75) +
+r(1410, 486, 300, 284, null, "Ink", 5) + l("M1560,486 L1560,770", "Ink", 5) + l("M1542,604 L1542,664 M1578,604 L1578,664", "Ink", 7) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55);
+}
+out = glass(846, 494, 218) + streak("M846,704 L986,486 L1080,486 L940,704 Z M1030,704 L1170,486 L1206,486 L1066,704 Z", night ? 0.25 : 0.75);
+if (!o.bare && !o.off) out += r(1108, 606, 220, 8, "Grey") + GOOD.map(function (g, k) { return D.drawing(g[1], 1146 + 72 * k, 606 - 78, 78); }).join("");
+out += streak("M1180,704 L1300,486 L1330,486 L1210,704 Z", night ? 0.2 : 0.45);
+return out + r(846, 486, 494, 218, null, "Ink", 5) + l("M1093,486 L1093,704", "Ink", 5) + r(832, 704, 522, 16, "Grey") + r(846, 486, 494, 30, "Ghost", null, 0, 0.55);
+}
+A.lit = function (k) {
+return k < 2 ? pane(k, { time: "night" }) : HOUSE.map(function (q) { return r(q[0], q[1], q[2], q[3], "Amber"); }).join("");
+};
 A.street = function (o) {
 o = o || {};
 var night = o.time === "night", dusk = o.time === "evening", x = FRAME[0], out = r(x + 12, FRAME[1] + 12, FRAME[2], FRAME[3], "Line") + sky(o), i;
-var wall = night ? "Grey" : "White", tint = night || dusk ? "Amber" : "Sky", op = night ? 0.55 : (dusk ? 0.42 : 0.3), far = night ? "Unlit" : "Line";
-function win(k) { return (night || dusk) && k % 3 === 1 ? "Amber" : (night ? "Grey" : "White"); }
+var wall = night ? "Grey" : "White", far = night ? "Unlit" : "Line";
 out += r(x, 292, 100, 478, far) + r(x, 292, 100, 14, night ? "Grey" : "Ghost", null, 0, 0.4);
-for (i = 0; i < 4; i += 1) out += r(x + 24, 336 + 104 * i, 46, 64, win(i));
+for (i = 0; i < 4; i += 1) out += r(x + 24, 336 + 104 * i, 46, 64, night ? "Grey" : "White");
 out += r(1784, 226, 40, 544, far);
-for (i = 0; i < 4; i += 1) out += r(1802, 272 + 118 * i, 22, 70, win(i + 1));
+for (i = 0; i < 4; i += 1) out += r(1802, 272 + 118 * i, 22, 70, night ? "Grey" : "White");
+if ((night && !o.off) || dusk) out += A.lit(2);
 out += r(796, 140, 992, 630, wall, "Ink", 4) + (night ? "" : r(798, 152, 988, 12, "Line")) + r(780, 124, 1024, 28, "Ink");
 if (!night) out += p("M" + SIGN.x + "," + (SIGN.y + SIGN.h + 12) + " h" + (SIGN.w + 12) + " v-" + (SIGN.h - 4) + " h-12 v" + (SIGN.h - 16) + " h-" + SIGN.w + " Z", "Line");
-out += r(846, 486, 494, 218, "White") + r(846, 486, 494, 218, tint, null, 0, op) + p("M846,704 L986,486 L1080,486 L940,704 Z M1030,704 L1170,486 L1206,486 L1066,704 Z", "White", null, 0, night ? 0.25 : 0.75);
-if (!o.bare) out += r(1108, 606, 220, 8, "Grey") + GOOD.map(function (g, k) { return D.drawing(g[1], 1146 + 72 * k, 606 - 78, 78); }).join("");
-out += p("M1180,704 L1300,486 L1330,486 L1210,704 Z", "White", null, 0, night ? 0.2 : 0.45);
-out += r(846, 486, 494, 218, null, "Ink", 5) + l("M1093,486 L1093,704", "Ink", 5) + r(832, 704, 522, 16, "Grey");
-if (o.door) return out + doorway(night) + r(846, 486, 494, 30, "Ghost", null, 0, 0.55) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55);
-out += r(1410, 486, 300, 284, "White") + r(1410, 486, 300, 284, tint, null, 0, op) + p("M1410,714 L1540,486 L1624,486 L1462,770 L1410,770 Z", "White", null, 0, night ? 0.25 : 0.75) +
-r(1410, 486, 300, 284, null, "Ink", 5) + l("M1560,486 L1560,770", "Ink", 5) + l("M1542,604 L1542,664 M1578,604 L1578,664", "Ink", 7);
-return out + r(846, 486, 494, 30, "Ghost", null, 0, 0.55) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55);
+return out + pane(0, o) + (o.door ? doorway(night) + r(1410, 486, 300, 30, "Ghost", null, 0, 0.55) : pane(1, o));
+};
+A.lantern = function (x, y0, y1) {
+return p(ell(x + 12, y1 - 2, 44, 7), "Ink", null, 0, 0.35) + st([["M" + x + "," + (y0 + 30) + " V" + (y1 - 8), 11], ["M" + (x - 17) + "," + (y1 - 14) + " h34 v12 h-34 Z"], ["M" + (x - 30) + "," + (y0 + 34) + " L" + (x - 17) + "," + (y0 - 4) + " h34 L" + (x + 30) + "," + (y0 + 34) + " Z"]],
+l("M" + x + "," + (y0 + 30) + " V" + (y1 - 8), "Ink", 11) + l("M" + (x - 2) + "," + (y0 + 44) + " V" + (y1 - 18), "Ghost", 2.6) + r(x - 17, y1 - 14, 34, 12, "Ink") + p("M" + (x - 30) + "," + (y0 + 34) + " L" + (x - 17) + "," + (y0 - 4) + " h34 L" + (x + 30) + "," + (y0 + 34) + " Z", "Ink"), 2, 0) +
+p("M" + (x - 19) + "," + (y0 + 28) + " L" + (x - 11) + "," + (y0 + 4) + " h22 L" + (x + 19) + "," + (y0 + 28) + " Z", "Unlit");
+};
+A.lanternLight = function (x, y0, y1, x0, x1) {
+var a = y0 + 34, u = (x - 30 - x0) / (y1 - a), left = x0 < FRAME[0] ? "L" + FRAME[0] + "," + f(a + (x - 30 - FRAME[0]) / u) + " V" + y1 : "L" + x0 + "," + y1;
+return p("M" + (x - 30) + "," + a + " H" + (x + 30) + " L" + x1 + "," + y1 + " H" + Math.max(x0, FRAME[0]) + " " + left.replace(/^(L\S+) V.*$/, "$1") + " Z", "Amber", null, 0, 0.2) +
+p("M" + (x - 19) + "," + (y0 + 28) + " L" + (x - 11) + "," + (y0 + 4) + " h22 L" + (x + 19) + "," + (y0 + 28) + " Z", "White", "Amber", 5);
 };
 function cloth(n, x0, x1, y0, a0, a1, y1) {
 var out = "", dw = (a1 - a0) / n, tw = (x1 - x0) / n, i, a, t;
@@ -4592,6 +4638,30 @@ b.push({ transform: "translate(215px,300px) rotate(" + D.f2(i === 40 && !off ? 0
 }
 Array.prototype.forEach.call(it.el.querySelectorAll(".vb"), function (q) { q.style.transformBox = "view-box"; q.style.transformOrigin = "0px 0px"; Q.anim(j, q, b, { duration: E, delay: d }); });
 });
+function sag(t, at) { var v = 1; at.forEach(function (q) { var u = t - q; if (u > 0) v -= (1 - Math.exp(-u / 75) * Math.cos(u / 40)) / at.length; }); return v; }
+var LOAD = window.FX.LOAD = { n: 8, step: 105, dur: 430, settle: 380, lands: function (o) { o = o || {}; var out = []; for (var k = 0; k < LOAD.n; k += 1) out.push((o.delay || 0) + k * (o.step || LOAD.step) + (o.dur || LOAD.dur)); return out; } };
+def("load", "takes its load", "GlideAside", function (S, it, o, p) {
+var list = Array.prototype.slice.call(it.el.querySelectorAll(".pcl")), vb = it.el.querySelector(".vb"), W = o.dur || LOAD.dur, step = o.step || LOAD.step, d = Q.delay(it, p);
+var at = LOAD.lands({ delay: d, step: step, dur: W }), end = at[at.length - 1] + LOAD.settle, heap = [], fr = [], m = Math.ceil(end / 26), i, t;
+var j = Q.job(S, Q.restore(it, function () { heap.forEach(function (e) { e.remove(); }); }));
+function still(e) { e.style.transformBox = "view-box"; e.style.transformOrigin = "0px 0px"; return e; }
+for (i = 0; i <= m; i += 1) { t = end * i / m; fr.push({ transform: "translate(0px," + D.f2(i === m ? 0 : -o.low * sag(t, at)) + "px)" }); }
+Q.anim(j, still(vb), fr, { duration: end });
+list.forEach(function (g, k) {
+var h = g.getAttribute("data-heap").split(",").map(Number), t0 = d + k * step, ways = [], n = 10, u;
+for (i = 0; i <= n; i += 1) { u = i / n; ways.push({ transform: "translate(" + D.f2(h[0] * (1 - u)) + "px," + D.f2(h[1] * (1 - u) - 4 * 66 * u * (1 - u)) + "px)" }); }
+Q.anim(j, still(g), ways, { duration: W, delay: t0, easing: "cubic-bezier(0.35,0.1,0.75,0.9)" });
+Q.anim(j, g, [{ opacity: 0 }, { opacity: 0 }], { duration: Math.max(1, t0) });
+});
+list.slice().reverse().forEach(function (g, q) {
+var e = g.cloneNode(true), h = g.getAttribute("data-heap").split(",").map(Number);
+e.setAttribute("transform", "translate(" + h[0] + "," + (h[1] + o.low) + ")");
+vb.parentNode.appendChild(e);
+heap.push(e);
+Q.anim(j, e, [{ opacity: 1 }, { opacity: 1 }], { duration: Math.max(1, d + (list.length - 1 - q) * step) });
+e.style.opacity = "0";
+});
+});
 def("cut", "gone at once", "Fade", function (S, it) { Q.job(S, Q.restore(it)).clean(); });
 };
 
@@ -4675,6 +4745,7 @@ return D.fig(q[0], STOP.y[i], w, STOP.words, col, { weight: on ? 800 : 500, ls: 
 }
 function front(S, o) {
 S.svg(A.street(o), { cls: "set", still: true });
+(o.lit || []).forEach(function (t, k) { S.svg(A.lit(k), { cls: "set", delay: t, motion: "flicker" }); });
 var aw = S.svg(A.awning(o), { cls: "set", still: true });
 if (o.open != null) S.play(aw, 1, { name: "shutter", boxes: A.SHUTTERS, under: aw, delay: o.open });
 if (o.door) S.play(aw, 1, { name: "doors", box: A.DOOR, under: aw, delay: o.door });
@@ -4707,6 +4778,15 @@ var x = 1150, k = 1.26, y = 799 - 340 * k;
 front(S, { time: "evening" });
 S.svg(A.at(A.vanShadow() + A.flip(A.van({ beam: true }), 430), x, y, k), { motion: { name: "drive", dx: 420, dur: 1100, k: k, flip: true, delay: 200 } });
 buyer(S, "anna", 612, 459, 1, X[0], { motion: { name: "walk", dx: -300, dur: 900 } });
+},
+5: function (S) {
+var x = 1150, k = 1.26, y = 799 - 340 * k, lamp = [762, 300, 799];
+front(S, { time: "night", off: true, lit: [480, 640, 320], sign: 800 });
+S.svg(A.lantern.apply(A, lamp), { cls: "set", still: true });
+S.svg(A.lanternLight.apply(A, lamp.concat(640, 960)), { cls: "set", delay: 120, motion: "flicker" });
+S.svg(A.at(A.vanShadow() + A.flip(A.van({ open: true }), 430), x, y, k), { cls: "set", still: true });
+S.svg(A.at(A.heap([3, 2, 1], 1), 954, 797), { cls: "set", still: true });
+S.svg(A.at(A.flip(A.headlight(272), 430), x, y, k), { cls: "set", delay: 1250, motion: "flicker" });
 }
 };
 function separator(n) {
@@ -4714,7 +4794,7 @@ return { title: "Part " + n, road: true, build: function (S) {
 say(S, this, [{ text: LEAD[n - 1], in: 1 }], n === 6 ? { w: 540 } : null);
 if (!OPEN[n]) { D.road(S, PARTS, n); return; }
 OPEN[n](S);
-stops(S, n, { lit: 900 });
+stops(S, n, { lit: n === 5 ? 1500 : 900 });
 } };
 }
 function capt(S, text, o) {
@@ -5338,7 +5418,7 @@ o.next = n < PAGES.length ? PAGES[n].file : "../03_exercises/03_exercises_1_inne
 if (n > 1) o.prev = PAGES[n - 2].file + "#" + (first - 1) + "." + PAGES[n - 2].end;
 }
 o.first = first;
-if (n < 5) D.depth({ shadow: 8 });
+if (n < 6) D.depth({ shadow: 8 });
 if (menuAt(scenes) >= 0) { o.menu = menuAt(scenes); scenes[o.menu].start(q); }
 if (n > 0) recap(scenes, o, PAGES[n - 1].end);
 o.ask = true;

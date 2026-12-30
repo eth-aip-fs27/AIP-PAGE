@@ -4310,7 +4310,7 @@ A.till = function (cx, y0, y1) {
 var x = cx - 146, w = 292, y = y1 - 136, k, lines = "";
 var top = "M" + (x - 12) + "," + y + " h" + (w + 24) + " v28 h-" + (w + 24) + " Z", body = "M" + x + "," + (y + 28) + " h" + w + " v108 h-" + w + " Z", pole = "M" + (cx - 10) + "," + (y0 - 4) + " h20 v" + (y - y0 + 8) + " h-20 Z";
 for (k = 0; k < 7; k += 1) lines += "M" + (x + 14 + 43 * k) + "," + (y + 5) + " l-9,18 ";
-return p("M" + (x + 30) + "," + (y1 - 6) + " h" + w + " l24,18 h-" + w + " Z", "Ghost", null, 0, 0.3) +
+return p("M" + (x + 30) + "," + (y1 - 6) + " h" + (w - 32) + " l24,18 h-" + (w - 32) + " Z", "Ghost", null, 0, 0.3) +
 st([[pole], [top], [body]], p(pole, "Grey") + p(body, "White") + r(x, y + 28, w, 12, "Line") + p(top, "Ink") + l(lines, "Ghost", 4));
 };
 A.plate = function (cx, y, w, on) {
@@ -4331,11 +4331,18 @@ A.board = function (x, y, w) {
 var a = A.boardBox(x, y, w, 0), b = A.boardBox(x, y, w, 1), c0 = A.dialAt(x, y, w);
 return r(c0[0] - 12, a[1] + 80, 24, 40, "Ink") + r(a[0] - 8, a[1] - 8, 200, 108, "Ink") + r(a[0], a[1], a[2], a[3], "Unlit") + r(b[0], b[1], b[2], b[3], "Unlit");
 };
+function ends(y, h) {
+for (var k = 0, out = "", q; k < 12; k += 1) {
+q = +(k < 11 ? 2 / (2 * k + 3) : 1 / 24).toFixed(3);
+out += r(0, y, 16 * (k + 1), h, "Paper", null, 0, q) + r(1920 - 16 * (k + 1), y, 16 * (k + 1), h, "Paper", null, 0, q);
+}
+return out;
+}
 A.FLOOR = [898, 966];
 A.floor = function (at) {
 var y0 = (at || A.FLOOR)[0], y1 = (at || A.FLOOR)[1], h = y1 - y0, s = r(0, y0, 1920, h, "Editor") + r(0, y0 - 14, 1920, 14, "Line"), d = "", x;
 for (x = -40; x < 1960; x += 160) d += " M" + f(960 + (x - 960) * 0.94) + "," + y0 + " L" + f(960 + (x - 960) * 1.1) + "," + y1;
-return s + l(d, "Line", 3) + l("M0," + y1 + " H1920", "Line", 4);
+return s + l(d, "Line", 3) + l("M0," + y1 + " H1920", "Line", 4) + ends(y0 - 14, h + 17);
 };
 A.sheet = function (x, y, w, h) { return r(x + 12, y + 12, w, h, "Line") + r(x, y, w, h, "White", "Ink", 3); };
 A.slip = function (x0, x1, y, h, flat) {

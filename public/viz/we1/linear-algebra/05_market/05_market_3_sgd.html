@@ -4175,6 +4175,9 @@ return out;
 }
 def("march", "people stream in", "GlideAside", function (S, it, o, p) {
 var pl = S.placeAt(it, S.beat), d = Q.delay(it, p), W = o.dur || 1200, n = 2 * (o.n || 8), j = Q.job(S, Q.restore(it)), fr = [], i, t;
+var svg = it.el.querySelector("svg"), b = svg.getBBox(), x = Math.floor(b.x - 12), y = Math.floor(b.y - 12), w = Math.ceil(b.x + b.width + 12) - x, h = Math.ceil(b.y + b.height + 12) - y;
+svg.setAttribute("width", w); svg.setAttribute("height", h); svg.setAttribute("viewBox", [x, y, w, h].join(" "));
+it.el.style.left = x + "px"; it.el.style.top = y + "px"; it.el.style.transformOrigin = -x + "px " + -y + "px";
 for (i = 0; i <= n; i += 1) {
 t = i / n;
 fr.push({ offset: t, transform: Q.kf(pl, o.dx * Math.pow(1 - t, 1.7), i % 2 ? -(o.bob || 7) * (1 - 0.6 * t) : 0), easing: i % 2 ? "ease-in" : "ease-out" });
@@ -4182,10 +4185,10 @@ fr.push({ offset: t, transform: Q.kf(pl, o.dx * Math.pow(1 - t, 1.7), i % 2 ? -(
 Q.anim(j, it.el, fr, { duration: W, delay: d });
 Q.anim(j, it.el, [{ opacity: 0 }, { offset: 0.1, opacity: 1 }, { opacity: 1 }], { duration: W, delay: d });
 if (!o.mk) return;
-var ov = Q.overlay(S, o.mk), jo = Q.job(S, gone(it, ov)), all = o.off + 420 - d;
-it.el.parentNode.insertBefore(ov, it.el.nextSibling);
-Q.anim(jo, ov, fr, { duration: W, delay: d, fill: "both" });
-Q.anim(jo, ov, [{ opacity: 0 }, { offset: 0.1 * W / all, opacity: 1 }, { offset: (o.off - d) / all, opacity: 1 }, { opacity: 0 }], { duration: all, delay: d, fill: "both" });
+var lit = document.createElementNS("http://www.w3.org/2000/svg", "g"), all = o.off + 420 - d;
+lit.innerHTML = o.mk;
+svg.appendChild(lit);
+Q.anim(Q.job(S, gone(it, lit)), lit, [{ opacity: 1 }, { offset: (o.off - d) / all, opacity: 1 }, { opacity: 0 }], { duration: all, delay: d, fill: "both" });
 });
 def("film", "pictures one after another", "Movie", function (S, it, o, p) {
 var b = o.box, h = box(S, b, "opacity:0;"), d = Q.delay(it, p), W = o.n * o.step + (o.hold || 0) + 320, live = true, shown = -1, a, j = Q.job(S, gone(it, h));

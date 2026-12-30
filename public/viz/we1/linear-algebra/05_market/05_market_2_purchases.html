@@ -4406,8 +4406,8 @@ for (i = 0; i <= 16; i += 1) { t = i / 16; u = 1 - t; out.push([u * u * a[0] + 2
 return out;
 }
 def("deal", "a slip flies to its row and opens", "Fly", function (S, it, o, p) {
-var d = Q.delay(it, p), F = o.fly || 460, ov = Q.overlay(S, '<g class="sl">' + o.card + "</g>"), g = ov.querySelector(".sl"), j = Q.job(S, gone(it, ov)), P = bow(o.from, o.at), n = P.length - 1, k0 = o.k0 || 1, k1 = o.k1 || 0.5;
-Q.anim(j, g, P.map(function (q, i) {
+var d = Q.delay(it, p), F = o.fly || 460, ov = Q.overlay(S, o.card), j = Q.job(S, gone(it, ov)), P = bow(o.from, o.at), n = P.length - 1, k0 = o.k0 || 1, k1 = o.k1 || 0.5;
+Q.anim(j, ov, P.map(function (q, i) {
 var t = i / n;
 return { offset: t, transform: "translate(" + D.f2(q[0]) + "px," + D.f2(q[1]) + "px) rotate(" + D.f2((o.turn || 0) * (1 - t)) + "deg) scale(" + D.f2(k0 + (k1 - k0) * t + 0.5 * t * (1 - t)) + ")" };
 }), { duration: F, delay: d, fill: "both", easing: "cubic-bezier(0.4,0,0.4,1)" });
@@ -5185,16 +5185,23 @@ if (pk != null) mk += tRingMk(pk);
 TOY.yhats[r].forEach(function (v, k) { mk += tFig(TCYH, TCY[k], v) + tFig(TCL, TCY[k], TOY.ls[r][k]) + tLit(v, k); });
 return mk + tFig(TCL, TLBY, TOY.lbar[r]);
 }
+function asOnePicture(S, draw) {
+var P = Object.create(S), mk = "", rest = [];
+P.svg = function (m) { mk += m; return null; };
+P.add = function () { var it = S.add.apply(S, arguments); rest.push(it); return it; };
+draw(P);
+return [S.svg(mk)].concat(rest);
+}
 function toyEnd(S) {
-var n = TOY.thetas.length - 1, out = tWalk(S, 9, []).concat(toyMap(S), els(txPart(S)), els(tyPart(S)));
-var th = tthPart(S, TOY.thetas[n]);
-out = out.concat([th.box, th.sym], th.heads, th.faces, th.figs, els(tyhPart(S, TOY.yhats[n])), els(tlPart(S, TOY.ls[n])));
-out = out.concat([0, 1].map(function (k) { return S.svg(tRack(tRackOf(k), k)); }), [0, 1].filter(function (k) { return tLit(TOY.yhats[n][k], k); }).map(function (k) { return S.svg(tLit(TOY.yhats[n][k], k)); }),
-els(tlbPart(S, TOY.lbar[n])));
-out.push(S.svg(HMK.ring), S.svg(HMK.ringL), S.svg(HMK.goal));
-out.push(S.svg(toyPoint(n)));
-out.push(D.texAt(S, "\\varepsilon = " + EPS2, TTG.x, TTG.base, TTG.size, { anchor: "start" }));
-return out;
+var n = TOY.thetas.length - 1, yh = TOY.yhats[n];
+return tWalk(S, 9, []).concat(asOnePicture(S, function (P) {
+[HMK.map, HMK.axes, HMK.axisF, HMK.axisB, HMK.goal, HMK.ring, HMK.ringL, HMK.goal, toyPoint(n)].forEach(function (mk) { P.svg(mk); });
+}), asOnePicture(S, function (P) { buy(P, 0); buy(P, 1); }), asOnePicture(S, function (P) {
+txPart(P); tyPart(P); tthPart(P, TOY.thetas[n]); tyhPart(P, yh); tlPart(P, TOY.ls[n]);
+[0, 1].forEach(function (k) { P.svg(tRack(tRackOf(k), k)); P.svg(tLit(yh[k], k)); });
+tlbPart(P, TOY.lbar[n]);
+D.texAt(P, "\\varepsilon = " + EPS2, TTG.x, TTG.base, TTG.size, { anchor: "start" });
+}));
 }
 var LGE = new D.Geo({ w: 64, h: 46, halo: 4, gap: 4, pad: 6, fs: 38, rw: 110 });
 var LXB = 796, LTB = 114, LHS = 44, LTH = LGE.boxH(NG), LHT = LTB + LTH + 12, LXT = LHT + LHS + 12, HB = LHT + LHS / 2;
@@ -5227,7 +5234,7 @@ o = o || {};
 return D.texAt(S, src, x, base, SYM2, { anchor: anchor, in: o.in, delay: o.delay, motion: o.motion });
 }
 function opt(f, k) { return f ? f(k) : {}; }
-function buyerMk(k) { return headMk(ST.buyers[k], LXB - 36, LCY[k], 46); }
+function buyerMk(k) { return '<rect x="' + (LXB - 76) + '" y="' + D.f2(LCY[k]) + '" width="2" height="2" fill="none"/>' + headMk(ST.buyers[k], LXB - 36, LCY[k], 46); }
 function xPart(S, o) {
 o = o || {};
 return { box: S.svg(D.boxR(LXB, LXT, LXW, LXH), o.box),

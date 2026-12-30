@@ -5189,7 +5189,7 @@ function toyEnd(S) {
 var n = TOY.thetas.length - 1, out = tWalk(S, 9, []).concat(toyMap(S), els(txPart(S)), els(tyPart(S)));
 var th = tthPart(S, TOY.thetas[n]);
 out = out.concat([th.box, th.sym], th.heads, th.faces, th.figs, els(tyhPart(S, TOY.yhats[n])), els(tlPart(S, TOY.ls[n])));
-out = out.concat([0, 1].map(function (k) { return S.svg(tRack(tRackOf(k), k)); }), TOY.yhats[n].map(function (v, k) { return S.svg(tLit(v, k)); }),
+out = out.concat([0, 1].map(function (k) { return S.svg(tRack(tRackOf(k), k)); }), [0, 1].filter(function (k) { return tLit(TOY.yhats[n][k], k); }).map(function (k) { return S.svg(tLit(TOY.yhats[n][k], k)); }),
 els(tlbPart(S, TOY.lbar[n])));
 out.push(S.svg(HMK.ring), S.svg(HMK.ringL), S.svg(HMK.goal));
 out.push(S.svg(toyPoint(n)));

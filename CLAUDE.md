@@ -52,7 +52,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `29a5b5e` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `1b12cac` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `0656b47` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `28a9c7c` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `28a9c7c` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `28a9c7c` |
@@ -968,3 +968,4 @@ together with their exercises, in the spreadsheet and here.
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `28a9c7c`: the coding sessions and the exercises show the new signs of the goods, the coin and the weight; the market's pages carry the renewed kit, their pictures the same
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `1b12cac`: the pages carry only the formulas they show; 155 to 170 KB before the first slide
 - 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `29a5b5e`: the holders of the three recaps with this round's kit; every boundary, full screen, phone and tablet checked
+- 2026-12-30: Weekend 1, linear algebra and neural networks, w1-cx-private commit `0656b47`: the size of X stands clear of Marco's cart (slides 23 and 24)

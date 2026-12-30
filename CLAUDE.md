@@ -52,7 +52,7 @@ folders hold uncommitted changes. Recopy after every rebuild of a page.
 | Copy, under `public/viz/we1/` | Source: repository, folder | Commit |
 |---|---|---|
 | `linear-algebra/06_recaps/`: the three recaps (below) | `w1-cx-private`, `06_recaps/` | `ce741d6` |
-| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `ce741d6` |
+| `linear-algebra/01_products/`: `01_products_1_inner.html`, `01_products_2_matvec.html`, `01_products_3_matmat.html`, `01_products_4_step.html`, `01_products_5_network.html`, `01_products_6_functions.html` | `w1-cx-private`, `01_products/` | `b686f86` |
 | `linear-algebra/02_live_coding/`: `02_live_coding_products.html`, `02_live_coding_market.html` | `w1-cx-private`, `02_live_coding/` | `ce741d6` |
 | `linear-algebra/03_exercises/`: `03_exercises.html`, `03_exercises_1_inner.html`, `03_exercises_2_matvec.html`, `03_exercises_3_matmat.html`, `03_exercises_4_fee.html`, `03_exercises_5_network.html` | `w1-cx-private`, `03_exercises/` | `ce741d6` |
 | `linear-algebra/05_market/`: `05_market_1_method.html`, `05_market_2_purchases.html`, `05_market_3_sgd.html`, `05_market_4_batches.html` | `w1-cx-private`, `05_market/` | `ce741d6` |
@@ -953,3 +953,8 @@ together with their exercises, in the spreadsheet and here.
   the search runs by itself ("do it at fast speed and automatically"), the algorithm is hidden behind a button and comes
   in a pane at the side, and at the end the fog clears and the entire graph appears. 17 slides, 97 clicks. The video
   game follows the pack.
+- 2026-12-30: Weekend 1, the first block in a new look, part 1 (Carlos: "the effects more vivid, and the presentation more
+  eye-catching"), w1-cx-private commit `b686f86`, the six pages of `01_products/`: the shop that opens in the morning, the goods that
+  fall from the shelf into Anna's cart, a till that counts to 75, new signs for the goods, the coin, the weight, the cart and the
+  van; on every page Next is grey while a click plays and pulses once the picture stands. Words, numbers, slides, clicks and
+  addresses as before. Parts 2 to 6 follow.
